@@ -3,7 +3,7 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-15, 13:08): v0.1 to v0.34 are done and tagged, with repair releases through
+**Status (2026-12-15, 15:59): v0.1 to v0.34 are done and tagged, with repair releases through
 v0.34.5 (2026-12-14). The architect's grade of v0.34.5 is 84 of 100 (90 passes; 88 on
 v0.34.4), given after the sixteenth by-hand session: every piece held and about forty
 volumes were right, and it found a typed size that is not reached and not said. No new
@@ -11,20 +11,22 @@ command has been started since v0.34 (2026-12-03): the work has been repairs, ea
 before it merged (N-101). **`main` builds on the platform as the owner updated it on
 2026-12-10: the port merged on 2026-12-14 at 20:28 (N-354).** In work: v0.34.6 (merged: what a
 Fillet's pick says of its tangent run, N-356, a typed size in a sketch that keeps its
-constraints, N-361, N-362, the status bar's words, N-369, and the gate of Edit Sketch,
-merged on 2026-12-15 on a review that was not clean, with its three open findings in the
-changelog and its design to be replaced, N-373, N-378; in a further round each: typed
-Corners on an outline with copies or a fillet, whose second review found a free mirror
-line moved, so that what it reaches is cut to what its table proves, N-379, and the
-toolbars that wrap, whose review found its least widths false with Section on, N-376; in
-its sixth read: the names of a Loft's sides, closed by construction by a fresh engineer,
-N-375; being built: Dimension asking for its value, N-357; in work: what Sketch on Face
-says of a pick it cannot use and a closing that points at a hidden part's row, N-372;
-measured and waiting: a Loft between sections whose sketches face different ways, N-363;
-ruled and waiting: a refused creation that keeps its tool and its picks, `retry1`,
-N-372, and the measurement of an Edit Sketch that opens only on a checked answer). Next: the repairs to a sketch's close, which waited
+constraints, N-361, N-362, the status bar's words, N-369, the gate of Edit Sketch,
+merged on a review that was not clean with its three open findings in the changelog,
+N-373, N-378, the names of a Loft's sides with the words for a pick on a copy, clean at
+its sixth read, N-380, N-384, and typed Corners on an outline with copies or a fillet,
+held to what nothing free has to move for, clean at its third read, N-379, N-386,
+N-388; in a last read: the toolbars that wrap, whose least width is restated from where
+the view starts, N-383; built and back with its engineer: what Sketch on Face says of a
+pick it cannot use and a closing that points at a hidden part's row, N-372, with the
+rule for a number shown narrowed, N-387; being built: Dimension asking for its value,
+N-357, N-381, N-385, an Edit Sketch that opens only on a checked answer, the first of
+two stages that replace the gate, N-382, and every sentence about a pattern's copy,
+`copysay1`; measured and waiting: a Loft between sections whose sketches face different
+ways, N-363; ruled and waiting: a refused creation that keeps its tool and its picks,
+`retry1`, N-372). Next: the repairs to a sketch's close, which waited
 for the port (N-293), the three updates to the architecture below (N-103), then v0.35. Since
-2026-12-15 the long test runs go to the owner's two devhub nodes (N-374).
+2026-12-15 the long test runs and the demo scripts go to the owner's devhub nodes (N-374, N-384).
 Assemblies, drawings and the other platforms are under Later and not started. The workers
 are a mix of Codex agents and Claude subagents on Opus 5.5 (N-186).**
 

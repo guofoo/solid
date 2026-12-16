@@ -243,22 +243,22 @@ impl Mesh {
 
     /// The document tag that generated this face, including a piece of a split face.
     /// An untagged or ambiguous origin has no owner.
-    /// The repeat copies a face lies in (see [`SurfaceName::copies`]).
+    /// The repeat instances a face lies in (see [`SurfaceName::slots`]).
     pub fn face_copies(&self, face: usize) -> Vec<(u64, u32)> {
         match self.face_names.get(face).and_then(Option::as_ref).map(|n| n.faces.as_slice()) {
-            Some([origin]) => origin.copies(),
+            Some([origin]) => origin.slots(),
             _ => vec![],
         }
     }
 
-    /// The repeat copies either side of an edge lies in.
+    /// The repeat instances either side of an edge lies in (see [`SurfaceName::slots`]).
     pub fn edge_copies_at(&self, edge: usize, point: crate::P3) -> Vec<(u64, u32)> {
         let member;
         let name = match self.edge_names.get(edge).and_then(Option::as_ref) {
             Some(name) => name,
             None => match self.edge_name_at(edge, point) { Some(m) => { member = m; &member } None => return vec![] },
         };
-        let mut copies: Vec<_> = name.faces.iter().flat_map(|f| f.copies()).collect();
+        let mut copies: Vec<_> = name.faces.iter().flat_map(|f| f.slots()).collect();
         copies.sort();
         copies.dedup();
         copies

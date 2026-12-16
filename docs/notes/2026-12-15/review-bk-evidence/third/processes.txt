@@ -1,0 +1,348 @@
+15:15:56 started 17903 trial A-free-seed
+15:15:59 quit 17903 {"ok":1}
+15:15:59 gone 17903 0
+15:15:59 started 18004 trial A-free-copy
+15:16:01 quit 18004 {"ok":1}
+15:16:01 gone 18004 0
+15:16:01 started 18105 trial A-fixed-seed
+15:16:04 quit 18105 {"ok":1}
+15:16:04 gone 18105 0
+15:16:04 started 18227 trial A-fixed-copy
+15:16:06 quit 18227 {"ok":1}
+15:16:06 gone 18227 0
+15:16:06 started 18366 trial B-rowofmirror-seed
+15:16:09 quit 18366 {"ok":1}
+15:16:09 gone 18366 0
+15:16:09 started 18484 trial B-rowofmirror-rowcopy
+15:16:12 quit 18484 {"ok":1}
+15:16:12 gone 18484 0
+15:16:12 started 18616 trial B-offsetofmirror-seed
+15:16:15 quit 18616 {"ok":1}
+15:16:15 gone 18616 0
+15:16:15 started 18740 trial B-mirrorofoffset-seed
+15:16:18 quit 18740 {"ok":1}
+15:16:18 gone 18740 0
+15:16:18 started 18879 r2 B-rowofmirror-seed
+15:16:21 quit 18879 {"ok":1}
+15:16:21 gone 18879 0
+15:16:21 started 19011 r2 B-rowofmirror-rowcopy
+15:16:23 quit 19011 {"ok":1}
+15:16:23 gone 19011 0
+15:16:23 started 19143 r2 B-offsetofmirror-seed
+15:16:26 quit 19143 {"ok":1}
+15:16:26 gone 19143 0
+15:16:26 started 19277 r2 B-mirrorofoffset-seed
+15:16:29 quit 19277 {"ok":1}
+15:16:29 gone 19277 0
+15:17:00 started 19680 trial C-ringfree-seed
+15:17:02 quit 19680 {"ok":1}
+15:17:02 gone 19680 0
+15:17:02 started 19795 trial C-ringfree-copy
+15:17:04 quit 19795 {"ok":1}
+15:17:04 gone 19795 0
+15:17:04 started 19863 trial D-length
+15:17:07 quit 19863 {"ok":1}
+15:17:07 gone 19863 0
+15:17:07 started 20003 trial D-equal
+15:17:09 quit 20003 {"ok":1}
+15:17:09 gone 20003 0
+15:17:09 started 20125 trial D-midpoint
+15:17:11 quit 20125 {"ok":1}
+15:17:11 gone 20125 0
+15:17:23 started 20464 trial look3
+15:17:25 quit 20464 {"ok":1}
+15:17:25 gone 20464 0
+15:17:43 started 20745 trial look3
+15:17:44 quit 20745 {"ok":1}
+15:17:44 gone 20745 0
+15:18:52 started 21474 trial look3
+15:18:53 quit 21474 {"ok":1}
+15:18:53 gone 21474 0
+15:18:59 started 21623 trial C-ringfree-seed
+15:19:02 quit 21623 {"ok":1}
+15:19:02 gone 21623 0
+15:19:02 started 21808 trial C-ringfree-copy
+15:19:04 quit 21808 {"ok":1}
+15:19:04 gone 21808 0
+15:19:04 started 21938 trial C-slotmirror-seed
+15:19:06 quit 21938 {"ok":1}
+15:19:06 gone 21938 0
+15:19:06 started 22052 trial C-slotmirror-copy
+15:19:09 quit 22052 {"ok":1}
+15:19:09 gone 22052 0
+15:19:09 started 22144 trial C-rowguide-seed
+15:19:11 quit 22144 {"ok":1}
+15:19:11 gone 22144 0
+15:19:11 started 22257 trial D-length
+15:19:14 quit 22257 {"ok":1}
+15:19:14 gone 22257 0
+15:19:14 started 22384 trial D-equal
+15:19:17 quit 22384 {"ok":1}
+15:19:17 gone 22384 0
+15:19:17 started 22539 trial D-midpoint
+15:19:18 quit 22539 {"ok":1}
+15:19:18 gone 22539 0
+15:19:38 started 23052 trial C-rowguide-seed2
+15:19:40 quit 23052 {"ok":1}
+15:19:40 gone 23052 0
+15:19:40 started 23158 trial D-midpoint
+15:19:43 quit 23158 {"ok":1}
+15:19:43 gone 23158 0
+15:19:43 started 23288 trial D-hpoints
+15:19:46 quit 23288 {"ok":1}
+15:19:46 gone 23288 0
+15:19:46 started 23422 trial D-dround
+15:19:49 quit 23422 {"ok":1}
+15:19:49 gone 23422 0
+15:19:49 started 23563 trial D-distpton
+15:19:52 quit 23563 {"ok":1}
+15:19:52 gone 23563 0
+15:20:01 started 23798 r2 D-midpoint
+15:20:04 quit 23798 {"ok":1}
+15:20:04 gone 23798 0
+15:20:04 started 23960 r2 D-length
+15:20:08 quit 23960 {"ok":1}
+15:20:08 gone 23960 0
+15:20:36 started 24415 trial s01-offset-line-copy
+15:20:39 quit 24415 {"ok":1}
+15:20:39 gone 24415 0
+15:20:39 started 24538 trial s02-offset-slot-seed
+15:20:42 quit 24538 {"ok":1}
+15:20:42 gone 24538 0
+15:20:42 started 24707 trial s03-mirror-line-seed
+15:20:44 quit 24707 {"ok":1}
+15:20:45 gone 24707 0
+15:20:45 started 24841 trial s04-mirror-slot-copy
+15:20:47 quit 24841 {"ok":1}
+15:20:47 gone 24841 0
+15:20:47 started 24952 trial s05-row-line-copy
+15:20:50 quit 24952 {"ok":1}
+15:20:50 gone 24952 0
+15:20:50 started 25056 trial s06-row-slot-seed
+15:20:52 quit 25056 {"ok":1}
+15:20:52 gone 25056 0
+15:20:52 started 25157 trial s07-ring-line-seed
+15:20:55 quit 25157 {"ok":1}
+15:20:55 gone 25157 0
+15:20:55 started 25265 trial s08-ring-slot-copy
+15:20:57 quit 25265 {"ok":1}
+15:20:57 gone 25265 0
+15:20:57 started 25383 trial s09-fillet-54
+15:20:59 quit 25383 {"ok":1}
+15:20:59 gone 25383 0
+15:20:59 started 25473 trial s10-fillet-60
+15:21:01 quit 25473 {"ok":1}
+15:21:01 gone 25473 0
+15:21:01 started 25584 trial s11-offset-copy-move
+15:21:03 quit 25584 {"ok":1}
+15:21:03 gone 25584 0
+15:21:03 started 25690 trial s12-offset-copy-38
+15:21:06 quit 25690 {"ok":1}
+15:21:06 gone 25690 0
+15:21:06 started 25816 trial s13-offset-copy-onto
+15:21:08 quit 25816 {"ok":1}
+15:21:08 gone 25816 0
+15:21:08 started 25927 trial s14-inward-copy-50
+15:21:11 quit 25927 {"ok":1}
+15:21:11 gone 25927 0
+15:21:11 started 26030 trial s15-twofillets
+15:21:13 quit 26030 {"ok":1}
+15:21:13 gone 26030 0
+15:21:13 started 26145 trial s16-arcfillet
+15:21:15 quit 26145 {"ok":1}
+15:21:15 gone 26145 0
+15:21:15 started 26254 trial s17-slanted-slot
+15:21:17 quit 26254 {"ok":1}
+15:21:17 gone 26254 0
+15:21:17 started 26348 trial s18-triangle
+15:21:19 quit 26348 {"ok":1}
+15:21:19 gone 26348 0
+15:21:19 started 26657 trial s19-rowofmirror-rowcopy
+15:21:22 quit 26657 {"ok":1}
+15:21:22 gone 26657 0
+15:21:22 started 26864 trial s20-mirrorofoffset-seed
+15:21:26 quit 26864 {"ok":1}
+15:21:26 gone 26864 0
+15:21:26 started 27036 r2 s01-offset-line-copy
+15:21:28 quit 27036 {"ok":1}
+15:21:28 gone 27036 0
+15:21:28 started 27157 r2 s02-offset-slot-seed
+15:21:30 quit 27157 {"ok":1}
+15:21:30 gone 27157 0
+15:21:30 started 27263 r2 s03-mirror-line-seed
+15:21:32 quit 27263 {"ok":1}
+15:21:32 gone 27263 0
+15:21:32 started 27368 r2 s04-mirror-slot-copy
+15:21:34 quit 27368 {"ok":1}
+15:21:34 gone 27368 0
+15:21:34 started 27469 r2 s05-row-line-copy
+15:21:37 quit 27469 {"ok":1}
+15:21:37 gone 27469 0
+15:21:37 started 27600 r2 s06-row-slot-seed
+15:21:39 quit 27600 {"ok":1}
+15:21:39 gone 27600 0
+15:21:39 started 27697 r2 s07-ring-line-seed
+15:21:41 quit 27697 {"ok":1}
+15:21:41 gone 27697 0
+15:21:41 started 27802 r2 s08-ring-slot-copy
+15:21:43 quit 27802 {"ok":1}
+15:21:43 gone 27802 0
+15:21:43 started 27911 r2 s09-fillet-54
+15:21:45 quit 27911 {"ok":1}
+15:21:45 gone 27911 0
+15:21:45 started 28005 r2 s10-fillet-60
+15:21:47 quit 28005 {"ok":1}
+15:21:47 gone 28005 0
+15:21:47 started 28101 r2 s11-offset-copy-move
+15:21:50 quit 28101 {"ok":1}
+15:21:50 gone 28101 0
+15:21:50 started 28199 r2 s12-offset-copy-38
+15:21:52 quit 28199 {"ok":1}
+15:21:52 gone 28199 0
+15:21:52 started 28299 r2 s13-offset-copy-onto
+15:21:54 quit 28299 {"ok":1}
+15:21:54 gone 28299 0
+15:21:54 started 28400 r2 s14-inward-copy-50
+15:21:56 quit 28400 {"ok":1}
+15:21:56 gone 28400 0
+15:21:56 started 28515 r2 s15-twofillets
+15:21:59 quit 28515 {"ok":1}
+15:21:59 gone 28515 0
+15:21:59 started 28617 r2 s16-arcfillet
+15:22:01 quit 28617 {"ok":1}
+15:22:01 gone 28617 0
+15:22:01 started 28718 r2 s17-slanted-slot
+15:22:02 quit 28718 {"ok":1}
+15:22:02 gone 28718 0
+15:22:02 started 28792 r2 s18-triangle
+15:22:04 quit 28792 {"ok":1}
+15:22:04 gone 28792 0
+15:22:04 started 28890 r2 s19-rowofmirror-rowcopy
+15:22:07 quit 28890 {"ok":1}
+15:22:07 gone 28890 0
+15:22:07 started 29040 r2 s20-mirrorofoffset-seed
+15:22:10 quit 29040 {"ok":1}
+15:22:10 gone 29040 0
+15:25:27 started 31123 trial R-U-seed
+15:25:29 quit 31123 {"ok":1}
+15:25:29 gone 31123 0
+15:25:29 started 31206 trial R-V-seed
+15:25:31 quit 31206 {"ok":1}
+15:25:31 gone 31206 0
+15:25:31 started 31294 trial R-U-copy
+15:25:33 quit 31294 {"ok":1}
+15:25:33 gone 31294 0
+15:25:33 started 31375 trial R-Length-seed
+15:25:34 quit 31375 {"ok":1}
+15:25:35 gone 31375 0
+15:25:35 started 31456 trial R-Length-copy
+15:25:36 quit 31456 {"ok":1}
+15:25:36 gone 31456 0
+15:25:36 started 31540 trial L-coinc-line-U
+15:25:39 quit 31540 {"ok":1}
+15:25:39 gone 31540 0
+15:25:39 started 31666 trial L-coinc-hline-V
+15:25:41 quit 31666 {"ok":1}
+15:25:41 gone 31666 0
+15:25:41 started 31772 trial L-tan-plain-down
+15:25:43 quit 31772 {"ok":1}
+15:25:43 gone 31772 0
+15:26:15 started 33495 trial L-tan-plain-down
+15:26:18 quit 33495 {"ok":1}
+15:26:18 gone 33495 0
+15:26:18 started 34038 trial L-tan-2-down
+15:26:22 quit 34038 {"ok":1}
+15:26:22 gone 34038 0
+15:26:22 started 34836 trial L-tan-ring-down
+15:26:25 quit 34836 {"ok":1}
+15:26:25 gone 34836 0
+15:26:25 started 35449 trial L-riding-down
+15:26:29 quit 35449 {"ok":1}
+15:26:29 gone 35449 0
+15:27:30 started 40604 trial T-sized-down
+15:27:33 quit 40604 {"ok":1}
+15:27:33 gone 40604 0
+15:27:33 started 40762 trial T-sized-wide
+15:27:36 quit 40762 {"ok":1}
+15:27:36 gone 40762 0
+15:27:36 started 40970 trial T-sized-l2-down
+15:27:39 quit 40970 {"ok":1}
+15:27:39 gone 40970 0
+15:27:39 started 41215 trial T-lone-offset-wide
+15:27:43 quit 41215 {"ok":1}
+15:27:43 gone 41215 0
+15:27:43 started 41507 trial T-lone-offset-down
+15:27:45 quit 41507 {"ok":1}
+15:27:45 gone 41507 0
+15:29:41 started 44235 main3 A-free-seed
+15:29:44 quit 44235 {"ok":1}
+15:29:44 gone 44235 0
+15:29:44 started 44369 main3 A-free-copy
+15:29:46 quit 44369 {"ok":1}
+15:29:46 gone 44369 0
+15:29:46 started 44510 main3 A-fixed-seed
+15:29:49 quit 44510 {"ok":1}
+15:29:49 gone 44510 0
+15:29:49 started 44658 main3 B-rowofmirror-seed
+15:29:51 quit 44658 {"ok":1}
+15:29:51 gone 44658 0
+15:29:51 started 44809 main3 B-offsetofmirror-seed
+15:29:54 quit 44809 {"ok":1}
+15:29:54 gone 44809 0
+15:29:54 started 44961 main3 B-mirrorofoffset-seed
+15:29:57 quit 44961 {"ok":1}
+15:29:57 gone 44961 0
+15:29:57 started 45140 main3 C-ringfree-seed
+15:29:59 quit 45140 {"ok":1}
+15:30:00 gone 45140 0
+15:30:00 started 45284 main3 C-ringfree-copy
+15:30:02 quit 45284 {"ok":1}
+15:30:02 gone 45284 0
+15:30:02 started 45415 main3 C-slotmirror-seed
+15:30:04 quit 45415 {"ok":1}
+15:30:04 gone 45415 0
+15:30:04 started 45536 main3 C-slotmirror-copy
+15:30:06 quit 45536 {"ok":1}
+15:30:06 gone 45536 0
+15:30:06 started 45666 main3 C-rowguide-seed2
+15:30:09 quit 45666 {"ok":1}
+15:30:09 gone 45666 0
+15:30:09 started 45820 main3 D-length
+15:30:11 quit 45820 {"ok":1}
+15:30:11 gone 45820 0
+15:30:11 started 45968 main3 D-equal
+15:30:14 quit 45968 {"ok":1}
+15:30:14 gone 45968 0
+15:30:14 started 46121 main3 D-midpoint
+15:30:17 quit 46121 {"ok":1}
+15:30:17 gone 46121 0
+15:30:17 started 46273 main3 D-hpoints
+15:30:19 quit 46273 {"ok":1}
+15:30:19 gone 46273 0
+15:30:19 started 46412 main3 D-dround
+15:30:22 quit 46412 {"ok":1}
+15:30:22 gone 46412 0
+15:30:22 started 46566 main3 D-distpton
+15:30:25 quit 46566 {"ok":1}
+15:30:25 gone 46566 0
+15:30:25 started 46729 main3 L-coinc-hline-V
+15:30:28 quit 46729 {"ok":1}
+15:30:28 gone 46729 0
+15:30:28 started 46878 main3 L-tan-plain-down
+15:30:30 quit 46878 {"ok":1}
+15:30:30 gone 46878 0
+15:30:30 started 47021 main3 L-riding-down
+15:30:33 quit 47021 {"ok":1}
+15:30:33 gone 47021 0
+15:30:33 started 47191 main3 T-sized-down
+15:30:37 quit 47191 {"ok":1}
+15:30:37 gone 47191 0
+15:30:37 started 47357 main3 T-lone-offset-wide
+15:30:39 quit 47357 {"ok":1}
+15:30:39 gone 47357 0
+15:31:15 started 48274 r2 T-sized-down
+15:31:18 quit 48274 {"ok":1}
+15:31:18 gone 48274 0
+15:31:18 started 48440 main3 T-sized-wide
+15:31:21 quit 48440 {"ok":1}
+15:31:21 gone 48440 0

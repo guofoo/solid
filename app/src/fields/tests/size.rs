@@ -1,10 +1,11 @@
-//! N-352 and N-361. The 184 by-hand entries and 32 corner cases each start with a fresh
+//! N-352, N-361 and N-364. The 216 hold cases and 57 tool cases each start with a fresh
 //! document. All three Returns enter through the window's text input.
 use super::*;
 use crate::dimensions::Pick;
 use solid_engine::{Constraint, Curve, Outline, SketchGeometry, P2};
 use solid_model::{SketchPatternLayout, SketchRowDirection};
 mod documents;
+mod tools;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Entry {

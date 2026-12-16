@@ -1,0 +1,153 @@
+HEAD:app/src/combine.rs:4:    mass_properties::BodyMeasures, object_list::ObjectRow, show_number, view_mesh,
+HEAD:app/src/combine.rs:21:    let area = area.map(show_number).unwrap_or_else(|| "unknown".into());
+HEAD:app/src/commands/picking.rs:144:                (name, crate::fields::field_number(value))
+HEAD:app/src/commands/picking.rs:148:            Self::Cut => ("Depth", crate::fields::field_number(solid_model::DEFAULT_EXTRUSION_DEPTH)),
+HEAD:app/src/dimensions.rs:647:                    Some(crate::fields::point_words(&sk.point_name(p), point(&g, p)))
+HEAD:app/src/dimensions.rs:652:                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm",show_number(2.*r)) }
+HEAD:app/src/dimensions.rs:653:                        else { format!("radius {} mm", show_number(r)) }
+HEAD:app/src/dimensions.rs:657:                        format!("{} mm{overall}", show_number(length(sub(point(&g, b), point(&g, a)))))
+HEAD:app/src/dimensions.rs:725:    let position = crate::fields::point_words(name, at);
+HEAD:app/src/dimensions.rs:860:            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), show_number(radius));
+HEAD:app/src/dimensions.rs:862:        format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
+HEAD:app/src/dimensions/display.rs:113:            (anchor, show_number(v), guides::linear([a, b], anchor))
+HEAD:app/src/dimensions/display.rs:121:                (anchor, show_number(v), guides::linear([a, b], anchor))
+HEAD:app/src/dimensions/display.rs:126:                (anchor, format!("Ø{}", show_number(v)), guides::diameter(center, anchor, v))
+HEAD:app/src/dimensions/display.rs:137:                (anchor, format!("R{}", show_number(v)), guides::radial(ctr, anchor, radius(self.geometry, c).unwrap()))
+HEAD:app/src/dimensions/display.rs:151:                (anchor, format!("Ø{}", show_number(v)), guides::diameter(centre, anchor, 2. * length(direction)))
+HEAD:app/src/dimensions/display.rs:162:                (anchor, format!("{}°", show_number(v)), guide)
+HEAD:app/src/edge_edit.rs:563:            format!("{}, {} mm", self.part_words(&hit).unwrap_or_else(|_| "an edge".into()), crate::fields::show_number(info.length))
+HEAD:app/src/export/step.rs:474:    let grams = crate::show_number(shown.volume * item.density / 1000.);
+HEAD:app/src/extrusion_ends.rs:22:        ExtrusionEnd::Blind => crate::fields::field_number(settings.height.abs()),
+HEAD:app/src/features.rs:417:        format!("{result_name} {made} {} degrees about {axis}. Change Angle or Axis on the right", crate::fields::field_number(*angle))
+HEAD:app/src/features.rs:425:                crate::fields::field_number(settings.height.abs()));
+HEAD:app/src/fields.rs:7:pub(crate) fn show_number(v: f64) -> String {
+HEAD:app/src/fields.rs:23:pub(crate) fn computed_component(value: f64, scale: f64) -> f64 {
+HEAD:app/src/fields.rs:28:pub(crate) fn computed_pair([x, y]: [f64; 2]) -> [f64; 2] {
+HEAD:app/src/fields.rs:29:    [computed_component(x, y), computed_component(y, x)]
+HEAD:app/src/fields.rs:32:pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
+HEAD:app/src/fields.rs:33:    let [x, y] = computed_pair(point).map(show_number);
+HEAD:app/src/fields.rs:46:pub(crate) fn field_number(v: f64) -> String {
+HEAD:app/src/fields.rs:58:/// [`field_number`], so that the table of fields reaches them all (review AJ F2: twelve such
+HEAD:app/src/fields.rs:61:    use super::field_number;
+HEAD:app/src/fields.rs:65:        let [x, y, z] = position.map(field_number);
+HEAD:app/src/fields.rs:66:        let [a, b, c] = rotation.map(field_number);
+HEAD:app/src/fields.rs:73:        let uv = uv.map(super::computed_pair);
+HEAD:app/src/fields.rs:74:        [0, 1].map(|i| (labels[i], uv.map(|v| field_number(v[i])).unwrap_or_default()))
+HEAD:app/src/fields.rs:79:        [("From end", field_number(from_end)), ("Angle", field_number(angle))]
+HEAD:app/src/fields.rs:84:        format!("Angle {}° from 0°, which is along {zero_direction} of the face's maker", field_number(angle))
+HEAD:app/src/fields.rs:89:        vec![("U", field_number(u)), ("V", field_number(v))]
+HEAD:app/src/fields.rs:93:    pub(crate) fn section_offset(offset: f64) -> String { field_number(offset) }
+HEAD:app/src/fields.rs:97:/// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
+HEAD:app/src/fields.rs:98:pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
+HEAD:app/src/fields.rs:99:    show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
+HEAD:app/src/fields.rs:103:/// labels show three decimals ([`show_number`]).
+HEAD:app/src/fields.rs:269:    let shown = field_number(value);
+HEAD:app/src/fields.rs:275:            let old = field_number(target[axis]);
+HEAD:app/src/fields.rs:279:                doc.sketch_point_field(id, p, target, |at| field_number(at[axis]) == shown)
+HEAD:app/src/fields.rs:286:                    let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(field_number);
+HEAD:app/src/fields.rs:342:                return format!("{caption} cannot be \"{text}\"; it stays {}", field_number(old));
+HEAD:app/src/fields.rs:470:                    field_number(value)
+HEAD:app/src/finish.rs:224:            return format!("Depth Blind {} mm. Type a number to change it", crate::fields::field_number(blind));
+HEAD:app/src/finish.rs:262:    format!("{label} {} mm", crate::fields::field_number(value))
+HEAD:app/src/finish.rs:689:                    reach.edges, show_number(reach.length))
+HEAD:app/src/finish/hole_position.rs:41:            (offset, format!("{} {} mm", ["X", "Y"][axis], crate::fields::field_number(value)))
+HEAD:app/src/finish/hole_spec.rs:13:                ("Bore diameter", crate::fields::field_number(diameter)),
+HEAD:app/src/finish/hole_spec.rs:14:                ("Bore depth", crate::fields::field_number(depth)),
+HEAD:app/src/finish/hole_spec.rs:19:                ("Sink diameter", crate::fields::field_number(diameter)),
+HEAD:app/src/finish/hole_spec.rs:20:                ("Angle (deg)", crate::fields::field_number(angle)),
+HEAD:app/src/inspect_view.rs:125:                format!("Section Offset {} mm", crate::fields::field_number(self.offset))
+HEAD:app/src/main.rs:46:mod field_number;
+HEAD:app/src/main.rs:47:use field_number::{Quantity, read_value};
+HEAD:app/src/main.rs:94:use fields::{show_number, show_within, Field, FieldExit, EditStatus};
+HEAD:app/src/mass_properties.rs:2:use crate::{show_number, show_within, State};
+HEAD:app/src/mass_properties.rs:51:        let [x, y, z] = self.size.map(show_number);
+HEAD:app/src/mass_properties.rs:56:        let volume = show_number(self.volume.shown());
+HEAD:app/src/mass_properties.rs:65:        let area = show_within(self.area.value, Some(self.area.error));
+HEAD:app/src/mass_properties.rs:68:            .map(|c| show_within(crate::fields::computed_component(c, scale), Some(self.centre.1)));
+HEAD:app/src/mass_properties.rs:84:            return Some(format!("{} uses its own density, {} g/cm³", result.name, show_number(result.density)));
+HEAD:app/src/mass_properties.rs:88:            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, show_number(i.density))).collect();
+HEAD:app/src/mass_properties.rs:90:            result.name, base.name, show_number(base.density), others.join("; ")))
+HEAD:app/src/mass_properties.rs:117:        Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_within(value, error)))
+HEAD:app/src/mass_properties.rs:510:        assert_eq!(app.ui.text_input(&cx,ids!(density)).text(),crate::fields::field_number(grams/2.));
+HEAD:app/src/mass_properties.rs:575:    assert_eq!(s.body_mass(&item).unwrap(), format!("Mass {} g", show_within(grams, exact.volume_error().map(|e| e / 1000. * 7.85))));
+HEAD:app/src/mass_properties.rs:586:    assert!(measure.contains(&format!("about {} mm3", show_within(volume.value, Some(volume.error)))), "{measure}");
+HEAD:app/src/mass_properties.rs:589:    assert_eq!(mass, format!("Mass about {} g", show_within(grams, Some(volume.error / 1000. * density))), "beside {measure}");
+HEAD:app/src/mass_properties.rs:596:    assert!(note.starts_with(&format!("about {} mm2, centre (", show_within(area.value, Some(area.error)))), "{note}");
+HEAD:app/src/measurement.rs:274:                    show_number(edge.length)
+HEAD:app/src/measurement/geometry.rs:29:        let anchor = line.nearest([0.; 3]).map(show_number);
+HEAD:app/src/measurement/geometry.rs:30:        let along = line.along.map(show_number);
+HEAD:app/src/measurement/geometry.rs:33:            show_number(*diameter),
+HEAD:app/src/measurement/geometry.rs:55:        crate::fields::computed_component(mm, scale)
+HEAD:app/src/measurement/geometry.rs:61:            let label = format!("{} mm", show_number(axis_distance(length(sub(points[1], points[0])))));
+HEAD:app/src/measurement/geometry.rs:72:    let value = format!("{prefix}{}", show_number(mm));
+HEAD:app/src/measurement/geometry.rs:83:        let [x, y, z] = delta.map(show_number);
+HEAD:app/src/measurement/geometry.rs:99:                        show_number(gap)
+HEAD:app/src/measurement/geometry.rs:104:                        show_number(gap)
+HEAD:app/src/measurement/geometry.rs:113:        status.push_str(&format!(". Face angle {}°", show_number(degrees)));
+HEAD:app/src/measurement/geometry.rs:122:                show_number(gap)
+HEAD:app/src/measurement/geometry.rs:132:                show_number(angle)
+HEAD:app/src/parts.rs:116:                (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
+HEAD:app/src/parts.rs:122:                        .map_or_else(|| show_number(face.area), |a| crate::show_within(a.value, Some(a.error))),
+HEAD:app/src/parts.rs:123:                    _ => show_number(face.area),
+HEAD:app/src/parts.rs:218:                let figure = crate::show_within(total, error);
+HEAD:app/src/patterns.rs:5:use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
+HEAD:app/src/patterns.rs:204:                "{name}: {count} of {source} along the cylinder axis, {} mm apart", show_number(spacing)
+HEAD:app/src/patterns.rs:207:                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
+HEAD:app/src/patterns.rs:210:                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+HEAD:app/src/patterns.rs:864:                if slot > 0 && (crate::fields::below_half_thousandth(angle) || show_number(angle) == "360") {
+HEAD:app/src/patterns.rs:1140:            ("Spacing", crate::fields::field_number(spacing)),
+HEAD:app/src/patterns.rs:1145:            ("Spacing", crate::fields::field_number(spacing)),
+HEAD:app/src/patterns.rs:1148:            ("Second Spacing", crate::fields::field_number(second.spacing)),
+HEAD:app/src/patterns.rs:1153:            ("Spacing", crate::fields::field_number(spacing)),
+HEAD:app/src/patterns.rs:1158:            ("Spacing", crate::fields::field_number(spacing)),
+HEAD:app/src/patterns.rs:1163:            ("Angle", crate::fields::field_number(angle)),
+HEAD:app/src/patterns.rs:1168:            (CENTRE[0], crate::fields::field_number(center[0])),
+HEAD:app/src/patterns.rs:1169:            (CENTRE[1], crate::fields::field_number(center[1])),
+HEAD:app/src/patterns.rs:1170:            (CENTRE[2], crate::fields::field_number(center[2])),
+HEAD:app/src/patterns.rs:1171:            ("Angle", crate::fields::field_number(angle)),
+HEAD:app/src/patterns.rs:1175:            vec![("Plane", if item.pick_names.is_empty() { plane_name(plane) } else { "Picked face" }.into()), ("Offset", crate::fields::field_number(offset))]
+HEAD:app/src/patterns.rs:1210:                    format!("Offset {} mm", crate::fields::field_number(offset))
+HEAD:app/src/patterns.rs:1255:            format!("Spacing {} mm", crate::fields::field_number(*spacing))
+HEAD:app/src/patterns.rs:1262:            format!("{label} {} mm", crate::fields::field_number(*coordinate))
+HEAD:app/src/patterns.rs:1269:            format!("Angle {} degrees", crate::fields::field_number(*angle))
+HEAD:app/src/picks.rs:171:        self.status(cx, &format!("Move {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
+HEAD:app/src/picks.rs:177:        self.status(cx, &format!("Rotate {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
+HEAD:app/src/planes.rs:41:        ("Distance", crate::fields::field_number(plane.offset)),
+HEAD:app/src/planes.rs:78:            format!("Plane distance {} mm", crate::fields::field_number(value))
+HEAD:app/src/refresh.rs:1113:                self.show_field(cx, ids!(density), Field::Density, crate::fields::field_number(item.density));
+HEAD:app/src/save_hand.rs:307:                        fields::field_number(n),
+HEAD:app/src/sketch_copies.rs:53:                let [count, spacing] = field_number::read_pair(values, Quantity::Count, Quantity::Length, hint)?;
+HEAD:app/src/sketch_tools.rs:400:        let n = super::show_number;
+HEAD:app/src/sketch_tools.rs:568:        super::field_number::read_pair(s, Quantity::Length, Quantity::Length,
+HEAD:app/src/sketch_tools/next.rs:156:                    crate::field_number::read_pair(text, Quantity::Length, Quantity::Length, message)
+HEAD:app/src/sketch_tools/next.rs:476:    let n = super::super::show_number;
+HEAD:app/src/sketch_tools/next.rs:518:    let pair = || crate::field_number::read_pair(text, Quantity::Length, Quantity::Angle, hint);
+HEAD:app/src/sketch_tools/next.rs:534:    let n = super::super::show_number;
+HEAD:app/src/sketch_tools/on_curve.rs:43:                let mut words = crate::fields::point_words(&name, at);
+HEAD:app/src/sketch_tools/path.rs:262:        Some(format!("{}. Segment {} mm at {}", crate::fields::point_words("Joined", at),
+HEAD:app/src/sketch_tools/path.rs:263:            crate::show_number(delta[0].hypot(delta[1])), relations::degrees_words(delta[1].atan2(delta[0]).to_degrees())))
+HEAD:app/src/sketch_tools/relations.rs:193:/// [`crate::fields::show_number`].
+HEAD:app/src/sketch_tools/relations.rs:281:    let shown = crate::fields::show_number(v);
+HEAD:app/src/sketch_tools/relations.rs:314:        else { format!("{} mm off {name}", crate::fields::show_number(across)) };
+HEAD:app/src/sketch_tools/relations.rs:318:            if reads_as_nothing(angle) || ["90", "-90", "180", "-180"].contains(&crate::fields::show_number(angle).as_str()) {
+HEAD:app/src/sketch_tools/relations.rs:352:        let n = crate::fields::show_number;
+HEAD:app/src/sketch_tools/tangent.rs:118:            crate::fields::show_number(radius),
+HEAD:app/src/sketch_ui.rs:614:                    let n = crate::fields::show_number;
+HEAD:app/src/sketch_ui.rs:891:/// ([`crate::fields::field_number`]; smalls1 item 10a: "60,0.000000000000000024000478382742..."
+HEAD:app/src/sketch_ui.rs:895:    let shown = |v: f64| crate::fields::field_number(v).parse::<f64>().unwrap_or(v);
+HEAD:app/src/sketch_ui.rs:896:    let pair = |p| crate::fields::computed_pair(p).map(shown);
+HEAD:app/src/sketch_ui.rs:907:            ("Centre u", crate::fields::field_number(center[0])),
+HEAD:app/src/sketch_ui.rs:908:            ("Centre v", crate::fields::field_number(center[1])),
+HEAD:app/src/sketch_ui.rs:909:            ("Width", crate::fields::field_number(size[0])),
+HEAD:app/src/sketch_ui.rs:910:            ("Height", crate::fields::field_number(size[1])),
+HEAD:app/src/sketch_ui.rs:913:            ("Centre u", crate::fields::field_number(center[0])),
+HEAD:app/src/sketch_ui.rs:914:            ("Centre v", crate::fields::field_number(center[1])),
+HEAD:app/src/sketch_ui.rs:915:            ("Diameter", crate::fields::field_number(*radius * 2.)),
+HEAD:app/src/sketch_ui.rs:930:            .map(|(caption, v)| (caption, crate::fields::field_number(v)))
+HEAD:app/src/sketch_ui.rs:932:        Kind::Fillet { radius, .. } => vec![("Radius", crate::fields::field_number(*radius))],
+HEAD:app/src/sketch_ui.rs:933:        Kind::Chamfer { size, .. } => vec![("Size", crate::fields::field_number(*size))],
+HEAD:app/src/sketch_ui.rs:934:        Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", crate::fields::field_number(*thickness))],
+HEAD:app/src/sketch_ui.rs:936:            ("Diameter", crate::fields::field_number(*diameter)),
+HEAD:app/src/sketch_ui.rs:937:            ("Depth", if *to_next { super::finish::UP_TO_NEXT.into() } else { depth.map(crate::fields::field_number).unwrap_or_else(|| super::finish::THROUGH_ALL.into()) }),
+HEAD:app/src/sketch_ui.rs:941:        Kind::Extrude { height, draft, .. } => vec![("Depth", crate::fields::field_number(height.abs())), ("Draft", crate::fields::field_number(*draft))],
+HEAD:app/src/sketch_ui.rs:942:        Kind::Revolve { angle, .. } => vec![("Angle", crate::fields::field_number(*angle))],

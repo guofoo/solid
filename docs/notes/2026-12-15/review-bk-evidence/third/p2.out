@@ -1,0 +1,57 @@
+C:trial
+   pivot line: Kept as an open path. An outline must be closed to extrude
+    Created 4 linked sketch curves
+  [trial] C-ringfree-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-70.0, -20.0, -10.0, -5.0)
+     refused: title clean True
+   pivot line: Kept as an open path. An outline must be closed to extrude
+    Created 4 linked sketch curves
+  [trial] C-ringfree-copy: typed '-30,-20; -90,-20; -90,-40; -30,-40'
+     before '-30,-20; -70,-20; -70,-40; -30,-40' after '-30,-20; -70,-20; -70,-40; -30,-40'
+     bar1 'Corners stay at -30,-20; -70,-20; -70,-40; -30,-40. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-70.0, -20.0, -10.0, -5.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [trial] C-slotmirror-seed: typed '10,14; 70,14; 76,20 ~ 70,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14' after '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar1 'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2, Symmetric: Points 1 and 9 about Line 3, Symmetric: Points 2 and 10 about Line 3, Symmetric: Points 3 and 11 about Line 3, Symmetric: Points 4 and 12 about Line 3, Symmetric: Points 5 and 13 about Line 3, Symmetric: Points 6 and 14 about Line 3. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 14.0, 50.0, 26.0) copy bounds (-5.0, 10.0, 50.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [trial] C-slotmirror-copy: typed '-20,14; -80,14; -86,20 ~ -80,26; -20,26; -14,20 ~ -20,14'
+     before '-20,14; -60,14; -66,20 ~ -60,26; -20,26; -14,20 ~ -20,14' after '-20,14; -60,14; -66,20 ~ -60,26; -20,26; -14,20 ~ -20,14'
+     bar1 'Corners stay at -20,14; -60,14; -66,20 ~ -60,26; -20,26; -14,20 ~ -20,14. Related constraints: Symmetric: Points 1 and 9 about Line 3, Symmetric: Points 2 and 10 about Line 3, Symmetric: Points 3 and 11 about Line 3, Symmetric: Points 4 and 12 about Line 3, Symmetric: Points 5 and 13 about Line 3, Symmetric: Points 6 and 14 about Line 3. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 14.0, 50.0, 26.0) copy bounds (-5.0, 10.0, 50.0, 60.0)
+     refused: title clean True
+   guide: Kept as an open path. An outline must be closed to extrude
+    Created 5 linked sketch curves
+  [trial] C-rowguide-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (50.0, -20.0, 110.0, 10.0)
+     r-files equal True 1
+     undo==start True
+D:trial
+    Dimension added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+  [trial] D-length: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Equal added. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+  [trial] D-equal: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Equal: Line 1, Line 10. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Midpoint added. Sketch 1 has 5 degrees of freedom left. Point 1 can still move
+  ERROR D:trial RuntimeError('no field Corners')

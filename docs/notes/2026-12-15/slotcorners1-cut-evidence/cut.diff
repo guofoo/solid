@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index 3254cd71..a7939fc8 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -65,7 +65,7 @@ impl Document {
+                             return Err("Changing those corners would remove or change a constraint.".into());
+                         }
+                         let actual = candidate.typed_outline(id).ok_or("The outline would be lost.")?;
+-                        if !accept(&actual) || (held && !prior.keeps_construction(candidate, id)) {
++                        if !accept(&actual) || (false && held && !prior.keeps_construction(candidate, id)) {
+                             return Err("The sketch cannot take that shape.".into());
+                         }
+                     }
