@@ -114,6 +114,9 @@ fn every_number_field_says_its_value_as_it_shows_it_accepted_or_refused() {
                     };
                     let want = if refused { previous.as_str() } else { expected };
                     let lead = format!("{label} {want}{unit}");
+                    let lead = if !refused && label == "Radius" && matches!(app.s.doc.item(id).unwrap().shape(), Some(Shape::Cone { top_radius: 0., .. })) {
+                        format!("{lead} (pointed)")
+                    } else { lead };
                     let right_words = if label == "Points" {
                         said.iter().any(|s| s.starts_with("The holes are at the points of the sketch. Press Edit points to move them."))
                     } else if refused {

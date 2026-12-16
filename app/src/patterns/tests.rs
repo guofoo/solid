@@ -618,7 +618,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
         }
         let id = app.s.inputs().rows()[0];
         assert_eq!(app.s.doc.parent_of(source), Some(id));
-        assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), label);
+        assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), if label == "Circular Pattern" { "Circular Pattern (full circle)" } else { label });
         assert!(app.ui.widget(&cx, ids!(suppressed)).visible());
         assert!(app.ui.widget(&cx, ids!(remove_feature)).visible());
         assert!(app.ui.widget(&cx, ids!(colour_row)).visible());
@@ -874,7 +874,7 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
             let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
-            assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1. Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
+            assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1 (full circle). Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
             assert!(message.contains("5 copies of"), "{message}");
@@ -1870,7 +1870,7 @@ fn the_status_counts_copies_of_the_row_not_holes() {
     for (tool, count, words, copies) in [
         (PatternTool::Linear, 2, ": 1 copy of Hole 1.", 1.),
         (PatternTool::Linear, 3, ": 2 copies of Hole 1.", 2.),
-        (PatternTool::Circular, 2, ": 1 copy of Hole 1.", 1.),
+        (PatternTool::Circular, 2, ": 1 copy of Hole 1 (full circle).", 1.),
         (PatternTool::Mirror, 2, ": 1 copy of Hole 1.", 1.),
     ] {
         let mut s = State::default();
