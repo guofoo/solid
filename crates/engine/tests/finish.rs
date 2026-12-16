@@ -804,7 +804,10 @@ fn the_worker_checks_for_supersession_at_each_drill_entry() {
         let recipe = Solid::Holes { layout: Default::default(), shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks, ends: vec![], diameter: 1., depth: None };
         let polls = std::cell::Cell::new(0);
         let err = engine.build_cancellable(&recipe, &|| { polls.set(polls.get() + 1); false }).unwrap_err();
-        assert!(err.message.contains(&format!("Copy {} does not land", good + 1)));
+        // The entry by its place in the row as given, counted from 1 (copysay1): the first is
+        // the seed's position.
+        let entry = if good == 0 { "The seed position".to_owned() } else { format!("Copy {}", good + 1) };
+        assert!(err.message.starts_with(&format!("{entry} does not land")), "{}", err.message);
         polls.get()
     };
     assert!(polls_before_miss(84) >= polls_before_miss(0) + 84);
