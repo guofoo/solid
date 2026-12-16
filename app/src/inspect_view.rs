@@ -166,18 +166,13 @@ impl App {
         self.sync_display(cx);
         self.sync_perspective(cx);
         self.sync_sketch_tools(cx);
-        for (path, tool) in [
-            (ids!(tool_select), Tool::Select),
-            (ids!(tool_move), Tool::Move),
-            (ids!(tool_rotate), Tool::Rotate),
-        ] {
-            self.ui
-                .button(cx, path)
-                .set_open_with(cx, self.s.editor.is_none() && self.s.tool == tool, Animate::No);
+        for tool in Tool::ALL {
+            let open = match tool {
+                Tool::Measure => self.s.measuring(),
+                _ => self.s.editor.is_none() && self.s.tool == tool,
+            };
+            self.ui.button(cx, tool.button()).set_open_with(cx, open, Animate::No);
         }
-        self.ui
-            .button(cx, ids!(tool_measure))
-            .set_open_with(cx, self.s.measuring(), Animate::No);
     }
 
     pub(super) fn sync_perspective(&self, cx: &mut Cx) {

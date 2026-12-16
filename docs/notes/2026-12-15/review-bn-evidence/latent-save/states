@@ -1,0 +1,7 @@
+{"step": "ask", "bar": "Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", "pick": "Diameter 1 = 20 mm", "focus": "Value", "value": "20", "sel": "0..2", "size": ""}
+{"step": "typed", "bar": "Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", "pick": "Diameter 1 = 20 mm", "focus": "Value", "value": "24", "sel": "2..2", "size": ""}
+{"step": "first", "bar": "Diameter 1 = 24 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/windows/latent-save/part.solid", "pick": "Diameter 1 = 24 mm", "focus": "viewport", "value": "24", "sel": null, "size": ""}
+{"step": "empty", "bar": "No outline selected", "pick": null, "focus": "viewport", "value": null, "sel": null, "size": ""}
+{"step": "reselect", "bar": "Diameter 1 = 24 mm", "pick": "Diameter 1 = 24 mm", "focus": "viewport", "value": "24", "sel": null, "size": ""}
+{"step": "digit", "bar": "Diameter 1 = 24 mm", "pick": "Diameter 1 = 24 mm", "focus": "Value", "value": "9", "sel": "1..1", "size": ""}
+{"step": "saved", "bar": "Diameter 1 = 9 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/windows/latent-save/part.solid", "pick": "Diameter 1 = 9 mm", "focus": "viewport", "value": "9", "sel": null, "size": ""}

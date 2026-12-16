@@ -3,7 +3,7 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-15, 15:59): v0.1 to v0.34 are done and tagged, with repair releases through
+**Status (2026-12-15, 17:39): v0.1 to v0.34 are done and tagged, with repair releases through
 v0.34.5 (2026-12-14). The architect's grade of v0.34.5 is 84 of 100 (90 passes; 88 on
 v0.34.4), given after the sixteenth by-hand session: every piece held and about forty
 volumes were right, and it found a typed size that is not reached and not said. No new
@@ -14,17 +14,18 @@ Fillet's pick says of its tangent run, N-356, a typed size in a sketch that keep
 constraints, N-361, N-362, the status bar's words, N-369, the gate of Edit Sketch,
 merged on a review that was not clean with its three open findings in the changelog,
 N-373, N-378, the names of a Loft's sides with the words for a pick on a copy, clean at
-its sixth read, N-380, N-384, and typed Corners on an outline with copies or a fillet,
-held to what nothing free has to move for, clean at its third read, N-379, N-386,
-N-388; in a last read: the toolbars that wrap, whose least width is restated from where
-the view starts, N-383; built and back with its engineer: what Sketch on Face says of a
-pick it cannot use and a closing that points at a hidden part's row, N-372, with the
-rule for a number shown narrowed, N-387; being built: Dimension asking for its value,
-N-357, N-381, N-385, an Edit Sketch that opens only on a checked answer, the first of
-two stages that replace the gate, N-382, and every sentence about a pattern's copy,
-`copysay1`; measured and waiting: a Loft between sections whose sketches face different
-ways, N-363; ruled and waiting: a refused creation that keeps its tool and its picks,
-`retry1`, N-372). Next: the repairs to a sketch's close, which waited
+its sixth read, N-380, N-384, typed Corners on an outline with copies or a fillet,
+held to what nothing free has to move for, clean at its third read, N-386, N-388, and
+the toolbars that wrap, clean at their third read with three claims of the changelog
+cut to what was measured, N-390, N-392; in review: Dimension asking for its value, the
+eight laws built, N-357, N-389, N-391; built and back with its engineer: what Sketch on
+Face says of a pick it cannot use and a closing that points at a hidden part's row,
+N-372, with the rule for a number shown narrowed, N-387; being built: an Edit Sketch
+that opens only on a checked answer, the first of two stages that replace the gate,
+N-382, every sentence about a pattern's copy, `copysay1`, and a Loft that is exact
+however each section's sketch was made, N-363; ruled and waiting: a refused creation
+that keeps its tool and its picks, `retry1`, N-372, and Section's list in a sketch,
+`sectionpick1`, N-390). Next: the repairs to a sketch's close, which waited
 for the port (N-293), the three updates to the architecture below (N-103), then v0.35. Since
 2026-12-15 the long test runs and the demo scripts go to the owner's devhub nodes (N-374, N-384).
 Assemblies, drawings and the other platforms are under Later and not started. The workers

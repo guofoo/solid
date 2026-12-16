@@ -293,16 +293,6 @@ fn owned(path: &Path) -> io::Result<bool> {
 
 impl Offer {
     pub fn label(&self, offers: &[Offer]) -> String {
-        let age = self.version.time.elapsed().unwrap_or_default().as_secs();
-        let when = match age {
-            0..60 => "less than a minute ago".to_owned(),
-            60..120 => "1 minute ago".into(),
-            120..3600 => format!("{} minutes ago", age / 60),
-            3600..7200 => "1 hour ago".into(),
-            7200..86400 => format!("{} hours ago", age / 3600),
-            86400..172800 => "1 day ago".into(),
-            _ => format!("{} days ago", age / 86400),
-        };
         let name = self
             .original
             .as_ref()
@@ -320,16 +310,7 @@ impl Offer {
                 }
             })
             .unwrap_or("Untitled".into());
-        let seconds = self
-            .version
-            .time
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs() as i64;
-        format!(
-            "Recover {name} from {when} ({})?",
-            wall_clock(makepad_civil_time::local_or_utc(seconds))
-        )
+        offer_words(&name, self.version.time)
     }
 
     pub fn claim(&self) -> io::Result<Record> {
@@ -352,6 +333,25 @@ impl Offer {
         }
         Ok(record)
     }
+}
+
+/// The offer's words for a document of this name whose copy was written at `time`.
+pub(super) fn offer_words(name: &str, time: std::time::SystemTime) -> String {
+    let age = time.elapsed().unwrap_or_default().as_secs();
+    let when = match age {
+        0..60 => "less than a minute ago".to_owned(),
+        60..120 => "1 minute ago".into(),
+        120..3600 => format!("{} minutes ago", age / 60),
+        3600..7200 => "1 hour ago".into(),
+        7200..86400 => format!("{} hours ago", age / 3600),
+        86400..172800 => "1 day ago".into(),
+        _ => format!("{} days ago", age / 86400),
+    };
+    let seconds = time.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64;
+    format!(
+        "Recover {name} from {when} ({})?",
+        wall_clock(makepad_civil_time::local_or_utc(seconds))
+    )
 }
 
 pub(super) struct Scan {

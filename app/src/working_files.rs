@@ -773,25 +773,32 @@ impl App {
 
     fn refresh_working_files(&self, cx: &mut Cx) {
         let Some(files) = &self.files else { return };
-        let offer = files.offers.first();
+        let offer = files.offers.first().map(|offer| offer.label(&files.offers));
+        let recent: Option<Vec<String>> = files
+            .showing_recent
+            .then(|| files.recent.iter().map(|e| e.label(&files.recent)).collect());
+        self.show_working_files(cx, offer.as_deref(), recent.as_deref());
+    }
+
+    /// The recovery offer's strip with these words, and the Recent list with these rows when
+    /// it is showing (toolwrap1, N-383: the toolbar table draws both at a named content).
+    pub(super) fn show_working_files(&self, cx: &mut Cx, offer: Option<&str>, recent: Option<&[String]>) {
         self.ui
             .view(cx, ids!(recovery_offer))
             .set_visible(cx, offer.is_some());
         if let Some(offer) = offer {
-            self.ui
-                .label(cx, ids!(recovery_text))
-                .set_text(cx, &offer.label(&files.offers));
+            self.ui.label(cx, ids!(recovery_text)).set_text(cx, offer);
         }
         let list = self.ui.view(cx, ids!(recent_files));
-        list.set_visible(cx, files.showing_recent && !files.recent.is_empty());
-        if files.showing_recent {
+        list.set_visible(cx, recent.is_some_and(|r| !r.is_empty()));
+        if let Some(recent) = recent {
             let mut list = list.borrow_mut().unwrap();
             list.children.clear();
-            for (index, entry) in files.recent.iter().enumerate() {
+            for (index, label) in recent.iter().enumerate() {
                 let row = cx.with_vm(|vm| {
                     WidgetRef::script_from_value(vm, self.constraint_row.as_object().into())
                 });
-                row.set_text(cx, &entry.label(&files.recent));
+                row.set_text(cx, label);
                 list.children.push((LiveId(index as u64 + 1), row));
             }
             cx.widget_tree_mark_dirty(list.widget_uid());

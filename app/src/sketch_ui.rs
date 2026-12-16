@@ -66,26 +66,44 @@ pub(super) fn loose_geometry(id: ItemId, sk: &solid_model::Sketch, matrix: M34, 
 }
 
 impl App {
+    /// The caption stays "Size" and keeps its room whatever the tool (N-370): what the field
+    /// takes is said in its hint, which costs no width.
+    fn sync_size_hint(&mut self, cx: &mut Cx) {
+        let Some(e) = &self.s.editor else { return };
+        let fillet = e.pick_session.as_ref().is_some_and(|s| s.command() == picking::PickCommand::Fillet);
+        let input = self.ui.text_input(cx, ids!(sketch_size));
+        let hint = if fillet { "radius: 3" }
+            else if e.drawing.takes_line_size() { "20 or 20 45deg" }
+            else if e.drawing.tool == SketchTool::Circle { "diameter: 12.5" }
+            else { "40 20 or 12.5" };
+        if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
+    }
+
+    /// The sketch bar's button that takes `tool`: a match with no default arm, so that a tool
+    /// added to `SketchTool` has a button before it compiles.
+    pub(crate) fn sketch_tool_button(tool: SketchTool) -> &'static [LiveId] {
+        match tool {
+            SketchTool::Line => ids!(sketch_line),
+            SketchTool::Rectangle => ids!(sketch_rectangle),
+            SketchTool::Circle => ids!(sketch_circle),
+            SketchTool::Centreline => ids!(sketch_centreline),
+            SketchTool::Slot => ids!(sketch_slot),
+            SketchTool::Path => ids!(sketch_path),
+            SketchTool::Pick => ids!(sketch_pick),
+            SketchTool::Trim => ids!(sketch_trim),
+            SketchTool::CentreRectangle => ids!(sketch_centre_rect),
+            SketchTool::Point => ids!(sketch_point),
+            SketchTool::Dimension => ids!(sketch_dimension),
+        }
+    }
+
     pub(super) fn sync_sketch_tools(&mut self, cx: &mut Cx) {
         self.sync_pattern_fields(cx);
+        self.sync_size_hint(cx);
         let Some(e) = &self.s.editor else { self.sync_pick_command(cx); return; };
         let arc = e.drawing.arc_armed();
-        let sizing_line = e.drawing.takes_line_size();
-        let caption = if sizing_line { "Length / angle" } else if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
-        let input = self.ui.text_input(cx, ids!(sketch_size));
-        let hint = if sizing_line { "20 or 20 45deg" } else { "40 20 or 12.5" };
-        if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
-        self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
-        for (path, tool) in [
-            (ids!(sketch_trim), SketchTool::Trim),
-            (ids!(sketch_point), SketchTool::Point),
-            (ids!(sketch_dimension), SketchTool::Dimension),
-            (ids!(sketch_centre_rect), SketchTool::CentreRectangle),
-            (ids!(sketch_line), SketchTool::Line), (ids!(sketch_rectangle), SketchTool::Rectangle),
-            (ids!(sketch_circle), SketchTool::Circle), (ids!(sketch_centreline), SketchTool::Centreline),
-            (ids!(sketch_slot), SketchTool::Slot), (ids!(sketch_path), SketchTool::Path), (ids!(sketch_pick), SketchTool::Pick),
-        ] {
-            self.ui.button(cx, path).set_open_with(cx, !arc && e.drawing.tool == tool, Animate::No);
+        for tool in SketchTool::ALL {
+            self.ui.button(cx, Self::sketch_tool_button(tool)).set_open_with(cx, !arc && e.drawing.tool == tool, Animate::No);
         }
         self.ui.button(cx, ids!(sketch_arc)).set_open_with(cx, arc, Animate::No);
         self.sync_pick_command(cx);

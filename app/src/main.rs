@@ -131,6 +131,9 @@ pub struct App {
     #[rust]
     files: Option<working_files::Files>,
     #[rust] clean_close: bool,
+    /// The mouse buttons down, as the window saw their presses and releases: while any is,
+    /// the toolbars keep their rows (`App::hold_toolbar_rows`).
+    #[rust] buttons_down: MouseButton,
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
     #[rust] status_said: (String, Option<refresh::StatusPieces>),
     /// Finish's whole readout survives a shorter display and a face query's answer.
@@ -250,6 +253,7 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
