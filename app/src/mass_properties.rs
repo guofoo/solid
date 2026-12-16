@@ -795,3 +795,6 @@ fn no_volume_or_mass_when_the_precision_leaves_no_significant_digit() {
     assert_eq!(s.body_mass(item), None);
     assert_eq!(s.mass_note(item), None);
 }
+
+#[cfg(test)]
+mod about;
