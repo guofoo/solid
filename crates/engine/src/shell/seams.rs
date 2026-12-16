@@ -42,6 +42,17 @@ fn short_paired_edges_are_preserved_even_with_an_unmatched_seam() {
         m.vertices.push(dvec3(0., 0., k * (1. + 1e-10)));
         m.triangles[0][2] = 4;
         assert!(closed(&m), "paired edge with seam at {k}");
+
+        // Two entire skins closer than the weld reach. Welding first
+        // makes their four paired faces look like a doubled tetrahedron.
+        let mut walls = tetra(k);
+        let shift = dvec3(1., 1., 1.) * (k * 5e-10);
+        let inner = tetra(k * (1. - 3e-9));
+        walls.vertices.extend(inner.vertices.iter().map(|p| *p + shift));
+        for [a, b, c] in inner.triangles {
+            walls.triangles.push([a + 4, c + 4, b + 4]);
+        }
+        assert!(closed(&walls), "paired edge on neighbouring skins at {k}");
     }
 }
 
