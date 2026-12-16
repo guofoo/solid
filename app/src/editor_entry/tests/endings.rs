@@ -183,7 +183,7 @@ fn deliver(app: &mut App, cx: &mut Cx, reply: Reply, action: &str, live: bool, w
 const FAILURE: &str = "Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1";
 const RENAMED: &str = "Fillet 1 failed. The face of Base is 10 mm wide beside this edge, Base edge (front / top). A 20 mm fillet needs 20 mm. Showing Base";
 
-fn cell(reason: End, reply: Reply, before: bool) {
+fn cell(reason: End, reply: Reply, before: bool, fit: Option<&mut Fit>) {
     let history = matches!(reply, Reply::Model(Mail::History));
     let face = matches!(reply, Reply::Model(_) | Reply::Rebuild(_));
     let (mut cx, mut app) = if face {
@@ -225,6 +225,10 @@ fn cell(reason: End, reply: Reply, before: bool) {
     let got = app.status_text();
     app.handle_event(&mut cx, &Event::Signal);
     let later = app.status_text();
+    if let Some(fit) = fit {
+        assert_eq!(later, expected);
+        fit.check(&app, &mut cx, &text, why);
+    }
     if face {
         reentry::hold(&mut app, &mut cx, false);
     }
@@ -245,7 +249,7 @@ fn every_end_with_every_bar_reply() {
         for &reply in &kinds {
             for before in [true, false] {
                 count += 1;
-                if std::panic::catch_unwind(|| cell(reason, reply, before)).is_err() {
+                if std::panic::catch_unwind(|| cell(reason, reply, before, None)).is_err() {
                     eprintln!("BAR RED {reason:?} {reply:?} before {before}");
                     faults.push((reason, reply, before));
                 }
@@ -255,4 +259,111 @@ fn every_end_with_every_bar_reply() {
     eprintln!("E replies {count}, {} red", faults.len());
     assert_eq!(count, 190);
     assert!(faults.is_empty(), "{faults:?}");
+}
+
+// The receipt and health pieces are the ones just delivered. Substitute
+// only the variable path/name, after testing the original words above.
+#[derive(Default)]
+struct Fit {
+    count: usize,
+    red: Vec<String>,
+}
+
+const WIDTHS: [u32; 5] = [483, 600, 760, 1000, 1320];
+fn path(n: usize) -> String {
+    let base="/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement";
+    let name = "/part.solid";
+    let full = format!("{base}{}", " machined surface finish inspection".repeat(3));
+    let result = format!("{}{name}", &full[..n - name.len()]);
+    assert_eq!(result.len(), n);
+    result
+}
+
+impl Fit {
+    fn check(&mut self, app: &App, cx: &mut Cx, reply: &str, end: &str) {
+        let parts = crate::refresh::tests::status_pieces(app);
+        let file = reply.strip_prefix("Saved ");
+        let row = ["Box 1", "Sketch 1", "Base", "Hole 1", "Fillet 1"].into_iter().find(|name| reply.contains(name));
+        let (old, variants) = if let Some(file) = file {
+            (file, [60, 159, 181, 204, 260].map(path).to_vec())
+        } else if let Some(name) = row {
+            (name, [20, 118].map(|n| format!("R{}Tail", "o".repeat(n - 5))).to_vec())
+        } else {
+            ("", vec![String::new()])
+        };
+        for variant in variants {
+            let new = reply.replace(old, &variant);
+            let said = joined(&new, end);
+            let mut pieces = parts.clone();
+            if let Some(p) = &mut pieces {
+                p.receipt = p.receipt.replace(old, &variant);
+                for r in &mut p.rows {
+                    r.words = r.words.replace(old, &variant);
+                }
+                for a in &mut p.after {
+                    *a = a.replace(old, &variant);
+                }
+                assert_eq!(p.joined(p.rows.len()), said);
+            }
+            for window in WIDTHS {
+                // The status label gets the shared line less both sides and margin.
+                let width = f64::from(window - 22);
+                let shown = app.bar_shows(cx, &said, pieces.as_ref(), width);
+                let first = new.split_whitespace().next().unwrap_or("");
+                let whole = shown.matches(end).count() == 1;
+                let begins = shown.starts_with(first);
+                let filename = file.is_none() || shown.contains("/part.solid");
+                let lines = app.bar_lines(cx, &shown, width);
+                if !whole || !begins || !filename || lines > 3 {
+                    self.red.push(format!("{window} {} {end:?} got {shown:?}", variant.len()));
+                }
+                self.count += 1;
+            }
+        }
+    }
+}
+
+#[test]
+fn every_end_as_shown() {
+    let mut fit = Fit::default();
+    let mut count = 0;
+    for &reason in End::ALL {
+        for reply in replies() {
+            for before in [true, false] {
+                cell(reason, reply, before, Some(&mut fit));
+                count += 1;
+            }
+        }
+    }
+    eprintln!("E fit {} from {count}, {} red", fit.count, fit.red.len());
+    assert_eq!((count, fit.count), (190, 1495));
+    assert!(fit.red.is_empty(), "{}", fit.red.join("\n"));
+}
+
+#[test]
+fn reviewers_paths_as_shown() {
+    let (mut cx, mut app) = pending();
+    transition::key(&mut app, &mut cx, KeyCode::Escape);
+    let mut red = 0;
+    for length in [181, 204] {
+        for fixture in ["step0", "next0"] {
+            let file = path(length).replace("next0", fixture);
+            app.receipt(&mut cx, &format!("Saved {file}"));
+            let said = app.status_text();
+            assert_eq!(said, format!("Saved {file}. Edit Sketch cancelled"));
+            for w in WIDTHS {
+                let shown = app.bar_shows(
+                    &mut cx,
+                    &said,
+                    crate::refresh::tests::status_pieces(&app).as_ref(),
+                    f64::from(w - 22),
+                );
+                eprintln!("BS fit {fixture} {length} {w} {shown}");
+                if !shown.starts_with("Saved ") || !shown.ends_with("/part.solid. Edit Sketch cancelled") {
+                    red += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(red, 0, "clipped end or filename");
 }

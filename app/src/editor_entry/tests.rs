@@ -44,6 +44,11 @@ fn fixture(way: Entry, outcome: Answer, order: Order) -> (Document, ItemId, Item
     } else {
         GUIDE.to_owned()
     };
+    guide_fixture(way, outcome, order, &guide)
+}
+
+fn guide_fixture(way: Entry, outcome: Answer, order: Order, guide: &str) -> (Document, ItemId, ItemId) {
+    let recovery = order == Recovery;
     let mut d = if way == Points {
         let (body, _) = guide.rsplit_once(", {\"id\": 7, \"name\": \"Extrude 3\"").unwrap();
         Document::from_json(&format!("{body}]}}")).unwrap()
@@ -630,6 +635,7 @@ fn free_needs_no_worker_and_a_long_name_keeps_escape() {
 mod transition;
 mod endings;
 mod reentry;
+mod jobs;
 
 #[test]
 fn a_recovered_projection_opens_at_the_built_point() {

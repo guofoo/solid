@@ -633,6 +633,8 @@ impl App {
                 s.root_builds.mark_pending(&job, worker.refines());
                 #[cfg(all(test, feature = "testtime"))]
                 let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "root").enter(0);
+                #[cfg(test)]
+                if let Some(gate) = &mut s.gate { gate.root_jobs += 1; }
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
@@ -652,6 +654,8 @@ impl App {
                 s.nested_builds.mark_pending(&job, worker.refines());
                 #[cfg(all(test, feature = "testtime"))]
                 let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "nested").enter(0);
+                #[cfg(test)]
+                if let Some(gate) = &mut s.gate { gate.nested_jobs += 1; }
                 worker.submit(job);
             }
         }

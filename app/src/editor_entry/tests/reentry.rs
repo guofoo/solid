@@ -45,7 +45,7 @@ fn rollback(app: &mut App, cx: &mut Cx, way: Entry, parent: ItemId) {
     assert!(app.command(cx, Command::RollBack));
 }
 
-fn guide_edit(app: &mut App, cx: &mut Cx, diameter: bool, hole: bool) {
+pub(super) fn guide_edit(app: &mut App, cx: &mut Cx, diameter: bool, hole: bool) {
     let first = dimensions::lookup(&app.s.display_geometry(6).unwrap().points, 2).unwrap();
     let mut captions = Vec::new();
     app.ui.widget(cx, ids!(constraint_rows)).children(&mut |_, w| captions.push(w.text()));
@@ -81,9 +81,12 @@ fn guide_edit(app: &mut App, cx: &mut Cx, diameter: bool, hole: bool) {
     );
 }
 
-fn retry(way: Entry, outcome: Answer, reason: End, delivery: Delivery, other: bool) {
+fn retry(way: Entry, outcome: Answer, reason: End, delivery: Delivery, other: bool, extra: bool) {
     let order = if matches!(outcome, Solved | Lost) { Recovery } else { After };
     let (mut doc, id, parent) = fixture(way, outcome, order);
+    if extra {
+        jobs::add_box(&mut doc);
+    }
     if outcome != Waiting {
         assert!(doc.set_extrude(2, 22., false));
     }
@@ -142,7 +145,7 @@ fn retry(way: Entry, outcome: Answer, reason: End, delivery: Delivery, other: bo
     }
 }
 
-fn matrix(delivery: Delivery) {
+fn matrix(delivery: Delivery, extra: bool) {
     let mut failed = vec![];
     let mut count = 0;
     for &outcome in Answer::ALL {
@@ -150,7 +153,7 @@ fn matrix(delivery: Delivery) {
             for &reason in End::ALL {
                 for other in [false, true] {
                     count += 1;
-                    if std::panic::catch_unwind(|| retry(way, outcome, reason, delivery, other)).is_err() {
+                    if std::panic::catch_unwind(|| retry(way, outcome, reason, delivery, other, extra)).is_err() {
                         eprintln!("RED {delivery:?} {outcome:?} {way:?} {reason:?} other {other}");
                         failed.push((way, outcome, reason, other));
                     }
@@ -158,22 +161,37 @@ fn matrix(delivery: Delivery) {
             }
         }
     }
-    eprintln!("P {delivery:?} {count}, {} red", failed.len());
+    eprintln!("P {delivery:?} extra {extra} {count}, {} red", failed.len());
     assert_eq!((count, count * Delivery::ALL.len()), (300, 900));
     assert!(failed.is_empty(), "{failed:?}");
 }
 
 #[test]
 fn ended_before_stock() {
-    matrix(Delivery::Before)
+    matrix(Delivery::Before, false)
 }
 #[test]
 fn ended_during_stock() {
-    matrix(Delivery::During)
+    matrix(Delivery::During, false)
 }
 #[test]
 fn ended_after_stock() {
-    matrix(Delivery::After)
+    matrix(Delivery::After, false)
+}
+
+#[test]
+fn extra_body_before() {
+    matrix(Delivery::Before, true)
+}
+
+#[test]
+fn extra_body_during() {
+    matrix(Delivery::During, true)
+}
+
+#[test]
+fn extra_body_after() {
+    matrix(Delivery::After, true)
 }
 
 choices!(Change, Twice, Unasked, Undo, Redo, FailAgain);
