@@ -1,0 +1,12 @@
+test a_bore_cut_downward_through_a_block_holds_its_closed_form ... ok
+test an_extrusion_downward_holds_its_closed_form_on_every_plane ... ok
+test an_l_on_the_right_plane_less_a_slot_or_holes_holds_its_closed_form_and_reads_back ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+
+   Doc-tests solid_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

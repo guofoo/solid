@@ -1,0 +1,38 @@
+start deleteSec-recent 32
+done deleteSec-recent 94393 32 Counter()
+start bushSec-recent 73
+done bushSec-recent 94905 73 Counter()
+start partSec-both 9
+done partSec-both 95765 9 Counter()
+start planeSec-both 73
+done planeSec-both 95923 73 Counter()
+start mirrorSec-both 73
+done mirrorSec-both 96868 73 Counter({('cancel_mirror', 'side'): 9})
+start mirror-both 9
+done mirror-both 97702 9 Counter()
+start deleteSec-both 81
+done deleteSec-both 97814 81 Counter({('delete_confirm', 'whole'): 9, ('delete_cancel', 'whole'): 9})
+start delete-both 9
+done delete-both 98460 9 Counter()
+start bushSec-both 97
+done bushSec-both 98597 97 Counter({('delete_confirm', 'whole'): 19, ('delete_alone', 'whole'): 19, ('delete_cancel', 'whole'): 19})
+start bush-both 81
+done bush-both 99491 81 Counter()
+start sketchSec-both 48
+done sketchSec-both 2046 48 Counter()
+start faceSketchSec-both 73
+done faceSketchSec-both 4631 73 Counter({('section_on_face', 'side'): 20, ('section_on_face', 'gone'): 13, ('section_flip', 'whole'): 8, ('section_flip', 'side'): 7})
+start faceSketch-both 9
+done faceSketch-both 7501 9 Counter()
+start fixedSec-both 73
+done fixedSec-both 8041 73 Counter({('section_on_face', 'side'): 20, ('section_on_face', 'gone'): 13, ('section_flip', 'whole'): 8, ('section_flip', 'side'): 7})
+start fixed-both 9
+done fixed-both 9465 9 Counter()
+start guideSec-both 73
+done guideSec-both 9721 73 Counter({('section_on_face', 'side'): 20, ('section_on_face', 'gone'): 13, ('section_flip', 'whole'): 8, ('section_flip', 'side'): 7})
+start guide-both 9
+done guide-both 10942 9 Counter()
+start checkingSec-both 73
+done checkingSec-both 11141 73 Counter({('section_on_face', 'side'): 20, ('section_on_face', 'gone'): 13, ('section_flip', 'whole'): 8, ('section_flip', 'side'): 7})
+start checking-both 9
+done checking-both 12368 9 Counter()

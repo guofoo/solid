@@ -89,8 +89,38 @@ just as dragging does. When the outline is no longer rectangular, the bar
 gives the point’s new position and says Width and Height are gone from
 Properties. Select a side to edit Corners. Undo restores the rectangle.
 
+**Editing Corners on linked outlines** (`slotcorners1`, decisions N-364, N-371 and N-379)
+
+Edit Corners on the original or on a copy made with Offset, Sketch
+Mirror, Row or a two-instance Ring. The other outline follows. Move
+a 50 mm wide copy with a 5 mm outward Offset by 30 mm and the original
+moves 30 mm too, still 40 mm wide. Narrow the copy to 38 mm and the
+original becomes 28 mm wide. A 5 mm Sketch Fillet keeps its radius
+and its hidden corner follows the sides.
+
+The whole list of Corners has to fit. At 8 mm wide the copy would leave
+no room for the original. The bar gives the unchanged Corners and names
+the Offset. Adding or removing a corner that would break the link also
+leaves the sketch unchanged. Undo restores a successful edit in one step.
+
 **Still open**
 
+- Typing Corners on an outline with copies or a Sketch Fillet is refused,
+  and nothing changes, wherever something else in the drawing that nothing
+  holds would have to move for it: a mirror's centreline, a Ring's centre, a
+  Row's direction line, a line tied to the outline by a Length, an Equal or
+  a Midpoint, a line drawn from one of its corners, a tangent circle whose
+  radius is free, an outline riding on it that has no sizes of its own. To
+  widen a mirrored outline, for example, type the corner's U or V
+  coordinate or place a Length dimension on the side. You can also fix the
+  centreline first.
+- One such refusal (a tangent circle held by a diameter, lowered) says "The
+  edit requires other points to move." where the others say the sketch
+  cannot take that shape. A refusal lists the outline's Symmetric or
+  Tangent relations, not the relation that stands in the way.
+- Some slanted copies need more than the six decimal places shown in
+  Corners. For example, a copy in a three-instance Ring can refuse the
+  very corners reached by placing a Length dimension on its side.
 - A size typed and not ended with Return is applied when Finish Sketch is
   pressed, and the bar then gives the sketch's summary without saying what
   became of the outline ("The centre moved to …"). The file holds the new
@@ -98,12 +128,6 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 - “Related constraints” can omit the constraint that prevents the edit
   and name one that does not. The bar lists Horizontal and Vertical ties
   only when it has no other constraint to name.
-- Typing Corners on an outline that has copies (Offset, Mirror, Row or
-  Ring), on the outline those copies were made from, or on one with a
-  Sketch Fillet is refused where a dimension placed by hand reaches the
-  same shape. The bar says the sketch cannot take that shape and nothing
-  changes. (A slot on its own takes typed Corners. A line here said it
-  did not: that came from a fault in the review's script, decision N-364.)
 - When a sketch outline follows a part edge, a refusal gives the shape
   drawn on screen while Properties shows the stored points. The bar can
   say a corner stays at 115 mm while Properties reads 100 mm.

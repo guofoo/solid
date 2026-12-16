@@ -1,0 +1,12 @@
+build 0 30s cargo build --release --offline -p solid -p solid-remote-client
+guards 0 608s cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines:: tests::toolbar_wrap::
+working 0 83s cargo test --release --offline -p solid -- working_files:: delete_question::
+demos 0 104s tools/gate/demos.sh demos/v0.3.sh demos/v0.8.sh demos/v0.10.sh demos/v0.12.sh demos/v0.33.sh
+intact 0 277s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole_on_the_window_from_the_least_width tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table tests::toolbar_wrap::the_view_does_not_move_until_the_last_button_is_up
+least 101 14s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole_on_the_window_from_the_least_width
+strip 101 7s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table
+again 101 8s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until_the_last_button_is_up
+newbar 101 7s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table
+line 101 10s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table
+removed 101 7s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table
+restored 0 17s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole_on_the_window_from_the_least_width tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table tests::toolbar_wrap::the_view_does_not_move_until_the_last_button_is_up
