@@ -706,7 +706,7 @@ impl Document {
     /// ([`Document::saved_pick`]): its visible text, or that it was saved with none, and the
     /// mark "(owner removed)" once where an owner is gone (N-223, N-238, N-254).
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        let face = |face: &solid_engine::SurfaceName, saved_curve: Option<&str>| self.face_words(pick, face, saved_curve, face_up, None);
+        let face = |face: &solid_engine::SurfaceName, saved_curve: Option<&str>| self.face_words(pick, face, saved_curve, face_up, None, None);
         pick.words(face).unwrap_or_else(|| self.saved_pick(pick).words())
     }
 
@@ -741,7 +741,7 @@ impl Document {
     /// (an owner gone and recorded nowhere): then only the text stored with the pick is known,
     /// and it is of no known form (N-223).
     pub(crate) fn pick_words_now(&self, pick: &solid_engine::PickName) -> Option<String> {
-        pick.words(|face, saved_curve| self.face_words(pick, face, saved_curve, None, None))
+        pick.words(|face, saved_curve| self.face_words(pick, face, saved_curve, None, None, None))
     }
 
     /// One face's words for a pick's description. A face along a sketch curve its sketch no
@@ -749,14 +749,21 @@ impl Document {
     /// by the label saved with the pick or the stand-in "Curve N": decided from the face's
     /// curve and the sketch, never from words (N-223).
     pub(crate) fn face_words(&self, pick: &solid_engine::PickName, face: &solid_engine::SurfaceName, saved_curve: Option<&str>,
-        face_up: Option<f64>, absent: Option<&str>) -> Option<solid_engine::FaceWords> {
-        // A copy of a repeat that is no longer in the document (Delete's "only" answer: copysay1)
-        // has no words now: its kind went with it and the file keeps only its label, so the pick
-        // is said from the words saved with it, which the maker wrote as the repeat left
-        // (N-397, `remember_removed_names`), marked as removed ([`Document::saved_pick`]),
-        // never as the original it no longer is.
-        if face.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()) { return None; }
-        let owner = self.item(face.item);
+        face_up: Option<f64>, absent: Option<&str>, leaving: Option<&HashSet<ItemId>>) -> Option<solid_engine::FaceWords> {
+        // During a splice the row is still in the vector. Describe the same
+        // pick as just after the splice, without consulting an Undo snapshot.
+        let here = |id| !leaving.is_some_and(|rows| rows.contains(&id));
+        let repeat = |id| {
+            if here(id) {
+                if let Some(live) = self.repeat_name(id) { return Some(live); }
+            }
+            let old = pick.removed_repeats.get(&id)?;
+            Some(solid_engine::RepeatName { label: format!("{} (removed)", old.label), kind: old.kind })
+        };
+        // A missing kind makes the entire old sentence the only witness.
+        // FaceWords would silently omit a slot it couldn't name.
+        if face.slots().iter().any(|&(id, _)| repeat(id).is_none()) { return None; }
+        let owner = self.item(face.item).filter(|_| here(face.item));
         let label = match owner {
             Some(item) => item.name.clone(),
             None => format!("{} (removed)", pick.removed_owners.get(&face.item)?),
@@ -788,7 +795,7 @@ impl Document {
             let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
             Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
         });
-        Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| self.repeat_name(repeat)))
+        Some(solid_engine::FaceWords::new(face, &label, curve, up, repeat))
     }
 
     /// A repeat's name and its kind (`Kind::repeat_kind`), from which the words for its
@@ -826,29 +833,32 @@ impl Document {
         });
     }
 
-    /// Capture each surviving copy pick while all its owners are still here
-    /// (N-397). A group's Undo snapshot may predate a rename or the repeat
-    /// itself. Leave earlier losses alone: only the file knows their words.
+    /// Each loss adds to the same pick, including a loss after another
+    /// owner has gone (N-410). Keep the last sentence for earlier readers.
+    /// Never replace an older file's only witness if a record is missing.
     fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
-        let labels: HashMap<_,_> = self.items.iter().filter(|i|removed.contains(&i.id))
-            .map(|i|(i.id,i.name.clone())).collect();
         for at in 0..self.items.len() {
             if removed.contains(&self.items[at].id) { continue; }
             for slot in 0..self.items[at].pick_names.len() {
                 let Some(pick) = &self.items[at].pick_names[slot] else { continue };
-                let mut faces = pick.faces.iter().chain(pick.ends.iter().flatten());
-                if !faces.any(|f| f.slots().iter().any(|(id, _)| labels.contains_key(id))) { continue; }
-                if self.pick_owner_removed(pick) { continue; }
-                if let Some(words) = self.pick_words_now(pick) {
-                    self.items[at].pick_names[slot].as_mut().unwrap().description = words;
+                let mut faces: Vec<_> = pick.faces.iter().chain(pick.ends.iter().flatten()).collect();
+                let slots: HashSet<_> = faces.iter().flat_map(|face| face.slots()).map(|(id, _)| id).collect();
+                let mut changed = None;
+                while let Some(face) = faces.pop() {
+                    faces.extend(&face.parents);
+                    let id = face.item;
+                    if !removed.contains(&id) { continue; }
+                    let Some(row) = self.repeat_name(id) else { continue };
+                    let name = changed.get_or_insert_with(|| pick.clone());
+                    name.removed_owners.insert(id, row.label.clone());
+                    if slots.contains(&id) { name.removed_repeats.insert(id, row); }
                 }
-            }
-        }
-        for name in self.items.iter_mut().flat_map(|i|i.pick_names.iter_mut().flatten()) {
-            let mut faces: Vec<_> = name.faces.iter().chain(name.ends.iter().flatten()).collect();
-            while let Some(f) = faces.pop() {
-                if let Some(label) = labels.get(&f.item) { name.removed_owners.insert(f.item,label.clone()); }
-                faces.extend(&f.parents);
+                let Some(mut name) = changed else { continue };
+                if !slots.is_empty() {
+                    let words = name.words(|f, curve| self.face_words(&name, f, curve, None, None, Some(removed)));
+                    if let Some(words) = words { name.description = words; }
+                }
+                self.items[at].pick_names[slot] = Some(name);
             }
         }
     }

@@ -260,8 +260,11 @@ impl Document {
                             .collect();
                         while let Some(face) = names.pop() {
                             if result.omitted.contains(&face.item) {
+                                // For an ordinary edge keep the cap orientation
+                                // captured on the body that is now unavailable.
+                                let words = if pick.on_copy() { self.pick_description(pick) } else { pick.description.clone() };
                                 reason = BuildError::about_feature(&item.name, format_args!(
-                                    "{} is not there because {} failed", pick.description, self.item(face.item).map_or("its input", |i| i.name.as_str())
+                                    "{} is not there because {} failed", words, self.item(face.item).map_or("its input", |i| i.name.as_str())
                                 ));
                                 break;
                             }

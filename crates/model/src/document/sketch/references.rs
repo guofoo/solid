@@ -299,7 +299,7 @@ impl Document {
         // A live bore alone cannot name a rim on a removed copy. Use the
         // same saved pick as the other dimensions and the rebuild notice.
         if name.faces.iter().any(|f| f.slots().iter().any(|&(id, _)| self.item(id).is_none())) {
-            return self.saved_pick(name).words();
+            return self.pick_description(name);
         }
         for face in &name.faces {
             let Some(item) = self.item(face.item) else { continue };

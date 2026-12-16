@@ -15,6 +15,9 @@ pub struct FinishEdges {
     pub points: Vec<P3>,
     /// Each edge's lasting name, where it has one.
     pub names: Vec<Option<PickName>>,
+    /// The single pick as displayed, including an older file's removal
+    /// mark. Do not put that mark into the pick returned to the editor.
+    picked: Option<String>,
     /// The body the feature rounds, as the feature's first pick saw it, and its name.
     pub input: ItemId,
     pub input_name: String,
@@ -132,11 +135,7 @@ impl FinishEdges {
         let words = match (self.points.len(), &found[..]) {
             (1, &[edge]) => input.and_then(|mesh| mesh.edge_description(edge)).map(str::to_owned),
             _ => None,
-        }.or_else(|| match &self.names[..] {
-            // Its stored name's words (FinishEdges::edge_words before refgone2 moved it).
-            [Some(name)] => Some(name.description.clone()),
-            _ => None,
-        });
+        }.or_else(|| self.picked.clone());
         let picked = match words {
             Some(words) => format!("1 edge picked: {words}"),
             None => format!("{} picked", edges(self.points.len())),
@@ -411,8 +410,8 @@ impl Document {
     pub fn edge_words(&self, name: Option<&PickName>, point: P3) -> String {
         match name {
             None => format!("the edge through {}, {}, {}", point[0], point[1], point[2]),
-            Some(n) if self.pick_words_now(n).is_some() => n.description.clone(),
-            Some(n) => self.saved_pick(n).words(),
+            Some(n) if !n.on_copy() && self.pick_words_now(n).is_some() => n.description.clone(),
+            Some(n) => self.pick_description(n),
         }
     }
 
@@ -439,7 +438,12 @@ impl Document {
         for name in names.iter_mut().flatten() {
             if let Some(words) = self.pick_words_now(name) { name.description = words; }
         }
+        let picked = match &names[..] {
+            [Some(name)] => Some(self.pick_description(name)),
+            _ => None,
+        };
         Some(FinishEdges {
+            picked,
             name: item.name.clone(), kind, every: points.is_empty(), points, names, input_name: input.name.clone(),
             input: input.id, input_pose: (input.position, input.rotation),
         })
@@ -488,10 +492,11 @@ impl Document {
                 }
                 let mut one = PickName::new(vec![face.clone()], String::new());
                 one.removed_owners = end.name.removed_owners.clone();
+                one.removed_repeats = end.name.removed_repeats.clone();
                 // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
                 // no name to give: the face is said along a curve no longer in its sketch, as
                 // the face's curve and the sketch say (N-223).
-                one.words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch")))
+                one.words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch"), None))
                     .unwrap_or_else(|| "a face that is no longer made".to_owned())
             }).collect();
             at.dedup();

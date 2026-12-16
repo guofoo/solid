@@ -130,6 +130,9 @@ impl UnheldEnd {
             for face in &end.gone { if !record.gone.contains(face) { record.gone.push(face.clone()); } }
             record.split |= end.split;
             for (item, owner) in &end.name.removed_owners { record.name.removed_owners.entry(*item).or_insert_with(|| owner.clone()); }
+            for (item, repeat) in &end.name.removed_repeats {
+                record.name.removed_repeats.entry(*item).or_insert_with(|| repeat.clone());
+            }
         }
         for record in &mut out {
             let gone = record.gone.clone();

@@ -1,8 +1,21 @@
 //! File version 13. Persist document IDs and generating roles, never kernel indices.
 use super::{quoted, Kind, Value};
-use solid_engine::{PickName, SurfaceName};
+use solid_engine::{PickName, RepeatKind, RepeatName, SurfaceName};
 
 pub(super) const SINCE: u64 = 13;
+
+// File spellings are independent of enum discriminants. Read and write
+// use the same closed list, including the unnumbered fallback.
+fn repeat_key(kind: RepeatKind) -> &'static str {
+    match kind {
+        RepeatKind::Uncounted => "uncounted",
+        RepeatKind::Mirror => "mirror",
+        RepeatKind::LinearRow => "linear_row",
+        RepeatKind::LinearGrid => "linear_grid",
+        RepeatKind::Circular => "circular",
+        RepeatKind::SketchPoints => "sketch_points",
+    }
+}
 
 fn fields(f: &SurfaceName) -> String {
     let mut out = format!(r#""item":{},"role":{}"#, f.item, quoted(&f.role));
@@ -47,6 +60,12 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
                     format!(r#","removed_owners":[{}]"#,pairs.join(","))
                 };
+                let repeats = if n.removed_repeats.is_empty() { String::new() } else {
+                    let entries = n.removed_repeats.iter().map(|(id, repeat)| {
+                        format!("[{id},{},{}]", quoted(&repeat.label), quoted(repeat_key(repeat.kind)))
+                    }).collect::<Vec<_>>();
+                    format!(r#","removed_repeats":[{}]"#, entries.join(","))
+                };
                 let centre = if n.is_centred() { r#","centred":true"# } else { "" };
                 let distance=n.edge_distance().map(|v|format!(r#","edge_distance":{v:?}"#)).unwrap_or_default();
                 let anchor = n.anchor().map(|p|format!(r#","anchor":{p:?}"#)).unwrap_or_default();
@@ -79,7 +98,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{distance}{centre}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{repeats}{distance}{centre}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -191,6 +210,19 @@ pub(super) fn read(
                 for pair in removed.as_arr().ok_or_else(bad)? {
                     let [id,label] = pair.as_arr().ok_or_else(bad)? else { return Err(bad()) };
                     name.removed_owners.insert(id.as_u64().ok_or_else(bad)?,label.as_str().ok_or_else(bad)?.to_owned());
+                }
+            }
+            if let Some(repeats) = v.get("removed_repeats") {
+                for entry in repeats.as_arr().ok_or_else(bad)? {
+                    let [id, label, key] = entry.as_arr().ok_or_else(bad)? else { return Err(bad()) };
+                    let id = id.as_u64().ok_or_else(bad)?;
+                    let label = label.as_str().ok_or_else(bad)?.to_owned();
+                    let key = key.as_str().ok_or_else(bad)?;
+                    let kind = RepeatKind::ALL.into_iter().find(|&k| repeat_key(k) == key).ok_or_else(bad)?;
+                    if name.removed_owners.get(&id) != Some(&label)
+                        || name.removed_repeats.insert(id, RepeatName { label, kind }).is_some() {
+                        return Err(bad());
+                    }
                 }
             }
             if let Some(ends) = v.get("ends") {
