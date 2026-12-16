@@ -180,7 +180,7 @@ fn every_caller_of_commit_fields_stops_on_refused() {
         ("app/src/file_commands.rs", "allow_close", "the close or quit is not allowed"),
         ("app/src/commands.rs", "execute_command", "the command is not run"),
         ("app/src/main.rs", "dismiss_dimension_inspector", "the inspector stays"),
-        ("app/src/dimensions/ask.rs", "ask_take", "Tab or the Size field's number: the text stays in the ask's Value field with the focus and the gate's sentence, and nothing more is done"),
+        ("app/src/dimensions/ask.rs", "ask_take", "Tab in the ask's Value or Size field: the text stays in the ask's Value field with the focus and the gate's sentence, and nothing more is done"),
         ("app/src/field_choices.rs", "open_field_choice", "the choices do not open"),
         ("app/src/dimension_edit.rs", "commit", "a test: asserts Taken"),
         ("app/src/dimension_edit.rs", "a_queued_whole_field_replacement_follows_the_pick_and_uses_the_new_field_width", "a test: asserts Taken"),

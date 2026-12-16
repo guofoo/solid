@@ -357,15 +357,17 @@ impl App {
     }
 
     /// The ask's text taken as its Return takes it, through the Value field's door
-    /// (`commit_fields`, which asks the editor's gate first): Tab in Value (law 3).
+    /// (`commit_fields`, which asks the editor's gate first): Tab in Value or Size (law 3).
     fn ask_take(&mut self, cx: &mut Cx) -> bool {
         let Some((_, key)) = self.ask_field() else { return false };
         let input = self.ui.text_input(cx, &[key]);
         let uid = input.widget_uid();
         let text = input.text();
         let actions = cx.capture_actions(|cx| cx.widget_action(uid, TextInputAction::Returned(text, Default::default())));
-        // A refusal by the gate keeps the text in Value, with the focus and its sentence.
-        let _ = self.commit_fields(cx, Some(&actions)) == FieldCommit::Refused;
+        if self.commit_fields(cx, Some(&actions)) == FieldCommit::Refused {
+            // The gate keeps the text in Value, with the focus and its sentence.
+            return true;
+        }
         true
     }
 
