@@ -176,7 +176,7 @@ struct Carets {
 }
 fn carets(w: &Win) -> Carets {
     let selection = |k| {
-        let s = w.app.ui.text_input(&w.cx, &[k]).selection();
+        let s = TextInputRef::selection(&w.app.ui.text_input(&w.cx, &[k]));
         (s.start().index, s.end().index)
     };
     Carets {
@@ -950,14 +950,14 @@ fn bn_framed_row() {
                 let middle = (observe(&w), carets(&w));
                 w.type_text("40");
                 let Trial(seen, bytes, positions) = finish(&mut w, false);
-                eprintln!("BN row {sender:?} draw={redraw} held={held} {middle:?} {seen:?}");
+                eprintln!("BN sketch button {sender:?} draw={redraw} held={held} {middle:?} {seen:?}");
                 files.push((bytes, seen, positions, middle));
             }
             if files[0] != files[1] || files[0].1.disk != [(4, 42.059482)] {
                 unequal.push((sender, redraw));
             }
             eprintln!(
-                "BN row {sender:?} draw={redraw} equal={}",
+                "BN sketch button {sender:?} draw={redraw} equal={}",
                 files[0] == files[1]
             );
         }
