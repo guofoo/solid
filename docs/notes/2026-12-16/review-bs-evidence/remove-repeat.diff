@@ -1,0 +1,11 @@
+--- a/app/src/editor_entry.rs
++++ b/app/src/editor_entry.rs
+@@ -280,7 +280,7 @@
+             return self.status(cx, "Select a sketch in the tree to edit it");
+         }
+         if let Some(entry) = &self.s.entry {
+-            let Some(reason) = self.s.entry_ended(entry) else { return };
++            let Some(reason) = self.s.entry_ended(entry) else { return self.cancel_entry(cx, "Edit Sketch cancelled") };
+             self.visit_notice = Some(reason.words().into());
+         }
+         let name = &self.s.doc.item(id).unwrap().name;

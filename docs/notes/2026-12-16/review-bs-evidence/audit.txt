@@ -1,0 +1,53 @@
+starts, quits, paths 223 223 223
+unmatched Counter() Counter()
+direct quit commands confirmed in own app logs 223
+versions Counter({'/Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release': 195, '/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release': 23, '/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/head/target/release': 5})
+replays 21 21 0 21 0 0
+side 81 81 0 0 0 0
+measured 6 6 0 0 5 6
+stair 6 6 0 0 0 0
+guide 6 6 0 0 5 0
+rimedge 6 6 0 0 0 0
+operand 11 11 0 0 0 0
+disk 6 6 0 0 0 0
+stairdisk 2 2 0 0 0 0
+stair 54715 21 2
+early-fillet-after 22.5 [[6, 7, 8]] 100.0
+early-fillet-before 22.5 [[6, 7, 8]] 100.0
+early-fillet-during 22.5 [[6, 7, 8]] 100.0
+early-named-after -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 45.0
+early-named-during 22.5 [[6, 7, 8]] 100.0
+main-control-release -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+main-escape-release -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+main-fillet-after 22.5 [[6, 7, 8]] 100.0
+main-fillet-before -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 45.0
+main-fillet-during -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 44.99999999999999
+main-finish-release -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+main-named-after -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 45.0
+main-named-during -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 44.99999999999999
+main-select-release -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+main-shell-after -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 45.0
+near-both-after -4.9999999999999964 [[5, 5, 9], [6, 7, 9]] 45.0
+near-cancel-during -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 44.99999999999999
+near-chamfer-after 22.5 [[6, 7, 8]] 100.0
+near-chamfer-during 22.5 [[6, 7, 8]] 100.0
+near-cut-after 22.5 [[6, 7, 9]] 100.0
+near-cut-during 22.5 [[6, 7, 9]] 100.0
+near-double-after 22.5 [[6, 7, 9]] 100.0
+near-hole-after 22.5 [[6, 7, 8]] 100.0
+near-hole-during 22.5 [[6, 7, 8]] 100.0
+near-roll-after 22.5 [[6, 7, 8]] 100.0
+near-shell-after -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 45.0
+near-shell-during 22.5 [[6, 7, 8]] 100.0
+near-suppress-after 22.5 [[6, 7, 8]] 100.0
+onpoint-fillet-before 22.5 [[6, 7, 8]] 100.0
+onpoint-fillet-during 22.5 [[6, 7, 8]] 100.0
+onpoint-named-after -4.9999999999999964 [[5, 5, 8], [6, 7, 8]] 45.0
+outpoint-fillet-before -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+outpoint-fillet-during -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+pair-double-after -4.9999999999999964 [[5, 5, 9], [6, 7, 9]] 12.0
+retry-control-release 22.5 [[6, 7, 8]] 100.0
+retry-escape-diam 22.5 [[5, 5, 8], [6, 7, 8]] 75.0
+retry-escape-release -4.9999999999999964 [[6, 7, 8]] 44.99999999999999
+retry-repeat-release 22.5 [[6, 7, 8]] 100.0
+retry-select-release -4.9999999999999964 [[6, 7, 8]] 44.99999999999999

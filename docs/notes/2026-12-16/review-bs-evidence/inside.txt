@@ -1,0 +1,55 @@
+START inside-reopen pid 77037 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+first inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+one inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+two inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '12')]
+QUIT inside-reopen pid 77037 exit 0 gone True
+START inside-control pid 77131 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 12 14
+first inside BAR: Dimension: click another line, a point, a support edge or empty space for length. FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+pending inside BAR: Undo edit to Sketch 3. Selected Sketch 3 FIELDS: [('name', 'Sketch 3')]
+last inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '12')]
+focus control 12
+typed inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '18')]
+made inside BAR: Length 1 = 18 mm. Sketch 3 has 2 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '18')]
+INSIDE control {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 18.0} ['100 x 18 x 3 mm, volume 5400 mm3']
+QUIT inside-control pid 77131 exit 0 gone True
+START inside-far pid 77360 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 12 14
+first inside BAR: Dimension: click another line, a point, a support edge or empty space for length. FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+pending inside BAR: Checking support edges: the sketch can be changed when they are checked FIELDS: [('name', 'Sketch 3')]
+last inside BAR: Dimension: click a different point or line FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+focus far None
+typed inside BAR: Dimension: click a different point or line FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+made inside BAR: Dimension: click a different point or line FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+INSIDE far {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT inside-far pid 77360 exit 0 gone True
+START inside-redo pid 77555 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 12 14
+first inside BAR: Dimension: click another line, a point, a support edge or empty space for length. FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+pending inside BAR: Checking support edges: the sketch can be changed when they are checked FIELDS: [('name', 'Sketch 3')]
+last inside BAR: Dimension: click a different point or line FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+focus redo None
+typed inside BAR: Dimension: click a different point or line FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+made inside BAR: Dimension: click a different point or line FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+INSIDE redo {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 14.0} ['100 x 14 x 3 mm, volume 4200 mm3']
+QUIT inside-redo pid 77555 exit 0 gone True
+START inside-ctrl pid 77766 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 12 16
+READBACK 12 14
+pending inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '14')]
+last inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+focus ctrl None
+typed inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+made inside BAR: A line outline needs at least three corners FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+INSIDE ctrl {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT inside-ctrl pid 77766 exit 0 gone True
+START inside-return pid 78024 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 12 16
+READBACK 12 14
+pending inside BAR: Length 1 = 14 mm. Sketch 3 has 2 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '14')]
+last inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+focus return None
+typed inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+made inside BAR: A line outline needs at least three corners FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '14')]
+INSIDE return {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 14.0} ['100 x 14 x 3 mm, volume 4200 mm3']
+QUIT inside-return pid 78024 exit 0 gone True

@@ -1,0 +1,52 @@
+START plus-labelplain pid 79464 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+pre inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+tap0 inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+FOCUSED []
+tap1 inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '12')]
+FOCUSED [('153', 'body.1.property_scroll.props.param0_row.param0', '12', 'focusable,focused,editable')]
+QUIT plus-labelplain pid 79464 exit 0 gone True
+START plus-labelchange pid 79609 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+pre inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+tap0 inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+FOCUSED []
+tap1 inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+FOCUSED []
+QUIT plus-labelchange pid 79609 exit 0 gone True
+START plus-hole pid 79936 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+request part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+firstClick inside BAR: Point added FIELDS: [('name', 'Sketch 3')]
+HOLE {'id': 12, 'at': [-66.0, -27.0]}
+QUIT plus-hole pid 79936 exit 0 gone True
+START plus-other pid 80150 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+request part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 1. Esc cancels. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+QUIT plus-other pid 80150 exit 0 gone True
+START plus-value pid 80307 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+request part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK 2 12
+field part BAR: Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '12'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Fillet cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Fillet cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT plus-value pid 80307 exit 0 gone True
+START plus-save pid 80458 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+request part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/plus-save/part.solid FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/plus-save/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT plus-save pid 80458 exit 0 gone True
+START plus-focusready pid 80795 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+request part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Sketch 3b
+draft part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Checking support edges for Sketch 3. Esc cancels. Edit cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3')]
+QUIT plus-focusready pid 80795 exit 0 gone True

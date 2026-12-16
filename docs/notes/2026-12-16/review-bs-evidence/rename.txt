@@ -1,0 +1,8 @@
+START mainrepeat-rename pid 81465 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Renamed
+between part BAR: Renamed to Renamed FIELDS: [('name', 'Renamed'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Renamed')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Renamed')]
+QUIT mainrepeat-rename pid 81465 exit 0 gone True

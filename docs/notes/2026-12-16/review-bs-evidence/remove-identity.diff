@@ -1,0 +1,11 @@
+--- a/app/src/editor_entry.rs
++++ b/app/src/editor_entry.rs
+@@ -204,7 +204,7 @@
+     pub(super) fn second_on(&mut self, way: Entry, id: ItemId, heading: bool, count: u32) -> bool {
+         self.unclaimed = false;
+         let target = (way, id, heading);
+-        let second = count > 1 && self.tree == Some(target);
++        let second = count > 1 && self.tree.is_some();
+         self.tree = (!second).then_some(target);
+         second
+     }
