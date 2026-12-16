@@ -133,7 +133,7 @@ impl Table {
     }
 }
 
-fn failure(holder: Holder, pick: &str) -> String {
+fn failure(holder: Holder, pick: &str, part_gone: bool) -> String {
     let gone = format!("{pick} is gone.");
     match holder {
         Holder::Fillet | Holder::Chamfer | Holder::Shell | Holder::Hole =>
@@ -141,14 +141,20 @@ fn failure(holder: Holder, pick: &str) -> String {
         Holder::Direction => format!("Pattern: {gone} Choose X, Y or Z in Direction, or recreate the pattern with another edge."),
         Holder::MirrorFace => format!("Mirror: {gone} Choose Front, Top or Right in Plane, or recreate the mirror with another face."),
         Holder::UpToFace => format!("Up to Face: {gone} Pick a flat face and set End to Up to Face again."),
+        // When the supporting part itself is missing, both rows report
+        // the missing support before a face can be looked up.
+        Holder::Sketch | Holder::Plane if part_gone => {
+            let who = if holder == Holder::Sketch { "Sketch 2" } else { "Plane 1" };
+            format!("{who}: {gone} | Extrude 2 waits for Sketch 2, which failed: {who}: {gone}")
+        }
         Holder::Sketch => format!("Sketch 2: {gone} Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: {gone} Pick a flat face."),
         Holder::Plane => format!("Plane 1: {gone} Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: Plane 1: {gone} Pick a flat face."),
     }
 }
 
 /// Each notice in full, including the reporting row and any waiting row.
-fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, removed: &str, before: &solid_model::Item) {
-    let gone = failure(Holder::of(&before.kind).unwrap(), removed);
+fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, removed: &str, before: &solid_model::Item, way: Way) {
+    let gone = failure(Holder::of(&before.kind).unwrap(), removed, way == Way::DeletePart);
     t.eq(cell, "the notice, removed", Some(notices(d)), &gone);
     t.eq(cell, "Properties, removed", shown(d, holder), &removed);
 
@@ -179,7 +185,7 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the grid");
-        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)", &before);
+        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)", &before, Way::RemoveFeature);
     }
     // Finding 2: a repeat renamed since the pick is called by its name at the removal.
     {
@@ -190,7 +196,7 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the row");
-        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall", &before);
+        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall", &before, Way::RemoveFeature);
     }
     // A file that arrives with the repeat already gone (removed by an earlier version) has only
     // its saved words, and they stay as saved, that version's number among them.
@@ -203,7 +209,7 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         let back = Document::from_json(&d.to_json()).unwrap();
         t.eq(cell, "saved again", stored(&back, 5), old);
         t.eq(cell, "Properties", shown(&d, 5), &format!("{old} (owner removed)"));
-        t.eq(cell, "the notice", Some(notices(&d)), &failure(Holder::Chamfer, &format!("{old} (owner removed)")));
+        t.eq(cell, "the notice", Some(notices(&d)), &failure(Holder::Chamfer, &format!("{old} (owner removed)"), false));
     }
     t.end(2 * (1 + AFTER) + 3);
 }
@@ -287,7 +293,7 @@ fn an_unrecorded_repeat_leaves_only_the_whole_earlier_sentence() {
         }
         t.eq(stage, "saved", stored(&d, 6), old);
         t.eq(stage, "Properties", shown(&d, 6), &said);
-        t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, &said));
+        t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, &said, false));
         let line = d.finish_edges(6).unwrap().stored_words(None, solid_model::FinishAnswer::Failed);
         t.eq(stage, "picked edge", Some(line), &format!("1 edge picked: {said}. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails"));
     }
@@ -498,7 +504,7 @@ fn a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder() {
                         continue;
                     }
                     let gone = removed_words(repeat, holder, label, way);
-                    after_leaving(&mut t, &cell, &mut d, holder_id, &now, &gone, &before);
+                    after_leaving(&mut t, &cell, &mut d, holder_id, &now, &gone, &before, way);
                 }
             }
         }
@@ -527,7 +533,7 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 let gone = removed_words(Repeat::Grid, holder, "Stops", way);
                 t.eq(&cell, "saved on removal", stored(&d, id), &gone);
                 t.eq(&cell, "Properties", shown(&d, id), &gone);
-                t.eq(&cell, "notice", Some(notices(&d)), &failure(holder, &gone));
+                t.eq(&cell, "notice", Some(notices(&d)), &failure(holder, &gone, way == Way::DeletePart));
                 assert!(d.undo());
                 t.eq(&cell, "Undo, the whole file", Some(d.to_json()), &before);
                 assert!(d.redo());
@@ -595,7 +601,7 @@ fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     let back = Document::from_json(&d.to_json()).unwrap();
     for (at, doc) in [("changed sentence", &d), ("reopened", &back)] {
         t.eq(at, "shown", shown(doc, 5), two);
-        t.eq(at, "notice", Some(notices(doc)), &failure(Holder::Chamfer, two));
+        t.eq(at, "notice", Some(notices(doc)), &failure(Holder::Chamfer, two, false));
         t.eq(at, "stored", stored(doc, 5), "earlier sentence");
     }
     t.end(12);
