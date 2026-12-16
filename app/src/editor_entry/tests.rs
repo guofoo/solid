@@ -353,13 +353,17 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
             button(&mut app, &mut cx, ids!(sketch_dimension));
         }
         let saved = Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
-        let value = features::sketch(&saved, id)
+        let made = features::sketch(&saved, id)
             .unwrap()
             .constraints
             .iter()
-            .filter(|(key, _)| !old.iter().any(|(k, _)| k == key))
-            .find_map(|(_, c)| dimensions::value(*c));
-        assert_eq!(value, Some(if diameter { 75. } else { 22.5 }), "{}", app.status_text());
+            .find(|(key, c)| dimensions::value(*c).is_some() && !old.iter().any(|(k, _)| k == key))
+            .map(|(_, c)| *c);
+        if diameter {
+            assert_eq!(made, Some(solid_engine::Constraint::DiameterToLine(2, 7, 75.)), "{}", app.status_text());
+        } else {
+            assert!(matches!(made, Some(solid_engine::Constraint::DistanceToLine(2, _, 22.5))), "{made:?}");
+        }
         return;
     }
     let editor = app.s.editor.as_mut().unwrap();
