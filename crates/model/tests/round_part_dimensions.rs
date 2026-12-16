@@ -237,7 +237,7 @@ fn a_dimension_to_a_removed_copy_keeps_the_picked_rim() {
         } else { "Linear Pattern 1" };
         let before = doc.to_json();
         let live = format!("the rim of Hole 1, copy 2 of {label}");
-        let kept = format!("edge at Box 1 top / Hole 1, copy 2 of {label} wall (owner removed)");
+        let kept = format!("edge at Box 1 top / Hole 1, copy 2 of {label} (removed) wall");
         for stage in ["standing", "removed", "undo", "redo", "reopened"] {
             match stage {
                 "standing" => (),

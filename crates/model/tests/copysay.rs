@@ -26,7 +26,7 @@ fn plate_with_holes() -> (Document, ItemId) {
 
 fn reasons(d: &Document, root: ItemId) -> Vec<String> {
     let h = d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
-    h.rows.iter().filter_map(|(id, r)| r.reason().map(|s| format!("{}: {s}", d.item(*id).unwrap().name))).collect()
+    h.rows.iter().filter_map(|(id, r)| r.reason().map(|s| { assert_eq!(*id, root); s.to_owned() })).collect()
 }
 
 fn rim(m: &Mesh, at: [f64; 3]) -> PickName {
@@ -42,9 +42,9 @@ const FINISHES: [&str; 2] = ["Fillet", "Chamfer"];
 fn a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood() {
     let mut cells = 0;
     let mut faults = vec![];
-    let mut check = |cell: &str, reading: &str, got: Option<&str>, want: &str, contains: bool| {
+    let mut check = |cell: &str, reading: &str, got: Option<&str>, want: &str| {
         cells += 1;
-        let ok = got.is_some_and(|g| if contains { g.contains(want) } else { g == want });
+        let ok = got == Some(want);
         if !ok { faults.push(format!("{cell}, {reading}: {got:?}, typed {want:?}")); }
     };
     for repeat in REPEATS {
@@ -62,23 +62,26 @@ fn a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood() {
             d.set_pick_names(f, vec![Some(name)]);
             let cell = format!("{repeat}, {finish}");
             // While the repeat stands.
-            check(&cell, "Properties, standing", d.finish_edges(f).unwrap().names[0].as_ref().map(|n| n.description.as_str()), words, false);
+            check(&cell, "Properties, standing", d.finish_edges(f).unwrap().names[0].as_ref().map(|n| n.description.as_str()), words);
             let why = reasons(&d, f);
-            check(&cell, "the notice, standing", Some(&why.join(" | ")), "", false);
+            check(&cell, "the notice, standing", Some(&why.join(" | ")), "");
             // The repeat removed alone.
             d.delete_rows(&[row], &HashSet::new()).unwrap();
             assert!(d.item(row).is_none() && d.item(f).is_some(), "{cell}: the repeat alone is removed");
-            let removed = format!("{words} (owner removed)");
+            let removed = match repeat {
+                "Linear Pattern" => "edge at Extrude 1 end / Hole 1 at Point 4, copy 2 of Linear Pattern 1 (removed) wall",
+                _ => "edge at Extrude 1 end / Hole 1 at Point 4, the copy of Mirror 1 (removed) wall",
+            };
             let back = Document::from_json(&d.to_json()).unwrap();
             for (doc, again) in [(&d, ""), (&back, ", read back")] {
                 let notice = reasons(doc, f).join(" | ");
-                check(&cell, &format!("the notice{again}"), Some(&notice), &format!("{removed} is gone."), true);
+                check(&cell, &format!("the notice{again}"), Some(&notice), &format!("{finish} 1: {removed} is gone. The saved pick needs a replacement."));
                 let shown = doc.finish_edges(f).unwrap();
                 let pick = shown.names[0].as_ref();
-                check(&cell, &format!("Properties{again}"), pick.map(|n| doc.pick_description(n)).as_deref(), &removed, false);
+                check(&cell, &format!("Properties{again}"), pick.map(|n| doc.pick_description(n)).as_deref(), &removed);
             }
-            let stored = back.item(f).unwrap().pick_names[0].as_ref().map(|n| back.saved_pick(n).text);
-            check(&cell, "stored", stored.as_deref(), words, false);
+            let stored = back.item(f).unwrap().pick_names[0].as_ref().map(|n| n.description.clone());
+            check(&cell, "stored", stored.as_deref(), removed);
         }
     }
     assert_eq!(cells, 2 * 2 * 7, "the table's size");

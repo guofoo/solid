@@ -117,7 +117,7 @@ fn shown(d: &Document, holder: ItemId) -> Option<String> {
 
 /// The words stored with a holder's saved pick, as the file keeps them.
 fn stored(d: &Document, holder: ItemId) -> Option<String> {
-    d.item(holder)?.pick_names.iter().flatten().next().map(|p| d.saved_pick(p).text)
+    d.item(holder)?.pick_names.iter().flatten().next().map(|p| p.description.clone())
 }
 
 struct Table { cells: usize, faults: Vec<String> }
@@ -127,25 +127,29 @@ impl Table {
         self.cells += 1;
         if got.as_deref() != Some(want) { self.faults.push(format!("{cell}, {reading}: {got:?}, typed {want:?}")); }
     }
-    fn has(&mut self, cell: &str, reading: &str, got: &str, want: &str, never: &str) {
-        self.cells += 1;
-        if !got.contains(want) || (!never.is_empty() && got.contains(never)) {
-            self.faults.push(format!("{cell}, {reading}: {got:?}, typed {want:?}{}", if never.is_empty() { String::new() } else { format!(" and never {never:?}") }));
-        }
-    }
     fn end(self, size: usize) {
         assert_eq!(self.cells, size, "the table's size");
         assert!(self.faults.is_empty(), "{} of {} cells say otherwise:\n{}", self.faults.len(), self.cells, self.faults.join("\n"));
     }
 }
 
-/// The readings after a repeat has left: the notice and Properties, then Undo (the words standing
-/// and the row as it was, saved words included), Redo (as after the removal), and the file saved
-/// after the removal read back (with the words it stores). `never` is a phrase no reading may hold.
-fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, never: &str, before: &solid_model::Item) {
-    let removed = format!("{now} (owner removed)");
-    let gone = format!("{removed} is gone.");
-    t.has(cell, "the notice, removed", &notices(d), &gone, never);
+fn failure(holder: Holder, pick: &str) -> String {
+    let gone = format!("{pick} is gone.");
+    match holder {
+        Holder::Fillet | Holder::Chamfer | Holder::Shell | Holder::Hole =>
+            format!("{holder:?} 1: {gone} The saved pick needs a replacement."),
+        Holder::Direction => format!("Pattern: {gone} Choose X, Y or Z in Direction, or recreate the pattern with another edge."),
+        Holder::MirrorFace => format!("Mirror: {gone} Choose Front, Top or Right in Plane, or recreate the mirror with another face."),
+        Holder::UpToFace => format!("Up to Face: {gone} Pick a flat face and set End to Up to Face again."),
+        Holder::Sketch => format!("Sketch 2: {gone} Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: {gone} Pick a flat face."),
+        Holder::Plane => format!("Plane 1: {gone} Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: Plane 1: {gone} Pick a flat face."),
+    }
+}
+
+/// Each notice in full, including the reporting row and any waiting row.
+fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, removed: &str, before: &solid_model::Item) {
+    let gone = failure(Holder::of(&before.kind).unwrap(), removed);
+    t.eq(cell, "the notice, removed", Some(notices(d)), &gone);
     t.eq(cell, "Properties, removed", shown(d, holder), &removed);
 
     assert!(d.undo(), "{cell}: Undo");
@@ -154,12 +158,12 @@ fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, no
     t.cells += 1;
     if d.item(holder) != Some(before) { t.faults.push(format!("{cell}: Undo changed the row or its saved words")); }
     assert!(d.redo(), "{cell}: Redo");
-    t.has(cell, "the notice, redo", &notices(d), &gone, never);
+    t.eq(cell, "the notice, redo", Some(notices(d)), &gone);
     t.eq(cell, "Properties, redo", shown(d, holder), &removed);
     let back = Document::from_json(&d.to_json()).unwrap();
-    t.has(cell, "the notice, reopened", &notices(&back), &gone, never);
+    t.eq(cell, "the notice, reopened", Some(notices(&back)), &gone);
     t.eq(cell, "Properties, reopened", shown(&back, holder), &removed);
-    t.eq(cell, "stored, reopened", stored(&back, holder), now);
+    t.eq(cell, "stored, reopened", stored(&back, holder), removed);
 }
 const AFTER: usize = 10;
 
@@ -175,7 +179,7 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the grid");
-        after_leaving(&mut t, cell, &mut d, 5, words, "202", &before);
+        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)", &before);
     }
     // Finding 2: a repeat renamed since the pick is called by its name at the removal.
     {
@@ -186,7 +190,7 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the row");
-        after_leaving(&mut t, cell, &mut d, 5, words, "Linear Pattern 1", &before);
+        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall", &before);
     }
     // A file that arrives with the repeat already gone (removed by an earlier version) has only
     // its saved words, and they stay as saved, that version's number among them.
@@ -199,9 +203,95 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         let back = Document::from_json(&d.to_json()).unwrap();
         t.eq(cell, "saved again", stored(&back, 5), old);
         t.eq(cell, "Properties", shown(&d, 5), &format!("{old} (owner removed)"));
-        t.has(cell, "the notice", &notices(&d), &format!("Chamfer 1: {old} (owner removed) is gone"), "");
+        t.eq(cell, "the notice", Some(notices(&d)), &failure(Holder::Chamfer, &format!("{old} (owner removed)")));
     }
     t.end(2 * (1 + AFTER) + 3);
+}
+
+// BP's second read. In this older file Mirror 1 has left, but there is
+// no record of its kind. The other repeat and the Hole can still change.
+const FIRST_LOSS: &str = r#"{
+  "format": "solid-document",
+  "version": 33,
+  "units": "mm",
+  "next_id": 7,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":2,"role":"top"}],"description":"the top of Box 1","curve_labels":[null]}],
+      "sketch": {"plane": "xz", "support":{"body":2,"origin":[0.0, 10.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [5, 1, 1], "points": [{"id": 1, "at": [-20.0, 0.0]}, {"id": 4, "at": [-10.0, 0.0]}], "curves": [], "constraints": [], "outlines": []},
+      "position": [0.0, 20.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 60.0, "height": 20.0, "depth": 40.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Hole 1",
+      "hole": {"source": 2, "diameter": 4.0, "depth": 6.0, "sketch": 1, "from": "front"},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Linear Pattern 1",
+      "pattern": {"source": 3, "whole_body": false, "type": "linear", "axis": "z", "spacing": 8.0, "count": 3},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":2,"role":"top"},{"item":3,"role":"wall","parents":[{"item":3,"role":"instance 4","arity":0},{"item":4,"role":"instance 2","arity":0},{"item":5,"role":"instance 1","arity":0}]}],"description":"edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 wall","curve_labels":[null,null],"removed_owners":[[5,"Mirror 1"]]}],
+      "chamfer": {"source": 4, "size": 1.0, "edges": [[8.0, 20.0, 16.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}"#;
+
+#[test]
+fn an_unrecorded_repeat_leaves_only_the_whole_earlier_sentence() {
+    let mut t = Table { cells: 0, faults: vec![] };
+    let mut d = Document::from_json(FIRST_LOSS).unwrap();
+    let old = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 wall";
+    let said = format!("{old} (owner removed)");
+    for stage in ["opened", "renamed", "removed", "undo", "redo", "reopened"] {
+        match stage {
+            "opened" => (),
+            "renamed" => d.rename_row(4, "Locating lugs").unwrap(),
+            "removed" => assert!(d.release(4)),
+            "undo" => assert!(d.undo()),
+            "redo" => assert!(d.redo()),
+            "reopened" => d = Document::from_json(&d.to_json()).unwrap(),
+            _ => unreachable!(),
+        }
+        t.eq(stage, "saved", stored(&d, 6), old);
+        t.eq(stage, "Properties", shown(&d, 6), &said);
+        t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, &said));
+        let line = d.finish_edges(6).unwrap().stored_words(None, solid_model::FinishAnswer::Failed);
+        t.eq(stage, "picked edge", Some(line), &format!("1 edge picked: {said}. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails"));
+    }
+    t.end(24);
 }
 
 // Emit each list and its enum together. A command or holder needs a drawing and
@@ -289,6 +379,16 @@ impl Repeat {
 /// The words for the pick on the copy, typed: an edge of the copy's end or the end itself.
 fn words(repeat: Repeat, edge: bool, label: &str) -> String {
     if edge { format!("Extrude 1, {} edge (Line 2 / end)", repeat.copy(label)) } else { format!("the end of Extrude 1, {}", repeat.copy(label)) }
+}
+
+fn removed_words(repeat: Repeat, holder: Holder, label: &str, way: Way) -> String {
+    let label = format!("{label} (removed)");
+    if way == Way::DeletePart {
+        // The Extrude and its sketch left too. No sketch plane remains for the cap.
+        format!("the top of Extrude 1 (removed), {}", repeat.copy(&label))
+    } else {
+        words(repeat, holder.edge(), &label)
+    }
 }
 
 /// A 10 x 10 x 20 Extrude repeated whole by `repeat`, and `holder` with its pick on the copy.
@@ -397,12 +497,8 @@ fn a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder() {
                         gone_with += 1;
                         continue;
                     }
-                    let never = match saved {
-                        Saved::Current => "",
-                        Saved::EarlierVersion => if repeat == Repeat::Grid { "202" } else { "copy 2" },
-                        Saved::RenamedSince => repeat.label(),
-                    };
-                    after_leaving(&mut t, &cell, &mut d, holder_id, &now, never, &before);
+                    let gone = removed_words(repeat, holder, label, way);
+                    after_leaving(&mut t, &cell, &mut d, holder_id, &now, &gone, &before);
                 }
             }
         }
@@ -428,17 +524,16 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 d.rename_row(row, "Stops").unwrap();
                 leave(&mut d, way, row).unwrap();
                 d.end_group();
-                let now = words(Repeat::Grid, holder.edge(), "Stops");
-                let gone = format!("{now} (owner removed)");
-                t.eq(&cell, "saved on removal", stored(&d, id), &now);
+                let gone = removed_words(Repeat::Grid, holder, "Stops", way);
+                t.eq(&cell, "saved on removal", stored(&d, id), &gone);
                 t.eq(&cell, "Properties", shown(&d, id), &gone);
-                t.has(&cell, "notice", &notices(&d), &format!("{gone} is gone."), "");
+                t.eq(&cell, "notice", Some(notices(&d)), &failure(holder, &gone));
                 assert!(d.undo());
                 t.eq(&cell, "Undo, the whole file", Some(d.to_json()), &before);
                 assert!(d.redo());
                 t.eq(&cell, "Redo", shown(&d, id), &gone);
                 let back = Document::from_json(&d.to_json()).unwrap();
-                t.eq(&cell, "reopened", stored(&back, id), &now);
+                t.eq(&cell, "reopened", stored(&back, id), &gone);
             }
         }
     }
@@ -447,6 +542,8 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
 
 // Tripwire for a command bypassing Removal. The content tests above and the
 // direct primitive test in document.rs cover what happens inside it.
+// This scan misses retain through an alias, Vec::truncate(&mut self.items, 0)
+// and replacement of the vector (self.items = Vec::new()).
 #[test]
 fn only_the_removal_primitive_shortens_the_live_item_list() {
     use std::{fs, path::Path};
@@ -470,4 +567,36 @@ fn only_the_removal_primitive_shortens_the_live_item_list() {
     sites.sort();
     // swap_remove extracts one completed sketch from a disposable worker copy.
     assert_eq!(sites, ["document.rs retain", "document.rs swap_remove"]);
+}
+
+/// A saved sentence may disagree with the records (for instance after a
+/// later rename). Make it disagree even after the last row is gone.
+#[test]
+fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
+    let mut t = Table { cells: 0, faults: vec![] };
+    let mut d = Document::from_json(RENAME).unwrap();
+    d.rename_row(1, "Rails East").unwrap();
+    d.rename_row(4, "Rails (owner removed) East").unwrap();
+    assert!(d.release(4));
+    let one = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
+    t.eq("first loss", "saved", stored(&d, 5), one);
+    t.eq("first loss", "shown", shown(&d, 5), one);
+    d.rename_row(3, "Ports").unwrap();
+    let live = "edge at Box 1 top / Ports at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
+    t.eq("rename", "shown", shown(&d, 5), live);
+    t.eq("rename", "saved", stored(&d, 5), one);
+    assert!(d.release(3));
+    let two = "edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
+    t.eq("second loss", "saved", stored(&d, 5), two);
+    t.eq("second loss", "shown", shown(&d, 5), two);
+    let mut names = d.item(5).unwrap().pick_names.clone();
+    names[0].as_mut().unwrap().description = "earlier sentence".into();
+    d.set_pick_names(5, names);
+    let back = Document::from_json(&d.to_json()).unwrap();
+    for (at, doc) in [("changed sentence", &d), ("reopened", &back)] {
+        t.eq(at, "shown", shown(doc, 5), two);
+        t.eq(at, "notice", Some(notices(doc)), &failure(Holder::Chamfer, two));
+        t.eq(at, "stored", stored(doc, 5), "earlier sentence");
+    }
+    t.end(12);
 }

@@ -1966,3 +1966,5 @@ fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
         }
     }
 }
+
+mod copy_sequences;
