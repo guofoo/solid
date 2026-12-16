@@ -764,18 +764,21 @@ impl App {
     pub(super) fn hold_ask_pointer(&mut self, cx: &Cx, event: &Event) -> bool {
         if !self.input_is_held() { return false; }
         let queue = &self.deferred_input.queue;
-        let mouse_down = || queue.iter().any(|item| matches!(item, After::Pointer(Event::MouseDown(_), _)));
+        // A down can have run and started another solve on blur. A
+        // move past its queued up must not turn that click into a drag.
+        let mouse_queued = || queue.iter().any(|item| matches!(item,
+            After::Pointer(Event::MouseDown(_) | Event::MouseMove(_) | Event::MouseUp(_), _)));
         let (event, start, mouse) = match event {
-            Event::MouseDown(e) if self.waiting_for_ask() || mouse_down() => {
+            Event::MouseDown(e) if self.waiting_for_ask() || mouse_queued() => {
                 // Return separates the first press from the one that
                 // entered the sender, even when Makepad counted both
                 // as a double click. Further taps keep their count.
-                let mut fingers = if mouse_down() { cx.fingers.clone() } else { CxFingers::default() };
+                let mut fingers = if mouse_queued() { cx.fingers.clone() } else { CxFingers::default() };
                 fingers.first_mouse_button = Some((e.button, e.window_id));
                 (Event::MouseDown(e.clone()), true, Some(Box::new(fingers)))
             }
-            Event::MouseMove(e) if mouse_down() => (Event::MouseMove(e.clone()), false, None),
-            Event::MouseUp(e) if mouse_down() => (Event::MouseUp(e.clone()), false, None),
+            Event::MouseMove(e) if mouse_queued() => (Event::MouseMove(e.clone()), false, None),
+            Event::MouseUp(e) if mouse_queued() => (Event::MouseUp(e.clone()), false, None),
             Event::TouchUpdate(e) => {
                 let start = e.touches.iter().any(|p| p.state == TouchState::Start);
                 let queued = queue.iter().any(|item| matches!(item, After::Pointer(Event::TouchUpdate(_), _)));
