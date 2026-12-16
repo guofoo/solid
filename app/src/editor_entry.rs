@@ -105,6 +105,9 @@ pub(crate) struct Request {
     id: ItemId,
     drawing: SketchTool,
     tool: Tool,
+    // The request can be the second half of a double click that finished
+    // an open path. Its earlier answers belong to this input (N-348).
+    from_drawing: bool,
     pub(super) wait: String,
 }
 
@@ -237,6 +240,7 @@ impl App {
             id,
             drawing,
             tool: self.s.tool,
+            from_drawing: self.replaying_drawing(),
             wait: refresh::join_status(&[format!("Checking support edges for {name}"), "Esc cancels".into()]),
         });
         self.document_changed(cx);
@@ -301,7 +305,8 @@ impl App {
             Answer::Lost => Checked::Lost,
             Answer::Solved => Checked::Existing,
         };
-        let drawing = self.s.entry.take().unwrap().drawing;
+        let entry = self.s.entry.take().unwrap();
+        let drawing = entry.drawing;
         if self.s.doc.sketch_has_support(id)
             && features::sketch(&self.s.doc, id).is_some_and(|s| s.part_curves.is_empty())
         {
@@ -315,6 +320,11 @@ impl App {
         }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        if entry.from_drawing {
+            if let Some(edit) = &self.edit_status {
+                message = refresh::join_status(&[edit.receipt(), message]);
+            }
+        }
         self.sketch_status(cx, &message, None);
         self.document_changed(cx);
     }

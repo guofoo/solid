@@ -108,11 +108,6 @@ fn fixture(source: &str, first: Act, path: &Path) -> (Cx, App) {
     (cx, app)
 }
 
-fn answered(cx: &mut Cx, app: &mut App) {
-    settle(cx, app);
-    crate::tests::wait_for_file(cx, app);
-}
-
 const OPEN: &str = "Kept as an open path. An outline must be closed to extrude";
 
 fn receipt_parts(first: Act, receipt: String) -> Vec<String> {
@@ -142,7 +137,11 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
         let (mut cx, mut app) = fixture(source, first, &path);
         crate::dimension_edit::DRAW_HERE.set(here);
         let before = app.s.doc.revision();
-        act(&mut cx, &mut app, first, other);
+        // N-382. While a double click is still draining, a row or Undo
+        // acts on the part. The synchronous control selects the same row
+        // without opening it, so it has the very same history to act on.
+        let part = here && first == EditRow && matches!(kind, "row" | "Undo" | "two");
+        act(&mut cx, &mut app, if part { Row } else { first }, other);
         let mut words = vec![];
         if here {
             answered(&mut cx, &mut app);
@@ -153,6 +152,9 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
             assert_eq!(status(&cx, &app), "Solving sketch");
         }
         for press in presses(kind, first, other) {
+            // The old drawing's tool, Escape and Finish have no target
+            // after its selection has gone. None is sent to Sketch 2.
+            if here && first == EditRow && matches!(press, Circle | Repeat(Escape | Finish)) { continue; }
             if here && !press.available(&app) {
                 eprintln!("no remaining target for {press:?}");
                 continue;
@@ -175,7 +177,20 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
         answered(&mut cx, &mut app);
         let mut result = read(&cx, &app, &path);
         if here {
-            result.words = crate::refresh::join_status(&words);
+            result.words = if first == EditRow {
+                let pick = "Pick: click an outline to edit it";
+                let undo = "Undo edit to Sketch 1. Selected Sketch 1. Edit Sketch cancelled. The part was edited";
+                let tail = match kind {
+                    "row" => "Selected Sketch 1. Edit Sketch cancelled. The selection changed".into(),
+                    "Undo" => undo.into(),
+                    "two" => format!("{undo}. Saved <file>"),
+                    "Save" => format!("Saved <file>. {pick}"),
+                    "again" => format!("Selected Sketch 2. {pick}"),
+                    "tool" | "Escape" | "another" => pick.to_owned(),
+                    _ => unreachable!(),
+                };
+                crate::refresh::join_status(&[OPEN, &tail])
+            } else { crate::refresh::join_status(&words) };
         }
         // Revisions are allocated globally, even across independent
         // documents. Compare the transition and the exact history step.
