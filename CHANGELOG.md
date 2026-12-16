@@ -436,7 +436,7 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -452,6 +452,13 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   The bar tells you the length is still 10 mm. Press Return to use 18 or Escape
   to keep 10. A reference dimension leaves Size alone. Changing tools still
   clears Size, so take Dimension before typing.
+- With the dimension asking and the canvas in focus, typing -3 shows the minus
+  in both fields. A length keeps its old value and the bar tells you why.
+  You can also start with a plus, a decimal point or comma, or a parenthesis.
+- You can correct a value while a large sketch is still solving. If the first
+  value is refused, clicking elsewhere takes your correction first, just as
+  it does after the answer arrives. Click empty space and the focus goes to
+  the canvas. A digit typed there no longer sets the next circle’s diameter.
 - While a dimension asks there is one text for it: what you type in the bar's size field shows
   in the value in Properties as you type, and what you type in Properties or on the canvas
   shows in the size field. Return or Tab in either takes it. When the dimension stops asking,
@@ -478,8 +485,9 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   in hand that places the next dimension says both: “Length 1 = 12 mm. Diameter 1 = 20 mm. Type
   its value …”; so does a double click on another dimension's label. A single click on
   another label takes the text and selects that dimension. Save takes it the same way.
-- A reference dimension (one that measures the part) does not ask: digits or Return after it
-  say that it measures the part.
+- A reference dimension measures the part and asks nothing. On a part edge
+  the bar can say “Added Length 1 = 120 mm (reference)” or “Added Diameter 1
+  = 60 mm (reference)”. Digits or Return explain that it measures the part.
 - Two parallel lines picked first and then Dimension measure the gap between them, as the
   tool does (they were taken for an angle and refused).
 - While the part's edges are being checked, a placement is refused as before and nothing
@@ -503,7 +511,10 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   the sketch's summary and no word of what became of the outline (N-369).
 - With no dimension asking, Size can still be pending after Save or a click.
   Other receipts outside the prompt can still round to three decimals.
-  A reference dimension made by picks still says “Dimension added (reference)”.
+- After a refusal, clearing Size with Backspace leaves it empty and shows
+  the stored number in Value. Clearing Value instead empties both fields.
+- If you click at the end of the restored 10 in Value and type 9, the fields
+  show 109 and Save writes 109. Select the whole number to replace it.
 - A diameter across a centreline is made with the Dimension tool, its label placed across the
   line (N-391); a dimension across a centreline made from picks is a radius.
 

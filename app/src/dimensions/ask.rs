@@ -94,7 +94,7 @@ thread_local! {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Waiting {
     Answer(Ask, Source),
-    Said(Ask),
+    Said,
 }
 
 /// What a click elsewhere took from the ask, said at the head of the click's own answer.
@@ -382,7 +382,7 @@ impl App {
             FieldExit::Return(_) => Some(Waiting::Answer(ask, source)),
             FieldExit::Blur(_) => {
                 self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
-                Some(Waiting::Said(ask))
+                Some(Waiting::Said)
             }
             FieldExit::Escape => None,
         }
@@ -402,10 +402,9 @@ impl App {
                     self.retry_ask(cx, source, text);
                 }
             }
-            Waiting::Said(ask) => {
-                self.ask_said = Some(Said::new(message));
-                self.show_stored(cx, ask);
-            }
+            // The click already ended the ask. Properties has refreshed
+            // from the document. Only the receipt belongs to this reply.
+            Waiting::Said => self.ask_said = Some(Said::new(message)),
         }
     }
 
@@ -471,7 +470,7 @@ impl App {
 
     /// The keys of an ask and of a reference dimension, as the window gets them and before the
     /// drawing's keys: Tab in Value takes the text as Return does (law 3); Escape with the focus
-    /// on the canvas ends the ask (law 4); digits typed on the canvas while the ask is open go to
+    /// on the canvas ends the ask (law 4); a value begun on the canvas while the ask is open goes to
     /// Value, and Size shows them (laws 2 and B); digits or Return on the canvas after a reference
     /// dimension say that it measures the part (law 7). A key ends the words a click took (law 5).
     /// True when taken.
@@ -492,8 +491,13 @@ impl App {
         match event {
             Event::KeyDown(k) if k.key_code == KeyCode::Tab && !k.modifiers.shift && matches!(source, Some(Source::Value | Source::Size)) => self.ask_take(cx),
             Event::KeyDown(k) if k.key_code == KeyCode::Escape && canvas => self.ask_kept(cx),
-            Event::TextInput(t) if canvas && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => {
-                let Some((_, key)) = field else { return self.reference_key(cx) };
+            // N-408. While the label asks, plain A has no drawing to
+            // extend with an arc. Leave the selection for the next digit.
+            Event::KeyDown(k) if canvas && field.is_some() && k.key_code == KeyCode::KeyA
+                && !k.modifiers.logo && !k.modifiers.control && !k.modifiers.alt => true,
+            Event::TextInput(t) if canvas && field.is_none() && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => self.reference_key(cx),
+            Event::TextInput(t) if canvas && t.input.starts_with(crate::field_number::starts_value) => {
+                let Some((_, key)) = field else { return false };
                 let input = self.ui.text_input(cx, &[key]);
                 input.set_text(cx, &t.input);
                 self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, &t.input);

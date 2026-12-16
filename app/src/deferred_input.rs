@@ -99,6 +99,8 @@ fn a_held_rebuild_keeps_its_part_when_an_earlier_pick_changes_properties() {
 pub(super) enum DeferredFocus {
     Field(LiveId),
     Viewport,
+    Control(WidgetRef),
+    Clear,
     Area(Area),
 }
 
@@ -520,7 +522,10 @@ impl App {
             }
             After::Focus(target) => {
                 let text_field = matches!(target, DeferredFocus::Field(_));
+                let clear = matches!(target, DeferredFocus::Clear);
                 let area = match target {
+                    DeferredFocus::Clear => Area::Empty,
+                    DeferredFocus::Control(widget) => widget.area(),
                     DeferredFocus::Viewport => self.ui.widget(cx, ids!(viewport)).area(),
                     DeferredFocus::Field(key)
                         if self
@@ -534,7 +539,7 @@ impl App {
                     DeferredFocus::Field(_) => Area::Empty,
                     DeferredFocus::Area(area) => area,
                 };
-                if area.is_valid(cx) {
+                if clear || area.is_valid(cx) {
                     cx.set_key_focus(area);
                 } else if text_field && !drawing {
                     self.status(cx, "The focused control changed while solving the sketch");
@@ -665,7 +670,12 @@ impl App {
                     After::Event(Event::A11yAction(action))
                 }
             }
-            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus) => {
+            // An ask's press already owns its focus move. The frame that
+            // focuses a newly opened Value during replay also belongs to
+            // that click. Neither is a new input at the back of the queue.
+            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus)
+                && !self.waiting_for_ask()
+                && !(self.deferred_input.settling_focus && self.ask().is_some()) => {
                 // The platform applied the focus move already. Reapply it at this
                 // position in the input sequence after earlier picks and Returns.
                 self.hold_input(After::Focus(self.deferred_focus(cx, focus.focus)));
@@ -731,6 +741,47 @@ impl App {
         };
         self.deferred_input.queue.push_back(input);
         true
+    }
+
+    fn waiting_for_ask(&self) -> bool {
+        self.dimension_edit.as_ref().is_some_and(|edit| edit.ask.is_some())
+    }
+
+    // N-408. A press can take focus even when Makepad reports no change
+    // (the canvas already has it), or a programmatic one (the viewport
+    // uses set_key_focus). Record the widget's choice before its actions.
+    // On replay ResumeInput delivers the real blur before the pick.
+    pub(super) fn hold_press_focus(&mut self, cx: &Cx, event: &Event) {
+        if !self.waiting_for_ask() { return; }
+        let at = match event {
+            Event::MouseDown(m) => Some(m.abs),
+            Event::MouseUp(_) => None,
+            Event::TouchUpdate(t) => {
+                let Some(p) = t.touches.iter().find(|p| matches!(p.state, TouchState::Start | TouchState::Stop)) else { return };
+                (p.state == TouchState::Start).then_some(p.abs)
+            }
+            _ => return,
+        };
+        let area = cx.next_key_focus();
+        // Save, for example, leaves focus alone so it can take the field
+        // itself. Only repeat unchanged focus for a press on its owner.
+        if area == cx.key_focus() && !at.is_some_and(|p| area.rect(cx).contains(p)) { return; }
+        let mut target = self.deferred_focus(cx, area);
+        if area.is_empty() {
+            target = DeferredFocus::Clear;
+        } else if matches!(target, DeferredFocus::Area(_)) {
+            // A queued placement redraws before keys or clicks resume.
+            // Keep the control, not the draw area from the previous frame.
+            let point = area.rect(cx).center();
+            for path in layout::WRAPPING_BARS {
+                let bar = self.ui.widget(cx, path);
+                if !bar.area().rect(cx).contains(point) { continue; }
+                bar.find_widgets_from_point(cx, point, &mut |w| {
+                    if w.area() == area { target = DeferredFocus::Control(w.clone()); }
+                });
+            }
+        }
+        self.hold_input(After::Focus(target));
     }
 
     fn deferred_focus(&self, cx: &Cx, area: Area) -> DeferredFocus {

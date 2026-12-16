@@ -233,7 +233,8 @@ impl App {
                 e.source_picks.clear();
                 e.choosing_reference = false;
                 e.drawing.choose(tool);
-                e.picked.clear();
+                // Q takes Pick. An open ask's label is already its pick.
+                if tool != SketchTool::Pick || self.ask.is_none() { e.picked.clear(); }
                 e.drawing.status()
             }
             SketchCommand::Sections(command) => self.s.start_sections(command),
