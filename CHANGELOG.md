@@ -110,8 +110,38 @@ just as dragging does. When the outline is no longer rectangular, the bar
 gives the point’s new position and says Width and Height are gone from
 Properties. Select a side to edit Corners. Undo restores the rectangle.
 
+**Editing Corners on linked outlines** (`slotcorners1`, decisions N-364, N-371 and N-379)
+
+Edit Corners on the original or on a copy made with Offset, Sketch
+Mirror, Row or a two-instance Ring. The other outline follows. Move
+a 50 mm wide copy with a 5 mm outward Offset by 30 mm and the original
+moves 30 mm too, still 40 mm wide. Narrow the copy to 38 mm and the
+original becomes 28 mm wide. A 5 mm Sketch Fillet keeps its radius
+and its hidden corner follows the sides.
+
+The whole list of Corners has to fit. At 8 mm wide the copy would leave
+no room for the original. The bar gives the unchanged Corners and names
+the Offset. Adding or removing a corner that would break the link also
+leaves the sketch unchanged. Undo restores a successful edit in one step.
+
 **Still open**
 
+- Typing Corners on an outline with copies or a Sketch Fillet is refused,
+  and nothing changes, wherever something else in the drawing that nothing
+  holds would have to move for it: a mirror's centreline, a Ring's centre, a
+  Row's direction line, a line tied to the outline by a Length, an Equal or
+  a Midpoint, a line drawn from one of its corners, a tangent circle whose
+  radius is free, an outline riding on it that has no sizes of its own. To
+  widen a mirrored outline, for example, type the corner's U or V
+  coordinate or place a Length dimension on the side. You can also fix the
+  centreline first.
+- One such refusal (a tangent circle held by a diameter, lowered) says "The
+  edit requires other points to move." where the others say the sketch
+  cannot take that shape. A refusal lists the outline's Symmetric or
+  Tangent relations, not the relation that stands in the way.
+- Some slanted copies need more than the six decimal places shown in
+  Corners. For example, a copy in a three-instance Ring can refuse the
+  very corners reached by placing a Length dimension on its side.
 - A size typed and not ended with Return is applied when Finish Sketch is
   pressed, and the bar then gives the sketch's summary without saying what
   became of the outline ("The centre moved to …"). The file holds the new
@@ -119,17 +149,115 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 - “Related constraints” can omit the constraint that prevents the edit
   and name one that does not. The bar lists Horizontal and Vertical ties
   only when it has no other constraint to name.
-- Typing Corners on an outline that has copies (Offset, Mirror, Row or
-  Ring), on the outline those copies were made from, or on one with a
-  Sketch Fillet is refused where a dimension placed by hand reaches the
-  same shape. The bar says the sketch cannot take that shape and nothing
-  changes. (A slot on its own takes typed Corners. A line here said it
-  did not: that came from a fault in the review's script, decision N-364.)
 - When a sketch outline follows a part edge, a refusal gives the shape
   drawn on screen while Properties shows the stored points. The bar can
   say a corner stays at 115 mm while Properties reads 100 mm.
 - Equal partners and sizes edited through an existing dimension can
   still move linked geometry without naming every move.
+
+**Every toolbar button stays on a narrow window** (decision N-357, by-hand 16 finding 8)
+
+In a window narrower than about 1300 points the toolbars ran off its right edge: at
+760 points Fit and Union were cut at the edge, and Front and the view buttons after
+it, Perspective, Section, the display buttons, Cut, Intersect and Plane were off the
+window; in a sketch Point, the sketch's Extrude to Hole and the last relation buttons
+as well. Now a toolbar that does not
+fit takes another row, with its buttons in the same order, and the view below gives
+up the height. At 760 points the part's toolbars take five rows and a sketch's
+seven; every button is whole and does what it does at full width. Where one row
+holds them the buttons keep their places: at 1320 points the seven states checked
+against the window as it was are drawn as before, but for three points in a sketch
+on a face (below).
+The longer sentences about the part's edges are not among those seven: with "Part
+references need an exact support body" or "Fixed sketch: no snaps or dimensions to
+the part" the sentence now takes two lines and the sketch's Extrude to Hole stand
+further left, with Hole, which was off the window, on it. From 483 points wide,
+where the view begins to be shown (the two side panels and their lines take 482),
+in the window as it opens (820 points high, its title bar counted) and with the
+Recent list closed, every button, check box and field of the sets of bars that were
+checked is whole and can be pressed: a part's, a sketch's and a sketch on a face's
+toolbars, each with Section on or off; in a part the Plane and Mirror questions and
+two Delete questions (Box 1 with its Mirror: two answers; Cut 1 of the by-hand
+bushing: three answers under 153 characters); and the recovery offer above any of
+them, for a document named machined-cover-plate-revision-two.solid. A longer Delete
+question is not covered: it can push all its answers off the window (below). The
+Recent list, at its ten rows, is whole and can be pressed there too, but above some
+of those sets it pushes the view, and under the recovery offer some buttons, off the
+window (below) (decisions N-376, N-383, N-390).
+
+Within a part, a sketch or a sketch on a part, the toolbars keep their rows and
+every button its place whatever tool is in hand, whatever is selected and wherever
+a shape being drawn stands (decision N-370). The caption beside the sketch's size
+field stays "Size": what the field takes is in its grey hint, "diameter: 12.5" with
+Circle, "radius: 3" while Sketch Fillet picks its corner, "20 or 20 45deg" between a
+line's corners. While a Sketch Row or Ring asks for its own fields the size field
+gives way to them as before, and "in the panel" stands in its place beside "Size",
+where its leaving had moved Finish Sketch and the rest of the row. In a
+sketch on a part, the words about the part's edges ("Checking support edges", "Pick
+a support edge or face" and the others) keep a place of their own beside the tools,
+and a longer sentence takes two lines there. From the first press of a mouse button
+to the release of the last one down the rows do not change, so the view does not
+shift under the pointer; a row that a toolbar needs meanwhile (the reference buttons
+that a lost curve brings) comes at that release. A button still down holds them
+whatever another button does.
+
+**Still open**
+
+- The window can still be made narrower than 483 points (the platform's least is
+  200 by 120, which the app cannot set). Below 483 the two side panels take the
+  whole width, the view is not shown, and nothing is promised: between 300 and 483
+  points a question's answers or Section's plane chooser can be off the window where
+  the single row had them. At 820 points high, title bar counted, every button is
+  whole from 315 points in a part with Section and the bushing's three-answer Delete
+  question (304 without Section), 291 in a sketch on a face with Section on, 244 in
+  a part with Section and the two-answer Delete question, 228 in a sketch with
+  Section or in a sketch on a face, 226 in a part with Section and the Plane or
+  Mirror question, 215 with the two-answer Delete question, 207 with Section, 205 in
+  a sketch or with the Plane or Mirror question, and at every width in a part alone;
+  with the recovery offer above them, from 346 at most. Below those the last rows run
+  past the bottom of the window: Section's Flip and On Face, a question's last
+  buttons, the sketch's last relation buttons; in a sketch with Section on at 200
+  points the plane chooser cannot be reached.
+- The Recent list at its ten rows keeps its own rows whole from 483 points, but it
+  pushes other things off the window. Alone, it takes the whole view in a part with
+  Section and a Delete question, up to 514 points wide (two answers) and 555 (the
+  bushing's three). Under the recovery offer it takes the view in most sets of bars,
+  up to 579 points, and also the Delete question's answers (up to 501), Cancel
+  Mirror (491), and in a sketch on a face with Section, Flip (497) and On Face
+  (515). Closing Recent (pressing Recent again, or opening a document) brings them
+  back. Of these, the single row had drawn the view in every case, shown the Delete
+  question's answers whole, and shown Flip whole from 490 points; Cancel Mirror and
+  On Face were already cut at the side at these widths.
+- A Delete question longer than the bushing's can lose its answers. With Cut 1,
+  Cut 2, Fillet 1 and Chamfer 1 of the by-hand bushing selected (207 characters),
+  Section on and the recovery offer up, all three answers are off the window from
+  483 to 489 points wide and whole from 491, where the single row showed them at
+  483; without the offer, or with Section off, they fit at 483. With Circular
+  Pattern 1 selected as well (227 characters) they are off the window at 483 before
+  this change too. The answers stand at the middle of the question's height, so a
+  taller question pushes them down.
+- In a sketch, choosing a plane in Section's list leaves the field at Front (in a
+  part it changes), and Escape that closes that list also cancels a Mirror
+  question. Both as before this change.
+- After a mouse button's release that the window never sees, the toolbars keep their
+  rows until that button is clicked again in the window or the window loses the
+  focus; if the window is made narrower meanwhile, buttons can be cut.
+- A separator can begin a wrapped row: at 760 points Union stands 19 points from
+  the window's left edge, behind the separator that had stood before it, where
+  the other rows begin at 8.
+- In a sketch on a face whose bar reads "Pick a support edge or face", at 1320
+  points Extrude to Hole stand 3 points further left than before; they had run 3
+  points into the bar's right margin.
+- The Delete question keeps its answers in one row beside its words, which take
+  more lines as the window narrows; the recovery offer keeps its two buttons beside
+  its words the same way. The bars under the view (the save conflict, the copy's
+  destination, the close question) and the status bar keep one row, as before, and
+  are not in the table.
+- The hint that says what the size field takes shows only while the field is
+  empty: once a number is typed, nothing beside it says whether Circle's number
+  is a diameter (the bar's sentence for Circle does not say it either).
+- Section, and the Mirror, Plane and Delete questions, still bring a bar of their
+  own under the toolbars and move the view down by its rows, as before.
 
 **Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343, N-348, N-360)
 
