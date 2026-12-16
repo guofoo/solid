@@ -66,6 +66,8 @@ pub(super) struct Pending {
     ready: solid_worker::Reply<Answer>,
     /// The field and the text a dimension edit was asked with; none for a drawing.
     pub(super) submitted: Option<(ItemId, Field, String)>,
+    /// The ask whose value this is (N-393): its answer ends it, or is said first.
+    pub(super) ask: Option<dimensions::ask::Waiting>,
 }
 
 // Keep ordinary dimension edits synchronous. The nonlinear solve grows
@@ -193,6 +195,7 @@ impl App {
                     revision,
                     ready,
                     submitted,
+                    ask: None,
                 });
                 self.status(cx, "Solving sketch");
             }
@@ -247,6 +250,8 @@ impl App {
                         }
                         return;
                     }
+                    // N-393: the ask's answer from the worker, named whole; reached, it ends the ask
+                    // once the value is in (law A); a click's answer heads the click's own (law 5).
                     self.status(cx, &message);
                     if edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit)) {
                         self.prepared_dimension_display = prepared;
@@ -254,6 +259,7 @@ impl App {
                     } else {
                         self.refresh_selection_panels(cx);
                     }
+                    if let Some(waiting) = pending.ask { self.ask_worker_answer(cx, waiting, &message); }
                 }
                 Err(exit) => {
                     self.status(

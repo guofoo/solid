@@ -1,21 +1,30 @@
-//! N-357: a driving dimension asks for its value.
+//! N-357: a driving dimension asks for its value. N-393: the ask has one end and one text.
 //!
 //! Every placement of a driving dimension (by the tool, by picks and then the command, by a
 //! double click on its label) opens an ask: the dimension selected alone, its Value field with
 //! the focus and the whole value selected, and the bar's sentence ("Length 1 = 10 mm. Type its
-//! value and press Return, or Escape to keep 10.", then the freedoms). The ask is open while the
-//! dimension stays selected alone, until its value is reached, Escape ends it, or a typed text
-//! is taken by a click elsewhere or by Save.
+//! value and press Return, or Escape to keep 10.", then the freedoms).
 //!
-//! Return or Tab takes the text: reached, said, the ask is over and the focus is on the canvas
-//! with the tool in hand; or nothing changes, the bar says the value the dimension stays at and
-//! what holds it (`stays`, through `fields::stays`), and the ask stays open with the text
-//! selected. The first Escape ends the ask at the value it has; the next is the tool's. A click
-//! elsewhere takes the text first and its own answer begins with what became of it (`said`).
+//! **One end (law A).** The ask is held in one place, `App::ask`, and it ends once, through
+//! `end_ask`, which takes it out of that place, for one of the reasons of `AskEnd`, a closed list
+//! matched with no default arm. Nothing finds it again: after its end no key reaches its
+//! dimension, and a digit on the canvas does what it did before the ask. A value refused does not
+//! end it (law 3). Both paths of an answer end it: the one that settles at once (`ask_answered`)
+//! and the one that comes back from the sketch worker (`ask_worker_answer`).
 //!
-//! The ask goes in by the doors that are there: the Value field's exits through `commit_fields`
-//! (which asks the editor's gate first), Save through its own entry, the placements behind
-//! `refuse_view_input` and the sketch commands.
+//! **One text (law B).** While the ask is open there is one typed text, held by its Value field.
+//! The bar's Size field shows the same text: what is typed in Size is typed into Value
+//! (`ask_mirror`), Size taking the focus shows what Value holds typed, and every exit of either
+//! field is the ask's exit with that one text (`ask_exit`). At the ask's opening and at its end
+//! Size is emptied and Value shows the stored value.
+//!
+//! **The number whole (law C).** The ask's sentences (the ask, reached, kept, stays) give the
+//! stored number as the Value field does (`whole_label`); the label drawn in the view keeps its
+//! three decimals.
+//!
+//! **Law 5.** A click elsewhere takes the typed text first (`AskEnd::TakenByClick`); its own answer
+//! begins with what became of it (`Said`), and where the click opens the next ask, that ask's
+//! sentence begins with it.
 use super::*;
 use crate::commands::FieldCommit;
 use crate::fields::{Field, FieldExit};
@@ -30,12 +39,84 @@ pub(crate) struct Ask {
     pub label: u32,
 }
 
+/// Why an ask ended (N-393, law A): a closed list, matched by `end_ask` with no default arm.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AskEnd {
+    /// Return or Tab, the value reached: at once, or by the sketch worker's answer.
+    Answered,
+    /// Escape: the value kept as it is.
+    Kept,
+    /// The typed text taken by a click elsewhere (a field's blur in the click's batch).
+    TakenByClick,
+    /// The typed text taken by Save.
+    TakenBySave,
+    /// The typed text taken by a command that takes the fields first (a close of the window, a
+    /// menu's command).
+    TakenByCommand,
+    /// The dimension no longer selected alone.
+    Deselected,
+    /// The dimension deleted.
+    Deleted,
+    /// The dimension undone (or redone) away.
+    Undone,
+    /// The sketch left.
+    SketchLeft,
+    /// Another dimension's ask opened.
+    AnotherAsk,
+}
+
+/// Every reason, for the table that reaches each through the window.
+#[cfg(test)]
+pub(crate) const ASK_ENDS: [AskEnd; 10] = [AskEnd::Answered, AskEnd::Kept, AskEnd::TakenByClick, AskEnd::TakenBySave,
+    AskEnd::TakenByCommand, AskEnd::Deselected, AskEnd::Deleted, AskEnd::Undone, AskEnd::SketchLeft, AskEnd::AnotherAsk];
+
+#[cfg(test)]
+thread_local! {
+    /// The ends, in order, for the table.
+    pub(crate) static ENDS: std::cell::RefCell<Vec<AskEnd>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// An ask waiting for the sketch worker's answer to a value it took (N-393): Return or Tab, whose
+/// answer ends it when the value is reached; or a click, Save or a command, which ended it at once,
+/// whose answer is said at the head of the click's own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Waiting {
+    Answer(Ask),
+    Said(Ask),
+}
+
 /// What a click elsewhere took from the ask, said at the head of the click's own answer.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Said {
     pub words: String,
+    /// Its first sentence (what became of the value), which heads the sentence of an ask the
+    /// click opens.
+    pub receipt: String,
     /// A mouse button was released since: the next press ends the words if no answer took them.
     pub released: bool,
+}
+
+impl Said {
+    fn new(words: &str) -> Said {
+        Said { words: words.to_owned(), receipt: words.split(". ").next().unwrap_or(words).trim_end_matches('.').to_owned(), released: false }
+    }
+}
+
+/// A dimension's label with its figure as the Value field shows it, the stored number whole
+/// (law C): "Length 1 = 12.3456789 mm" where the drawn label rounds it to 12.346. The name, the
+/// sign before the figure (Ø) and the unit after it are the label's.
+pub(crate) fn whole_label(label: &str, v: f64) -> String {
+    let Some((name, rest)) = label.split_once(" = ") else { return label.into() };
+    let start = rest.find(|c: char| c.is_ascii_digit() || c == '-').unwrap_or(0);
+    let end = rest[start..].find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-')).map_or(rest.len(), |e| start + e);
+    format!("{name} = {}{}{}", &rest[..start], crate::fields::full_number(v), &rest[end..])
+}
+
+/// A dimension's label, its stored number whole.
+fn whole_name(doc: &Document, id: ItemId, k: u32) -> Option<String> {
+    let label = doc.sketch_constraint_name(id, k)?;
+    let v = features::sketch(doc, id).and_then(|sk| lookup(&sk.constraints, k)).and_then(value)?;
+    Some(whole_label(&label, v))
 }
 
 /// What holds a dimension: the relations and dimensions of the sketch on its points and curves
@@ -66,40 +147,96 @@ pub(crate) fn dimension_holds(sk: &solid_model::Sketch, k: u32) -> String {
 }
 
 /// N-352's second sentence for a dimension's typed value that is not taken: the value it stays
-/// at, what holds it, and why ("Length 1 stays 10 mm. Related constraints: …. Refused: …").
-/// A reference dimension keeps its own words.
+/// at, whole (law C), what holds it, and why ("Length 1 stays 10 mm. Related constraints: ….
+/// Refused: …"). A reference dimension keeps its own words.
 pub(crate) fn stays(doc: &Document, id: ItemId, k: u32, reason: &str) -> String {
     let Some(sk) = features::sketch(doc, id) else { return reason.into() };
     if lookup(&sk.constraints, k).is_none_or(|c| sk.is_reference_dimension(c)) { return reason.into(); }
-    let Some(label) = doc.sketch_constraint_name(id, k) else { return reason.into() };
+    let Some(label) = whole_name(doc, id, k) else { return reason.into() };
     crate::fields::stays(&label.replacen(" = ", " stays ", 1), &dimension_holds(sk, k), reason)
 }
 
 impl App {
-    /// The open ask, while its dimension is selected alone in the sketch in Edit Sketch, and
-    /// driving.
-    pub(crate) fn ask(&self) -> Option<Ask> {
-        let ask = self.ask?;
-        let e = self.s.editor.as_ref()?;
-        if e.id != ask.sketch || e.picked != [Pick::Label(ask.label)] { return None; }
-        let sk = features::sketch(&self.s.doc, ask.sketch)?;
-        let c = lookup(&sk.constraints, ask.label)?;
-        (value(c).is_some() && !sk.is_reference_dimension(c)).then_some(ask)
-    }
+    /// The open ask: held in one place until `end_ask` takes it out.
+    pub(crate) fn ask(&self) -> Option<Ask> { self.ask }
 
     /// The Value field of the open ask, as Properties shows it.
     fn ask_field(&self) -> Option<(Ask, LiveId)> {
-        let ask = self.ask()?;
+        let ask = self.ask?;
+        if self.s.props_item != Some(ask.sketch) { return None; }
         let key = self.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(ask.label))?.0;
         Some((ask, key))
     }
 
+    /// Whether `field` is the open ask's Value field.
+    pub(crate) fn ask_owns(&self, field: Field) -> bool {
+        self.ask.is_some_and(|a| self.s.props_item == Some(a.sketch) && field == Field::Dimension(a.label))
+    }
+
+    /// The one end of an ask (law A): taken out of its place, then what its reason does. The
+    /// Size field is emptied and the Value field shows the stored value (law B). None when no ask
+    /// was open.
+    pub(crate) fn end_ask(&mut self, cx: &mut Cx, reason: AskEnd) -> Option<Ask> {
+        let ask = self.ask.take()?;
+        #[cfg(test)]
+        ENDS.with(|ends| ends.borrow_mut().push(reason));
+        self.clear_size(cx);
+        // A value on the sketch worker keeps its text until the answer shows the stored one
+        // (`ask_worker_answer`): the old value put back now would be taken again as typed.
+        let solving = self.dimension_edit.as_ref().and_then(|p| p.submitted.as_ref()).is_some_and(|(_, f, _)| *f == Field::Dimension(ask.label));
+        if !solving { self.show_stored(cx, ask); }
+        match reason {
+            // The value reached, or kept: the canvas has the focus, the tool still in hand.
+            AskEnd::Answered => self.ui.widget(cx, ids!(viewport)).set_key_focus(cx),
+            AskEnd::Kept => {
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+                if let Some(label) = whole_name(&self.s.doc, ask.sketch, ask.label) {
+                    self.status(cx, &with_state(&self.s.doc, ask.sketch, label.replacen(" = ", " kept at ", 1)));
+                }
+            }
+            // The text went where its taker sent it, which says what became of it.
+            AskEnd::TakenByClick | AskEnd::TakenBySave | AskEnd::TakenByCommand => {}
+            // Nothing was typed, or nothing is left to take it: nothing to say.
+            AskEnd::Deselected | AskEnd::Deleted | AskEnd::Undone | AskEnd::SketchLeft | AskEnd::AnotherAsk => {}
+        }
+        Some(ask)
+    }
+
+    fn clear_size(&mut self, cx: &mut Cx) {
+        let size = self.ui.text_input(cx, ids!(sketch_size));
+        if size.text().is_empty() { return; }
+        size.set_text(cx, "");
+        if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
+    }
+
+    /// The ask's state checked against the document and the selection (law A): its sketch left,
+    /// its dimension gone (`missing`: deleted, or undone), or no longer selected alone, it ends.
+    /// Asked at every window event and after every sketch pick and history step.
+    pub(crate) fn ask_check(&mut self, cx: &mut Cx, missing: AskEnd) {
+        let Some(ask) = self.ask else { return };
+        let reason = match &self.s.editor {
+            Some(e) if e.id == ask.sketch => {
+                let driving = features::sketch(&self.s.doc, ask.sketch)
+                    .and_then(|sk| lookup(&sk.constraints, ask.label).map(|c| value(c).is_some() && !sk.is_reference_dimension(c)));
+                match driving {
+                    None | Some(false) => Some(missing),
+                    Some(true) if e.picked != [Pick::Label(ask.label)] => Some(AskEnd::Deselected),
+                    Some(true) => None,
+                }
+            }
+            _ => Some(AskEnd::SketchLeft),
+        };
+        if let Some(reason) = reason { self.end_ask(cx, reason); }
+    }
+
     /// Law 1: the dimension selected alone asks for its value, if it is a driving one. Its Value
     /// field is given the focus at the next frame (`focus_dimension_value`) and the bar says what
-    /// the keys do, until the next answer. While the part's edges are checked (the gate of Edit
-    /// Sketch) nothing asks; the Value field takes the focus as it did.
-    pub(crate) fn open_ask(&mut self, cx: &mut Cx) {
-        self.ask = None;
+    /// the keys do, until the next answer, after `receipt` (what a click that places it took from
+    /// the ask before, law 5). An ask still open ends (`AskEnd::AnotherAsk`). While the part's
+    /// edges are checked (the gate of Edit Sketch) nothing asks; the Value field takes the focus
+    /// as it did.
+    pub(crate) fn open_ask(&mut self, cx: &mut Cx, receipt: Option<String>) {
+        self.end_ask(cx, AskEnd::AnotherAsk);
         let Some(e) = &self.s.editor else { return };
         let [Pick::Label(k)] = e.picked[..] else { return };
         let id = e.id;
@@ -111,26 +248,48 @@ impl App {
         if self.s.support_unchecked(id) { return; }
         let Some(label) = self.s.shown_constraint_label(id, k, c) else { return };
         self.ask = Some(Ask { sketch: id, label: k });
-        let words = with_state(&self.s.doc, id, format!("{label}. {ASK} {}", crate::fields::full_number(v)));
+        self.clear_size(cx);
+        let asked = format!("{}. {ASK} {}", whole_label(&label, v), crate::fields::full_number(v));
+        let words = with_state(&self.s.doc, id, receipt.map_or(asked.clone(), |r| format!("{}. {asked}", r.trim_end_matches('.'))));
         self.status(cx, &words);
     }
 
-    /// Law 3, after the Value field's exit was taken at its door (`commit_fields`): `said` is
-    /// what the exit answered. Return: reached (the dimension's name and its value first), the
-    /// ask is over and the focus stays on the canvas; not reached, the text stays in Value,
-    /// selected, with the focus, and the ask stays open. A text taken by a click elsewhere is said
-    /// at the head of the click's own answer (law 5).
-    pub(crate) fn ask_answered(&mut self, cx: &mut Cx, key: LiveId, exit: &FieldExit, said: Option<&str>) {
-        let Some(ask) = self.ask() else { return };
-        let Some(label) = self.s.doc.sketch_constraint_name(ask.sketch, ask.label) else { return };
-        let name = label.split(" = ").next().unwrap_or_default().to_owned();
-        let reached = said.is_none_or(|s| s.starts_with(&format!("{name} = ")));
+    /// The ask's receipt (law C): an answer that begins with its dimension's label, rounded,
+    /// begins with it whole.
+    pub(crate) fn ask_words(&self, ask: Ask, words: String) -> String {
+        let Some(label) = self.s.doc.sketch_constraint_name(ask.sketch, ask.label) else { return words };
+        let Some(whole) = whole_name(&self.s.doc, ask.sketch, ask.label) else { return words };
+        match words.strip_prefix(&label) {
+            Some(rest) => format!("{whole}{rest}"),
+            None => words,
+        }
+    }
+
+    /// Whether an answer is the ask's value reached: it begins with the dimension's name and
+    /// value, and not with what it stays at.
+    fn reached(&self, ask: Ask, said: Option<&str>) -> bool {
+        let Some(label) = self.s.doc.sketch_constraint_name(ask.sketch, ask.label) else { return false };
+        let name = label.split(" = ").next().unwrap_or_default();
+        said.is_none_or(|s| s.starts_with(&format!("{name} = ")))
+    }
+
+    /// Laws 3 to 5, after the ask's exit was taken at its door (`commit_fields`) and settled at
+    /// once: `said` is what the exit answered. Return or Tab: reached, the ask ends; not reached,
+    /// the text stays in Value, selected, with the focus, and the ask stays open. Escape keeps the
+    /// value. A blur with a typed text is a click's (or a command's, `by_click` false): the ask
+    /// ends and the click's own answer begins with what became of the text.
+    pub(crate) fn ask_answered(&mut self, cx: &mut Cx, key: LiveId, exit: &FieldExit, shown: &str, said: Option<&str>, by_click: bool) {
+        let Some(ask) = self.ask else { return };
         match exit {
-            FieldExit::Escape => {}
-            FieldExit::Return(_) if reached => {
-                self.ask = None;
+            FieldExit::Escape => { self.end_ask(cx, AskEnd::Kept); }
+            FieldExit::Return(_) if self.reached(ask, said) => {
                 // A Return with the value as it was: the value is the one asked for.
-                if said.is_none() { self.field_answer(cx, &with_state(&self.s.doc, ask.sketch, label)); }
+                if said.is_none() {
+                    if let Some(label) = whole_name(&self.s.doc, ask.sketch, ask.label) {
+                        self.field_answer(cx, &with_state(&self.s.doc, ask.sketch, label));
+                    }
+                }
+                self.end_ask(cx, AskEnd::Answered);
             }
             FieldExit::Return(text) => {
                 let input = self.ui.text_input(cx, &[key]);
@@ -138,74 +297,137 @@ impl App {
                 input.set_key_focus(cx);
                 if let Some(mut field) = input.borrow_mut() { field.select_all(cx); };
             }
-            // The ask stays open while its dimension is selected alone (the focus gone to the
-            // Size field, law 2); a click that selects something else ends it.
+            // Nothing typed: the ask stays open while its dimension is selected alone (the focus
+            // gone to a button that takes no value, law 4).
+            FieldExit::Blur(text) if text == shown => {}
             FieldExit::Blur(_) => {
-                if let Some(words) = said { self.ask_said = Some(Said { words: words.to_owned(), released: false }); }
+                if let Some(words) = said { self.ask_said = Some(Said::new(words)); }
+                self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
             }
         }
     }
 
-    /// Law 4: the first Escape ends the ask at the value it has, the tool still in hand and the
-    /// dimension still selected; the next Escape is the tool's. True when there was an ask.
+    /// The ask's text taken by an exit whose value goes to the sketch worker (`commit_fields`
+    /// after `start_field_edit`): Return or Tab wait for its answer; a click or a command end the
+    /// ask now and the answer is said at the head of the click's. What the worker's edit carries.
+    pub(crate) fn ask_on_worker(&mut self, cx: &mut Cx, exit: &FieldExit, by_click: bool) -> Option<Waiting> {
+        let ask = self.ask?;
+        match exit {
+            FieldExit::Return(_) => Some(Waiting::Answer(ask)),
+            FieldExit::Blur(_) => {
+                self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
+                Some(Waiting::Said(ask))
+            }
+            FieldExit::Escape => None,
+        }
+    }
+
+    /// The sketch worker's answer to a value an ask took (`finish_dimension_edit`, once the answer
+    /// is said and the value is in): reached, the ask ends (law A, the worker's path) and its
+    /// receipt names the value whole (law C); refused, the ask stays open. An answer to a click's
+    /// text heads the click's own answer, which the window gives after it (law 5).
+    pub(crate) fn ask_worker_answer(&mut self, cx: &mut Cx, waiting: Waiting, message: &str) {
+        match waiting {
+            Waiting::Answer(ask) => {
+                if self.ask != Some(ask) || !self.reached(ask, Some(message)) { return; }
+                let whole = self.ask_words(ask, message.to_owned());
+                if whole != message { self.status(cx, &whole); }
+                self.end_ask(cx, AskEnd::Answered);
+            }
+            Waiting::Said(ask) => {
+                self.ask_said = Some(Said::new(&self.ask_words(ask, message.to_owned())));
+                self.show_stored(cx, ask);
+            }
+        }
+    }
+
+    /// The Value field of `ask`'s dimension shows the stored value (law B), when Properties shows it.
+    fn show_stored(&mut self, cx: &mut Cx, ask: Ask) {
+        if self.s.props_item != Some(ask.sketch) { return; }
+        if let Some((key, _, shown)) = self.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(ask.label)).cloned() {
+            self.ui.text_input(cx, &[key]).set_text(cx, &shown);
+        }
+    }
+
+    /// Law 4: the first Escape on the canvas ends the ask at the value it has, the tool still in
+    /// hand and the dimension still selected; the next Escape is the tool's. True when there was
+    /// an ask.
     pub(crate) fn ask_kept(&mut self, cx: &mut Cx) -> bool {
-        let Some(ask) = self.ask() else { return false };
-        self.ask = None;
-        let Some(label) = self.s.doc.sketch_constraint_name(ask.sketch, ask.label) else { return false };
-        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, &with_state(&self.s.doc, ask.sketch, label.replacen(" = ", " kept at ", 1)));
-        true
+        self.end_ask(cx, AskEnd::Kept).is_some()
     }
 
     /// The ask's text taken as its Return takes it, through the Value field's door
-    /// (`commit_fields`, which asks the editor's gate first): Tab in Value (law 3), and a number
-    /// entered in the Size field (law 2), put into Value first.
-    fn ask_take(&mut self, cx: &mut Cx, text: Option<String>) -> bool {
+    /// (`commit_fields`, which asks the editor's gate first): Tab in Value (law 3).
+    fn ask_take(&mut self, cx: &mut Cx) -> bool {
         let Some((_, key)) = self.ask_field() else { return false };
         let input = self.ui.text_input(cx, &[key]);
-        if let Some(text) = text { input.set_text(cx, &text); }
         let uid = input.widget_uid();
         let text = input.text();
         let actions = cx.capture_actions(|cx| cx.widget_action(uid, TextInputAction::Returned(text, Default::default())));
-        if self.commit_fields(cx, Some(&actions)) == FieldCommit::Refused {
-            // The gate keeps the text in Value, with the focus and its sentence.
-            return true;
-        }
+        // A refusal by the gate keeps the text in Value, with the focus and its sentence.
+        let _ = self.commit_fields(cx, Some(&actions)) == FieldCommit::Refused;
         true
     }
 
-    /// Law 2: a number entered in the Size field while an ask is open is the ask's. The Size
-    /// field is emptied. True when taken.
-    pub(crate) fn ask_from_size(&mut self, cx: &mut Cx, text: &str) -> bool {
-        if self.ask_field().is_none() || text.trim().is_empty() { return false; }
-        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-        if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
-        self.ask_take(cx, Some(text.trim().to_owned()))
+    /// Law B in a batch of the window's actions: the one text of the open ask, held by its Value
+    /// field (`key`, showing `shown`) and shown by Size. What is typed in Size goes into Value;
+    /// what is typed in Value is shown in Size; Size taking the focus shows Value's typed text.
+    /// Then the exit of the one text, from either field: Escape, Return (the text Value holds), or
+    /// a blur to anything but the other field. None when the text does not leave.
+    pub(crate) fn ask_exit(&mut self, cx: &mut Cx, key: LiveId, shown: &str, actions: &Actions) -> Option<FieldExit> {
+        let value = self.ui.text_input(cx, &[key]);
+        let size = self.ui.text_input(cx, ids!(sketch_size));
+        let focused = |input: &TextInputRef, cx: &Cx| cx.has_key_focus(input.area());
+        let typed = |text: &str| if text.trim().is_empty() { shown.to_owned() } else { text.trim().to_owned() };
+        if let Some(text) = size.changed(actions) { value.set_text(cx, &typed(&text)); }
+        if let Some(text) = value.changed(actions) { size.set_text(cx, if text == shown { "" } else { &text }); }
+        let size_focus = actions.filter_widget_actions_cast::<TextInputAction>(size.widget_uid()).any(|a| matches!(a, TextInputAction::KeyFocus));
+        if size_focus {
+            let text = value.text();
+            size.set_text(cx, if text == shown { "" } else { &text });
+            if let Some(mut field) = size.borrow_mut() { field.select_all(cx); };
+        }
+        if value.escaped(actions) || size.escaped(actions) { return Some(FieldExit::Escape); }
+        if value.returned(actions).is_some() || size.returned(actions).is_some() { return Some(FieldExit::Return(value.text())); }
+        let left = value.key_focus_lost(actions) && !focused(&size, cx) || size.key_focus_lost(actions) && !focused(&value, cx);
+        left.then(|| FieldExit::Blur(value.text()))
+    }
+
+    /// Whether this batch's actions are the open ask's in the Size field (law B), which the bar's
+    /// own Size handling then leaves alone.
+    pub(crate) fn ask_holds_size(&self, cx: &Cx, actions: &Actions) -> bool {
+        self.ask_field().is_some() && actions.filter_widget_actions_cast::<TextInputAction>(self.ui.text_input(cx, ids!(sketch_size)).widget_uid()).next().is_some()
     }
 
     /// The keys of an ask and of a reference dimension, as the window gets them and before the
     /// drawing's keys: Tab in Value takes the text as Return does (law 3); Escape with the focus
     /// on the canvas ends the ask (law 4); digits typed on the canvas while the ask is open go to
-    /// Value (law 2); digits or Return on the canvas after a reference dimension say that it
-    /// measures the part (law 7). A key ends the words a click took (law 5). True when taken.
+    /// Value, and Size shows them (laws 2 and B); digits or Return on the canvas after a reference
+    /// dimension say that it measures the part (law 7). A key ends the words a click took (law 5).
+    /// True when taken.
     pub(crate) fn ask_window_event(&mut self, cx: &mut Cx, event: &Event) -> bool {
         match event {
-            Event::KeyDown(_) | Event::TextInput(_) => self.ask_said = None,
+            Event::KeyDown(_) | Event::TextInput(_) => { self.ask_said = None; self.ask_receipt = None; }
             Event::MouseDown(_) if self.ask_said.as_ref().is_some_and(|s| s.released) => self.ask_said = None,
             Event::MouseUp(_) => if let Some(said) = &mut self.ask_said { said.released = true; },
+            // A touch presses and lifts as the mouse does.
+            Event::TouchUpdate(t) if self.ask_said.as_ref().is_some_and(|s| s.released) && t.touches.iter().any(|p| p.state == TouchState::Start) => self.ask_said = None,
+            Event::TouchUpdate(t) if t.touches.iter().any(|p| p.state == TouchState::Stop) => if let Some(said) = &mut self.ask_said { said.released = true; },
             _ => {}
         }
         if self.s.file.is_some() || self.s.editor.is_none() { return false; }
         let field = self.ask_field();
         let in_value = field.is_some_and(|(_, key)| cx.has_key_focus(self.ui.text_input(cx, &[key]).area()));
+        let in_size = field.is_some() && cx.has_key_focus(self.ui.text_input(cx, ids!(sketch_size)).area());
         let canvas = !cx.key_focus_takes_text();
         match event {
-            Event::KeyDown(k) if k.key_code == KeyCode::Tab && !k.modifiers.shift && in_value => self.ask_take(cx, None),
+            Event::KeyDown(k) if k.key_code == KeyCode::Tab && !k.modifiers.shift && (in_value || in_size) => self.ask_take(cx),
             Event::KeyDown(k) if k.key_code == KeyCode::Escape && canvas && !in_value => self.ask_kept(cx),
             Event::TextInput(t) if canvas && !in_value && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => {
                 let Some((_, key)) = field else { return self.reference_key(cx) };
                 let input = self.ui.text_input(cx, &[key]);
                 input.set_text(cx, &t.input);
+                self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, &t.input);
                 input.set_key_focus(cx);
                 if let Some(mut text) = input.borrow_mut() { text.move_cursor_text_end(cx, false); };
                 true

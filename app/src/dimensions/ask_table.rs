@@ -656,6 +656,9 @@ impl Win {
         let view = self.app.ui.widget(&self.cx, ids!(viewport)).area();
         let blur = self.focus_to(view);
         self.settle(blur);
+        // The click's own pick waits, as the window holds it, for an answer its blur asked of
+        // the sketch worker.
+        self.after_input();
         if self.cx.key_focus() != view { return; }
         self.clock += if quick { 0.1 } else { 2. };
         let px = Projection.project(at).unwrap();
@@ -690,7 +693,7 @@ impl Win {
         // (`process_touch_update_end`), as a mouse's is released by the platform's own loop.
         use makepad_widgets::makepad_draw::event::TouchState;
         for (state, time) in [(TouchState::Start, self.clock), (TouchState::Stop, self.clock + 0.01)] {
-            use makepad_widgets::makepad_draw::event::{TouchPoint, TouchState, TouchUpdateEvent};
+            use makepad_widgets::makepad_draw::event::{TouchPoint, TouchUpdateEvent};
             let touch = || TouchPoint { state, abs: at, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
                 handled: std::cell::Cell::new(Area::Empty), sweep_lock: std::cell::Cell::new(Area::Empty) };
             self.event(Event::TouchUpdate(TouchUpdateEvent { time, window_id, modifiers: Default::default(), touches: vec![touch()] }));
@@ -1069,7 +1072,10 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             Key::DigitsBeforeFrame => typed12(&mut f, "law 2 (before the frame)", &o.after, false),
             Key::SizeReturn | Key::SizeAfterDigits => {
                 typed12(&mut f, "law 2 (Size)", &o.after, true);
-                if o.after.size_text != "" { f.push(format!("law 2 (Size): the Size field still holds {:?}", o.after.size_text)); }
+                // Law B: reached, the ask ends and Size lets go of its text; refused, the ask
+                // stays open with its one text, which Size shows as Value does (law 3).
+                let size = if reach { "" } else { "12" };
+                if o.after.size_text != size { f.push(format!("law 2 (Size): the Size field holds {:?}, not {size:?}", o.after.size_text)); }
             }
             Key::Return | Key::Tab => {
                 let law = if key == Key::Tab { "law 3 (Tab)" } else { "law 3 (Return)" };

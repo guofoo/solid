@@ -436,7 +436,7 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -447,16 +447,31 @@ first and press Dimension, and when you double-click a dimension's label. (The b
 only “Dimension added”, and with picks first the keys went nowhere.)
 
 - Keys typed straight after the click are kept for the value, even before the field has the
-  focus (two runs in thirteen lost them before). A number typed in the bar's size field
-  while a dimension asks goes to the dimension.
+  focus (two runs in thirteen lost them before).
+- While a dimension asks there is one text for it: what you type in the bar's size field shows
+  in the value in Properties as you type, and what you type in Properties or on the canvas
+  shows in the size field. Return or Tab in either takes it. When the dimension stops asking,
+  for any reason, both fields let go of it: the size field is empty and Properties shows the
+  stored value, so a later Return in the size field cannot carry it to another dimension.
+- A dimension asks until one thing ends it: its value taken (Return or Tab), Escape, a click,
+  Save or a command taking what you typed, the dimension no longer selected, deleted or
+  undone, the sketch left, or another dimension asking. After that a digit on the canvas does
+  what it did before, also on a large sketch whose values are solved apart, and also after a
+  Save or a click.
+- The bar names the value whole in the ask and in what follows it: 12.3456789 is “Length 1 =
+  12.3456789 mm”, “kept at 12.3456789 mm” or “stays 12.3456789 mm”; the label drawn on the
+  sketch keeps three decimals.
 - Tab takes the value as Return does. A value the sketch cannot take changes nothing: the bar
   says the value the dimension stays at and the constraints around it (“Length 1 stays 10 mm.
   Related constraints: …”), and your text stays selected to type again.
 - Escape keeps the value as placed and leaves the tool in hand; a second Escape puts the tool
   down (or clears the picks).
 - A click elsewhere first takes what you typed, and the bar starts with what became of it
-  (“Length 1 = 12 mm.” or “Length 1 stays 10 mm. …”), then does what that click does. Save
-  takes it the same way.
+  (“Length 1 = 12 mm.” or “Length 1 stays 10 mm. …”), then does what that click does with
+  nothing asking: on empty space, a toolbar button or a row of the tree. A click with Dimension
+  in hand that places the next dimension says both: “Length 1 = 12 mm. Diameter 1 = 20 mm. Type
+  its value …”; so does a double click on another dimension's label. A single click on
+  another label takes the text and selects that dimension. Save takes it the same way.
 - A reference dimension (one that measures the part) does not ask: digits or Return after it
   say that it measures the part.
 - Two parallel lines picked first and then Dimension measure the gap between them, as the
@@ -482,6 +497,13 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   click with “Click the first point…”.
 - A size typed in a sketch and not ended with Return is still applied by Finish Sketch with
   the sketch's summary and no word of what became of the outline (N-369).
+- Listed with N-393 and not changed here: a size typed in the bar's field when no dimension
+  asks is still pending at Save or at a click; on a large sketch a value of zero that is
+  refused is put back as 10 with the canvas holding the focus; an ordinary receipt where no
+  dimension asks still gives three decimals; a reference dimension made by picks is received
+  as “Dimension added (reference)”.
+- A diameter across a centreline is made with the Dimension tool, its label placed across the
+  line (N-391); a dimension across a centreline made from picks is a radius.
 
 ## v0.34.5: repairs (2026-12-14)
 

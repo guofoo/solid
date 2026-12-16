@@ -24,7 +24,8 @@ pub(super) enum Drag {
     None,
     /// Pressed, not yet moved far enough to be a drag. `body` is what was under the pointer.
     Pressed { body: Option<u64>, handle: Option<Handle>, primary: bool, shift: bool, pan: bool },
-    SketchPressed { primary: bool, shift: bool, pan: bool, candidate: Option<DragPoint> },
+    /// `label`: the label the press landed on, as the view was drawn when it was pressed.
+    SketchPressed { primary: bool, shift: bool, pan: bool, candidate: Option<DragPoint>, label: Option<u64> },
     SketchPoint { point: DragPoint, last_alt: bool },
     Orbit,
     Pan,
@@ -239,7 +240,10 @@ impl State {
             } else {
                 None
             };
-            Drag::SketchPressed { primary, shift, pan, candidate }
+            // The label under the press as drawn now: a field's blur that the press causes can
+            // change the document and clear the plates before the release (N-393, law 5).
+            let label = self.label_picking.then(|| self.label_at(abs)).flatten();
+            Drag::SketchPressed { primary, shift, pan, candidate, label }
         } else {
             let handle = if primary { self.handle_at(abs) } else { None };
             let (body, part) = if matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) {
@@ -284,9 +288,13 @@ impl State {
             self.pointer_move(start, abs, free, emit);
         }
         let drag = std::mem::take(&mut self.drag);
-        if let Drag::SketchPressed { primary: true, shift, .. } = drag {
+        if let Drag::SketchPressed { primary: true, shift, label: pressed, .. } = drag {
             if is_over && (self.projected_sketch_picking || self.label_picking && self.point_dragging) {
-                let mut label = self.label_picking.then(|| self.label_at(abs)).flatten();
+                // The label the press landed on, as drawn when it was pressed: a click that did
+                // not move is a click on what it pressed, also when a field's blur at the press
+                // changed the document and the plates were drawn again, or not yet, before the
+                // release (N-393, law 5); otherwise the label under the release.
+                let mut label = self.label_picking.then(|| pressed.or_else(|| self.label_at(abs))).flatten();
                 if let Some(mode) = &mut self.sketch {
                     let previous = std::mem::replace(&mut mode.last_pick_label, label);
                     // Selecting geometry redraws the sketch. A rapid second click

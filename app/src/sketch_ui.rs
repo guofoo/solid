@@ -248,12 +248,13 @@ impl App {
             self.status(cx, &message);
             return;
         }
+        let receipt = self.ask_said.as_ref().map(|said| said.receipt.clone());
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
-        if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension)) { self.open_ask(cx); }
+        if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension)) { self.open_ask(cx, receipt); }
     }
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {
@@ -883,8 +884,7 @@ impl App {
         // N-348: Apply of a pick command and the bar's Return are asked as they enter.
         if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions)
             && self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return; }
-        if let Some((text, _)) = self.ui.text_input(cx, ids!(sketch_size)).returned(actions) {
-            if self.ask_from_size(cx, &text) { return; }
+        if self.ui.text_input(cx, ids!(sketch_size)).returned(actions).is_some() {
             if let Some(input) = self.size_return_input() {
                 if self.refuse_unchecked_edit(cx, input) { return; }
             }

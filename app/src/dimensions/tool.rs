@@ -265,7 +265,7 @@ impl State {
 }
 
 impl App {
-    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &impl super::Projects, at: P2) {
+    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &impl super::Projects, at: P2, receipt: Option<String>) {
         let pick = self
             .s
             .editor
@@ -279,7 +279,7 @@ impl App {
             .dimension_click(pick, projection.hit(at), datum, false);
         self.status(cx, &message);
         self.document_changed(cx);
-        if revision != self.s.doc.revision() { self.open_ask(cx); }
+        if revision != self.s.doc.revision() { self.open_ask(cx, receipt); }
     }
 
     pub(crate) fn focus_dimension_value(&mut self, cx: &mut Cx) {

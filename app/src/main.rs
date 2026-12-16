@@ -154,6 +154,13 @@ pub struct App {
     ask: Option<dimensions::ask::Ask>,
     #[rust]
     ask_said: Option<dimensions::ask::Said>,
+    /// What the first click of a gesture took from an ask, for the ask its double click opens.
+    #[rust]
+    ask_receipt: Option<String>,
+    /// The batch of actions in hand holds the open ask's Size field (law B of N-393): the bar's own
+    /// Size handling leaves it alone, also when the batch is replayed after the worker's answer.
+    #[rust]
+    ask_size_batch: bool,
     #[rust]
     replacements: Option<replacement::Mailbox>,
     #[rust]
@@ -253,12 +260,16 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        // N-393, law A: an ask whose dimension is gone, unselected or out of the edited sketch
+        // ends before anything typed can reach it, and again once the event has done its work.
+        self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
         self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
+        self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
     }
 }
 

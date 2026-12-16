@@ -29,11 +29,10 @@ const PATHS: [Path; 2] = [Path::AtOnce, Path::Worker];
 enum Typed { Value, Size }
 const TYPED: [Typed; 2] = [Typed::Value, Typed::Size];
 
-/// The reasons an ask ends (law A's closed list).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum End { Answered, Kept, TakenByClick, TakenBySave, TakenByCommand, Deselected, Deleted, Undone, SketchLeft, AnotherAsk }
-const ENDS: [End; 10] = [End::Answered, End::Kept, End::TakenByClick, End::TakenBySave, End::TakenByCommand,
-    End::Deselected, End::Deleted, End::Undone, End::SketchLeft, End::AnotherAsk];
+/// The reasons an ask ends (law A's closed list): the app's own enum, matched below with no
+/// default arm, so that a new reason does not compile until the table has its inputs and what it
+/// leaves; `ask::ENDS` records which reason each end was given.
+use super::ask::{AskEnd as End, ASK_ENDS as ENDS};
 
 const ASK: &str = super::ask::ASK;
 
@@ -135,7 +134,11 @@ fn end_cell(path: Path, end: End, typed: Typed) -> Vec<String> {
     let Some(length) = place_at(&mut win, at) else { return vec![format!("Length 1 not placed: {}", win.bar())] };
     if !win.bar().contains(ASK) { f.push(format!("no ask at the placement: {}", win.bar())); }
     win.worker_seen = 0;
+    super::ask::ENDS.with(|ends| ends.borrow_mut().clear());
     end_by(&mut win, end, typed, made.ids.circle);
+    // Each reason reached through the window: the one end of this ask is the one by these inputs.
+    let ended = super::ask::ENDS.with(|ends| ends.borrow().clone());
+    if ended != [end] { f.push(format!("the ask ended by {ended:?}, not [{end:?}]")); }
     let (value, words) = end_leaves(end);
     let after = if end == End::TakenBySave { saved(&win) } else { now(&win) };
     let bar = win.bar();
@@ -197,7 +200,10 @@ enum Target { Empty, Curve, LabelOnce, LabelTwice, Button, TreeRow }
 const TARGETS: [Target; 6] = [Target::Empty, Target::Curve, Target::LabelOnce, Target::LabelTwice, Target::Button, Target::TreeRow];
 
 /// Line 1 with Length 1 = 10, a circle with Diameter 1 = 20 and a free circle of radius 12 at
-/// (30, -30), made by the model; on the worker's path with small circles added.
+/// (30, -30), made by the model; on the worker's path with small circles added inside the same
+/// extent, so that the view is drawn at the same scale on both paths. (With `fill_to_worker`'s
+/// circles far away the view is wider, Diameter 1's label lies on its own circle, and a single
+/// click there picks the circle, as it does on main with nothing asking.)
 fn labels(path: Path) -> (Made, u32, u32, u32) {
     let (mut doc, s, ids) = plain(&["l1", "l2", "circle"], FREE_PLACES);
     doc.sketch_constrain_dimension(s, Constraint::Length(ids.l1, 10.), None).unwrap();
@@ -205,7 +211,13 @@ fn labels(path: Path) -> (Made, u32, u32, u32) {
     let known = curve_ids(&doc, s);
     doc.sketch_add(s, Outline::Circle { center: [30., -30.], radius: 12. }).unwrap();
     let free = new_curve(&doc, s, &known);
-    if path == Path::Worker { fill_to_worker(&mut doc, s); }
+    if path == Path::Worker {
+        let mut i = 0;
+        while !crate::dimension_edit::large(crate::features::sketch(&doc, s).unwrap()) {
+            doc.sketch_add(s, Outline::Circle { center: [-40. + 2. * f64::from(i % 16), 26. + 2. * f64::from(i / 16)], radius: 0.5 }).unwrap();
+            i += 1;
+        }
+    }
     let ds = dims(&doc, s);
     let length = ds.iter().find(|d| d.1 == 10.).unwrap().0;
     let diameter = ds.iter().find(|d| d.1 == 20.).unwrap().0;
@@ -232,7 +244,9 @@ fn click_cell(path: Path, target: Target, typed: Typed) -> Vec<String> {
             let new = place_at(&mut win, at);
             (new.map(|k| vec![Pick::Label(k)]).unwrap_or_default(), "Length 1 = 14 mm. Diameter 2 = 24 mm. Type its value and press Return, or Escape to keep 24.".into())
         }
-        Target::LabelOnce => { win.press_label(diameter, false); (vec![Pick::Label(diameter)], "Length 1 = 14 mm. Diameter 1 = 20 mm".into()) }
+        // The receipt, then what selecting the label says (no ask opens: law 5 asks the one
+        // sentence only of a click that opens the next ask).
+        Target::LabelOnce => { win.press_label(diameter, false); (vec![Pick::Label(diameter)], "Length 1 = 14 mm. ".into()) }
         Target::LabelTwice => {
             win.press_label(diameter, false);
             win.press_label(diameter, true);
@@ -247,6 +261,7 @@ fn click_cell(path: Path, target: Target, typed: Typed) -> Vec<String> {
     let dims_now = now(&win);
     if !near(lookup(&dims_now, length), Some(14.)) { f.push(format!("Length 1 is {:?}, not the typed 14", lookup(&dims_now, length))); }
     if !bar.starts_with(&words) { f.push(format!("the bar says {bar:?}, not {words:?} first")); }
+    if target == Target::LabelOnce && !bar[words.len().min(bar.len())..].contains("Diameter 1 = 20 mm") { f.push(format!("the bar says {bar:?}, without the selected \"Diameter 1 = 20 mm\" after the receipt")); }
     if win.picked() != picked { f.push(format!("the click picked {:?}, not {picked:?}", win.picked())); }
     if (win.worker_seen > 0) != (path == Path::Worker) { f.push(format!("the path: {} inputs held a worker's edit on the {path:?} path", win.worker_seen)); }
     if win.size_text() != "" { f.push(format!("Size holds {:?} after the click", win.size_text())); }
@@ -458,8 +473,14 @@ fn review_bn_law_5_a_click_on_another_label_takes_the_text_and_selects_it() {
         win.type_text("27");
         win.press_label(d2, false);
         if twice { win.press_label(d2, true); win.draw(); }
-        let words = if twice { "Diameter 1 = 27 mm. Diameter 2 = 24 mm. Type its value" } else { "Diameter 1 = 27 mm. Diameter 2 = 24 mm" };
-        assert!(win.bar().starts_with(words), "twice {twice}: {}", win.bar());
+        // Twice: the receipt and the next ask in one sentence; once: the receipt, then what
+        // selecting the label says.
+        let bar = win.bar();
+        if twice {
+            assert!(bar.starts_with("Diameter 1 = 27 mm. Diameter 2 = 24 mm. Type its value"), "twice: {bar}");
+        } else {
+            assert!(bar.starts_with("Diameter 1 = 27 mm. ") && bar.contains(". Diameter 2 = 24 mm"), "once: {bar}");
+        }
         assert_eq!(win.picked(), [Pick::Label(d2)], "twice {twice}");
         win.type_text("9");
         if twice { win.key(KeyCode::ReturnKey, false); }
@@ -474,8 +495,16 @@ fn review_bn_law_5_a_click_on_another_label_takes_the_text_and_selects_it() {
 #[test]
 fn the_tables_of_ends_clicks_and_numbers_hold_their_lists() {
     assert_eq!(PATHS.len() * ENDS.len() * TYPED.len(), 2 * 10 * 2);
+    // Every reason in the list once, by a match with no default arm.
+    let place = |end: End| match end {
+        End::Answered => 0, End::Kept => 1, End::TakenByClick => 2, End::TakenBySave => 3, End::TakenByCommand => 4,
+        End::Deselected => 5, End::Deleted => 6, End::Undone => 7, End::SketchLeft => 8, End::AnotherAsk => 9,
+    };
+    assert!(ENDS.iter().enumerate().all(|(i, &end)| place(end) == i), "ASK_ENDS lists every reason once, in order");
     assert_eq!(PATHS.len() * TARGETS.len() * TYPED.len(), 2 * 6 * 2);
     assert_eq!(SENTENCES.len() * NUMBERS.len(), 4 * 2);
     let _: ItemId = 0;
 }
+
+
 

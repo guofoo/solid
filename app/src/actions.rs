@@ -43,6 +43,8 @@ impl App {
         // N-348: a field's typed text in hand while the editor's gate is closed: its exit, and
         // every input here that would take it first, are refused whole, before anything else.
         if !fields_done && self.refuse_field_entry(cx, actions) { return; }
+        // N-393, law B: a batch of the open ask's Size field is the ask's, replayed or not.
+        if !fields_done { self.ask_size_batch = self.ask_holds_size(cx, actions); }
         if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
             if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
@@ -76,7 +78,7 @@ impl App {
                 self.defer_action_batch(cx, actions, true, tree);
                 return;
             }
-            self.size_action(cx, actions);
+            if !std::mem::take(&mut self.ask_size_batch) { self.size_action(cx, actions); }
         }
         if self.delete_question_actions(cx, actions) { return; }
         if self.pattern_choice_actions(cx, actions) { return; }
@@ -717,9 +719,19 @@ impl App {
     /// A click in the sketch that picks (Select, a relation tool, Dimension), with the projection
     /// the click used. The window passes the viewport's; a test passes its own (sketch9).
     pub(crate) fn sketch_pick(&mut self, cx: &mut Cx, at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: &impl dimensions::Projects) {
+        // N-393, law 5: what this click (or the first click of its double click) took from an ask
+        // comes first in the sentence of an ask the click opens.
+        let receipt = if double { self.ask_receipt.take() } else { self.ask_said.as_ref().map(|said| said.receipt.clone()) };
+        if !double { self.ask_receipt = receipt.clone(); }
+        self.sketch_pick_with(cx, at, label, additive, double, projection, receipt);
+        self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn sketch_pick_with(&mut self, cx: &mut Cx, at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: &impl dimensions::Projects, receipt: Option<String>) {
         if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
             if self.refuse_view_input(cx, edit_gate::Input::Click(SketchTool::Dimension)) { return; }
-            self.dimension_at(cx, projection, at);
+            self.dimension_at(cx, projection, at, receipt);
             return;
         }
         // N-348: a pick while a command gathers picks, or while a reference is being chosen, is
@@ -764,7 +776,7 @@ impl App {
         if open_label && self.s.editor.as_ref().is_some_and(|e| {
             matches!(e.picked.as_slice(), [dimensions::Pick::Label(id)] if label == Some(u64::from(*id)))
         }) {
-            self.open_ask(cx);
+            self.open_ask(cx, receipt);
         }
     }
 }
