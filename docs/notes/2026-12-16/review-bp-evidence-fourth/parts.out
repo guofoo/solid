@@ -1,0 +1,62 @@
+round three 227 current 194 union 371 paths 1083
+parts-head 1797472481 exit=0 seconds=125
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/solidpick-seed.solid [(4, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (4, false, None, Some((true, "143547.6106579")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 120.79s
+
+parts-main 1797472609 exit=0 seconds=128
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/solidpick-seed.solid [(4, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (4, false, None, Some((true, "143547.6106579")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 125.53s
+
+parts-tag 1797472749 exit=0 seconds=140
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/solidpick-seed.solid [(4, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (4, false, None, Some((true, "143547.6106579")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 136.87s
+
+results 463 [463, 463, 463]
+PAIR base-rec-badfirst-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-badlast-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-badowner-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, false, None, Some((true, "47841.8731698")))])]
+PAIR base-rec-badowner-name-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, false, None, Some((true, "47841.8731698")))])]
+PAIR base-rec-badowner-names-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, false, None, Some((true, "47841.8731698")))])]
+PAIR base-rec-badshape-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-empty-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-end-input.solid [(6, [(2, false, None, Some((true, "80000.0000000"))), (3, false, None, Some((true, "3141.5926536"))), (5, false, None, Some((true, "79214.6018366"))), (6, true, None, Some((true, "79214.6018366")))])]
+PAIR base-rec-endname-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-floatid-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-fraction-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-inside-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-longfirst-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-longlast-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-mixed3-input.solid [(7, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (7, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-noowner-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-ownerdupe-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-owners-str-input.solid [(5, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (5, false, None, Some((true, "47841.8731698")))])]
+PAIR base-rec-pair-input.solid [(6, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (6, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-pairbad-input.solid [(6, [(2, false, None, Some((true, "48000.0000000"))), (3, false, None, Some((true, "47849.2035526"))), (6, true, None, Some((true, "47849.2035526")))])]
+PAIR base-rec-parent-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-part-input.solid [(2, [(2, false, None, Some((true, "2000.0000000")))]), (6, [(5, true, None, None), (6, true, Some(5), None)])]
+PAIR base-rec-plane-input.solid [(2, [(2, false, None, Some((true, "2000.0000000")))]), (6, [(5, true, None, None), (6, true, Some(5), None)])]
+PAIR base-rec-repeat3-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-shortfirst-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-shortlast-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR base-rec-sketch-input.solid [(2, [(2, false, None, Some((true, "2000.0000000")))]), (6, [(5, true, None, None), (6, true, Some(5), None)])]
+PAIR base-rec-staleplane-input.solid [(6, [(5, true, None, None), (6, true, Some(5), None)])]
+PAIR base-rec-stalesketch-input.solid [(5, [(4, true, None, None), (5, true, Some(4), None)])]
+PAIR base-rec-stringid-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-circular-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-dupe-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-linear_row-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-mirror-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-mixedlong-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-mixedshort-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-point-input.solid [(6, [(2, false, None, Some((true, "48000.0000000"))), (4, false, None, Some((true, "144000.0000000"))), (6, true, None, Some((true, "144000.0000000")))])]
+PAIR kind-base-shortbad-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-sketch_points-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-threebad-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-uncounted-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]
+PAIR kind-base-wrongdup-input.solid [(4, [(2, false, None, Some((true, "2000.0000000"))), (4, true, None, Some((true, "2000.0000000")))])]

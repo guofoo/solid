@@ -1,0 +1,53 @@
+windows 440 quit and pgrep absent 440 diff set()
+missing quit []
+regular resaves 170
+REPLAY legacy [True, True, True] Chamfer 1 (failed) 10 x 10 x 20 mm, volume 2000 mm3 True
+REPLAY rename [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY side-double [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY side-rev [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY solidpick [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 48000 mm3 True
+REPLAY entire [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY collision [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY mirror [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY linear [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY linear-fillet [True, True, True] Fillet 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY mirror-fillet [True, True, True] Fillet 1 (failed) 60 x 20 x 40 mm, volume 47849.204 mm3 True
+REPLAY side-count [True, True, True] Chamfer 1 (failed) 60 x 20 x 40 mm, volume 47698.407 mm3 True
+REPLAY side-rows [True, True, True] Chamfer 1 (failed) 40 x 22 x 20 mm, volume 8000 mm3 True
+RETURN old-main-legacy True True True True 10 x 10 x 20 mm, volume 2000 mm3
+RETURN old-tag-legacy True True True True 10 x 10 x 20 mm, volume 2000 mm3
+RETURN old-main-rename True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-tag-rename True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-main-collision True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-tag-collision True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-main-entire True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-tag-entire True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-main-side-double True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-tag-side-double True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-main-side-rev True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-tag-side-rev True True True True 60 x 20 x 40 mm, volume 47849.204 mm3
+RETURN old-main-solidpick True True True True 60 x 20 x 40 mm, volume 48000 mm3
+RETURN old-tag-solidpick True True True True 60 x 20 x 40 mm, volume 48000 mm3
+FROZEN freeze-head-collision Selected Edge break. Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Edge break (failed)'] ['1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails']
+FROZEN freeze-main-collision Selected Edge break. Edge break: edge at Base plate top / Ports at Point 4 wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Edge break (failed)'] ['1 edge picked: edge at Base plate top / Ports at Point 4 wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails']
+FROZEN freeze-head-intact Selected Chamfer 1. Chamfer 1: edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Chamfer 1 (failed)'] ['1 edge picked: edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails']
+FROZEN freeze-head-legacy Selected Chamfer 1. Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall (owner removed) is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Chamfer 1 (failed)'] ['1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall (owner removed). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails']
+FROZEN freeze-main-legacy Selected Chamfer 1. Chamfer 1: edge at Base plate top / Ports at Point 4 wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Chamfer 1 (failed)'] ['1 edge picked: edge at Base plate top / Ports at Point 4 wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails']
+FROZEN prior-main-edge-returned Selected Bevel. Bevel: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Bevel (failed)'] ['1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall. How far Bevel runs on round the edges tangent to it is not known while Bevel fails']
+FROZEN prior-main-inner-returned Selected Bevel. Bevel: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Hole 1 (2 of 2 cut)', 'Box 1', 'Live rails (6 of 6 cut)', 'Bevel (failed)'] ['1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall. How far Bevel runs on round the edges tangent to it is not known while Bevel fails']
+FROZEN prior-main-inner-backmain Selected Bevel. Bevel: edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Hole 1 (2 of 2 cut)', 'Box 1', 'Live rails (6 of 6 cut)', 'Bevel (failed)'] ['1 edge picked: edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall. How far Bevel runs on round the edges tangent to it is not known while Bevel fails']
+FROZEN prior-main-edge-backmain Selected Bevel. Bevel: edge at Base plate top / Ports at Point 4 wall is gone. The saved pick needs a replacement. ['Part 1', 'Base plate', 'Ports (2 of 2 cut)', 'Box 1', 'Bevel (failed)'] ['1 edge picked: edge at Base plate top / Ports at Point 4 wall. How far Bevel runs on round the edges tangent to it is not known while Bevel fails']
+FROZEN older-rule-main Selected Chamfer 1. Chamfer 1: edge at Box 1, copy 3 of Linear Pattern 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall (owner removed) is gone. The saved pick needs a replacement. ['Sketch 1', 'Part 1', 'Base plate', 'Linear Pattern 1', 'Chamfer 1 (failed)'] ['1 edge picked: edge at Box 1, copy 3 of Linear Pattern 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails']
+FROZEN older-rule-head Selected Chamfer 1. Chamfer 1: edge at Box 1, copy 3 of Linear Pattern 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall (owner removed) is gone. The saved pick needs a replacement. ['Sketch 1', 'Part 1', 'Base plate', 'Linear Pattern 1', 'Chamfer 1 (failed)'] ['1 edge picked: edge at Box 1, copy 3 of Linear Pattern 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall (owner removed). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails']
+KIND kind-head-circular/pick Selected Chamfer 1. Chamfer 1: Extrude 1, a copy of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-dupe/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-linear_row/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-mirror/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the copy of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-mixedlong/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-mixedshort/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-point/pick Selected Chamfer 1. Chamfer 1: edge at Box 1, copy 3 of Linear Pattern 1 top / Hole 1 (removed), copy 5 of Hole 1 (removed), copy 3 of Linear Pattern 1 wall is gone. The saved pick needs a replacement.
+KIND kind-head-shortbad/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-sketch_points/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-threebad/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-uncounted/pick Selected Chamfer 1. Chamfer 1: Extrude 1, a copy of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+KIND kind-head-wrongdup/pick Selected Chamfer 1. Chamfer 1: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) is gone. The saved pick needs a replacement.
