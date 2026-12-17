@@ -436,7 +436,7 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -455,11 +455,14 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 - With the dimension asking and the canvas in focus, typing -3 shows the minus
   in both fields. A length keeps its old value and the bar tells you why.
   You can also start with a plus, a decimal point or comma, or a parenthesis.
-- While Solid works out a dimension’s value, you can still type a correction.
-  If you click before the answer arrives, Solid ignores the click and anything
-  you type after it until the answer arrives. The bar tells you to click again.
-  What you typed before the click still counts. Two quick clicks in the same
-  place still count as a double click.
+- While Solid works out the value you just entered for a dimension, it takes
+  no clicks, keystrokes or changes from assistive tools. The bar tells you
+  what Solid missed. Wait for the answer and try again. This includes Cmd-S.
+  If you pressed it while the sketch was solving, press it again to save.
+- You can still move the pointer, scroll and finish a drag you started before
+  pressing Return. Two quick clicks in the same place still count as a double
+  click. If you close the window, Solid waits for the answer before asking
+  about unsaved changes. If the sketch never answers, Close waits too.
 - While a dimension asks there is one text for it: what you type in the bar's size field shows
   in the value in Properties as you type, and what you type in Properties or on the canvas
   shows in the size field. Return or Tab in either takes it. When the dimension stops asking,

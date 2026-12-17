@@ -350,7 +350,7 @@ impl App {
         // N-423. Leave the answer itself alone. Fit the note as the
         // first part of the receipt so a narrow bar never loses it.
         let prefixed;
-        let (text, pieces) = match self.press_note() {
+        let (text, pieces) = match self.wait_note() {
             Some(wait) if self.waiting_for_ask() => (wait, None),
             Some(note) => {
                 let pieces = pieces.map(|mut p| {

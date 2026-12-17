@@ -26,8 +26,9 @@
 //! begins with what became of it (`Said`), and where the click opens the next ask, that ask's
 //! sentence begins with it.
 //!
-//! **Law S (N-422, N-423).** During the ask's worker wait Solid takes
-//! neither a new press nor keys after it. Earlier keys wait as before.
+//! **Law S (N-422, N-423, N-434).** The ask's worker wait refuses new
+//! presses, keys, text and accessibility edits and activations at the window.
+//! Scroll and hover stay live. Close and Quit wait for the answer.
 //! A gesture already in a field keeps its selection across the answer.
 //! Makepad still counts taps. The bar names ignored input before the answer.
 use super::*;

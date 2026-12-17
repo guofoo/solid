@@ -1,12 +1,37 @@
-//! N-422, N-423. A press that starts while an ask waits ends here.
+//! N-422, N-423, N-434. New input during an ask solve ends here.
 //! Makepad has already counted the tap. Remember only which releases to
 //! refuse, independently of whether the worker has answered since.
 use super::*;
 
-const WAIT: &str = "Solving sketch. Click not taken. Please click again.";
-const CLICK: &str = "Your click while the sketch was solving was not taken.";
-const KEYS: &str =
-    "Your click while the sketch was solving was not taken, nor was what you typed after it.";
+// This describes the message only. The pending edit, never the message,
+// decides whether to take an input.
+#[derive(Clone, Copy, PartialEq)]
+enum Refused {
+    Click,
+    Typing,
+    Both,
+}
+use Refused::*;
+
+impl Refused {
+    fn message(self, waiting: bool) -> &'static str {
+        match (self, waiting) {
+            (Click, true) => "Solving sketch — click not taken, please click again.",
+            (Typing, true) => "Solving sketch — typing not taken, please type again.",
+            (Both, true) => "Solving sketch — click and typing not taken, please try again.",
+            (Click, false) => "Your click while the sketch was solving was not taken.",
+            (Typing, false) => "What you typed while the sketch was solving was not taken.",
+            (Both, false) => "Your click and typing while the sketch was solving were not taken.",
+        }
+    }
+}
+
+fn modifier(key: KeyCode) -> bool {
+    matches!(
+        key,
+        KeyCode::Control | KeyCode::Shift | KeyCode::Alt | KeyCode::Logo | KeyCode::Capslock
+    )
+}
 
 #[derive(Default)]
 pub(super) struct Presses {
@@ -17,7 +42,7 @@ pub(super) struct Presses {
     mouse_field: bool,
     touches: Vec<(u64, bool)>,
     pub(super) field_moved: bool,
-    note: Option<&'static str>,
+    note: Option<Refused>,
 }
 
 impl App {
@@ -37,15 +62,19 @@ impl App {
         self.presses.mouse_field || self.presses.touches.iter().any(|&(_, field)| field)
     }
 
-    pub(super) fn press_note(&self) -> Option<&'static str> {
+    pub(super) fn wait_note(&self) -> Option<&'static str> {
         self.presses
             .note
-            .map(|note| if self.waiting_for_ask() { WAIT } else { note })
+            .map(|note| note.message(self.waiting_for_ask()))
     }
 
-    fn refuse_press(&mut self, cx: &mut Cx) {
-        self.presses.note.get_or_insert(CLICK);
-        self.show_status(cx, WAIT);
+    fn refuse_input(&mut self, cx: &mut Cx, kind: Refused) {
+        let note = match self.presses.note {
+            Some(old) if old != kind => Both,
+            _ => kind,
+        };
+        self.presses.note = Some(note);
+        self.show_status(cx, note.message(true));
     }
 
     // Only a mixed touch update needs a replacement event. Pass old
@@ -61,7 +90,7 @@ impl App {
             Event::MouseDown(e) if waiting => {
                 self.presses.cancelled.remove(e.button);
                 self.presses.refused |= e.button;
-                self.refuse_press(cx);
+                self.refuse_input(cx, Click);
                 return Err(());
             }
             Event::MouseDown(e) => {
@@ -71,9 +100,7 @@ impl App {
                     self.presses.mouse_field = self.on_ask_field(cx, e.abs);
                 }
             }
-            Event::MouseMove(_)
-                if !self.presses.refused.is_empty() && !self.pointer_down() =>
-            {
+            Event::MouseMove(_) if !self.presses.refused.is_empty() && !self.pointer_down() => {
                 return Err(())
             }
             Event::MouseMove(_) if waiting && self.presses.mouse_field => {
@@ -96,7 +123,7 @@ impl App {
                         self.presses.refused_touches.retain(|&id| id != p.uid);
                         if waiting {
                             self.presses.refused_touches.push(p.uid);
-                            self.refuse_press(cx);
+                            self.refuse_input(cx, Click);
                         }
                     }
                     let end = matches!(p.state, TouchState::Stop | TouchState::Cancel);
@@ -152,24 +179,72 @@ impl App {
                 }
                 _ => {}
             },
-            Event::KeyDown(_)
-            | Event::TextInput(_)
-            | Event::TextRangeReplace(_)
-            | Event::ImeAction(_)
-                if waiting && self.presses.note.is_some() =>
-            {
-                self.presses.note = Some(KEYS);
+            Event::KeyUp(_) if waiting => return Err(()),
+            Event::KeyDown(key) if waiting && (key.is_repeat || modifier(key.key_code)) => {
+                return Err(())
+            }
+            Event::KeyDown(_) if waiting => {
+                self.refuse_input(cx, Typing);
                 return Err(());
             }
-            Event::KeyUp(_) if waiting && self.presses.note.is_some() => return Err(()),
+            Event::TextInput(_)
+            | Event::TextRangeReplace(_)
+            | Event::ImeAction(_)
+            | Event::TextCopy(_)
+            | Event::TextCut(_)
+            | Event::Clipboard(_)
+            | Event::SelectionHandleDrag(_)
+                if waiting =>
+            {
+                self.refuse_input(cx, Typing);
+                cx.refuse_injected_input(Typing.message(true));
+                return Err(());
+            }
+            Event::A11yAction(request) if waiting => {
+                use a11y_tree::Actions as A;
+                let kind = match request.action {
+                    A::SCROLL | A::SCROLL_INTO_VIEW => return Ok(None),
+                    A::SET_VALUE | A::REPLACE_TEXT | A::SET_TEXT_SELECTION => Typing,
+                    _ => Click,
+                };
+                // Unhandled would let Makepad synthesize a click or focus.
+                cx.a11y
+                    .record_action(request.req, a11y_tree::ActionResult::Disabled);
+                cx.refuse_injected_input(kind.message(true));
+                self.refuse_input(cx, kind);
+                return Err(());
+            }
+            Event::MacosMenuCommand(id) if waiting && *id != live_id!(quit) => {
+                self.refuse_input(cx, Click);
+                return Err(());
+            }
+            Event::LongPress(e) if self.presses.refused_touches.contains(&e.uid) => return Err(()),
+            Event::LongPress(e)
+                if waiting && !self.presses.touches.iter().any(|&(id, _)| id == e.uid) =>
+            {
+                self.refuse_input(cx, Click);
+                return Err(());
+            }
+            Event::Pinch(_) | Event::Drag(_) | Event::Drop(_) if waiting => {
+                self.refuse_input(cx, Click);
+                cx.refuse_injected_input(Click.message(true));
+                return Err(());
+            }
             _ => {}
         }
-        // Only fresh physical input dismisses the note. A draw, a hover,
-        // a release or the delivery of keys typed before the press cannot.
+        // Redraw, hover and a release leave the answer in place.
         if !waiting && self.presses.note.is_some() {
             let action = match filtered.as_ref().unwrap_or(event) {
                 Event::TouchUpdate(t) => t.touches.iter().any(|p| p.state == TouchState::Start),
                 Event::MouseUp(_) => false,
+                Event::KeyDown(key) if modifier(key.key_code) => false,
+                Event::TextCopy(_)
+                | Event::TextCut(_)
+                | Event::Clipboard(_)
+                | Event::SelectionHandleDrag(_)
+                | Event::Pinch(_)
+                | Event::Drag(_)
+                | Event::Drop(_) => true,
                 Event::TextRangeReplace(_)
                 | Event::ImeAction(_)
                 | Event::WindowCloseRequested(_) => true,
