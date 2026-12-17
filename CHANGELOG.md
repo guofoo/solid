@@ -486,7 +486,8 @@ two flat end faces are its section caps, as before.
   A dimension to a copied bore also names the missing copy. Undo brings the
   row back. Redo, Save and reopen keep the names. Older versions open the
   file but warn that saving it will drop the new information about removed copies.
-- If you save in an older version and come back, a sentence saved here with
+- Save records the names you see when you hand the file to an older version.
+  If you save in that version and come back, a sentence saved here with
   “(removed)” beside the missing name comes back whole. “Rails (owner removed)
   East” still names the pattern, even beside a sketch called “Rails East”.
   Solid adds no second mark.
@@ -494,11 +495,15 @@ two flat end faces are its section caps, as before.
   opening and leaves that record out on Save. The pick and its other records
   stay. A Chamfer that lost its picked edge still fails, even if a different
   edge now passes through the same point.
-- **Still open** — Once the kind of a removed repeat is lost, later renames
-  and removals cannot update that saved sentence. If the repeat was removed
+- **Still open** — Saving in the older version loses the kind of the removed
+  repeat. Renames and removals made in that version or after you come back
+  cannot update the saved sentence. If the repeat was removed
   in an older version, you can still see “copy 202” with “(owner removed)”
   at the end. In those old descriptions Solid treats “(owner removed)” as a
   mark even inside a name.
+- **Still open** — If someone edits the file by hand and gives a removed
+  repeat a valid kind it never had, Solid trusts that record and can name
+  the wrong copy.
 - **Still open on `main` too** — If the older fields that identify the pick
   itself are damaged, Solid can still fall back to the stored point or plane.
   The opening message says so. A different edge can pass through that point.
