@@ -74,8 +74,13 @@ fn read_cell(
     check("unknown", d.unknown_fields(), None::<&str>, &mut faults);
     let mut read = |stage: &str, doc: &Document| {
         let got = &doc.item(id).unwrap().pick_names;
-        let want = &expected.item(id).unwrap().pick_names;
-        if got != want {
+        let mut want = expected.item(id).unwrap().pick_names.clone();
+        if stage == "saved" {
+            for pick in want.iter_mut().flatten().filter(|p| !p.removed_repeats.is_empty()) {
+                pick.description = words.to_owned();
+            }
+        }
+        if got != &want {
             faults.push(format!("{stage} changed the pick: {got:?}, expected {want:?}"));
         }
         check("bodies", &bodies(doc), &before, &mut faults);
@@ -117,7 +122,7 @@ fn bad_entries_leave_the_named_pick_and_every_body_alone() {
         let stray = r#"[99,"Stray","mirror"]"#;
         // For the mixed lists the stale description proves the good
         // record, wherever it stands, is doing the talking.
-        for (case, owners, bad, keep) in [
+        let mut variants = vec![
             ("unknown", owner, r#"[[3,"Locating lugs","spiral"]]"#.into(), false),
             ("name", owner, r#"[[3,"Different","linear_grid"]]"#.into(), false),
             ("unlisted", owner, r#"[[99,"Stray","mirror"]]"#.into(), false),
@@ -131,7 +136,22 @@ fn bad_entries_leave_the_named_pick_and_every_body_alone() {
             ("bad then good", extra, format!("[{stray},{valid}]"), true),
             ("good then bad", extra, format!("[{valid},{stray}]"), true),
             ("broken neighbour", owner, format!("[null,{valid}]"), true),
-        ] {
+        ];
+        // A readable ID disqualifies the other entry even when the
+        // malformed neighbour could never supply a kind (N-435).
+        for triple in [valid, r#"[3,"Locating lugs","sketch_points"]"#] {
+            for broken in [
+                r#"[3,"Locating lugs"]"#,
+                r#"[3,"Locating lugs","linear_grid",0]"#,
+                "3",
+                "[3]",
+            ] {
+                for (first, second) in [(triple, broken), (broken, triple)] {
+                    variants.push(("mixed duplicate", owner, format!("[{first},{second}]"), false));
+                }
+            }
+        }
+        for (case, owners, bad, keep) in variants {
             let mut control = bare.replace(owner, owners);
             if keep {
                 control = control.replace(&words, "stale sentence");
@@ -152,11 +172,12 @@ fn bad_entries_leave_the_named_pick_and_every_body_alone() {
             };
             cells += 1;
             if let Err(e) = read_cell(holder, id, &raw, &control, &expected, &said, &path) {
-                wrong.push(format!("{holder:?} {case}: {e}"));
+                wrong.push(format!("{holder:?} {case} {bad}: {e}"));
             }
         }
     }
-    assert_eq!(cells, 9 * 13);
+    assert_eq!(cells, Holder::ALL.len() * (13 + 2 * 4 * 2));
+    println!("{} of {cells} drawings wrong", wrong.len());
     assert!(
         wrong.is_empty(),
         "{} of {cells} drawings wrong:\n{}",
@@ -370,4 +391,103 @@ fn a_returned_piece_keeps_the_side_that_named_the_copy() {
     assert!(!old.contains("removed_repeats"));
     let back = Document::from_json(&old).unwrap();
     assert_eq!(shown(&back, id).as_deref(), Some(said));
+}
+
+// BP's fourth read. Rename the stock and a live row in the sentence,
+// then give the old stock name to a different row.
+#[test]
+fn a_save_after_renaming_hands_the_current_sentence_to_an_older_build() {
+    let dir = temp_place::TempPlace::new("copy-renames");
+    let path = dir.join("copy.solid");
+    let mut table = Table {
+        cells: 0,
+        faults: vec![],
+    };
+    for mirror in [false, true] {
+        let (mut d, holder, rename, record, was, now) = if mirror {
+            let mut d = Document::from_json(include_str!("mirror-before.solid.unchecked")).unwrap();
+            assert!(d.release(5));
+            (
+                d,
+                6,
+                (4, "Live rails"),
+                r#","removed_repeats":[[5,"Mirror 1","mirror"]]"#,
+                "Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed)",
+                "Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed)",
+            )
+        } else {
+            let mut d = Document::from_json(RENAME).unwrap();
+            d.rename_row(4, "Locating lugs").unwrap();
+            assert!(d.release(4));
+            (
+                d,
+                5,
+                (3, "Ports"),
+                r#","removed_repeats":[[4,"Locating lugs","linear_row"]]"#,
+                "Hole 1 at Point 4, copy 3 of Locating lugs (removed)",
+                "Ports at Point 4, copy 3 of Locating lugs (removed)",
+            )
+        };
+        let mut previous = format!("edge at Box 1 top / {was} wall");
+        for ((row, name), detail) in [((2, "Base plate"), was), (rename, now), ((1, "Box 1"), now)] {
+            let current = format!("edge at Base plate top / {detail} wall");
+            d.rename_row(row, name).unwrap();
+            for (stage, words) in [("rename", &current), ("undo", &previous), ("redo", &current)] {
+                match stage {
+                    "undo" => assert!(d.undo()),
+                    "redo" => assert!(d.redo()),
+                    _ => (),
+                }
+                let at = format!("holder {holder}, {name} {stage}");
+                table.eq(&at, "shown", shown(&d, holder), words);
+                let back = save_again(&d, &path).unwrap();
+                table.eq(&at, "on disk", stored(&back, holder), words);
+                table.eq(&at, "reopened", shown(&back, holder), words);
+                let file = std::fs::read_to_string(&path).unwrap();
+                assert_eq!(file.matches(record).count(), 1);
+                let older = file.replace(record, "");
+                let returned = Document::from_json(&older).unwrap();
+                table.eq(&at, "returned", shown(&returned, holder), words);
+                table.eq(&at, "saved again", Some(returned.to_json()), &older);
+            }
+            previous = current;
+        }
+    }
+    println!("{} of {} rename readings wrong", table.faults.len(), table.cells);
+    table.end(2 * 3 * 3 * 5);
+}
+
+// An untouched file can reuse all its bytes. A v13 offset Hole can also
+// reuse just its row. Neither may carry a stale description through Save.
+#[test]
+fn stale_sentences_cannot_hide_in_the_original_bytes() {
+    let dir = temp_place::TempPlace::new("copy-original");
+    let path = dir.join("fresh.solid");
+    let mut table = Table {
+        cells: 0,
+        faults: vec![],
+    };
+    for holder in [Holder::Chamfer, Holder::Hole] {
+        let (mut d, row, id) = made(Repeat::Grid, holder, Saved::RenamedSince);
+        if holder == Holder::Hole {
+            let mut names = d.item(id).unwrap().pick_names.clone();
+            names[0].as_mut().unwrap().set_offset([1., 2.]);
+            d.set_pick_names(id, names);
+        }
+        assert!(d.release(row));
+        let words = removed_words(Repeat::Grid, holder, "Locating lugs", Way::RemoveFeature);
+        let current = d.to_json();
+        assert!(current.contains(r#""version": 13"#));
+        let stale = current.replace(&words, "stale sentence");
+        let opened = Document::from_json(&stale).unwrap();
+        assert!(!opened.is_modified());
+        let at = format!("{holder:?}");
+        table.eq(&at, "original", stored(&opened, id), "stale sentence");
+        table.eq(&at, "shown", shown(&opened, id), &words);
+        let snapshot = opened.save_snapshot().into_document();
+        let back = save_again(&snapshot, &path).unwrap();
+        table.eq(&at, "saved", stored(&back, id), &words);
+        table.eq(&at, "edited bytes", Some(back.to_json()), &current);
+    }
+    table.end(8);
 }

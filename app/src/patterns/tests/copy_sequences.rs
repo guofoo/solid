@@ -40,7 +40,7 @@ impl Row {
 struct Ledger {
     rows: Vec<Row>,
     whole: bool,
-    saved: String,
+    at_loss: String,
 }
 
 impl Ledger {
@@ -58,6 +58,25 @@ impl Ledger {
             top.push_str(&format!(", copy 3 of {}", self.rows[2].label()));
         }
         format!("edge at {top} top / {} wall", self.hole())
+    }
+
+    // Save hands this sentence to a reader that will discard the kinds.
+    // Without a removed repeat the file still carries the old description.
+    fn saved(&self) -> String {
+        if self.rows[1..].iter().any(|r| r.left) {
+            self.edge()
+        } else {
+            self.at_loss.clone()
+        }
+    }
+
+    fn support(&self) -> String {
+        assert!(self.whole && self.rows[2].left);
+        format!(
+            "the top of {}, copy 3 of {}",
+            self.rows[0].label(),
+            self.rows[2].label()
+        )
     }
 
     fn failed(&self) -> bool {
@@ -245,9 +264,9 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
     let mut book = Ledger {
         rows,
         whole,
-        saved: String::new(),
+        at_loss: String::new(),
     };
-    book.saved = book.edge();
+    book.at_loss = book.edge();
     (d, holder, book)
 }
 
@@ -380,7 +399,11 @@ impl Table {
             }
         };
         let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
-        self.compare(at, "saved", &pick.description, &book.saved);
+        // A snapshot need not rewrite its picks on rename. Check the actual
+        // description on disk below, and at every reopen in the walk.
+        if pick.removed_repeats.is_empty() {
+            self.compare(at, "saved", &pick.description, &book.at_loss);
+        }
         self.compare(at, "pick", &d.pick_description(pick), &book.edge());
     }
 
@@ -424,7 +447,7 @@ impl Table {
                         }
                         assert!(d.item(row.id).is_none());
                         change.left = true;
-                        next.saved = next.edge();
+                        next.at_loss = next.edge();
                     }
                 }
                 self.events[depth] += 1;
@@ -434,7 +457,16 @@ impl Table {
                 self.read(&d, holder, book, &format!("{path} Undo"), engine, files);
                 assert!(d.redo());
                 self.read(&d, holder, &next, &format!("{path} Redo"), engine, files);
-                let back = Document::from_json(&d.to_json()).unwrap();
+                let file = d.to_json();
+                let back = Document::from_json(&file).unwrap();
+                files.prefixes += 1;
+                files.bad_prefixes += usize::from(files.bad_files.contains(&file));
+                let (id, slot) = match holder {
+                    Holder::Chamfer(id) => (id, 0),
+                    Holder::Dimension(id, _) => (id, 1),
+                };
+                let pick = back.item(id).unwrap().pick_names[slot].as_ref().unwrap();
+                self.compare(&path, "reopened description", &pick.description, &next.saved());
                 self.read(&back, holder, &next, &format!("{path} reopened"), engine, files);
                 self.walk(&d, holder, &next, name, depth + 1, &path, engine, files);
             }
@@ -496,6 +528,10 @@ fn every_order_of_renames_and_losses_speaks_from_the_rows() {
 struct Files {
     dir: crate::tests::temp_place::TempPlace,
     seen: HashSet<String>,
+    bad_files: HashSet<String>,
+    prefixes: usize,
+    bad_prefixes: usize,
+    described: usize,
     written: Table,
     returned: Table,
     returns: usize,
@@ -506,6 +542,10 @@ impl Files {
         Self {
             dir: crate::tests::temp_place::TempPlace::new("copy-records"),
             seen: HashSet::new(),
+            bad_files: HashSet::new(),
+            prefixes: 0,
+            bad_prefixes: 0,
+            described: 0,
             written: Table::default(),
             returned: Table::default(),
             returns: 0,
@@ -517,6 +557,22 @@ impl Files {
             return;
         }
         self.seen.insert(file.to_string());
+        let before = self.written.wrong + self.returned.wrong;
+        self.check_new(d, file, holder, book, at, engine);
+        if self.written.wrong + self.returned.wrong != before {
+            self.bad_files.insert(file.to_owned());
+        }
+    }
+
+    fn check_new(
+        &mut self,
+        d: &Document,
+        file: &str,
+        holder: Holder,
+        book: &Ledger,
+        at: &str,
+        engine: &mut MeshEngine,
+    ) {
         let path = self.dir.join("state.solid");
         d.prepare_save(&path).unwrap().write().unwrap();
         let mut back = Document::open(&path).unwrap();
@@ -526,10 +582,30 @@ impl Files {
             &format!("{:?} {:?}", back.open_notes(), back.unknown_fields()),
             "[] None",
         );
-        let same = d.items().iter().all(|item| {
-            back.item(item.id)
-                .is_some_and(|other| item.pick_names == other.pick_names)
-        });
+        let bytes = std::fs::read_to_string(&path).unwrap();
+        self.written.compare(at, "first save", &bytes, file);
+        let mut same = true;
+        for item in d.items() {
+            let mut expected = item.pick_names.clone();
+            for (slot, name) in expected.iter_mut().enumerate() {
+                let Some(pick) = name else { continue };
+                if pick.removed_repeats.is_empty() {
+                    continue;
+                }
+                self.described += 1;
+                let words = match (holder, slot) {
+                    (Holder::Dimension(_, _), 0) => book.support(),
+                    _ => book.saved(),
+                };
+                let shown = d.pick_description(pick);
+                self.written.compare(at, "shown at Save", &shown, &words);
+                let saved = back.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
+                self.written
+                    .compare(at, "description on disk", &saved.description, &shown);
+                pick.description = words;
+            }
+            same &= back.item(item.id).is_some_and(|other| expected == other.pick_names);
+        }
         self.written
             .compare(at, "pick records", if same { "equal" } else { "changed" }, "equal");
         back.save(&path).unwrap();
@@ -541,19 +617,46 @@ impl Files {
             return;
         }
         self.returns += 1;
-        let mut old = file.to_owned();
+        let mut old = bytes;
         for array in records.split('|') {
             old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
         }
         assert!(!old.contains("\"removed_repeats\""));
         let returned = Document::from_json(&old).unwrap();
         self.returned.compare(at, "older Save", &returned.to_json(), &old);
-        // Do not use the live ledger to update a sentence that the older
-        // build left without a kind, even if the next event is another loss.
-        read_return(&mut self.returned, &returned, holder, &book.saved, at, engine);
+        for item in d.items() {
+            for (slot, name) in item.pick_names.iter().enumerate() {
+                let Some(pick) = name else { continue };
+                if pick.removed_repeats.is_empty() {
+                    continue;
+                }
+                let after = returned.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
+                self.returned.compare(
+                    at,
+                    "returned description",
+                    &after.description,
+                    &d.pick_description(pick),
+                );
+                self.returned.compare(
+                    at,
+                    "shown on return",
+                    &returned.pick_description(after),
+                    &d.pick_description(pick),
+                );
+            }
+        }
+        read_return(&mut self.returned, &returned, holder, &book.saved(), at, engine);
     }
 
     fn finish(&self) {
+        println!(
+            "{}/{} prefixes and {}/{} distinct files wrong, {} recorded picks",
+            self.bad_prefixes,
+            self.prefixes,
+            self.bad_files.len(),
+            self.seen.len(),
+            self.described
+        );
         println!(
             "{} distinct files, {} returns, written {}/{}, returned {}/{} wrong",
             self.seen.len(),
@@ -660,7 +763,7 @@ fn three_repeats_and_a_mirror_of_a_mirror() {
                 let before = book.clone();
                 assert!(d.release(id));
                 book.rows[i].left = true;
-                book.saved = book.edge();
+                book.at_loss = book.edge();
                 t.read(&d, holder, &book, "outer loss", &mut engine, &mut files);
                 assert!(d.undo());
                 t.read(&d, holder, &before, "Undo", &mut engine, &mut files);

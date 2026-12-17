@@ -115,7 +115,7 @@ fn shown(d: &Document, holder: ItemId) -> Option<String> {
     d.item(holder)?.pick_names.iter().flatten().next().map(|p| d.pick_description(p))
 }
 
-/// The words stored with a holder's saved pick, as the file keeps them.
+/// The description in memory. On reopen this is the sentence read from the file.
 fn stored(d: &Document, holder: ItemId) -> Option<String> {
     d.item(holder)?.pick_names.iter().flatten().next().map(|p| p.description.clone())
 }
@@ -291,7 +291,9 @@ fn an_unrecorded_repeat_leaves_only_the_whole_earlier_sentence() {
             "reopened" => d = Document::from_json(&d.to_json()).unwrap(),
             _ => unreachable!(),
         }
-        t.eq(stage, "saved", stored(&d, 6), old);
+        // The second loss adds a record. Save now includes the legacy
+        // mark the window shows. N-254 still says it exactly once.
+        t.eq(stage, "saved", stored(&d, 6), if stage == "reopened" { &said } else { old });
         t.eq(stage, "Properties", shown(&d, 6), &said);
         t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, &said, false));
         let line = d.finish_edges(6).unwrap().stored_words(None, solid_model::FinishAnswer::Failed);
@@ -602,7 +604,7 @@ fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     for (at, doc) in [("changed sentence", &d), ("reopened", &back)] {
         t.eq(at, "shown", shown(doc, 5), two);
         t.eq(at, "notice", Some(notices(doc)), &failure(Holder::Chamfer, two, false));
-        t.eq(at, "stored", stored(doc, 5), "earlier sentence");
+        t.eq(at, "stored", stored(doc, 5), if at == "reopened" { two } else { "earlier sentence" });
     }
     t.end(12);
 }
