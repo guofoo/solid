@@ -167,11 +167,9 @@ pub(super) fn read_removed_repeats(
         let slots: HashSet<_> = crate::document::repeat_slots(pick).collect();
         let mut seen = HashSet::new();
         for entry in entries {
-            let Some([id, label, key]) = entry.as_arr() else {
-                omitted = true;
-                continue;
-            };
-            let Some(id) = id.as_u64() else {
+            // Even a bare ID or a list of the wrong length counts (N-435).
+            let fields = entry.as_arr();
+            let Some(id) = fields.and_then(|list| list.first()).unwrap_or(entry).as_u64() else {
                 omitted = true;
                 continue;
             };
@@ -181,6 +179,10 @@ pub(super) fn read_removed_repeats(
                 omitted = true;
                 continue;
             }
+            let Some([_, label, key]) = fields else {
+                omitted = true;
+                continue;
+            };
             let kind = RepeatKind::ALL.into_iter().find(|&k| Some(repeat_key(k)) == key.as_str());
             let (Some(label), Some(kind)) = (label.as_str(), kind) else {
                 omitted = true;
