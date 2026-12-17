@@ -312,12 +312,12 @@ impl App {
                 if key.key_code == KeyCode::Escape {
                     self.cancel_close_prompt(cx);
                     self.status(cx, "Close cancelled");
-                } else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                } else { self.dispatch_panel_event(cx, event); }
                 return;
             }
             if self.s.open_elsewhere.is_some() {
                 if key.key_code == KeyCode::Escape { self.answer_open_elsewhere(cx, false); }
-                else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                else { self.dispatch_panel_event(cx, event); }
                 return;
             }
             if self.s.file.is_some() {
@@ -366,7 +366,7 @@ impl App {
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.editor.as_ref().is_some_and(|e| e.drag.is_some()) {
-                self.ui.handle_event(cx, event, &mut Scope::empty());
+                self.dispatch_panel_event(cx, event);
                 return;
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);

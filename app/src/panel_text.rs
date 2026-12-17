@@ -241,6 +241,20 @@ impl PanelText {
 }
 
 impl App {
+    /// A Changed action alone establishes a write when the text differs.
+    /// Only the operation can tell why the given text came back (N-437).
+    pub(crate) fn note_panel_changes(&self, cx: &Cx, actions: &Actions) {
+        for action in actions.iter().filter_map(|a| a.as_widget_action()) {
+            let Some(TextInputAction::Changed(text)) = action.action.downcast_ref::<TextInputAction>() else { continue };
+            for (&key, value) in &self.s.panel_text.texts {
+                if self.ui.text_input(cx, &[key]).widget_uid() == action.widget_uid {
+                    if *text != value.given { value.edited.set(true); }
+                    break;
+                }
+            }
+        }
+    }
+
     /// Observe the focused control's own change alongside the event that
     /// caused it. The original actions still reach the normal event loop.
     pub(crate) fn dispatch_panel_event(&self, cx: &mut Cx, event: &Event) {
