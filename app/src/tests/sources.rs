@@ -315,3 +315,25 @@ fn the_window_leaves_finger_state_to_makepad() {
     }
     assert!(bad.is_empty(), "only cx.fingers.any_areas_captured() is allowed in the app, check {bad:?}");
 }
+
+#[test]
+fn the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input() {
+    let source = |file: &str| {
+        code_alone(&std::fs::read_to_string(root().join("app/src").join(file)).unwrap())
+            .split_whitespace().collect::<String>()
+    };
+    let window = source("main.rs");
+    let filter = source("ask_input.rs");
+    let queue = source("deferred_input.rs");
+    assert!(window.find("self.filter_ask_input(").unwrap() < window.find("self.hold_window_event(").unwrap());
+    assert!(!filter.contains("hold_input(") && !filter.contains("deferred_input"));
+    // A new route into the ordinary solve queue needs an explicit
+    // decision at the ask boundary. Close and focus notifications stay live.
+    let body = queue.split_once("fnhold_window_event(").unwrap().1
+        .split_once("fnhold_for_value_focus(").unwrap().0;
+    for event in body.split("Event::").skip(1) {
+        let kind = event.split('(').next().unwrap();
+        if matches!(kind, "WindowCloseRequested" | "QuitRequested" | "KeyFocus") { continue; }
+        assert!(filter.contains(&format!("Event::{kind}(")), "unclassified solve input {kind}");
+    }
+}

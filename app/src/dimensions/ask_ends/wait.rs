@@ -1,8 +1,6 @@
-//! N-408, N-422 and N-423. Keep the original settled controls. Compare
-//! the wait with a settled window that ignores presses and later keys. Presses go through the drawn widgets, including
-//! the Size and Value fields. No pick, focus change or action is injected.
-//! Before a refused press, KeyDown waits for a dimension answer. No key
-//! cancels this solve. The Kept rows check that Escape still keeps 10.
+//! N-434. Keep the settled controls. For the wait, omit all new
+//! input in the reference window. Makepad still counts mouse taps.
+//! In both windows draw each frame and read both fields and selections.
 use super::*;
 
 fn window(m: &Made) -> Win {
@@ -193,10 +191,13 @@ fn carets(w: &Win) -> Carets {
 }
 struct Trial(Seen, Vec<u8>, Vec<Carets>);
 
-const WAIT: &str = "Solving sketch. Click not taken. Please click again.";
+const WAIT: &str = "Solving sketch — click not taken, please click again.";
+const WAIT_TYPE: &str = "Solving sketch — typing not taken, please type again.";
+const WAIT_BOTH: &str = "Solving sketch — click and typing not taken, please try again.";
+const TYPING: &str = "What you typed while the sketch was solving was not taken.";
 const CLICK: &str = "Your click while the sketch was solving was not taken.";
 const KEYS: &str =
-    "Your click while the sketch was solving was not taken, nor was what you typed after it.";
+    "Your click and typing while the sketch was solving were not taken.";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Order {
@@ -244,8 +245,7 @@ fn pair(
 }
 
 fn release(w: &mut Win) {
-    w.ignore_presses = false;
-    w.ignore_keys = false;
+    w.ignore_input = false;
     w.withhold = false;
     w.after_input();
     w.draw();
@@ -336,7 +336,7 @@ fn correction(
 ) -> Trial {
     let mut w = distance(m);
     send(&mut w, source, text, order == Waiting, false);
-    w.ignore_presses = order == Ignored;
+    w.ignore_input = order == Ignored;
     match where_to {
         Typed::Value => {
             let key = w.value_key().unwrap();
@@ -352,8 +352,7 @@ fn correction(
     follow(&mut w, then);
     finish(
         &mut w,
-        matches!(then, Save | Shortcut)
-            && (order == Settled || where_to == Typed::Canvas && then == Shortcut),
+        matches!(then, Save | Shortcut) && order == Settled,
     )
 }
 fn gesture(m: &Made, order: Order, field: Typed, typed: bool, end: Result<End, Target>) -> Trial {
@@ -382,7 +381,7 @@ fn gesture(m: &Made, order: Order, field: Typed, typed: bool, end: Result<End, T
         order == Waiting,
         false,
     );
-    w.ignore_presses = order == Ignored;
+    w.ignore_input = order == Ignored;
     if typed {
         edit(&mut w, field, "14");
     } else {
@@ -617,19 +616,9 @@ fn corrections() {
                             &mut red,
                             || {
                                 let want = corrected(source, text, dest, all, then);
-                                let note = if dest != Typed::Canvas {
-                                    Some(KEYS)
-                                } else if matches!(then, Empty | Circle | Save) {
-                                    Some(CLICK)
-                                } else {
-                                    None
-                                };
-                                let disk = if note.is_some() {
-                                    kept(text)
-                                } else {
-                                    want.disk.clone()
-                                };
-                                pair(want, note, disk, |order| {
+                                let click = dest != Typed::Canvas || matches!(then, Empty | Circle | Save);
+                                let note = if click { KEYS } else { TYPING };
+                                pair(want, Some(note), kept(text), |order| {
                                     correction(&m, order, source, text, dest, all, then)
                                 })
                             },
@@ -835,8 +824,7 @@ fn gestures() {
     report("gestures", made, red);
 }
 
-// BN 2 and 3, including both sides of the second boundary (the 8 can
-// itself be queued, or it can arrive after the queued click has settled).
+// BN 2 and 3. The 8 can arrive before or after delivery.
 #[derive(Clone, Copy, Debug)]
 enum Sequence {
     Blank,
@@ -850,7 +838,7 @@ fn sequence(m: &Made, order: Order, tab: bool, seq: Sequence) -> Trial {
     use Sequence::*;
     let mut w = distance(m);
     send(&mut w, Typed::Size, "12", order == Waiting, tab);
-    w.ignore_presses = order == Ignored;
+    w.ignore_input = order == Ignored;
     if matches!(seq, FieldSpace | FieldCircle) {
         edit(&mut w, Typed::Size, "40");
     }
@@ -1005,7 +993,7 @@ fn bn_framed_insertion() {
                     let mut w = distance(&m);
                     send(&mut w, sender, "12", order == Waiting, false);
                     w.draw();
-                    w.ignore_presses = order == Ignored;
+                    w.ignore_input = order == Ignored;
                     let key = if sender == Typed::Size {
                         live_id!(sketch_size)
                     } else {
@@ -1037,7 +1025,7 @@ fn bn_framed_row() {
                 let run = |order| {
                     let mut w = distance(&m);
                     send(&mut w, sender, "12", order == Waiting, false);
-                    w.ignore_presses = order == Ignored;
+                    w.ignore_input = order == Ignored;
                     row(&mut w);
                     if redraw {
                         w.draw();

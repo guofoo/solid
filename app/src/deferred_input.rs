@@ -984,3 +984,16 @@ fn ordered_answers(mut answers: Vec<String>, receipts: &[usize]) -> Vec<String> 
     }
     answers
 }
+
+#[cfg(test)]
+impl DeferredInput {
+    pub(crate) fn close_pending(&self) -> bool {
+        self.queue.iter().any(|item| matches!(item, After::Close(_) | After::RemoteQuit))
+    }
+
+    pub(crate) fn queued_inputs(&self) -> usize {
+        self.queue.iter().filter(|item| matches!(item,
+            After::Event(_) | After::TextAction(..) | After::Focus(_)
+        )).count()
+    }
+}

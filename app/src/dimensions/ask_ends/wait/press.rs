@@ -207,7 +207,7 @@ fn press(w: &mut Win, place: Place) {
     );
     if place == Menu {
         mouse(w, at, MouseButton::SECONDARY);
-        if !w.withhold && !w.ignore_presses {
+        if !w.withhold && !w.ignore_input {
             assert!(w.app.open_menu_target(&w.cx).is_some(), "menu did not open")
         }
         w.key(KeyCode::Escape, false);
@@ -219,7 +219,7 @@ fn press(w: &mut Win, place: Place) {
 fn run(m: &Made, source: Typed, text: &str, place: Place, next: Next, order: Order) -> Trial {
     let mut w = distance(m);
     send(&mut w, source, text, order == Waiting, false);
-    w.ignore_presses = order == Ignored;
+    w.ignore_input = order == Ignored;
     press(&mut w, place);
     if order == Settled {
         release(&mut w)
@@ -509,41 +509,49 @@ fn bn_five_before() {
     let mut red = vec![];
     for source in [Typed::Size, Typed::Value] {
         for pos in [5., 14.] {
-            catch(format!("{source:?} {pos}"), &mut red, || {
-                let mut trials = vec![];
-                for held in [false, true] {
-                    let mut w = distance(&m);
-                    edit(&mut w, source, "12");
-                    let begin = bn_field(&w, source);
-                    let key = if source == Typed::Size {
-                        live_id!(sketch_size)
-                    } else {
-                        w.value_key().unwrap()
+            for early in [true, false] {
+                catch(format!("{source:?} {pos} early={early}"), &mut red, || {
+                    let run = |held| {
+                        let mut w = distance(&m);
+                        edit(&mut w, source, "12");
+                        let begin = bn_field(&w, source);
+                        let key = if source == Typed::Size {
+                            live_id!(sketch_size)
+                        } else {
+                            w.value_key().unwrap()
+                        };
+                        let rect = w.app.ui.text_input(&w.cx, &[key]).area().rect(&w.cx);
+                        let dest = dvec2(rect.pos.x + pos, begin.y);
+                        bn_motion(&mut w, "down", begin, 98., false);
+                        assert_eq!(w.value_text().as_deref(), Some("12"));
+                        assert_eq!(w.size_text(), "12");
+                        w.withhold = held;
+                        ask::ENDS.with(|e| e.borrow_mut().clear());
+                        w.key(KeyCode::ReturnKey, false);
+                        bn_motion(&mut w, "move", dest, 100., false);
+                        bn_motion(&mut w, "up", dest, 100.02, false);
+                        let drag = carets(&w);
+                        if !early {
+                            release(&mut w);
+                        }
+                        if !early || held {
+                            w.type_text("40");
+                        }
+                        let mut trial = finish(&mut w, false);
+                        trial.2.insert(0, drag);
+                        trial
                     };
-                    let rect = w.app.ui.text_input(&w.cx, &[key]).area().rect(&w.cx);
-                    let dest = dvec2(rect.pos.x + pos, begin.y);
-                    bn_motion(&mut w, "down", begin, 98., false);
-                    assert_eq!(w.value_text().as_deref(), Some("12"));
-                    assert_eq!(w.size_text(), "12");
-                    w.withhold = held;
-                    ask::ENDS.with(|e| e.borrow_mut().clear());
-                    w.key(KeyCode::ReturnKey, false);
-                    bn_motion(&mut w, "move", dest, 100., false);
-                    bn_motion(&mut w, "up", dest, 100.02, false);
-                    let early = carets(&w);
-                    w.type_text("40");
-                    assert_eq!(w.app.dimension_edit.is_some(), held);
-                    let Trial(a, b, c) = finish(&mut w, false);
-                    eprintln!("BN-BEFORE {source:?} {pos} {held} early={early:?} {a:?} {c:?}");
-                    assert_eq!(a.disk, [(4, if pos == 5. { 4012. } else { 402. })]);
-                    trials.push((early, a, b, c))
-                }
-                assert_eq!(trials[0], trials[1]);
-                vec![]
-            });
+                    let disk = if early {
+                        kept("12")
+                    } else {
+                        vec![(4, if pos == 5. { 4012. } else { 402. })]
+                    };
+                    compare(run(false), run(true), early.then_some(TYPING), disk)
+                });
+            }
         }
     }
-    report("pre-send drag", 4, red);
+    report("pre-send drag", 8, red);
 }
 
 #[test]
@@ -769,7 +777,7 @@ fn move_to_save_after_the_circles_release() {
                 let run = |order| {
                     let mut w = distance(&m);
                     send(&mut w, source, "12", order == Waiting, tab);
-                    w.ignore_presses = order == Ignored;
+                    w.ignore_input = order == Ignored;
                     press(&mut w, Field(Typed::Size, 2));
                     w.key(KeyCode::KeyA, true);
                     w.type_text("40");
@@ -806,16 +814,17 @@ fn correction_before_the_first_press() {
                     let run = |held| {
                         let mut w = distance(&m);
                         send(&mut w, source, "12", held, false);
-                        w.type_text("40");
+                        if held {
+                            w.type_text("40");
+                        }
                         if during {
-                            w.ignore_presses = !held;
+                            w.ignore_input = !held;
                             press(&mut w, Curve);
-                            w.ignore_presses = false;
+                            w.ignore_input = false;
                         }
                         release(&mut w);
                         let first = observe(&w);
                         let pos = carets(&w);
-                        assert_eq!(first.size, "40");
                         point(&mut w, ROUND);
                         let mut trial = finish(&mut w, false);
                         trial.0.screen.insert(0, first);
@@ -825,8 +834,8 @@ fn correction_before_the_first_press() {
                     compare(
                         run(false),
                         run(true),
-                        during.then_some(CLICK),
-                        vec![(4, 40.), (5, 2.)],
+                        Some(if during { KEYS } else { TYPING }),
+                        vec![(4, 42.059482), (5, 2.)],
                     )
                 },
             );
@@ -851,7 +860,7 @@ fn a_refused_press_does_not_delay_a_display_reply() {
         w.app.rebuild_part(&mut w.cx, body);
         send(&mut w, Typed::Size, "12", held, false);
         let p = bn_field(&w, Typed::Size);
-        w.ignore_presses = !held;
+        w.ignore_input = !held;
         bn_motion(&mut w, "down", p, 100., false);
         let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while w.app.s.gate_has_all(Display) == Some(false) {
@@ -866,7 +875,10 @@ fn a_refused_press_does_not_delay_a_display_reply() {
         } else {
             w.app.service_model_replies(&mut w.cx);
         }
-        assert!(w.app.s.bodies[&body].current, "display still waiting for up");
+        assert!(
+            w.app.s.bodies[&body].current,
+            "display still waiting for up"
+        );
         bn_motion(&mut w, "up", p, 100.1, false);
         finish(&mut w, false)
     };
@@ -916,7 +928,12 @@ fn bn_five_cpu() {
                     w.type_text("40");
                 }
                 assert!(w.app.dimension_edit.is_some());
-                check(&mut f, "still waiting", w.bar(), WAIT);
+                check(
+                    &mut f,
+                    "still waiting",
+                    w.bar(),
+                    if keys { WAIT_BOTH } else { WAIT },
+                );
                 release(&mut w);
                 let answer = if value == "12" {
                     refused("12", 200)
@@ -1216,3 +1233,5 @@ fn bn_five_motion() {
     }
     report("motion", cases.len(), red)
 }
+
+mod input;

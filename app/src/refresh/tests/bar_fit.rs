@@ -387,12 +387,14 @@ fn ask_wait_note_widths() {
     let reached = "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius";
     let mut red = vec![];
     for (window, width) in readout::measured([1320, 760, 483]) {
-        for words in ["Solving sketch. Click not taken. Please click again.".to_owned(),
-            kept.to_owned(), reached.to_owned(),
-            format!("Your click while the sketch was solving was not taken. {kept}"),
-            format!("Your click while the sketch was solving was not taken, nor was what you typed after it. {kept}"),
-            format!("Your click while the sketch was solving was not taken. {reached}"),
-            format!("Your click while the sketch was solving was not taken, nor was what you typed after it. {reached}")] {
+        let notes = ["Your click while the sketch was solving was not taken.",
+            "What you typed while the sketch was solving was not taken.",
+            "Your click and typing while the sketch was solving were not taken."];
+        for words in ["Solving sketch — click not taken, please click again.",
+            "Solving sketch — typing not taken, please type again.",
+            "Solving sketch — click and typing not taken, please try again.", kept, reached]
+            .into_iter().map(str::to_owned)
+            .chain(notes.into_iter().flat_map(|note| [kept, reached].map(|answer| format!("{note} {answer}")))) {
             let lines = app.bar_lines(&mut cx, &words, width);
             let shown = app.bar_shows(&mut cx, &words, None, width);
             eprintln!("FIT {window} {width} {lines} lines: {words:?} -> {shown:?}");
