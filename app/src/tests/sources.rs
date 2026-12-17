@@ -336,3 +336,17 @@ fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+#[test]
+fn one_place_hands_events_to_the_widgets() {
+    let mut sites = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact = code.split_whitespace().collect::<String>();
+        for (at, _) in compact.match_indices("ui.handle_event(") {
+            let function = compact[..at].rsplit_once("fn").unwrap().1.split('(').next().unwrap();
+            sites.push((path.strip_prefix(root()).unwrap().to_owned(), function.to_owned()));
+        }
+    }
+    assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "dispatch_panel_event".to_owned())]);
+}
