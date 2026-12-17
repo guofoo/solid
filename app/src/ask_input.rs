@@ -74,7 +74,9 @@ impl App {
             _ => kind,
         };
         self.presses.note = Some(note);
-        self.show_status(cx, note.message(true));
+        // A display reply can refresh the status before the sketch answers.
+        // Keep the full waiting sentence as the receipt through that refresh.
+        self.replace_receipt(cx, note.message(true).into());
     }
 
     // Only a mixed touch update needs a replacement event. Pass old
