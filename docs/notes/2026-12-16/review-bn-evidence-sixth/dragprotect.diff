@@ -1,0 +1,11 @@
+--- a/app/src/dimensions/ask.rs
++++ b/app/src/dimensions/ask.rs
+@@ -340,7 +340,7 @@
+         let size = self.ui.text_input(cx, ids!(sketch_size));
+         value.set_text(cx, text);
+         size.set_text(cx, text);
+-        if self.presses.field_moved { return; }
++        
+         let sender = match source {
+             Source::Size => size,
+             Source::Value | Source::Canvas => value,

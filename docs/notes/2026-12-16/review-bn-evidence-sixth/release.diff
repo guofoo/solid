@@ -1,0 +1,11 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -80,7 +80,7 @@
+                 self.presses.field_moved = true
+             }
+             Event::MouseUp(e)
+-                if (self.presses.refused | self.presses.cancelled).intersects(e.button) =>
++                if false =>
+             {
+                 self.presses.cancelled.remove(e.button);
+                 self.presses.refused.remove(e.button);

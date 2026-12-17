@@ -1,0 +1,11 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -156,7 +156,7 @@
+             | Event::TextInput(_)
+             | Event::TextRangeReplace(_)
+             | Event::ImeAction(_)
+-                if waiting && self.presses.note.is_some() =>
++                if false =>
+             {
+                 self.presses.note = Some(KEYS);
+                 return Err(());

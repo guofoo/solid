@@ -1,0 +1,27 @@
+old-ordinary-freeTrue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeTrue {'step': 'selected', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-freeTrue {'step': 'read', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-freeTrue {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-freeTrue {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-freeTrue {'step': 'end', 'bar': 'Selected Point 58', 'pick': 'Point 58 at (-30, 30)', 'focus': 'param0', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Point 58 at (24, 30)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeTrue saved Point 58 at (24, 30). Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch. Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+old-ordinary-freeTrue {'step': 'next', 'bar': 'Fit to view', 'pick': 'Point 58 at (24, 30)', 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'selected', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'read', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'settled', 'bar': 'Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'point', 'bar': 'Selected Point 58', 'pick': 'Point 58 at (-30, 30)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'early', 'bar': 'Selected Point 58', 'pick': 'Point 58 at (-30, 30)', 'focus': 'param0', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeFalse {'step': 'end', 'bar': 'Selected Point 58', 'pick': 'Point 58 at (-30, 30)', 'focus': 'param0', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-freeFalse saved Point 58 at (24, 30). Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch. Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+old-ordinary-freeFalse {'step': 'next', 'bar': 'Fit to view', 'pick': 'Point 58 at (24, 30)', 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolTrue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolTrue {'step': 'selected', 'bar': 'Line: click the corners. Return closes the outline', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolTrue {'step': 'read', 'bar': 'Line: click the corners. Return closes the outline', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolTrue saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+old-ordinary-toolFalse {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolFalse {'step': 'selected', 'bar': 'Line: click the corners. Return closes the outline', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolFalse {'step': 'read', 'bar': 'Line: click the corners. Return closes the outline', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-toolFalse saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]

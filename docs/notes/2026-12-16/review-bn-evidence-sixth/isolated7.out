@@ -1,0 +1,4 @@
+1797471905 17:45:05 private7 cargo test --release --offline -p solid -- ask_ends::wait::press::bn_six --nocapture
+1797471918 17:45:18 private7 status 0 red 0 by key {} by state {} ['test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1491 filtered out; finished in 1.39s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s']
+private7 []
+private7 restored clean

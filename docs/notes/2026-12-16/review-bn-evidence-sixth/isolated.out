@@ -1,0 +1,31 @@
+1797471523 17:38:43 down cargo test --release --offline -p solid -- ask_ends::wait::press::bn_five_tree --nocapture
+1797471762 17:42:42 down status 101 red 2 by key {'scroll=false': 1, 'scroll=true': 1} by state {'RED': 2} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 2.34s']
+down ['CELLS tree movement: 2 made, 2 red']
+down restored clean
+1797471763 17:42:43 afterkeys cargo test --release --offline -p solid -- ask_ends::wait::bn_framed_insertion --nocapture
+1797471793 17:43:13 afterkeys status 101 red 4 by key {'all=false': 2, 'all=true': 2} by state {'Size': 2, 'Value': 2} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 21.50s']
+afterkeys ['CELLS framed insertion: 4 made, 4 red']
+afterkeys restored clean
+1797471794 17:43:14 note cargo test --release --offline -p solid -- ask_ends::wait::press::bn_five_cpu --nocapture
+1797471809 17:43:29 note status 101 red 4 by key {'keys=true': 2, 'keys=false': 2} by state {'12': 2, '44': 2} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 5.90s']
+note ['CELLS note: 4 made, 4 red']
+note restored clean
+1797471810 17:43:30 release cargo test --release --offline -p solid -- ask_ends::wait::press::refused_release --nocapture
+1797471820 17:43:40 release status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 0.18s']
+release []
+release restored clean
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/sixth/dragprotect.diff:8: trailing whitespace.
+        
+warning: 1 line adds whitespace errors.
+1797471820 17:43:40 dragprotect cargo test --release --offline -p solid -- ask_ends::wait::press::bn_five_before --nocapture
+1797471831 17:43:51 dragprotect status 101 red 4 by key {'14': 2, '5': 2} by state {'Value': 2, 'Size': 2} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 1.15s']
+dragprotect ['CELLS pre-send drag: 4 made, 4 red']
+dragprotect restored clean
+1797471831 17:43:51 cloned cargo test --release --offline -p solid -- tests::sources::the_window_leaves_finger_state_to_makepad --nocapture
+1797471841 17:44:01 cloned status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 0.36s']
+cloned []
+cloned restored clean
+1797471842 17:44:02 private6 cargo test --release --offline -p solid -- ask_ends::wait::press::bn_six --nocapture
+1797471859 17:44:19 private6 status 101 red 0 by key {} by state {} ['test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 1491 filtered out; finished in 2.62s']
+private6 []
+private6 restored clean
