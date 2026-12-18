@@ -1,0 +1,22 @@
+m-rect-top-shell.solid.unchecked 5 true ['A', 'ERR', 'ERR'] 5738.9898749091435 The shell walls do not close. Change the thickness or choose another opening.
+box-0.01-shell-2-0.1.solid 2 false ['A', 'ERR', 'A'] 0.00015264000000004478 0.00015264000000004478
+box-0.01-shell-2-0.1.solid 2 true ['A', 'ERR', 'A'] 0.00015264000000004478 0.00015264000000004478
+box-0.01-shell-3-0.1.solid 2 false ['A', 'ERR', 'A'] 0.00012432000000004332 0.00012432000000004332
+box-0.01-shell-3-0.1.solid 2 true ['A', 'ERR', 'A'] 0.00012432000000004332 0.00012432000000004332
+flat-0.01-shell-2-0.1.solid 5 false ['A', 'ERR', 'A'] 0.00015264000000007725 0.00015264000000007725
+flat-0.01-shell-2-0.1.solid 5 true ['A', 'ERR', 'A'] 0.00015264000000007725 0.00015264000000007725
+flat-0.01-shell-3-0.1.solid 5 false ['A', 'ERR', 'A'] 0.00012432000000004353 0.00012432000000004353
+flat-0.01-shell-3-0.1.solid 5 true ['A', 'ERR', 'A'] 0.00012432000000004353 0.00012432000000004353
+generated false A A A 46
+generated false A ERR A 4
+generated false E E E 148
+generated false ERR ERR ERR 18
+generated true A A A 158
+generated true A ERR A 4
+generated true ERR ERR ERR 54
+tracked NO NO NO NO 4
+tracked false E E E 139
+tracked true A A A 5
+tracked true A ERR ERR 1
+tracked true ERR ERR ERR 133
+largest (231864, ('docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid', '3', 'true'))
