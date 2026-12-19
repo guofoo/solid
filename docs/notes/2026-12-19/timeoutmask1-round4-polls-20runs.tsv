@@ -1,0 +1,7 @@
+door	recipe	min	max	equal_across_20	counts_20_runs	has_worker_ask
+exact_until	torus_50_15	3	4	false	[4, 3, 4, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]	yes (exact.rs:235 display_properties)
+exact_until	chamfer_width_box_25mm	15	15	true	[15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15]	yes (finish_width::shortage entities_cancellable)
+exact_until	hole_counterbore_inverted	3	3	true	[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]	no
+exact_until	loft_circle_to_rect	2	2	true	[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]	no
+exact_until	hole_off_body	3	3	true	[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]	no
+build_named	named_chamfer_25mm	34	34	true	[34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34]	yes (Plate display_properties/entities + Chamfer entities)
