@@ -874,7 +874,7 @@ impl App {
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
-        if self.start_field_edit(cx, key, owner, field, &shown, &exit) {
+        if self.start_field_edit(cx, key, owner, field, &shown, &exit, dimensions::ask::WorkerExit::Independent) {
             return;
         }
         if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {

@@ -26,7 +26,7 @@
 //! begins with what became of it (`Said`), and where the click opens the next ask, that ask's
 //! sentence begins with it.
 //!
-//! **Law S (N-422, N-423, N-434).** The ask's worker wait refuses new
+//! **Law S (N-422, N-423, N-434, N-450).** The ask's worker wait refuses new
 //! presses, keys, text and accessibility edits and activations at the window.
 //! Scroll and hover stay live. Close and Quit wait for the answer.
 //! A gesture already in a field keeps its selection across the answer.
@@ -94,13 +94,20 @@ thread_local! {
     pub(crate) static ENDS: std::cell::RefCell<Vec<AskEnd>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// An ask waiting for the sketch worker's answer to a value it took (N-393): Return or Tab, whose
-/// answer ends it when the value is reached; or a click, Save or a command, which ended it at once,
-/// whose answer is said at the head of the click's own.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum Waiting {
-    Answer(Ask, Source),
-    Said,
+/// What a field exit needs from its worker answer. This controls the
+/// receipt and focus only. Ownership is determined from the submitted field.
+#[derive(Clone, Copy)]
+pub(crate) enum WorkerExit {
+    Return(Source),
+    Blur(AskEnd),
+    // Save, replay and reply have their own completion paths.
+    Independent,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct Waiting {
+    pub ask: Ask,
+    pub exit: WorkerExit,
 }
 
 /// What a click elsewhere took from the ask, said at the head of the click's own answer.
@@ -387,13 +394,11 @@ impl App {
         }
     }
 
-    /// The ask's text taken by an exit whose value goes to the sketch worker (`commit_fields`
-    /// after `start_field_edit`): Return or Tab wait for its answer; a click or a command end the
-    /// ask now and the answer is said at the head of the click's. What the worker's edit carries.
-    pub(crate) fn ask_on_worker(&mut self, cx: &mut Cx, source: Source, exit: &FieldExit, by_click: bool) -> Option<Waiting> {
-        let ask = self.ask?;
+    /// The pending edit already owns this ask. A blur ends it now,
+    /// while Return keeps it open for the worker's answer.
+    pub(crate) fn ask_on_worker(&mut self, cx: &mut Cx, exit: WorkerExit) {
         match exit {
-            FieldExit::Return(_) => {
+            WorkerExit::Return(source) => {
                 // If Return interrupts a press, give the drag the same
                 // starting anchor as a refusal delivered before its move.
                 // Once the pointer moves, only the field owns the selection.
@@ -405,13 +410,9 @@ impl App {
                         if let Some(mut field) = sender.borrow_mut() { field.select_all(cx); };
                     }
                 }
-                Some(Waiting::Answer(ask, source))
-            },
-            FieldExit::Blur(_) => {
-                self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
-                Some(Waiting::Said)
             }
-            FieldExit::Escape => None,
+            WorkerExit::Blur(reason) => { self.end_ask(cx, reason); }
+            WorkerExit::Independent => {}
         }
     }
 
@@ -420,8 +421,9 @@ impl App {
     /// receipt names the value whole (law C); refused, the ask stays open. An answer to a click's
     /// text heads the click's own answer, which the window gives after it (law 5).
     pub(crate) fn ask_worker_answer(&mut self, cx: &mut Cx, waiting: Waiting, message: &str, text: &str) {
-        match waiting {
-            Waiting::Answer(ask, source) => {
+        match waiting.exit {
+            WorkerExit::Return(source) => {
+                let ask = waiting.ask;
                 if self.ask != Some(ask) { return; }
                 if self.reached(ask, Some(message)) {
                     self.end_ask(cx, AskEnd::Answered);
@@ -431,7 +433,8 @@ impl App {
             }
             // The click already ended the ask. Properties has refreshed
             // from the document. Only the receipt belongs to this reply.
-            Waiting::Said => self.ask_said = Some(Said::new(message)),
+            WorkerExit::Blur(_) => self.ask_said = Some(Said::new(message)),
+            WorkerExit::Independent => {}
         }
     }
 

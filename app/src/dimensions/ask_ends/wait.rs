@@ -960,9 +960,10 @@ fn an_ended_ask_owns_only_its_receipt() {
     edit(&mut w, Typed::Size, "40");
     w.withhold = true;
     hit(&mut w, ids!(view_fit));
-    let receipt = w.app.dimension_edit.as_mut().unwrap().ask.take().unwrap();
+    let receipt = w.app.dimension_edit.as_ref().unwrap().ask().unwrap();
     assert!(w.app.ask().is_none());
     release(&mut w);
+    w.app.ask_said = None;
     edit(&mut w, Typed::Value, "44");
     assert_eq!(w.value_text().as_deref(), Some("44"));
     let words = format!("Distance 1 = 40 mm. {DIST}");

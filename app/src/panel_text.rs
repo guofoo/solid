@@ -224,22 +224,22 @@ impl App {
     pub(crate) fn start_field_edit(
         &mut self, cx: &mut Cx,
         key: LiveId, owner: ItemId, field: Field,
-        shown: &str, exit: &FieldExit,
+        shown: &str, exit: &FieldExit, response: dimensions::ask::WorkerExit,
     ) -> bool {
         if matches!(exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown) { self.end_visit(cx); }
-        self.enter_field(cx, key, owner, field, shown, exit)
+        self.enter_field(cx, key, owner, field, shown, exit, response)
     }
 
     // Save uses the same blur and solve as an ordinary click without ending a visit.
     pub(crate) fn enter_field(
         &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field,
-        shown: &str, exit: &FieldExit,
+        shown: &str, exit: &FieldExit, response: dimensions::ask::WorkerExit,
     ) -> bool {
         if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
             || self.defer_hole_coordinate(owner, key, field, shown, exit)
         { return true; }
         self.end_panel_input(cx, key, exit);
-        self.start_dimension_edit(cx, owner, field, shown, exit)
+        self.start_dimension_edit(cx, owner, field, shown, exit, response)
     }
 
     pub(crate) fn forget_hidden_properties(&mut self) {

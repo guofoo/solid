@@ -106,13 +106,15 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if self.start_field_edit(cx, key, id, field, shown, &exit) {
-                // The ask's value on the sketch worker: its answer ends the ask, or a click's
-                // text ends it now and the answer is said first (N-393, law A).
-                if let Some(source) = source {
-                    let waiting = self.ask_on_worker(cx, source, &exit, actions.is_some());
-                    if let Some(pending) = &mut self.dimension_edit { pending.ask = waiting; }
-                }
+            use dimensions::ask::{AskEnd, WorkerExit};
+            let response = match (&exit, source) {
+                (FieldExit::Return(_), Some(source)) => WorkerExit::Return(source),
+                (FieldExit::Blur(_), _) => WorkerExit::Blur(if actions.is_some() {
+                    AskEnd::TakenByClick
+                } else { AskEnd::TakenByCommand }),
+                _ => WorkerExit::Independent,
+            };
+            if self.start_field_edit(cx, key, id, field, shown, &exit, response) {
                 return FieldCommit::Taken;
             }
             let taken = source.map(|s| (s, exit.clone()));

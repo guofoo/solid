@@ -49,7 +49,7 @@ impl App {
     pub(super) fn waiting_for_ask(&self) -> bool {
         self.dimension_edit
             .as_ref()
-            .is_some_and(|edit| edit.ask.is_some())
+            .is_some_and(|edit| edit.ask().is_some())
     }
 
     // Only a mouse press already given to the window owns mouse moves.

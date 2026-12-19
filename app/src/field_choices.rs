@@ -173,7 +173,7 @@ impl App {
         }
         let shown = shown.to_owned();
         let exit = FieldExit::Return(value);
-        if self.start_field_edit(cx, key, id, field, &shown, &exit) { return; }
+        if self.start_field_edit(cx, key, id, field, &shown, &exit, dimensions::ask::WorkerExit::Independent) { return; }
         if let Some(message) = exit.finish_displayed(&mut self.s, id, field, &shown) {
             self.field_answer(cx, &message);
             self.document_changed(cx);

@@ -436,7 +436,7 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434, N-450)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -456,9 +456,10 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   in both fields. A length keeps its old value and the bar tells you why.
   You can also start with a plus, a decimal point or comma, or a parenthesis.
 - While Solid works out the value you just entered for a dimension, it takes
-  no clicks, keystrokes or changes from assistive tools. The bar tells you
-  what Solid missed. Wait for the answer and try again. This includes Cmd-S.
-  If you pressed it while the sketch was solving, press it again to save.
+  no clicks, keystrokes or changes from assistive tools. This applies however
+  you sent the value, including with Save. The bar tells you what Solid missed.
+  Wait for the answer and try again. If you pressed Cmd-S while the sketch
+  was already solving, press it again to save.
 - You can still move the pointer, scroll and finish a drag you started before
   pressing Return. Two quick clicks in the same place still count as a double
   click. If you close the window, Solid waits for the answer before asking
@@ -502,6 +503,11 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   and v0.30 reads "Distance 1 kept at" after its first Escape (N-385).
 
 **Still open with a new dimension**
+
+- If Solid turns down a Save shortcut while solving, the bar says your
+  typing was missed. It does not name Save.
+- Asking Fit to do something it cannot do through an assistive tool can
+  clear the message about a missed click or keystroke.
 
 - Double-clicking the same label twice in quick succession and then typing
   digits can leave the value unchanged.

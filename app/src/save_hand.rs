@@ -80,7 +80,7 @@ impl App {
                 let exit = FieldExit::Blur(text);
                 // N-393, law A: Save takes the open ask's text, and the ask ends.
                 let asking = self.ask_owns(field);
-                if self.enter_field(cx, key, id, field, &shown, &exit) {
+                if self.enter_field(cx, key, id, field, &shown, &exit, dimensions::ask::WorkerExit::Independent) {
                     if self.s.end_face_target() == Some(id) {
                         entry.words.push("Click the flat face to extrude up to".into());
                     } else {
