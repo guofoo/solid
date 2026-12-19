@@ -1,0 +1,13 @@
+diff --git a/app/src/inspect_view.rs b/app/src/inspect_view.rs
+index 6c76e267..35e48297 100644
+--- a/app/src/inspect_view.rs
++++ b/app/src/inspect_view.rs
+@@ -28,7 +28,7 @@ impl Offset {
+ 
+     fn text(self) -> String {
+         match self {
+-            Self::Geometry(v) => crate::fields::geometry_field(v),
++            Self::Geometry(v) => crate::fields::field_number(v),
+             Self::Typed(v) => crate::fields::shown::section_offset(v),
+         }
+     }

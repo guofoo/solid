@@ -1,0 +1,13 @@
+diff --git a/app/src/deferred_input.rs b/app/src/deferred_input.rs
+index 9b72d24b..80b5e882 100644
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -765,7 +765,7 @@ impl App {
+         let area = cx.next_key_focus();
+         // Save, for example, leaves focus alone so it can take the field
+         // itself. Only repeat unchanged focus for a press on its owner.
+-        if area == cx.key_focus() && !at.is_some_and(|p| area.rect(cx).contains(p)) { return; }
++        if area == cx.key_focus()  { return; }
+         let mut target = self.deferred_focus(cx, area);
+         if area.is_empty() {
+             target = DeferredFocus::Clear;

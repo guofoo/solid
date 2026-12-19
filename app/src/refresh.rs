@@ -414,26 +414,50 @@ impl App {
             (Some(file), _) => (file.operation.message(), None),
             (None, _) => (text, pieces),
         };
-        let text = text.to_owned();
         self.ui.widget(cx, ids!(hint)).set_visible(cx, self.sketch_readout.is_none() && !self.s.measuring());
-        self.write_status_keeping(cx, &text, pieces);
+        self.write_status_keeping(cx, text, pieces);
     }
 
     fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         #[cfg(test)]
         crate::tests::status::check(text);
         // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).
-        #[cfg(test)]
-        tests::bar_fit::check(self, cx, text, pieces.as_ref());
         self.pick_hover.base = None;
         self.status_said = (text.to_owned(), pieces);
+        #[cfg(test)]
+        {
+            let (said, pieces) = &*self.bar_content();
+            tests::bar_fit::check(self, cx, said, pieces.as_ref());
+        }
         self.status_fitted = None;
         self.refit_bar(cx);
     }
 
     /// The status as said, whole: what the bar shows, before any cut to its three lines.
     pub(crate) fn status_text(&self) -> String {
-        self.status_said.0.clone()
+        self.bar_content().0.clone()
+    }
+
+    /// Only the bar gets the request and its end. Neither belongs to
+    /// a receipt that a file operation or a worker can replace.
+    fn bar_content(&self) -> std::borrow::Cow<'_, (String, Option<StatusPieces>)> {
+        if self.s.entry.is_none() && self.entry_end.is_none() {
+            return std::borrow::Cow::Borrowed(&self.status_said);
+        }
+        let (mut text, mut pieces) = self.status_said.clone();
+        if let Some(request) = &self.s.entry {
+            text = join_status(&[&request.wait, &text]);
+            if let Some(parts) = &mut pieces {
+                parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+            }
+        }
+        if let Some(end) = self.entry_end {
+            text = join_status(&[&text, end.words()]);
+            if let Some(parts) = &mut pieces {
+                parts.after.push(end.words().into());
+            }
+        }
+        std::borrow::Cow::Owned((text, pieces))
     }
 
     /// A status write invalidates the fit. Installing the sketch readout
@@ -484,7 +508,7 @@ impl App {
     /// Only after fitting the status can we offer the hint what remains (N-283).
     fn fit_bar(&self, cx: &mut Cx, hint: Option<&str>, share: f64) -> BarFit {
         let width = share - 1.;
-        let (said, pieces) = &self.status_said;
+        let (said, pieces) = &*self.bar_content();
         let status = self.bar_shows(cx, said, pieces.as_ref(), width);
         let lift = self.status_lift(cx, &status, width);
         let hint = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &status, hint, share) });
@@ -567,6 +591,51 @@ impl App {
         (height(shown) - height("Ready")).max(0.)
     }
 
+    // N-429. Fit whole rows first. When even the shortest form is
+    // too long, reserve the cancellation before spending any remaining
+    // space on the reply. A direction to Properties may follow the end.
+    fn fit_entry_end(&self, said: &str, fitted: &str, end: &str, mut fits: impl FnMut(&str) -> bool) -> String {
+        let (before, direction) = fitted.rsplit_once(end).expect("the bar keeps the entry end after the rows");
+        let lost_first_row = before.is_empty() && !said.starts_with(end);
+        if !lost_first_row && fits(fitted) { return fitted.to_owned(); }
+        // If the reply was itself the first health row, keep its beginning.
+        let before = if lost_first_row { said.strip_suffix(end).unwrap() } else { before };
+        let reply = before.trim_end();
+        let with_end = |text: &str| join_status(&[text, end]);
+        let mut short = reply.to_owned();
+        if !fits(&with_end(reply)) {
+            // Use the actual file name even when the receipt also has a
+            // note. A slash in a face description is not a path.
+            let saved = self.s.path.as_deref().and_then(|p| p.to_str()).filter(|p| reply.contains(p))
+                .or_else(|| reply.strip_prefix("Saved ")?.strip_suffix('.'));
+            if let Some((path, name)) = saved.and_then(|p| Some((p, p.rsplit_once('/')?.1))) {
+                let compact = editor_entry::short_name(path, 1 + name.chars().count());
+                short = reply.replace(path, &compact);
+                if !fits(&with_end(&short)) {
+                    short = reply.replace(path, &format!("…/{name}"));
+                }
+            } else {
+                for item in self.s.doc.items() {
+                    if item.name.chars().count() > 36 && short.contains(&item.name) {
+                        short = short.replace(&item.name, &editor_entry::short_name(&item.name, 10));
+                    }
+                }
+                // A previous name may already have left the document.
+                for word in reply.split_whitespace().filter(|w| w.chars().count() > 36) {
+                    short = short.replace(word, &editor_entry::short_name(word, 10));
+                }
+            }
+        }
+        let mut shown = with_end(&short);
+        if !fits(&shown) {
+            let cut = cap_status(&short, |text| fits(&format!("{text} {end}")));
+            shown = format!("{cut} {end}");
+            if !fits(&shown) { return end.to_owned(); }
+        }
+        let directed = format!("{shown}{direction}");
+        if fits(&directed) { directed } else { shown }
+    }
+
     /// What the bar shows of a status at this width of its text, the one place the bar's text
     /// is made: the rows' pieces fitted to three lines of the bar's own font ([`fit_status`]),
     /// then the last step ([`cap_status`]); whole where the width is not known.
@@ -576,7 +645,10 @@ impl App {
             Some(inner) if width > 0. => {
                 let mut fits = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES;
                 let fitted = fit_status(said, pieces, &mut fits);
-                cap_status(&fitted, &mut fits)
+                match self.entry_end.map(editor_entry::End::words).filter(|end| said.ends_with(end)) {
+                    Some(end) => self.fit_entry_end(said, &fitted, end, &mut fits),
+                    None => cap_status(&fitted, &mut fits),
+                }
             }
             _ => said.to_owned(),
         };
@@ -685,11 +757,13 @@ impl App {
                 s.root_builds.mark_pending(&job, worker.refines());
                 #[cfg(all(test, feature = "testtime"))]
                 let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "root").enter(0);
+                #[cfg(test)]
+                if let Some(gate) = &mut s.gate { gate.root_jobs += 1; }
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
-        let projecting = s.editor.as_ref().is_some_and(|e| !s.plane_projection_requested(e.id)
-            && !s.doc.projection_bodies(e.id, &s.rolled_rows()).is_empty());
+        let projecting = s.projection_target().is_some_and(|id| !s.plane_projection_requested(id)
+            && !s.doc.projection_bodies(id, &s.rolled_rows()).is_empty());
         let nested = if plan || projecting { s.nested_job() } else { s.selected_nested_job() };
         if let Some(mut job) = nested {
             job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));
@@ -704,6 +778,8 @@ impl App {
                 s.nested_builds.mark_pending(&job, worker.refines());
                 #[cfg(all(test, feature = "testtime"))]
                 let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "nested").enter(0);
+                #[cfg(test)]
+                if let Some(gate) = &mut s.gate { gate.nested_jobs += 1; }
                 worker.submit(job);
             }
         }

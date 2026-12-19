@@ -1,0 +1,47 @@
+cut-isolate 1797472331 exit=101 seconds=150
+    records::a_bad_kind_cannot_move_a_chamfer_to_the_other_bore
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 1.09s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+restored isolate
+thread 'records::a_bad_kind_cannot_move_a_chamfer_to_the_other_bore' (277110751) panicked at crates/model/tests/copykept/records.rs:181:85:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 1.09s
+cut-slot 1797472340 exit=101 seconds=8
+    records::bad_entries_leave_the_named_pick_and_every_body_alone
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 3.97s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+restored slot
+thread 'records::bad_entries_leave_the_named_pick_and_every_body_alone' (277111336) panicked at crates/model/tests/copykept/records.rs:160:5:
+27 of 117 drawings wrong:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 3.97s
+cut-sync 1797472344 exit=101 seconds=4
+    records::a_loss_replaces_stale_records_in_memory_even_before_save
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+restored sync
+thread 'records::a_loss_replaces_stale_records_in_memory_even_before_save' (277112763) panicked at crates/model/tests/copykept/records.rs:266:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+cut-whole 1797472349 exit=101 seconds=4
+    records::older_builds_return_the_mark_inside_the_name_intact
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.27s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+restored whole
+thread 'records::older_builds_return_the_mark_inside_the_name_intact' (277113359) panicked at crates/model/tests/copykept.rs:132:9:
+6 of 8 cells say otherwise:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.27s
+cut-border 1797472353 exit=101 seconds=4
+    records::a_returned_piece_keeps_the_side_that_named_the_copy
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+restored border
+thread 'records::a_returned_piece_keeps_the_side_that_named_the_copy' (277113868) panicked at crates/model/tests/copykept/records.rs:372:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s

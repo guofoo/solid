@@ -1,0 +1,44 @@
+WINDOWS 913 Counter({'718de9eb': 491, '2e40edb0': 198, '28549000': 112, '3a4e2870': 112})
+actions 21 ['0'] [('32', '0', '0')] []
+build 1 ['0'] [] []
+demos 189 ['0'] [] []
+draw 104 [] [('0', '3', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+extra-gate 481 ['0'] [] []
+fourth 197 [] [] []
+frame 108 [] [('1', '4', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+guards 102 ['0'] [('38', '0', '0')] []
+main 21 [] [] []
+modules 1631 ['0'] [('519', '0', '0')] []
+move 11 [] [('0', '1', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+pointer 62 [] [('0', '2', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+probe5 5 [] [] ['error[E0422]: cannot find struct, variant or union type `ScrollEvent` in this scope']
+probe6 17 [] [('3', '3', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+probe6cpu 6 [] [('1', '0', '0')] []
+probe7 12 [] [('2', '4', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+probe7cpu 6 [] [('1', '0', '0')] []
+tap 10 [] [('0', '1', '0')] ['error: test failed, to rerun pass `-p solid --bin solid`']
+viewport 2 ['0'] [('141', '0', '0')] []
+visit 847 ['0'] [('29', '0', '0')] []
+live fourthnew ordinary-* 6 mismatch []
+live fourthnew draw-* 12 mismatch []
+clear fourthclear ordinary-* 6 mismatch []
+free fourthnew ordinary-free* 2 mismatch []
+live mainnew ordinary-* 6 mismatch []
+live mainnew draw-* 12 mismatch []
+clear mainclear ordinary-* 6 mismatch []
+free mainnew ordinary-free* 2 mismatch []
+mainnew control wheelpoint-* 12 mismatch []
+mainnew control predrag-* 24 mismatch []
+mainnew base short-* 8 mismatch []
+mainnew renamebase tree-* 6 mismatch ['mainnew-tree-duringFalse', 'mainnew-tree-noneFalse', 'mainnew-tree-postTrue']
+mainnew shiftbase moving-* 4 mismatch []
+live-motion-mousewheel-True unequal ['bar'] True
+live-motion-orbit-True unequal ['bar'] True
+live-motion-pan-True unequal ['bar'] True
+live-motion-touch-True unequal ['bar'] True
+live-motion-touchpan-True unequal ['bar'] True
+live-motion-wheel-True unequal ['bar'] True
+live-ordinary-line3-True unequal ['bar', 'pick'] False
+live-ordinary-line3ok-True unequal ['bar', 'pick'] False
+live-ordinary-point-True unequal ['bar'] True
+live-split-predrag-True unequal ['sel', 'sizeSel'] True

@@ -1,0 +1,12 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -189,8 +189,7 @@
+                 self.refuse_input(cx, Typing);
+                 return Err(());
+             }
+-            Event::TextInput(_)
+-            | Event::TextRangeReplace(_)
++            Event::TextRangeReplace(_)
+             | Event::ImeAction(_)
+             | Event::TextCopy(_)
+             | Event::TextCut(_)

@@ -1,0 +1,1 @@
+{"format": "solid-document", "version": 10, "units": "mm", "next_id": 2, "items": [{"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 0.05, "height": 0.05, "depth": 0.1}, "position": [1000.0, -10.0, -30.0], "rotation": [0.0, 0.0, 0.0], "color": [138, 160, 186], "visible": true}]}

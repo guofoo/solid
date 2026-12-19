@@ -1,0 +1,212 @@
+START wrap1320-1 pid 68335 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap1320-1 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap1320-1 escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap1320-1/part.solid. Edit Sketch cancelled
+STATE wrap1320-1 settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap1320-1/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+SAVED wrap1320-1 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap1320-1 pid 68335 exit 0 gone True
+START wrap1000-1 pid 68579 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap1000-1 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap1000-1 escape part Edit Sketch cancelled
+STATE wrap1000-1 settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+SAVED wrap1000-1 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap1000-1 pid 68579 exit 0 gone True
+START wrap1000-2 pid 68807 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap1000-2 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap1000-2 escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap1000-2/part.solid. Edit Sketch cancelled
+STATE wrap1000-2 settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap1000-2/part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED wrap1000-2 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap1000-2 pid 68807 exit 0 gone True
+START wrap760-1 pid 69036 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap760-1 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap760-1 escape part Edit Sketch cancelled
+STATE wrap760-1 settled part Edit Sketch cancelled. The rest is in Properties
+SAVED wrap760-1 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap760-1 pid 69036 exit 0 gone True
+START wrap760-2 pid 69203 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap760-2 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap760-2 escape part Edit Sketch cancelled
+STATE wrap760-2 settled part Edit Sketch cancelled. The rest is in Properties
+SAVED wrap760-2 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap760-2 pid 69203 exit 0 gone True
+START wrap760-3 pid 69344 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap760-3 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap760-3 escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap760-3/part.solid. Edit Sketch cancelled
+STATE wrap760-3 settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap760-3/part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED wrap760-3 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap760-3 pid 69344 exit 0 gone True
+START wrap483-1 pid 69519 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap483-1 wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap483-1 escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap483-1/part.solid. Edit Sketch cancelled
+STATE wrap483-1 settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wrap483-1/part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED wrap483-1 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap483-1 pid 69519 exit 0 gone True
+START wraplong483-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 69669 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong483-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong483-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Edit Sketch cancelled
+STATE wraplong483-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Edit Sketch cancelled. The rest is in Properties
+SAVED wraplong483-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong483-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 69669 exit 0 gone True
+START wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 69810 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish…
+STATE wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish…
+SAVED wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong483-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 69810 exit 0 gone True
+START wraplong760-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 69970 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong760-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong760-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Edit Sketch cancelled
+STATE wraplong760-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Edit Sketch cancelled. The rest is in Properties
+SAVED wraplong760-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong760-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 69970 exit 0 gone True
+START wraplong760-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70077 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong760-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong760-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Edit Sketch cancelled
+STATE wraplong760-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Edit Sketch cancelled. The rest is in Properties
+SAVED wraplong760-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong760-2 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70077 exit 0 gone True
+START wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70201 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection /part.solid. Edit Sketch cancelled
+STATE wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection /part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong760-3 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70201 exit 0 gone True
+START wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70328 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection /part.solid. Edit Sketch cancelled
+STATE wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection /part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong1000-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70328 exit 0 gone True
+START wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70437 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  wait part Checking support edges for Sketch 3. Esc cancels
+STATE wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  escape part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection /part.solid. Edit Sketch cancelled. The rest is in Properties
+STATE wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  settled part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection /part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wraplong1320-1 machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection machined surface finish inspection  pid 70437 exit 0 gone True
+START wrap-motion pid 70531 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-motion wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-motion down part Edit Sketch cancelled
+STATE wrap-motion up part Edit Sketch cancelled
+STATE wrap-motion settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-motion pointer part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-motion row part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-motion button part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-motion back part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-motion wheel part Zoomed view. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+QUIT wrap-motion pid 70531 exit 0 gone True
+START wrap-blank pid 70654 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-blank wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-blank down part Edit Sketch cancelled
+STATE wrap-blank up part Edit Sketch cancelled
+STATE wrap-blank settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-blank empty part Nothing selected. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+QUIT wrap-blank pid 70654 exit 0 gone True
+START wrap-noop pid 70806 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-noop wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-noop down part Edit Sketch cancelled
+STATE wrap-noop up part Edit Sketch cancelled
+STATE wrap-noop settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-noop key part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+QUIT wrap-noop pid 70806 exit 0 gone True
+START wrap-early pid 70926 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-early wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-early down part Edit Sketch cancelled
+STATE wrap-early up part Edit Sketch cancelled
+STATE wrap-early early part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off
+STATE wrap-early settled part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+QUIT wrap-early pid 70926 exit 0 gone True
+START wrap-again pid 71036 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-again wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-again down part Edit Sketch cancelled
+STATE wrap-again up part Edit Sketch cancelled
+STATE wrap-again settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-again again part Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+STATE wrap-again twice part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-again late part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+QUIT wrap-again pid 71036 exit 0 gone True
+START wrap-again-select pid 71167 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-again-select wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-again-select down part Edit Sketch cancelled
+STATE wrap-again-select up part Edit Sketch cancelled
+STATE wrap-again-select settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-again-select again part Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+STATE wrap-again-select twice part Selected Sketch 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. The selection changed
+STATE wrap-again-select late part Selected Sketch 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. The selection changed
+QUIT wrap-again-select pid 71167 exit 0 gone True
+START wrap-undo pid 71309 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-undo wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-undo down part Edit Sketch cancelled
+STATE wrap-undo up part Edit Sketch cancelled
+STATE wrap-undo settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-undo undo part Undo edit to Extrude 1. Selected Sketch 3
+STATE wrap-undo later part Undo edit to Extrude 1. Selected Sketch 3. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+H undo {'sketch': 1, 'height': 20.0, 'both': False, 'draft': 0.0}
+QUIT wrap-undo pid 71309 exit 0 gone True
+START wrap-redo pid 71461 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-redo wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-redo down part Edit Sketch cancelled
+STATE wrap-redo up part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-redo settled part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE wrap-redo redo part Nothing to redo. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+STATE wrap-redo later part Nothing to redo. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+H redo {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT wrap-redo pid 71461 exit 0 gone True
+START wrap-Measure pid 71555 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-Measure wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-Measure start part Pick the first point to measure. Edit Sketch cancelled. Another tool is active
+STATE wrap-Measure settled part Pick the first point to measure. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+STATE wrap-Measure hover part Pick the first point to measure. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+STATE wrap-Measure leave part Pick the first point to measure. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+QUIT wrap-Measure pid 71555 exit 0 gone True
+START wrap-Section pid 71635 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-Section wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-Section start part Checking support edges for Sketch 3. Esc cancels. Section on
+STATE wrap-Section settled inside Pick: click an outline to edit it
+STATE wrap-Section hover inside Pick: click an outline to edit it
+STATE wrap-Section leave inside Pick: click an outline to edit it
+QUIT wrap-Section pid 71635 exit 0 gone True
+START wrap-Fillet pid 71716 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-Fillet wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-Fillet start part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE wrap-Fillet settled part Fillet: click the edges. Return takes every edge of Part 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+STATE wrap-Fillet hover part Under the pointer: the end of Extrude 1, a face; this tool picks edges. Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE wrap-Fillet leave part Fillet: click the edges. Return takes every edge of Part 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+QUIT wrap-Fillet pid 71716 exit 0 gone True
+START wrap-Move pid 71802 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-Move wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-Move start part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Edit Sketch cancelled. Another tool is active
+STATE wrap-Move settled part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+STATE wrap-Move hover part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+STATE wrap-Move leave part Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+QUIT wrap-Move pid 71802 exit 0 gone True
+START wrap-selection pid 71880 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE wrap-selection wait part Checking support edges for Sketch 3. Esc cancels
+STATE wrap-selection selected part Selected Sketch 1. Edit Sketch cancelled. The selection changed
+STATE wrap-selection settled part Selected Sketch 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. The selection changed
+QUIT wrap-selection pid 71880 exit 0 gone True

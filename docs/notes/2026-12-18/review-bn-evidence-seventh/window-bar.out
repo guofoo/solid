@@ -1,0 +1,250 @@
+seven-bars-12-1320-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-1320-click {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-1320-click {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-bars-12-1320-click sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-1320-click during part.solid * - Solid 12 12 viewport None Solving sketch — click not taken, please click again.
+seven-bars-12-1320-click answer part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-1320-click hover part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-1320-click up part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-1320-click redraw part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-1320-click wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-1320-click end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-1320-click saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-12-1320-type {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-1320-type {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-1320-type {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-bars-12-1320-type sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-1320-type during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-bars-12-1320-type answer part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-1320-type hover part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-1320-type up part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-1320-type redraw part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-1320-type wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-1320-type end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-1320-type saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-12-1320-both {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-1320-both {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-1320-both {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-bars-12-1320-both sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-1320-both during part.solid * - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-bars-12-1320-both answer part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-1320-both hover part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-1320-both up part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-1320-both redraw part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-1320-both wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-1320-both end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-1320-both saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-44-1320-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-1320-click {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-1320-click {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-bars-44-1320-click sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-1320-click during part.solid * - Solid 44 44 viewport None Solving sketch — click not taken, please click again.
+seven-bars-44-1320-click answer part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-1320-click hover part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-1320-click up part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-1320-click redraw part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-1320-click wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-1320-click end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-1320-click saved Saved <file> [[('distance', 44.0)]]
+seven-bars-44-1320-type {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-1320-type {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-1320-type {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-bars-44-1320-type sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-1320-type during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-bars-44-1320-type answer part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-1320-type hover part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-1320-type up part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-1320-type redraw part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-1320-type wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-1320-type end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-1320-type saved Saved <file> [[('distance', 44.0)]]
+seven-bars-44-1320-both {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-1320-both {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-1320-both {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-bars-44-1320-both sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-1320-both during part.solid * - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+seven-bars-44-1320-both answer part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-1320-both hover part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-1320-both up part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-1320-both redraw part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-1320-both wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-1320-both end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-1320-both saved Saved <file> [[('distance', 44.0)]]
+seven-bars-12-760-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-760-click {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-760-click {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[760,820]}
+
+seven-bars-12-760-click sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-760-click during part.solid * - Solid 12 12 viewport None Solving sketch — click not taken, please click again.
+seven-bars-12-760-click answer part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-760-click hover part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-760-click up part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-760-click redraw part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-760-click wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-760-click end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-760-click saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-12-760-type {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-760-type {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-760-type {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[760,820]}
+
+seven-bars-12-760-type sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-760-type during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-bars-12-760-type answer part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-760-type hover part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-760-type up part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-760-type redraw part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-760-type wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-760-type end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-760-type saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-12-760-both {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-760-both {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-760-both {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[760,820]}
+
+seven-bars-12-760-both sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-760-both during part.solid * - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-bars-12-760-both answer part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-760-both hover part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-760-both up part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-760-both redraw part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-760-both wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-760-both end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-760-both saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-44-760-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-760-click {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-760-click {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[760,820]}
+
+seven-bars-44-760-click sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-760-click during part.solid * - Solid 44 44 viewport None Solving sketch — click not taken, please click again.
+seven-bars-44-760-click answer part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-760-click hover part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-760-click up part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-760-click redraw part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-760-click wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-760-click end part.solid * - Solid 44  viewport None Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-44-760-click saved Saved <file> [[('distance', 44.0)]]
+seven-bars-44-760-type {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-760-type {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-760-type {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[760,820]}
+
+seven-bars-44-760-type sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-760-type during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-bars-44-760-type answer part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-760-type hover part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-760-type up part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-760-type redraw part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-760-type wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-760-type end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-760-type saved Saved <file> [[('distance', 44.0)]]
+seven-bars-44-760-both {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-760-both {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-760-both {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[760,820]}
+
+seven-bars-44-760-both sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-760-both during part.solid * - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+seven-bars-44-760-both answer part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-760-both hover part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-760-both up part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-760-both redraw part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-760-both wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-760-both end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-760-both saved Saved <file> [[('distance', 44.0)]]
+seven-bars-12-483-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-483-click {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-483-click {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[483,820]}
+
+seven-bars-12-483-click sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-483-click during part.solid * - Solid 12 12 viewport None Solving sketch — click not taken, please click again.
+seven-bars-12-483-click answer part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-483-click hover part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-483-click up part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-483-click redraw part.solid * - Solid 12 12 sketch_size 0..2 Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the
+seven-bars-12-483-click wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-483-click end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-483-click saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-12-483-type {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-483-type {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-483-type {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[483,820]}
+
+seven-bars-12-483-type sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-483-type during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-bars-12-483-type answer part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-483-type hover part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-483-type up part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-483-type redraw part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-bars-12-483-type wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-483-type end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-483-type saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-12-483-both {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-12-483-both {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-12-483-both {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[483,820]}
+
+seven-bars-12-483-both sender part.solid * - Solid 12 12 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-12-483-both during part.solid * - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-bars-12-483-both answer part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-483-both hover part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-483-both up part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-483-both redraw part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-bars-12-483-both wheel part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+seven-bars-12-483-both end part.solid * - Solid 12 12 sketch_size 0..2 Zoomed view
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-bars-12-483-both saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-bars-44-483-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-483-click {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-483-click {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[483,820]}
+
+seven-bars-44-483-click sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-483-click during part.solid * - Solid 44 44 viewport None Solving sketch — click not taken, please click again.
+seven-bars-44-483-click answer part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-483-click hover part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-483-click up part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-483-click redraw part.solid * - Solid 44  viewport None Your click while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 degree
+seven-bars-44-483-click wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-483-click end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-483-click saved Saved <file> [[('distance', 44.0)]]
+seven-bars-44-483-type {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-483-type {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-483-type {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[483,820]}
+
+seven-bars-44-483-type sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-483-type during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-bars-44-483-type answer part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-483-type hover part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-483-type up part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-483-type redraw part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-bars-44-483-type wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-483-type end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-483-type saved Saved <file> [[('distance', 44.0)]]
+seven-bars-44-483-both {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-bars-44-483-both {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-bars-44-483-both {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+resized {"resize":[483,820]}
+
+seven-bars-44-483-both sender part.solid * - Solid 44 44 sketch_size 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-bars-44-483-both during part.solid * - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+seven-bars-44-483-both answer part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-483-both hover part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-483-both up part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-483-both redraw part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-bars-44-483-both wheel part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-483-both end part.solid * - Solid 44  viewport None Zoomed view
+seven-bars-44-483-both saved Saved <file> [[('distance', 44.0)]]

@@ -1,0 +1,118 @@
+START measuredhead-added pid 5155 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/target/release
+STATE measuredhead-added selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredhead-added start ['BS root rev=1 ids=[5, 7, 8] plane=[]', 'BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]']
+STATE measuredhead-added request part Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+STATE measuredhead-added open inside Pick: click an outline to edit it
+JOBS measuredhead-added entry ['BS nested rev=2 ids=[6] plane=[(6, [5, 8])]']
+JOBS measuredhead-added finish []
+STATE measuredhead-added again inside Pick: click an outline to edit it
+STATE measuredhead-added opened inside Pick: click an outline to edit it
+JOBS measuredhead-added second []
+STATE measuredhead-added release inside Released the curve. It can now be edited in the sketch.
+DISK measuredhead-added {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredhead-added pid 5155 exit 0 gone True
+START measuredhead-hidden pid 5601 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/target/release
+STATE measuredhead-hidden selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredhead-hidden start ['BS root rev=1 ids=[5, 7, 8] plane=[]', 'BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]']
+STATE measuredhead-hidden request inside Pick: click an outline to edit it
+STATE measuredhead-hidden open inside Pick: click an outline to edit it
+JOBS measuredhead-hidden entry []
+JOBS measuredhead-hidden finish []
+STATE measuredhead-hidden again inside Pick: click an outline to edit it
+STATE measuredhead-hidden opened inside Pick: click an outline to edit it
+JOBS measuredhead-hidden second []
+STATE measuredhead-hidden release inside Released the curve. It can now be edited in the sketch.
+DISK measuredhead-hidden {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredhead-hidden pid 5601 exit 0 gone True
+START measuredhead-guide pid 5988 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/target/release
+STATE measuredhead-guide selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredhead-guide start ['BS root rev=1 ids=[5, 7] plane=[]', 'BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]']
+STATE measuredhead-guide request inside Pick: click an outline to edit it
+STATE measuredhead-guide open inside Pick: click an outline to edit it
+JOBS measuredhead-guide entry []
+JOBS measuredhead-guide finish []
+STATE measuredhead-guide again inside Pick: click an outline to edit it
+STATE measuredhead-guide opened inside Pick: click an outline to edit it
+JOBS measuredhead-guide second []
+STATE measuredhead-guide release inside Released the curve. It can now be edited in the sketch.
+DISK measuredhead-guide {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredhead-guide pid 5988 exit 0 gone True
+START measuredhead-stair pid 6364 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/target/release
+STATE measuredhead-stair selected part Selected Sketch 4
+JOBS measuredhead-stair start ['BS root rev=1 ids=[11] plane=[]', 'BS nested rev=1 ids=[2, 3, 4, 5, 7, 8, 9, 10] plane=[]']
+STATE measuredhead-stair request part Checking support edges for Sketch 4. Esc cancels
+STATE measuredhead-stair open inside Pick: click an outline to edit it
+JOBS measuredhead-stair entry []
+QUIT measuredhead-stair pid 6364 exit 0 gone True
+START measuredold-added pid 18888 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+STATE measuredold-added selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredold-added start ['BS root rev=1 ids=[5, 7, 8] plane=[]', 'BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]']
+STATE measuredold-added request inside Pick: click an outline to edit it
+STATE measuredold-added open inside Pick: click an outline to edit it
+JOBS measuredold-added entry []
+JOBS measuredold-added finish []
+STATE measuredold-added again inside Pick: click an outline to edit it
+STATE measuredold-added opened inside Pick: click an outline to edit it
+JOBS measuredold-added second []
+STATE measuredold-added release inside Released the curve. It can now be edited in the sketch.
+DISK measuredold-added {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredold-added pid 18888 exit 0 gone True
+START measuredold-hidden pid 19152 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+STATE measuredold-hidden selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredold-hidden start ['BS root rev=1 ids=[5, 7, 8] plane=[]', 'BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]']
+STATE measuredold-hidden request inside Pick: click an outline to edit it
+STATE measuredold-hidden open inside Pick: click an outline to edit it
+JOBS measuredold-hidden entry []
+JOBS measuredold-hidden finish []
+STATE measuredold-hidden again inside Pick: click an outline to edit it
+STATE measuredold-hidden opened inside Pick: click an outline to edit it
+JOBS measuredold-hidden second []
+STATE measuredold-hidden release inside Released the curve. It can now be edited in the sketch.
+DISK measuredold-hidden {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredold-hidden pid 19152 exit 0 gone True
+START measuredold-guide pid 19486 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+STATE measuredold-guide selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredold-guide start ['BS root rev=1 ids=[5, 7] plane=[]', 'BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]']
+STATE measuredold-guide request inside Pick: click an outline to edit it
+STATE measuredold-guide open inside Pick: click an outline to edit it
+JOBS measuredold-guide entry []
+JOBS measuredold-guide finish []
+STATE measuredold-guide again inside Pick: click an outline to edit it
+STATE measuredold-guide opened inside Pick: click an outline to edit it
+JOBS measuredold-guide second []
+STATE measuredold-guide release inside Released the curve. It can now be edited in the sketch.
+DISK measuredold-guide {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredold-guide pid 19486 exit 0 gone True
+START measuredold-stair pid 19657 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+STATE measuredold-stair selected part Selected Sketch 4
+JOBS measuredold-stair start ['BS root rev=1 ids=[11] plane=[]', 'BS nested rev=1 ids=[2, 3, 4, 5, 7, 8, 9, 10] plane=[]']
+STATE measuredold-stair request part Checking support edges for Sketch 4. Esc cancels
+STATE measuredold-stair open inside Pick: click an outline to edit it
+JOBS measuredold-stair entry []
+QUIT measuredold-stair pid 19657 exit 0 gone True
+START measuredtree-added pid 24344 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+STATE measuredtree-added selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredtree-added start []
+STATE measuredtree-added request part Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+STATE measuredtree-added open inside Pick: click an outline to edit it
+JOBS measuredtree-added entry []
+JOBS measuredtree-added finish []
+STATE measuredtree-added again inside Pick: click an outline to edit it
+STATE measuredtree-added opened inside Pick: click an outline to edit it
+JOBS measuredtree-added second []
+STATE measuredtree-added release inside Released the curve. It can now be edited in the sketch.
+DISK measuredtree-added {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredtree-added pid 24344 exit 0 gone True
+START measuredmain-added pid 24524 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+STATE measuredmain-added selected part Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+JOBS measuredmain-added start []
+STATE measuredmain-added request inside Pick: click an outline to edit it
+STATE measuredmain-added open inside Pick: click an outline to edit it
+JOBS measuredmain-added entry []
+JOBS measuredmain-added finish []
+STATE measuredmain-added again inside Pick: click an outline to edit it
+STATE measuredmain-added opened inside Pick: click an outline to edit it
+JOBS measuredmain-added second []
+STATE measuredmain-added release inside Released the curve. It can now be edited in the sketch.
+DISK measuredmain-added {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT measuredmain-added pid 24524 exit 0 gone True

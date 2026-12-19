@@ -1,0 +1,207 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/crates/engine)
+warning: unused variable: `parallel_box`
+   --> crates/engine/src/finish.rs:394:9
+    |
+394 |     let parallel_box = round && matches!(g.node(source).op, Op::Box { radius: 0., .. }) && {
+    |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_parallel_box`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.79s
+     Running tests/facet_table.rs (target/release/build/solid-engine/05a048ca2e727c50/out/facet_table-05a048ca2e727c50)
+
+running 2 tests
+FACETS a ball, x0.1: truth 4.1888; the triangles 4.1755; value 4.1888 +- 0.0008; written about 4.19; margin 0.97; 1 places coarser
+FACETS a cone, x0.1: truth 2.0944; the triangles 2.0917; value 2.0951 +- 0.0033; written about 2.1; margin 0.80; 0 places coarser
+FACETS a torus, x0.1: truth 9.8696; the triangles 9.8071; value 9.8695 +- 0.0037; written about 9.870000000000001; margin 0.96; 1 places coarser
+FACETS a cylinder, x0.1: truth 6.2832; the triangles 6.2752; value 6.2832 +- 0.0005; written about 6.283180754854333; margin 0.99; 0 places coarser
+FACETS a frustum, x0.1: truth 3.2673; the triangles 3.2631; value 3.2674 +- 0.0003; written about 3.2673731668484227; margin 0.54; 0 places coarser
+FACETS a block with a round boss, x0.1: truth 25.5708; the triangles 25.5688; value 25.5708 +- 0.0001; written about 25.5707824470882; margin 0.88; 0 places coarser
+FACETS a plate with four holes, x0.1: truth 48.6315; the triangles 48.6333; value 48.6321 +- 0.0011; written about 48.63; margin 0.45; 0 places coarser
+FACETS a shelled box, x0.1: truth 9.0240; the triangles 9.0240; value 9.0240 +- 0.0000; written about 9.024; margin 1.00; 0 places coarser
+FACETS a box with one edge filleted 2, x0.1: truth 23.9657; the triangles 23.9655; value 23.9656 +- 0.0346; written about 24; margin 1.00; 2 places coarser
+FACETS a box with four edges filleted 2, x0.1: truth 23.8627; the triangles 23.8621; value 23.8625 +- 0.1383; written about 24; margin 1.00; 3 places coarser
+FACETS a box with every edge filleted 2, x0.1: truth 23.7017; the triangles 23.7009; value 23.8239 +- 0.1230; written about 24; margin 0.01; 2 places coarser
+FACETS a box with one edge filleted 5, x0.1: truth 23.7854; the triangles 23.7845; value 23.7853 +- 0.2163; written about 24; margin 1.00; 3 places coarser
+FACETS a box with four edges filleted 5, x0.1: truth 23.1416; the triangles 23.1380; value 23.1410 +- 0.8650; written about 20; margin 1.00; 3 places coarser
+FACETS a ball shelled 0.3, x0.1: truth 0.3658; the triangles 0.3695; value 0.3662 +- 0.0208; written about 0.4; margin 0.98; 2 places coarser
+FACETS a cylinder shelled 0.3, x0.1: truth 0.5487; the triangles 0.5483; value 0.5481 +- 0.0007; written about 0.55; margin 0.20; 1 places coarser
+FACETS a cylinder shelled 0.3, its top open, x0.1: truth 0.4600; the triangles 0.4598; value 0.4594 +- 0.0011; written about 0.46; margin 0.50; 1 places coarser
+FACETS a box with every edge filleted 5, x0.1: truth 22.2360; the triangles 22.2316; value 22.4289 +- 0.1973; written about 22; margin 0.02; 2 places coarser
+FACETS a cone r1 h50, x0.1: truth 0.0524; the triangles 0.0523; value 0.0524 +- 0.0001; written about 0.05237667571628381; margin 0.80; 0 places coarser
+FACETS a ball r0.7, x0.1: truth 0.0014; the triangles 0.0014; value 0.0014 +- 0.0000; written about 0.0014367469455335382; margin 0.97; 0 places coarser
+FACETS a ball r500, x0.1: truth 523598.7756; the triangles 521939.4947; value 523595.8256 +- 99.3799; written about 524000; margin 0.97; 2 places coarser
+FACETS a torus 10/9, x0.1: truth 15.9888; the triangles 15.8875; value 15.9884 +- 0.0061; written about 16; margin 0.94; 2 places coarser
+FACETS a cone shelled 0.3, x0.1: truth 0.2904; the triangles 0.3144; value 0.2863 +- 0.0741; written about 0; margin 0.94; 2 places coarser
+FACETS a torus 50/1, x0.1: truth 0.9870; the triangles 0.9807; value 0.9870 +- 0.0024; written about 0.99; margin 0.98; 1 places coarser
+FACETS a ball moved and turned, x0.1: truth 4.1888; the triangles 4.1755; value 4.1888 +- 0.0008; written about 4.19; margin 0.97; 1 places coarser
+FACETS two balls mirrored, x0.1: truth 8.3776; the triangles 8.3510; value 8.3775 +- 0.0016; written about 8.38; margin 0.97; 1 places coarser
+FACETS a thin washer, x0.1: truth 0.0565; the triangles 0.0565; value 0.0566 +- 0.0001; written about 0.05659091145663915; margin 0.57; 0 places coarser
+FACETS a long thin rod, x0.1: truth 0.1571; the triangles 0.1569; value 0.1571 +- 0.0000; written about 0.1570795188713588; margin 0.99; 0 places coarser
+FACETS a ball with a hole, x0.1: truth 3.6362; the triangles 3.6240; value 3.6366 +- 0.0012; written about 3.64; margin 0.69; 1 places coarser
+FACETS a torus cut flat through its middle, x0.1: truth 4.9348; the triangles 4.9036; value 4.9346 +- 0.0019; written about 4.93; margin 0.87; 1 places coarser
+FACETS a torus shelled 0.3, x0.1: truth 1.1488; the triangles 1.1697; value 1.1522 +- 0.0685; written about 1; margin 0.95; 2 places coarser
+FACETS a plate with forty small holes, x0.1: truth 99.3717; the triangles 99.3725; value 99.3720 +- 0.0005; written about 99.37; margin 0.42; 1 places coarser
+FACETS a rounded box shelled 0.3, x0.1: truth 1.2972; the triangles 1.3034; value 1.3152 +- 0.1033; written about 1; margin 0.83; 1 places coarser
+FACETS a ball shelled 1, x0.1: truth 1.1352; the triangles 1.1375; value 1.1348 +- 0.0287; written about 1.1; margin 0.99; 2 places coarser
+FACETS a cylinder shelled 1, x0.1: truth 1.7027; the triangles 1.7016; value 1.7011 +- 0.0020; written about 1.7; margin 0.20; 0 places coarser
+FACETS a cylinder shelled 1, its top open, x0.1: truth 1.4483; the triangles 1.4475; value 1.4466 +- 0.0025; written about 1.45; margin 0.30; 0 places coarser
+FACETS a cone shelled 1, x0.1: truth 0.8610; the triangles 0.8821; value 0.8570 +- 0.1103; written about 1; margin 0.96; 2 places coarser
+FACETS a torus shelled 1, x0.1: truth 3.5531; the triangles 3.5596; value 3.5419 +- 0.1207; written about 4; margin 0.91; 1 places coarser
+FACETS a filleted and shelled box, x0.1: truth 7.8264; the triangles 7.8313; value 7.9059 +- 0.1427; written about 8; margin 0.44; 2 places coarser
+FACETS a needle (a cone's tip), x0.1: truth 0.0028; the triangles 0.0028; value 0.0028 +- 0.0000; written about 0.00282834049381735; margin 0.80; 0 places coarser
+FACETS a block with one tiny fillet, x0.1: truth 23.9997; the triangles 23.9997; value 23.9997 +- 0.0003; written about 23.9996570001955; margin 1.00; 0 places coarser
+FACETS a part of two bodies (a ball and a rod apart), x0.1: truth 0.8063; the triangles 0.8043; value 0.8063 +- 0.0001; written about 0.8063389596001911; margin 0.97; 0 places coarser
+FACETS two bores crossed (edges the kernel fits), x0.1: truth 0.6667; the triangles 0.6654; value 0.6673 +- 0.0019; written about 0.67; margin 0.68; 0 places coarser
+FACETS a cylinder cut short, the cut's edge chamfered 0.1, x0.1: truth 15.8333; the triangles 15.8131; value 15.8302 +- 0.0175; written about 15.8; margin 0.83; 1 places coarser
+FACETS a ball, x1: truth 4188.7902; the triangles 4175.5160; value 4188.7666 +- 0.7950; written about 4190; margin 0.97; 2 places coarser
+FACETS a cone, x1: truth 2094.3951; the triangles 2091.7378; value 2095.0645 +- 3.3267; written about 2100; margin 0.80; 0 places coarser
+FACETS a torus, x1: truth 9869.6044; the triangles 9807.1145; value 9869.4632 +- 3.7409; written about 9870; margin 0.96; 1 places coarser
+FACETS a cylinder, x1: truth 6283.1853; the triangles 6275.2135; value 6283.1808 +- 0.4780; written about 6283; margin 0.99; 2 places coarser
+FACETS a frustum, x1: truth 3267.2564; the triangles 3263.1110; value 3267.3732 +- 0.2557; written about 3267; margin 0.54; 0 places coarser
+FACETS a block with a round boss, x1: truth 25570.7963; the triangles 25568.8034; value 25570.7824 +- 0.1187; written about 25571; margin 0.88; 1 places coarser
+FACETS a plate with four holes, x1: truth 48631.5222; the triangles 48633.2585; value 48632.1706 +- 1.0879; written about 48630; margin 0.40; 0 places coarser
+FACETS a shelled box, x1: truth 9024.0000; the triangles 9024.0000; value 9024.0000 +- 0.0000; written about 9024; margin 1.00; 0 places coarser
+FACETS a box with one edge filleted 2, x1: truth 23965.6637; the triangles 23965.5206; value 23965.7033 +- 34.6621; written about 24000; margin 1.00; 3 places coarser
+FACETS a box with four edges filleted 2, x1: truth 23862.6548; the triangles 23862.0824; value 23862.8109 +- 138.6460; written about 24000; margin 1.00; 3 places coarser
+FACETS a box with every edge filleted 2, x1: truth 23701.6872; the triangles 23700.9178; value 23823.8894 +- 122.9716; written about 24000; margin 0.01; 2 places coarser
+FACETS a box with one edge filleted 5, x1: truth 23785.3982; the triangles 23784.5038; value 23785.6420 +- 216.6344; written about 24000; margin 1.00; 3 places coarser
+FACETS a box with four edges filleted 5, x1: truth 23141.5927; the triangles 23138.0151; value 23142.5872 +- 866.5569; written about 20000; margin 1.00; 3 places coarser
+FACETS a box with every edge filleted 5, x1: truth 22235.9878; the triangles 22231.5991; value 22428.8761 +- 197.2770; written about 22000; margin 0.02; 2 places coarser
+FACETS a cone r1 h50, x1: truth 52.3599; the triangles 52.2934; value 52.3767 +- 0.0832; written about 52; margin 0.80; 1 places coarser
+FACETS a ball r0.7, x1: truth 1.4368; the triangles 1.4322; value 1.4367 +- 0.0003; written about 1.4367469455335669; margin 0.97; 0 places coarser
+FACETS a ball r500, x1: truth 523598775.5983; the triangles 521939494.7434; value 523595825.6318 +- 99379.8587; written about 524000000; margin 0.97; 2 places coarser
+FACETS a torus 10/9, x1: truth 15988.7591; the triangles 15887.5254; value 15988.4006 +- 6.0525; written about 16000; margin 0.94; 2 places coarser
+FACETS a torus 50/1, x1: truth 986.9604; the triangles 980.7114; value 987.0172 +- 2.3925; written about 990; margin 0.98; 1 places coarser
+FACETS a ball moved and turned, x1: truth 4188.7902; the triangles 4175.5160; value 4188.7666 +- 0.7950; written about 4190; margin 0.97; 2 places coarser
+FACETS two balls mirrored, x1: truth 8377.5804; the triangles 8351.0319; value 8377.5332 +- 1.5901; written about 8380; margin 0.97; 2 places coarser
+FACETS a thin washer, x1: truth 56.5487; the triangles 56.4769; value 56.5861 +- 0.1019; written about 57; margin 0.63; 1 places coarser
+FACETS a long thin rod, x1: truth 157.0796; the triangles 156.8803; value 157.0795 +- 0.0120; written about 157.10000000000002; margin 0.99; 2 places coarser
+FACETS a ball with a hole, x1: truth 3636.2246; the triangles 3624.0195; value 3636.6059 +- 1.1709; written about 3640; margin 0.67; 1 places coarser
+FACETS a torus cut flat through its middle, x1: truth 4934.8022; the triangles 4903.5572; value 4934.5579 +- 1.8600; written about 4930; margin 0.87; 1 places coarser
+FACETS a rounded box shelled 1, x0.1: truth 4.1520; the triangles 4.1562; value 4.1957 +- 0.1154; written about 4; margin 0.62; 2 places coarser
+FACETS a ball shelled 2, x0.1: truth 2.0441; the triangles 2.0417; value 2.0417 +- 0.0282; written about 2; margin 0.92; 1 places coarser
+FACETS a cylinder shelled 2, x0.1: truth 3.0662; the triangles 3.0638; value 3.0636 +- 0.0032; written about 3.06; margin 0.21; 0 places coarser
+FACETS a cylinder shelled 2, its top open, x0.1: truth 2.6641; the triangles 2.6624; value 2.6612 +- 0.0038; written about 2.66; margin 0.24; 0 places coarser
+FACETS a cone shelled 2, x0.1: truth 1.4463; the triangles 1.4674; value 1.4444 +- 0.1735; written about 1; margin 0.99; 2 places coarser
+FACETS a plate with forty small holes, x1: truth 99371.6815; the triangles 99372.4787; value 99371.9751 +- 0.5035; written about 99370; margin 0.42; 1 places coarser
+FACETS a torus shelled 2, x0.1: truth 6.3165; the triangles 6.3096; value 6.2976 +- 0.1902; written about 6; margin 0.90; 1 places coarser
+FACETS a filleted and shelled box, x1: truth 7826.4304; the triangles 7828.3407; value 7907.1738 +- 139.5423; written about 8000; margin 0.42; 2 places coarser
+FACETS a needle (a cone's tip), x1: truth 2.8274; the triangles 2.8238; value 2.8283 +- 0.0045; written about 2.83; margin 0.80; 0 places coarser
+FACETS a block with one tiny fillet, x1: truth 23999.6566; the triangles 23999.6552; value 23999.6570 +- 0.3466; written about 24000; margin 1.00; 3 places coarser
+FACETS a part of two bodies (a ball and a rod apart), x1: truth 806.3421; the triangles 804.3241; value 806.3390 +- 0.1209; written about 806; margin 0.97; 2 places coarser
+FACETS two bores crossed (edges the kernel fits), x1: truth 666.6667; the triangles 665.3982; value 667.2558 +- 1.8576; written about 670; margin 0.68; 0 places coarser
+FACETS a cylinder cut short, the cut's edge chamfered 0.1, x1: truth 15833.2510; the triangles 15813.1241; value 15828.8148 +- 16.1045; written about 15800; margin 0.72; 1 places coarser
+FACETS a ball, x10: truth 4188790.2048; the triangles 4175515.9579; value 4188766.6051 +- 795.0389; written about 4190000; margin 0.97; 2 places coarser
+FACETS a cone, x10: truth 2094395.1024; the triangles 2091737.8259; value 2095064.4961 +- 3326.6702; written about 2100000; margin 0.80; 0 places coarser
+FACETS a torus, x10: truth 9869604.4011; the triangles 9807114.4641; value 9869463.2106 +- 3740.9251; written about 9870000; margin 0.96; 1 places coarser
+FACETS a cylinder, x10: truth 6283185.3072; the triangles 6275213.4778; value 6283180.7549 +- 478.0367; written about 6283000; margin 0.99; 2 places coarser
+FACETS a frustum, x10: truth 3267256.3597; the triangles 3263111.0085; value 3267373.1668 +- 255.7295; written about 3267000; margin 0.54; 0 places coarser
+FACETS a block with a round boss, x10: truth 25570796.3268; the triangles 25568803.3695; value 25570782.4471 +- 118.7450; written about 25571000; margin 0.88; 1 places coarser
+FACETS a plate with four holes, x10: truth 48631522.2401; the triangles 48633258.5045; value 48632174.9275 +- 1083.5786; written about 48630000; margin 0.40; 0 places coarser
+FACETS a shelled box, x10: truth 9024000.0000; the triangles 9024000.0000; value 9024000.0000 +- 0.0005; written about 9024000; margin 1.00; 0 places coarser
+FACETS a box with one edge filleted 2, x10: truth 23965663.7061; the triangles 23965520.6051; value 23965702.9856 +- 34661.7757; written about 24000000; margin 1.00; 3 places coarser
+FACETS a box with four edges filleted 2, x10: truth 23862654.8246; the triangles 23862082.4205; value 23862809.4835 +- 138644.6428; written about 24000000; margin 1.00; 3 places coarser
+FACETS a rounded box shelled 2, x0.1: truth 7.8264; the triangles 7.8313; value 7.9059 +- 0.1427; written about 8; margin 0.44; 2 places coarser
+FACETS a block with a blind bore, x0.1: truth 23.2146; the triangles 23.2156; value 23.2149 +- 0.0007; written about 23.21; margin 0.66; 1 places coarser
+FACETS a block with a through bore, x0.1: truth 22.4292; the triangles 22.4312; value 22.4300 +- 0.0012; written about 22.43; margin 0.39; 0 places coarser
+FACETS a block with a ball's pocket, x0.1: truth 23.5476; the triangles 23.5490; value 23.5477 +- 0.0001; written about 23.54765118315842; margin 0.52; 0 places coarser
+FACETS a ring, x0.1: truth 0.8011; the triangles 0.8001; value 0.8015 +- 0.0007; written about 0.8; margin 0.53; 1 places coarser
+FACETS a box with every edge filleted 2, x10: truth 23701687.2296; the triangles 23700917.7751; value 23823889.3548 +- 122971.5799; written about 24000000; margin 0.01; 2 places coarser
+FACETS a box with one edge filleted 5, x10: truth 23785398.1634; the triangles 23785014.1745; value 23785514.2954 +- 215485.9467; written about 24000000; margin 1.00; 3 places coarser
+FACETS a box with four edges filleted 5, x10: truth 23141592.6536; the triangles 23140056.6980; value 23142060.4639 +- 861947.0682; written about 20000000; margin 1.00; 4 places coarser
+FACETS a box with every edge filleted 5, x10: truth 22235987.7560; the triangles 22234171.8652; value 22359923.7427 +- 125751.8778; written about 22000000; margin 0.01; 2 places coarser
+FACETS a cone r1 h50, x10: truth 52359.8776; the triangles 52293.4456; value 52376.6757 +- 83.2301; written about 52000; margin 0.80; 1 places coarser
+FACETS a ball r0.7, x10: truth 1436.7550; the triangles 1432.2020; value 1436.7469 +- 0.2727; written about 1437; margin 0.97; 1 places coarser
+FACETS a ball r500, x10: truth 523598775598.2988; the triangles 521939494743.3696; value 523595825631.7484 +- 99379858.7355; written about 524000000000; margin 0.97; 2 places coarser
+FACETS a torus 10/9, x10: truth 15988759.1298; the triangles 15887525.4318; value 15988400.5702 +- 6052.5085; written about 16000000; margin 0.94; 2 places coarser
+FACETS a torus 50/1, x10: truth 986960.4401; the triangles 980711.4464; value 987017.1551 +- 2392.4579; written about 990000; margin 0.98; 1 places coarser
+FACETS a ball moved and turned, x10: truth 4188790.2048; the triangles 4175515.9579; value 4188766.6051 +- 795.0389; written about 4190000; margin 0.97; 2 places coarser
+FACETS two balls mirrored, x10: truth 8377580.4096; the triangles 8351031.9159; value 8377533.2101 +- 1590.0778; written about 8380000; margin 0.97; 2 places coarser
+FACETS a thin washer, x10: truth 56548.6678; the triangles 56476.9213; value 56588.2142 +- 99.8399; written about 57000; margin 0.60; 1 places coarser
+FACETS a long thin rod, x10: truth 157079.6327; the triangles 156880.3369; value 157079.5189 +- 11.9510; written about 157100; margin 0.99; 2 places coarser
+FACETS a ball with a hole, x10: truth 3636224.5764; the triangles 3624019.4888; value 3636589.0164 +- 1187.8132; written about 3640000; margin 0.69; 1 places coarser
+FACETS a torus cut flat through its middle, x10: truth 4934802.2005; the triangles 4903557.2320; value 4934557.8545 +- 1860.0375; written about 4930000; margin 0.87; 1 places coarser
+FACETS a plate with forty small holes, x10: truth 99371681.4693; the triangles 99372478.6522; value 99371973.2764 +- 505.3856; written about 99370000; margin 0.42; 1 places coarser
+FACETS a ball shelled 0.3, x1: truth 365.7945; the triangles 365.2311; value 364.8521 +- 1.8449; written about 360; margin 0.49; 0 places coarser
+FACETS a cylinder shelled 0.3, x1: truth 548.6917; the triangles 548.3331; value 548.1256 +- 0.7068; written about 550; margin 0.20; 1 places coarser
+FACETS a cylinder shelled 0.3, its top open, x1: truth 460.0140; the triangles 459.7731; value 459.4392 +- 1.1458; written about 460; margin 0.50; 1 places coarser
+FACETS a cone shelled 0.3, x1: truth 290.4271; the triangles 290.3756; value 290.3033 +- 1.8145; written about 290; margin 0.93; 1 places coarser
+FACETS a filleted and shelled box, x10: truth 7826430.3875; the triangles 7826197.4245; value 7874289.7995 +- 58789.2397; written about 8000000; margin 0.19; 3 places coarser
+FACETS a needle (a cone's tip), x10: truth 2827.4334; the triangles 2823.8461; value 2828.3405 +- 4.4944; written about 2830; margin 0.80; 0 places coarser
+FACETS a block with one tiny fillet, x10: truth 23999656.6371; the triangles 23999655.2061; value 23999657.0298 +- 346.6179; written about 24000000; margin 1.00; 3 places coarser
+FACETS a part of two bodies (a ball and a rod apart), x10: truth 806342.1144; the triangles 804324.1012; value 806338.9596 +- 120.8915; written about 806000; margin 0.97; 2 places coarser
+FACETS two bores crossed (edges the kernel fits), x10: truth 666666.6667; the triangles 665398.2327; value 667255.7850 +- 1857.5523; written about 670000; margin 0.68; 0 places coarser
+FACETS a cylinder cut short, the cut's edge chamfered 0.1, x10: truth 15833251.0302; the triangles 15813171.8412; value 15826397.9729 +- 13592.2549; written about 15800000; margin 0.50; 0 places coarser
+FACETS 96 cells; the tightest 0.01 of its bound left (a box with every edge filleted 2, x10); the coarsest 4 places (a box with four edges filleted 5, x10)
+
+thread 'every_body_of_triangles_is_written_to_digits_its_bound_holds' (264505376) panicked at crates/engine/tests/facet_table.rs:63:5:
+13 of 96 cells:
+a box with four edges filleted 2, x0.1: written to 1 where it bears 0.0002
+a box with one edge filleted 5, x0.1: written to 1 where it bears 0.0001
+a box with four edges filleted 5, x0.1: written to 10 where it bears 0.0006
+a box with one edge filleted 2, x1: written to 100 where it bears 0.0396
+a box with four edges filleted 2, x1: written to 1000 where it bears 0.1560
+a box with one edge filleted 5, x1: written to 1000 where it bears 0.2438
+a box with four edges filleted 5, x1: written to 10000 where it bears 0.9945
+a block with one tiny fillet, x1: written to 1 where it bears 0.0004
+a box with one edge filleted 2, x10: written to 100000 where it bears 39.2795
+a box with four edges filleted 2, x10: written to 1000000 where it bears 154.6589
+a box with one edge filleted 5, x10: written to 1000000 where it bears 116.1320
+a box with four edges filleted 5, x10: written to 10000000 where it bears 467.8103
+a block with one tiny fillet, x10: written to 1000 where it bears 0.3927
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_body_of_triangles_is_written_to_digits_its_bound_holds ... FAILED
+FACETS a torus shelled 0.3, x1: truth 1148.8220; the triangles 1147.4618; value 1140.9960 +- 13.2536; written about 1100; margin 0.41; 1 places coarser
+FACETS a rounded box shelled 0.3, x1: truth 1297.2281; the triangles 1297.5868; value 1307.0106 +- 35.5755; written about 1300; margin 0.73; 2 places coarser
+FACETS a ball shelled 1, x1: truth 1135.1621; the triangles 1132.9422; value 1132.9679 +- 21.5106; written about 1100; margin 0.90; 1 places coarser
+FACETS a cylinder shelled 1, x1: truth 1702.7432; the triangles 1701.5513; value 1701.1188 +- 2.0378; written about 1700; margin 0.20; 0 places coarser
+FACETS a cylinder shelled 1, its top open, x1: truth 1448.2742; the triangles 1447.4589; value 1446.5598 +- 2.4638; written about 1450; margin 0.30; 0 places coarser
+FACETS a cone shelled 1, x1: truth 861.0168; the triangles 864.7724; value 860.9722 +- 33.0214; written about 900; margin 1.00; 3 places coarser
+FACETS a torus shelled 1, x1: truth 3553.0576; the triangles 3545.2938; value 3530.0049 +- 34.6634; written about 3500; margin 0.33; 0 places coarser
+FACETS a rounded box shelled 1, x1: truth 4151.9762; the triangles 4153.0684; value 4187.7928 +- 73.1017; written about 4000; margin 0.51; 2 places coarser
+FACETS a ball shelled 2, x1: truth 2044.1296; the triangles 2041.4292; value 2041.7106 +- 25.0650; written about 2000; margin 0.90; 1 places coarser
+FACETS a cylinder shelled 2, x1: truth 3066.1944; the triangles 3063.8344; value 3063.6276 +- 3.2484; written about 3060; margin 0.21; 0 places coarser
+FACETS a cylinder shelled 2, its top open, x1: truth 2664.0706; the triangles 2662.4121; value 2661.1835 +- 3.8049; written about 2660; margin 0.24; 0 places coarser
+FACETS a cone shelled 2, x1: truth 1446.2738; the triangles 1464.1139; value 1445.9808 +- 159.8869; written about 1000; margin 1.00; 3 places coarser
+FACETS a torus shelled 2, x1: truth 6316.5468; the triangles 6301.7323; value 6283.7630 +- 72.1534; written about 6000; margin 0.55; 1 places coarser
+FACETS a rounded box shelled 2, x1: truth 7826.4304; the triangles 7828.3407; value 7907.1738 +- 139.5423; written about 8000; margin 0.42; 2 places coarser
+FACETS a block with a blind bore, x1: truth 23214.6018; the triangles 23215.5983; value 23214.8525 +- 0.7458; written about 23210; margin 0.66; 1 places coarser
+FACETS a block with a through bore, x1: truth 22429.2037; the triangles 22431.1966; value 22430.0924 +- 1.1042; written about 22430; margin 0.20; 0 places coarser
+FACETS a block with a ball's pocket, x1: truth 23547.6107; the triangles 23549.0443; value 23547.6512 +- 0.0836; written about 23548; margin 0.52; 1 places coarser
+FACETS a ring, x1: truth 801.1061; the triangles 800.0897; value 801.4525 +- 0.7486; written about 800; margin 0.54; 1 places coarser
+FACETS a ball shelled 0.3, x10: truth 365794.4822; the triangles 365232.0100; value 364852.9825 +- 1813.5125; written about 360000; margin 0.48; 0 places coarser
+FACETS a cylinder shelled 0.3, x10: truth 548691.7233; the triangles 548333.0615; value 548125.6208 +- 706.7930; written about 550000; margin 0.20; 1 places coarser
+FACETS a cylinder shelled 0.3, its top open, x10: truth 460013.9875; the triangles 459773.0551; value 459439.2012 +- 1145.7471; written about 460000; margin 0.50; 1 places coarser
+test every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds has been running for over 60 seconds
+FACETS a cone shelled 0.3, x10: truth 290427.1321; the triangles 290374.6567; value 290303.4859 +- 1780.4682; written about 290000; margin 0.93; 1 places coarser
+FACETS a torus shelled 0.3, x10: truth 1148821.9523; the triangles 1147454.9679; value 1140997.7708 +- 13197.7496; written about 1100000; margin 0.41; 1 places coarser
+FACETS a rounded box shelled 0.3, x10: truth 1297228.0875; the triangles 1297668.7313; value 1303765.2626 +- 30751.2485; written about 1300000; margin 0.79; 2 places coarser
+FACETS a ball shelled 1, x10: truth 1135162.1455; the triangles 1133170.2635; value 1132517.4842 +- 10035.4321; written about 1100000; margin 0.74; 1 places coarser
+FACETS a cylinder shelled 1, x10: truth 1702743.2182; the triangles 1701551.2863; value 1701118.8026 +- 2037.8175; written about 1700000; margin 0.20; 0 places coarser
+FACETS a cylinder shelled 1, its top open, x10: truth 1448274.2133; the triangles 1447458.9423; value 1446559.8053 +- 2463.7914; written about 1450000; margin 0.30; 0 places coarser
+FACETS a cone shelled 1, x10: truth 861016.8116; the triangles 860829.9589; value 860600.4868 +- 7785.9426; written about 900000; margin 0.95; 2 places coarser
+FACETS a torus shelled 1, x10: truth 3553057.5844; the triangles 3545353.4372; value 3530104.5521 +- 33456.4217; written about 3500000; margin 0.31; 0 places coarser
+FACETS a rounded box shelled 1, x10: truth 4151976.2354; the triangles 4152108.2441; value 4175724.9244 +- 40920.8078; written about 4200000; margin 0.42; 2 places coarser
+FACETS a ball shelled 2, x10: truth 2044129.6199; the triangles 2040256.3285; value 2039833.9294 +- 15576.3246; written about 2000000; margin 0.72; 1 places coarser
+FACETS a cylinder shelled 2, x10: truth 3066194.4299; the triangles 3063834.4404; value 3063627.6210 +- 3248.4198; written about 3060000; margin 0.21; 0 places coarser
+FACETS a cylinder shelled 2, its top open, x10: truth 2664070.5702; the triangles 2662412.0608; value 2661183.4792 +- 3804.8899; written about 2660000; margin 0.24; 0 places coarser
+FACETS a cone shelled 2, x10: truth 1446273.7695; the triangles 1445369.5684; value 1445732.7723 +- 12133.5448; written about 1400000; margin 0.96; 1 places coarser
+FACETS a torus shelled 2, x10: truth 6316546.8167; the triangles 6298010.2477; value 6281860.5256 +- 52266.2748; written about 6000000; margin 0.34; 1 places coarser
+FACETS a rounded box shelled 2, x10: truth 7826430.3875; the triangles 7826197.4245; value 7874289.7995 +- 58789.2397; written about 8000000; margin 0.19; 3 places coarser
+FACETS a block with a blind bore, x10: truth 23214601.8366; the triangles 23215598.3153; value 23214852.1827 +- 746.1329; written about 23210000; margin 0.66; 1 places coarser
+FACETS a block with a through bore, x10: truth 22429203.6732; the triangles 22431196.6305; value 22429928.9914 +- 1267.6395; written about 22430000; margin 0.43; 0 places coarser
+FACETS a block with a ball's pocket, x10: truth 23547610.6579; the triangles 23549044.2765; value 23547651.1832 +- 83.5859; written about 23548000; margin 0.52; 1 places coarser
+FACETS a ring, x10: truth 801106.1267; the triangles 800089.7184; value 801425.7934 +- 775.2534; written about 800000; margin 0.59; 1 places coarser
+FACETS 66 cells; the tightest 0.19 of its bound left (a rounded box shelled 2, x10); the coarsest 3 places (a cone shelled 1, x1)
+test every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds ... ok
+
+failures:
+
+failures:
+    every_body_of_triangles_is_written_to_digits_its_bound_holds
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 132.44s
+
+error: test failed, to rerun pass `-p solid-engine --test facet_table`

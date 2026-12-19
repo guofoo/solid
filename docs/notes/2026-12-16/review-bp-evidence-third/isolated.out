@@ -1,0 +1,41 @@
+source restored
+cut-kind 1797444503 exit=101 seconds=154
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+source restored
+kind ['10 of 12 cells say otherwise:', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s']
+cut-second 1797444515 exit=101 seconds=7
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+source restored
+second ['6 of 12 cells say otherwise:', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s']
+cut-use 1797444529 exit=101 seconds=8
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+source restored
+use ['7 of 12 cells say otherwise:', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s']
+cut-read 1797444541 exit=101 seconds=7
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+source restored
+read ['2 of 12 cells say otherwise:', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s']
+cut-write 1797444549 exit=101 seconds=5
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+source restored
+write ['2 of 12 cells say otherwise:', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s']

@@ -1,0 +1,9 @@
+SAVE start 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-sameremote-angle/case.solid
+SAVE sameRemote-ReturnKey 690 c30de2d5fa434df3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-sameremote-angle/case.solid
+DOOR	angle	sameRemote	ReturnKey	shown=360	value=360.0	same_bytes=False	'Angle 360 degrees (full circle)'	['212.321 x 10 x 245.167 mm, volume 72000 mm3']
+SAMEREMOTE	angle	shown=360	file=360.0	same=False
+SAVE start 354 d0b13b9c806d93d0 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-sameremote-posx/case.solid
+SAVE sameRemote-ReturnKey 353 1651b0603803df24 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-sameremote-posx/case.solid
+DOOR	posx	sameRemote	ReturnKey	shown=0	value=0.0	same_bytes=False	'Position X 0 mm'	['60 x 10 x 40 mm, volume 24000 mm3']
+SAMEREMOTE	posx	shown=0	file=0.0	same=False
+cases 2 errors []

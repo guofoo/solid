@@ -1,0 +1,4 @@
+b:a:Face@1 {"status": "Selected Chamfer 1", "edges_said": "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body", "measure": "about 20 x 24 x 12 mm, about 5510 mm3", "body_mass": "Mass about 5.51 g", "mass_note": "about 1932.421 mm2, centre (0, 11.531, -0.197) (approximate)", "build_state": "approximate: an exact loft needs two sections"}
+face {'hint': 'Flat face on Chamfer 1, about 140 mm2. Shell, Hole or Sketch on Face', 'status': 'Selected flat face on Chamfer 1. The feature could not be identified', 'selection_note': 'Selected: 1 face, about 140 mm2 in all'}
+measure1 {'status': 'Pick the second point to measure', 'selection_note': 'Selected: 1 face, about 140 mm2 in all'}
+measure2 {'status': "Face on Chamfer 1 to Face on Chamfer 1: about 7.071 mm; about 5 mm to the second face's plane; about 5 mm to the first face's plane. Face angle 90°", 'selection_note': 'Selected: 1 face, about 140 mm2 in all'}

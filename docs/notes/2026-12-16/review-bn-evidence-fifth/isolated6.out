@@ -1,0 +1,6 @@
+1797448670 11:17:50 probe6 cargo test --release --offline -p solid -- ask_ends::wait::press::bn_five --nocapture
+1797448687 11:18:07 probe6 status 101 red 0 by key {} by state {} ['test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 1478 filtered out; finished in 5.12s']
+1797448687 11:18:07 probe6cpu cargo test --release --offline -p solid -- ask_ends::wait::press::bn_five_cpu --nocapture
+1797448693 11:18:13 probe6cpu status 0 red 0 by key {} by state {} ['test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 4.92s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s']
+probe6 []
+probe6 restored clean

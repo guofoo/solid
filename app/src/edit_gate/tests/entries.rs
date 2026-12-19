@@ -414,6 +414,7 @@ pub(super) fn typed(large: bool) -> (Cx, App, LiveId) {
     app.document_changed(&mut cx);
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    closed_fixture(&mut app, &mut cx, false);
     assert!(app.s.unchecked_editor().is_some(), "the check runs from Open");
     label_click(&mut app, &mut cx, LENGTH_1);
     let key = length_field(&mut app, &mut cx);

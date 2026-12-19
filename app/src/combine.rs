@@ -756,7 +756,7 @@ impl State {
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
         let rolled = self.rolled_rows();
         let omitted = self.history.omitted_items();
-        let projected = self.editor.as_ref().map(|e| e.id)
+        let projected = self.projection_target()
             .filter(|&id| !self.doc.projection_bodies(id, &rolled).is_empty());
         let bodies: Vec<_> = self
             .doc
@@ -804,7 +804,7 @@ impl State {
     }
 
     fn nested_recipe(&self, item: &Item, omitted: &std::collections::HashSet<ItemId>) -> Option<Solid> {
-        if self.editor.as_ref().is_some_and(|e| e.id == item.id) {
+        if self.projection_target() == Some(item.id) {
             let rolled = self.rolled_rows();
             let bodies = self.doc.projection_bodies(item.id, &rolled);
             if !bodies.is_empty() || self.doc.has_projected_part_references(item.id) {
@@ -855,6 +855,31 @@ impl State {
             self.nested_builds.unchecked.extend(asked_again.into_iter().filter(|id| self.history.row(*id).is_none()));
         }
         job
+    }
+
+    // A final nested answer belongs to its submitted recipe. Recovery
+    // can change the stock (omissions) without changing document revision.
+    // History owns a row it solved itself. A rolled row cannot be submitted.
+    pub(super) fn entry_projection_changed(&self, id: ItemId) -> bool {
+        if !self.doc.has_projected_part_references(id) || self.history.row(id).is_some()
+            || self.rolled_rows().contains(&id) {
+            return false;
+        }
+        // No pick candidates in this query. The model includes all
+        // followed owners even when the visible-body list is empty.
+        let current = self.doc.sketch_projection_query(id, &[], &self.rolled_rows(), &self.history.omitted_items());
+        let submitted = self.nested_builds.submitted.iter().flatten().find(|r| r.0 == id).map(|r| &r.1);
+        match (submitted, current.as_ref()) {
+            (Some(Solid::OnPlane(old)), Some(Solid::OnPlane(now))) => {
+                // A previous request may itself have included extra pick
+                // candidates. Compare in owner order, including omissions,
+                // source revision and placement, only for the linked edges.
+                let Some(links) = &now.references else { return old != now };
+                let followed = old.stocks.iter().filter(|s| links.sources.iter().any(|&(_, owner)| owner == s.owner));
+                old.frame != now.frame || followed.ne(&now.stocks)
+            }
+            (old, new) => old != new,
+        }
     }
 
     pub(super) fn plane_projection_requested(&self, id: ItemId) -> bool {

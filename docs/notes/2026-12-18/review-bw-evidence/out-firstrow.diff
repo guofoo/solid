@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -520,7 +520,7 @@
+     // space on the reply. A direction to Properties may follow the end.
+     fn fit_entry_end(&self, said: &str, fitted: &str, end: &str, mut fits: impl FnMut(&str) -> bool) -> String {
+         let (before, direction) = fitted.rsplit_once(end).expect("the bar keeps the entry end after the rows");
+-        let lost_first_row = before.is_empty() && !said.starts_with(end);
++        let lost_first_row = false;
+         if !lost_first_row && fits(fitted) { return fitted.to_owned(); }
+         // If the reply was itself the first health row, keep its beginning.
+         let before = if lost_first_row { said.strip_suffix(end).unwrap() } else { before };

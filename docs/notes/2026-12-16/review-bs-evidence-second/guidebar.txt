@@ -1,0 +1,21 @@
+START guide-1320 pid 49260 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE 1320 request part Checking support edges for Sketch 3. Esc cancels
+STATE 1320 after part Edit Sketch cancelled
+STATE 1320 final part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+SAVED 1320 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT guide-1320 pid 49260 exit 0 gone True
+START guide-1000 pid 49353 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE 1000 request part Checking support edges for Sketch 3. Esc cancels
+STATE 1000 after part Edit Sketch cancelled
+STATE 1000 final part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+SAVED 1000 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT guide-1000 pid 49353 exit 0 gone True
+START guide-760 pid 49466 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE 760 request part Checking support edges for Sketch 3. Esc cancels
+STATE 760 after part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/guide-760/part.solid. Edit Sketch cancelled
+STATE 760 final part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/guide-760/part.solid. Edit Sketch cancelled. The rest is in Properties
+SAVED 760 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT guide-760 pid 49466 exit 0 gone True

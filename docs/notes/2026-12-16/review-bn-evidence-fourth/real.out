@@ -1,0 +1,316 @@
+real-diameter {'step': 'placed', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '20', 'sel': '0..2', 'size': ''}
+real-diameter {'step': 'canvas', 'bar': 'Diameter 1 = 20 mm', 'pick': 'Diameter 1 = 20 mm', 'focus': 'viewport', 'value': '20', 'sel': None, 'size': ''}
+real-diameter {'step': 'sign', 'bar': 'Diameter 1 = 20 mm', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-diameter {'step': 'digit', 'bar': 'Diameter 1 = 20 mm', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-diameter {'step': 'answer', 'bar': 'Diameter 1 stays 20 mm. Diameter must be finite and positive. Conflicts with Diameter 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+real-diameter saved Diameter 1 stays 20 mm. Diameter must be finite and positive. Conflicts with Diameter 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 20. Saved <file> [[('diameter', 20.0)]]
+real-angle {'step': 'placed', 'bar': 'Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 6 degrees of freedom left. Point 1 can still move', 'pick': 'Angle 1 = 36.87°', 'focus': 'Value', 'value': '36.869898', 'sel': '0..9', 'size': ''}
+real-angle {'step': 'label', 'bar': 'Angle 1 = 36.87°', 'pick': 'Angle 1 = 36.87°', 'focus': 'viewport', 'value': '36.869898', 'sel': None, 'size': ''}
+real-angle {'step': 'minus', 'bar': 'Angle 1 = 36.87°', 'pick': 'Angle 1 = 36.87°', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-angle {'step': 'three', 'bar': 'Angle 1 = 36.87°', 'pick': 'Angle 1 = 36.87°', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-angle {'step': 'answer', 'bar': 'Angle 1 = -3°. Sketch 1 has 6 degrees of freedom left. Point 1 can still move. Line 2 moved 9.829851 mm to make room for Angle 1. Fix it to hold it.', 'pick': 'Angle 1 = -3°', 'focus': 'viewport', 'value': '-3', 'sel': None, 'size': ''}
+real-angle saved Saved <file> [[('angle', -3.0)]]
+real-ref- {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-ref- {'step': 'key', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-ref- saved Saved <file> [[('length', 120.0)]]
+real-ref3 {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-ref3 {'step': 'key', 'bar': 'Length 1 is a reference dimension: it measures the part. Change the part to change its size', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-ref3 saved Saved <file> [[('length', 120.0)]]
+real-ref. {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-ref. {'step': 'key', 'bar': 'Length 1 is a reference dimension: it measures the part. Change the part to change its size', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-ref. saved Saved <file> [[('length', 120.0)]]
+real-refenter {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-refenter {'step': 'key', 'bar': 'Length 1 is a reference dimension: it measures the part. Change the part to change its size', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-refenter saved Saved <file> [[('length', 120.0)]]
+real-arc {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12'}
+real-arc {'step': 'ReturnKey', 'bar': 'Length 1 = 12 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 12 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+real-arc {'step': 'began', 'bar': '2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-arc {'step': 'arc', 'bar': 'Arc tangent to Line 2: click its end', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-arc {'step': 'next', 'bar': 'Arc radius 8 mm, joined and tangent to Line 2', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-arc saved Saved <file> [[('length', 12.0)]]
+real-start-False(2+1)ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False(2+1)ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False(2+1)ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+real-start-False(2+1)ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+real-start-False(2+1)ReturnKey {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+real-start-False(2+1)ReturnKey {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+real-start-False(2+1)ReturnKey {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+real-start-False(2+1)ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-False(2+1)ReturnKey saved Saved <file> [[('length', 3.0)]]
+real-start-False(2+1)Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False(2+1)Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False(2+1)Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+real-start-False(2+1)Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+real-start-False(2+1)Tab {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+real-start-False(2+1)Tab {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+real-start-False(2+1)Tab {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+real-start-False(2+1)Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-False(2+1)Tab saved Saved <file> [[('length', 3.0)]]
+real-start-False(2+1)click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False(2+1)click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False(2+1)click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+real-start-False(2+1)click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+real-start-False(2+1)click {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+real-start-False(2+1)click {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+real-start-False(2+1)click {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+real-start-False(2+1)click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-False(2+1)click saved Saved <file> [[('length', 3.0)]]
+real-start-False,5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False,5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False,5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+real-start-False,5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+real-start-False,5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-False,5ReturnKey saved Saved <file> [[('length', 0.5)]]
+real-start-False,5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False,5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False,5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+real-start-False,5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+real-start-False,5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-False,5Tab saved Saved <file> [[('length', 0.5)]]
+real-start-False,5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False,5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False,5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+real-start-False,5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+real-start-False,5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-False,5click saved Saved <file> [[('length', 0.5)]]
+real-start-False+3ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False+3ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False+3ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+real-start-False+3ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+real-start-False+3ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-False+3ReturnKey saved Saved <file> [[('length', 3.0)]]
+real-start-False+3Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False+3Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False+3Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+real-start-False+3Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+real-start-False+3Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-False+3Tab saved Saved <file> [[('length', 3.0)]]
+real-start-False+3click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False+3click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False+3click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+real-start-False+3click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+real-start-False+3click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-False+3click saved Saved <file> [[('length', 3.0)]]
+real-start-Falsespace7ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-Falsespace7ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-Falsespace7ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+real-start-Falsespace7ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+real-start-Falsespace7ReturnKey {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+real-start-Falsespace7ReturnKey saved Saved <file> [[('length', 7.0)]]
+real-start-Falsespace7Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-Falsespace7Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-Falsespace7Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+real-start-Falsespace7Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+real-start-Falsespace7Tab {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+real-start-Falsespace7Tab saved Saved <file> [[('length', 7.0)]]
+real-start-Falsespace7click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-Falsespace7click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-Falsespace7click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+real-start-Falsespace7click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+real-start-Falsespace7click {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-Falsespace7click saved Saved <file> [[('length', 7.0)]]
+real-start-False.5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False.5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False.5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+real-start-False.5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+real-start-False.5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-False.5ReturnKey saved Saved <file> [[('length', 0.5)]]
+real-start-False.5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False.5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False.5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+real-start-False.5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+real-start-False.5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-False.5Tab saved Saved <file> [[('length', 0.5)]]
+real-start-False.5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-False.5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-False.5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+real-start-False.5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+real-start-False.5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-False.5click saved Saved <file> [[('length', 0.5)]]
+real-start-True(2+1)ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True(2+1)ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True(2+1)ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True(2+1)ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+real-start-True(2+1)ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+real-start-True(2+1)ReturnKey {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+real-start-True(2+1)ReturnKey {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+real-start-True(2+1)ReturnKey {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+real-start-True(2+1)ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-True(2+1)ReturnKey saved Saved <file> [[('length', 3.0)]]
+real-start-True(2+1)Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True(2+1)Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True(2+1)Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True(2+1)Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+real-start-True(2+1)Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+real-start-True(2+1)Tab {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+real-start-True(2+1)Tab {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+real-start-True(2+1)Tab {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+real-start-True(2+1)Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-True(2+1)Tab saved Saved <file> [[('length', 3.0)]]
+real-start-True(2+1)click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True(2+1)click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True(2+1)click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True(2+1)click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+real-start-True(2+1)click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+real-start-True(2+1)click {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+real-start-True(2+1)click {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+real-start-True(2+1)click {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+real-start-True(2+1)click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True(2+1)click saved Saved <file> [[('length', 3.0)]]
+real-start-True,5ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True,5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True,5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True,5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+real-start-True,5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+real-start-True,5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-True,5ReturnKey saved Saved <file> [[('length', 0.5)]]
+real-start-True,5Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True,5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True,5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True,5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+real-start-True,5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+real-start-True,5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-True,5Tab saved Saved <file> [[('length', 0.5)]]
+real-start-True,5click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True,5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True,5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True,5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+real-start-True,5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+real-start-True,5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True,5click saved Saved <file> [[('length', 0.5)]]
+real-start-True+3ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True+3ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True+3ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True+3ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+real-start-True+3ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+real-start-True+3ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-True+3ReturnKey saved Saved <file> [[('length', 3.0)]]
+real-start-True+3Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True+3Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True+3Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True+3Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+real-start-True+3Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+real-start-True+3Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+real-start-True+3Tab saved Saved <file> [[('length', 3.0)]]
+real-start-True+3click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True+3click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True+3click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True+3click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+real-start-True+3click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+real-start-True+3click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True+3click saved Saved <file> [[('length', 3.0)]]
+real-start-Truespace7ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-Truespace7ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-Truespace7ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-Truespace7ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+real-start-Truespace7ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+real-start-Truespace7ReturnKey {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+real-start-Truespace7ReturnKey saved Saved <file> [[('length', 7.0)]]
+real-start-Truespace7Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-Truespace7Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-Truespace7Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-Truespace7Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+real-start-Truespace7Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+real-start-Truespace7Tab {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+real-start-Truespace7Tab saved Saved <file> [[('length', 7.0)]]
+real-start-Truespace7click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-Truespace7click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-Truespace7click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-Truespace7click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+real-start-Truespace7click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+real-start-Truespace7click {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-Truespace7click saved Saved <file> [[('length', 7.0)]]
+real-start-True.5ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True.5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True.5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True.5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+real-start-True.5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+real-start-True.5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-True.5ReturnKey saved Saved <file> [[('length', 0.5)]]
+real-start-True.5Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True.5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True.5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True.5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+real-start-True.5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+real-start-True.5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+real-start-True.5Tab saved Saved <file> [[('length', 0.5)]]
+real-start-True.5click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True.5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-start-True.5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-start-True.5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+real-start-True.5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+real-start-True.5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-start-True.5click saved Saved <file> [[('length', 0.5)]]
+real-minusFalseReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusFalseReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalseReturnKey {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusFalseReturnKey {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusFalseReturnKey {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+real-minusFalseReturnKey saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+real-minusFalseTab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusFalseTab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalseTab {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusFalseTab {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusFalseTab {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+real-minusFalseTab saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+real-minusFalseclick {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusFalseclick {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalseclick {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusFalseclick {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusFalseclick {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusFalseclick saved Saved <file> [[('length', 10.0)]]
+real-minusFalseSave {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusFalseSave {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalseSave {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusFalseSave {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusFalseSave first Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+real-minusFalseSave {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/real-minusFalseSave/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalseSave saved Saved <file> [[('length', 10.0)]]
+real-minusFalsecmd {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusFalsecmd {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalsecmd {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusFalsecmd {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusFalsecmd {'step': 'cmdsaved', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/real-minusFalsecmd/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusFalsecmd cmdsaved [[10.0]]
+real-minusFalsecmd saved Saved <file> [[('length', 10.0)]]
+real-minusTrueReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusTrueReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusTrueReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueReturnKey {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusTrueReturnKey {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusTrueReturnKey {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueReturnKey saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+real-minusTrueTab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusTrueTab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusTrueTab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueTab {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusTrueTab {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusTrueTab {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueTab saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+real-minusTrueclick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusTrueclick {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusTrueclick {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueclick {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusTrueclick {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusTrueclick {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusTrueclick saved Saved <file> [[('length', 10.0)]]
+real-minusTrueSave {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusTrueSave {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusTrueSave {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueSave {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusTrueSave {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+SAVE? {'step': 'first', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueSave first Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+real-minusTrueSave {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/real-minusTrueSave/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTrueSave saved Saved <file> [[('length', 10.0)]]
+real-minusTruecmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+real-minusTruecmd {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+real-minusTruecmd {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTruecmd {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+real-minusTruecmd {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+real-minusTruecmd {'step': 'cmdsaved', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/real-minusTruecmd/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+real-minusTruecmd cmdsaved [[10.0]]
+real-minusTruecmd saved Saved <file> [[('length', 10.0)]]

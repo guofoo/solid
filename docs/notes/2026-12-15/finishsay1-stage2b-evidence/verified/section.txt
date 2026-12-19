@@ -1,0 +1,72 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/port1/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.49s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 12 tests
+test inspect_view::tests::display_switches_during_sketching_without_changing_revision_or_history ... ok
+test fields::tests::panels::section_offset ... ok
+test inspect_view::tests::on_face_waits_for_a_flat_face_after_a_miss_and_escape_restores_the_cut ... ok
+test inspect_view::choosing_another_command_ends_the_section_face_pick_before_the_next_canvas_click ... ok
+test inspect_view::tests::section_changes_leave_revision_and_both_history_stacks_alone ... ok
+test inspect_view::tests::section_fields_accept_named_planes_and_finite_offsets_and_refuse_other_values ... ok
+test inspect_view::tests::section_survives_edits_and_toggles_and_is_suspended_while_a_sketch_is_open ... ok
+test inspect_view::tests::the_first_section_cuts_towards_front_through_the_shown_bodies ... ok
+test inspect_view::tests::the_section_is_world_aligned_and_flip_leaves_its_point_in_place ... ok
+test inspect_view::tests::on_face_sets_an_oblique_section_without_changing_the_document_or_its_history ... ok
+test inspect_view::tests::the_display_buttons_latch_one_mode_and_keep_the_mode_selected_in_a_sketch ... ok
+test inspect_view::tests::the_section_button_and_fields_edit_the_view_and_restore_refused_or_cancelled_text ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 1399 filtered out; finished in 0.13s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

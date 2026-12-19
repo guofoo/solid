@@ -40,6 +40,15 @@ impl App {
     }
 
     pub(super) fn apply_action_batch(&mut self, cx: &mut Cx, actions: &Actions, fields_done: bool, tree: Option<Vec<TreeInput>>) {
+        // A widget can be activated directly, without a raw press.
+        if self.entry_end.is_some() && actions.iter().filter_map(|a| a.as_widget_action()).any(|a| {
+            matches!(a.cast::<ButtonAction>(), ButtonAction::Clicked(_))
+                || matches!(a.cast::<ViewportAction>(), ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
+                    | ViewportAction::PickPart { .. } | ViewportAction::Inspect(_) | ViewportAction::Context { .. })
+                || matches!(a.cast::<PortalListAction>(), PortalListAction::ItemClicked { .. } | PortalListAction::ItemContextMenu { .. })
+        }) {
+            self.clear_entry_end(cx);
+        }
         if self.close_prompt_actions(cx, actions) { return; }
         // N-348: a field's typed text in hand while the editor's gate is closed: its exit, and
         // every input here that would take it first, are refused whole, before anything else.
@@ -484,7 +493,7 @@ impl App {
     }
 
     /// The object list's rows: menus, picks and the visibility boxes.
-    pub(super) fn read_tree_actions(&self, cx: &Cx, actions: &Actions) -> Vec<TreeInput> {
+    pub(super) fn read_tree_actions(&mut self, cx: &Cx, actions: &Actions) -> Vec<TreeInput> {
         // A name button or a tap on the rest of a row selects it. The checkbox only toggles visibility.
         let object_list = self.ui.object_list(cx, ids!(object_list));
         let list = object_list.portal_list(cx, ids!(list));
@@ -495,7 +504,8 @@ impl App {
             }
             if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, taps, .. } = action {
                 if let Some((id, heading)) = object_list.target(index) {
-                    inputs.push(TreeInput::Pick(id, heading, modifiers.shift, taps == 2));
+                    let twice = self.entry_press.second_on(editor_entry::Entry::Row, id, heading, taps);
+                    inputs.push(TreeInput::Pick(id, heading, modifiers.shift, twice));
                 }
             }
         }
@@ -504,7 +514,8 @@ impl App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                inputs.push(TreeInput::Name(id, heading, modifiers.shift, object_list.name_double_clicked(id)));
+                let twice = self.entry_press.second_on(editor_entry::Entry::Name, id, heading, object_list.name_press_count(id));
+                inputs.push(TreeInput::Name(id, heading, modifiers.shift, twice));
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
                 inputs.push(TreeInput::Visibility(id, visible));
@@ -528,7 +539,7 @@ impl App {
                 if !self.mirror_reference(cx, id) {
                     self.cancel_pattern_pick(cx);
                     self.cancel_plane_pick(cx);
-                    self.pick_tree_row(cx, id, heading, shift, double);
+                    self.pick_tree_input(cx, id, heading, shift, double, editor_entry::Entry::Name);
                 }
             }
             TreeInput::Visibility(id, show) => { self.command(cx, Command::Visibility(id, show)); }

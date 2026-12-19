@@ -1,0 +1,16 @@
+withoutProjection	1797386274	6	101	cargo test --release --offline -p solid -- on_face_sets_an_oblique_section --nocapture
+withoutFloor	1797386280	10	101	cargo test --release --offline -p solid -- numbers_show_without the_centred_hole overlapping_coplanar_faces --nocapture
+withoutSpacing	1797386291	17	101	cargo test --release --offline -p solid -- nonzero_spacing_receipt --nocapture
+withoutDigits	1797386308	5	101	cargo test --release --offline -p solid -- numbers_show_without every_length_and_angle sketch_fillet_uses_size a_combination_shows_which_density converted_angles_and_fractional_lengths_use_the_field_precision_in_status --nocapture
+build	1797386314	2	0	cargo build --release --offline -p solid -p solid-remote-client
+section	1797386317	6	0	cargo test --release --offline -p solid -- inspect_view:: fields::tests::panels::section_offset
+guards	1797386323	72	0	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+flat	1797386396	0	0	cargo test --release --offline -p solid -- selecting_and_finishing_a_sketch_keeps_the_tags_words
+windowsN	1797386397	3	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/finishsay1/stage3/windowsVerified/number_cases.py
+replay	1797386401	124	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/finishsay1/stage3/windowsVerified/replays.py
+audit	1797386526	1	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/finishsay1/stage3/windowsVerified/audit.py
+demos	1797386527	885	0	tools/gate/demos.sh
+tables	1797387413	378	0	cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::
+numbers	1797387791	954	0	cargo test --release --offline -p solid -- fields:: measurement:: mass_properties:: edit_gate:: deferred_input:: patterns:: dimensions::
+engine	1797388745	326	0	cargo test --release --offline -p solid-engine --no-fail-fast
+volumes	1797389071	222	0	tools/gate/volumes.sh

@@ -1,0 +1,42 @@
+mainbuild 1797441150 exit=0 seconds=296
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 54s
+tagbuild 1797441422 exit=0 seconds=272
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/old/tag/crates/viewport)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/old/tag/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/old/tag/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/old/tag/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 32s
+model 1797443066 exit=0 seconds=1644
+test an_older_version_cannot_read_the_new_relation ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.14s
+
+engine 1797443509 exit=101 seconds=443
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p solid-engine --lib`
+guards 1797443586 exit=0 seconds=77
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+files 1797443613 exit=0 seconds=27
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+demos 1797444337 exit=0 seconds=724
+PASS v0.31
+PASS v0.32
+PASS v0.33
+PASS v0.34
+demos: 24 passed, 0 did not

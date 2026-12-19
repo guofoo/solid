@@ -1,0 +1,30 @@
+build	1797453498	1797453498	0	0	-	cargo build --release --offline -p solid -p solid-remote-client
+repeat	1797453520	1797453542	22	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/repeat.py
+failed	1797453691	1797453701	10	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/failedBT.py
+minus-typed	1797453550	1797453955	405	101	(0, 1, 0)	cargo test --release --offline -p solid -- what_was_typed --nocapture
+minus-solve	1797453956	1797453974	18	101	(0, 1, 0)	cargo test --release --offline -p solid -- a_straight_offset_follows --nocapture
+minus-sweep	1797453974	1797453998	24	101	(0, 1, 0)	cargo test --release --offline -p solid -- sweep_words_identify --nocapture
+minus-point	1797453998	1797454008	10	101	(0, 1, 0)	cargo test --release --offline -p solid -- picked_point_and_circle --nocapture
+minus-prompt	1797454008	1797454134	126	101	(0, 1, 0)	cargo test --release --offline -p solid -- supports_on_both_routes --nocapture
+minus-name	1797454135	1797454157	22	101	(0, 1, 0)	cargo test --release --offline -p solid -- every_named_direction --nocapture
+minus-drop	1797454157	1797454283	126	101	(0, 1, 0)	cargo test --release --offline -p solid -- what_was_typed --nocapture
+doors	1797454288	1797454310	22	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/doors.py
+events	1797454315	1797454327	12	0	(1, 0, 0)	cargo test --release --offline -p solid -- review_bt_clipboard_and_composition --nocapture
+otherdoors	1797454327	1797454382	55	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/otherdoors.py
+outline	1797454382	1797454415	33	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/outlineBT.py
+names	1797454415	1797454459	44	1	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/namesBT.py
+thresholds	1797454459	1797454503	44	1	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/thresholds.py
+rerun	1797454507	1797454540	33	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/rerunBT.py
+more	1797454541	1797454576	35	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/moreBT.py
+wide	1797454576	1797454653	77	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/wideBT.py
+closing	1797454659	1797454698	39	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/closingBT.py
+replay	1797454698	1797454718	20	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/drive.py
+focus	1797454718	1797454722	4	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/focus.py
+bars	1797455902	1797455913	11	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/barsBT.py
+verifybars	1797455927	1797455938	11	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/verifybarsBT.py
+map	1797454722	1797456037	1315	0	(2, 0, 0)	cargo test --release --offline -p solid -- field_numbers::
+measurebars	1797456595	1797456614	19	0	-	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/measurebarsBT.py
+bar	1797456037	1797456667	630	0	(152, 0, 0)	cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::
+fields	1797456667	1797457655	988	0	(247, 0, 0)	cargo test --release --offline -p solid -- fields:: panel_text:: patterns:: dimensions:: dimension_edit:: deferred_input:: edit_gate::
+guards	1797457655	1797457750	95	0	(39, 0, 0)	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+demos	1797457750	1797458794	1044	0	-	tools/gate/demos.sh demos/v0.1.1-checks.sh demos/v0.1.sh demos/v0.2.sh demos/v0.3.sh demos/v0.4.sh demos/v0.5.sh demos/v0.7.sh demos/v0.8.sh demos/v0.9.sh demos/v0.10.sh demos/v0.11.sh demos/v0.12.sh demos/v0.14.sh demos/v0.15.sh demos/v0.16.sh demos/v0.19.sh demos/v0.20.sh demos/v0.21.sh demos/v0.22.sh demos/v0.23.sh demos/v0.24.sh demos/v0.25.sh demos/v0.26.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.32.sh demos/v0.33.sh demos/v0.34.sh

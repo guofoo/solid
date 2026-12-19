@@ -1,0 +1,18 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -622,6 +622,7 @@
+                 s.root_builds.mark_pending(&job, worker.refines());
+                 #[cfg(all(test, feature = "testtime"))]
+                 let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "root").enter(0);
++                eprintln!("BS root rev={} ids={:?} plane={:?}",job.revision,job.bodies.iter().map(|p|p.0).collect::<Vec<_>>(),job.bodies.iter().filter_map(|(id,r)|if let solid_engine::Solid::OnPlane(row)=r { Some((*id,row.stocks.iter().map(|s|s.owner).collect::<Vec<_>>())) } else {None}).collect::<Vec<_>>());
+                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
+             }
+         }
+@@ -641,6 +642,7 @@
+                 s.nested_builds.mark_pending(&job, worker.refines());
+                 #[cfg(all(test, feature = "testtime"))]
+                 let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "nested").enter(0);
++                eprintln!("BS nested rev={} ids={:?} plane={:?}",job.revision,job.bodies.iter().map(|p|p.0).collect::<Vec<_>>(),job.bodies.iter().filter_map(|(id,r)|if let solid_engine::Solid::OnPlane(row)=r { Some((*id,row.stocks.iter().map(|s|s.owner).collect::<Vec<_>>())) } else {None}).collect::<Vec<_>>());
+                 worker.submit(job);
+             }
+         }

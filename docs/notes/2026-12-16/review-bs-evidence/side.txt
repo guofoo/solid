@@ -1,0 +1,537 @@
+START check-three pid 62217 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+three part BAR: Checking support edges for Sketch 3. Esc cancels. Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-three pid 62217 exit 0 gone True
+START check-drag pid 62428 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-drag pid 62428 exit 0 gone True
+START check-key pid 62580 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Move: drag an arrow, or drag the body over the ground. Alt turns snapping off FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+three part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-key pid 62580 exit 0 gone True
+START check-undoBetween pid 62878 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Undo edit to Extrude 1. Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-undoBetween pid 62878 exit 0 gone True
+START check-rename pid 63038 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Renamed
+between part BAR: Renamed to Renamed FIELDS: [('name', 'Renamed'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Checking support edges for Renamed. Esc cancels FIELDS: [('name', 'Renamed'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Renamed')]
+QUIT check-rename pid 63038 exit 0 gone True
+START check-rebuildBetween pid 63183 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Rebuilding Part 2 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-rebuildBetween pid 63183 exit 0 gone True
+START check-shiftFirst pid 63293 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected 2 objects: Extrude 1, Sketch 3 FIELDS: []
+between part BAR: Selected 2 objects: Extrude 1, Sketch 3 FIELDS: []
+two part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-shiftFirst pid 63293 exit 0 gone True
+START check-shiftLast pid 63418 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-shiftLast pid 63418 exit 0 gone True
+START check-cmdFirst pid 63588 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-cmdFirst pid 63588 exit 0 gone True
+START check-cmdLast pid 63737 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-cmdLast pid 63737 exit 0 gone True
+START check-label pid 63908 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+between inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+two inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+three inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '12')]
+result inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '12')]
+QUIT check-label pid 63908 exit 0 gone True
+START check-background pid 64115 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Nothing selected FIELDS: []
+between part BAR: Nothing selected FIELDS: []
+two part BAR: Nothing selected FIELDS: []
+result part BAR: Nothing selected FIELDS: []
+QUIT check-background pid 64115 exit 0 gone True
+START check-button pid 64266 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Fit to view FIELDS: [('name', 'Extrude 1'), ('param0', '22'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+between part BAR: Fit to view FIELDS: [('name', 'Extrude 1'), ('param0', '22'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+two part BAR: Fit to view FIELDS: [('name', 'Extrude 1'), ('param0', '22'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Fit to view FIELDS: [('name', 'Extrude 1'), ('param0', '22'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-button pid 64266 exit 0 gone True
+START check-wrap pid 64444 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+three inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-wrap pid 64444 exit 0 gone True
+START check-layers pid 64660 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Sketch 3b
+stack part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+esc0 part BAR: Checking support edges for Sketch 3. Esc cancels. Menu closed FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+esc1 part BAR: Checking support edges for Sketch 3. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+esc2 part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED layers {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-layers pid 64660 exit 0 gone True
+START check-menuFirst pid 64851 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Sketch 3b
+stack part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+esc0 part BAR: Checking support edges for Sketch 3. Esc cancels. Menu closed FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+esc1 part BAR: Checking support edges for Sketch 3. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+esc2 part BAR: Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED menuFirst {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-menuFirst pid 64851 exit 0 gone True
+START check-question pid 65097 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+question part BAR: Checking support edges for Sketch 3. Esc cancels. Nothing is deleted yet: answer Delete 2 or Cancel above FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Delete cancelled. Nothing was deleted FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-question pid 65097 exit 0 gone True
+START check-digits pid 65256 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+held part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+held4 part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+SAVED digits {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-digits pid 65256 exit 0 gone True
+START check-undo pid 65455 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Undo edit to Extrude 1. Selected Sketch 3. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Undo edit to Extrude 1. Selected Sketch 3. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED undo {'sketch': 1, 'height': 20.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-undo pid 65455 exit 0 gone True
+START check-redo pid 65642 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Redo edit to Extrude 1. Selected Sketch 3. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Redo edit to Extrude 1. Selected Sketch 3. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED redo {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-redo pid 65642 exit 0 gone True
+START check-return pid 65794 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Sketch 3b
+after part BAR: Renamed to Sketch 3b. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Renamed to Sketch 3b. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED return {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3b
+QUIT check-return pid 65794 exit 0 gone True
+START check-another pid 65911 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Selected Extrude 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Extrude 1'), ('param0', '22'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Selected Extrude 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Extrude 1'), ('param0', '22'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-another pid 65911 exit 0 gone True
+START check-sketch pid 66063 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Selected Sketch 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Selected Sketch 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-sketch pid 66063 exit 0 gone True
+START check-face pid 66245 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Selected flat face on Cut 1. The feature could not be identified. Edit Sketch cancelled. The selection changed FIELDS: []
+result part BAR: Selected flat face on Cut 1. The feature could not be identified. Edit Sketch cancelled. The selection changed FIELDS: []
+QUIT check-face pid 66245 exit 0 gone True
+START check-hide pid 66494 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Hidden Part 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Hidden Part 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED hide {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} False Sketch 3
+QUIT check-hide pid 66494 exit 0 gone True
+START check-orbit pid 66645 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Orbited view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-orbit pid 66645 exit 0 gone True
+START check-cmdsave pid 66824 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/check-cmdsave/part.solid FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+SAVED cmdsave {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-cmdsave pid 66824 exit 0 gone True
+START check-long pid 67018 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Bracket support sketch fo…ing flange. Esc cancels FIELDS: [('name', 'Bracket support sketch for the very long mounting flange'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Bracket support sketch for the very long mounting flange'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Bracket support sketch for the very long mounting flange'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-long pid 67018 exit 0 gone True
+START check-ready pid 67195 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED ready {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-ready pid 67195 exit 0 gone True
+START check-rebuild pid 67411 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Rebuilding Part 2 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Rebuilding Part 2 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-rebuild pid 67411 exit 0 gone True
+START check-otherEdit pid 67563 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 1. Esc cancels. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+SAVED otherEdit {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-otherEdit pid 67563 exit 0 gone True
+START check-word pid 67718 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+typed part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Plate 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED word {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-word pid 67718 exit 0 gone True
+START check-digitsFocus pid 67914 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Sketch 3b
+typed part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+focused part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3b47'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Renamed to Sketch 3b47. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 3b47'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVED digitsFocus {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3b47
+QUIT check-digitsFocus pid 67914 exit 0 gone True
+START check-Select pid 68077 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Select: click a body to select it FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-Select pid 68077 exit 0 gone True
+START check-Move pid 68292 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Move pid 68292 exit 0 gone True
+START check-Rotate pid 68427 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Rotate: drag a ring. Alt turns snapping off. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Rotate: drag a ring. Alt turns snapping off. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Rotate pid 68427 exit 0 gone True
+START check-Measure pid 68619 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Measure pid 68619 exit 0 gone True
+START check-Fillet pid 68768 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Fillet pid 68768 exit 0 gone True
+START check-Chamfer pid 68902 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Chamfer: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Chamfer: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Chamfer pid 68902 exit 0 gone True
+START check-Shell pid 69056 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Pick flat faces to leave open on one body. Press Return or Apply. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Pick flat faces to leave open on one body. Press Return or Apply. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Shell pid 69056 exit 0 gone True
+START check-Sketch on Face pid 69204 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Sketch on Face pid 69204 exit 0 gone True
+START check-Hole pid 69351 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Pick a flat or cylindrical face for the hole on a part of its own, or select a sketch with points FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Pick a flat or cylindrical face for the hole on a part of its own, or select a sketch with points FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Hole pid 69351 exit 0 gone True
+START check-Rib pid 69479 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Shift-select the body and the Rib sketch. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Shift-select the body and the Rib sketch. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Rib pid 69479 exit 0 gone True
+START check-Extrude Cut pid 69598 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Extrude Cut, select an unused sketch with a closed outline and a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. For Extrude Cut, select an unused sketch with a closed outline and a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Extrude Cut pid 69598 exit 0 gone True
+START check-Revolve pid 69743 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. To revolve, select an unused sketch with a closed outline FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. To revolve, select an unused sketch with a closed outline FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Revolve pid 69743 exit 0 gone True
+START check-Revolve Cut pid 69860 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Revolve Cut, select an unused sketch with a closed outline FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. For Revolve Cut, select an unused sketch with a closed outline FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Revolve Cut pid 69860 exit 0 gone True
+START check-Sweep pid 69978 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Sweep needs a profile sketch and a path sketch: Shift-click them in the list FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Sweep needs a profile sketch and a path sketch: Shift-click them in the list FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Sweep pid 69978 exit 0 gone True
+START check-Loft pid 70126 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Loft needs two or more sketches: Shift-click them in the list FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Loft needs two or more sketches: Shift-click them in the list FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Loft pid 70126 exit 0 gone True
+START check-Linear Pattern pid 70267 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Linear Pattern, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. For Linear Pattern, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Linear Pattern pid 70267 exit 0 gone True
+START check-Circular Pattern pid 70405 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Circular Pattern, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. For Circular Pattern, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Circular Pattern pid 70405 exit 0 gone True
+START check-Mirror pid 70570 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Mirror, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. For Mirror, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Mirror pid 70570 exit 0 gone True
+START check-Plane pid 70711 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Plane pid 70711 exit 0 gone True
+START check-Extrude pid 70918 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Select an unused sketch with a closed outline FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Select an unused sketch with a closed outline FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Extrude pid 70918 exit 0 gone True
+START check-Section pid 71073 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Section on FIELDS: [('section_plane', 'Front'), ('section_offset', '21.5'), ('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Section on FIELDS: [('section_plane', 'Front'), ('section_offset', '21.5'), ('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Section pid 71073 exit 0 gone True
+START check-Roll Back pid 71252 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. There is no body before Sketch 3. Select a later feature FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. There is no body before Sketch 3. Select a later feature FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Roll Back pid 71252 exit 0 gone True
+START check-Fit pid 71431 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Fit to view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-Fit pid 71431 exit 0 gone True
+START check-Save pid 71621 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/check-Save/part.solid FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+SAVED Save {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} True Sketch 3
+QUIT check-Save pid 71621 exit 0 gone True
+START check-Edit Sketch pid 71754 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-Edit Sketch pid 71754 exit 0 gone True
+START check-Duplicate pid 72088 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Select the whole body to duplicate it FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Select the whole body to duplicate it FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Duplicate pid 72088 exit 0 gone True
+START check-Box pid 72252 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Added Box 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Box 1'), ('param0', '40'), ('param1', '20'), ('param2', '30'), ('pos_x', '90'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Added Box 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Box 1'), ('param0', '40'), ('param1', '20'), ('param2', '30'), ('pos_x', '90'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-Box pid 72252 exit 0 gone True
+START check-Cylinder pid 72387 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Added Cylinder 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Cylinder 1'), ('param0', '15'), ('param1', '40'), ('pos_x', '85'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Added Cylinder 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Cylinder 1'), ('param0', '15'), ('param1', '40'), ('pos_x', '85'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-Cylinder pid 72387 exit 0 gone True
+START check-Sphere pid 72494 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Added Sphere 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sphere 1'), ('param0', '20'), ('pos_x', '90'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Added Sphere 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sphere 1'), ('param0', '20'), ('pos_x', '90'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-Sphere pid 72494 exit 0 gone True
+START check-Cone pid 72624 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Added Cone 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Cone 1'), ('param0', '15'), ('param1', '0'), ('param2', '40'), ('pos_x', '85'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Added Cone 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Cone 1'), ('param0', '15'), ('param1', '0'), ('param2', '40'), ('pos_x', '85'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-Cone pid 72624 exit 0 gone True
+START check-Torus pid 72851 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Added Torus 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Torus 1'), ('param0', '20'), ('param1', '6'), ('pos_x', '96'), ('pos_y', '6'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Added Torus 1. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Torus 1'), ('param0', '20'), ('param1', '6'), ('pos_x', '96'), ('pos_y', '6'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT check-Torus pid 72851 exit 0 gone True
+START check-Sketch Front pid 73088 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after inside BAR: Line: click the corners. Return closes the outline. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 4')]
+result inside BAR: Line: click the corners. Return closes the outline. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 4')]
+QUIT check-Sketch Front pid 73088 exit 0 gone True
+START check-Sketch Top pid 73267 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after inside BAR: Line: click the corners. Return closes the outline. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 4')]
+result inside BAR: Line: click the corners. Return closes the outline. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 4')]
+QUIT check-Sketch Top pid 73267 exit 0 gone True
+START check-Sketch Right pid 73486 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after inside BAR: Line: click the corners. Return closes the outline. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 4')]
+result inside BAR: Line: click the corners. Return closes the outline. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Sketch 4')]
+QUIT check-Sketch Right pid 73486 exit 0 gone True
+START check-Union pid 73663 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Choose separate bodies to combine. Sketch 3 is part of Extrude 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Choose separate bodies to combine. Sketch 3 is part of Extrude 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Union pid 73663 exit 0 gone True
+START check-Cut pid 73767 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Choose separate bodies to combine. Sketch 3 is part of Extrude 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Choose separate bodies to combine. Sketch 3 is part of Extrude 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Cut pid 73767 exit 0 gone True
+START check-Intersect pid 73892 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Choose separate bodies to combine. Sketch 3 is part of Extrude 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Choose separate bodies to combine. Sketch 3 is part of Extrude 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Intersect pid 73892 exit 0 gone True
+START check-Front pid 74031 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Front view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Front view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Front pid 74031 exit 0 gone True
+START check-Back pid 74170 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Back view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Back view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Back pid 74170 exit 0 gone True
+START check-Top pid 74285 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Top view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Top view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Top pid 74285 exit 0 gone True
+START check-Bottom pid 74418 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Bottom view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-Bottom pid 74418 exit 0 gone True
+START check-Right pid 74533 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Right view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Right view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Right pid 74533 exit 0 gone True
+START check-Left pid 74631 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Left view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Left view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Left pid 74631 exit 0 gone True
+START check-Iso pid 74772 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Isometric view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Isometric view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Iso pid 74772 exit 0 gone True
+START check-Perspective pid 74895 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Perspective view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Perspective view FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Perspective pid 74895 exit 0 gone True
+START check-Shaded Edges pid 74989 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Shaded Edges FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Shaded Edges FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Shaded Edges pid 74989 exit 0 gone True
+START check-Shaded pid 75089 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Shaded. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT check-Shaded pid 75089 exit 0 gone True
+START check-Wireframe pid 75207 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Wireframe FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Checking support edges for Sketch 3. Esc cancels. Wireframe FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT check-Wireframe pid 75207 exit 0 gone True

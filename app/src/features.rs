@@ -192,61 +192,17 @@ impl State {
         let id = self.doc.add_sketch(plane);
         if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.select_result(vec![id]);
-        self.enter_editor(id, SketchTool::Line, Vec::new())
+        self.fresh_editor(id, SketchTool::Line, Vec::new())
     }
+    #[cfg(test)]
     pub fn edit_sketch(&mut self) -> String {
-        if let [id]=self.inputs().rows()[..] {
-            if self.doc.sketch_has_support(id) && sketch(&self.doc,id).is_some_and(|s| s.part_curves.is_empty()) {
-                if let Some(reason)=self.failure_text(id) {
-                    return reason;
-                }
-            }
+        let [id] = self.inputs().rows()[..] else { return "Select a sketch in the tree to edit it".into() };
+        let Some(sk) = sketch(&self.doc, id) else { return "Select a sketch in the tree to edit it".into() };
+        if sk.part_curves.is_empty() && self.doc.sketch_has_support(id) {
+            if let Some(reason) = self.failure_text(id) { return reason; }
         }
-        match self.inputs().rows() {
-            // A sketch whose part edge is gone says, as it opens, where to press (v0.34.1).
-            &[id] if sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty()) && self.build_failure(id).is_some_and(|e| e.is_lost_curve()) => {
-                let reason = self.build_failure(id).map(|e| e.message).unwrap_or_default();
-                self.enter_editor(id, SketchTool::Pick, Vec::new());
-                // The repairs this sketch offers, in words (delete4, ruling 2).
-                let order = self.doc.lost_curve_order(id);
-                let mut order = order.chars();
-                format!("{}. {}{}", reason.trim_end_matches(|c| c == '.' || c == ' '),
-                    order.next().map(|c| c.to_ascii_uppercase()).unwrap_or_default(), order.as_str())
-            }
-            // A sketch rolled back that follows the part's edges says, as it opens, that it is
-            // changed once rolled forward (N-343, 2).
-            &[id] if sketch(&self.doc, id).is_some() => {
-                let status = self.enter_editor(id, SketchTool::Pick, Vec::new());
-                self.rolled_refusal(id).unwrap_or(status)
-            }
-            _ => "Select a sketch in the tree to edit it".into(),
-        }
-    }
-    pub(super) fn enter_editor(&mut self, id: ItemId, tool: SketchTool, face_snaps: Vec<solid_engine::P2>) -> String {
-        self.sketch_pick_target=None;
-        let mut drawing = Drawing::default();
-        drawing.choose(tool);
-        let status = drawing.status();
-        self.editor = Some(Editor {
-            id,
-            drawing,
-            face_snaps,
-            source_picks: vec![],
-            source_point: None,
-            choosing_reference: false,
-            on_picked_face: self.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()),
-            picked: vec![],
-            drag: None,
-            last_fillet: None,
-            pick_session: None,
-            pending_copy: None,
-            shown_pattern: None,
-            angle_corners: None,
-            on_curve: None,
-            reported: None,
-            history_mark: self.doc.history_mark(),
-        });
-        status
+        let status = self.enter_editor(id, SketchTool::Pick, Vec::new());
+        self.rolled_refusal(id).unwrap_or(status)
     }
     pub fn finish_sketch(&mut self) -> String {
         self.sketch_face_query = None;

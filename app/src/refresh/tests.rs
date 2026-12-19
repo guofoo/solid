@@ -408,3 +408,7 @@ mod field_numbers;
 mod bar_history;
 mod bar_answers;
 mod sketch_area;
+
+pub(crate) fn status_pieces(app: &App) -> Option<StatusPieces> {
+    app.bar_content().1.clone()
+}

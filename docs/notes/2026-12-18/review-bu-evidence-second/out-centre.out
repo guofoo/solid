@@ -1,0 +1,60 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/mut/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/mut/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/mut/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.23s
+     Running unittests src/main.rs (target/release/build/solid/fe8871169f874889/out/solid-fe8871169f874889)
+
+running 1 test
+
+thread 'mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis' (279576670) panicked at app/src/mass_properties/about.rs:331:5:
+6 bad cells
+second about 10000 mm2, centre (0, 0, 0) (approximate) vs centre unavailable
+filcirc about 6000 mm2, centre (0, 0, 0) (approximate) vs centre unavailable
+lin40 about 60000 mm2, centre (1000, 0, 0) (approximate) vs centre (1000, unavailable, unavailable)
+plate 0 about 21000 mm2, centre (0, 50, 0) (approximate) vs centre (0, 50, unavailable)
+plate 90 about 21000 mm2, centre (0, 0, 50) (approximate) vs centre (0, unavailable, 50)
+equal about 24000 mm2, centre (0, 50, 0) (approximate)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis ... FAILED
+
+failures:
+
+failures:
+    mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1437 filtered out; finished in 0.60s
+
+error: test failed, to rerun pass `-p solid --bin solid`

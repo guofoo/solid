@@ -1,0 +1,69 @@
+Fri Dec 18 15:54:34 PST 2026
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.28s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 9 tests
+test refresh::tests::field_numbers::intent::operations::handover::changed_without_the_event ... ok
+test refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text ... ok
+test refresh::tests::field_numbers::intent::operations::bt_empty_operations ... ok
+test refresh::tests::field_numbers::intent::operations::handover::question_focus_and_save ... ok
+test refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table ... ok
+test refresh::tests::field_numbers::intent::operations::handover::operations_at_each_handover ... ok
+test refresh::tests::field_numbers::every_number_field_says_its_value_as_it_shows_it_accepted_or_refused has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::operation_by_selection_row_and_exit has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::what_was_typed_is_what_save_holds has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::what_was_typed_is_what_save_holds ... ok
+test refresh::tests::field_numbers::intent::operations::operation_by_selection_row_and_exit ... ok
+test refresh::tests::field_numbers::every_number_field_says_its_value_as_it_shows_it_accepted_or_refused ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1446 filtered out; finished in 1939.68s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+real 1944.34
+user 687.02
+sys 64.67
+exit 0
+Fri Dec 18 16:26:58 PST 2026

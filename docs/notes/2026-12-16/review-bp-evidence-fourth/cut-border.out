@@ -1,0 +1,24 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/cuts/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.36s
+     Running tests/copykept.rs (target/release/build/solid-model/11ad29fce0625056/out/copykept-11ad29fce0625056)
+
+running 1 test
+test records::a_returned_piece_keeps_the_side_that_named_the_copy ... FAILED
+
+failures:
+
+---- records::a_returned_piece_keeps_the_side_that_named_the_copy stdout ----
+
+thread 'records::a_returned_piece_keeps_the_side_that_named_the_copy' (277113868) panicked at crates/model/tests/copykept/records.rs:372:5:
+assertion `left == right` failed
+  left: Some("the end of Extrude 1")
+ right: Some("the end of Extrude 1, the piece beside the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    records::a_returned_piece_keeps_the_side_that_named_the_copy
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`

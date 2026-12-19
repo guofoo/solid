@@ -51,6 +51,18 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
         }
         return Ok(());
     }
+    // N-429 supersedes the trailing ellipsis only when retaining the
+    // entry end forces a shorter reply or would remove its first words.
+    if let Some(end) = app.entry_end.map(editor_entry::End::words).filter(|end| said.ends_with(end)) {
+        if !shown.contains(end) { return Err("cut inside the entry cancellation".into()); }
+        if fits.iter().any(|s| !s.starts_with(end) && app.bar_lines(cx, s, width) <= STATUS_LINES) {
+            return Err("shortened a reply that fits with the cancellation".into());
+        }
+        if !shown.starts_with(said.split_whitespace().next().unwrap_or("")) {
+            return Err("lost the beginning of the reply".into());
+        }
+        return Ok(());
+    }
     let Some(begun) = shown.strip_suffix(STATUS_CUT) else { return Err("cut, and not ended in \"…\"".into()) };
     if !fits.iter().any(|f| f.starts_with(begun)) { return Err("not the beginning of the status".into()); }
     // Cut only where the least the fit can show takes more than three lines.

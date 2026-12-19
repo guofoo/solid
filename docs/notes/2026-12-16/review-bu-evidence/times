@@ -1,0 +1,29 @@
+build 0 2 cargo build --release --offline -p solid -p solid-remote-client
+smoke 0 7 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/window.py h:m:BShell@1 h:a:Double h:a:flat-1-ch h:a:round-1-fil h:a:Sliver h:a:flat-1-tool h:a:flat-1-turnedlin h:a:30-1-angle
+life 0 5 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/life.py flat-1-ch@life Reopen flat-1-lin3@life
+wedge 0 2 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/window.py h:m:W30-1-angle h:m:W150-1-angle h:m:W30-2-angle h:m:W150-2-angle h:m:sweepR-2-filcirc@2 h:m:revolve-2-filcirc@2
+headwindows 0 530 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/batch.py h
+pick 0 1 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/pick.py h 1
+model 0 7100 cargo test --release --offline -p solid-model --no-fail-fast
+basebuild 0 257 cargo build --release --offline -p solid -p solid-remote-client
+basedemos 0 453 tools/gate/demos.sh demos/v0.14.sh demos/v0.16.sh demos/v0.21.sh demos/v0.23.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.4.sh demos/v0.6.sh demos/v0.9.sh
+oldresults 0 130 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+newresults 0 128 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/scan
+shells 0 7 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/window.py h:a:box-0.01-shell-2-0.1 h:a:box-0.01-shell-3-0.1 h:a:flat-0.01-shell-2-0.1 h:a:flat-0.01-shell-3-0.1 b:a:box-0.01-shell-2-0.1 b:a:box-0.01-shell-3-0.1 b:a:flat-0.01-shell-2-0.1 b:a:flat-0.01-shell-3-0.1
+oldwindows 0 99 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/batch.py b
+basepick 0 1 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/pick.py b 1
+transition 0 12 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/transition.py h:m:Huge1 h:m:Huge2 h:m:Spin1 h:m:Spin2 b:m:Huge1 b:m:Huge2 b:m:Spin1 b:m:Spin2 h:a:twinR-2-filunion@transition h:a:twin-1-ch@transition
+undo 0 3 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/undo.py 1
+engine 0 347 cargo test --release --offline -p solid-engine --no-fail-fast
+mass 0 129 cargo test --release --offline -p solid --bin solid -- mass_properties::
+guards 0 63 cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+modules 0 625 cargo test --release --offline -p solid -- measurement:: finish:: features:: patterns:: refresh::tests::approx1::
+volumes 0 154 tools/gate/volumes.sh
+demos 0 795 tools/gate/demos.sh demos/v0.10.sh demos/v0.11.sh demos/v0.14.sh demos/v0.16.sh demos/v0.17.sh demos/v0.18.sh demos/v0.19.sh demos/v0.20.sh demos/v0.21.sh demos/v0.23.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.33.sh demos/v0.34.sh demos/v0.4.sh demos/v0.6.sh demos/v0.7.sh demos/v0.8.sh demos/v0.9.sh
+out-volume 101 414 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::review_bq_saved_files --nocapture
+out-area 101 11 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::review_bq_saved_files --nocapture
+out-size 101 48 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::interpolated_lofts_and_exact_twins --nocapture
+out-repeat 101 24 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::carried_by_each_operation --nocapture
+out-mirror 101 22 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::carried_by_each_operation --nocapture
+out-closure 101 13 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::review_bq_saved_files --nocapture
+out-box 101 140 cargo test --release --offline -p solid-engine --test facet_table -- --nocapture

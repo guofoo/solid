@@ -27,10 +27,19 @@ pub struct ProfileSection {
     pub profile: Profile,
 }
 
-/// Order command candidates along the first selected sketch's displayed normal.
+/// Order a new pair along the positive dominant axis of its plane normal.
+/// The sign of either grid is arbitrary. Keep the existing direction for a
+/// sequence of three or more. Stored Lofts never pass through this sort.
 pub fn order_loft_sections(sections: &mut [(u64, ProfileSection)], first: PlacementMatrix, plane: Plane) {
     let (u, v, _) = placed_plane_axes(first, plane);
-    let normal = cross(u, v);
+    let mut normal = cross(u, v);
+    if sections.len() == 2 {
+        // Break ties in X,Y,Z order even after a right-angle turn of the grid.
+        let largest = normal.iter().map(|x| x.abs()).fold(0., f64::max);
+        if let Some(axis) = normal.iter().find(|x| x.abs() >= largest - 1e-12) {
+            if *axis < 0. { normal = normal.map(|x| -x); }
+        }
+    }
     let origin = first.map(|row| row[3]);
     let height = |section: &ProfileSection| dot(sub(section.frame.position, origin), normal);
     sections.sort_by(|a, b| height(&a.1).total_cmp(&height(&b.1)));

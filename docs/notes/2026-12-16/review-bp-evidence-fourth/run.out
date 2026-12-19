@@ -1,0 +1,54 @@
+build 1797462629 exit=0 seconds=1
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.33s
+app 1797470858 exit=0 seconds=8229
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+model 1797470871 exit=0 seconds=13
+test records::bad_entries_leave_the_named_pick_and_every_body_alone ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.67s
+
+files 1797470902 exit=0 seconds=31
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+tracked 1797470919 exit=0 seconds=17
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fileextra 1797470922 exit=0 seconds=3
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 3.30s
+
+engine 1797471254 exit=0 seconds=332
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+guards 1797471310 exit=0 seconds=56
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+demos 1797472177 exit=0 seconds=867
+PASS v0.31
+PASS v0.32
+PASS v0.33
+PASS v0.34
+demos: 24 passed, 0 did not

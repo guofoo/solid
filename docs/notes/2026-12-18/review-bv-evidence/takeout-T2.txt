@@ -1,0 +1,68 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.87s
+     Running unittests src/main.rs (target/release/build/solid/104280468580da4a/out/solid-104280468580da4a)
+
+running 1 test
+[bar-longest] 27 chars, 1 lines at 1320: Selected Circular Pattern 1
+[bar-longest] 96 chars, 1 lines at 1320: Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-88212-0/case.solid
+sequence append-remove 0 faults
+WRONG Angle undo Return held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle undo Tab held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle undo Click held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+[bar-longest] 129 chars, 1 lines at 1320: Angle 360 degrees (full circle). Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-88212-0/case.solid
+WRONG Angle undo Save held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+sequence undo 4 faults
+sequence last digit 0 faults
+sequence cut-paste 0 faults
+sequence identical 0 faults
+sequence redo 4 faults
+sequence same-empty-delete 0 faults
+sequence same-empty-paste 0 faults
+sequence same-empty-remote 0 faults
+sequence composition-cancel 0 faults
+sequence range-remove 0 faults
+sequence sync-remove 0 faults
+sequence sync-insert 0 faults
+sequences 65 cells 8 faults
+
+thread 'refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text' (285246854) panicked at app/src/refresh/tests/field_numbers/intent/operations.rs:584:5:
+assertion `left == right` failed
+  left: 8
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 2.98s
+
+error: test failed, to rerun pass `-p solid --bin solid`

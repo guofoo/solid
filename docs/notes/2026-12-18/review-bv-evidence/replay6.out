@@ -1,0 +1,23 @@
+SAVE start dirty_before=False 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-angle-leftBack/case.solid
+CMDS	angle	leftBack	shown=360	held=360	file=359.9999996	same=True	dirty_before_cmds=False	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'
+SAVE start dirty_before=False 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-angle-rightDel/case.solid
+CMDS	angle	rightDel	shown=360	held=360	file=359.9999996	same=True	dirty_before_cmds=False	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'
+SAVE start dirty_before=False 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-angle-remoteEmpty/case.solid
+CMDS	angle	remoteEmpty	shown=360	held=360	file=359.9999996	same=True	dirty_before_cmds=False	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'
+SAVE start dirty_before=False 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-angle-realBack/case.solid
+CMDS	angle	realBack	shown=360	held=36	file=36.0	same=False	dirty_before_cmds=False	'Angle 36 degrees. Saved /private/tmp/claude-501/s/2830082101'
+SAVE start dirty_before=False 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-angle-sameTyped/case.solid
+CMDS	angle	sameTyped	shown=360	held=360	file=360.0	same=False	dirty_before_cmds=False	'Angle 360 degrees (full circle). Saved /private/tmp/claude-5'
+SAVE start dirty_before=False 360 4166dade473ecdee Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-posx-leftBack/case.solid
+CMDS	posx	leftBack	shown=12.345679	held=12.345679	file=12.3456789	same=True	dirty_before_cmds=False	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'
+SAVE start dirty_before=False 360 4166dade473ecdee Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-posx-rightDel/case.solid
+CMDS	posx	rightDel	shown=12.345679	held=12.345679	file=12.3456789	same=True	dirty_before_cmds=False	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'
+SAVE start dirty_before=False 360 4166dade473ecdee Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-posx-remoteEmpty/case.solid
+CMDS	posx	remoteEmpty	shown=12.345679	held=12.345679	file=12.3456789	same=True	dirty_before_cmds=False	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'
+SAVE start dirty_before=False 360 4166dade473ecdee Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-posx-realBack/case.solid
+CMDS	posx	realBack	shown=12.345679	held=12.34567	file=12.34567	same=False	dirty_before_cmds=False	'Position X 12.34567 mm. Saved /private/tmp/claude-501/s/2830'
+SAVE start dirty_before=False 360 4166dade473ecdee Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-cmds-posx-sameTyped/case.solid
+CMDS	posx	sameTyped	shown=12.345679	held=12.345679	file=12.345679	same=False	dirty_before_cmds=False	'Position X 12.345679 mm. Saved /private/tmp/claude-501/s/283'
+SAVE start dirty_before=False 360 4166dade473ecdee Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay6-prompt-same/case.solid
+PROMPTSAME	file=[12.345679, 5.0, 0.0]
+cases 11 errors []

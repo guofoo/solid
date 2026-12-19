@@ -62,6 +62,11 @@ impl SolidViewportRef {
         if let Some(mut inner) = self.borrow_mut() { inner.end_press(cx); }
     }
 
+    /// Changing the tool in the app can change what the same point takes.
+    pub fn forget_click_target(&self) {
+        if let Some(mut inner) = self.borrow_mut() { inner.state.last_target = None; }
+    }
+
     pub fn set_label_picking(&self, on: bool) {
         if let Some(mut inner) = self.borrow_mut() { inner.state.label_picking = on; }
     }

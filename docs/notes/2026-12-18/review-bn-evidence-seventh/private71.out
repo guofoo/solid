@@ -1,0 +1,124 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.06s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 7 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+
+thread 'dimensions::ask_ends::wait::press::input::bn_seven_down' (289512892) panicked at app/src/dimensions/ask_ends/wait/press/input.rs:682:9:
+assertion `left == right` failed
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::ask_ends::wait::press::input::bn_seven_down ... FAILED
+BN7-ORD ordinary ordinary=true Reading { value: Some("12"), size: "", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [Kept] }
+
+thread 'dimensions::ask_ends::wait::press::input::bn_seven_adjacent' (289512890) panicked at app/src/dimensions/ask_ends/wait/press/input.rs:701:13:
+assertion `left == right` failed
+  left: 1
+ right: 0
+BN7-PRE ordinary backlog=21 Reading { value: Some("12"), size: "", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [Kept] }
+test dimensions::ask_ends::wait::press::input::bn_seven_adjacent ... FAILED
+[bar-longest] 281 chars, 2 lines at 1320: Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BN7-ASK ordinary active=true queue=9 Reading { value: Some("13"), size: "13", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [Kept] }
+[bar-longest] 321 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-45404-0/cell.solid
+BN7-INPUT field=Value sent=12 n=20 queue=1 Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+BN7-GEOM 760 2 1920 Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+BN7-GEOM 483 1 0 Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+BN7-GEOM 1320 2 1600 Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+BN7-RESULT focus Some(3) disabled=3
+BN7-RESULT press Some(3) disabled=3
+BN7-RESULT toggle Some(3) disabled=3
+BN7-RESULT expand Some(3) disabled=3
+BN7-RESULT collapse Some(3) disabled=3
+BN7-RESULT increment Some(3) disabled=3
+BN7-RESULT decrement Some(3) disabled=3
+BN7-RESULT set value Some(3) disabled=3
+BN7-RESULT select Some(3) disabled=3
+BN7-RESULT add selection Some(3) disabled=3
+BN7-RESULT remove selection Some(3) disabled=3
+BN7-RESULT show menu Some(3) disabled=3
+BN7-RESULT dismiss Some(3) disabled=3
+BN7-RESULT text selection Some(3) disabled=3
+BN7-RESULT replace Some(3) disabled=3
+BN7-RESULT custom Some(3) disabled=3
+BN7-FINISH ordinary Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 40.0)] }
+BN7-INPUT field=Value sent=44 n=20 queue=1 Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+BN7-ORD line ordinary=false Reading { value: None, size: "", focus: "view", picks: [], bar: "2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length", ends: [Kept, TakenBySave, Kept] }
+
+thread 'dimensions::ask_ends::wait::press::input::bn_seven_backlog' (289512891) panicked at app/src/dimensions/ask_ends/wait/press/input.rs:765:5:
+did not establish the two waits and 40 in ["line"]
+test dimensions::ask_ends::wait::press::input::bn_seven_backlog ... FAILED
+test dimensions::ask_ends::wait::press::input::bn_seven_geometry ... ok
+test dimensions::ask_ends::wait::press::input::bn_seven_result ... ok
+[bar-longest] 322 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-45404-12/cell.solid
+BN7-INPUT field=Size sent=12 n=20 queue=0 Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+BN7-SAVE Size Save ask=false queue=2->6 bar=Solving sketch Seen { screen: [Reading { value: Some("345"), size: "", focus: "Value", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Saved <file>", ends: [TakenBySave] }], disk: [(4, 345.0)] }
+BN7-INPUT field=Size sent=44 n=20 queue=0 Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+BN7-INPUT field=Canvas sent=12 n=20 queue=1 Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+BN7-SAVE Size Shortcut ask=false queue=3->7 bar=Solving sketch Seen { screen: [Reading { value: Some("345"), size: "", focus: "Value", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Saved <file>", ends: [TakenBySave, TakenBySave] }], disk: [(4, 345.0)] }
+BN7-INPUT field=Canvas sent=44 n=20 queue=1 Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+test dimensions::ask_ends::wait::press::input::bn_seven_each_input ... ok
+BN7-SAVE Size Return ask=true queue=0->0 bar=Solving sketch — typing not taken, please type again. Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenBySave, TakenBySave, Answered] }], disk: [(4, 44.0)] }
+BN7-SAVE Size Tab ask=true queue=1->1 bar=Solving sketch — typing not taken, please type again. Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenBySave, TakenBySave, Answered, Answered] }], disk: [(4, 44.0)] }
+BN7-SAVE Value Save ask=false queue=2->6 bar=Solving sketch Seen { screen: [Reading { value: Some("345"), size: "", focus: "Value", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Saved <file>", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave] }], disk: [(4, 345.0)] }
+BN7-SAVE Value Shortcut ask=false queue=3->7 bar=Solving sketch Seen { screen: [Reading { value: Some("345"), size: "", focus: "Value", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Saved <file>", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave] }], disk: [(4, 345.0)] }
+BN7-SAVE Value Return ask=true queue=1->1 bar=Solving sketch — typing not taken, please type again. Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered] }], disk: [(4, 44.0)] }
+BN7-SAVE Value Tab ask=true queue=1->1 bar=Solving sketch — typing not taken, please type again. Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered, Answered] }], disk: [(4, 44.0)] }
+BN7-SAVE Canvas Save ask=false queue=2->6 bar=Solving sketch Seen { screen: [Reading { value: Some("345"), size: "", focus: "Value", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Saved <file>", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered, Answered, TakenBySave] }], disk: [(4, 345.0)] }
+BN7-SAVE Canvas Shortcut ask=false queue=3->7 bar=Solving sketch Seen { screen: [Reading { value: Some("345"), size: "", focus: "Value", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Saved <file>", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave] }], disk: [(4, 345.0)] }
+BN7-SAVE Canvas Return ask=true queue=1->1 bar=Solving sketch — typing not taken, please type again. Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered] }], disk: [(4, 44.0)] }
+BN7-SAVE Canvas Tab ask=true queue=1->1 bar=Solving sketch — typing not taken, please type again. Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered, Answered, TakenBySave, TakenBySave, Answered, Answered] }], disk: [(4, 44.0)] }
+
+thread 'dimensions::ask_ends::wait::press::input::bn_seven_sending_save' (289513208) panicked at app/src/dimensions/ask_ends/wait/press/input.rs:822:2:
+ask value sent without protection [(Size, Save), (Size, Shortcut), (Value, Save), (Value, Shortcut), (Canvas, Save), (Canvas, Shortcut)]
+test dimensions::ask_ends::wait::press::input::bn_seven_sending_save ... FAILED
+
+failures:
+
+failures:
+    dimensions::ask_ends::wait::press::input::bn_seven_adjacent
+    dimensions::ask_ends::wait::press::input::bn_seven_backlog
+    dimensions::ask_ends::wait::press::input::bn_seven_down
+    dimensions::ask_ends::wait::press::input::bn_seven_sending_save
+
+test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 1500 filtered out; finished in 3.00s
+
+error: test failed, to rerun pass `-p solid --bin solid`

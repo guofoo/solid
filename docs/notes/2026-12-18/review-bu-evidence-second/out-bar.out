@@ -1,0 +1,62 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/mut/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/mut/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/mut/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.86s
+     Running unittests src/main.rs (target/release/build/solid/fe8871169f874889/out/solid-fe8871169f874889)
+
+running 1 test
+[bar-longest] 207 chars, 2 lines at 1320: Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick
+
+thread 'refresh::tests::bar_answers::refused_shell_names_the_body_in_properties_on_every_selection' (279578995) panicked at app/src/refresh/tests/bar_answers.rs:297:5:
+1 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+2 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+3 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+4 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+5 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+6 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+7 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+8 Selected Shell 1. The shell walls do not close. Change the thickness or choose another opening. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick / narrow: Selected Shell 1. The rest is in Properties
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::bar_answers::refused_shell_names_the_body_in_properties_on_every_selection ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::bar_answers::refused_shell_names_the_body_in_properties_on_every_selection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1437 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p solid --bin solid`
