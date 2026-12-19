@@ -15,7 +15,8 @@ Shell accepts walls from 0.05 to 100000 mm. Thinner walls used to build
 approximately, sometimes with missing or extra material. Even a thinner
 wall that came out right now fails. Its saved feature stays in the file.
 Select a failed feature and the bar names the body measured in Properties,
-even when several features failed.
+even when several features failed, and whether you select it before or
+after its failure arrives.
 
 If rounding would turn a positive measurement into zero, Solid leaves
 it out or says it is unavailable. This includes an edge length and the
@@ -35,6 +36,23 @@ are useful. An exact centre keeps all three.
   reversed inner solid or coincident opposite faces inside a larger body.
 - When a different part is selected, the failure summary can still say
   which body survived in the failed part.
+
+Still open on `main` too (review BU, third read; not repaired here):
+
+- A Shell of a three-section Loft, which is built of triangles, can have
+  the wrong area: open at both Y ends and +X with a 0.5 mm wall on a
+  740 × 888 × 444 mm Loft (`flat_3K37T0.5`), Properties reads “about
+  3516006.3 mm2” where 3418059 mm² is right. Its volume can be out by
+  1.8 to 8.6 of its last digit: “about 970367.9 mm3” for 970367.04
+  (`flat_3K72T0.15`). Tracked as `shellmesh1`.
+- A Shell built of triangles can move the outside of the body. A
+  100000000 × 120000000 × 60000000 mm Box open at both Y ends with a
+  0.057 mm wall reads “about 99999999.886 x 120000000.114 x 59999999.886
+  mm”; `main` builds the same material and writes the Box's sizes.
+- A Shell built of triangles can be the whole stock with no cavity: the
+  three-section Loft of 80000 × 96000 × 48000 mm open at both Y ends and
+  +X with a 0.49 mm wall reads “about 368640000000000 mm3”, the stock's
+  volume, where 9784273900.8 mm³ is right.
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
   the whole change the finish made. That can cost useful digits. An area
