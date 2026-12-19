@@ -274,3 +274,215 @@ fn every_omission_leads_to_the_whole_notice() {
     eprintln!("closing: {cells} cells, {visits} visits, {} faults", failures.len());
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn refused_shell_names_the_body_in_properties_on_every_selection() {
+    use std::sync::Arc;
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    app.s.doc=Document::from_json(include_str!("../../../../docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-shell.solid.unchecked")).unwrap();
+    let root=app.s.doc.roots().into_iter().find(|i| i.is_body()).unwrap().id;
+    let history=app.s.doc.build_history(root,&mut MeshEngine::mesh_only(),&||false).unwrap();
+    let view=Some(Arc::new(crate::view_mesh(history.rows[&root].mesh.as_ref().unwrap())));
+    app.s.install_history(crate::history::EvaluatedPart{
+        root,revision:app.s.root_builds.revision,document:app.s.doc.revision(),history,view,
+    });
+    let mut missing=vec![];
+    for selection in 1..=8 {
+        app.s.set_input_rows(vec![root]);
+        app.refresh_panels(&mut cx);
+        let words=app.s.gesture_status();
+        app.status(&mut cx,&words);
+        let status=app.ui.label(&cx,ids!(status)).text();
+        let measure=app.ui.label(&cx,ids!(measure)).text();
+        assert!(measure.contains("10906.667"),"{measure}");
+        // The repair directions can move to Properties at small widths.
+        // The name still tells the reader whose volume the panel gives.
+        let (said, pieces) = app.status_said.clone();
+        let narrow = app.bar_shows(&mut cx, &said, pieces.as_ref(), 348.);
+        if !status.contains("Showing Loft 1") || !status.contains("do not close") || !narrow.contains("Showing Loft 1") {
+            missing.push(format!("{selection} {status} / narrow: {narrow}"));
+        }
+    }
+    assert!(missing.is_empty(),"{}",missing.join("\n"));
+}
+
+/// The Loft of `Between.solid` with a Chamfer of 100 that fails, a through Hole, and a
+/// Fillet of 90 that fails (and with `count` 3 a Chamfer of 80 after it that fails too): the
+/// document, the first Chamfer, the failing rows and the part's root.
+fn between(count: usize) -> (Document, ItemId, Vec<ItemId>, ItemId) {
+    use solid_engine::{FacePick, Outline, Plane};
+    let mut d = Document::new();
+    let ids = [0., 12., 24.].map(|y| {
+        let i = d
+            .add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3])
+            .unwrap();
+        d.sketch_add(
+            i,
+            Outline::Rect {
+                center: [0.; 2],
+                size: [20., 12.],
+            },
+        )
+        .unwrap();
+        i
+    });
+    let l = d.loft(&ids).unwrap();
+    let a = d.chamfer(l, 100., vec![[0., 24., 6.]]).unwrap();
+    let h = d
+        .hole(
+            a,
+            4.,
+            None,
+            FacePick {
+                point: [0., 24., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let f = d.fillet(h, 90., vec![[0., 24., 6.]]).unwrap();
+    let mut failures = vec![a, f];
+    if count == 3 {
+        failures.push(d.chamfer(f, 80., vec![[0., 24., -6.]]).unwrap())
+    }
+    let root = *failures.last().unwrap();
+    (d, a, failures, root)
+}
+
+/// The part's history, built on triangles, as the worker hands it to the window.
+fn install_between(app: &mut App, root: ItemId) {
+    let history = app
+        .s
+        .doc
+        .build_history(root, &mut MeshEngine::mesh_only(), &|| false)
+        .unwrap();
+    let view = Some(std::sync::Arc::new(crate::view_mesh(
+        history.rows[&root].mesh.as_ref().unwrap(),
+    )));
+    app.s.install_history(crate::history::EvaluatedPart {
+        root,
+        revision: app.s.root_builds.revision,
+        document: app.s.doc.revision(),
+        history,
+        view,
+    });
+}
+
+fn select_row(app: &mut App, cx: &mut Cx, id: ItemId) {
+    app.s.set_input_rows(vec![id]);
+    app.refresh_panels(cx);
+    let words = app.s.gesture_status();
+    app.status(cx, &words);
+}
+
+#[test]
+fn several_failed_rows_name_the_measured_stock() {
+    let mut bad = vec![];
+    for count in [2, 3] {
+        let (d, a, failures, root) = between(count);
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = d;
+        install_between(&mut app, root);
+        let mut target = UiCheckTarget::new(&mut cx);
+        for width in [483, 760, 1320] {
+            for _ in 0..2 {
+                for &id in &failures {
+                    assert!(app.s.failures.contains_key(&id));
+                    select_row(&mut app, &mut cx, id);
+                    let status = draw(&mut app, &mut cx, &mut target, width);
+                    let measure = app.ui.label(&cx, ids!(measure)).text();
+                    // 5760 before the through hole; 5760 - 96π = 5458.407 after it.
+                    let (name, volume) = if id == a {
+                        ("Loft 1", "5760")
+                    } else {
+                        ("Hole 1", "5458")
+                    };
+                    if !status.contains(name) || !measure.contains(volume) {
+                        bad.push(format!("{width} {count} {id} {measure}: {status}"))
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// N-473, law H (c), review BU's third read, finding 2: the click comes before the failure.
+/// The row is selected while it is still plain, the history arrives after it, nothing is
+/// clicked again: the bar is the one a click after the failure gives, and it names Loft 1,
+/// whose 5760 mm3 Properties measures (Hole 1 is 5458.407).
+#[test]
+fn a_click_before_the_failure_names_the_measured_stock() {
+    let mut bad = vec![];
+    for count in [2, 3] {
+        for width in [483, 760, 1320] {
+            let [after, before] = [false, true].map(|before| {
+                let (d, a, _, root) = between(count);
+                let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+                app.s.doc = d;
+                // The window has drawn the document it opened: a click is a selection's
+                // receipt, not an edit's (`App::refresh_document`).
+                app.displayed_revision = app.s.doc.revision();
+                let mut target = UiCheckTarget::new(&mut cx);
+                if before {
+                    select_row(&mut app, &mut cx, a);
+                    assert!(!app.s.failures.contains_key(&a), "the failure came before the click");
+                    assert_eq!(app.status_text(), "Selected Chamfer 1");
+                    // The display's failure comes first, in words the history then replaces
+                    // (in the window: "Checking the input to Chamfer 1").
+                    app.s.failures.insert(a, solid_engine::BuildError::new("The input is being checked."));
+                    app.publish_build_notices(&mut cx, Vec::new());
+                    assert!(app.status_text().starts_with("Selected Chamfer 1. "), "{}", app.status_text());
+                }
+                install_between(&mut app, root);
+                app.refresh_panels(&mut cx);
+                app.publish_build_notices(&mut cx, Vec::new());
+                if !before {
+                    select_row(&mut app, &mut cx, a);
+                }
+                assert!(app.s.failures.contains_key(&a));
+                let status = draw(&mut app, &mut cx, &mut target, width);
+                (status, app.ui.label(&cx, ids!(measure)).text())
+            });
+            if before != after || !before.0.contains("Loft 1") || !before.1.contains("5760") {
+                bad.push(format!("{width} {count}\n  before: {before:?}\n  after:  {after:?}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn saved_thin_shell_opens_on_its_stock() {
+    let mut d = Document::new();
+    let i = d.add(ShapeKind::Box);
+    d.set_shape(
+        i,
+        solid_model::Shape::Box {
+            width: 20.,
+            height: 24.,
+            depth: 12.,
+        },
+    );
+    let id = d.shell(i, 0.00000006, None).unwrap();
+    let folder = crate::tests::temp_place::TempPlace::new("thin-shell");
+    let file = folder.join("thin.solid");
+    d.save(&file).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.worker = Some(display_worker());
+    app.open_from(&mut cx, file.clone());
+    crate::tests::wait_for_file(&mut cx, &mut app);
+    settle(&mut app, &mut cx);
+    app.pick(&mut cx, Some(id), false);
+    settle(&mut app, &mut cx);
+    assert_eq!(before, std::fs::read(file).unwrap());
+    let status = app.ui.label(&cx, ids!(status)).text();
+    let measure = app.ui.label(&cx, ids!(measure)).text();
+    assert!(
+        app.s.failures.contains_key(&id)
+            && measure.contains("5760")
+            && status.contains("Showing Box 1")
+            && status.contains("0.00000006 mm"),
+        "{measure} / {status}"
+    );
+}

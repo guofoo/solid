@@ -284,7 +284,7 @@ fn surface_bounds(mesh: &TriMesh) -> (P3, P3) {
     (lo, hi)
 }
 
-pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, round: bool) -> Result<(), BuildError> {
+pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, round: bool) -> Result<P3, BuildError> {
     let (lo, hi) = surface_bounds(source);
     let (new_lo, new_hi) = surface_bounds(result);
     for axis in 0..3 {
@@ -293,9 +293,13 @@ pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, 
             return Err(crate::finish_refusal::refusal(round, size, None, None));
         }
     }
-    Ok(())
+    Ok(std::array::from_fn(|i| (lo[i]-new_lo[i]).abs() + (hi[i]-new_hi[i]).abs()))
 }
 
+/// The second result says whether the finish needs a shape allowance
+/// beyond its facets. A native round box is sampled directly. Parallel
+/// fillets on a plain box run between square ends, with constant section
+/// r²(1-π/4). Neither has a setback, tangent-run or end ambiguity.
 pub(super) fn blend(
     g: &mut Graph,
     source: NodeId,
@@ -304,7 +308,7 @@ pub(super) fn blend(
     size: f64,
     round: bool,
     stop: &dyn Fn() -> bool,
-) -> Result<NodeId, BuildError> {
+) -> Result<(NodeId, bool), BuildError> {
     let what = if round { "fillet" } else { "chamfer" };
     let bb = mesh.bounding_box();
     let diagonal = (bb.max - bb.min).length();
@@ -347,7 +351,7 @@ pub(super) fn blend(
             return Err(BuildError::new("Build cancelled."));
         }
         if let Some(body) = rounded_box(g, mesh, &chains[0], size)? {
-            return Ok(body);
+            return Ok((body, false));
         }
     }
     let tol = crate::sketch::tolerance();
@@ -387,7 +391,11 @@ pub(super) fn blend(
             body = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
         }
     }
-    Ok(body)
+    let parallel_box = round && matches!(g.node(source).op, Op::Box { radius: 0., .. }) && {
+        let mut axes = chains.iter().zip(&chosen).filter(|(_, yes)| **yes).map(|(c, _)| c.n1.cross(c.n2));
+        axes.next().is_some_and(|axis| axes.all(|other| axis.dot(other).abs() > 1. - 1e-10))
+    };
+    Ok((body, !parallel_box))
 }
 
 // The platform deliberately enlarges its arc to intersect the faces at an

@@ -14,6 +14,7 @@ pub mod step;
 pub mod import;
 pub mod integral;
 
+pub(crate) use recipe::supported_length;
 pub(crate) const DISPLAY_CHORD: f64 = recipe::CHORD;
 
 const MAX_DEPTH: usize = 64;
