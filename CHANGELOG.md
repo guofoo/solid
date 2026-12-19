@@ -4,6 +4,19 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Thin walls with several faces open**
+
+When a body has no exact form, Shell now hollows a rectangular block with
+any combination of faces open, or a straight-sided prism with both ends
+open, in one piece. Previously a thin wall on a large body could come out
+at the wrong thickness, an opening could be covered, or the whole block
+could be left solid. At very large sizes Shell can still refuse a thin wall,
+as it did for 0.05 and 0.057 mm walls on a 120 km block.
+
+More complicated shapes, including a neck that closes between two cavities,
+still use the earlier method. We found seven examples across four shapes
+in the parts, tests and demos we checked. All seven had the expected volume.
+
 **The December 10 platform update**
 
 Solid now builds on the platform updated on 2026-12-10. The sketch solver used by
