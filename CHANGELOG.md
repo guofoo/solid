@@ -21,10 +21,17 @@ in the parts, tests and demos we checked. All seven had the expected volume.
   "Try a thinner wall". On a Box of 100 × 120 × 60 km with three faces open, a wall of
   0.05 mm is refused and a thicker one, 0.06 mm, builds; with every face open no wall
   can build (`shellsay1`, decision N-493).
-- **Still open, as before this version** — An outline with an edge that bows out by
-  0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
-  2 mm wall and its top open is written as 3392 mm³, where the body by hand is
-  3392.056427 mm³ (`shallowarc1`, decision N-493).
+- **Shallow arcs in Shell** (`shallowarc1`, decisions N-493, N-523) — Exact Shell now
+  verifies curved shell faces by measuring the face directly against its parent surface
+  when an analytic carrier refit drifts or fails. A 40 × 20 outline whose upper edge
+  bows out by 0.001 mm, extruded 10 mm and shelled with a 2 mm wall, now builds exact
+  with one face open (3392.06 mm³, built 3392.056427 mm³ against 3392.056427 mm³ by
+  hand) and with both ends open (2240 mm³, built 2240.003868 mm³ against 2240.003868 mm³
+  by hand), as do bowed-in shells with three faces open. **Still open:** a bowed-out
+  shallow-arc outline with three faces open (the exact kernel's offset does not close
+  and falls back to triangles); the triangle route's arc chord cap and 1-chord segment
+  doubt (cause A); and arcs whose bow is under 1.25 × 10⁻⁷ of their chord, which the
+  exact kernel still builds straight (cause C).
 
 **The December 10 platform update**
 
