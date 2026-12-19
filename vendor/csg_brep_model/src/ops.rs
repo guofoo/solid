@@ -591,59 +591,94 @@ const CHAMFER_ANGLE_SPREAD_TOL: f64 = 1e-3 * std::f64::consts::PI / 180.0;
 const CHAMFER_VARYING_REFUSAL: &str =
     "an exact chamfer needs an edge whose angle stays the same along its length";
 
-/// Compute the rolling-ball radius `size * tan(a / 2)` for one edge from its sampled
-/// `(effective_angle_rad, is_convex)` pairs (N-412, N-445, N-465). Refuses when the angle
-/// varies by more than `CHAMFER_ANGLE_SPREAD_TOL` or when convexity flips along the edge.
-pub(crate) fn chamfer_radius_from_samples(samples: &[(f64, Option<bool>)], size: f64) -> Result<f64, BrepError> {
-    use std::f64::consts::{FRAC_PI_2, PI};
-    let mut lo = f64::INFINITY;
-    let mut hi = f64::NEG_INFINITY;
-    let mut first_convex: Option<bool> = None;
-    let mut mixed = false;
-    for &(angle, convex) in samples {
-        lo = lo.min(angle);
-        hi = hi.max(angle);
+/// Largest rail-distance error `|d - size|` or midpoint face gap (mm) accepted on an
+/// exact Chamfer (N-477: across 775 right-by-hand edges the largest error is `4.74e-12` mm,
+/// while the smallest wrong edge is `3.70e-5` mm and curved-across-bevel cuts are
+/// `>= 1.95e-1` mm).
+const CHAMFER_RAIL_TOL: f64 = 1e-6;
+
+const CHAMFER_CURVED_FACE_REFUSAL: &str =
+    "an exact chamfer needs both faces to stay straight across the bevel";
+
+const CHAMFER_RAIL_SIZE_REFUSAL: &str =
+    "an exact chamfer could not keep the requested size along both faces";
+
+/// Running accumulator for the early-refusal dihedral-angle check (decision N-477 (b)).
+/// Stops as soon as convexity flips or the spread exceeds `CHAMFER_ANGLE_SPREAD_TOL`.
+#[derive(Default)]
+struct ChamferAngleAcc {
+    lo: Option<f64>,
+    hi: Option<f64>,
+    first_convex: Option<bool>,
+}
+
+impl ChamferAngleAcc {
+    fn push(&mut self, angle: f64, convex: Option<bool>) -> Result<(), BrepError> {
+        let lo = self.lo.map_or(angle, |v| v.min(angle));
+        let hi = self.hi.map_or(angle, |v| v.max(angle));
+        self.lo = Some(lo);
+        self.hi = Some(hi);
         if let Some(c) = convex {
-            if let Some(prev) = first_convex {
+            if let Some(prev) = self.first_convex {
                 if prev != c {
-                    mixed = true;
+                    return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
                 }
             } else {
-                first_convex = Some(c);
+                self.first_convex = Some(c);
             }
         }
+        if hi - lo > CHAMFER_ANGLE_SPREAD_TOL {
+            return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
+        }
+        Ok(())
     }
-    if !lo.is_finite() || !hi.is_finite() {
-        return Ok(size);
-    }
-    if mixed || hi - lo > CHAMFER_ANGLE_SPREAD_TOL {
-        return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
-    }
-    let angle = 0.5 * (lo + hi);
-    if angle <= 1e-6 || angle >= PI - 1e-6 || (angle - FRAC_PI_2).abs() < 1e-12 {
-        Ok(size)
-    } else {
-        Ok(size * (0.5 * angle).tan())
+
+    fn finish(self, size: f64) -> f64 {
+        use std::f64::consts::{FRAC_PI_2, PI};
+        let (Some(lo), Some(hi)) = (self.lo, self.hi) else {
+            return size;
+        };
+        let angle = 0.5 * (lo + hi);
+        if angle <= 1e-6 || angle >= PI - 1e-6 || (angle - FRAC_PI_2).abs() < 1e-12 {
+            size
+        } else {
+            size * (0.5 * angle).tan()
+        }
     }
 }
 
-/// Per-edge rolling-ball radii `size * tan(a / 2)` so each chamfer rail lands at `size`
-/// along its adjacent face (N-412, N-445, N-465). Refuses an edge whose angle changes along
-/// it or whose piece breaks cannot be determined by the kernel.
-fn chamfer_radii(k: &Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<Vec<f64>, BrepError> {
+/// Compute the rolling-ball radius `size * tan(a / 2)` for one edge from its sampled
+/// `(effective_angle_rad, is_convex)` pairs (N-412, N-445, N-465, N-477). Refuses when the
+/// angle varies by more than `CHAMFER_ANGLE_SPREAD_TOL` or when convexity flips along the edge.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn chamfer_radius_from_samples(samples: &[(f64, Option<bool>)], size: f64) -> Result<f64, BrepError> {
+    let mut acc = ChamferAngleAcc::default();
+    for &(angle, convex) in samples {
+        acc.push(angle, convex)?;
+    }
+    Ok(acc.finish(size))
+}
+
+/// Per-edge rolling-ball radii `size * tan(a / 2)` so each chamfer rail aims at `size`
+/// along its adjacent face (N-412, N-445, N-477 (b)), plus pre-blend edge/face snapshots for
+/// post-blend rail verification. Stops early on the first differing angle.
+fn chamfer_prepare(
+    k: &Kernel,
+    b: &mut Body,
+    edges: &[EdgeId],
+    size: f64,
+) -> Result<(Vec<f64>, Vec<crate::tess::ChamferTarget>), BrepError> {
     let mut radii = Vec::with_capacity(edges.len());
+    let mut targets = Vec::with_capacity(edges.len());
     for &e in edges {
-        match crate::tess::edge_dihedral_angle_samples(k, b, e)? {
-            crate::tess::EdgeAngle::Unclassified => radii.push(size),
-            crate::tess::EdgeAngle::Unknown => {
-                return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
-            }
-            crate::tess::EdgeAngle::Known(pts) => {
-                radii.push(chamfer_radius_from_samples(&pts, size)?);
-            }
+        let mut acc = ChamferAngleAcc::default();
+        let target = crate::tess::inspect_chamfer_edge(k, b, e, |a, c| acc.push(a, c))?;
+        radii.push(acc.finish(size));
+        if let Some(t) = target {
+            targets.push(t);
         }
     }
-    Ok(radii)
+    Ok((radii, targets))
 }
 
 /// Rounds these edges.
@@ -655,7 +690,7 @@ pub fn fillet(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radius: f64) -> Re
     check_solid(b, "fillet")
 }
 
-/// Bevels these edges by `size` along each adjacent face (N-412, N-445, N-465).
+/// Bevels these edges by `size` along each adjacent face (N-412, N-445, N-477).
 pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<(), BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));
@@ -663,9 +698,41 @@ pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Res
     if edges.is_empty() {
         return Err(input("no edges selected"));
     }
-    let radii = chamfer_radii(k, b, edges, size)?;
+    let (radii, targets) = chamfer_prepare(k, b, edges, size)?;
+    let snap = crate::tess::snapshot_chamfer_faces(k, b, targets)?;
     blend(k, b, edges, &radii, size, FilletSurfaceGeneratorType::Linear, true)?;
-    check_solid(b, "chamfer")
+    check_solid(b, "chamfer")?;
+    verify_chamfer_rails(k, b, &snap, size)
+}
+
+/// Confirm on the built body that both rails of every chamfered edge stand at `size` from
+/// the pre-chamfer edge and that both faces stay straight across the bevel (decision N-477 (a)).
+fn verify_chamfer_rails(
+    k: &Kernel,
+    b: &mut Body,
+    snap: &crate::tess::ChamferSnapshot,
+    size: f64,
+) -> Result<(), BrepError> {
+    let stats = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+    let mut size_mismatch = false;
+    for st in &stats {
+        let (Some(r1), Some(r2)) = (&st.rail1, &st.rail2) else {
+            return Err(BrepError::Kernel(CHAMFER_RAIL_SIZE_REFUSAL.into()));
+        };
+        for r in [r1, r2] {
+            if !r.max_mid_gap.is_finite() || r.max_mid_gap > CHAMFER_RAIL_TOL {
+                return Err(BrepError::Kernel(CHAMFER_CURVED_FACE_REFUSAL.into()));
+            }
+            let err = (r.min_d - size).abs().max((r.max_d - size).abs());
+            if !err.is_finite() || err > CHAMFER_RAIL_TOL {
+                size_mismatch = true;
+            }
+        }
+    }
+    if size_mismatch {
+        return Err(BrepError::Kernel(CHAMFER_RAIL_SIZE_REFUSAL.into()));
+    }
+    Ok(())
 }
 
 /// Intersect offset planes at a re-entrant corner of flat stock (an L or

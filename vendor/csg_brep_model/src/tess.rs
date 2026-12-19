@@ -11,20 +11,22 @@
 use crate::guard::BrepError;
 use crate::ops::Body;
 use makepad_csg_boolean::cdt::{Point2 as CdtPoint, CDT};
-use makepad_csg_brep::curve::curve::Curve;
+use makepad_csg_brep::curve::curve::{Curve, CurveKind};
+use makepad_csg_brep::geom::extent1d::Extent1d;
+use makepad_csg_brep::geom::extent2d::Extent2d;
+use makepad_csg_brep::geom::global_solver::SolverOperation;
 use makepad_csg_brep::kernel::Kernel;
 use makepad_csg_brep::limits;
-use makepad_csg_brep::geom::extent1d::Extent1d;
 use makepad_csg_brep::math::{Point2, Point3, Vec3};
-use makepad_csg_brep::nurbs::b_spline_surface::p1::SurfParamType;
 use makepad_csg_brep::nurbs::b_spline_surface_n_lib::p2::OrientType;
-use makepad_csg_brep::surface::surface::{Surface, SurfaceKind};
+use makepad_csg_brep::query::api_queries::{face_bounding_box, face_internal_point};
+use makepad_csg_brep::surface::surface::{p4::NoObject, p5::DropPointOptions, Surface, SurfaceKind};
 use makepad_csg_brep::topology::edgeuse::p1 as eu;
 use makepad_csg_brep::topology::edgeuse::p3 as eu3;
-use makepad_csg_brep::topology::{edge, face, EdgeId, EdgeuseId, FaceId, FaceuseId, VertexId};
+use makepad_csg_brep::topology::{brep, edge, face, EdgeId, EdgeuseId, FaceId, FaceuseId, VertexId};
 use makepad_csg_mesh::mesh::TriMesh;
 use makepad_csg_math::{dvec3, orient2d};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// What a tessellation aims for.
 #[derive(Clone, Copy, Debug)]
@@ -755,21 +757,53 @@ pub fn edge_is_convex(k: &Kernel, b: &mut Body, e: EdgeId) -> Result<(bool, bool
     Ok((dir.cross(n1).dot(n2) < 0.0, smooth))
 }
 
-/// Result of sampling the effective bevel dihedral angle along an edge for an exact Chamfer
-/// (decisions N-445, N-465).
-pub(crate) enum EdgeAngle {
-    /// Edge does not separate two distinct faces (e.g. seam) or lacks a curve/normal;
-    /// pass through so the kernel handles or refuses it directly.
-    Unclassified,
-    /// At least one adjacent face is non-simple and the kernel could not report the piece
-    /// breaks needed to sample every span (N-465 (c)): refuse the exact chamfer.
-    Unknown,
-    /// Sampled `(effective_angle_rad, is_convex)` values across every piece along the edge.
-    Known(Vec<(f64, Option<bool>)>),
+/// Snapshot of one face of the pre-blend body, for geometric matching and post-blend rail
+/// verification (decision N-477). `FaceId`s are not stable across `blend`, so surviving faces
+/// are matched geometrically against these snapshots by interior point and outward normal.
+pub(crate) struct ChamferOldFace {
+    pub surface: Surface,
+    pub uv_domain: Extent2d,
+    pub outward: bool,
+    pub plane: Option<(Point3, Vec3)>,
+    pub bbox_min: [f64; 3],
+    pub bbox_max: [f64; 3],
+}
+
+/// Snapshot of one selected edge before `blend`, referencing its two adjacent faces in
+/// `ChamferSnapshot::faces` (decision N-477).
+pub(crate) struct ChamferTarget {
+    pub curve: Curve,
+    pub interval: Extent1d,
+    pub knots: Vec<f64>,
+    pub f1_id: FaceId,
+    pub f2_id: FaceId,
+    pub f1_idx: usize,
+    pub f2_idx: usize,
+}
+
+/// Pre-blend snapshot of all faces on a body plus the selected chamfer targets.
+pub(crate) struct ChamferSnapshot {
+    pub faces: Vec<ChamferOldFace>,
+    pub targets: Vec<ChamferTarget>,
+}
+
+/// Result of measuring one rail on the built body against its pre-chamfer edge and face.
+#[derive(Clone, Debug)]
+pub(crate) struct RailStats {
+    pub min_d: f64,
+    pub max_d: f64,
+    pub max_mid_gap: f64,
+}
+
+/// Result of measuring both rails of one chamfered edge on the built body.
+#[derive(Clone, Debug)]
+pub(crate) struct TargetRailStats {
+    pub rail1: Option<RailStats>,
+    pub rail2: Option<RailStats>,
 }
 
 /// Whether a surface is a single analytic piece with no local features between samples
-/// (N-465 (a): plane or planar as `face_kind` finds it, cylinder/cone, sphere, torus).
+/// (N-465 (a), N-477 (b): plane or planar as `face_kind` finds it, cylinder/cone, sphere, torus).
 fn is_simple_surface(k: &Kernel, surface: &Surface) -> bool {
     matches!(
         surface.kind(),
@@ -794,49 +828,6 @@ fn curve_breaks(k: &Kernel, curve: &Curve, interval: Extent1d) -> Option<Vec<f64
     Some(ks.knots.into_iter().filter(|&v| v > lo && v < hi).collect())
 }
 
-/// Surface knots `(u_knots, v_knots)` for N-465 (b); simple surfaces have no interior breaks.
-/// Returns `None` when the kernel cannot report the surface's piece breaks (N-465 (c)).
-fn surface_uv_knots(k: &Kernel, surface: &Surface) -> Option<(Vec<f64>, Vec<f64>)> {
-    if is_simple_surface(k, surface) {
-        return Some((Vec::new(), Vec::new()));
-    }
-    match surface.kind() {
-        SurfaceKind::BSpline(_)
-        | SurfaceKind::SurfOfRevolution(_)
-        | SurfaceKind::SurfOfExtrusion(_) => {
-            let (u, _) = surface.knots_with_nurb(k, SurfParamType::U, None).ok()?;
-            let (v, _) = surface.knots_with_nurb(k, SurfParamType::V, None).ok()?;
-            if u.len() < 2 || v.len() < 2 || !u.iter().chain(&v).all(|x| x.is_finite()) {
-                return None;
-            }
-            Some((u, v))
-        }
-        SurfaceKind::OffsetSurface(off) => {
-            if let (Ok((u, _)), Ok((v, _))) = (
-                surface.knots_with_nurb(k, SurfParamType::U, None),
-                surface.knots_with_nurb(k, SurfParamType::V, None),
-            ) {
-                if u.len() >= 2 && v.len() >= 2 && u.iter().chain(&v).all(|x| x.is_finite()) {
-                    return Some((u, v));
-                }
-            }
-            surface_uv_knots(k, off.base_surface())
-        }
-        SurfaceKind::Step(step) => {
-            // `StepSurface::knots` returns only the outer domain `[lo, hi]` and drops
-            // interior knots; accept only when its base surface is simple.
-            step.surface()
-                .filter(|base| is_simple_surface(k, base))
-                .map(|_| (Vec::new(), Vec::new()))
-        }
-        SurfaceKind::CurveBounded(_) | SurfaceKind::SrfInVolume(_) => None,
-        SurfaceKind::Plane(_)
-        | SurfaceKind::Cone(_)
-        | SurfaceKind::Sphere(_)
-        | SurfaceKind::Torus(_) => Some((Vec::new(), Vec::new())),
-    }
-}
-
 fn sort_dedup_breaks(breaks: &mut Vec<f64>, lo: f64, hi: f64) {
     let tol = 1e-12 * (hi - lo).abs().max(1.0);
     breaks.retain(|&v| v.is_finite() && v >= lo && v <= hi);
@@ -858,100 +849,7 @@ fn sort_dedup_breaks(breaks: &mut Vec<f64>, lo: f64, hi: f64) {
     *breaks = out;
 }
 
-/// Bring surface knot lines `u_knots` and `v_knots` crossed by `trim` on `base_breaks` into
-/// the edge's own parameter `t`, appending each crossing parameter to `out`.
-fn collect_surface_knot_crossings(
-    k: &Kernel,
-    trim: &Curve,
-    base_breaks: &[f64],
-    u_knots: &[f64],
-    v_knots: &[f64],
-    out: &mut Vec<f64>,
-) -> Result<(), BrepError> {
-    if u_knots.len() <= 2 && v_knots.len() <= 2 {
-        return Ok(());
-    }
-    const SUB: usize = 4;
-    let nat = trim.natural_interval();
-    let eval_coord = |t: f64, is_u: bool| -> Result<f64, BrepError> {
-        let q = trim.evaluate_point(k, nat.clamp_value(t))?;
-        Ok(if is_u { q.x } else { q.y })
-    };
-    let mut find_crossings =
-        |ta: f64, tb: f64, va: f64, vb: f64, knots: &[f64], is_u: bool| -> Result<(), BrepError> {
-            let (lo, hi) = (va.min(vb), va.max(vb));
-            if hi - lo <= 1e-12 || knots.len() <= 2 {
-                return Ok(());
-            }
-            let eps = 1e-12 * (hi - lo).max(1.0);
-            let start = knots.partition_point(|&v| v <= lo + eps);
-            let end = knots.partition_point(|&v| v < hi - eps);
-            let t_tol = 1e-12 * (tb - ta).abs().max(1.0);
-            for &target in &knots[start..end] {
-                let (mut a, mut b) = (ta, tb);
-                let mut fa = va - target;
-                for _ in 0..48 {
-                    let mid = 0.5 * (a + b);
-                    if (b - a).abs() <= t_tol {
-                        a = mid;
-                        b = mid;
-                        break;
-                    }
-                    let fm = eval_coord(mid, is_u)? - target;
-                    if fm.abs() <= eps {
-                        a = mid;
-                        b = mid;
-                        break;
-                    }
-                    if (fa < 0.0) == (fm < 0.0) {
-                        a = mid;
-                        fa = fm;
-                    } else {
-                        b = mid;
-                    }
-                }
-                out.push(0.5 * (a + b));
-            }
-            Ok(())
-        };
-
-    for span in base_breaks.windows(2) {
-        let (a, b) = (span[0], span[1]);
-        let mut ts = [0.0f64; SUB + 1];
-        let mut us = [0.0f64; SUB + 1];
-        let mut vs = [0.0f64; SUB + 1];
-        for i in 0..=SUB {
-            let t = a + (b - a) * (i as f64 / SUB as f64);
-            let q = trim.evaluate_point(k, nat.clamp_value(t))?;
-            ts[i] = t;
-            us[i] = q.x;
-            vs[i] = q.y;
-        }
-        for i in 0..SUB {
-            find_crossings(ts[i], ts[i + 1], us[i], us[i + 1], u_knots, true)?;
-            find_crossings(ts[i], ts[i + 1], vs[i], vs[i + 1], v_knots, false)?;
-        }
-    }
-    Ok(())
-}
-
-/// Sample the effective bevel dihedral angle (radians, in `[0, pi]`) and convexity along an
-/// edge (decisions N-445, N-465).
-///
-/// - When both adjacent faces are simple (plane/planar, cone/cylinder, sphere, torus), samples
-///   17 evenly spaced points (N-465 (a)).
-/// - Otherwise gathers the piece breaks (knots) of the edge curve, both trim curves, and both
-///   surfaces in edge-parameter space, and samples every span's ends plus at least 8 interior
-///   points (N-465 (b)). Returns [`EdgeAngle::Unknown`] if any piece list cannot be obtained
-///   (N-465 (c)).
-pub(crate) fn edge_dihedral_angle_samples(
-    k: &Kernel,
-    b: &mut Body,
-    e: EdgeId,
-) -> Result<EdgeAngle, BrepError> {
-    const SIMPLE_SAMPLES: usize = 17;
-    const SPAN_INTERIOR: usize = 8;
-
+fn edge_material_faces(b: &Body, e: EdgeId) -> Result<Vec<(EdgeuseId, FaceId)>, BrepError> {
     let uses = edge::edgeuses(b, e, None, None)?;
     let mut loop_uses: Vec<(EdgeuseId, FaceId)> = Vec::new();
     for u in uses {
@@ -965,30 +863,62 @@ pub(crate) fn edge_dihedral_angle_samples(
             loop_uses.push((u, f));
         }
     }
+    Ok(loop_uses)
+}
+
+/// Early-refusal dihedral-angle check and pre-blend snapshot for one edge (decision N-477 (b)).
+///
+/// Uses 17 evenly spaced samples when both faces are simple, or every span of the edge curve
+/// and both trim curves (ignoring any curve whose knots are unavailable; never refuses for
+/// unknown pieces). Stops at the first sample that fails `accept`.
+/// Returns `Ok(None)` when the edge does not separate two distinct faces with trim curves.
+pub(crate) fn inspect_chamfer_edge<F>(
+    k: &Kernel,
+    b: &mut Body,
+    e: EdgeId,
+    mut accept: F,
+) -> Result<Option<ChamferTarget>, BrepError>
+where
+    F: FnMut(f64, Option<bool>) -> Result<(), BrepError>,
+{
+    const SIMPLE_SAMPLES: usize = 17;
+    const SPAN_INTERIOR: usize = 8;
+
+    let loop_uses = edge_material_faces(b, e)?;
     if loop_uses.len() != 2 {
-        return Ok(EdgeAngle::Unclassified);
+        return Ok(None);
     }
     let interval = b.edge(e)?.interval;
     let Some(curve) = edge::curve(b, e)?.cloned() else {
-        return Ok(EdgeAngle::Unclassified);
+        return Ok(None);
     };
     let mut trims = Vec::with_capacity(2);
     for &(u, f) in &loop_uses {
         eu3::get_or_create_uv_trim_curve(k, b, u, false, false, true)?;
         let Some(trim) = eu::uv_trim_curve(b, u)?.0.cloned() else {
-            return Ok(EdgeAngle::Unclassified);
+            return Ok(None);
         };
         let same = !matches!(eu::orientation(b, u)?, OrientType::Opposite);
         trims.push((f, trim, same));
     }
     let [(f1, ref trim1, same1), (f2, ref trim2, _)] = trims[..] else {
-        return Ok(EdgeAngle::Unclassified);
+        return Ok(None);
     };
     let (Some(s1), Some(s2)) = (b.face(f1)?.surface.as_ref(), b.face(f2)?.surface.as_ref()) else {
-        return Ok(EdgeAngle::Unclassified);
+        return Ok(None);
+    };
+    let orig_knots = curve_breaks(k, &curve, interval).unwrap_or_default();
+    let target = ChamferTarget {
+        curve: curve.clone(),
+        interval,
+        knots: orig_knots.clone(),
+        f1_id: f1,
+        f2_id: f2,
+        f1_idx: 0,
+        f2_idx: 0,
     };
 
-    let ts = if is_simple_surface(k, s1) && is_simple_surface(k, s2) {
+    let ts: Vec<f64> = if is_simple_surface(k, s1) && is_simple_surface(k, s2) {
         (0..SIMPLE_SAMPLES)
             .map(|i| {
                 let frac = i as f64 / (SIMPLE_SAMPLES - 1) as f64;
@@ -996,42 +926,28 @@ pub(crate) fn edge_dihedral_angle_samples(
             })
             .collect()
     } else {
-        let (Some(cb), Some(t1b), Some(t2b), Some((s1u, s1v)), Some((s2u, s2v))) = (
-            curve_breaks(k, &curve, interval),
-            curve_breaks(k, trim1, interval),
-            curve_breaks(k, trim2, interval),
-            surface_uv_knots(k, s1),
-            surface_uv_knots(k, s2),
-        ) else {
-            return Ok(EdgeAngle::Unknown);
-        };
-
-        let mut base_breaks = Vec::with_capacity(2 + cb.len() + t1b.len() + t2b.len());
-        base_breaks.extend_from_slice(&cb);
-        base_breaks.extend_from_slice(&t1b);
-        base_breaks.extend_from_slice(&t2b);
-        sort_dedup_breaks(&mut base_breaks, interval.min(), interval.max());
-
-        let mut all_breaks = base_breaks.clone();
-        collect_surface_knot_crossings(k, trim1, &base_breaks, &s1u, &s1v, &mut all_breaks)?;
-        collect_surface_knot_crossings(k, trim2, &base_breaks, &s2u, &s2v, &mut all_breaks)?;
-        sort_dedup_breaks(&mut all_breaks, interval.min(), interval.max());
-
-        let spans = all_breaks.len().saturating_sub(1).max(1);
+        let mut breaks = orig_knots;
+        if let Some(t1b) = curve_breaks(k, trim1, interval) {
+            breaks.extend_from_slice(&t1b);
+        }
+        if let Some(t2b) = curve_breaks(k, trim2, interval) {
+            breaks.extend_from_slice(&t2b);
+        }
+        sort_dedup_breaks(&mut breaks, interval.min(), interval.max());
+        let spans = breaks.len().saturating_sub(1).max(1);
         let interior = if spans == 1 { SIMPLE_SAMPLES - 2 } else { SPAN_INTERIOR };
         let steps = interior + 1;
         let mut ts = Vec::with_capacity(spans * steps + 1);
-        for (idx, span) in all_breaks.windows(2).enumerate() {
-            let (a, b) = (span[0], span[1]);
+        for (idx, span) in breaks.windows(2).enumerate() {
+            let (a, b_end) = (span[0], span[1]);
             let start_j = usize::from(idx > 0);
             for j in start_j..=steps {
-                ts.push(a + (b - a) * (j as f64 / steps as f64));
+                ts.push(a + (b_end - a) * (j as f64 / steps as f64));
             }
         }
         ts
     };
 
-    let mut samples = Vec::with_capacity(ts.len());
     for t in ts {
         let q1 = trim1.evaluate_point(k, trim1.natural_interval().clamp_value(t))?;
         let q2 = trim2.evaluate_point(k, trim2.natural_interval().clamp_value(t))?;
@@ -1039,7 +955,7 @@ pub(crate) fn edge_dihedral_angle_samples(
         let n2 = oriented_normal(k, b, f2, Point2::new(q2.x, q2.y))?;
         let (l1, l2) = (n1.length(), n2.length());
         if l1 <= 1e-30 || l2 <= 1e-30 {
-            return Ok(EdgeAngle::Unclassified);
+            return Ok(None);
         }
         let cos = (n1.dot(n2) / (l1 * l2)).clamp(-1.0, 1.0);
         let ext = cos.acos();
@@ -1053,9 +969,437 @@ pub(crate) fn edge_dihedral_angle_samples(
         } else {
             None
         };
-        samples.push((angle, convex));
+        accept(angle, convex)?;
     }
-    Ok(EdgeAngle::Known(samples))
+    Ok(Some(target))
+}
+
+fn drop_point_on_curve(
+    k: &Kernel,
+    curve: &Curve,
+    ivl: &Extent1d,
+    pt: Point3,
+    guess: Option<f64>,
+    size_hint: f64,
+) -> Result<Option<(f64, Point3, f64)>, BrepError> {
+    if let Some(g) = guess {
+        if let Ok(d) = curve.drop_point(k, ivl, pt, None, 1e-9, Some(g), SolverOperation::Minimize) {
+            if d.success && d.distance <= size_hint * 1.15 {
+                let q = curve.evaluate_point(k, d.parameter)?;
+                return Ok(Some((d.parameter, q, d.distance)));
+            }
+        }
+    }
+    let d = curve.drop_point(k, ivl, pt, None, 1e-9, None, SolverOperation::Minimize)?;
+    if !d.success {
+        return Ok(None);
+    }
+    let q = curve.evaluate_point(k, d.parameter)?;
+    Ok(Some((d.parameter, q, d.distance)))
+}
+
+fn closest_on_extended_carrier(curve: &Curve, p: Point3) -> Option<(Point3, f64)> {
+    match curve.kind() {
+        CurveKind::Line(l) => {
+            let c = l.canonical_unit();
+            let q = c.point + c.vector * (p - c.point).dot(c.vector);
+            Some((q, (p - q).length()))
+        }
+        CurveKind::Ellipse(e) => {
+            let c = e.canonical();
+            if (c.radius_x - c.radius_y).abs() <= 1e-12 * c.radius_x.max(1.0) {
+                let rel = p - c.position.origin();
+                let ux = rel.dot(c.position.x_axis());
+                let uy = rel.dot(c.position.y_axis());
+                let rad = ux.hypot(uy);
+                if rad > 1e-12 {
+                    let q = c.position.origin()
+                        + c.position.x_axis() * (c.radius_x * ux / rad)
+                        + c.position.y_axis() * (c.radius_x * uy / rad);
+                    return Some((q, (p - q).length()));
+                }
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+fn distance_to_old_face(
+    k: &Kernel,
+    face: &ChamferOldFace,
+    pt: Point3,
+    guess_uv: &mut Option<Point2>,
+) -> Result<f64, BrepError> {
+    if let Some((p0, n)) = face.plane {
+        return Ok((pt - p0).dot(n).abs());
+    }
+    let opts = DropPointOptions { guess_uv: *guess_uv, ..Default::default() };
+    if let Ok(d) = face.surface.drop_point::<NoObject>(k, pt, &face.uv_domain, &opts) {
+        if d.success && d.gap < 1e-4 {
+            *guess_uv = Some(d.result_uv);
+            return Ok(d.gap);
+        }
+    }
+    let d = face
+        .surface
+        .drop_point::<NoObject>(k, pt, &face.uv_domain, &DropPointOptions::default())?;
+    if d.success {
+        *guess_uv = Some(d.result_uv);
+        Ok(d.gap)
+    } else {
+        Ok(f64::INFINITY)
+    }
+}
+
+fn old_face_outward_normal(
+    k: &Kernel,
+    face: &ChamferOldFace,
+    uv: Point2,
+) -> Result<Option<Vec3>, BrepError> {
+    if let Some((_, n)) = face.plane {
+        return Ok(Some(n));
+    }
+    let (_, du, dv) = face.surface.evaluate_1st_derivatives(k, uv, false, false)?;
+    let n = du.cross(dv);
+    let nl = n.length();
+    if nl <= 1e-30 {
+        return Ok(None);
+    }
+    let unit = n * (1.0 / nl);
+    Ok(Some(if face.outward { unit } else { -unit }))
+}
+
+/// Snapshot all faces of `b` before `blend` and bind each `ChamferTarget`'s `f1_idx`/`f2_idx`.
+pub(crate) fn snapshot_chamfer_faces(
+    k: &Kernel,
+    b: &mut Body,
+    mut targets: Vec<ChamferTarget>,
+) -> Result<ChamferSnapshot, BrepError> {
+    let face_ids = brep::p1::faces(b, None)?;
+    let mut faces = Vec::with_capacity(face_ids.len());
+    let mut id_to_idx: HashMap<FaceId, usize> = HashMap::with_capacity(face_ids.len());
+    for f in face_ids {
+        let Some(surface) = b.face(f)?.surface.clone() else { continue };
+        let uv_domain = b.face(f)?.uv_domain;
+        let outward = material_use(b, f)?.1;
+        let plane = if matches!(surface.kind(), SurfaceKind::Plane(_)) {
+            let (p0, du, dv) =
+                surface.evaluate_1st_derivatives(k, uv_domain.mid(), false, false)?;
+            let n = du.cross(dv);
+            let nl = n.length();
+            if nl > 1e-30 {
+                let unit = n * (1.0 / nl);
+                Some((p0, if outward { unit } else { -unit }))
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        let bb = face_bounding_box(k, b, f, false)?;
+        let (lo, hi) = (bb.min(), bb.max());
+        let idx = faces.len();
+        faces.push(ChamferOldFace {
+            surface,
+            uv_domain,
+            outward,
+            plane,
+            bbox_min: [lo.x, lo.y, lo.z],
+            bbox_max: [hi.x, hi.y, hi.z],
+        });
+        id_to_idx.insert(f, idx);
+    }
+    targets.retain_mut(|t| {
+        if let (Some(&i1), Some(&i2)) = (id_to_idx.get(&t.f1_id), id_to_idx.get(&t.f2_id)) {
+            t.f1_idx = i1;
+            t.f2_idx = i2;
+            true
+        } else {
+            false
+        }
+    });
+    Ok(ChamferSnapshot { faces, targets })
+}
+
+fn face_sample_and_normal(
+    k: &Kernel,
+    b: &mut Body,
+    f: FaceId,
+) -> Result<Option<(Point3, Vec3)>, BrepError> {
+    let Some(surface) = b.face(f)?.surface.clone() else { return Ok(None) };
+    let uv_domain = b.face(f)?.uv_domain;
+    let p_int = match face_internal_point(k, b, f) {
+        Ok(p) => p,
+        Err(_) => surface.evaluate_point(k, uv_domain.mid())?,
+    };
+    let uv = if matches!(surface.kind(), SurfaceKind::Plane(_)) {
+        uv_domain.mid()
+    } else if let Ok(d) =
+        surface.drop_point::<NoObject>(k, p_int, &uv_domain, &DropPointOptions::default())
+    {
+        if d.success { d.result_uv } else { uv_domain.mid() }
+    } else {
+        uv_domain.mid()
+    };
+    let n = oriented_normal(k, b, f, uv)?;
+    let nl = n.length();
+    if nl <= 1e-30 {
+        return Ok(None);
+    }
+    Ok(Some((p_int, n * (1.0 / nl))))
+}
+
+fn matches_old_face(
+    k: &Kernel,
+    old: &ChamferOldFace,
+    p_int: Point3,
+    n_after: Vec3,
+    pad: f64,
+) -> Result<bool, BrepError> {
+    const MATCH_DIST: f64 = 1e-5;
+    const MATCH_COS: f64 = 0.99999; // ~0.25 degrees; survives blend unchanged (<1e-10), never matches a bevel
+
+    if p_int.x < old.bbox_min[0] - pad
+        || p_int.x > old.bbox_max[0] + pad
+        || p_int.y < old.bbox_min[1] - pad
+        || p_int.y > old.bbox_max[1] + pad
+        || p_int.z < old.bbox_min[2] - pad
+        || p_int.z > old.bbox_max[2] + pad
+    {
+        return Ok(false);
+    }
+    if let Some((p0, n_old)) = old.plane {
+        return Ok((p_int - p0).dot(n_old).abs() <= MATCH_DIST && n_old.dot(n_after) >= MATCH_COS);
+    }
+    let mut drop_uv: Option<Point2> = None;
+    if let Ok(d) = old
+        .surface
+        .drop_point::<NoObject>(k, p_int, &old.uv_domain, &DropPointOptions::default())
+    {
+        if d.success && d.gap <= MATCH_DIST {
+            drop_uv = Some(d.result_uv);
+        }
+    }
+    if drop_uv.is_none() {
+        if let Ok(nat) = old.surface.natural_uv_domain_with_nurb(k) {
+            if let Ok(d) =
+                old.surface.drop_point::<NoObject>(k, p_int, &nat, &DropPointOptions::default())
+            {
+                if d.success && d.gap <= MATCH_DIST {
+                    drop_uv = Some(d.result_uv);
+                }
+            }
+        }
+    }
+    let Some(uv) = drop_uv else { return Ok(false) };
+    let Some(n_old) = old_face_outward_normal(k, old, uv)? else { return Ok(false) };
+    Ok(n_old.dot(n_after) >= MATCH_COS)
+}
+
+fn measure_one_rail(
+    k: &Kernel,
+    b: &Body,
+    rail_edge: EdgeId,
+    target: &ChamferTarget,
+    old_face: &ChamferOldFace,
+    size: f64,
+    gap_stop_tol: f64,
+) -> Result<RailStats, BrepError> {
+    const PER_SPAN: usize = 33;
+    let rail_ivl = b.edge(rail_edge)?.interval;
+    let rail_curve = edge::curve(b, rail_edge)?
+        .ok_or_else(|| BrepError::Kernel("a rail edge without a curve".into()))?
+        .clone();
+
+    let mut breaks = curve_breaks(k, &rail_curve, rail_ivl).unwrap_or_default();
+    sort_dedup_breaks(&mut breaks, rail_ivl.min(), rail_ivl.max());
+
+    let steps = PER_SPAN - 1;
+    let mut ts = Vec::with_capacity(breaks.len() * steps + target.knots.len() + 2);
+    for (idx, span) in breaks.windows(2).enumerate() {
+        let (a, b_end) = (span[0], span[1]);
+        let start_j = usize::from(idx > 0);
+        for j in start_j..=steps {
+            ts.push(a + (b_end - a) * (j as f64 / steps as f64));
+        }
+    }
+    // Also bring the old edge's interior knots onto the rail curve.
+    for &tk in &target.knots {
+        let qk = target.curve.evaluate_point(k, tk)?;
+        if let Ok(d) = rail_curve.drop_point(
+            k,
+            &rail_ivl,
+            qk,
+            None,
+            1e-9,
+            None,
+            SolverOperation::Minimize,
+        ) {
+            if d.success && d.parameter >= rail_ivl.min() && d.parameter <= rail_ivl.max() {
+                ts.push(d.parameter);
+            }
+        }
+    }
+    ts.sort_by(f64::total_cmp);
+
+    let orig_span = (target.interval.max() - target.interval.min()).abs().max(1.0);
+    let end_eps = 1e-7 * orig_span;
+
+    let mut min_d = f64::INFINITY;
+    let mut max_d = f64::NEG_INFINITY;
+    let mut max_mid_gap = 0.0_f64;
+    let mut prev_t: Option<f64> = None;
+    let mut prev_uv: Option<Point2> = None;
+
+    for &t in &ts {
+        let p = rail_curve.evaluate_point(k, t)?;
+        let Some((tq, q_bounded, d_bounded)) =
+            drop_point_on_curve(k, &target.curve, &target.interval, p, prev_t, size)?
+        else {
+            return Ok(RailStats {
+                min_d: f64::NAN,
+                max_d: f64::NAN,
+                max_mid_gap: f64::NAN,
+            });
+        };
+        prev_t = Some(tq);
+
+        let at_end = (tq - target.interval.min()).abs() <= end_eps
+            || (tq - target.interval.max()).abs() <= end_eps;
+        let (q_use, d_use) = if at_end {
+            if let Some((qe, de)) = closest_on_extended_carrier(&target.curve, p) {
+                (qe, de)
+            } else {
+                (q_bounded, d_bounded)
+            }
+        } else {
+            (q_bounded, d_bounded)
+        };
+        min_d = min_d.min(d_use);
+        max_d = max_d.max(d_use);
+
+        let mid = Point3::new(
+            0.5 * (p.x + q_use.x),
+            0.5 * (p.y + q_use.y),
+            0.5 * (p.z + q_use.z),
+        );
+        let gap = distance_to_old_face(k, old_face, mid, &mut prev_uv)?;
+        max_mid_gap = max_mid_gap.max(gap);
+        if !gap.is_finite() || gap > gap_stop_tol {
+            break;
+        }
+    }
+
+    Ok(RailStats { min_d, max_d, max_mid_gap })
+}
+
+fn merge_rail_stats(acc: Option<RailStats>, next: RailStats) -> RailStats {
+    let Some(a) = acc else { return next };
+    RailStats {
+        min_d: a.min_d.min(next.min_d),
+        max_d: a.max_d.max(next.max_d),
+        max_mid_gap: a.max_mid_gap.max(next.max_mid_gap),
+    }
+}
+
+/// Measure both built rails of every chamfered edge against its pre-chamfer edge and faces
+/// (decision N-477 (a)).
+pub(crate) fn measure_chamfer_rails(
+    k: &Kernel,
+    b: &mut Body,
+    snap: &ChamferSnapshot,
+    size: f64,
+    gap_stop_tol: f64,
+) -> Result<Vec<TargetRailStats>, BrepError> {
+    let mut results: Vec<TargetRailStats> = (0..snap.targets.len())
+        .map(|_| TargetRailStats { rail1: None, rail2: None })
+        .collect();
+
+    // Classify every post-blend face geometrically against the pre-blend faces.
+    let pad = size * 2.0 + 1e-2;
+    let after_faces = brep::p1::faces(b, None)?;
+    let mut matched_old: HashMap<FaceId, Vec<usize>> = HashMap::with_capacity(after_faces.len());
+    for f in after_faces {
+        let mut hits = Vec::new();
+        if let Some((p_int, n_after)) = face_sample_and_normal(k, b, f)? {
+            for (idx, old) in snap.faces.iter().enumerate() {
+                if matches_old_face(k, old, p_int, n_after, pad)? {
+                    hits.push(idx);
+                }
+            }
+        }
+        matched_old.insert(f, hits);
+    }
+    let is_new = |f: FaceId| matched_old.get(&f).is_some_and(Vec::is_empty);
+
+    // Map every new face to its edges shared with surviving pre-blend faces.
+    let mut new_face_edges: HashMap<FaceId, Vec<(EdgeId, FaceId)>> = HashMap::new();
+    for e in brep::p1::edges(b, None)? {
+        let uses = edge_material_faces(b, e)?;
+        if uses.len() != 2 {
+            continue;
+        }
+        let (fa, fb) = (uses[0].1, uses[1].1);
+        match (is_new(fa), is_new(fb)) {
+            (true, false) => new_face_edges.entry(fa).or_default().push((e, fb)),
+            (false, true) => new_face_edges.entry(fb).or_default().push((e, fa)),
+            _ => {}
+        }
+    }
+
+    for (_new_face, adj) in new_face_edges {
+        let mut old_set: HashSet<usize> = HashSet::new();
+        for &(_, rf) in &adj {
+            if let Some(ms) = matched_old.get(&rf) {
+                old_set.extend(ms.iter().copied());
+            }
+        }
+        // Match this chamfer face to the target whose two original faces both bound it.
+        let mut best_ti: Option<(usize, f64)> = None;
+        for (ti, t) in snap.targets.iter().enumerate() {
+            if !(old_set.contains(&t.f1_idx) && old_set.contains(&t.f2_idx)) {
+                continue;
+            }
+            // Pick closest target curve when multiple targets share the same (f1, f2) pair
+            // (e.g., two straight edges where one plane cuts a cylinder wall).
+            let mut sum_d = 0.0;
+            let mut cnt = 0usize;
+            for &(re, rf) in &adj {
+                let Some(ms) = matched_old.get(&rf) else { continue };
+                if !ms.contains(&t.f1_idx) && !ms.contains(&t.f2_idx) {
+                    continue;
+                }
+                if let Some(rc) = edge::curve(b, re)? {
+                    let mid_p = rc.evaluate_point(k, b.edge(re)?.interval.mid())?;
+                    if let Ok(Some((_, _, d))) =
+                        drop_point_on_curve(k, &t.curve, &t.interval, mid_p, None, size)
+                    {
+                        sum_d += d;
+                        cnt += 1;
+                    }
+                }
+            }
+            let score = if cnt > 0 { sum_d / cnt as f64 } else { f64::INFINITY };
+            if best_ti.is_none_or(|(_, best)| score < best) {
+                best_ti = Some((ti, score));
+            }
+        }
+        let Some((ti, _)) = best_ti else { continue };
+        let t = &snap.targets[ti];
+        for &(re, rf) in &adj {
+            let Some(ms) = matched_old.get(&rf) else { continue };
+            if ms.contains(&t.f1_idx) {
+                let st = measure_one_rail(k, b, re, t, &snap.faces[t.f1_idx], size, gap_stop_tol)?;
+                results[ti].rail1 = Some(merge_rail_stats(results[ti].rail1.take(), st));
+            } else if ms.contains(&t.f2_idx) {
+                let st = measure_one_rail(k, b, re, t, &snap.faces[t.f2_idx], size, gap_stop_tol)?;
+                results[ti].rail2 = Some(merge_rail_stats(results[ti].rail2.take(), st));
+            }
+        }
+    }
+
+    Ok(results)
 }
 
 /// A face's surface kind, and its outward normal when it is flat.
