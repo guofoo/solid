@@ -351,6 +351,26 @@ fn one_place_hands_events_to_the_widgets() {
     assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "dispatch_panel_event".to_owned())]);
 }
 
+/// Law U (fieldundo1, N-457): a field enters the panel's texts in one place,
+/// `publish_panel_text`, where a field given to another binding starts with an empty history;
+/// the door opens the visits of those fields alone. A second place that put a field there
+/// would hold a field whose history nobody emptied.
+#[test]
+fn one_place_puts_a_field_in_the_panels_texts() {
+    let mut sites = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact = code.split_whitespace().collect::<String>();
+        for call in ["texts.insert(", "texts.entry(", "texts.extend("] {
+            for (at, _) in compact.match_indices(call) {
+                let function = compact[..at].rsplit_once("fn").unwrap().1.split('(').next().unwrap();
+                sites.push((path.strip_prefix(root()).unwrap().to_owned(), function.to_owned()));
+            }
+        }
+    }
+    assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "publish_panel_text".to_owned())]);
+}
+
 /// N-382. One private maker, called on creation, by the checked transition
 /// and by the single fixture constructor. A second literal anywhere fails.
 #[test]
