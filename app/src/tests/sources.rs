@@ -391,6 +391,7 @@ fn every_reader_of_a_tap_count_is_known() {
         readers,
         [
             ("app/src/actions.rs", 5),
+            ("app/src/dimensions/ask_table.rs", 1), // Win::click asks the viewport test helper.
             ("app/src/edit_gate/tests/entries.rs", 3),
             ("app/src/editor_entry/tests/transition.rs", 1),
             ("app/src/editor_entry/tests.rs", 4),
