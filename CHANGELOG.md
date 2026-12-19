@@ -665,7 +665,12 @@ references needs a version of Solid that reads file version 46.
 - A row placed on a copy in an earlier version still opens where that version
   drew it. It can jump when you change Keep original or stay behind when you
   edit the repeat. Pick its face again in this version before changing the
-  repeat to make the row follow its copy.
+  repeat to make the row follow its copy. This also applies when Solid converts
+  an older Hole entry saved as an offset, an anchor or the face centre.
+- When you mirror across a face and the two halves fuse, Solid can merge
+  their flat faces and name a pick on the copy after the original. Untick
+  Keep original and a later sketch can say “the end of Extrude 2 is gone”
+  even though the copy’s face is still there (`mirrorfuse1`).
 
 ## v0.34.5: repairs (2026-12-14)
 
