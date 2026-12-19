@@ -22,6 +22,7 @@ struct Row {
     id: ItemId,
     name: String,
     left: bool,
+    forgotten: bool,
     kind: &'static str,
     phrase: &'static str,
 }
@@ -45,8 +46,11 @@ struct Ledger {
 
 impl Ledger {
     fn hole(&self) -> String {
-        let mut hole = format!("{} at Point 4", self.rows[1].label());
-        for row in &self.rows[2..] {
+        let mut hole = self.rows[1].label();
+        if !self.rows[1].forgotten {
+            hole.push_str(" at Point 4");
+        }
+        for row in self.rows[2..].iter().filter(|row| !row.forgotten) {
             hole.push_str(&format!(", {} {}", row.phrase, row.label()));
         }
         hole
@@ -54,24 +58,37 @@ impl Ledger {
 
     fn edge(&self) -> String {
         let mut top = self.rows[0].label();
-        if self.whole {
+        if self.whole && !self.rows[2].forgotten {
             top.push_str(&format!(", copy 3 of {}", self.rows[2].label()));
         }
         format!("edge at {top} top / {} wall", self.hole())
     }
 
-    // Save hands this sentence to a reader that will discard the kinds.
-    // Without a removed repeat the file still carries the old description.
-    fn saved(&self) -> String {
-        if self.rows[1..].iter().any(|r| r.left) {
+    // An older writer keeps the owners but loses every departed kind.
+    // A subsequent removal here can supply a new record of its own.
+    fn after_older_save(&self) -> Self {
+        let mut book = self.clone();
+        for row in &mut book.rows[1..] {
+            row.forgotten = row.left;
+        }
+        book
+    }
+
+    fn rim(&self) -> String {
+        if self.rows[1..].iter().any(|r| r.left && !r.forgotten) {
             self.edge()
+        } else if self.rows[1].left {
+            format!("the round rim at {}", self.edge())
         } else {
-            self.at_loss.clone()
+            format!("the rim of {}", self.hole())
         }
     }
 
     fn support(&self) -> String {
         assert!(self.whole && self.rows[2].left);
+        if self.rows[2].forgotten {
+            return format!("the top of {}", self.rows[0].label());
+        }
         format!(
             "the top of {}, copy 3 of {}",
             self.rows[0].label(),
@@ -144,6 +161,7 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
         kind,
         phrase,
         left: false,
+        forgotten: false,
     };
     let mut rows = vec![row(stock, "Box 1", "", ""), row(root, "Hole 1", "sketch_points", "")];
     assert_eq!(d.item(root).unwrap().kind.repeat_kind(), RepeatKind::SketchPoints);
@@ -371,11 +389,7 @@ impl Table {
         }
         let (id, slot) = match holder {
             Holder::Dimension(id, label) => {
-                let rim = if book.failed() {
-                    book.edge()
-                } else {
-                    format!("the rim of {}", book.hole())
-                };
+                let rim = book.rim();
                 self.compare(
                     at,
                     "dimension",
@@ -399,11 +413,7 @@ impl Table {
             }
         };
         let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
-        // A snapshot need not rewrite its picks on rename. Check the actual
-        // description on disk below, and at every reopen in the walk.
-        if pick.removed_repeats.is_empty() {
-            self.compare(at, "saved", &pick.description, &book.at_loss);
-        }
+        self.compare(at, "stored", &pick.description, &book.at_loss);
         self.compare(at, "pick", &d.pick_description(pick), &book.edge());
     }
 
@@ -461,12 +471,6 @@ impl Table {
                 let back = Document::from_json(&file).unwrap();
                 files.prefixes += 1;
                 files.bad_prefixes += usize::from(files.bad_files.contains(&file));
-                let (id, slot) = match holder {
-                    Holder::Chamfer(id) => (id, 0),
-                    Holder::Dimension(id, _) => (id, 1),
-                };
-                let pick = back.item(id).unwrap().pick_names[slot].as_ref().unwrap();
-                self.compare(&path, "reopened description", &pick.description, &next.saved());
                 self.read(&back, holder, &next, &format!("{path} reopened"), engine, files);
                 self.walk(&d, holder, &next, name, depth + 1, &path, engine, files);
             }
@@ -586,8 +590,7 @@ impl Files {
         self.written.compare(at, "first save", &bytes, file);
         let mut same = true;
         for item in d.items() {
-            let mut expected = item.pick_names.clone();
-            for (slot, name) in expected.iter_mut().enumerate() {
+            for (slot, name) in item.pick_names.iter().enumerate() {
                 let Some(pick) = name else { continue };
                 if pick.removed_repeats.is_empty() {
                     continue;
@@ -595,16 +598,17 @@ impl Files {
                 self.described += 1;
                 let words = match (holder, slot) {
                     (Holder::Dimension(_, _), 0) => book.support(),
-                    _ => book.saved(),
+                    _ => book.edge(),
                 };
                 let shown = d.pick_description(pick);
                 self.written.compare(at, "shown at Save", &shown, &words);
                 let saved = back.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
                 self.written
-                    .compare(at, "description on disk", &saved.description, &shown);
-                pick.description = words;
+                    .compare(at, "description on disk", &saved.description, &pick.description);
             }
-            same &= back.item(item.id).is_some_and(|other| expected == other.pick_names);
+            same &= back
+                .item(item.id)
+                .is_some_and(|other| item.pick_names == other.pick_names);
         }
         self.written
             .compare(at, "pick records", if same { "equal" } else { "changed" }, "equal");
@@ -624,6 +628,7 @@ impl Files {
         assert!(!old.contains("\"removed_repeats\""));
         let returned = Document::from_json(&old).unwrap();
         self.returned.compare(at, "older Save", &returned.to_json(), &old);
+        let older = book.after_older_save();
         for item in d.items() {
             for (slot, name) in item.pick_names.iter().enumerate() {
                 let Some(pick) = name else { continue };
@@ -631,21 +636,17 @@ impl Files {
                     continue;
                 }
                 let after = returned.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
-                self.returned.compare(
-                    at,
-                    "returned description",
-                    &after.description,
-                    &d.pick_description(pick),
-                );
-                self.returned.compare(
-                    at,
-                    "shown on return",
-                    &returned.pick_description(after),
-                    &d.pick_description(pick),
-                );
+                self.returned
+                    .compare(at, "returned description", &after.description, &pick.description);
+                let expected = match (holder, slot) {
+                    (Holder::Dimension(_, _), 0) => older.support(),
+                    _ => older.edge(),
+                };
+                self.returned
+                    .compare(at, "shown on return", &returned.pick_description(after), &expected);
             }
         }
-        read_return(&mut self.returned, &returned, holder, &book.saved(), at, engine);
+        read_return(&mut self.returned, &returned, holder, &older, at, engine);
     }
 
     fn finish(&self) {
@@ -676,14 +677,14 @@ impl Files {
     }
 }
 
-fn read_return(t: &mut Table, d: &Document, holder: Holder, saved: &str, at: &str, engine: &mut MeshEngine) {
+fn read_return(t: &mut Table, d: &Document, holder: Holder, book: &Ledger, at: &str, engine: &mut MeshEngine) {
     let (id, slot) = match holder {
         Holder::Chamfer(id) => {
             // Rebuild the returned file. Never reuse the pre-return answer.
             for ((field, got), want) in ["notice", "caption", "Properties", "picked edge"]
                 .into_iter()
                 .zip(panel(d, id, engine))
-                .zip(expected_edge(saved, true))
+                .zip(expected_edge(&book.edge(), true))
             {
                 t.compare(at, field, &got, &want);
             }
@@ -694,47 +695,52 @@ fn read_return(t: &mut Table, d: &Document, holder: Holder, saved: &str, at: &st
                 at,
                 "dimension",
                 &d.sketch_constraint_name(id, label).unwrap_or_default(),
-                &format!("Distance Point 1 to the centre of {saved} = 9 mm"),
+                &format!("Distance Point 1 to the centre of {} = 9 mm", book.rim()),
             );
             (id, 1)
         }
     };
     let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
-    t.compare(at, "raw description", &pick.description, saved);
-    t.compare(at, "returned pick", &d.pick_description(pick), saved);
+    t.compare(at, "raw description", &pick.description, &book.at_loss);
+    t.compare(at, "returned pick", &d.pick_description(pick), &book.edge());
 }
 
 #[test]
-fn an_older_save_freezes_the_sentence_through_a_rename_and_another_loss() {
+fn an_older_save_drops_only_the_departed_kinds_through_a_rename_and_another_loss() {
     use RepeatKind::*;
     let mut t = Table::default();
     let mut engine = MeshEngine::new();
     for kinds in [&[LinearRow, Mirror][..], &[Mirror, LinearRow], &[LinearRow]] {
         let whole = kinds.len() == 1;
         for dimension in [false, true] {
-            let (start, holder, mut book) = drawing(kinds, whole, dimension);
+            let (start, holder, initial) = drawing(kinds, whole, dimension);
             let first = if whole { 1 } else { 3 };
             for &label in NAMES {
+                let mut book = initial.clone();
                 let mut d = start.build_snapshot();
                 let row = &mut book.rows[first];
                 d.rename_row(row.id, label).unwrap();
                 row.name = label.into();
                 row.left = true;
                 assert!(d.release(row.id));
-                let saved = book.edge();
+                book.at_loss = book.edge();
                 let mut old = d.to_json();
                 for array in book.records(true, dimension).split('|') {
                     old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
                 }
                 assert!(!old.contains("\"removed_repeats\""));
                 let mut back = Document::from_json(&old).unwrap();
+                let mut older = book.after_older_save();
                 let id = book.rows[2].id;
                 back.rename_row(id, "New row name").unwrap();
-                read_return(&mut t, &back, holder, &saved, "rename", &mut engine);
+                older.rows[2].name = "New row name".into();
+                read_return(&mut t, &back, holder, &older, "rename", &mut engine);
                 assert!(back.release(id));
-                read_return(&mut t, &back, holder, &saved, "later loss", &mut engine);
+                older.rows[2].left = true;
+                older.at_loss = older.edge();
+                read_return(&mut t, &back, holder, &older, "later loss", &mut engine);
                 let twice = Document::from_json(&back.to_json()).unwrap();
-                read_return(&mut t, &twice, holder, &saved, "reopened", &mut engine);
+                read_return(&mut t, &twice, holder, &older, "reopened", &mut engine);
             }
         }
     }
@@ -825,4 +831,104 @@ fn an_original_and_a_copy_on_the_same_finish_keep_separate_records() {
             assert_eq!(pick.removed_repeats.contains_key(&row), index == 1);
         }
     }
+}
+
+// BP's two reflected supports. A mirror in the Top plane turns a
+// generating bottom into the picked top, and the other way round.
+#[test]
+fn a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save() {
+    let dir = crate::tests::temp_place::TempPlace::new("mirror-side");
+    let path = dir.join("support.solid");
+    let mut t = Table::default();
+    for (y, side, first, removed, returned) in [
+        (
+            50.,
+            1.,
+            "the top of Box 1, the copy of Mirror 1",
+            "the top of Box 1, the copy of Mirror 1 (removed)",
+            "the top of Box 1",
+        ),
+        (
+            -50.,
+            -1.,
+            "the bottom of Box 1, the copy of Mirror 1",
+            "the bottom of Box 1, the copy of Mirror 1 (removed)",
+            "the bottom of Box 1",
+        ),
+    ] {
+        let mut state = State::default();
+        let d = &mut state.doc;
+        let stock = d.add(ShapeKind::Box);
+        d.set_position(stock, [0., -40. * side, 0.]);
+        let mirror = d.mirror_with_mode(stock, Plane3::Xz, 0., true, true).unwrap();
+        let mesh = MeshEngine::new().build(&d.tagged_solid_of(mirror).unwrap()).unwrap();
+        let face = mesh.face_at([0., y, 0.], [0., side, 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let id = d.add_sketch(plane);
+        d.attach_sketch(id, mirror, name, grid, plane, (frame.position, frame.rotation))
+            .unwrap();
+        d.try_sketch_add(
+            id,
+            solid_engine::Outline::Circle {
+                center: [0.; 2],
+                radius: 4.,
+            },
+        )
+        .unwrap();
+        for (stage, text, heading) in [
+            ("picked", first, first),
+            ("removed", removed, removed),
+            ("undo", first, first),
+            ("redo", removed, removed),
+            ("returned", removed, returned),
+        ] {
+            let d = &mut state.doc;
+            match stage {
+                "removed" => assert!(d.release(mirror)),
+                "undo" => assert!(d.undo()),
+                "redo" => assert!(d.redo()),
+                "returned" => {
+                    let key = r#","removed_repeats":[[2,"Mirror 1","mirror"]]"#;
+                    let bytes = std::fs::read_to_string(&path).unwrap();
+                    assert_eq!(bytes.matches(key).count(), 1);
+                    *d = Document::from_json(&bytes.replace(key, "")).unwrap();
+                }
+                _ => (),
+            }
+            let at = format!("Y={y} {stage}");
+            t.compare(
+                &at,
+                "stored",
+                &d.item(id).unwrap().pick_names[0].as_ref().unwrap().description,
+                text,
+            );
+            d.save(&path).unwrap();
+            let bytes = std::fs::read_to_string(&path).unwrap();
+            let mut back = Document::open(&path).unwrap();
+            t.compare(
+                &at,
+                "file",
+                &back.item(id).unwrap().pick_names[0].as_ref().unwrap().description,
+                text,
+            );
+            back.save(&path).unwrap();
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
+            t.compare(
+                &at,
+                "heading",
+                &state.size_heading(state.doc.item(id).unwrap()),
+                &format!("Sketch on {heading}"),
+            );
+        }
+    }
+    assert_eq!(t.cells, 30);
+    assert_eq!(
+        t.wrong,
+        0,
+        "{} of {} wrong\n{}",
+        t.wrong,
+        t.cells,
+        t.examples.join("\n")
+    );
 }

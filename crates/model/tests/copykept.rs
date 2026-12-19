@@ -1,6 +1,6 @@
 //! copysay1, round 2 (N-397): when a repeat leaves while a pick on one of its copies stays, the
 //! words kept for that pick are the one maker's, with the repeat's kind and name as they are at
-//! that moment. A file that arrives with the repeat already gone keeps its words as saved.
+//! that moment. A missing repeat without a record leaves its copy out of the displayed words.
 //!
 //! The table: the closed list of ways a repeat leaves with such a pick staying ([`Way`]), by every
 //! kind of row that holds a saved pick ([`Holder`]), by two repeats (a grid of 2 by 2 and a kept
@@ -169,7 +169,7 @@ fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, no
     let back = Document::from_json(&d.to_json()).unwrap();
     t.eq(cell, "the notice, reopened", Some(notices(&back)), &gone);
     t.eq(cell, "Properties, reopened", shown(&back, holder), &removed);
-    t.eq(cell, "stored, reopened", stored(&back, holder), removed);
+    t.eq(cell, "stored, reopened", stored(&back, holder), &stored_after_loss(removed, way));
 }
 const AFTER: usize = 10;
 
@@ -198,8 +198,8 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         assert!(d.release(4), "{cell}: Remove Feature on the row");
         after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall", &before, Way::RemoveFeature);
     }
-    // A file that arrives with the repeat already gone (removed by an earlier version) has only
-    // its saved words, and they stay as saved, that version's number among them.
+    // An earlier writer left the old number in the file. The rows that
+    // remain still name the edge, without the lost grid.
     {
         let cell = "a file whose grid an earlier version removed";
         // The same file after `main` removed the grid alone and saved it (review BP's
@@ -208,8 +208,9 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         let old = "Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)";
         let back = Document::from_json(&d.to_json()).unwrap();
         t.eq(cell, "saved again", stored(&back, 5), old);
-        t.eq(cell, "Properties", shown(&d, 5), &format!("{old} (owner removed)"));
-        t.eq(cell, "the notice", Some(notices(&d)), &failure(Holder::Chamfer, &format!("{old} (owner removed)"), false));
+        let edge = "Extrude 1 edge (Line 2 / end)";
+        t.eq(cell, "Properties", shown(&d, 5), edge);
+        t.eq(cell, "the notice", Some(notices(&d)), &failure(Holder::Chamfer, edge, false));
     }
     t.end(2 * (1 + AFTER) + 3);
 }
@@ -276,11 +277,13 @@ const FIRST_LOSS: &str = r#"{
 }"#;
 
 #[test]
-fn an_unrecorded_repeat_leaves_only_the_whole_earlier_sentence() {
+fn a_missing_kind_does_not_hide_the_remaining_rows() {
     let mut t = Table { cells: 0, faults: vec![] };
     let mut d = Document::from_json(FIRST_LOSS).unwrap();
     let old = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 wall";
-    let said = format!("{old} (owner removed)");
+    let before = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall";
+    let renamed = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs wall";
+    let lost = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall";
     for stage in ["opened", "renamed", "removed", "undo", "redo", "reopened"] {
         match stage {
             "opened" => (),
@@ -291,11 +294,14 @@ fn an_unrecorded_repeat_leaves_only_the_whole_earlier_sentence() {
             "reopened" => d = Document::from_json(&d.to_json()).unwrap(),
             _ => unreachable!(),
         }
-        // The second loss adds a record. Save now includes the legacy
-        // mark the window shows. N-254 still says it exactly once.
-        t.eq(stage, "saved", stored(&d, 6), if stage == "reopened" { &said } else { old });
-        t.eq(stage, "Properties", shown(&d, 6), &said);
-        t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, &said, false));
+        let (saved, said) = match stage {
+            "opened" => (old, before),
+            "renamed" | "undo" => (old, renamed),
+            _ => (lost, lost),
+        };
+        t.eq(stage, "saved", stored(&d, 6), saved);
+        t.eq(stage, "Properties", shown(&d, 6), said);
+        t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, said, false));
         let line = d.finish_edges(6).unwrap().stored_words(None, solid_model::FinishAnswer::Failed);
         t.eq(stage, "picked edge", Some(line), &format!("1 edge picked: {said}. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails"));
     }
@@ -396,6 +402,16 @@ fn removed_words(repeat: Repeat, holder: Holder, label: &str, way: Way) -> Strin
         format!("the top of Extrude 1 (removed), {}", repeat.copy(&label))
     } else {
         words(repeat, holder.edge(), &label)
+    }
+}
+
+// Only Sketch and Plane can survive deletion of the entire part. Their
+// supports still have the picked normal, even with the Extrude gone.
+fn stored_after_loss(removed: &str, way: Way) -> String {
+    if way == Way::DeletePart {
+        removed.replacen("the top of Extrude 1", "the end of Extrude 1", 1)
+    } else {
+        removed.to_owned()
     }
 }
 
@@ -533,7 +549,7 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 leave(&mut d, way, row).unwrap();
                 d.end_group();
                 let gone = removed_words(Repeat::Grid, holder, "Stops", way);
-                t.eq(&cell, "saved on removal", stored(&d, id), &gone);
+                t.eq(&cell, "saved on removal", stored(&d, id), &stored_after_loss(&gone, way));
                 t.eq(&cell, "Properties", shown(&d, id), &gone);
                 t.eq(&cell, "notice", Some(notices(&d)), &failure(holder, &gone, way == Way::DeletePart));
                 assert!(d.undo());
@@ -541,7 +557,7 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 assert!(d.redo());
                 t.eq(&cell, "Redo", shown(&d, id), &gone);
                 let back = Document::from_json(&d.to_json()).unwrap();
-                t.eq(&cell, "reopened", stored(&back, id), &gone);
+                t.eq(&cell, "reopened", stored(&back, id), &stored_after_loss(&gone, way));
             }
         }
     }
@@ -604,7 +620,7 @@ fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     for (at, doc) in [("changed sentence", &d), ("reopened", &back)] {
         t.eq(at, "shown", shown(doc, 5), two);
         t.eq(at, "notice", Some(notices(doc)), &failure(Holder::Chamfer, two, false));
-        t.eq(at, "stored", stored(doc, 5), if at == "reopened" { two } else { "earlier sentence" });
+        t.eq(at, "stored", stored(doc, 5), "earlier sentence");
     }
     t.end(12);
 }

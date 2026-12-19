@@ -74,13 +74,8 @@ fn read_cell(
     check("unknown", d.unknown_fields(), None::<&str>, &mut faults);
     let mut read = |stage: &str, doc: &Document| {
         let got = &doc.item(id).unwrap().pick_names;
-        let mut want = expected.item(id).unwrap().pick_names.clone();
-        if stage == "saved" {
-            for pick in want.iter_mut().flatten().filter(|p| !p.removed_repeats.is_empty()) {
-                pick.description = words.to_owned();
-            }
-        }
-        if got != &want {
+        let want = &expected.item(id).unwrap().pick_names;
+        if got != want {
             faults.push(format!("{stage} changed the pick: {got:?}, expected {want:?}"));
         }
         check("bodies", &bodies(doc), &before, &mut faults);
@@ -165,13 +160,15 @@ fn bad_entries_leave_the_named_pick_and_every_body_alone() {
                 control.clone()
             };
             let expected = Document::from_json(&good).unwrap();
-            let said = if owners.is_empty() {
-                format!("{words} (owner removed)")
+            let said = if keep {
+                words.as_str()
+            } else if holder.edge() {
+                "Extrude 1 edge (Line 2 / end)"
             } else {
-                words.clone()
+                "the end of Extrude 1"
             };
             cells += 1;
-            if let Err(e) = read_cell(holder, id, &raw, &control, &expected, &said, &path) {
+            if let Err(e) = read_cell(holder, id, &raw, &control, &expected, said, &path) {
                 wrong.push(format!("{holder:?} {case} {bad}: {e}"));
             }
         }
@@ -198,7 +195,7 @@ fn a_bad_kind_cannot_move_a_chamfer_to_the_other_bore() {
     let volume = chamfer.mesh.as_ref().unwrap();
     assert!(volume.0);
     assert_eq!(format!("{:.3}", volume.1.parse::<f64>().unwrap()), "47849.204");
-    let words = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall";
+    let words = "edge at Box 1 top / Hole 1 at Point 4 wall";
     read_cell(Holder::Chamfer, 5, bad, bare, &base, words, &dir.join("bore.solid")).unwrap();
 }
 
@@ -295,7 +292,7 @@ fn a_loss_replaces_stale_records_in_memory_even_before_save() {
 }
 
 #[test]
-fn older_builds_return_the_mark_inside_the_name_intact() {
+fn an_older_save_keeps_the_literal_name_only_in_the_stored_sentence() {
     // BP's four old-{main,tag}-{collision,entire} saves. The two
     // readers produced byte-identical files for each of the two names.
     let mut table = Table {
@@ -310,9 +307,10 @@ fn older_builds_return_the_mark_inside_the_name_intact() {
         ("(owner removed)", include_str!("returned-entire.solid.unchecked")),
     ] {
         let d = Document::from_json(file).unwrap();
-        let words = format!("edge at Box 1 top / Hole 1 at Point 4, copy 3 of {label} (removed) wall");
-        table.eq(label, "pick", shown(&d, 5), &words);
-        table.eq(label, "saved", stored(&d, 5), &words);
+        let saved = format!("edge at Box 1 top / Hole 1 at Point 4, copy 3 of {label} (removed) wall");
+        let words = "edge at Box 1 top / Hole 1 at Point 4 wall";
+        table.eq(label, "pick", shown(&d, 5), words);
+        table.eq(label, "saved", stored(&d, 5), &saved);
         table.eq(
             label,
             "notice",
@@ -373,9 +371,9 @@ fn a_live_slot_has_no_removed_repeat_but_an_edge_end_can_have_one() {
 }
 
 #[test]
-fn a_returned_piece_keeps_the_side_that_named_the_copy() {
+fn a_returned_piece_names_the_border_without_the_lost_kind() {
     // Exercise the file's single-face "piece" form. Only the bordering
-    // face carries the slot. The maker usually omits an unknown border.
+    // face carries the slot. The face remains known after the kind is lost.
     let (mut d, row, id) = made(Repeat::Grid, Holder::Shell, Saved::RenamedSince);
     let mut names = d.item(id).unwrap().pick_names.clone();
     let p = names[0].as_mut().unwrap();
@@ -390,13 +388,17 @@ fn a_returned_piece_keeps_the_side_that_named_the_copy() {
         .replace(r#","removed_repeats":[[3,"Locating lugs","linear_grid"]]"#, "");
     assert!(!old.contains("removed_repeats"));
     let back = Document::from_json(&old).unwrap();
-    assert_eq!(shown(&back, id).as_deref(), Some(said));
+    assert_eq!(stored(&back, id).as_deref(), Some(said));
+    assert_eq!(
+        shown(&back, id).as_deref(),
+        Some("the end of Extrude 1, the piece beside the end of Extrude 1")
+    );
 }
 
 // BP's fourth read. Rename the stock and a live row in the sentence,
 // then give the old stock name to a different row.
 #[test]
-fn a_save_after_renaming_hands_the_current_sentence_to_an_older_build() {
+fn a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return() {
     let dir = temp_place::TempPlace::new("copy-renames");
     let path = dir.join("copy.solid");
     let mut table = Table {
@@ -428,9 +430,21 @@ fn a_save_after_renaming_hands_the_current_sentence_to_an_older_build() {
                 "Ports at Point 4, copy 3 of Locating lugs (removed)",
             )
         };
-        let mut previous = format!("edge at Box 1 top / {was} wall");
+        let saved = format!("edge at Box 1 top / {was} wall");
+        let mut previous = saved.clone();
+        let returned_words = |stock: &str, renamed: bool| {
+            let detail = match (mirror, renamed) {
+                (true, true) => "Hole 1 at Point 4, copy 3 of Live rails",
+                (true, false) => "Hole 1 at Point 4, copy 3 of Linear Pattern 1",
+                (false, true) => "Ports at Point 4",
+                (false, false) => "Hole 1 at Point 4",
+            };
+            format!("edge at {stock} top / {detail} wall")
+        };
+        let mut previous_return = returned_words("Box 1", false);
         for ((row, name), detail) in [((2, "Base plate"), was), (rename, now), ((1, "Box 1"), now)] {
             let current = format!("edge at Base plate top / {detail} wall");
+            let current_return = returned_words("Base plate", row != 2);
             d.rename_row(row, name).unwrap();
             for (stage, words) in [("rename", &current), ("undo", &previous), ("redo", &current)] {
                 match stage {
@@ -441,16 +455,22 @@ fn a_save_after_renaming_hands_the_current_sentence_to_an_older_build() {
                 let at = format!("holder {holder}, {name} {stage}");
                 table.eq(&at, "shown", shown(&d, holder), words);
                 let back = save_again(&d, &path).unwrap();
-                table.eq(&at, "on disk", stored(&back, holder), words);
+                table.eq(&at, "on disk", stored(&back, holder), &saved);
                 table.eq(&at, "reopened", shown(&back, holder), words);
                 let file = std::fs::read_to_string(&path).unwrap();
                 assert_eq!(file.matches(record).count(), 1);
                 let older = file.replace(record, "");
                 let returned = Document::from_json(&older).unwrap();
-                table.eq(&at, "returned", shown(&returned, holder), words);
+                let want = if stage == "undo" {
+                    &previous_return
+                } else {
+                    &current_return
+                };
+                table.eq(&at, "returned", shown(&returned, holder), want);
                 table.eq(&at, "saved again", Some(returned.to_json()), &older);
             }
             previous = current;
+            previous_return = current_return;
         }
     }
     println!("{} of {} rename readings wrong", table.faults.len(), table.cells);
@@ -458,9 +478,9 @@ fn a_save_after_renaming_hands_the_current_sentence_to_an_older_build() {
 }
 
 // An untouched file can reuse all its bytes. A v13 offset Hole can also
-// reuse just its row. Neither may carry a stale description through Save.
+// reuse just its row. Both preserve the stored description.
 #[test]
-fn stale_sentences_cannot_hide_in_the_original_bytes() {
+fn an_untouched_file_keeps_its_original_description_and_bytes() {
     let dir = temp_place::TempPlace::new("copy-original");
     let path = dir.join("fresh.solid");
     let mut table = Table {
@@ -486,8 +506,42 @@ fn stale_sentences_cannot_hide_in_the_original_bytes() {
         table.eq(&at, "shown", shown(&opened, id), &words);
         let snapshot = opened.save_snapshot().into_document();
         let back = save_again(&snapshot, &path).unwrap();
-        table.eq(&at, "saved", stored(&back, id), &words);
-        table.eq(&at, "edited bytes", Some(back.to_json()), &current);
+        table.eq(&at, "saved", stored(&back, id), "stale sentence");
+        table.eq(&at, "original bytes", Some(back.to_json()), &stale);
     }
     table.end(8);
+}
+
+#[test]
+fn a_plane_keeps_the_side_of_its_mirrored_support() {
+    let mut t = Table {
+        cells: 0,
+        faults: vec![],
+    };
+    for (y, sign, words) in [
+        (50., 1., "the top of Box 1, the copy of Mirror 1 (removed)"),
+        (-50., -1., "the bottom of Box 1, the copy of Mirror 1 (removed)"),
+    ] {
+        let mut d = Document::new();
+        let stock = d.add(solid_model::ShapeKind::Box);
+        d.set_position(stock, [0., -40. * sign, 0.]);
+        let mirror = d.mirror_with_mode(stock, Plane3::Xz, 0., true, true).unwrap();
+        let mesh = MeshEngine::new().build(&d.tagged_solid_of(mirror).unwrap()).unwrap();
+        let face = mesh.face_at([0., y, 0.], [0., sign, 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+        let support = PlaneSupport::Face(PlaneFace {
+            target: mirror,
+            grid,
+            plane,
+        });
+        let id = d
+            .add_reference_plane(ReferencePlane { support, offset: 0. }, vec![name])
+            .unwrap();
+        assert!(d.release(mirror));
+        let at = format!("Y={y}");
+        t.eq(&at, "stored", stored(&d, id), words);
+        let back = Document::from_json(&d.to_json()).unwrap();
+        t.eq(&at, "file", stored(&back, id), words);
+    }
+    t.end(4);
 }
