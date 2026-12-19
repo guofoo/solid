@@ -1613,27 +1613,35 @@ mod tests {
                 draft: 4.,
             }],
         };
-        let mut engine = MeshEngine::new();
-        let expired = BuildBudget {
-            clock: WorkTime::new(FIRST_ALLOWANCE),
-            cause: std::cell::OnceCell::from(Approximation::TimedOut),
-        };
-        let refinement = engine.exact_until(&solid, &|| false, &expired, false).unwrap();
-        assert!(
-            matches!(refinement, Refinement::TimedOut),
-            "draft::validate with expired clock must yield TimedOut, not {:?}",
+        // Trip the budget on each early `stop()` poll inside `exact_until` (covering
+        // `recipe::lower`, `sketch_cancellable`, and `draft::validate` before any worker
+        // thread starts): every stop must yield `TimedOut`, never `Unsupported("could not verify")`.
+        let mut saw_timed_out = 0usize;
+        for trigger in 1..=16 {
+            let mut engine = MeshEngine::new();
+            let deadline = BuildBudget::new(LAST_ALLOWANCE);
+            let polls = std::cell::Cell::new(0usize);
+            let stop = || {
+                let n = polls.get();
+                polls.set(n + 1);
+                if n == trigger {
+                    let _ = deadline.cause.set(Approximation::TimedOut);
+                }
+                false
+            };
+            let refinement = engine.exact_until(&solid, &stop, &deadline, false).unwrap();
             match refinement {
-                Refinement::Ready(_) => "Ready".to_string(),
-                Refinement::TimedOut => "TimedOut".to_string(),
-                Refinement::Unsupported(w) => format!("Unsupported({:?})", w.as_ref().map(|a| a.reason())),
+                Refinement::TimedOut => saw_timed_out += 1,
+                Refinement::Ready(_) => break,
+                Refinement::Unsupported(why) => panic!(
+                    "clock expiry at poll {trigger} yielded Unsupported({:?}) instead of TimedOut",
+                    why.as_ref().map(|a| a.reason())
+                ),
             }
-        );
-        let built = MeshEngine::new().build_within(&solid, Duration::ZERO).unwrap();
-        assert!(
-            built.exact_given_up().is_some(),
-            "drafted extrude at zero allowance must report timed out, not {:?}",
-            built.approximation_reason()
-        );
+        }
+        assert!(saw_timed_out >= 10, "expected early lowering and draft::validate polls to trip the budget, got {saw_timed_out}");
+        let unstopped = MeshEngine::new().build_within(&solid, LAST_ALLOWANCE).unwrap();
+        assert!(unstopped.exact, "control drafted extrude must be exact: {:?}", unstopped.approximation_reason());
     }
 
     #[test]
