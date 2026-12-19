@@ -1,0 +1,11 @@
+Fri Dec 18 17:37:35 PST 2026
+START jobs-fails-new-again pid 9236 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+pressed part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The face of Box 1 is 5 mm wide beside this edge, Box 1 edge (front / right). Two 200 mm fillets need 400 mm. Showing Box 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN fails new before (nested, root) (1, 1) at press (2, 1) once open (2, 1) first bar: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The
+    BW root rev=1 ids=[5, 9, 7] plane=[]
+    BW nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+    BW nested rev=2 ids=[6] plane=[(6, [5, 9])]
+pressed2 inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN2 fails new second opening before (2, 1) at press (2, 1) first bar: Pick: click an outline to edit it
+QUIT jobs-fails-new-again pid 9236 exit 0 gone True

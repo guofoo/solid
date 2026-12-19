@@ -1,6 +1,12 @@
 use solid_engine::*;
 use std::f64::consts::{PI, TAU};
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
 
 fn cases(n: u32) -> Vec<(&'static str, Solid, f64)> {
     let block = Solid::Box { size: [2.; 3] };
@@ -80,7 +86,7 @@ fn ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly() {
     ] {
         for (kind, solid, volume) in cases(n) {
             let start = Instant::now();
-            let mesh = MeshEngine::new().build(&solid).unwrap();
+            let mesh = MeshEngine::new().build_within(&solid, hang()).unwrap();
             eprintln!("{kind} {n}: {:?}, exact {}", start.elapsed(), mesh.exact);
             // Since v0.31 a row of drilled holes is cut in groups of at most
             // EXACT_GROUP_LIMIT, one after another, and stays exact.

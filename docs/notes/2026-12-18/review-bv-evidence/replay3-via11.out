@@ -1,0 +1,7 @@
+SAVE start 354 d0b13b9c806d93d0 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay3-via11-posx/case.solid
+SAVE after 353 1651b0603803df24 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay3-via11-posx/case.solid
+VIA11	posx	shown=0	before=9e-07	after=0.0	'Position X 0 mm'
+SAVE start 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay3-via11-length/case.solid
+SAVE after 1503 de7e030f8a1f6cfe Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay3-via11-length/case.solid
+VIA11	length	shown=19.987654	before=19.987654322	after=19.987654	'Length 1 = 19.987654 mm. Sketch 1 is fully constrained'
+cases 2 errors []

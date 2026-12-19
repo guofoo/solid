@@ -94,12 +94,16 @@ impl App {
     }
 
     pub(crate) fn pick_tree_row(&mut self, cx: &mut Cx, id: ItemId, heading: bool, additive: bool, double: bool) {
+        self.pick_tree_input(cx, id, heading, additive, double, editor_entry::Entry::Row);
+    }
+
+    pub(super) fn pick_tree_input(&mut self, cx: &mut Cx, id: ItemId, heading: bool, additive: bool, double: bool, entry: editor_entry::Entry) {
         if heading {
             self.s.sketch_pick_target = None;
             self.command(cx, Command::PickHeading(id,additive));
             return;
         }
-        let edit = double && features::sketch(&self.s.doc, id).is_some();
+        let edit = double && entry.target(&self.s.doc, id).is_some();
         self.pick_row(cx, id, additive && !edit, false);
         // The selection itself can be waiting for an open path. Keep
         // the second click and the highlight behind it, in that order.
@@ -112,6 +116,7 @@ impl App {
         if double && self.s.editor.is_none() && self.s.inputs().rows() == [id]
             && features::sketch(&self.s.doc, id).is_some() {
             self.command(cx, Command::Sketch(SketchCommand::Edit));
+            return;
         }
         if self.s.inputs().rows() == [id] && self.s.editor.is_none() {
             self.s.lit_feature = Some(id);
@@ -134,9 +139,12 @@ impl App {
     }
 
     pub(crate) fn pick_item(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, heading: bool) {
-        if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible || !root.is_body())) {
-            self.status(cx, "Hidden objects cannot be selected");
-            return;
+        if let Some(row) = id {
+            if self.s.doc.item(row).is_none() { return; }
+            if let Some((_, part)) = self.s.hidden_part(row) {
+                self.hidden_row_answer(cx, row, &part);
+                return;
+            }
         }
         let finished = if let Some(editor) = self.s.editor.as_ref().filter(|_| self.s.feature_pick.is_none()) {
             let sketch = editor.id;
@@ -184,3 +192,12 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+impl State {
+    /// The same visibility rule for a click and a direction to click.
+    pub(crate) fn hidden_part(&self, id: ItemId) -> Option<(ItemId, String)> {
+        let root = combine::root_of(&self.doc, id)?;
+        (root.is_body() && !root.visible)
+            .then(|| (root.id, self.doc.part_name(root.id).unwrap_or_else(|| root.name.clone())))
+    }
+}

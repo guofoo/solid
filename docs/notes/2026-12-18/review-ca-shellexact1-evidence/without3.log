@@ -1,0 +1,22 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/candidate/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 21.97s
+     Running unittests src/lib.rs (target/release/build/solid-engine/ce2ac6777bb7644a/out/solid_engine-ce2ac6777bb7644a)
+
+running 1 test
+test tests::non_plane_flat_face_uses_measured_trim_gap_and_falls_back_to_assumed_fit ... FAILED
+
+failures:
+
+---- tests::non_plane_flat_face_uses_measured_trim_gap_and_falls_back_to_assumed_fit stdout ----
+
+thread 'tests::non_plane_flat_face_uses_measured_trim_gap_and_falls_back_to_assumed_fit' (297588205) panicked at crates/engine/src/tests.rs:1352:5:
+assertion failed: (f2.area - 50. * crate::digits::ASSUMED_FIT).abs() < 1e-15
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::non_plane_flat_face_uses_measured_trim_gap_and_falls_back_to_assumed_fit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 148 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

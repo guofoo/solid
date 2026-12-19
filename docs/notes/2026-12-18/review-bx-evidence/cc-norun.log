@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.39s
+  Executable unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+  Executable tests/enclosure.rs (target/release/build/solid-engine/200d06c93fdb562c/out/enclosure-200d06c93fdb562c)
+  Executable tests/exact.rs (target/release/build/solid-engine/b6861c037c600063/out/exact-b6861c037c600063)
+  Executable tests/exact_limits.rs (target/release/build/solid-engine/aaee6a11fa7c1909/out/exact_limits-aaee6a11fa7c1909)
+  Executable tests/names.rs (target/release/build/solid-engine/4c1643a5b8e45217/out/names-4c1643a5b8e45217)
+  Executable tests/rib.rs (target/release/build/solid-engine/2b09d3764038d636/out/rib-2b09d3764038d636)
+  Executable tests/shell_offset.rs (target/release/build/solid-engine/1f5ee819b6abaf7e/out/shell_offset-1f5ee819b6abaf7e)
+  Executable tests/shell_round.rs (target/release/build/solid-engine/a8a5329f906d299f/out/shell_round-a8a5329f906d299f)

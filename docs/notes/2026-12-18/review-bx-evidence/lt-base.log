@@ -1,0 +1,47 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.44s
+     Running tests/loft_frames.rs (target/release/build/solid-engine/91abf604d060a06b/out/loft_frames-91abf604d060a06b)
+
+running 4 tests
+test why_a_loft_still_needs_triangles ... ok
+test equal_arcs_can_start_elsewhere_and_run_backwards ... ok
+test parallel_rectangles_need_not_follow_either_grid ... ok
+test oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/review_bx_cells.rs (target/release/build/solid-engine/ab2d68894ad3e745/out/review_bx_cells-ab2d68894ad3e745)
+
+running 1 test
+CELL Xy above first=ccw second=ccw: ok
+CELL Xy above first=ccw second=cw: ok
+CELL Xy above first=cw second=ccw: ok
+CELL Xy above first=cw second=cw: ok
+CELL Xy below first=ccw second=ccw: ok
+CELL Xy below first=ccw second=cw: ok
+CELL Xy below first=cw second=ccw: ok
+CELL Xy below first=cw second=cw: ok
+CELL Xz above first=ccw second=ccw: ok
+CELL Xz above first=ccw second=cw: ok
+CELL Xz above first=cw second=ccw: ok
+CELL Xz above first=cw second=cw: ok
+CELL Xz below first=ccw second=ccw: ok
+CELL Xz below first=ccw second=cw: ok
+CELL Xz below first=cw second=ccw: ok
+CELL Xz below first=cw second=cw: ok
+CELL Yz above first=ccw second=ccw: ok
+CELL Yz above first=ccw second=cw: ok
+CELL Yz above first=cw second=ccw: ok
+CELL Yz above first=cw second=cw: ok
+CELL Yz below first=ccw second=ccw: ok
+CELL Yz below first=ccw second=cw: ok
+CELL Yz below first=cw second=ccw: ok
+CELL Yz below first=cw second=cw: ok
+CELLS failed 0 of 24
+test review_bx_cells ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+real 4.50
+user 1.50
+sys 0.46

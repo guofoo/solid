@@ -110,7 +110,8 @@ mod tests {
 #[cfg(test)]
 #[test]
 fn a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop() {
-    use crate::{BoolMode, Engine, ExtrusionLimit, MeshEngine, Outline, Plane, Profile, Segment, Solid};
+    use crate::mesh_engine::LAST_ALLOWANCE;
+    use crate::{BoolMode, ExtrusionLimit, MeshEngine, Outline, Plane, Profile, Segment, Solid};
     let at = |solid, position| Solid::Placed { solid: Box::new(solid), position, rotation: [0.; 3] };
     let plate = at(Solid::Box { size: [100., 100., 2.] }, [0., 0., 1.]);
     let angle = 13_f64.to_radians();
@@ -140,11 +141,14 @@ fn a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the
         )
     };
     let mut engine = MeshEngine::new();
-    let input = engine.build(&stock).unwrap();
+    let input = engine.build_within(&stock, LAST_ALLOWANCE).unwrap();
     // Deliberately supply the verified Boolean from the wrong depth. The entire
     // nick is on the far sphere: there is no new planar floor to give it away.
     let wrong = engine
-        .build(&Solid::Boolean { mode: BoolMode::Difference, a: Box::new(stock.clone()), tools: vec![tool(39.)] })
+        .build_within(
+            &Solid::Boolean { mode: BoolMode::Difference, a: Box::new(stock.clone()), tools: vec![tool(39.)] },
+            LAST_ALLOWANCE,
+        )
         .unwrap();
     assert!(input.exact && wrong.exact);
     let nick = input.volume - 50. * std::f64::consts::PI - wrong.volume;

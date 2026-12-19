@@ -1,0 +1,10 @@
+START: Fri Dec 18 23:49:45 PST 2026
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+test query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.83s
+
+END: Fri Dec 18 23:49:46 PST 2026 EXIT=0 ELAPSED=1s

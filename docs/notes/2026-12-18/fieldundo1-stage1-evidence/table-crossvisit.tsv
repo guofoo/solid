@@ -1,0 +1,7 @@
+source	case	field_texts	shown_before_Return	X_at_start[Box1,Box2]	X_after_Return_and_Save	verdict	bar
+xrow	fresh-unedited	'2.123457'	'2.123457'	[2.123456789, 2.123456711]	[2.123456789, 2.123456711]	same-file	Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/fieldundo1/w/x-fres
+xrow	typed-erased-then-row	'2.1234571' | '2.123457' | 'box2=2.123457' | '2.1234571'	'2.1234571'	[2.123456789, 2.123456711]	[2.123456789, 2.1234571]	CHANGED	Position X 2.123457 mm
+xrow	typed-erased-then-row-undoall	'2.123457' | 'box2=2.123457' | '2.1234571' | '2.123457' | '2.123457' | '2.123457'	'2.123457'	[2.123456789, 2.123456711]	[2.123456789, 2.123456711]	same-file	Selected Box 2
+xrow	written-then-row	'box2=2.123457' | '2.123457'	'2.123457'	[2.123456789, 2.123456711]	[2.12345, 2.123456711]	CHANGED	Selected Box 2
+xrow	typed-erased-away-back	'2.123457' | '2.1234571'	'2.1234571'	[2.123456789, 2.123456711]	[2.1234571, 2.123456711]	CHANGED	Position X 2.123457 mm
+xrow	typed-erased-tab-back	'2.123457' | '2.1234571'	'2.1234571'	[2.123456789, 2.123456711]	[2.1234571, 2.123456711]	CHANGED	Position X 2.123457 mm

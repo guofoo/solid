@@ -1,0 +1,7 @@
+from pathlib import Path
+p=Path('data.py');s=p.read_text().replace('rev=cover=0','rev=cover=outside=0').replace('):cover+=area','):outside+=area').replace(' if rev>tol',' if outside>tol*H:wrong.append("outside")\n if rev>tol').replace('overlap=cover,','overlap=cover,outside=outside,')
+p.write_text(s)
+p=Path('tables.py');s=p.read_text().replace("for n,d in cases():","for n,d in itertools.chain(cases(),cases('extra.out'),cases('small.out')):").replace("if phase=='a':","if phase=='a':").replace("if phase=='e':text=","if phase=='e':text=").replace("fmt(read[3:6])","fmt(read[3:5]+[str([round(x,3) for x in json.loads(read[5])])])").replace("str(allm[n]['ordinary'] or 'same Loft fallback')","str((allm[n]['ordinary'] or [])[:6] or 'Loft fallback expected')").replace("text='whole edges; bands '","text='whole edges; +X additionally split at Z=0 on Lofts; bands '").replace("'opening_overlap',","'opening_overlap','outside_inner_trim',").replace("q['overlap'],q['maxerr']","q['overlap'],q['outside'],q['maxerr']").replace("['-']*18","['-']*19").replace("'balanced' if not q['gap'] else 'open'","('closed' if not q['multi'] else 'balanced with contacts') if not q['gap'] else 'open'")
+p.write_text(s)
+p=Path('selected');p.write_text(p.read_text()+'flat_2K4000T0.05\nbox_3K300000T0.0501\nbox_3K300000T0.055\nbox_3K416667T0.052\n')
+p=Path('reduce.py');s=p.read_text().replace('D(str(x))','D(str(x)).quantize(t)');p.write_text(s)

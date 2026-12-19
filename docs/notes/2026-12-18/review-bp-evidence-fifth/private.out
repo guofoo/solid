@@ -1,0 +1,38 @@
+without-id 1797650500 exit=101 seconds=192
+
+Some errors have detailed explanations: E0061, E0425.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `solid-model` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+['error[E0425]: cannot find function `descriptions_current` in module `names`', 'error[E0425]: cannot find function `descriptions_current` in module `names`', 'error[E0061]: this function takes 1 argument but 2 arguments were supplied', 'error: could not compile `solid-model` (lib) due to 3 previous errors']
+Restored without-id ['crates/model/src/file/names.rs']
+without-save 1797650533 exit=101 seconds=29
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 10 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.04s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+['test result: FAILED. 10 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.04s', 'error: test failed, to rerun pass `-p solid-model --test copykept`']
+Restored without-save ['crates/model/src/file.rs', 'crates/model/src/file/names.rs']
+cpu-before 1797650747 exit=0 seconds=214
+CPU fresh=true input=14504 canonical=14504 iterations=300 process_ticks=[775173, 790530, 795929, 810252, 813680] median=795929 per_write=2653.097
+test bp_review_cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.46s
+
+['CPU fresh=false input=14504 canonical=14504 iterations=300 process_ticks=[698352, 778236, 785749, 813106, 823231] median=785749 per_write=2619.163', 'CPU fresh=true input=14504 canonical=14504 iterations=300 process_ticks=[775173, 790530, 795929, 810252, 813680] median=795929 per_write=2653.097', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.46s']
+cpu-after 1797650782 exit=0 seconds=35
+CPU fresh=true input=14504 canonical=14504 iterations=300 process_ticks=[800118, 818294, 899077, 959084, 984333] median=899077 per_write=2996.923
+test bp_review_cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.34s
+
+['CPU fresh=false input=14504 canonical=14504 iterations=300 process_ticks=[762095, 788495, 808807, 820633, 822083] median=808807 per_write=2696.023', 'CPU fresh=true input=14504 canonical=14504 iterations=300 process_ticks=[800118, 818294, 899077, 959084, 984333] median=899077 per_write=2996.923', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.34s']
+routes 1797650898 exit=0 seconds=116
+prompt close=false edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1431 filtered out; finished in 0.50s
+
+['solve Diameter 1 = 2.5 mm edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall', 'prompt close=true edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall', 'prompt close=false edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1431 filtered out; finished in 0.50s']
+Restored routes

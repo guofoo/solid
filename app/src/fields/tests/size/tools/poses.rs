@@ -31,7 +31,14 @@ impl Window {
         app.s.doc.attach_sketch(id, stock, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
         app.s.part_sketches.insert(id, crate::part_sketch::Support::on_face(&mesh, &name, frame).unwrap());
         app.s.set_input_rows(vec![id]);
+        // The local mesh describes the face. Only the display worker
+        // answers the entry request, at the end of a window dispatch.
+        app.s.worker = Some(crate::replies::display_worker());
+        app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+        app.document_changed(&mut cx);
         assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+        release_all(&mut app, &mut cx);
+        app.handle_event(&mut cx, &Event::Signal);
         Self { cx, app, id }
     }
 
@@ -628,4 +635,14 @@ fn a_straight_offset_follows_either_tangent_rim() {
     }
     assert_eq!(cases.len(), 70);
     group(cases);
+}
+
+#[test]
+fn the_rim_window_is_editing_the_checked_cylinder_before_its_first_click() {
+    let w = Window::on_cylinder();
+    let s = &w.app.s;
+    assert_eq!(s.editor.as_ref().map(|e| e.id), Some(w.id), "{}", w.app.status_text());
+    assert!(s.entry.is_none() && s.nested_builds.finalized.contains(&w.id));
+    assert!(s.part_sketches.contains_key(&w.id) && s.unchecked_editor().is_none());
+    assert!(w.app.ui.view(&w.cx, ids!(sketch_bar)).visible());
 }

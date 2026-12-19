@@ -1,0 +1,20 @@
+noop Selected Circle 1. Press Delete to remove it [('copy_count', '3'), ('copy_spacing', '10'), ('copy_direction', 'X'), ('name', 'Sketch 1'), ('param0', '16'), ('param1', '3'), ('param2', '4')]
+exit The sketch pattern already has these settings. 3 False
+Z 4
+again Updated the sketch row.
+saved [4, 1]
+refusal Selected Circle 1. Press Delete to remove it [('copy_count', '3'), ('copy_spacing', '10'), ('copy_direction', 'X'), ('name', 'Sketch 1'), ('param0', '16'), ('param1', '3'), ('param2', '4')]
+exit Enter counts that give between 2 and 200 instances, including the original. 1 False
+Z 4
+again Updated the sketch row.
+saved [4, 1]
+away Selected Circle 1. Press Delete to remove it [('copy_count', '3'), ('copy_spacing', '10'), ('copy_direction', 'X'), ('name', 'Sketch 1'), ('param0', '16'), ('param1', '3'), ('param2', '4')]
+exit Selected Circle 1. Press Delete to remove it 3 False
+Z 4
+again Updated the sketch row.
+saved [4, 1]
+changed Selected Circle 1. Press Delete to remove it [('copy_count', '3'), ('copy_spacing', '10'), ('copy_direction', 'X'), ('name', 'Sketch 1'), ('param0', '16'), ('param1', '3'), ('param2', '4')]
+exit Updated the sketch row. 4 False
+Z 4
+again The sketch pattern already has these settings.
+saved [4, 1]

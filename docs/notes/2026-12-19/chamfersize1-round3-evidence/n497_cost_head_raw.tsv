@@ -1,0 +1,239 @@
+group	label	size	n_edges	faces_before	faces_after	total_ns	snap_ns	blend_ns	meas_ns	matches_calls	drop_calls	ok
+facade_tests	chamfer_size	2	3	6	9	22836875	105958	21455375	1275542	54	0	true
+facade_tests	chamfer_size	2	1	6	7	9804042	57709	7828166	1918167	42	12	true
+facade_tests	chamfer_size	2	1	4	5	10331041	40125	8510541	1780375	20	9	false
+facade_tests	chamfer_size	2	2	6	8	13274292	37459	11839166	1397667	48	0	true
+facade_tests	chamfer_size	2	1	4	5	10402958	41208	9216959	1144791	20	9	false
+facade_tests	chamfer_size	2	1	4	5	10256791	40375	8980250	1236166	20	9	false
+facade_tests	chamfer_size	2	2	6	8	14109709	42625	12587375	1479709	48	0	true
+facade_tests	chamfer_size	2	2	6	8	15921667	44125	14281208	1596334	48	0	true
+facade_tests	chamfer_size	2	1	6	7	7418750	35875	6340625	1042250	42	0	true
+facade_tests	chamfer_size	2	1	8	9	8026417	35750	6787292	1203375	72	0	true
+facade_tests	chamfer_size	2	1	6	7	7921250	29542	6699625	1192083	42	0	true
+facade_tests	chamfer_size	2	1	8	9	9109833	34833	7663583	1411417	72	0	true
+facade_tests	chamfer_size	2	1	6	7	7503792	28958	6398250	1076584	42	0	true
+facade_tests	chamfer_size	2	1	8	9	9170083	39166	7753292	1377625	72	0	true
+facade_tests	chamfer_size	2	1	3	4	13335500	59917	10584458	2691125	12	7	true
+facade_tests	chamfer_size	2	1	6	7	7563459	28459	6419166	1115834	42	0	true
+facade_tests	chamfer_size	2	1	8	9	8834000	36459	7286666	1510875	72	0	true
+facade_tests	chamfer_size	2	1	6	7	7137083	34375	6012000	1090708	42	0	true
+facade_tests	chamfer_size	2	1	6	0	1089791	242958	846667	166	0	0	false
+facade_tests	chamfer_size	2	1	6	0	2905709	479334	2426041	334	0	0	false
+facade_tests	chamfer_size	2	1	3	4	12321625	51375	10267792	2002458	12	7	true
+facade_tests	chamfer_size	2	1	3	4	11046083	59916	8933334	2052833	12	7	true
+facade_tests	chamfer_size	2	1	2	3	59884834	46959	49782041	10055834	6	5	false
+facade_tests	chamfer_size	2	1	2	3	56280417	53125	47659167	8568125	6	5	false
+facade_tests	chamfer_size	2	2	3	5	139736209	81334	117616833	22038042	15	18	false
+facade_tests	chamfer_size	1	4	6	10	55696000	137583	50563667	4994750	60	30	false
+facade_tests	corners	1	1	8	9	16181542	55625	13343959	2781958	72	1	true
+engine_tests	chamfer_size	2	3	6	9	21216500	79083	19849958	1287459	54	0	true
+engine_tests	chamfer_size	2	2	6	8	11775667	32292	10475958	1267417	48	0	true
+engine_tests	chamfer_size	2	1	4	5	9363334	34375	7724125	1604834	20	9	false
+engine_tests	chamfer_size	2	2	6	8	11719917	31292	10435417	1253208	48	0	true
+engine_tests	chamfer_size	2	1	4	5	10735292	43750	9550792	1140750	20	9	false
+engine_tests	chamfer_size	2	2	6	8	12017333	34541	10757125	1225667	48	0	true
+engine_tests	chamfer_size	2	1	4	5	8793000	36666	7794625	961709	20	9	false
+engine_tests	chamfer_size	2	1	6	7	6695583	29708	5727042	938833	42	0	true
+engine_tests	chamfer_size	2	1	3	4	10808958	45458	8669167	2094333	12	7	true
+engine_tests	chamfer_size	2	1	6	7	104105167	118833	40426917	63559417	42	12	false
+engine_tests	chamfer_size	2	1	8	9	7969083	32958	6629334	1306791	72	0	true
+engine_tests	chamfer_size	2	1	6	7	7203042	32125	6175792	995125	42	0	true
+engine_tests	chamfer_size	2	1	8	9	8001625	38875	6710375	1252375	72	0	true
+engine_tests	chamfer_size	2	1	6	7	121942542	107542	43533167	78301833	42	12	false
+engine_tests	chamfer_size	2	1	6	7	6820500	30208	5799667	990625	42	0	true
+engine_tests	chamfer_size	2	1	8	9	8137417	38000	6775333	1324084	72	0	true
+engine_tests	chamfer_size	2	1	6	7	7014458	31416	5948209	1034833	42	0	true
+engine_tests	chamfer_size	2	1	6	7	164565000	125750	54563959	109875291	42	12	false
+engine_tests	chamfer_size	2	1	3	4	11131250	46500	8882000	2202750	12	7	true
+engine_tests	chamfer_size	2	1	8	9	7934791	36916	6652334	1245541	72	0	true
+engine_tests	chamfer_size	2	1	6	7	7252875	33833	6085709	1133333	42	0	true
+engine_tests	chamfer_size	2	1	6	7	213676291	122916	68937084	144616291	42	16	false
+engine_tests	chamfer_size	2	1	6	7	6915375	29916	5862667	1022792	42	0	true
+engine_tests	chamfer_size	2	1	6	0	1978792	28917	1949667	208	0	0	false
+engine_tests	chamfer_size	2	1	6	0	2127709	26500	2101042	167	0	0	false
+engine_tests	chamfer_size	1	1	6	7	351091000	5374666	113938625	231777709	42	3	false
+engine_tests	slit_chamfers	1	4	11	15	68456834	149375	57652667	10654792	165	20	true
+engine_tests	slit_chamfers	1	4	11	15	72290625	165917	61759958	10364750	165	22	true
+engine_tests	slit_chamfers	1	4	11	15	66793083	170667	56763625	9858791	165	20	true
+engine_tests	slit_chamfers	0.5	4	11	15	66147125	153334	55970125	10023666	165	20	true
+engine_tests	slit_chamfers	2	4	11	15	66814000	142417	56582958	10088625	165	24	true
+engine_tests	slit_chamfers	1	4	11	15	67206292	161584	57005375	10039333	165	20	true
+engine_tests	slit_chamfers	1	4	11	15	64650417	145833	54840084	9664500	165	20	true
+engine_tests	finish	2	1	8	9	12412458	52542	10742375	1617541	72	0	true
+engine_tests	finish	4	1	8	9	10634166	57458	7516667	3060041	72	5	true
+engine_tests	finish	6	1	8	9	11116042	62500	7662125	3391417	72	5	true
+engine_tests	finish	2	1	6	7	7297750	30417	6322500	944833	42	0	true
+engine_tests	finish	2	12	6	18	88120083	156041	84036584	3927458	108	0	true
+engine_tests	exact	1	1	6	7	5755375	26250	5118291	610834	42	0	true
+engine_tests	enclosure	1	8	58	66	342480708	399666	311481125	30599917	3828	84	true
+engine_tests	rib	5	1	8	9	9051541	63708	7653333	1334500	72	0	true
+engine_tests	by_hand	1	1	12	13	9594583	40958	7183459	2370166	156	1	true
+engine_tests	by_hand	1	1	7	8	7446000	34584	5723791	1687625	56	1	true
+engine_tests	names	0.5	1	8	9	10359292	51458	7609125	2698709	72	5	true
+engine_tests	names	0.5	1	8	9	10025667	57292	7217042	2751333	72	5	true
+engine_tests	names	0.5	3	13	16	26324291	89750	23057458	3177083	208	3	true
+engine_tests	names	0.5	1	12	13	8658958	42458	7071459	1545041	156	0	true
+engine_tests	names	2	1	6	7	6497042	28875	5715833	752334	42	0	true
+engine_tests	names	0.5	1	13	14	9903666	46916	8021667	1835083	182	0	true
+engine_tests	names	1	1	8	9	12082334	42209	9951208	2088917	72	3	true
+engine_tests	names	1	1	8	9	11216958	38375	9435333	1743250	72	3	true
+engine_tests	edge_members	0.5	3	7	10	23352584	74125	21045125	2233334	70	3	true
+engine_tests	hole_profiles	0.5	1	9	10	13397083	68333	8968208	4360542	90	6	true
+engine_tests	hole_profiles	0.5	1	9	10	12864083	70333	8827084	3966666	90	6	true
+engine_tests	step	1	1	6	7	7097000	30500	6251000	815500	42	0	true
+engine_tests	step_import	1	1	6	7	6935958	26792	6109083	800083	42	0	true
+engine_tests	step_import	1	1	6	7	6438375	25167	5767292	645916	42	0	true
+tracked	app/src/edge_edit/clamp.solid::Chamfer 1	1	4	15	19	73690666	196583	60468417	13025666	285	23	true
+tracked	app/src/export/seedfail.solid::Chamfer 1::hist	1	8	53	61	303320459	367834	283016708	19935917	3233	49	true
+tracked	crates/model/tests/copywords/chamfer.solid::Chamfer 1	1	1	8	9	10754042	59959	7175333	3518750	72	4	true
+volumes_txt	crates/model/tests/fixtures/by-hand-5/cap.solid::Chamfer 1	1	1	11	12	19650625	70625	12310917	7269083	132	43	true
+volumes_txt	crates/model/tests/fixtures/by-hand-5/cap.solid::Chamfer 1	1	1	25	26	33646583	101625	15197167	18347791	650	117	true
+volumes_txt	crates/model/tests/fixtures/recheck-border.solid::Chamfer 1	1.5	1	14	15	17077750	77708	8338500	8661542	210	13	true
+tracked	crates/model/tests/refgone/old-before.solid::Chamfer 1	1	1	7	8	10079500	59292	7342208	2678000	56	3	true
+tracked	crates/model/tests/seed_off/by-hand-13-a-shaft.solid::Chamfer 1	1	1	5	6	11437041	49000	8176791	3211250	30	12	true
+tracked	crates/model/tests/seed_off/enclosure-utn.solid::Chamfer 1	1	8	65	73	315376250	342875	288715833	26317542	4745	77	true
+tracked	crates/model/tests/seed_off/review_ab/C-m1sup.solid::Chamfer 1::hist	1	8	55	63	304995750	359041	282842834	21793875	3465	56	true
+tracked	crates/model/tests/seed_off/review_ab/C-on.solid::Chamfer 1::hist	1	8	57	65	294392708	344166	272256125	21792417	3705	63	true
+tracked	crates/model/tests/seed_off/review_ab/C-seedfail.solid::Chamfer 1::hist	1	8	53	61	291120625	326875	270669000	20124750	3233	49	true
+tracked	crates/model/tests/seed_off/review_ab/CM-m1sup.solid::Chamfer 1	1	8	59	67	304114958	371541	282140167	21603250	3953	56	true
+tracked	crates/model/tests/seed_off/review_ab/CM-on.solid::Chamfer 1	1	8	65	73	317521625	409500	290527458	26584667	4745	77	true
+tracked	crates/model/tests/seed_off/review_ab/CM-seedfail.solid::Chamfer 1::hist	1	8	57	65	296362167	340375	274872250	21149542	3705	49	true
+tracked	crates/model/tests/seed_off/review_ab/D6-allsup.solid::Chamfer 1	1	8	57	65	306969958	337083	285412209	21220666	3705	49	true
+tracked	crates/model/tests/seed_off/review_ab/F70n-on.solid::Chamfer 1	1	8	61	69	300273583	359667	277618583	22295333	4209	63	true
+tracked	crates/model/tests/seed_off/review_ab/F70p-on.solid::Chamfer 1	1	8	59	67	307965250	378083	285057083	22530084	3953	56	true
+tracked	crates/model/tests/seed_off/review_ab/L-m1sup.solid::Chamfer 1::hist	1	8	55	63	324016083	410666	302172875	21432542	3465	56	true
+tracked	crates/model/tests/seed_off/review_ab/L-on.solid::Chamfer 1::hist	1	8	55	63	296245459	332125	275257959	20655375	3465	56	true
+tracked	crates/model/tests/seed_off/review_ab/L-seedfail.solid::Chamfer 1::hist	1	8	53	61	295525375	372750	275482083	19670542	3233	49	true
+tracked	crates/model/tests/seed_off/review_ab/LL-m1sup.solid::Chamfer 1	1	8	59	67	311821458	380750	287527042	23913666	3953	56	true
+tracked	crates/model/tests/seed_off/review_ab/LL-on.solid::Chamfer 1	1	8	61	69	310390959	381875	286591500	23417584	4209	63	true
+tracked	crates/model/tests/seed_off/review_ab/LM-on.solid::Chamfer 1	1	8	65	73	307371375	354834	281727708	25288833	4745	77	true
+tracked	crates/model/tests/seed_off/review_ab/M-m1sup.solid::Chamfer 1::hist	1	8	55	63	272350916	291000	252599125	19460791	3465	56	true
+tracked	crates/model/tests/seed_off/review_ab/M-on.solid::Chamfer 1::hist	1	8	57	65	263568041	275208	242346167	20946666	3705	63	true
+tracked	crates/model/tests/seed_off/review_ab/M-seedfail.solid::Chamfer 1::hist	1	8	53	61	262276041	301333	243651542	18323166	3233	49	true
+tracked	crates/model/tests/seed_off/review_ab/ML-m1sup.solid::Chamfer 1	1	8	59	67	283143458	362166	262247542	20533750	3953	56	true
+tracked	crates/model/tests/seed_off/review_ab/ML-on.solid::Chamfer 1	1	8	61	69	309675583	390167	285147333	24138083	4209	63	true
+tracked	crates/model/tests/seed_off/review_ab/MM-on.solid::Chamfer 1	1	8	65	73	336164625	398916	306728834	29036875	4745	77	true
+tracked	crates/model/tests/seed_off/review_ab/RP-on.solid::Chamfer 1	1	8	61	69	313702625	397125	289984542	23320958	4209	63	true
+tracked	crates/model/tests/seed_off/review_ab/RPxy-on.solid::Chamfer 1	1	8	61	69	276200833	338333	254619959	21242541	4209	63	true
+tracked	crates/model/tests/seed_off/review_ab/Y-on.solid::Chamfer 1	1	8	61	69	290947000	323209	266752041	23871750	4209	63	true
+tracked	crates/model/tests/seed_off/review_ab/none.solid::Chamfer 1::hist	1	8	53	61	281448042	298959	262243625	18905458	3233	49	true
+demo_fixture	demos/fixtures/history-plate.solid::Chamfer 1	1.5	1	13	14	13902541	67458	7069458	6765625	182	10	true
+demo_fixture	demos/fixtures/v034-shaft.solid::Chamfer 1	1	2	7	9	19421125	79208	14152833	5189084	63	17	true
+tracked	docs/notes/2026-12-02/by-hand-4/enclosure.solid::Chamfer 1	1	8	65	73	301125708	307500	274602333	26215875	4745	77	true
+tracked	docs/notes/2026-12-02/by-hand-4/flange.solid::Chamfer 1	2	1	24	25	30847167	105000	11638209	19103958	600	89	true
+tracked	docs/notes/2026-12-02/by-hand-4/pb2.solid::Chamfer 1	1	2	32	34	47370166	221375	27486666	19662125	1088	45	true
+tracked	docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid::Chamfer 1	1	2	32	34	43503709	204667	24609125	18689917	1088	43	true
+tracked	docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid::Chamfer 1	1	2	31	33	39508000	181375	23896125	15430500	1023	38	true
+tracked	docs/notes/2026-12-02/by-hand-4/pillow-v1.solid::Chamfer 1	1	2	32	34	48984708	228083	28648250	20108375	1088	45	true
+tracked	docs/notes/2026-12-02/by-hand-5/cap-changed.solid::Chamfer 1	1	1	24	25	43045292	160125	18535459	24349708	600	116	true
+tracked	docs/notes/2026-12-02/by-hand-5/cap-probe.solid::Chamfer 1	1	1	11	12	20355834	69292	12774792	7511750	132	43	true
+tracked	docs/notes/2026-12-02/by-hand-5/cap-probe.solid::Chamfer 1	1	1	25	26	33761292	112750	15157667	18490875	650	117	true
+tracked	docs/notes/2026-12-02/by-hand-5/encl-f9.solid::Chamfer 1	1	8	65	73	310881000	440084	283602333	26838583	4745	77	true
+tracked	docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid::Chamfer 1	1	2	31	33	41904709	217667	25215375	16471667	1023	36	true
+tracked	docs/notes/2026-12-03/by-hand-6/cap-n1.solid::Chamfer 1	1	1	11	12	19726291	66500	12565166	7094625	132	43	true
+tracked	docs/notes/2026-12-03/by-hand-6/cap-n1.solid::Chamfer 1	1	1	25	26	38550708	115500	16748917	21686291	650	117	true
+tracked	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid::Chamfer 1	1	2	17	19	29423041	142875	18038416	11241750	323	22	true
+tracked	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid::Chamfer 1	1	2	17	19	29035500	139416	18399125	10496959	323	24	true
+tracked	docs/notes/2026-12-03/by-hand-6/confuse.solid::Chamfer 1	1	1	6	7	14544625	50917	10286458	4207250	42	15	true
+tracked	docs/notes/2026-12-03/by-hand-6/confuse.solid::Chamfer 1	1	3	36	39	84884666	219500	53384958	31280208	1404	166	true
+tracked	docs/notes/2026-12-03/by-hand-6/hub-changed.solid::Chamfer 1	1	3	35	38	81165750	229083	50631208	30305459	1330	157	true
+tracked	docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid::Chamfer 1	1	3	29	32	71571125	192541	46700959	24677625	928	131	true
+tracked	docs/notes/2026-12-03/by-hand-6/hub.solid::Chamfer 1	1.5	1	6	7	15131500	53083	10854125	4224292	42	15	true
+tracked	docs/notes/2026-12-03/by-hand-6/hub.solid::Chamfer 1	1	3	36	39	83127958	223667	52387041	30517250	1404	166	true
+tracked	docs/notes/2026-12-03/by-hand-7/bracket-claims.solid::Chamfer 1	1	1	14	15	9748375	53458	7692750	2002167	210	0	true
+tracked	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid::Chamfer 1	1	1	17	18	21773208	112791	11281625	10378792	306	20	true
+tracked	docs/notes/2026-12-03/by-hand-7/hub-utn.solid::Chamfer 1	1	3	29	32	72544958	200333	46951084	25393541	928	131	true
+tracked	docs/notes/2026-12-03/by-hand-7/shaft-v1.solid::Chamfer 1	1	2	7	9	19667000	81833	14661084	4924083	63	17	true
+tracked	docs/notes/2026-12-03/by-hand-7/shaft.solid::Chamfer 1	1	2	7	9	19413125	87500	14361583	4964042	63	17	true
+tracked	docs/notes/2026-12-03/by-hand-8/parts/bracket.solid::Chamfer 1	1	1	14	15	9691625	49417	7710792	1931416	210	0	true
+tracked	docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid::Chamfer 1	1	4	15	19	71412500	175791	58601167	12635542	285	23	true
+tracked	docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid::Chamfer 1	1	4	15	19	76989833	169583	63636459	13183791	285	31	true
+tracked	docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid::Chamfer 1	1	2	23	25	31708000	149417	18901583	12657000	575	28	true
+tracked	docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid::Chamfer 1	1	2	23	25	33743125	156709	19764666	13821750	575	26	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/bg.solid::Chamfer 1	1	2	24	26	42792292	163625	22806542	19822125	624	95	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/block-built.solid::Chamfer 1	2	4	35	39	69986500	152542	48767583	21066375	1365	86	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid::Chamfer 1	2	4	35	39	69347834	163709	46905916	22278209	1365	93	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/bracket.solid::Chamfer 1	1	1	14	15	9881459	53584	7854583	1973292	210	0	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid::Chamfer 1	1	2	24	26	46513792	190542	24948458	21374792	624	95	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid::Chamfer 1	1	2	19	21	43630166	162833	25176000	18291333	399	62	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/clamp.solid::Chamfer 1	1	4	15	19	76380250	197209	63291791	12891250	285	23	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/lp.solid::Chamfer 1	2	4	35	39	77945625	206167	54352875	23386583	1365	86	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/plate6.solid::Chamfer 1	1	2	23	25	35412209	181125	20092709	15138375	575	28	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/rb.solid::Chamfer 1	2	4	35	39	80109875	186000	55251375	24672500	1365	84	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid::Chamfer 1	2	4	35	39	77183709	193084	54570791	22419834	1365	86	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid::Chamfer 1	1	2	24	26	47404959	184709	25534583	21685667	624	95	true
+tracked	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid::Chamfer 1	1	2	19	21	46538916	167916	26917334	19453666	399	62	true
+tracked	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid::Chamfer 1	1	1	11	12	20994792	71875	12708959	8213958	132	43	true
+tracked	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid::Chamfer 1	1	1	25	26	38809542	111875	16944583	21753084	650	117	true
+tracked	docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid::Feature 2	2	1	3	4	10363667	47917	8365500	1950250	12	7	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/bush1.solid::Chamfer 1	1	2	24	26	47436791	182500	25807583	21446708	624	95	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/clamp.solid::Chamfer 1	1	4	15	19	79701959	179042	65415167	14107750	285	23	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid::Chamfer 1	1	4	24	28	79944000	262208	45111958	34569834	672	82	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/link-built.solid::Chamfer 1	1	4	24	28	83843083	306667	46248750	37287666	672	85	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid::Chamfer 1	1	4	24	28	81159666	311958	44453458	36394250	672	86	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid::Chamfer 1::hist	1	4	14	18	52893792	203542	39654833	13035417	252	40	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/link.solid::Chamfer 1	1	4	27	31	80252667	358083	44536875	35357709	837	88	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid::Chamfer 1	1	10	36	46	212388167	353500	189070250	22964417	1656	42	true
+tracked	docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid::Chamfer 1	1	10	37	47	216572125	357125	193729208	22485792	1739	40	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/bracket.solid::Chamfer 1	1	1	14	15	11479417	62375	9112125	2304917	210	0	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/clamp.solid::Chamfer 1	1	4	15	19	77509791	205291	63996917	13307583	285	23	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/confuse.solid::Chamfer 1	0.5	2	28	30	60891208	207125	32320791	28363292	840	61	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid::Chamfer 1	1	2	17	19	38682667	137375	21709459	16835833	323	56	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/enc.solid::Chamfer 1	1	8	65	73	311973375	406416	285499125	26067834	4745	77	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid::Chamfer 1	0.5	2	35	37	70929250	231625	39503333	31194292	1295	75	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid::Chamfer 1	0.5	2	28	30	56571250	192291	29769750	26609209	840	55	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid::Chamfer 1	1	4	24	28	82331167	268167	45320458	36742542	672	86	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid::Chamfer 1::hist	1	4	15	19	54106333	212292	38249958	15644083	285	41	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid::Chamfer 1	1	4	27	31	82308333	276417	46230166	35801750	837	88	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid::Chamfer 1	1	2	17	19	43293792	169875	24030209	19093708	323	56	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid::Chamfer 1	1	2	17	19	42955292	156959	24204541	18593792	323	56	true
+tracked	docs/notes/2026-12-06/by-hand-11/parts/slant.solid::Chamfer 1	10	1	6	7	6758209	29584	5976375	752250	42	0	true
+tracked	docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid::Chamfer 1	1	1	16	17	10112459	54417	7898000	2160042	272	0	true
+tracked	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid::Chamfer 1	1	8	65	73	335058334	469667	305837125	28751542	4745	77	true
+tracked	docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid::Chamfer 1	0.5	2	28	30	61088083	212000	32012958	28863125	840	55	true
+tracked	docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid::Chamfer 1	1	4	24	28	83706500	283208	44989459	38433833	672	86	true
+tracked	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid::Chamfer 1	1	2	17	19	43417500	144208	23783542	19489750	323	56	true
+tracked	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid::Chamfer 1	1	2	17	19	43065792	146875	24169292	18749625	323	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid::Chamfer 1::hist	1	8	55	63	329936583	364416	305469375	24102792	3465	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid::Chamfer 1::hist	1	8	57	65	336201000	376542	310837167	24987291	3705	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid::Chamfer 1::hist	1	8	53	61	326364875	371125	303327000	22666750	3233	49	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid::Chamfer 1	1	8	59	67	304806125	365084	282401250	22039791	3953	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid::Chamfer 1	1	8	65	73	339461000	438166	309579959	29442875	4745	77	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid::Chamfer 1::hist	1	8	57	65	319003000	411000	297309834	21282166	3705	49	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid::Chamfer 1	1	8	57	65	325189417	375042	301945292	22869083	3705	49	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid::Chamfer 1	1	8	61	69	315843292	395875	290162875	25284542	4209	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid::Chamfer 1	1	8	59	67	326689791	406875	301389166	24893750	3953	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid::Chamfer 1::hist	1	8	55	63	322279375	369916	297884875	24024584	3465	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid::Chamfer 1::hist	1	8	55	63	325437750	379375	302446000	22612375	3465	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid::Chamfer 1::hist	1	8	53	61	316853292	401167	294350958	22101167	3233	49	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid::Chamfer 1	1	8	59	67	328430041	360416	303806917	24262708	3953	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid::Chamfer 1	1	8	61	69	318235958	409791	293809667	24016500	4209	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid::Chamfer 1	1	8	65	73	328336709	375917	300177958	27782834	4745	77	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid::Chamfer 1::hist	1	8	55	63	324935458	361625	301621250	22952583	3465	56	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid::Chamfer 1::hist	1	8	57	65	328524792	377667	303230458	24916667	3705	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid::Chamfer 1::hist	1	8	53	61	325522959	372750	303678917	21471292	3233	49	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid::Chamfer 1	1	8	61	69	332738458	423125	306874750	25440583	4209	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid::Chamfer 1	1	8	61	69	330700833	403083	304685500	25612250	4209	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid::Chamfer 1	1	8	61	69	332910292	368792	307812000	24729500	4209	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid::Chamfer 1	1	8	61	69	328883000	404458	303194250	25284292	4209	63	true
+tracked	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid::Chamfer 1::hist	1	8	53	61	320184167	364084	296819500	23000583	3233	49	true
+tracked	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid::Chamfer 1	15	1	14	0	1842667	61334	1781125	208	0	0	false
+tracked	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid::Chamfer 2	15	1	14	0	1759708	55542	1704000	166	0	0	false
+tracked	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid::Chamfer 1::hist	15	1	14	0	1771958	57041	1714709	208	0	0	false
+tracked	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid::Chamfer 2::hist	15	1	14	0	1732250	53875	1678208	167	0	0	false
+tracked	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid::Chamfer 1	15	1	14	0	1717708	56458	1660958	292	0	0	false
+tracked	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid::Chamfer 1::hist	15	1	14	0	1661667	53375	1608125	167	0	0	false
+tracked	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid::Chamfer 1	5	1	6	7	6925166	35375	6122708	767083	42	0	true
+tracked	docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid::Chamfer 1	1	1	14	15	10112666	58208	7859583	2194875	210	0	true
+tracked	docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid::Chamfer 1	1	1	16	17	10081208	55500	7864458	2161250	272	0	true
+tracked	docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid::Chamfer 1	1	1	10	11	16450792	45333	13060000	3345459	110	2	true
+tracked	docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid::Chamfer 1	1	4	27	31	85221875	263542	47333500	37624833	837	88	true
+volumes_txt	samples/bracket.solid::Chamfer 1	2	1	18	19	27752834	127834	13437291	14187709	342	27	true
+volumes_txt	samples/flange.solid::Chamfer 1	2	1	11	12	24499500	89875	13848750	10560875	132	31	true
+volumes_txt	tools/gate/parts/bracket-session8.solid::Chamfer 1	1	1	14	15	9884792	57167	7847208	1980417	210	0	true
+volumes_txt	tools/gate/parts/enclosure.solid::Chamfer 1	1	8	65	73	340536750	412834	310467208	29656708	4745	77	true
+volumes_txt	tools/gate/parts/flange.solid::Chamfer 1	2	1	24	25	35101584	119209	14698583	20283792	600	89	true
+volumes_txt	tools/gate/parts/pb2.solid::Chamfer 1	1	2	32	34	51235416	232500	30655041	20347875	1088	45	true
+volumes_txt	tools/gate/parts/pillow-160-approx.solid::Chamfer 1	1	2	32	34	48413583	227833	27826834	20358916	1088	43	true
+volumes_txt	tools/gate/parts/pillow-h60-approx.solid::Chamfer 1	1	2	31	33	45047666	237458	27126917	17683291	1023	38	true
+volumes_txt	tools/gate/parts/pillow-v1.solid::Chamfer 1	1	2	32	34	51032709	237250	30035625	20759834	1088	45	true

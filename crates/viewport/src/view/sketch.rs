@@ -95,7 +95,6 @@ pub(super) struct SketchMode {
     saved_camera: OrbitCamera,
     pub(super) points: Vec<[f64; 2]>,
     pub(super) pointer: Option<(Vec2d, bool)>,
-    pub(super) last_pick_label: Option<u64>,
     /// The view as it was when what is under the pointer was last told (a hover or a click):
     /// when it changes under a still pointer, that is told again (`sketch_rehover`).
     pub(super) seen: Option<ViewKey>,
@@ -295,6 +294,21 @@ impl SolidViewportRef {
         out
     }
 
+    /// A press and release at a platform time, with a label plate placed
+    /// by the test instead of a GPU layout. Use the view's own count.
+    #[doc(hidden)]
+    pub fn timed_click_for_test(&self, abs: Vec2d, time: f64, label: Option<u64>) -> Vec<ViewportAction> {
+        let Some(mut inner) = self.borrow_mut() else { return Vec::new() };
+        if let Some(id) = label {
+            inner.state.label_plates = vec![(id, Rect { pos: abs - dvec2(10., 5.), size: dvec2(20., 10.) })];
+        }
+        let second = inner.state.count_press(time, abs);
+        inner.state.pointer_tap_down(abs, true, false, false, second);
+        let mut out = Vec::new();
+        inner.state.pointer_up(abs, abs, false, true, &mut |a| out.push(a));
+        out
+    }
+
     /// For the app's tests: where a point of the sketch plane shows in the window.
     #[doc(hidden)]
     pub fn window_point_for_test(&self, p: [f64; 2]) -> Option<Vec2d> {
@@ -313,7 +327,15 @@ impl State {
         self.sketch.as_mut().map_or(&mut self.camera, |mode| &mut mode.saved_camera)
     }
 
+    fn clear_clicks(&mut self) {
+        self.taps = Default::default();
+        self.last_press = None;
+        self.last_target = None;
+        self.double_press = false;
+    }
+
     pub(super) fn enter_sketch(&mut self, plane: SketchPlane) {
+        self.clear_clicks();
         let saved_camera = self
             .sketch
             .take()
@@ -323,7 +345,6 @@ impl State {
             saved_camera,
             points: Vec::new(),
             pointer: None,
-            last_pick_label: None,
             seen: None,
         });
         self.hover = None;
@@ -346,6 +367,7 @@ impl State {
 
     pub(super) fn leave_sketch(&mut self) {
         if let Some(mode) = self.sketch.take() {
+            self.clear_clicks();
             self.camera = mode.saved_camera;
             self.overlays_dirty = true;
             self.refresh_hover |= self.parts_active();

@@ -1,0 +1,40 @@
+Windows 420 420 420 pending set()
+snapshots 1338
+UI hand-sketch-bottom-tag [0, 2, 3, 4, 6]
+UI hand-plane-top-tag [0, 2, 3, 4, 6]
+UI hand-plane-top-main [0, 2, 3, 4, 6]
+UI hand-04-tag [4, 6]
+returned 68
+side-plane-bottom the bottom of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-circle180 the bottom of Box 1, copy 2 of Circular Pattern 1 (removed) Reference plane Reference plane
+side-plane-circle90 the end of Box 1, copy 2 of Circular Pattern 1 (removed) Reference plane Reference plane
+side-plane-cylinder the top of Cylinder 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-double the top of Box 1, the copy of Mirror 1, the copy of Mirror 2 (removed) Reference plane Reference plane
+side-plane-front the back of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-linear the top of Box 1, copy 2 of Linear Pattern 1 (removed) Reference plane Reference plane
+side-plane-moved the top of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-nested the top of Box 1, copy 2 of Linear Pattern 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-original the top of Box 1 Reference plane Reference plane
+side-plane-right the left of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-slant the start of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-top the top of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-turnafter the bottom of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-turned the top of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-plane-wall the right of Box 1, the copy of Mirror 1 (removed) Reference plane Reference plane
+side-sketch-bottom the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1
+side-sketch-circle180 the bottom of Box 1, copy 2 of Circular Pattern 1 (removed) Sketch on the bottom of Box 1, copy 2 of Circular Pattern 1 (removed) Sketch on the bottom of Box 1, copy 2 of Circular Pattern 1
+side-sketch-circle90 the end of Box 1, copy 2 of Circular Pattern 1 (removed) Sketch on the end of Box 1, copy 2 of Circular Pattern 1 (removed) Sketch on the end of Box 1, copy 2 of Circular Pattern 1
+side-sketch-cylinder the top of Cylinder 1, the copy of Mirror 1 (removed) Sketch on the top of Cylinder 1, the copy of Mirror 1 (removed) Sketch on the top of Cylinder 1, the copy of Mirror 1
+side-sketch-double the top of Box 1, the copy of Mirror 1, the copy of Mirror 2 (removed) Sketch on the top of Box 1, the copy of Mirror 1, the copy of Mirror 2 (removed) Sketch on the top of Box 1, the copy of Mirror 1, the copy of Mirror 2
+side-sketch-front the back of Box 1, the copy of Mirror 1 (removed) Sketch on the back of Box 1, the copy of Mirror 1 (removed) Sketch on the back of Box 1, the copy of Mirror 1
+side-sketch-linear the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1
+side-sketch-moved the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1
+side-sketch-nested the top of Box 1, copy 2 of Linear Pattern 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1, the copy of Mirror 1
+side-sketch-original the top of Box 1 Sketch on the top of Box 1 Sketch on the top of Box 1
+side-sketch-right the left of Box 1, the copy of Mirror 1 (removed) Sketch on the left of Box 1, the copy of Mirror 1 (removed) Sketch on the left of Box 1, the copy of Mirror 1
+side-sketch-slant the start of Box 1, the copy of Mirror 1 (removed) Sketch on the start of Box 1, the copy of Mirror 1 (removed) Sketch on the start of Box 1, the copy of Mirror 1
+side-sketch-top the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1
+side-sketch-turnafter the top of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1
+side-sketch-turned the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1
+side-sketch-wall the right of Box 1, the copy of Mirror 1 (removed) Sketch on the right of Box 1, the copy of Mirror 1 (removed) Sketch on the right of Box 1, the copy of Mirror 1
+files 670

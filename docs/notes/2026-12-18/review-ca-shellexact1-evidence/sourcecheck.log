@@ -1,0 +1,20 @@
+warning: function `without_comments` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/guard.rs:38:15
+   |
+38 | pub(super) fn without_comments(text: &str) -> String {
+   |               ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+shellexact1.rs plain 0 []
+shellexact1.rs direct 101 ['crates/engine/tests/shellexact1.rs:532: set_promote_loft_planes called directly in outside, outside PromoteGuard']
+shellexact1.rs alias 0 []
+shellexact1.rs pointer 0 []
+shellexact1.rs space 0 []
+additional.rs plain 0 []
+additional.rs direct 101 ['crates/engine/tests/additional.rs: calls or mentions set_promote_loft_planes outside crates/engine/tests/shellexact1.rs']
+additional.rs alias 101 ['crates/engine/tests/additional.rs: calls or mentions set_promote_loft_planes outside crates/engine/tests/shellexact1.rs']
+additional.rs pointer 101 ['crates/engine/tests/additional.rs: calls or mentions set_promote_loft_planes outside crates/engine/tests/shellexact1.rs']
+additional.rs space 101 ['crates/engine/tests/additional.rs: calls or mentions set_promote_loft_planes outside crates/engine/tests/shellexact1.rs']

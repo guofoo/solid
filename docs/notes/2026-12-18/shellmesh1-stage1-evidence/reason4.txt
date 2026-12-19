@@ -1,0 +1,17 @@
+shift	0	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	0.00360000005
+report	BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 107, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+rejected 15 1 1 Vec3d { x: -3000000.0, y: -3599999.8900000006, z: 1799999.95 } Vec3d { x: -2999999.9999999995, y: -3599999.9999999995, z: 1799999.9499999997 }
+rejected 20 1 1 Vec3d { x: -2999999.95, y: -3600000.0, z: 1799999.9499999997 } Vec3d { x: -2999999.95, y: -3599999.95, z: 1799999.9499999997 }
+rejected 30 1 1 Vec3d { x: -2999999.95, y: -3600000.05, z: 1799999.95 } Vec3d { x: -2999999.95, y: -3599999.95, z: 1799999.9499999997 }
+shift	0.0000000009599853366654507	[-3000000.05, -3600000.05, 1799999.95, -3000000.05, -3600000.049999999, 1799999.9499999997]	0.00360000005
+report	BooleanReport { classes: 2, aliases: 1, refused: 3, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 334, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 17, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	0.00360000005
+report	BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 328, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 11, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+rejected 35 1 1 Vec3d { x: 2999999.908333335, y: -3600000.0, z: -1799999.9500000002 } Vec3d { x: 2999999.95, y: -3600000.0, z: -1799999.9499999997 }
+rejected 62 1 1 Vec3d { x: 3000000.05, y: 3600000.05, z: -1799999.95 } Vec3d { x: 2999999.95, y: 3600000.05, z: -1799999.9499999997 }
+shift	0.049999999813735485	[3000000.0, -3599999.8900000006, -1799999.95, 2999999.95, -3599999.8900000006, -1799999.9499999997]	0.00360000005
+report	BooleanReport { classes: 2, aliases: 1, refused: 2, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 677, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 41, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out

@@ -125,7 +125,7 @@ pub(super) fn type_into(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str)
     draw(app, cx);
     let input = app.ui.text_input(cx, path);
     input.set_key_focus(cx);
-    input.set_text(cx, text);
+    app.type_into_field(&input, cx, text);
     let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::Changed(text.into())));
     app.handle_actions(cx, &actions);
 }
@@ -414,6 +414,7 @@ pub(super) fn typed(large: bool) -> (Cx, App, LiveId) {
     app.document_changed(&mut cx);
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    closed_fixture(&mut app, &mut cx, false);
     assert!(app.s.unchecked_editor().is_some(), "the check runs from Open");
     label_click(&mut app, &mut cx, LENGTH_1);
     let key = length_field(&mut app, &mut cx);

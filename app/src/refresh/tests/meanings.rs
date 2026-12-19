@@ -27,7 +27,7 @@ fn field_action(app: &mut App, cx: &mut Cx, key: LiveId, action: TextInputAction
 fn type_in(app: &App, cx: &mut Cx, key: LiveId, text: &str) {
     let input = app.ui.text_input(cx, &[key]);
     input.set_key_focus(cx);
-    input.set_text(cx, text);
+    app.type_into_field(&input, cx, text);
 }
 
 /// The failed history of Chamfer 1 at 15 mm, held at the window's mailbox.

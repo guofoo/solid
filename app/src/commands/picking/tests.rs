@@ -704,3 +704,11 @@ fn fillet_and_chamfer_act_at_once_only_on_picked_edges() {
 }
 
 mod face_first;
+
+// An Edit Sketch request can stay live only with its sketch selected.
+// Supply the other diagnoses at the picker's entry, before it writes the bar.
+impl App {
+    pub(crate) fn start_support_picker_for_test(&mut self, cx: &mut Cx, reason: Obstacle) {
+        self.open_picker(cx, FeaturePicker::Finish(Finish::SketchOnFace), "", Some(reason));
+    }
+}

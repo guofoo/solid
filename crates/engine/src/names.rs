@@ -78,6 +78,62 @@ impl SurfaceName {
         }
     }
 
+    /// Whether this surface is a repeat's explicit original marker (`instance 0`),
+    /// which only distinguishes the original from copies while its repeat is present (N-448).
+    pub fn is_original_instance(&self) -> bool {
+        self.role == "instance 0" && self.curve.is_none() && self.parents.is_empty()
+    }
+
+    pub(crate) fn has_original_instance(&self) -> bool {
+        self.is_original_instance() || self.parents.iter().any(Self::has_original_instance)
+    }
+
+    fn has_absent_original(&self, present: &dyn Fn(u64) -> bool) -> bool {
+        (self.is_original_instance() && !present(self.item))
+            || self.parents.iter().any(|p| p.has_absent_original(present))
+    }
+
+    /// Strip any `instance 0` parent whose repeat is not in the body (`present`), re-sorting
+    /// `parents` so canonical order stays intact at every nesting depth (N-448).
+    pub(crate) fn without_absent_originals(&self, present: &dyn Fn(u64) -> bool) -> Self {
+        let mut face = self.clone();
+        face.parents = self
+            .parents
+            .iter()
+            .filter(|p| !(p.is_original_instance() && !present(p.item)))
+            .map(|p| p.without_absent_originals(present))
+            .collect();
+        face.parents.sort();
+        face
+    }
+
+    /// The one rule for comparing a body's canonical face list (`body`) against a saved list
+    /// (`saved`): ignores any `instance 0` in `saved` whose repeat is not in `makers` (N-448).
+    /// Asymmetric by design: an unqualified saved pick never binds to an `instance 0` face
+    /// while its repeat is present (`copy_names.rs`). Without `makers`, equality is literal.
+    pub(crate) fn same_saved_faces(
+        body: &[Self],
+        saved: &[Self],
+        makers: Option<&crate::Makers>,
+    ) -> bool {
+        if body == saved {
+            return true;
+        }
+        let Some(makers) = makers else {
+            return false;
+        };
+        if body.len() != saved.len() || !saved.iter().any(Self::has_original_instance) {
+            return false;
+        }
+        let present = |id| makers.has_item(id);
+        let mut stripped: Vec<Self> = saved
+            .iter()
+            .map(|f| f.without_absent_originals(&present))
+            .collect();
+        stripped.sort();
+        body == stripped.as_slice()
+    }
+
     pub(crate) fn has_instance(&self) -> bool {
         self.role.starts_with("instance ") || self.parents.iter().any(Self::has_instance)
     }
@@ -161,6 +217,54 @@ impl PickName {
         self.location = PickLocation::EdgeDistance(d.to_bits());
     }
 
+    /// Resolve this saved pick against a body whose present items are given by `present`:
+    /// any `instance 0` of a repeat absent from the body is not part of the name (N-448).
+    /// Borrows without allocating whenever `self` carries no absent `instance 0`.
+    pub(crate) fn for_body<'a>(&'a self, present: &dyn Fn(u64) -> bool) -> std::borrow::Cow<'a, Self> {
+        let needs = self
+            .faces
+            .iter()
+            .chain(self.ends.iter().flatten())
+            .any(|f| f.has_absent_original(present));
+        if !needs {
+            return std::borrow::Cow::Borrowed(self);
+        }
+        let mut out = self.clone();
+        for face in &mut out.faces {
+            *face = face.without_absent_originals(present);
+        }
+        let swapped = out.faces.len() == 2 && out.faces[0] > out.faces[1];
+        if swapped {
+            out.faces.swap(0, 1);
+            if out.curve_labels.len() == 2 {
+                out.curve_labels.swap(0, 1);
+            }
+            if out.ends.len() == 2 && out.corner_first().is_none() {
+                out.ends.swap(0, 1);
+            }
+        }
+        for (slot, end) in out.ends.iter_mut().enumerate() {
+            let beside = (slot == 0 && out.faces.len() == 1)
+                .then(|| out.piece_beside.and_then(|i| end.get(i)).map(|f| f.without_absent_originals(present)))
+                .flatten();
+            for face in end.iter_mut() {
+                *face = face.without_absent_originals(present);
+            }
+            end.sort();
+            if let Some(target) = beside {
+                out.piece_beside = end.iter().position(|f| f == &target);
+            }
+        }
+        std::borrow::Cow::Owned(out)
+    }
+
+    /// Resolve this saved pick against a body's `Makers` using [`PickName::for_body`] (N-448).
+    pub(crate) fn for_makers<'a>(&'a self, makers: Option<&crate::Makers>) -> std::borrow::Cow<'a, Self> {
+        match makers {
+            Some(makers) => self.for_body(&|id| makers.has_item(id)),
+            None => std::borrow::Cow::Borrowed(self),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -307,7 +411,23 @@ impl Solid {
         [0.,1.,0.]
     }
 
+    pub(crate) fn has_origin_item(&self, item: u64) -> bool {
+        self.any_tag(|tag| {
+            tag.item == item
+                || tag
+                    .hole_instances
+                    .iter()
+                    .flatten()
+                    .any(|&(repeat, _)| repeat == item)
+        })
+    }
+
     pub(crate) fn has_origin(&self, face: &SurfaceName) -> bool {
+        let face = face.without_absent_originals(&|id| self.has_origin_item(id));
+        self.has_origin_exact(&face)
+    }
+
+    fn has_origin_exact(&self, face: &SurfaceName) -> bool {
         self.any_tag(|tag| {
             (tag.item == face.item || (face.role == "section" && tag.loft_sections.contains(&face.item)))
                 && face.curve.is_none_or(|id| {
@@ -316,7 +436,7 @@ impl Solid {
                         .chain(tag.loops.iter().flatten())
                         .any(|(c, _)| *c == id)
                 })
-        }) && face.parents.iter().all(|p| self.has_origin(p))
+        }) && face.parents.iter().all(|p| self.has_origin_exact(p))
     }
 
     fn any_tag(&self, test: impl Fn(&NodeTag) -> bool) -> bool {

@@ -1,0 +1,179 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_brep_model)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/strict_json)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/crates/model)
+warning: field `index` is never read
+   --> crates/model/tests/cb_scan.rs:124:5
+    |
+123 | struct EdgeGeom {
+    |        -------- field in this struct
+124 |     index: usize,
+    |     ^^^^^
+    |
+    = note: `EdgeGeom` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "cb_scan") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.90s
+     Running tests/cb_scan.rs (target/release/build/solid-model/b9a55bf3a10d0d3a/out/cb_scan-b9a55bf3a10d0d3a)
+
+running 2 tests
+
+=== SUSPECT: docs/notes/2026-12-06/by-hand-11/parts/hinge.solid ===
+Scanning 235 tracked .solid files with analytical normals + build_history...
+  Row: Chamfer 1 #12 size=0.5 picks=[[30.0, 0.9999999999999956, 19.999999999999996], [-30.0, 0.9999999999999996, 20.0]]
+  pick_names: [Some("edge at Extrude 1 Line 2 / Hole 1 wall"), Some("edge at Extrude 1 Line 4 / Hole 1 wall")]
+  before: exact=true vol=14327.132029 edges=96
+  after:  exact=true vol=14324.385823 dV=2.746206 finish_runs=[FinishRun { owner: 11, picked: 2, edges: 2, length: 8.0 }, FinishRun { owner: 12, picked: 2, edges: 2, length: 20.66374618281997 }]
+    chamfer face #35: area=3.778335 normal=None desc="the blend of Chamfer 1"
+    edge #0: len=0.5000 mid=[45.00000000000001, 0.2499999999999975, 20.0] d_after=0.1768 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="Extrude 1 edge (Line 1 / Line 2)"
+    edge #18: len=12.0000 mid=[33.00000000000001, 5.414064980695965e-32, 17.354248688935414] d_after=0.0000 straight=true planar=false solid=[221.410,221.410] eff=[138.590,138.590] conv=0/1 name="edge at Extrude 1 bottom / Extrude 2, copy 4 of Linear Pattern 1 Circle 1"
+    edge #52: len=4.9558 mid=[45.0, 1.6306936062370827, 17.908349933664805] d_after=0.4999 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 Line 2 / Hole 1 wall"
+    edge #53: len=15.7080 mid=[-44.99999999999999, 0.5000000000000004, 20.000000000000004] d_after=0.4998 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 Line 4 / Hole 1 wall"
+    edge #54: len=12.0000 mid=[-26.999999999999986, 0.49999999999999944, 20.000000000000007] d_after=0.0000 straight=true planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="edge at Extrude 1 Line 1 / Hole 1 wall"
+
+=== SUSPECT: crates/model/tests/copywords/chamfer.solid ===
+  Row: Chamfer 1 #6 size=1 picks=[[5.0, 2.5000000000000004, 6.000000000000001]]
+  pick_names: [Some("edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall")]
+  before: exact=true vol=1607.300918 edges=16
+  after:  exact=true vol=1598.399739 dV=8.901179 finish_runs=[FinishRun { owner: 6, picked: 1, edges: 1, length: 15.707963245810495 }]
+    chamfer face #8: area=26.657298 normal=None desc="the blend of Chamfer 1, the hole of Hole 1 at Point 4"
+    edge #13: len=15.7080 mid=[5.0, 2.5000000000000004, 6.000000000000001] d_after=0.9996 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Loft 1 Line 2 / Hole 1 at Point 4 wall"
+
+=== SUSPECT: docs/notes/2026-12-03/by-hand-6/hub.solid ===
+  Row: Chamfer 1 #9 size=1 picks=[[-22.5, 40.0, -2.7554552980815448e-15], [-5.783271194228752, 39.99999999999999, 8.158049662388919]]
+  pick_names: [Some("Revolve 1 edge (Line 4 / Line 5)"), Some("Revolve 1 edge (Line 5 / Line 6)")]
+  before: exact=true vol=127080.729928 edges=50
+  after:  exact=true vol=126973.802151 dV=106.927778 finish_runs=[FinishRun { owner: 13, picked: 1, edges: 1, length: 345.5751914078308 }, FinishRun { owner: 8, picked: 1, edges: 1, length: 141.3716692122944 }, FinishRun { owner: 9, picked: 2, edges: 3, length: 213.85233890125625 }]
+    chamfer face #36: area=195.486849 normal=None desc="the blend of Chamfer 1"
+    chamfer face #37: area=82.354932 normal=None desc="the blend of Chamfer 1, the piece beside the side of Extrude 1 along Line 4"
+    chamfer face #38: area=24.597454 normal=None desc="the blend of Chamfer 1, the piece beside the side of Extrude 1 along Line 2"
+    edge #2: len=141.3717 mid=[-22.5, 50.0, -2.7554552980815448e-15] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 4 / Line 5)"
+    edge #3: len=55.8753 mid=[-7.562679823674845, 49.99999999999999, 9.952681743358491] d_after=0.9965 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 5 / Line 6)"
+    edge #39: len=16.6054 mid=[9.952681743358497, 50.0, -7.562679823674843] d_after=0.9998 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 5 / Line 6)"
+  Row: Chamfer 2 #13 size=1.5 picks=[[-54.99999999999999, 9.999999999999574, -6.735557395310442e-15]]
+  pick_names: [Some("Revolve 1 edge (Line 2 / Line 3)")]
+  before: exact=true vol=134106.736401 edges=6
+  after:  exact=true vol=133721.498602 dV=385.237799 finish_runs=[FinishRun { owner: 13, picked: 1, edges: 1, length: 345.5751914078308 }]
+    chamfer face #6: area=723.079198 normal=None desc="the blend of Chamfer 2"
+    edge #2: len=345.5752 mid=[-55.00000000000001, 10.0, -3.232408612857946e-14] d_after=1.5000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 2 / Line 3)"
+
+=== SUSPECT: docs/notes/2026-12-03/by-hand-6/hub-v1.solid ===
+  Row: Chamfer 1 #9 size=1 picks=[[-22.5, 40.0, -2.7554552980815448e-15], [-5.783271194228752, 39.99999999999999, 8.158049662388919]]
+  pick_names: [Some("Revolve 1 edge (Line 4 / Line 5)"), Some("Revolve 1 edge (Line 5 / Line 6)")]
+  before: exact=true vol=93802.273316 edges=41
+  after:  exact=true vol=93703.215353 dV=99.057963 finish_runs=[FinishRun { owner: 8, picked: 1, edges: 1, length: 141.3716692122944 }, FinishRun { owner: 9, picked: 2, edges: 3, length: 198.10966904831236 }]
+    chamfer face #29: area=195.486849 normal=None desc="the blend of Chamfer 1"
+    chamfer face #30: area=65.672675 normal=None desc="the blend of Chamfer 1, the piece beside the side of Extrude 1 along Line 4"
+    chamfer face #31: area=19.022397 normal=None desc="the blend of Chamfer 1, the piece beside the side of Extrude 1 along Line 2"
+    edge #2: len=141.3717 mid=[-22.5, 40.0, -2.7554552980815448e-15] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 4 / Line 5)"
+    edge #4: len=44.0770 mid=[-5.783271194228752, 39.99999999999999, 8.158049662388919] d_after=0.9979 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 5 / Line 6)"
+    edge #30: len=12.6610 mid=[8.158049662388915, 39.99999999999999, -5.783271194228755] d_after=0.9998 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 5 / Line 6)"
+
+=== SUSPECT: docs/notes/2026-12-03/by-hand-7/shaft.solid ===
+  Row: Chamfer 1 #3 size=1 picks=[[55.0, -12.000000000000007, 1.677766114831874e-14], [-50.0, -10.000000000000002, 3.67394039744206e-15]]
+  pick_names: [Some("Revolve 1 edge (Line 7 / Line 8)"), Some("Revolve 1 edge (Line 2 / Line 3)")]
+  before: exact=true vol=110678.309186 edges=6
+  after:  exact=true vol=110608.146950 dV=70.162236 finish_runs=[FinishRun { owner: 3, picked: 2, edges: 2, length: 144.5132618614565 }]
+    chamfer face #7: area=93.300542 normal=None desc="the blend of Chamfer 1"
+    chamfer face #8: area=102.186308 normal=None desc="the blend of Chamfer 1"
+    edge #0: len=69.1150 mid=[-50.0, -11.000000000000002, 3.796405077356795e-15] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 2 / Line 3)"
+    edge #4: len=75.3982 mid=[50.0, -12.000000000000005, 2.895960211537957e-14] d_after=0.0000 straight=false planar=false solid=[270.000,270.000] eff=[90.000,90.000] conv=0/17 name="Revolve 1 edge (Line 6 / Line 7)"
+    edge #5: len=75.3982 mid=[75.0, -12.000000000000009, 1.9226954746613447e-14] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 7 / Line 8)"
+
+=== SUSPECT: docs/notes/2026-12-06/by-hand-11/parts/shaft.solid ===
+  Row: Chamfer 1 #11 size=1 picks=[[0.0, -10.0, 1.3471114790620886e-15], [95.0, -12.000000000000005, 1.3226185430791413e-14]]
+  pick_names: [Some("Revolve 1 edge (Line 1 / Line 2)"), Some("Revolve 1 edge (Line 6 / Line 7)")]
+  before: exact=true vol=70596.631849 edges=22
+  after:  exact=true vol=70529.611206 dV=67.020643 finish_runs=[FinishRun { owner: 11, picked: 2, edges: 2, length: 138.23007656313234 }]
+    chamfer face #17: area=84.414776 normal=None desc="the blend of Chamfer 1"
+    chamfer face #18: area=102.186308 normal=None desc="the blend of Chamfer 1"
+    edge #0: len=62.8319 mid=[-6.661338147750939e-16, -10.0, 1.3471114790620886e-15] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 1 / Line 2)"
+    edge #5: len=75.3982 mid=[105.0, -12.000000000000007, 1.445083222993877e-14] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Revolve 1 edge (Line 6 / Line 7)"
+    edge #7: len=75.3982 mid=[95.70000000058235, -12.000000000000005, 1.3311910706803045e-14] d_after=0.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Revolve 1 Line 6 / Revolve 2 Line 4"
+
+=== SUSPECT: docs/notes/2026-12-03/by-hand-8/parts/plate.solid ===
+  Row: Chamfer 1 #14 size=1 picks=[[-38.0, 16.0, -6.488671202935015e-15], [22.000000000000007, 16.0, -5.240726292402133e-15]]
+  pick_names: [Some("Extrude 2 edge (Circle 1 / top)"), Some("Extrude 2 edge (Circle 2 / top)")]
+  before: exact=true vol=62565.701708 edges=44
+  after:  exact=true vol=62517.530621 dV=48.171087 finish_runs=[FinishRun { owner: 13, picked: 4, edges: 4, length: 32.0 }, FinishRun { owner: 14, picked: 2, edges: 2, length: 100.53096477318715 }]
+    chamfer face #23: area=66.643244 normal=None desc="the blend of Chamfer 1"
+    chamfer face #24: area=66.643244 normal=None desc="the blend of Chamfer 1"
+    edge #1: len=50.2655 mid=[-48.00000000000001, 21.999999999999996, 1.3289225389792615e-14] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Extrude 2 edge (Circle 1 / top)"
+    edge #2: len=50.2655 mid=[32.0, 21.999999999999996, 1.0212454429641871e-14] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="Extrude 2 edge (Circle 2 / top)"
+    edge #14: len=64.5081 mid=[-1.4210854715202004e-14, 14.0, -2.0] d_after=0.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="Rib 1 edge (start / Line 1)"
+    edge #18: len=18.8496 mid=[-37.00000000000001, 22.0, 1.3200521105905437e-14] d_after=0.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 2 top / Hole 1 at Point 2 wall"
+
+=== SUSPECT: docs/notes/2026-12-06/by-hand-10/parts/plate.solid ===
+  Row: Chamfer 1 #16 size=1 picks=[[0.0, 12.0, 35.0], [-59.121320343559645, 11.999999999999998, 34.121320343559645], [59.121320343559645, 11.999999999999998, 34.12132034355966], [60.0, 12.0, 8.499999999999996], [-60.0, 12.0, 8.5], [59.12132034355964, 6.9999999999999964, -34.121320343559645], [0.0, 6.999999999999995, -35.0], [-60.0, 6.999999999999998, -23.500000000000014], [60.0, 6.9999999999999964, -23.499999999999993], [-59.12132034355964, 6.999999999999995, -34.12132034355964]]
+  pick_names: [Some("Extrude 1 edge (Line 1 / top)"), Some("edge at Extrude 1 top / Fillet 1 blend"), Some("edge at Extrude 1 top / Fillet 1 blend"), Some("Extrude 1 edge (Line 2 / top)"), Some("Extrude 1 edge (Line 4 / top)"), Some("edge at Extrude 2 top / Fillet 1 blend"), Some("edge at Extrude 1 Line 3 / Extrude 2 top"), Some("edge at Extrude 1 Line 4 / Extrude 2 top"), Some("edge at Extrude 1 Line 2 / Extrude 2 top"), Some("edge at Extrude 2 top / Fillet 1 blend")]
+  before: exact=true vol=94364.709203 edges=66
+  after:  exact=true vol=94148.331622 dV=216.377581 finish_runs=[FinishRun { owner: 15, picked: 4, edges: 4, length: 37.999999999999986 }, FinishRun { owner: 16, picked: 10, edges: 10, length: 434.8495559265175 }]
+    chamfer face #36: area=52.325902 normal=Some([-0.7071067811865475, 0.7071067811865475, 0.0]) desc="the blend of Chamfer 1"
+    chamfer face #37: area=5.553604 normal=None desc="the blend of Chamfer 1"
+    chamfer face #38: area=203.646753 normal=Some([0.0, 0.707106781186552, 0.7071067811865431]) desc="the blend of Chamfer 1"
+    chamfer face #39: area=5.553604 normal=None desc="the blend of Chamfer 1"
+    chamfer face #40: area=52.325902 normal=Some([0.7071067811865531, 0.7071067811865419, 0.0]) desc="the blend of Chamfer 1"
+    chamfer face #41: area=38.183766 normal=Some([0.7071067811865576, 0.7071067811865375, 0.0]) desc="the blend of Chamfer 1"
+    chamfer face #42: area=5.553604 normal=None desc="the blend of Chamfer 1"
+    chamfer face #43: area=203.646753 normal=Some([0.0, 0.7071067811865437, -0.7071067811865512]) desc="the blend of Chamfer 1"
+    chamfer face #44: area=5.553604 normal=None desc="the blend of Chamfer 1"
+    chamfer face #45: area=38.183766 normal=Some([-0.7071067811865412, 0.7071067811865538, 0.0]) desc="the blend of Chamfer 1"
+    edge #0: len=37.0000 mid=[-75.0, 12.0, 13.5] d_after=1.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="Extrude 1 edge (Line 4 / top)"
+    edge #2: len=27.0000 mid=[75.0, 6.999999999999997, -18.5] d_after=1.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="edge at Extrude 1 Line 2 / Extrude 2 top"
+    edge #9: len=34.5575 mid=[57.5, 12.0, 25.0] d_after=0.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 top / Hole 1, copy 4 of Linear Pattern 1 counterbore wall"
+    edge #48: len=12.5664 mid=[-48.999999999999986, 12.0, -4.898587196589413e-16] d_after=0.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 top / Extrude 4 Arc 3"
+    edge #51: len=37.0000 mid=[75.0, 12.0, 13.5] d_after=1.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="Extrude 1 edge (Line 2 / top)"
+    edge #53: len=4.7124 mid=[74.12132034355965, 11.999999999999998, 34.12132034355967] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 top / Fillet 1 blend"
+    edge #55: len=144.0000 mid=[0.0, 12.0, 35.0] d_after=1.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="Extrude 1 edge (Line 1 / top)"
+    edge #57: len=4.7124 mid=[-74.12132034355967, 11.999999999999998, 34.121320343559645] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 top / Fillet 1 blend"
+    edge #59: len=144.0000 mid=[1.4210854715202004e-14, 6.999999999999996, -35.0] d_after=1.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="edge at Extrude 1 Line 3 / Extrude 2 top"
+    edge #60: len=4.7124 mid=[74.12132034355966, 6.9999999999999964, -34.121320343559645] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 2 top / Fillet 1 blend"
+    edge #62: len=27.0000 mid=[-75.0, 6.999999999999998, -18.50000000000001] d_after=1.0000 straight=true planar=true solid=[90.000,90.000] eff=[90.000,90.000] conv=1/0 name="edge at Extrude 1 Line 4 / Extrude 2 top"
+    edge #63: len=4.7124 mid=[-74.12132034355965, 6.999999999999995, -34.12132034355964] d_after=1.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 2 top / Fillet 1 blend"
+
+=== SUSPECT: docs/notes/2026-12-06/by-hand-10/parts/link.solid ===
+  Row: Chamfer 1 #15 size=1 picks=[[-10.999999999999996, 10.0, -2.805864127623609e-16], [-10.999999999999996, -10.0, -1.505233211909714e-15], [103.99999999999974, 7.0, -6.773690370789686e-15], [103.99999999999974, -7.0, -7.630943130192834e-15]]
+  pick_names: [Some("edge at Extrude 2 top / Hole 1 wall"), Some("edge at Extrude 2 bottom / Hole 1 wall"), Some("edge at Extrude 3 top / Hole 2 wall"), Some("edge at Extrude 3 bottom / Hole 2 wall")]
+  before: exact=true vol=58274.494230 edges=36
+  after:  exact=true vol=58163.491290 dV=111.002941 finish_runs=[FinishRun { owner: 14, picked: 4, edges: 6, length: 227.64231088139766 }, FinishRun { owner: 15, picked: 4, edges: 4, length: 213.62830014302267 }]
+    chamfer face #27: area=102.186308 normal=None desc="the blend of Chamfer 1"
+    chamfer face #28: area=102.186308 normal=None desc="the blend of Chamfer 1"
+    chamfer face #29: area=57.757478 normal=None desc="the blend of Chamfer 1"
+    chamfer face #30: area=57.757478 normal=None desc="the blend of Chamfer 1"
+    edge #6: len=69.1150 mid=[-11.0, -10.0, -3.9516308738454805e-15] d_after=0.9996 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 2 bottom / Hole 1 wall"
+    edge #7: len=69.1150 mid=[-11.0, 10.0, -2.726984074698128e-15] d_after=0.9996 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 2 top / Hole 1 wall"
+    edge #8: len=37.6991 mid=[134.00000000000006, -7.0, 2.544979599587641e-14] d_after=0.9996 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 3 bottom / Hole 2 wall"
+    edge #9: len=37.6991 mid=[134.00000000000006, 7.0, 2.6307048755279556e-14] d_after=0.9996 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 3 top / Hole 2 wall"
+    edge #14: len=15.7080 mid=[89.99999999999996, -3.0000000000000004, 2.9552341287387275e-15] d_after=0.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 bottom / Extrude 4 Arc 4"
+    edge #19: len=15.7080 mid=[89.99999999999996, 3.0, 2.2204460492503154e-15] d_after=0.0000 straight=false planar=false solid=[90.000,90.000] eff=[90.000,90.000] conv=17/0 name="edge at Extrude 1 top / Extrude 4 Arc 4"
+
+=== SUSPECT: docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid ===
+  Row: Chamfer 1 #14 size=1 picks=[[0.0, 10.0, 25.0]]
+  pick_names: [Some("Extrude 1 edge (Line 5 / Line 6)")]
+  before_err: Plane 1: could not verify the end of Extrude 1.
+test inspect_suspects ... ok
+test scan_all_tracked_chamfer_files has been running for over 60 seconds
+  progress: 50/235 files scanned
+  progress: 100/235 files scanned
+  progress: 150/235 files scanned
+  progress: 200/235 files scanned
+
+=== SCAN SUMMARY (V2: ANALYTICAL NORMALS + BUILD_HISTORY) ===
+Files scanned:           235
+Unique file contents:    129
+Failed to open:          0
+No Chamfer item in doc:  0
+Total Chamfer rows:      249
+  EXACT_NON90:           0 (in 0 distinct files, 0 in volumes.txt)
+  exact_tiny_dev:        0
+  exact_90_only:         234
+  approximate:           0
+  suppressed:            1
+  failed/err:            14
+  rows with unmeasured:  0
+Non-90 files in volumes.txt: {}
+test scan_all_tracked_chamfer_files ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 248.46s
+

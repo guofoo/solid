@@ -1,0 +1,22 @@
+== guards start Fri Dec 18 16:34:12 PST 2026
+== guards exit 0 seconds 227 :: cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 1415 filtered out; finished in 224.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+== bar start Fri Dec 18 16:37:59 PST 2026
+== bar exit 0 seconds 1040 :: cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::
+test result: ok. 153 passed; 0 failed; 0 ignored; 0 measured; 1302 filtered out; finished in 1038.74s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+== fields start Fri Dec 18 16:55:19 PST 2026
+== fields exit 0 seconds 1997 :: cargo test --release --offline -p solid -- fields:: panel_text:: patterns:: dimensions:: dimension_edit:: deferred_input:: edit_gate:: actions:: close_prompt:: save_hand::
+test result: ok. 253 passed; 0 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 1994.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+== demos start Fri Dec 18 17:28:36 PST 2026
+== demos exit 0 seconds 1301 :: tools/gate/demos.sh demos/v0.7.sh demos/v0.11.sh demos/v0.14.sh demos/v0.20.sh demos/v0.31.sh demos/v0.34.sh
+demos: 6 passed, 0 did not
+== all done Fri Dec 18 17:50:17 PST 2026

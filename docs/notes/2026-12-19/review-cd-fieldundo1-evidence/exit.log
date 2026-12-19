@@ -1,0 +1,65 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/tree/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `cx`
+   --> app/src/panel_text.rs:451:42
+    |
+451 |     pub(crate) fn end_panel_input(&self, cx: &mut Cx, key: LiveId) {
+    |                                          ^^ help: if this is intentional, prefix it with an underscore: `_cx`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 34.01s
+     Running unittests src/main.rs (target/release/build/solid/a856f96345b0d8cd/out/solid-a856f96345b0d8cd)
+
+running 1 test
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 85 chars, 1 lines at 1320: Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-91359-1/case.solid
+[bar-longest] 102 chars, 1 lines at 1320: Position X 0 mm. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-91359-1/case.solid
+LAW-U Save As, Position X UndoOnce Return: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce Tab: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce Click: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce Save: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce CmdS: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoToEnd Return: focus stayed true, seen ["0", "0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoToEnd Tab: focus stayed true, seen ["0", "0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoToEnd Click: focus stayed true, seen ["0", "0"]: X 0 for 2.5
+LAW-U focus staying: 48 cells, 20 faults
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying' (298990896) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits.rs:971:5:
+assertion failed: faults.is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1511 filtered out; finished in 1.14s
+
+error: test failed, to rerun pass `-p solid --bin solid`

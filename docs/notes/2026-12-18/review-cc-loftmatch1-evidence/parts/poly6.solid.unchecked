@@ -1,0 +1,35 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [7, 7, 1], "points": [{"id": 1, "at": [15.0, 0.0]}, {"id": 2, "at": [7.500000000000002, 12.990381056766578]}, {"id": 3, "at": [-7.499999999999997, 12.99038105676658]}, {"id": 4, "at": [-15.0, 1.83697019872103e-15]}, {"id": 5, "at": [-7.500000000000007, -12.990381056766577]}, {"id": 6, "at": [7.500000000000002, -12.990381056766578]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 6, "type": "line", "a": 6, "b": 1}], "constraints": [], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5, 6]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "next_ids": [7, 7, 1], "points": [{"id": 1, "at": [12.99038105676658, 7.499999999999999]}, {"id": 2, "at": [3.592282744663391e-15, 15.0]}, {"id": 3, "at": [-12.990381056766577, 7.5000000000000036]}, {"id": 4, "at": [-12.990381056766582, -7.499999999999997]}, {"id": 5, "at": [-9.09557161168407e-15, -15.000000000000002]}, {"id": 6, "at": [12.99038105676658, -7.499999999999999]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 6, "type": "line", "a": 6, "b": 1}], "constraints": [], "outlines": [{"id": 2, "curves": [1, 2, 3, 4, 5, 6]}]},
+      "position": [0.0, 0.0, 25.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Loft 1",
+      "loft": {"sections": [1, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

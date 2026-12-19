@@ -1,0 +1,56 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.00s
+     Running tests/copykept.rs (target/release/build/solid-model/a7afccae22f82ba1/out/copykept-a7afccae22f82ba1)
+
+running 3 tests
+
+thread 'records::a_returned_piece_names_the_border_without_the_lost_kind' (294985150) panicked at crates/model/tests/copykept/records.rs:392:5:
+assertion `left == right` failed
+  left: Some("the end of Extrude 1, the piece beside the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+ right: Some("the end of Extrude 1, the piece beside the end of Extrude 1")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test records::a_returned_piece_names_the_border_without_the_lost_kind ... FAILED
+
+thread 'records::an_older_save_keeps_the_literal_name_only_in_the_stored_sentence' (294985152) panicked at crates/model/tests/copykept.rs:132:9:
+6 of 8 cells say otherwise:
+Rails (owner removed) East, pick: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall"), typed "edge at Box 1 top / Hole 1 at Point 4 wall"
+Rails (owner removed) East, notice: Some("Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall is gone. The saved pick needs a replacement."), typed "Edge break: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement."
+Rails (owner removed) East, edge: Some("1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails"), typed "1 edge picked: edge at Box 1 top / Hole 1 at Point 4 wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails"
+(owner removed), pick: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall"), typed "edge at Box 1 top / Hole 1 at Point 4 wall"
+(owner removed), notice: Some("Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall is gone. The saved pick needs a replacement."), typed "Edge break: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement."
+(owner removed), edge: Some("1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails"), typed "1 edge picked: edge at Box 1 top / Hole 1 at Point 4 wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails"
+test records::an_older_save_keeps_the_literal_name_only_in_the_stored_sentence ... FAILED
+18 of 90 rename readings wrong
+
+thread 'records::a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return' (294985151) panicked at crates/model/tests/copykept.rs:132:9:
+18 of 90 cells say otherwise:
+holder 5, Base plate rename, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4 wall"
+holder 5, Base plate undo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Box 1 top / Hole 1 at Point 4 wall"
+holder 5, Base plate redo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4 wall"
+holder 5, Ports rename, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Ports at Point 4 wall"
+holder 5, Ports undo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4 wall"
+holder 5, Ports redo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Ports at Point 4 wall"
+holder 5, Box 1 rename, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Ports at Point 4 wall"
+holder 5, Box 1 undo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Ports at Point 4 wall"
+holder 5, Box 1 redo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall"), typed "edge at Base plate top / Ports at Point 4 wall"
+holder 6, Base plate rename, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall"
+holder 6, Base plate undo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall"
+holder 6, Base plate redo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall"
+holder 6, Live rails rename, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall"
+holder 6, Live rails undo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall"
+holder 6, Live rails redo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall"
+holder 6, Box 1 rename, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall"
+holder 6, Box 1 undo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall"
+holder 6, Box 1 redo, returned: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall"), typed "edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall"
+test records::a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return ... FAILED
+
+failures:
+
+failures:
+    records::a_returned_piece_names_the_border_without_the_lost_kind
+    records::a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return
+    records::an_older_save_keeps_the_literal_name_only_in_the_stored_sentence
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.42s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`

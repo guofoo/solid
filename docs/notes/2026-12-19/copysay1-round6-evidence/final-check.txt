@@ -1,0 +1,11 @@
+Transient status, no failure ('plane', 'save') Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/round6/ui-final/plane/part.solid Selected Plane 1
+Matched all 30 steps, including all headings, details and both descriptions.
+ui-final 10 ended
+ui-head 10 ended
+ui-head_settled 10 ended
+ui-main 10 ended
+ui-main_settled 10 ended
+ui-out 10 ended
+ui-out_settled 10 ended
+red 144 events tables, totals wrong and readings [26424, 2276928]
+green 144 events tables, totals wrong and readings [0, 2276928]

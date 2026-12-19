@@ -75,7 +75,7 @@ impl State {
         }
         if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.select_result(vec![id]);
-        let message = self.enter_editor(id, SketchTool::Line, at.corners);
+        let message = self.fresh_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
         if let Some(reason) = fixed {
             let why = match reason {
@@ -135,7 +135,7 @@ impl App {
         }
         let Some(current) = self.s.bodies.get(&p.body).filter(|b| b.current) else {
             self.pending_face_sketch = None;
-            self.field_answer(cx, "The body changed. Pick a flat face again.");
+            self.field_answer(cx, &Obstacle::Changed.words());
             return;
         };
         let [PickedPart {
@@ -146,7 +146,7 @@ impl App {
         }] = self.s.inputs().parts()[..]
         else {
             self.pending_face_sketch = None;
-            self.field_answer(cx, "Pick a flat face, then try again.");
+            self.field_answer(cx, &Obstacle::Lost.words());
             return;
         };
         if body != p.body {

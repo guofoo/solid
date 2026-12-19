@@ -1,0 +1,37 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, -40.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Mirror 1",
+      "mirror": {"source": 1, "plane": "xz", "offset": 0.0, "keep": true},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"bottom","parents":[{"item":2,"role":"instance 1","arity":0}]}],"description":"the top of Box 1, the copy of Mirror 1","curve_labels":[null]}],
+      "sketch": {"plane": "xz", "datums": [2, null, null], "support":{"body":2,"origin":[0.0, 90.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [3, 2, 3], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 4.0}], "constraints": [{"id": 1, "type": "fix", "point": 2}, {"id": 2, "type": "coincident", "a": 1, "b": 2}], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 49.99999999999997, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

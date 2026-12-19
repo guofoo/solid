@@ -98,16 +98,8 @@ impl State {
             Target::Row(id, heading) => {
                 let Some(item) = self.doc.item(id) else { return entries };
                 if !heading {
-                    let sketch = if features::sketch(&self.doc, id).is_some() {
-                        Some(id)
-                    } else {
-                        let carrier = self.doc.extrusion_settings(id).map_or(id, |s| s.tool);
-                        self.doc
-                            .inputs_of(carrier)
-                            .into_iter()
-                            .find(|i| features::sketch(&self.doc, i.id).is_some())
-                            .map(|i| i.id)
-                    };
+                    let sketch = editor_entry::Entry::SketchMenu.target(&self.doc,id)
+                        .or_else(|| editor_entry::Entry::FeatureMenu.target(&self.doc,id));
                     if let Some(sketch) = sketch {
                         entries.push(Entry(
                             "Edit Sketch",
@@ -322,6 +314,10 @@ impl App {
         self.status(cx, &message);
     }
 
+    pub(super) fn tree_menu_open(&self, cx: &Cx) -> bool {
+        self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().is_some_and(|menu| menu.target.is_some())
+    }
+
     /// What the open list was opened for, if one is open: for tests outside this module.
     #[cfg(test)]
     pub(crate) fn open_menu_target(&self, cx: &Cx) -> Option<Target> {
@@ -446,3 +442,10 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+impl TreeMenu {
+    pub(crate) fn edit_index(&self) -> usize {
+        self.entries.iter().position(|entry| entry.0 == "Edit Sketch").expect("Edit Sketch on this row")
+    }
+}

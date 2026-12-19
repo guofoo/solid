@@ -1,0 +1,183 @@
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index 5c5cac97..7e4c6f68 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -27,12 +27,77 @@ fn known_planar(solid: &Solid) -> bool {
+     }
+ }
+ 
++// A rectangular prism may be opened on any combination of its six faces.
++// Prove the box in its own frame: each outward triangle must lie on a
++// support plane and each plane must carry the full area of its rectangle.
++// In particular a notch, a through-hole or a second island won't do.
++fn block_cavity(
++    mesh: &TriMesh,
++    frame: PlaneFrame,
++    open: &[(usize, FacePick)],
++    t: f64,
++    stop: &dyn Fn() -> bool,
++) -> Result<Option<TriMesh>, BuildError> {
++    use makepad_csg_math::dvec3;
++    let axes = [frame.u, frame.v, frame.n];
++    let mut limits = [[f64::INFINITY, f64::NEG_INFINITY]; 3];
++    for &index in mesh.triangles.iter().flatten() {
++        let p = mesh.vertices[index as usize] - frame.at;
++        for (i, axis) in axes.iter().enumerate() {
++            let d = p.dot(*axis);
++            limits[i][0] = limits[i][0].min(d);
++            limits[i][1] = limits[i][1].max(d);
++        }
++    }
++    let span = limits.map(|[lo, hi]| hi - lo);
++    let mut areas = [[0.; 2]; 3];
++    let mut picked = [[0usize; 2]; 3];
++    for (j, tri) in mesh.triangles.iter().enumerate() {
++        if stop() { return Err(BuildError::cancelled()); }
++        let normal = mesh.triangle_normal(j);
++        let Some(i) = axes.iter().position(|&axis| axis.dot(normal).abs() > 1. - 1e-12) else {
++            return Ok(None);
++        };
++        let side = usize::from(axes[i].dot(normal) > 0.);
++        if tri.iter().any(|&v| {
++            let p = mesh.vertices[v as usize] - frame.at;
++            (p.dot(axes[i]) - limits[i][side]).abs() > EPS
++        }) {
++            return Ok(None);
++        }
++        areas[i][side] += mesh.triangle_area(j);
++        picked[i][side] += open.iter().filter(|(seed, _)| *seed == j).count();
++    }
++    for i in 0..3 {
++        let expected = span[(i + 1) % 3] * span[(i + 2) % 3];
++        if expected <= 0. || areas[i].iter().any(|a| (a - expected).abs() > 1e-10 * expected) {
++            return Ok(None);
++        }
++    }
++    if picked.iter().flatten().any(|&count| count > 1) {
++        return Err(BuildError::new("The same shell opening was picked twice."));
++    }
++    for i in 0..3 {
++        limits[i][0] += if picked[i][0] == 1 { -t } else { t };
++        limits[i][1] += if picked[i][1] == 1 { t } else { -t };
++        if limits[i][0] >= limits[i][1] {
++            return Err(BuildError::new(format!("The {t} mm walls fill the {:.3} mm body.", span[i])));
++        }
++    }
++    let mut tool = makepad_csg_primitives::cube(dvec3(1., 1., 1.), false);
++    for p in &mut tool.vertices {
++        *p = frame.at + frame.u * limits[0][p.x as usize]
++            + frame.v * limits[1][p.y as usize] + frame.n * limits[2][p.z as usize];
++    }
++    Ok(Some(tool))
++}
++
+ // Every side of a prism runs parallel to its axis, and all cap triangles
+ // lie on one of its two ends. This works on the evaluated boolean, including
+ // through-holes and placements, without guessing from the feature history.
+ fn prism(
+     mesh: &TriMesh,
+-    open: Option<FacePick>,
++    open: &[(usize, FacePick)],
+     t: f64,
+     stop: &dyn Fn() -> bool,
+ ) -> Result<Option<TriMesh>, BuildError> {
+@@ -50,11 +115,18 @@ fn prism(
+         .map(|i| mesh.triangle_normal(i))
+         .find(|v| v.is_finite() && v.length_sq() > 0.9 && v.dot(first).abs() < 1. - 1e-10)
+     {
+-        axes.extend([other, first.cross(other).normalize()]);
++        let cross = first.cross(other).normalize();
++        if open.len() > 1 && first.dot(other).abs() < 1e-10 {
++            let frame = PlaneFrame { at: center, u: first, v: cross.cross(first), n: cross };
++            if let Some(tool) = block_cavity(mesh, frame, open, t, stop)? {
++                return Ok(Some(tool));
++            }
++        }
++        axes.extend([other, cross]);
+     }
+     for axis in axes {
+         let n = [axis.x, axis.y, axis.z];
+-        if open.is_some_and(|p| dot(p.normal, n).abs() < 1. - 1e-10) {
++        if open.iter().any(|(_, p)| dot(p.normal, n).abs() < 1. - 1e-10) {
+             continue;
+         }
+         if stop() {
+@@ -94,19 +166,31 @@ fn prism(
+             continue;
+         }
+         let mut cavity = TriMesh::new();
+-        let picked = open.map(|p| {
++        let picked: Vec<_> = open.iter().map(|(_, p)| {
+             let delta = sub(p.point, [frame.at.x, frame.at.y, frame.at.z]);
+-            [dot(delta, [frame.u.x, frame.u.y, frame.u.z]), dot(delta, [frame.v.x, frame.v.y, frame.v.z])]
+-        });
++            let u = dot(delta, [frame.u.x, frame.u.y, frame.u.z]);
++            let v = dot(delta, [frame.v.x, frame.v.y, frame.v.z]);
++            (dot(p.normal, n), [u, v])
++        }).collect();
++        let mut matched = 0;
+         for r in &regions {
+             let Some(s) = r.offset(-t) else { return Ok(None) };
+             if s.holes.len() != r.holes.len() || !valid_inset(r, &s, t, stop)? {
+                 return Ok(None);
+             }
+-            let opening = open.filter(|_| picked.is_some_and(|uv| r.contains(uv))).map_or(0., |p| dot(p.normal, n));
+-            let bottom = lo - mid + if opening < 0. { -t } else { t };
+-            let top = hi - mid + if opening > 0. { t } else { -t };
+-            let floors = if opening == 0. { 2. } else { 1. };
++            let mut ends = [false; 2];
++            for &(direction, uv) in &picked {
++                if !r.contains(uv) { continue; }
++                let side = usize::from(direction > 0.);
++                if ends[side] {
++                    return Err(BuildError::new("The same shell opening was picked twice."));
++                }
++                ends[side] = true;
++                matched += 1;
++            }
++            let bottom = lo - mid + if ends[0] { -t } else { t };
++            let top = hi - mid + if ends[1] { t } else { -t };
++            let floors = ends.iter().filter(|&&opened| !opened).count() as f64;
+             if hi - lo <= floors * t {
+                 return Err(BuildError::new(format!("The {t} mm walls fill the {:.3} mm body.", hi - lo)));
+             }
+@@ -118,7 +202,9 @@ fn prism(
+             }
+             cavity.merge(&tool);
+         }
+-        return Ok(Some(cavity));
++        if matched == open.len() {
++            return Ok(Some(cavity));
++        }
+     }
+     Ok(None)
+ }
+@@ -198,11 +284,14 @@ pub(super) fn exact_shell(
+     stop: &dyn Fn() -> bool,
+ ) -> Result<Option<NodeId>, BuildError> {
+     check_spans(mesh, t, open.iter().map(|(_, pick)| pick.normal))?;
+-    let planar = known_planar(solid);
+-    let prism_tool = match open {
+-        [] => prism(mesh, None, t, stop)?,
+-        [(_, pick)] => prism(mesh, Some(*pick), t, stop)?,
+-        _ => None,
++    // A curved surface also has a polygonal preview. Keep multi-opening
++    // commands on those bodies with the exact kernel as before.
++    let planar = known_planar(solid)
++        || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
++    let prism_tool = if open.len() <= 1 || planar {
++        prism(mesh, open, t, stop)?
++    } else {
++        None
+     };
+     let (inner, planar) = if let Some(tool) = prism_tool {
+         (push(graph, Op::Mesh { mesh: Arc::new(tool) })?, planar)
+@@ -244,7 +333,7 @@ pub(super) fn exact_shell(
+             }
+             split_cap |= opened.len() - previous != coplanar;
+         }
+-        if planar || display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()) {
++        if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
+             (wall_layers(graph, evaluator, source, mesh, t, &opened, stop)?, true)
+         } else if split_cap {
+             return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));

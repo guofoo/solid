@@ -1,0 +1,240 @@
+//! fieldundo1 stage 1 probe: a field's own Undo after an exit. TAKEN OUT AGAIN.
+use super::*;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum After {
+    Undo1,
+    UndoAll,
+    UndoRedo,
+    Nothing,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum First {
+    Type,
+    RightBack,
+    Set,
+    Remote,
+    Paste,
+    Compose,
+}
+
+fn kinds() -> Vec<(String, Seed, First)> {
+    let mut out = vec![];
+    out.push(("angle(rounded)".to_string(), seed(Angle), First::Type));
+    let mut count = seed(Angle);
+    count.field = Field::Size(5);
+    count.shown = "3".into();
+    out.push(("count(whole)".to_string(), count, First::Type));
+    out.push(("posx-9e-7(rounded)".to_string(), seed(X), First::Type));
+    let mut name = seed(X);
+    name.field = Field::Name;
+    name.shown = Document::from_json(&name.json).unwrap().item(1).unwrap().name.clone();
+    out.push(("name(text)".to_string(), name, First::Type));
+    out.push(("length(dimension value)".to_string(), seed(Length), First::RightBack));
+    out.push(("diameter(dimension value, worker ask)".to_string(), seed(Diameter), First::RightBack));
+    for row in rows() {
+        let doc = Document::from_json(&row.json).unwrap();
+        let item = doc.item(row.id).unwrap();
+        let what = format!("row {} ({})", item.name, row.shown);
+        out.push((what, row, First::RightBack));
+    }
+    out
+}
+
+impl Table {
+    fn settle(&mut self) {
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while self.app.input_is_held() {
+            assert!(std::time::Instant::now() < until, "waiting for held input to clear");
+            self.send(Event::Signal);
+            std::thread::yield_now();
+        }
+    }
+    fn doc_json(&self) -> String {
+        self.app.s.doc.save_snapshot().into_document().to_json()
+    }
+    fn leave(&mut self, exit: Exit) {
+        if matches!(exit, Exit::Save) {
+            assert!(self.app.command(&mut self.cx, Command::Save));
+            self.cx.action(());
+            self.cx.handle_actions();
+            self.settle();
+            crate::tests::wait_for_file(&mut self.cx, &mut self.app);
+            return;
+        }
+        if !matches!(exit, Exit::Click) {
+            self.send(key(
+                match exit {
+                    Exit::Return => KeyCode::ReturnKey,
+                    Exit::Tab => KeyCode::Tab,
+                    _ => KeyCode::Escape,
+                },
+                Default::default(),
+            ));
+        }
+        let away = if matches!(exit, Exit::Click) {
+            if matches!(self.seed.field, Field::Name) { ids!(pos_y) } else { ids!(name) }
+        } else {
+            ids!(viewport)
+        };
+        let target = self.app.ui.widget(&self.cx, away);
+        focus(&mut self.app, &mut self.cx, &self.widget, &target);
+        self.settle();
+    }
+    fn first_edit(&mut self, how: First) -> String {
+        let given = self.seed.shown.clone();
+        match how {
+            First::Type => {
+                let v = if matches!(self.seed.field, Field::Name) { "Plate" } else if given == "3" { "5" } else { "11" };
+                self.replace(v)
+            }
+            First::RightBack => {
+                self.all();
+                self.send(key(KeyCode::ArrowRight, Default::default()));
+                self.send(key(KeyCode::Backspace, Default::default()));
+            }
+            First::Set => self.remote(true, 0, 0, "11"),
+            First::Remote => {
+                let n = given.len();
+                self.remote(false, 0, n, "11")
+            }
+            First::Paste => {
+                self.all();
+                self.send(Event::TextInput(TextInputEvent { was_paste: true, input: "11".into(), ..Default::default() }))
+            }
+            First::Compose => {
+                self.all();
+                for (value, last) in [("1", true), ("11", true), ("11", false)] {
+                    self.send(Event::TextInput(TextInputEvent { input: value.into(), replace_last: last, ..Default::default() }));
+                }
+            }
+        }
+        self.input.text()
+    }
+    /// One cell. `emulate`: after the first exit, the field's history is cleared as the
+    /// proposal would (set_text of its own text), to see the rule's outcome.
+    fn undo_cell(&mut self, how: First, exit: Exit, after: After, next: Exit, emulate: bool) -> String {
+        self.start();
+        let typed = self.first_edit(how);
+        self.leave(exit);
+        let mid = self.doc_json();
+        let given = self.input.text();
+        if emulate {
+            self.input.set_text(&mut self.cx, &given);
+        }
+        if !self.cx.has_key_focus(self.input.area()) {
+            focus(&mut self.app, &mut self.cx, &self.widget, &self.widget);
+        }
+        assert!(self.cx.has_key_focus(self.input.area()));
+        let mut seq = vec![];
+        match after {
+            After::Undo1 => {
+                self.send(key(KeyCode::KeyZ, primary(false)));
+                seq.push(self.input.text());
+            }
+            After::UndoAll => {
+                for _ in 0..10 {
+                    self.send(key(KeyCode::KeyZ, primary(false)));
+                    let t = self.input.text();
+                    let stable = seq.last() == Some(&t);
+                    seq.push(t);
+                    if stable { break; }
+                }
+            }
+            After::UndoRedo => {
+                self.send(key(KeyCode::KeyZ, primary(false)));
+                seq.push(self.input.text());
+                self.send(key(KeyCode::KeyZ, primary(true)));
+                seq.push(self.input.text());
+            }
+            After::Nothing => {}
+        }
+        let shown = self.input.text();
+        self.leave(next);
+        self.settle();
+        assert!(self.app.command(&mut self.cx, Command::Save));
+        self.cx.action(());
+        self.cx.handle_actions();
+        self.settle();
+        crate::tests::wait_for_file(&mut self.cx, &mut self.app);
+        let bytes = std::fs::read_to_string(self.app.s.path.as_ref().unwrap()).unwrap();
+        let verdict = if bytes == mid {
+            "no-second-write"
+        } else if bytes == self.seed.json {
+            "RESTORES-OLD-EXACT"
+        } else {
+            "WRITES-UNTYPED"
+        };
+        if verdict != "no-second-write" {
+            self.wrong += 1;
+        }
+        self.count += 1;
+        format!("{how:?}\t{exit:?}\t{after:?}\t{next:?}\t{:?}\t{typed:?}\t{given:?}\t{}\t{shown:?}\t{verdict}", self.seed.shown, seq.iter().map(|s| format!("{s:?}")).collect::<Vec<_>>().join(" > "))
+    }
+}
+
+fn run(emulate: bool) -> (usize, usize, usize) {
+    let tag = if emulate { "EMUL" } else { "CELL" };
+    let (mut count, mut untyped, mut restores) = (0, 0, 0);
+    for (what, seed, how) in kinds() {
+        let mut t = Table::new(seed);
+        for exit in [Exit::Return, Exit::Tab, Exit::Click, Exit::Save, Exit::Escape] {
+            for after in [After::Undo1, After::UndoAll, After::UndoRedo] {
+                for next in [Exit::Return, Exit::Click] {
+                    let line = t.undo_cell(how, exit, after, next, emulate);
+                    if line.ends_with("WRITES-UNTYPED") { untyped += 1; }
+                    if line.ends_with("RESTORES-OLD-EXACT") { restores += 1; }
+                    count += 1;
+                    eprintln!("{tag}\tharness\t{what}\t{line}");
+                }
+            }
+        }
+    }
+    eprintln!("{tag}-TOTAL cells={count} writes_untyped={untyped} restores_old_exact={restores}");
+    (count, untyped, restores)
+}
+
+#[test]
+fn fieldundo_probe_table() {
+    run(false);
+}
+
+#[test]
+fn fieldundo_probe_emulated_rule() {
+    run(true);
+}
+
+/// Item 5: what the history records. Each first-visit operation then Return, back, Cmd+Z, Return.
+#[test]
+fn fieldundo_probe_operations() {
+    for how in [First::Type, First::RightBack, First::Set, First::Remote, First::Paste, First::Compose] {
+        let mut t = Table::new(seed(Angle));
+        for exit in [Exit::Return, Exit::Tab, Exit::Click, Exit::Save, Exit::Escape] {
+            let line = t.undo_cell(how, exit, After::Undo1, Exit::Return, false);
+            eprintln!("OPS\tharness\tangle(rounded)\t{line}");
+        }
+    }
+}
+
+/// Item 4: a field never edited: click in, Cmd+Z, exit; and Cmd+Z with nothing at all.
+#[test]
+fn fieldundo_probe_unedited() {
+    for (what, seed, _) in kinds().into_iter().take(6) {
+        let mut t = Table::new(seed);
+        for next in [Exit::Return, Exit::Tab, Exit::Click, Exit::Save] {
+            t.start();
+            let before = t.doc_json();
+            t.send(key(KeyCode::KeyZ, primary(false)));
+            let shown = t.input.text();
+            t.leave(next);
+            assert!(t.app.command(&mut t.cx, Command::Save));
+            t.cx.action(());
+            t.cx.handle_actions();
+            t.settle();
+            crate::tests::wait_for_file(&mut t.cx, &mut t.app);
+            let bytes = std::fs::read_to_string(t.app.s.path.as_ref().unwrap()).unwrap();
+            eprintln!("UNEDITED\tharness\t{what}\t{next:?}\tshown={shown:?}\tsame_file={}", bytes == before && bytes == t.seed.json);
+        }
+    }
+}

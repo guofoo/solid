@@ -1,0 +1,23 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/mutant/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/mutant/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.08s
+     Running tests/repeatin1.rs (target/release/build/solid-model/342ea27e2a35e07c/out/repeatin1-342ea27e2a35e07c)
+
+running 1 test
+test nested_72_cells_finding1_and_unsafe_controls ... FAILED
+
+failures:
+
+---- nested_72_cells_finding1_and_unsafe_controls stdout ----
+
+thread 'nested_72_cells_finding1_and_unsafe_controls' (302235416) panicked at crates/model/tests/repeatin1.rs:1422:25:
+mirror_of_pattern/a/pattern: Finding 1 must build: ["Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    nested_72_cells_finding1_and_unsafe_controls
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `-p solid-model --test repeatin1`

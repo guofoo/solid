@@ -32,7 +32,7 @@ fn message(app: &App, cx: &mut Cx, maker: Maker, rows: usize, width: f64, length
                 _ => "Fit to view",
             }.into(),
             rows: (1..=rows).map(|i| crate::health::RowPiece { words: format!("Row {i}"), ..Default::default() }).collect(),
-            shown: None, picking: true, prompt: None,
+            hidden: Default::default(), shown: None, picking: true, prompt: None,
             after: if matches!(maker, Worker) { vec!["Rebuilt".into()] } else { vec![] },
         };
         let end = p.rows.last_mut().map(|p| &mut p.words).unwrap_or(&mut p.receipt);

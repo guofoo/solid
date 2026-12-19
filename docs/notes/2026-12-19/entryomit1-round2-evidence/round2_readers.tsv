@@ -1,0 +1,21 @@
+file	line	reader	decides	disposition	why
+app/src/combine.rs	264	State::evaluated_inputs	Direct inputs + supports of a row (feeds failed_input, input_being_built, nested_bodies failed_inputs)	takes_helper	Must resolve Reference::Projection via Document::projection_stock so failed_input and input_being_built inspect the walked-up stock the projection reads (Law V (a),(c))
+app/src/combine.rs	274-275	State::failed_input	Which failed upstream input/support a non-history row waits for	takes_helper	Reads evaluated_inputs; must also respect omitted pass-through features so a free sketch waits only when a walked-up stock feature failed and cannot pass its stock on (or let's verify empirically in round2_free.tsv)
+app/src/combine.rs	288,295	State::input_being_built	Whether any upstream input/support is still building	takes_helper	Reads evaluated_inputs; waits on the walked-up stock being built
+app/src/combine.rs	755	State::nested_bodies (failed_inputs)	Which upstream items to build nested measures for when a dependent fails	takes_helper	Reads evaluated_inputs; should evaluate the walked-up stock, not only the stored author
+app/src/combine.rs	759,808	State::nested_bodies (projection_bodies / sketch_projection_query)	Visible stock candidates and projection recipe for a sketch	takes_helper	Already calls Document::sketch_projection_query -> on_sketch_projection -> Document::projection_stock
+app/src/combine.rs	863,869	State::entry_projection_changed	Whether Edit Sketch must re-check a sketch's projected edges	keeps_author	Uses sketch_projection_query (already walks up via projection_stock) and filters old.stocks by s.owner == stored author key from part_recipe
+app/src/combine.rs	65	has_open_profile / any_input	Whether a part's sketch has any support (boolean)	keeps_author	Boolean presence (sketch_has_support); independent of walked-up stock
+app/src/combine.rs	507,767,790,840	pending / nested_bodies predicates	Whether a sketch has part_curves or any support (boolean)	keeps_author	Boolean presence; independent of walked-up stock
+app/src/replies.rs	178	take_worker_replies (restored_support)	Whether recovery omitted a feature under a reference plane or face-attached sketch	keeps_author	Face-attached sketch target (sketch_attachment) and reference_plane only; does not change projected-edge openings (Law V (e))
+app/src/replies.rs	198	take_worker_replies (late nested guard)	Drops late nested failures on rows covered by an installed history	takes_helper	Law V (f): must treat Ok(mesh) carrying mesh.sketch_error.is_some() as a failure on history_covers(id) too (not only result.is_err())
+app/src/state.rs	272,298	State::repairable / repair_input	Shows the face-attachment target body for Replace Reference repair view	keeps_author	Face-attached sketches only (sketch_attachment); projected edges are not face attachments
+app/src/state.rs	271,281,292,296,307	State::repairable / repairs_on_stock / repair_input / repair_inputs	Shows the stock body for a sketch's feature or fixed-face sketch	keeps_author	Face/fixed-face/feature stock (sketch_stock / sketch_feature_stock), not projected edge walk-up
+app/src/features.rs	187,201,270,302	Sketch frame / separate body / profile checks	Whether a sketch uses a face frame or has part_curves	keeps_author	Face attachment / boolean presence only
+app/src/actions.rs	394	sketch draw snap check	Whether sketch is face-attached (sketch_attachment)	keeps_author	Face attachment only
+app/src/editor_entry.rs	67,167,174,398-399	fresh_editor / entry_answer / settle_entry	Whether sketch has support / part_curves (boolean)	keeps_author	Boolean presence only
+app/src/edit_gate.rs	121,128	edit gate predicates	Whether sketch has part_curves (boolean)	keeps_author	Boolean presence only
+app/src/finish/hole_points.rs	24	hole point placement	Face-attached sketch target (sketch_stock)	keeps_author	Face attachment only
+app/src/refresh.rs	690,824,996,1111,1153	UI disable/enable & placement fields	Face attachment / sketch_has_support / projection_bodies	keeps_author	Boolean presence or face attachment (projection_bodies already walks up)
+app/src/commands/repair.rs	171,269	repair label / eligibility	Face attachment / repairs_on_stock	keeps_author	Face attachment only
+app/src/part_sketch.rs	168,504	pick_geometry / curve lookup	Local part_curves list on the sketch	keeps_author	Sketch-local curve ids only

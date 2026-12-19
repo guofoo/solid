@@ -589,7 +589,7 @@ fn a_second_tap_after_a_command_or_on_different_stock_is_an_ordinary_pick() {
     let at = window(&s, [2., 3., 10.]);
     let id = s.target_at(at, false).0.unwrap();
     for previous in [None, Some(id + 1), Some(id)] {
-        s.last_click_body = previous;
+        s.last_target = previous.map(|body| drag::Target::Stock(s.tool, body, None));
         s.pointer_tap_down(at, true, false, false, true);
         let mut events = Vec::new();
         s.pointer_up(at, at, false, true, &mut |e| events.push(e));
@@ -778,4 +778,38 @@ fn highlighting_a_large_face_finishes_without_walking_its_triangles_in_draw() {
     }
     assert!(s.overlays[0].geometry.is_some());
     assert_eq!(OVERLAY_MEMBERS.get(), count);
+}
+
+#[test]
+fn two_presses_inspect_only_the_same_face() {
+    let mut red = vec![];
+    for change in ["same", "face", "body", "key", "return"] {
+        let mut s = scene();
+        s.part_picking = true;
+        let at = window(&s, [2., 3., 10.]);
+        let click = |s: &mut State, time| {
+            let second = s.count_press(time, at);
+            s.pointer_tap_down(at, true, false, false, second);
+            let mut inspected = false;
+            s.pointer_up(at, at, false, true, &mut |a| inspected |= matches!(a, ViewportAction::Inspect(_)));
+            inspected
+        };
+        assert!(!click(&mut s, 1000.));
+        match change {
+            "same" => {}
+            "face" => s.camera.set_standard(StandardView::Back),
+            "body" => s.shown[0].body.id = 2,
+            "key" => s.tool = Tool::Move,
+            "return" => {
+                s.enter_sketch(SketchPlane { origin: [0.; 3], u: axis(0), v: axis(1) });
+                s.leave_sketch();
+            }
+            _ => unreachable!(),
+        }
+        if click(&mut s, 1000.2) != (change == "same") {
+            red.push(change);
+        }
+    }
+    eprintln!("T inspect 5, {} red", red.len());
+    assert!(red.is_empty(), "{red:?}");
 }

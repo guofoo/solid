@@ -1,0 +1,58 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.89s
+     Running tests/shellexact1.rs (target/release/build/solid-engine/b7f58800abff7446/out/shellexact1-b7f58800abff7446)
+
+running 4 tests
+test table_1_promoted_loft_shells_controls_and_refusals ... FAILED
+test table_3_cut_across_tapered_wall_matches_hand_figures ... FAILED
+test table_2_unpromoted_loft_shells_hold_honest_digits ... ok
+test table_4_wall_triangle_counts_before_and_after_promotion ... FAILED
+
+failures:
+
+---- table_1_promoted_loft_shells_controls_and_refusals stdout ----
+
+thread 'table_1_promoted_loft_shells_controls_and_refusals' (292751487) panicked at crates/engine/tests/shellexact1.rs:290:5:
+table 1 failures:
+flat-1x-t2-open1: steps (0.01, 0.01, 0.001) != 0.001 (errs 4.412e-3, 8.080e-4, 9.190e-5); shown vol=5012.09 area=5191.43
+flat-1x-t2-open1: shown (5012.09, 5191.43, (0, 21.864, 0)) != expected (5012.095, 5191.431, (0, 21.864, 0))
+flat-2x-t4-open1: steps (0.1, 0.01, 0.001) != 0.001 (errs 2.005e-2, 1.845e-3, 1.044e-4); shown vol=40096.8 area=20765.72
+flat-2x-t4-open1: shown (40096.8, 20765.72, (0, 43.729, 0)) != expected (40096.758, 20765.723, (0, 43.729, 0))
+flat-5x-t20-open1: steps (1, 0.01, 0.001) != 0.001 (errs 7.238e-2, 4.254e-3, 3.545e-5); shown vol=1065812 area=115446.33
+flat-5x-t20-open1: shown (1065812, 115446.33, (0, 113.121, 0)) != expected (1065812.449, 115446.329, (0, 113.121, 0))
+flat-2x-t1-open1: steps (0.1, 0.01, 0.001) != 0.001 (errs 2.254e-2, 1.632e-3, 4.194e-4); shown vol=11222.4 area=22625.62
+flat-2x-t1-open1: shown (11222.4, 22625.62, (0, 42.529, 0)) != expected (11222.379, 22625.62, (0, 42.529, 0))
+flat-2x-t4-closed: steps (0.1, 0.01, 0.001) != 0.001 (errs 1.839e-2, 1.750e-3, 8.627e-5); shown vol=44522.9 area=22392.53
+flat-2x-t4-closed: shown (44522.9, 22392.53, (0, 47.138, 0)) != expected (44522.878, 22392.534, (0, 47.138, 0))
+flat-steep-t3-open1: steps (0.1, 0.01, 0.001) != 0.001 (errs 6.851e-3, 9.933e-4, 6.391e-5); shown vol=21864.5 area=15181.95
+flat-steep-t3-open1: shown (21864.5, 15181.95, (0, 35.633, 0)) != expected (21864.499, 15181.952, (0, 35.633, 0))
+flat-square-t4-open1: steps (0.1, 0.01, 0.001) != 0.001 (errs 4.611e-2, 1.806e-3, 1.890e-4); shown vol=56915 area=29421.4
+flat-square-t4-open1: shown (56915, 29421.4, (0, 42.65, 0)) != expected (56915.05, 29421.397, (0, 42.65, 0))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- table_3_cut_across_tapered_wall_matches_hand_figures stdout ----
+
+thread 'table_3_cut_across_tapered_wall_matches_hand_figures' (292751489) panicked at crates/engine/tests/shellexact1.rs:444:9:
+assertion `left == right` failed
+  left: 0.01
+ right: 0.001
+
+---- table_4_wall_triangle_counts_before_and_after_promotion stdout ----
+
+thread 'table_4_wall_triangle_counts_before_and_after_promotion' (292751490) panicked at crates/engine/tests/shellexact1.rs:519:5:
+assertion `left == right` failed
+  left: 7264
+ right: 28
+
+
+failures:
+    table_1_promoted_loft_shells_controls_and_refusals
+    table_3_cut_across_tapered_wall_matches_hand_figures
+    table_4_wall_triangle_counts_before_and_after_promotion
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.29s
+
+error: test failed, to rerun pass `-p solid-engine --test shellexact1`
+error: 1 target failed:
+    `-p solid-engine --test shellexact1`
