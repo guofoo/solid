@@ -478,9 +478,10 @@ impl App {
         if self.edit_status.as_ref().is_some_and(|e| e.edit)
             || !(shown == selection || shown.starts_with(&format!("{selection}. "))) { return; }
         let count = self.s.doc.is_hole_repeater(id) && self.s.copies_cut(id).is_some();
-        // The failure arrived after the click: the receipt does not hold it yet.
-        let failure = self.edit_status.as_ref().is_none_or(|e| e.holds.failure != Some(id))
-            && self.s.failure_text(id).is_some();
+        // The failure arrived after the click, or its words changed since (the input was
+        // still being checked): the receipt does not hold it as it now is.
+        let failure = self.s.failure_text(id).is_some_and(|note| self.edit_status.as_ref().is_none_or(|e|
+            e.holds.failure != Some(id) || e.row.as_ref().is_none_or(|row| row.piece.words != note)));
         if !(count || failure) { return; }
         let words = self.s.gesture_status();
         if let Some(edit) = self.edit_status.as_mut() {

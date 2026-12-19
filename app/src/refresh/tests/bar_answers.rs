@@ -418,6 +418,11 @@ fn a_click_before_the_failure_names_the_measured_stock() {
                     select_row(&mut app, &mut cx, a);
                     assert!(!app.s.failures.contains_key(&a), "the failure came before the click");
                     assert_eq!(app.status_text(), "Selected Chamfer 1");
+                    // The display's failure comes first, in words the history then replaces
+                    // (in the window: "Checking the input to Chamfer 1").
+                    app.s.failures.insert(a, solid_engine::BuildError::new("The input is being checked."));
+                    app.publish_build_notices(&mut cx, Vec::new());
+                    assert!(app.status_text().starts_with("Selected Chamfer 1. "), "{}", app.status_text());
                 }
                 install_between(&mut app, root);
                 app.refresh_panels(&mut cx);
