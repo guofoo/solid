@@ -1,6 +1,8 @@
 //! Document-owned identities. Labels explain a saved pick but do not participate in matching.
 use crate::Solid;
 
+pub(crate) mod frames;
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SurfaceName {
     pub item: u64,
@@ -11,6 +13,9 @@ pub struct SurfaceName {
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PickName {
+    /// Repeats carrying the saved face coordinates, from seed to outer copy.
+    /// Empty preserves the original single-frame convention (N-510).
+    pub fixed_to: Vec<u64>,
     /// One surface for a face, the two incident surfaces for an edge (in canonical order).
     pub faces: Vec<SurfaceName>,
     pub description: String,
@@ -173,6 +178,7 @@ impl PickName {
             piece_beside: None,
             curve_labels: vec![],
             location: PickLocation::None,
+            fixed_to: vec![],
         }
     }
     /// Which authored endpoint carries a corner relation. Its other incident surfaces are in ends[0].
@@ -288,6 +294,7 @@ pub struct NodeTag {
     prior_hole: Option<std::sync::Arc<([u64; 3], Option<PickName>)>>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
+    pub(crate) drill_steps: Vec<frames::DrillStep>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
     pub(crate) repeat_tool: bool,
     /// What kind of repeat the row is (N-367), from the document's one maker
@@ -372,6 +379,7 @@ impl NodeTag {
             hits: None,
             prior_hole: None,
             copy_axes: vec![],
+            drill_steps: vec![],
             hole_instances: vec![],
             repeat_tool: false,
             repeat: crate::RepeatKind::Uncounted,
@@ -500,7 +508,7 @@ fn translated(axes: Axes, origin: crate::P3, p: crate::P3) -> crate::P3 {
 }
 
 impl Solid {
-    pub(crate) fn item_frames(&self) -> std::collections::HashMap<u64, (Axes, crate::P3)> {
+    fn legacy_frames(&self) -> std::collections::HashMap<u64, (Axes, crate::P3)> {
         let mut frames = std::collections::HashMap::new();
         let mut todo = vec![(self, IDENTITY, [0.;3], None)];
         while let Some((solid, axes, origin, item)) = todo.pop() {

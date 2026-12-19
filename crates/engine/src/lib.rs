@@ -350,7 +350,7 @@ pub struct Mesh {
     pub(crate) named_root: Option<u64>,
     /// Local placement answer to a sketch plane query on the geometry worker.
     pub sketch_frame: Option<SketchFrame>,
-    pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
+    pub(crate) item_frames: names::frames::ItemFrames,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
     pub sketch_face_fill: std::sync::Arc<Vec<ProjectedFaceTriangle>>,
