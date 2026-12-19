@@ -1,0 +1,87 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.21s
+     Running tests/copy_names.rs (target/release/build/solid-engine/33112b06167d0f9d/out/copy_names-33112b06167d0f9d)
+
+running 4 tests
+test each_feature_refuses_a_reference_when_only_the_other_instance_survives ... ok
+test all_coincident_copies_share_the_original_wall_but_no_single_survivor_can_answer_for_it ... ok
+test cutting_away_either_instance_loses_its_own_face_edge_and_mirror_plane ... ok
+test a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/edge_members.rs (target/release/build/solid-engine/f76ebb95bd20d9bb/out/edge_members-f76ebb95bd20d9bb)
+
+running 2 tests
+test a_straight_edge_tangent_to_a_corner_round_measures_and_directs_patterns_by_itself ... ok
+test picking_either_straight_member_finishes_the_same_tangent_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/finish.rs (target/release/build/solid-engine/d22ec1f92f1faab8/out/finish-d22ec1f92f1faab8)
+
+running 42 tests
+test a_bevel_in_an_inside_corner_ends_flush_with_the_end_faces ... ok
+test a_box_has_a_single_flat_pick_for_each_wall_its_bottom_its_floor_and_its_rim ... ok
+test a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers ... ok
+test a_round_wider_than_a_cylindrical_body_cannot_wrap_around_its_rim ... ok
+test a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick ... ok
+test a_shell_around_a_blind_square_pocket_keeps_the_recessed_floor_and_the_walls_under_it ... ok
+test a_shell_leaves_walls_and_opens_the_picked_side ... ok
+test a_shell_requires_material_at_the_pick_and_can_open_a_slanted_face ... ok
+test a_shell_shows_its_outside_and_opening_without_subcell_cavity_creases ... ok
+test a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain ... ok
+test a_blind_or_through_hole_follows_each_face_normal ... ok
+test a_tall_post_does_not_make_a_lower_ledge_an_outermost_shell_face ... ok
+test an_inside_corner_adds_the_volume_of_the_requested_round ... ok
+test an_inside_step_cannot_open_the_outer_wall ... ok
+test blind_hole_leaves_the_upstream_plate_intact ... ok
+test a_shelled_cylinder_has_a_round_bore_and_one_flat_floor ... ok
+test drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines ... ok
+test a_boss_root_fillet_or_chamfer_stays_above_the_bottom_of_the_plate ... ok
+test both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_row ... ok
+test each_inside_wall_of_a_shallow_sided_polygon_is_a_flat_pick ... ok
+test every_inside_box_edge_follows_the_intersection_of_its_two_planes ... ok
+test face_and_edge_tables_describe_the_triangles_and_segments ... ok
+test face_sketches_align_their_grid_to_the_body_and_keep_vertical_up ... ok
+test finish_builds_observe_the_workers_stop_check ... ok
+test finishing_a_whole_body_with_too_many_edges_tells_the_person_what_to_pick ... ok
+test impossible_rounds_and_invalid_parameters_are_refused_promptly ... ok
+test every_retained_edge_of_a_box_shell_picks_only_its_own_corner ... ok
+test one_box_edge_loses_the_volume_of_a_quarter_round_or_a_bevel ... ok
+test placements_round_trip_and_compose_including_at_gimbal_lock ... ok
+test rounding_a_top_edge_leaves_two_flat_faces_and_the_round_between_them ... ok
+test oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor ... ok
+test rounding_all_box_edges_keeps_all_six_flat_faces ... ok
+test shell_opens_the_picked_corner_touching_post ... ok
+test shelling_an_l_and_its_square_through_cut_leaves_whole_planar_faces ... ok
+test superseded_graph_construction_stops_inside_a_cached_boolean ... ok
+test an_empty_pick_list_finishes_every_edge ... ok
+test tessellated_curves_stay_one_face_each ... ok
+test the_worker_checks_for_supersession_at_each_drill_entry ... ok
+test each_edge_midpoint_selects_just_its_own_chain ... ok
+test rounds_that_consume_a_whole_face_are_refused_at_the_limit ... ok
+test the_rounds_of_a_finished_box_meet_without_edges_for_a_later_chamfer ... ok
+test very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.24s
+
+     Running tests/hole_profiles.rs (target/release/build/solid-engine/b25134552eade74c/out/hole_profiles-b25134552eade74c)
+
+running 6 tests
+test a_recess_cannot_invert_its_radii_or_extend_past_the_pilot ... ok
+test radial_drills_on_a_cylinder_always_identify_the_curved_entry ... ok
+test a_counterbore_rim_chamfer_survives_a_metric_size_change ... ok
+test blind_and_through_remove_the_shaft_plus_only_the_recess_and_name_each_surface ... ok
+test repeated_recesses_keep_their_surface_role_and_their_copy ... ok
+test mirrors_and_bolt_circles_copy_the_whole_drill_profile ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.48s
+
+     Running tests/repeat_seed.rs (target/release/build/solid-engine/914ad75052f383c0/out/repeat_seed-914ad75052f383c0)
+
+running 1 test
+test a_placed_input_is_repeated_only_under_its_own_seeds_tag ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
