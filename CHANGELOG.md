@@ -111,6 +111,16 @@ its end. The bar shortens long names to make room for those words.
 The fields’ answers also distinguish full and partial turns, small
 drafts and cone shapes when rounding hides the difference.
 
+**Sketches following a body with a failed feature** (decisions N-459, N-496, N-524, N-533, N-534)
+
+A sketch that follows an edge no longer says the edge is gone when the feature
+that failed after it is left out, whether or not a feature uses the sketch, nor
+do the features built on that sketch fail. A sketch no feature uses reads as one
+a feature uses: when an earlier built feature removed the edge under a failing
+finish that is left out, it says the edge is gone with the Delete advice; when a
+failing feature cannot pass its body on, it waits for that feature rather than
+saying its edge is gone or naming an omitted feature below it.
+
 **Still open**
 
 - Directions shorten long names in the middle. Two hidden parts with
@@ -131,6 +141,10 @@ drafts and cone shapes when rounding hides the difference.
 - If you select a failed Chamfer while Solid is rebuilding its inputs,
   the bar can keep saying “Checking the input to Chamfer 1” after Properties
   shows the failure. Select the row again to update the bar.
+- A sketch that follows a stock which is rolled back can read at rest what it
+  does not read in Edit Sketch, and a feature in another part reads that stock
+  as if nothing were rolled back, so it can name a rolled-back row as what it
+  waits for (`rollwalk1`).
 - When you leave a sketch by starting a feature such as Extrude, the bar
   gives the feature’s instructions. Select the sketch to read its remaining
   degrees of freedom in Properties.

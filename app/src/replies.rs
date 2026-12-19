@@ -174,8 +174,13 @@ impl App {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
                 #[cfg(all(test, feature = "testtime"))]
                 crate::tests::delivered(&self.s, "history", Some(answer.root), true);
+                let rolled = self.s.rolled_rows();
                 restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
-                    .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
+                    .any(|i| i.reference_plane().is_some()
+                        || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target))
+                        || (self.s.doc.parent_of(i.id).is_none()
+                            && self.s.doc.has_projected_part_references(i.id)
+                            && self.s.doc.evaluated_support_ids(i.id, &rolled).iter().any(|s| answer.history.rows.contains_key(s))));
                 self.s.install_history(answer);
                 scene_changed = true;
             }
@@ -194,8 +199,13 @@ impl App {
                     #[cfg(all(test, feature = "testtime"))]
                     crate::tests::delivered(&self.s, "nested", Some(id), final_answer);
                     if final_answer { self.s.nested_builds.finish(id); }
-                    // The part's history came first and is final for this row (refreshflake).
-                    if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }
+                    // The part's history came first and is final for this row (refreshflake, Law V (f)).
+                    if (result.is_err() || result.as_ref().is_ok_and(|m| m.sketch_error.is_some()))
+                        && self.s.history_covers(id)
+                        || self.s.history.row(id).is_some()
+                    {
+                        continue;
+                    }
                     let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && (m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id) || m.exact))
                         || result.is_err() && self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some());
                     checked.push(id);

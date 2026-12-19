@@ -46,28 +46,81 @@ impl Document {
         BuildError::waiting_for(&item.name, cause, result.rows[&id].failure.as_ref())
     }
 
-    /// What failed under the face or plane this item stands on, through planes on planes:
-    /// the failed row's own cause where it waits too.
-    fn failed_support(&self, item: &super::Item, result: &HistoryBuild) -> Option<ItemId> {
+    /// What this item stands on during evaluation: like `support_ids`, except
+    /// each followed edge resolves through `projection_stock` to the stock its
+    /// projection reads (Law V (a), (c), N-459/N-496).
+    pub fn evaluated_support_ids(&self, id: ItemId, rolled: &HashSet<ItemId>) -> Vec<ItemId> {
+        self.item(id).map(|item| self.history_support_ids(item, rolled)).unwrap_or_default()
+    }
+
+    /// Supports this item stands on in history evaluation: projected edges
+    /// resolve to the walked-up stock the projection reads (Law V (a), N-459).
+    fn history_support_ids(&self, item: &super::Item, rolled: &HashSet<ItemId>) -> Vec<ItemId> {
+        item.supports()
+            .into_iter()
+            .map(|(kind, id)| match kind {
+                super::Reference::Projection => {
+                    self.projection_stock(item.id, id, rolled).map_or(id, |body| body.id)
+                }
+                _ => id,
+            })
+            .collect()
+    }
+
+    /// What failed under the face, plane, or followed edge this item stands on,
+    /// answered from a history's rows and left-out set (Law V (h), N-524).
+    /// A feature left out by the history is stepped through to its stock and never
+    /// named; a feature whose history row kept a mesh is not waited for.
+    /// `pending_failure` names a support that failed before its history arrived.
+    pub fn failed_support_in<'a>(
+        &self,
+        id: ItemId,
+        rolled: &HashSet<ItemId>,
+        row_of: impl Fn(ItemId) -> Option<&'a HistoryRow>,
+        is_omitted: impl Fn(ItemId) -> bool,
+        pending_failure: impl Fn(ItemId) -> bool,
+    ) -> Option<ItemId> {
+        let item = self.item(id)?;
         let mut seen = HashSet::new();
-        let mut supports: Vec<ItemId> = item.reference_ids().collect();
+        let mut supports: Vec<ItemId> = self.history_support_ids(item, rolled);
+        let mut pending_plane = None;
         while let Some(id) = supports.pop() {
             if !seen.insert(id) { continue; }
-            if let Some(row) = result.rows.get(&id).filter(|row| row.mesh.is_none() && row.failure.is_some()) {
-                // A failed finish passes its body on (N-050): what stands on it stands on that
-                // body, as when the finish is deleted (v0.34.1, decision N-097).
-                if let Some(stock) = self.item(id).and_then(|i| i.stock_input())
-                    .filter(|_| result.omitted.contains(&id)) {
-                    supports.push(stock);
-                    continue;
+            if let Some(row) = row_of(id) {
+                if row.mesh.is_none() && row.failure.is_some() {
+                    // A failed finish passes its body on (N-050): what stands on it stands on that
+                    // body, as when the finish is deleted (v0.34.1, decision N-097).
+                    if let Some(stock) = self.item(id).and_then(|i| i.stock_input())
+                        .filter(|_| is_omitted(id)) {
+                        supports.push(stock);
+                        continue;
+                    }
+                    return Some(row.waiting_for.unwrap_or(id));
                 }
-                return Some(row.waiting_for.unwrap_or(id));
+            } else if let Some(support) = self.item(id).filter(|i| i.reference_plane().is_some()) {
+                if pending_failure(id) { pending_plane.get_or_insert(id); }
+                supports.extend(support.reference_ids());
+                continue;
+            } else if pending_failure(id) {
+                return Some(id);
             }
             if let Some(support) = self.item(id).filter(|i| i.reference_plane().is_some()) {
                 supports.extend(support.reference_ids());
             }
         }
-        None
+        pending_plane
+    }
+
+    /// What failed under the face or plane this item stands on, through planes on planes:
+    /// the failed row's own cause where it waits too.
+    fn failed_support(&self, item: &super::Item, result: &HistoryBuild) -> Option<ItemId> {
+        self.failed_support_in(
+            item.id,
+            &HashSet::new(),
+            |id| result.rows.get(&id),
+            |id| result.omitted.contains(&id),
+            |_| false,
+        )
     }
 
     fn history_inputs(&self, item: &super::Item) -> Vec<&super::Item> {
@@ -109,7 +162,13 @@ impl Document {
                 pending.push((item, true));
                 pending.extend(self.history_inputs(item).into_iter().rev().map(|i| (i, false)));
                 if !item.suppressed {
-                    pending.extend(item.reference_ids().filter_map(|id| self.item(id)).map(|i| (i, false)));
+                    let empty = HashSet::new();
+                    pending.extend(
+                        self.history_support_ids(item, &empty)
+                            .into_iter()
+                            .filter_map(|id| self.item(id))
+                            .map(|i| (i, false)),
+                    );
                 }
                 continue;
             }

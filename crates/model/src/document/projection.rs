@@ -27,6 +27,32 @@ impl Document {
         self.on_sketch_projection(sketch, bodies, rolled, SketchPlaneUse::Draw, &mut Sources::with_omissions(omitted))
     }
 
+    /// Walk up from a followed edge's stored author through subsequent features
+    /// that take it as their stock, stopping before anything rolled back or
+    /// depending on this sketch (Law V (a), N-459).
+    pub(super) fn projection_stock(
+        &self,
+        sketch: ItemId,
+        owner: ItemId,
+        rolled: &HashSet<ItemId>,
+    ) -> Option<&Item> {
+        let mut body = self.item(owner).filter(|body| body.is_body() && !rolled.contains(&owner))?;
+        // Follow the stock through subsequent operations, up to the feature
+        // that uses this sketch. This also detects an edge removed by a later cut.
+        while let Some(parent) = self
+            .parent_of(body.id)
+            .and_then(|id| self.item(id))
+            .filter(|parent| {
+                parent.stock_input() == Some(body.id)
+                    && !rolled.contains(&parent.id)
+                    && self.check_reference(sketch, parent.id, "").is_ok()
+            })
+        {
+            body = parent;
+        }
+        Some(body)
+    }
+
     pub(super) fn on_sketch_projection(
         &self, id: ItemId, bodies: &[ItemId], rolled: &HashSet<ItemId>, usage: SketchPlaneUse, sources: &mut Sources,
     ) -> Option<Solid> {
@@ -54,15 +80,7 @@ impl Document {
         let authors: BTreeSet<_> = sketch.projected_sources.values().copied().flatten()
             .chain(bodies.iter().copied()).collect();
         let stocks = authors.into_iter().filter_map(|owner| {
-            let mut body = self.item(owner).filter(|body| body.is_body() && !rolled.contains(&owner))?;
-            // Follow the stock through subsequent operations, up to the feature
-            // that uses this sketch. This also detects an edge removed by a later cut.
-            while let Some(parent) = self.parent_of(body.id).and_then(|id| self.item(id))
-                .filter(|parent| parent.stock_input() == Some(body.id) && !rolled.contains(&parent.id)
-                    && self.check_reference(id, parent.id, "").is_ok())
-            {
-                body = parent;
-            }
+            let body = self.projection_stock(id, owner, rolled)?;
             let source = self.attachment_source(body.id, sources)?;
             Some(ProjectionStock {
                 owner, source, placement: compose_placements(local, self.world_pose(body.id)),

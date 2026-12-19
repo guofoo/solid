@@ -34,6 +34,10 @@ impl History {
         self.parts.values().flat_map(|part| part.omitted.iter().copied()).collect()
     }
 
+    pub(super) fn is_omitted(&self, id: ItemId) -> bool {
+        self.parts.values().any(|part| part.omitted.contains(&id))
+    }
+
     pub(super) fn part_containing(&self, id: ItemId) -> Option<&HistoryBuild> {
         self.parts.values().find(|part| part.rows.contains_key(&id))
     }
