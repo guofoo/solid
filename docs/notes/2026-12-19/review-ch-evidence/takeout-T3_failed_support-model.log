@@ -1,0 +1,29 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/trial/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.90s
+     Running tests/projection_history.rs (target/release/build/solid-model/f929f66d36f708d5/out/projection_history-f929f66d36f708d5)
+
+running 4 tests
+test non_passing_walk_up_failure_makes_sketch_wait_not_is_gone ... FAILED
+test built_walk_up_stock_that_removes_edge_still_says_is_gone ... ok
+test walk_up_failing_fillet_omitted_in_follower_history ... ok
+test all_routes_follow_stock_with_omissions ... ok
+
+failures:
+
+---- non_passing_walk_up_failure_makes_sketch_wait_not_is_gone stdout ----
+
+thread 'non_passing_walk_up_failure_makes_sketch_wait_not_is_gone' (305242451) panicked at crates/model/tests/projection_history.rs:685:9:
+assertion `left == right` failed: with_modifier_above=false: expected waiting_for=Some(5), got None (Sketch 1: Box 1 edge (front / right) is gone.)
+  left: None
+ right: Some(5)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    non_passing_walk_up_failure_makes_sketch_wait_not_is_gone
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.48s
+
+error: test failed, to rerun pass `-p solid-model --test projection_history`

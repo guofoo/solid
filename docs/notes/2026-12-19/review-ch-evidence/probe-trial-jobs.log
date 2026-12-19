@@ -1,0 +1,99 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.16s
+     Running unittests src/main.rs (target/release/build/solid/ef84cd113f3d07b6/out/solid-ef84cd113f3d07b6)
+
+running 1 test
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 499 chars, 4 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+opening Guide Toolbar (0, 0) Pick: click an outline to edit it
+opening Guide Row (0, 0) Pick: click an outline to edit it
+opening Guide Name (0, 0) Pick: click an outline to edit it
+opening Guide SketchMenu (0, 0) Pick: click an outline to edit it
+opening Guide FeatureMenu (0, 0) Pick: click an outline to edit it
+opening Guide Points (0, 0) Point: click to place a point
+opening Visible Toolbar (0, 0) Pick: click an outline to edit it
+opening Visible Row (0, 0) Pick: click an outline to edit it
+opening Visible Name (0, 0) Pick: click an outline to edit it
+opening Visible SketchMenu (0, 0) Pick: click an outline to edit it
+opening Visible FeatureMenu (0, 0) Pick: click an outline to edit it
+opening Visible Points (0, 0) Point: click to place a point
+opening Hidden Toolbar (0, 0) Pick: click an outline to edit it
+opening Hidden Row (0, 0) Pick: click an outline to edit it
+opening Hidden Name (0, 0) Pick: click an outline to edit it
+opening Hidden SketchMenu (0, 0) Pick: click an outline to edit it
+opening Hidden FeatureMenu (0, 0) Pick: click an outline to edit it
+opening Hidden Points (0, 0) Point: click to place a point
+opening Resized Toolbar (0, 0) Pick: click an outline to edit it
+opening Resized Row (0, 0) Pick: click an outline to edit it
+opening Resized Name (0, 0) Pick: click an outline to edit it
+opening Resized SketchMenu (0, 0) Pick: click an outline to edit it
+opening Resized FeatureMenu (0, 0) Pick: click an outline to edit it
+opening Resized Points (0, 0) Point: click to place a point
+opening Undone Toolbar (0, 0) Pick: click an outline to edit it
+opening Undone Row (0, 0) Pick: click an outline to edit it
+opening Undone Name (0, 0) Pick: click an outline to edit it
+opening Undone SketchMenu (0, 0) Pick: click an outline to edit it
+opening Undone FeatureMenu (0, 0) Pick: click an outline to edit it
+opening Undone Points (0, 0) Point: click to place a point
+opening Followed Toolbar (0, 1) Checking support edges for Sketch 3
+opening Followed Row (0, 1) Checking support edges for Sketch 3
+opening Followed Name (0, 1) Checking support edges for Sketch 3
+opening Followed SketchMenu (0, 1) Checking support edges for Sketch 3
+opening Followed FeatureMenu (0, 1) Checking support edges for Sketch 3
+opening Followed Points (0, 1) Checking support edges for Sketch 3
+opening Stair Toolbar (0, 0) Pick: click an outline to edit it
+test editor_entry::tests::jobs::jobs_at_opening has been running for over 60 seconds
+opening Stair Row (0, 0) Pick: click an outline to edit it
+opening Stair Name (0, 0) Pick: click an outline to edit it
+opening Stair SketchMenu (0, 0) Pick: click an outline to edit it
+opening Stair FeatureMenu (0, 0) Pick: click an outline to edit it
+opening Stair Points (0, 0) Point: click to place a point
+P jobs 42, 0 red
+test editor_entry::tests::jobs::jobs_at_opening ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1501 filtered out; finished in 131.40s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/27e74229372cc628/out/sketch_latency-27e74229372cc628)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/56b4a6801c79b3d8/out/sketch_parity-56b4a6801c79b3d8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/6e1e6506fa8e5823/out/step_exchange-6e1e6506fa8e5823)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

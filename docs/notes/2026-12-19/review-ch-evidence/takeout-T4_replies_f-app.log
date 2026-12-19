@@ -1,0 +1,52 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/trial/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/trial/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.65s
+     Running unittests src/main.rs (target/release/build/solid/ef84cd113f3d07b6/out/solid-ef84cd113f3d07b6)
+
+running 4 tests
+test editor_entry::tests::jobs::walkup_entry_follows_recovered_stock ... ok
+test editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest ... FAILED
+test editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once ... ok
+test editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait ... ok
+
+failures:
+
+---- editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest stdout ----
+
+thread 'editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest' (305385637) panicked at app/src/editor_entry/tests/law_v.rs:225:13:
+WalkUp used=true DisplayThenHistoryThenNestedRaw: false failure at rest: Some(BuildError { message: "Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.", hole_failure: None, feature: Some(ErrorFeature { label: "Sketch 1", detail_start: None }), kind: General, beside: None, lost: None })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 29.89s
+
+error: test failed, to rerun pass `-p solid --bin solid`

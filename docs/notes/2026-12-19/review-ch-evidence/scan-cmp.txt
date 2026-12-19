@@ -1,0 +1,47 @@
+A: files=866 rows=5231 built=5003 failed=42 failed_passed=138 waiting=48 empty=0 none=0
+B: files=866 rows=5231 built=5003 failed=42 failed_passed=138 waiting=48 empty=0 none=0
+files differing: 8
+FILE docs/notes/2026-12-02/by-hand-5/channel.solid
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	10	waiting	Some(9)	-	Extrude 3 waits for Sketch 4, which failed: Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	11	waiting	Some(9)	196846.506217	Cut 2 waits for Sketch 4, which failed: Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	5	built	None	196846.506217	
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	7	failed	None	-	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	8	failed_passed	None	196846.506217	Hole 1: its sketch Sketch 3 failed. Select Sketch 3 to see why
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	9	failed	None	-	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  - docs/notes/2026-12-02/by-hand-5/channel.solid	11	omitted	[8, 11]
+  + docs/notes/2026-12-02/by-hand-5/channel.solid	11	10	built	None	2000.000000	
+  + docs/notes/2026-12-02/by-hand-5/channel.solid	11	11	built	None	195020.237840	
+  + docs/notes/2026-12-02/by-hand-5/channel.solid	11	5	built	None	196838.113860	
+  + docs/notes/2026-12-02/by-hand-5/channel.solid	11	8	built	None	195820.237840	
+  + docs/notes/2026-12-02/by-hand-5/channel.solid	11	omitted	[]
+FILE docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid
+  - docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	3	3	built	None	2337.786899	
+  + docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	3	3	built	None	2337.569251	
+FILE docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-3.solid
+  - docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-3.solid	4	4	built	None	2281.353076	
+  + docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-3.solid	4	4	built	None	2290.221754	
+FILE docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-3.solid
+  - docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-3.solid	4	4	built	None	2281.353076	
+  + docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-3.solid	4	4	built	None	2290.221132	
+FILE docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid
+  - docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	4	4	built	None	1757.417765	
+  + docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	4	4	built	None	1761.182396	
+FILE docs/notes/2026-12-06/by-hand-12/parts/stair.solid
+  - docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	10	built	None	2000.000000	
+  - docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	11	built	None	195020.237840	
+  - docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	5	built	None	196838.113860	
+  - docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	8	built	None	195820.237840	
+  - docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	omitted	[]
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	10	waiting	Some(9)	-	Extrude 3 waits for Sketch 4, which failed: Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	11	waiting	Some(9)	196846.502393	Cut 2 waits for Sketch 4, which failed: Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	5	built	None	196846.502393	
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	7	failed	None	-	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	8	failed_passed	None	196846.502393	Hole 1: its sketch Sketch 3 failed. Select Sketch 3 to see why
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	9	failed	None	-	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+  + docs/notes/2026-12-06/by-hand-12/parts/stair.solid	11	omitted	[8, 11]
+FILE docs/notes/2026-12-06/review-af-2-parts/channel-chain20-head.solid
+  - docs/notes/2026-12-06/review-af-2-parts/channel-chain20-head.solid	11	5	built	None	196838.113860	
+  + docs/notes/2026-12-06/review-af-2-parts/channel-chain20-head.solid	11	5	built	None	196846.502393	
+FILE docs/notes/2026-12-06/review-af-6-parts/channel-staircase-head.solid
+  - docs/notes/2026-12-06/review-af-6-parts/channel-staircase-head.solid	11	5	built	None	196838.113860	
+  + docs/notes/2026-12-06/review-af-6-parts/channel-staircase-head.solid	11	5	built	None	196846.502393	

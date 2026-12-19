@@ -1,0 +1,10 @@
+option	description	off_total	off_to_right	off_to_within_doubt	off_to_failed	off_still_off	within_to_right	within_to_failed	right_total	right_unchanged	right_changed_digits	right_to_within_doubt	right_to_off	right_to_failed	failed_to_right	off_shell_geom_fixed
+1_arc_kept_tri	Keep arc as >=4 chords on triangle route (no exact changes)	102	40	7	22	33	10	3	572	519	26	2	0	25	0	15
+2_shell_verify_exact	Fix shell_check::verify to check surface distance instead of refitted cone centers (vendor/csg_brep_model)	102	30	0	0	72	4	0	572	540	32	0	0	0	0	30
+3_shell_verify_plus_arc_tri	Option 2 + Option 1 (exact Shell verify + >=4 chords on triangle fallback; no vendor/csg_brep edit)	102	55	7	7	33	12	1	572	519	46	2	0	5	0	30
+4_arc_kept_both_routes	Option 3 + fix quadratic_arc_tol tangent fallback in vendor/csg_brep (arc kept everywhere)	102	87	7	7	1	20	1	572	416	149	2	0	5	0	32
+5_about_doubt_tri	Write triangle flattened-arc bodies with about and a volume doubt bound (geometry still flat)	102	63	6	0	33	14	0	572	512	38	9	13	0	0	0
+6_about_doubt_both	Option 5 + demote exact-flattened arcs to about with volume doubt bound (geometry still flat)	102	94	7	0	1	22	0	572	409	141	9	13	0	0	0
+7_refuse_tri_fallback	Refuse with a sentence whenever triangle fallback flattens an arc (segs<=1)	102	0	0	69	33	0	14	572	484	0	0	0	88	0	0
+8_refuse_sketch_gate	Refuse with a sentence any outline containing a shallow arc (segs<=1) before building	102	0	0	101	1	0	22	572	145	0	0	0	427	0	0
+9_shell_verify_plus_refuse_tri	Option 2 + refuse remaining flattened triangle fallbacks with a sentence	102	30	0	39	33	4	10	572	484	32	0	0	56	0	30
