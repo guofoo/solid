@@ -1,0 +1,28 @@
+START checkagain0 61539 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-oldtracked.solid.unchecked
+open
+before
+#192 static_text "40 x 20 x 30 mm, volume 23981.15 mm3" 1083,528 217x38
+handled: #184 check_box "Whole body" on focusable 1080,381 99x28 [focus,toggle]
+
+after
+#192 static_text "50 x 20 x 30 mm, volume 30000 mm3" 1083,480 217x38
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-oldtracked.solid.unchecked" 11,872 913x19
+#192 static_text "50 x 20 x 30 mm, volume 30000 mm3" 1083,480 217x38
+QUIT 61539 {"ok":1}
+
+GONE 61539 0
+START checkagain1 61805 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-oldtracked.solid.unchecked
+open
+before
+#192 static_text "50 x 20 x 30 mm, volume 30000 mm3" 1083,480 217x38
+handled: #184 check_box "Whole body" off focusable 1080,429 99x28 [focus,toggle]
+
+after
+#192 static_text "40 x 20 x 30 mm, volume 23981.15 mm3" 1083,528 217x38
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-oldtracked.solid.unchecked" 11,872 913x19
+#192 static_text "40 x 20 x 30 mm, volume 23981.15 mm3" 1083,528 217x38
+QUIT 61805 {"ok":1}
+
+GONE 61805 0

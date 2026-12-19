@@ -227,6 +227,119 @@ pub fn face_width_beside(k: &Kernel, b: &Body, edges: &[EdgeId]) -> Result<Optio
     Ok(narrowest)
 }
 
+/// The largest distance (mm) between face `f`'s surface evaluated along edge `e`'s UV trim
+/// curve(s) on `f` and edge `e`'s 3D curve, sampled across every knot span of each trim.
+/// Returns `None` when no trim curve on `(e, f)` can be evaluated (the caller then falls back
+/// to its assumed fit tolerance).
+pub(crate) fn trim_gap(k: &Kernel, b: &Body, e: EdgeId, f: FaceId) -> Option<f64> {
+    use makepad_csg_brep::math::Point2;
+    use makepad_csg_brep::topology::edgeuse::p1 as eu1;
+
+    let c3 = edge::curve(b, e).ok()??;
+    let ivl3 = edge::interval(b, e).ok()?;
+    let surf = b.face(f).ok()?.surface.as_ref()?;
+    let (lo3, hi3) = (ivl3.min(), ivl3.max());
+    if !(lo3.is_finite() && hi3.is_finite() && hi3 > lo3) {
+        return None;
+    }
+
+    let p0 = c3.evaluate_point(k, lo3).ok()?;
+    let p1 = c3.evaluate_point(k, hi3).ok()?;
+    let ab = p1 - p0;
+    let len2 = ab.dot(ab);
+    let straight = len2 > 1e-24
+        && (1..8).all(|i| {
+            let t = lo3 + (hi3 - lo3) * i as f64 / 8.0;
+            c3.evaluate_point(k, t).is_ok_and(|q| {
+                let s = ((q - p0).dot(ab) / len2).clamp(0.0, 1.0);
+                q.distance(p0 + ab * s) < 1e-12
+            })
+        });
+
+    const N: usize = 64;
+    let samples_3d: Vec<Point3> = if straight {
+        Vec::new()
+    } else {
+        (0..=N)
+            .map(|i| c3.evaluate_point(k, lo3 + (hi3 - lo3) * i as f64 / N as f64))
+            .collect::<Result<Vec<_>, _>>()
+            .ok()?
+    };
+
+    let golden = |ps: Point3, mut a: f64, mut c: f64| -> Option<f64> {
+        for _ in 0..80 {
+            if c - a <= 1e-14 * (1.0 + a.abs().max(c.abs())) {
+                break;
+            }
+            let m1 = a + (c - a) * 0.381_966_011_250_105_1;
+            let m2 = c - (c - a) * 0.381_966_011_250_105_1;
+            let d1 = ps.distance(c3.evaluate_point(k, m1).ok()?);
+            let d2 = ps.distance(c3.evaluate_point(k, m2).ok()?);
+            if d1 <= d2 {
+                c = m2;
+            } else {
+                a = m1;
+            }
+        }
+        Some(ps.distance(c3.evaluate_point(k, 0.5 * (a + c)).ok()?))
+    };
+
+    let dist_to_c3 = |ps: Point3| -> Option<f64> {
+        if straight {
+            let s = ((ps - p0).dot(ab) / len2).clamp(0.0, 1.0);
+            return Some(ps.distance(p0 + ab * s));
+        }
+        let (best_i, _) = samples_3d
+            .iter()
+            .enumerate()
+            .map(|(i, q)| (i, ps.distance(*q)))
+            .min_by(|a, b| a.1.total_cmp(&b.1))?;
+        let at = |j: usize| lo3 + (hi3 - lo3) * j as f64 / N as f64;
+        // On a closed (or nearly closed) edge, sample 0 and sample N coincide or lie close, so
+        // picking either end must refine both [0, 1] and [N-1, N] rather than only one side.
+        let mut best = golden(ps, at(best_i.saturating_sub(1)), at((best_i + 1).min(N)))?;
+        if best_i == 0 {
+            best = best.min(golden(ps, at(N - 1), at(N))?);
+        } else if best_i == N {
+            best = best.min(golden(ps, at(0), at(1))?);
+        }
+        Some(best.min(ps.distance(p0)).min(ps.distance(p1)))
+    };
+
+    let mut max_gap: Option<f64> = None;
+    for &eu in &b.edge(e).ok()?.edgeuses {
+        let Ok(Some(fu)) = eu1::faceuse(b, eu) else { continue };
+        if b.faceuse(fu).ok()?.face != Some(f) {
+            continue;
+        }
+        let Some(uvc) = b.edgeuse(eu).ok()?.uv_trim_curve.as_ref() else { continue };
+        let uivl = uvc.natural_interval();
+        let knots = uvc
+            .knots(k, Some(&uivl))
+            .map(|(ks, _)| ks)
+            .ok()
+            .filter(|ks| ks.len() >= 2)
+            .unwrap_or_else(|| vec![uivl.min(), uivl.max()]);
+        for pair in knots.windows(2) {
+            let (a, b_end) = (pair[0], pair[1]);
+            if !(b_end > a) {
+                continue;
+            }
+            for frac in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                let tu = a + (b_end - a) * frac;
+                let uv = uvc.evaluate_point(k, tu).ok()?;
+                let ps = surf.evaluate_point(k, Point2::new(uv.x, uv.y)).ok()?;
+                let d = dist_to_c3(ps)?;
+                if !d.is_finite() {
+                    return None;
+                }
+                max_gap = Some(max_gap.map_or(d, |g| g.max(d)));
+            }
+        }
+    }
+    max_gap
+}
+
 /// Segments an edge's outline takes ([`sampled`]) when it is not a line.
 pub const OUTLINE: usize = 96;
 
@@ -359,4 +472,153 @@ pub fn on_triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 
     }
     let denom = 1.0 / (va + vb + vc);
     at(vb * denom, vc * denom)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ops::{self, new_kernel};
+    use makepad_csg_brep::geom::{attribute::ObjectKey, object::ObjectRef};
+    use makepad_csg_brep::math::Point2;
+    use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+    use makepad_csg_brep::surface::surface::{Surface, SurfaceKind};
+    use makepad_csg_brep::topology::{brep::{p1 as brep1, p2 as brep2}, edgeuse::p1 as eu1};
+
+    #[test]
+    fn closed_rim_trim_gap_matches_dense_distance_at_both_ends() {
+        let mut k = new_kernel();
+        // Drill a perpendicular blind hole (producing an exact closed circular rim), then
+        // hold the flat +X wall as a degree-1x1 bilinear B-spline surface with regenerated
+        // UV trims (same closed-rim geometry as an imported flat-spline STEP body with Hole).
+        let stock = ops::make_box(&mut k, [40.0, 80.0, 40.0]).unwrap();
+        let mut body = ops::hole(&mut k, stock, makepad_csg_graph::HoleKind::Simple, 4.0, Some(5.0), &[[20.0, 0.0, 0.0]], [-1.0, 0.0, 0.0]).unwrap();
+        let plus_x = brep1::faces(&body, None)
+            .unwrap()
+            .into_iter()
+            .find(|&f| crate::tess::face_kind(&k, &mut body, f).ok().and_then(|(_, n)| n).is_some_and(|n| n[0] > 0.99))
+            .expect("+X face");
+        let spline = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 1,
+            v_degree: 1,
+            control_points: &[
+                Point3::new(20.0, -41.0, -21.0),
+                Point3::new(20.0, -41.0, 21.0),
+                Point3::new(20.0, 41.0, -21.0),
+                Point3::new(20.0, 41.0, 21.0),
+            ],
+            weights: None,
+            u_knots: &[0.0, 1.0],
+            v_knots: &[0.0, 1.0],
+            u_multiplicities: &[2, 2],
+            v_multiplicities: &[2, 2],
+            form: Default::default(),
+            knot_type: Default::default(),
+            uv_domain: None,
+        })
+        .unwrap();
+        {
+            let mut state = brep2::ArenaNotifyState::new(&body);
+            let mut env = state.env(None);
+            let _ = brep2::replace_surface(
+                &k,
+                &mut body,
+                &mut env,
+                plus_x,
+                Surface::from(spline),
+                ObjectRef { type_code: 0, key: ObjectKey(0) },
+                brep2::OldSurface::Delete,
+                true,
+            )
+            .unwrap();
+        }
+        let _ = volume_area(&k, &mut body, 1e-9).unwrap();
+
+        // Locate the closed circular rim edge on the non-plane flat +X face.
+        let mut checked = 0usize;
+        let faces = brep1::faces(&body, None).unwrap();
+        let edges = brep1::edges(&body, None).unwrap();
+        for f in faces {
+            let is_plane = body.face(f).unwrap().surface.as_ref().is_some_and(|s| matches!(s.kind(), SurfaceKind::Plane(_)));
+            if is_plane { continue; }
+            let (_, normal) = crate::tess::face_kind(&k, &mut body, f).unwrap();
+            if normal.is_none() { continue; }
+            for &e in &edges {
+                if !crate::names::edge_faces(&body, e).unwrap().contains(&f) { continue; }
+                let c3 = edge::curve(&body, e).unwrap().unwrap();
+                let ivl3 = edge::interval(&body, e).unwrap();
+                let (lo3, hi3) = (ivl3.min(), ivl3.max());
+                let p0 = c3.evaluate_point(&k, lo3).unwrap();
+                let p1 = c3.evaluate_point(&k, hi3).unwrap();
+                if p0.distance(p1) >= 1e-7 { continue; }
+
+                // Independent dense ground truth: 1,025 points per trim span against 1,025
+                // samples of c3, refining both ends when the nearest sample lies at an end.
+                const M: usize = 1024;
+                let c3_pts: Vec<Point3> = (0..=M)
+                    .map(|i| c3.evaluate_point(&k, lo3 + (hi3 - lo3) * i as f64 / M as f64).unwrap())
+                    .collect();
+                let golden = |ps: Point3, mut a: f64, mut c: f64| -> f64 {
+                    for _ in 0..90 {
+                        if c - a <= 1e-15 * (1.0 + a.abs().max(c.abs())) { break; }
+                        let m1 = a + (c - a) * 0.381_966_011_250_105_1;
+                        let m2 = c - (c - a) * 0.381_966_011_250_105_1;
+                        if ps.distance(c3.evaluate_point(&k, m1).unwrap()) <= ps.distance(c3.evaluate_point(&k, m2).unwrap()) {
+                            c = m2;
+                        } else {
+                            a = m1;
+                        }
+                    }
+                    ps.distance(c3.evaluate_point(&k, 0.5 * (a + c)).unwrap())
+                };
+                let surf = body.face(f).unwrap().surface.as_ref().unwrap();
+                let mut dense = 0.0_f64;
+                let mut dense_at_trim_samples = 0.0_f64;
+                for &eu in &body.edge(e).unwrap().edgeuses {
+                    let Ok(Some(fu)) = eu1::faceuse(&body, eu) else { continue };
+                    if body.faceuse(fu).unwrap().face != Some(f) { continue; }
+                    let Some(uvc) = body.edgeuse(eu).unwrap().uv_trim_curve.as_ref() else { continue };
+                    let uivl = uvc.natural_interval();
+                    let knots = uvc.knots(&k, Some(&uivl)).map(|(ks, _)| ks).unwrap_or_else(|_| vec![uivl.min(), uivl.max()]);
+                    for pair in knots.windows(2) {
+                        let (a, b_end) = (pair[0], pair[1]);
+                        if !(b_end > a) { continue; }
+                        for i in 0..=1024 {
+                            let tu = a + (b_end - a) * i as f64 / 1024.0;
+                            let uv = uvc.evaluate_point(&k, tu).unwrap();
+                            let ps = surf.evaluate_point(&k, Point2::new(uv.x, uv.y)).unwrap();
+                            let at = |j: usize| lo3 + (hi3 - lo3) * j as f64 / M as f64;
+                            let (best_i, _) = c3_pts.iter().enumerate().map(|(j, q)| (j, ps.distance(*q))).min_by(|a, b| a.1.total_cmp(&b.1)).unwrap();
+                            let mut d = golden(ps, at(best_i.saturating_sub(1)), at((best_i + 1).min(M)));
+                            if best_i <= 1 || best_i + 1 >= M {
+                                d = d.min(golden(ps, at(0), at(2))).min(golden(ps, at(M - 2), at(M)));
+                            }
+                            let dd = d.min(ps.distance(p0)).min(ps.distance(p1));
+                            dense = dense.max(dd);
+                            if i % 256 == 0 {
+                                dense_at_trim_samples = dense_at_trim_samples.max(dd);
+                            }
+                        }
+                    }
+                }
+
+                let got = trim_gap(&k, &body, e, f).expect("closed rim trim_gap");
+                assert!(
+                    dense < 1e-4,
+                    "expected a tight closed rim (got dense {dense:.6e})"
+                );
+                assert!(
+                    (got - dense_at_trim_samples).abs() <= 1e-12,
+                    "closed rim trim_gap {got:.6e} vs dense at trim samples {dense_at_trim_samples:.6e} (diff {:+.3e})",
+                    got - dense_at_trim_samples
+                );
+                assert!(
+                    got >= dense - 1e-12 && got <= dense + 1e-9,
+                    "closed rim trim_gap {got:.6e} vs 1025-pt dense {dense:.6e} (diff {:+.3e})",
+                    got - dense
+                );
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 1, "expected exactly one closed hole rim on the flat spline +X wall");
+    }
 }

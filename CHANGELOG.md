@@ -4,6 +4,28 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Thin walls with several faces open**
+
+When a body has no exact form, Shell now hollows a rectangular block with
+any combination of faces open, or a straight-sided prism with both ends
+open, in one piece. Previously a thin wall on a large body could come out
+at the wrong thickness, an opening could be covered, or the whole block
+could be left solid. At very large sizes Shell can still refuse a thin wall,
+as it did for 0.05 and 0.057 mm walls on a 120 km block.
+
+More complicated shapes, including a neck that closes between two cavities,
+still use the earlier method. We found seven examples across four shapes
+in the parts, tests and demos we checked. All seven had the expected volume.
+
+- **Still open, as before this version** — Where Shell refuses a wall, its message ends
+  "Try a thinner wall". On a Box of 100 × 120 × 60 km with three faces open, a wall of
+  0.05 mm is refused and a thicker one, 0.06 mm, builds; with every face open no wall
+  can build (`shellsay1`, decision N-493).
+- **Still open, as before this version** — An outline with an edge that bows out by
+  0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
+  2 mm wall and its top open is written as 3392 mm³, where the body by hand is
+  3392.056427 mm³ (`shallowarc1`, decision N-493).
+
 **The December 10 platform update**
 
 Solid now builds on the platform updated on 2026-12-10. The sketch solver used by
@@ -578,6 +600,58 @@ two flat end faces are its section caps, as before.
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
+
+**Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
+
+Removing or suppressing a Linear Pattern, a Circular Pattern or a Mirror no longer breaks a
+feature built on the original (rather than on a copy): a Chamfer, a Fillet, a sketch on a
+face and its projected edges, a Hole (flat, positioned from two edges, or on a cylinder),
+a Shell, an Extrude Up to Face, a reference Plane, or a second pattern or mirror on the
+original stays on the same face or edge and builds to the original's volume. Removing the
+outer repeat of a chained repeat (such as a Mirror of a Pattern) keeps features on the
+inner repeat's original and copies intact.
+
+Delete no longer asks whether to remove rows whose only picks are on the original; it takes
+the pattern or mirror directly, and still asks when a later row depends on a copy, naming
+only what is on copies. A part saved broken by an earlier build after removing a repeat
+alone builds again when opened, and Undo and Redo restore both states cleanly.
+
+**Still open** (features on the original)
+
+- Inserting a pattern or a mirror before a feature already made on its original still breaks
+  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
+  pick, which is not matched while the repeat is present).
+- A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
+  switched off, with its saved-pick notice.
+
+**A tapered straight-sided Loft's flat walls are exact planes** (`shellexact1`, decision N-446)
+
+A Shell on a tapered straight-sided Loft wrote its volume one to four units low in the
+third decimal place and its area high: the double-size flat Loft shelled to 4 mm with the
+top open wrote 40096.756 mm³ and 20765.723 mm² against 40096.758 and 20765.723 by hand
+(40096.7575 and 20765.7228), because the Loft kept its flat side walls as bilinear splines
+whose inner Shell corner trims bowed up to 3.1 × 10⁻⁶ mm off the straight edges. A Cut,
+Chamfer or Fillet across such a wall had the same drift. The Loft now puts every flat face
+onto its exact plane (on a copy, keeping the Loft intact if any face does not go), so the
+double-size Shell writes 40096.758 mm³ and 20765.723 mm², its Cut across a wall writes
+82053.333 mm³ and 14212.99 mm², and the Shell draws with 28 triangles instead of 7,264
+(12 instead of 5,236 for the Loft alone). The displayed-digits check also no longer treats
+a flat face as exact unless the kernel holds it as a plane: any non-plane flat face still
+seen by a later operation counts its area and the measured gap between its UV trim curves
+and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
+
+**Still open** (`shellexact1`)
+
+- A Shell of a tapered rectangular Loft with only the bottom face open, or both top and
+  bottom open, is still refused by the exact offsetter ("the exact kernel could not offset
+  the shell walls inward by 4 mm") and falls back to triangles.
+- A flat face kept as a non-plane surface by some other operation (not a Loft) is held
+  honest by coarsening its displayed digits rather than promoted onto a plane.
+- The gap between such a face's trim curves and its edges is measured at samples along
+  the edge. A trim that strays between two samples can be counted smaller than it is:
+  three trims built by hand in review were counted at 5 × 10⁻⁶ mm where the gap is
+  9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
+  N-491).
 
 **A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434, N-450)
 

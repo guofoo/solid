@@ -1,0 +1,17 @@
+reader	line	case	old_volume	old_centroid	old_reason	open_volume	open_centroid	open_reason	result
+crates/engine/src/bindings.rs	405	Boss-false-false-true-Hole-made	101998.42920367	[19.998467, -15.000000, 19.000000]		101998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	405	Boss-false-false-false-Hole-made	100998.42920367	[19.998467, -15.000000, 19.000000]		100998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	495	Boss-false-false-true-Hole-made	101998.42920367	[19.998467, -15.000000, 19.000000]		101998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	495	Boss-false-false-false-Hole-made	100998.42920367	[19.998467, -15.000000, 19.000000]		100998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	506	Boss-false-false-true-Hole-made	101998.42920367	[19.998467, -15.000000, 19.000000]		101998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	506	Boss-false-false-false-Hole-made	100998.42920367	[19.998467, -15.000000, 19.000000]		100998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	524	Boss-false-false-true-Hole-made	101998.42920367	[19.998467, -15.000000, 19.000000]		101998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/bindings.rs	524	Boss-false-false-false-Hole-made	100998.42920367	[19.998467, -15.000000, 19.000000]		100998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/face_plane.rs	224	Boss-false-false-true-Extrude-made	102002.00000000	[20.000000, -15.000000, 21.000000]		102002.00000000	[20.000000, -15.000000, 21.000000]		same
+crates/engine/src/face_plane.rs	224	Boss-false-false-false-Extrude-made	101002.00000000	[20.000000, -15.000000, 21.000000]		101002.00000000	[20.000000, -15.000000, 21.000000]		same
+crates/engine/src/face_plane.rs	284	Boss-false-false-true-Extrude-made	102002.00000000	[20.000000, -15.000000, 21.000000]		102002.00000000	[20.000000, -15.000000, 21.000000]		same
+crates/engine/src/face_plane.rs	284	Boss-false-false-false-Extrude-made	101002.00000000	[20.000000, -15.000000, 21.000000]		101002.00000000	[20.000000, -15.000000, 21.000000]		same
+crates/engine/src/hole_placement.rs	58	Boss-false-false-true-Hole-made	101998.42920367	[19.998467, -15.000000, 19.000000]		101998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/hole_placement.rs	58	Boss-false-false-false-Hole-made	100998.42920367	[19.998467, -15.000000, 19.000000]		100998.42920367	[19.998467, -15.000000, 19.000000]		same
+crates/engine/src/radial_hole.rs	334	Radial-true-made	4514.53432316	[24.489620, -0.000000, 10.000000]		4514.53432316	[24.489620, -0.000000, 10.000000]		same
+crates/engine/src/radial_hole.rs	334	Radial-false-made	2252.58761261	[24.489620, -0.000000, 10.000000]		2252.58761261	[24.489620, -0.000000, 10.000000]		same

@@ -1,0 +1,1145 @@
+corpus	file	item_id	kind	size	route	status	raw_vol	corr_vol	err	written	nm	sentence
+tracked_finish	app/src/edge_edit/clamp.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	app/src/edge_edit/clamp.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	app/src/export/seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	app/src/export/seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	app/src/export/seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	app/src/export/seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	app/tests/data/exchange-coupon.solid	13	Fillet	3	app	exact	90584.090469	90584.090469	0.000011	90584.09	0	exact
+tracked_finish	app/tests/data/exchange-coupon.solid	15	Fillet	2	app	exact	1567.103216	1567.103216	0.000000	1567.103	0	exact
+tracked_finish	app/tests/data/exchange-coupon.solid	13	Fillet	3	mesh_only	approx	90527.792184	89643.690572	1082.595518	about 90000	0	none
+tracked_finish	app/tests/data/exchange-coupon.solid	15	Fillet	2	mesh_only	approx	1566.822341	1578.133842	11.311501	about 1600	0	none
+tracked_finish	crates/model/tests/copywords/chamfer.solid	6	Chamfer	1	app	exact	1598.399739	1598.399739	0.000000	1598.4	0	exact
+tracked_finish	crates/model/tests/copywords/chamfer.solid	6	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall is not there because Hole 1 failed
+tracked_finish	crates/model/tests/digits/knob-v1.solid	3	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	crates/model/tests/digits/knob-v1.solid	3	Fillet	4	mesh_only	approx	25169.912499	25658.665288	851.115128	about 30000	0	none
+tracked_finish	crates/model/tests/digits/knob.solid	3	Fillet	4	app	exact	37768.083099	37768.083099	0.000005	37768.083	0	exact
+tracked_finish	crates/model/tests/digits/knob.solid	3	Fillet	4	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/fixtures/bracket-slots.solid	3	Fillet	5	app	exact	97123.805510	97123.805510	0.000004	97123.806	0	exact
+tracked_finish	crates/model/tests/fixtures/bracket-slots.solid	3	Fillet	5	mesh_only	approx	97126.488654	97123.877443	646.645332	about 100000	0	none
+tracked_finish	crates/model/tests/fixtures/by-hand-5/cap.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	crates/model/tests/fixtures/by-hand-5/cap.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	crates/model/tests/fixtures/by-hand-5/cap.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	crates/model/tests/fixtures/by-hand-5/cap.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.764448	2988.563979	about 100000	0	none
+tracked_finish	crates/model/tests/fixtures/by-hand-5/cap.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/fixtures/by-hand-5/cap.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.617558	192.750541	about 100000	0	none
+tracked_finish	crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	3	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	3	Fillet	4	mesh_only	approx	25169.912499	25658.665288	851.115128	about 30000	0	none
+tracked_finish	crates/model/tests/fixtures/knob2.solid	6	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	crates/model/tests/fixtures/knob2.solid	6	Fillet	4	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/fixtures/recheck-border.solid	10	Fillet	5	app	exact	165965.154303	165965.154303	0.000076	165965.154	0	exact
+tracked_finish	crates/model/tests/fixtures/recheck-border.solid	11	Chamfer	1.5	app	exact	165883.865593	165883.865593	0.000075	165883.866	0	exact
+tracked_finish	crates/model/tests/fixtures/recheck-border.solid	12	Fillet	3	app	exact	166037.622979	166037.622979	0.000075	166037.623	0	exact
+tracked_finish	crates/model/tests/fixtures/recheck-border.solid	10	Fillet	5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/fixtures/recheck-border.solid	11	Chamfer	1.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/fixtures/recheck-border.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/fixtures/review-missing-line.solid	3	Fillet	2	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.
+tracked_finish	crates/model/tests/fixtures/review-missing-line.solid	3	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/lever_fillet/hair-across-1e-8.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	The exact kernel reports that the 3 mm fillet does not fit: a face beside the selected edges is 0.000599 mm wide, narrower than that (a smaller size, or more material beside the edge).
+tracked_finish	crates/model/tests/lever_fillet/hair-across-1e-8.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/refgone/old-after.solid	3	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.
+tracked_finish	crates/model/tests/refgone/old-after.solid	3	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/refgone/old-before.solid	3	Chamfer	1	app	exact	102803.379721	102803.379721	0.000015	102803.38	0	exact
+tracked_finish	crates/model/tests/refgone/old-before.solid	3	Chamfer	1	mesh_only	approx	102835.298585	102826.243290	72.902801	about 103000	0	none
+tracked_finish	crates/model/tests/seed_off/by-hand-13-a-shaft.solid	3	Chamfer	1	app	exact	29374.938509	29374.938509	0.000004	29374.939	0	exact
+tracked_finish	crates/model/tests/seed_off/by-hand-13-a-shaft.solid	3	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/by-hand-13-b-flange.solid	5	Fillet	2	app	exact	103329.313924	103329.313924	0.000039	103329.314	0	exact
+tracked_finish	crates/model/tests/seed_off/by-hand-13-b-flange.solid	5	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/enclosure-utn.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/enclosure-utn.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	crates/model/tests/seed_off/enclosure-utn.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/enclosure-utn.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/C-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-m1sup.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/C-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/C-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-on.solid	17	Chamfer	1	app	exact	78691.584018	78691.584018	0.000040	78691.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/C-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedsup.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/C-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-on.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-allsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-allsup.solid	17	Chamfer	1	app	exact	78183.475602	78183.475602	0.000039	78183.476	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-allsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-allsup.solid	17	Chamfer	1	mesh_only	approx	74533.284618	74533.166501	70.118125	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	17	Chamfer	1	app	exact	78183.475602	78183.475602	0.000039	78183.476	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	17	Chamfer	1	mesh_only	approx	74533.284618	74533.166501	70.118125	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-on.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/L-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-m1sup.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/L-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/L-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-on.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/L-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedsup.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/L-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-on.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/M-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-m1sup.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/M-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/M-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-on.solid	17	Chamfer	1	app	exact	78691.584018	78691.584018	0.000040	78691.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/M-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedsup.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/M-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-on.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/allsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/allsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/allsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/allsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/seed_off/review_ab/none.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/none.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	crates/model/tests/seed_off/review_ab/none.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	crates/model/tests/seed_off/review_ab/none.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	crates/model/tests/step_round/tour.solid	11	Fillet	2	app	exact	73340.827308	73340.827308	0.000005	73340.827	0	exact
+tracked_finish	crates/model/tests/step_round/tour.solid	11	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	crates/model/tests/step_seams/lever-firstround.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	The wall of Extrude 3 is 1 mm high beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+tracked_finish	crates/model/tests/step_seams/lever-firstround.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+demo_fixture	demos/fixtures/history-plate.solid	1	Sketch	NA	app	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/history-plate.solid	2	Extrude	NA	app	exact	60000.000000	60000.000000	0.000000	60000	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	3	Sketch	NA	app	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/history-plate.solid	4	Extrude	NA	app	exact	9047.786842	9047.786842	0.000001	9047.787	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	5	Combine	NA	app	exact	69047.786842	69047.786842	0.000009	69047.787	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	7	Hole	NA	app	exact	68765.043504	68765.043504	0.000016	68765.044	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	9	Mirror	NA	app	exact	68482.300165	68482.300165	0.000017	68482.3	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	10	Fillet	5	app	exact	68321.348787	68321.348787	0.000017	68321.349	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	11	Chamfer	1.5	app	exact	68240.060077	68240.060077	0.000017	68240.06	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	12	Fillet	3	app	exact	68393.817463	68393.817463	0.000017	68393.817	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+demo_fixture	demos/fixtures/history-plate.solid	1	Sketch	NA	mesh_only	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/history-plate.solid	2	Extrude	NA	mesh_only	approx	60000.000000	60000.000000	0.000002	about 60000	0	none
+demo_fixture	demos/fixtures/history-plate.solid	3	Sketch	NA	mesh_only	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/history-plate.solid	4	Extrude	NA	mesh_only	approx	9036.307408	9047.780287	0.688373	about 9050	0	none
+demo_fixture	demos/fixtures/history-plate.solid	5	Combine	NA	mesh_only	approx	69036.307408	69047.780287	0.688375	about 69050	0	none
+demo_fixture	demos/fixtures/history-plate.solid	7	Hole	NA	mesh_only	approx	68753.922802	68765.032616	1.051439	about 68770	0	none
+demo_fixture	demos/fixtures/history-plate.solid	9	Mirror	NA	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+demo_fixture	demos/fixtures/history-plate.solid	10	Fillet	5	mesh_only	approx	68592.300638	68603.855614	162.841808	about 69000	0	none
+demo_fixture	demos/fixtures/history-plate.solid	11	Chamfer	1.5	mesh_only	approx	68511.115064	68518.364050	250.782856	about 69000	0	none
+demo_fixture	demos/fixtures/history-plate.solid	12	Fillet	3	mesh_only	approx	68645.834446	68065.892117	963.071613	about 70000	0	none
+demo_fixture	demos/fixtures/history-plate.solid	13	Shell	NA	mesh_only	approx	19707.880734	19586.081472	1336.534562	about 20000	0	none
+demo_fixture	demos/fixtures/v034-shaft.solid	1	Sketch	NA	app	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/v034-shaft.solid	2	Revolve	NA	app	exact	60946.897480	60946.897480	0.000012	60946.897	0	exact
+demo_fixture	demos/fixtures/v034-shaft.solid	3	Chamfer	1	app	exact	60879.876837	60879.876837	0.000012	60879.877	0	exact
+demo_fixture	demos/fixtures/v034-shaft.solid	4	Sketch	NA	app	failed	NA	NA	NA	failed	NA	No body to build at item 4
+demo_fixture	demos/fixtures/v034-shaft.solid	1	Sketch	NA	mesh_only	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/v034-shaft.solid	2	Revolve	NA	mesh_only	approx	60869.570735	60946.853322	4.636956	about 60950	0	none
+demo_fixture	demos/fixtures/v034-shaft.solid	3	Chamfer	1	mesh_only	approx	60802.635125	60870.817300	135.117787	about 61000	0	none
+demo_fixture	demos/fixtures/v034-shaft.solid	4	Sketch	NA	mesh_only	failed	NA	NA	NA	failed	NA	No body to build at item 4
+tracked_finish	docs/notes/2026-12-02/by-hand-4/bracket.solid	3	Fillet	5	app	exact	97123.805510	97123.805510	0.000004	97123.806	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/bracket.solid	3	Fillet	5	mesh_only	approx	97126.488654	97123.877443	646.645332	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/enclosure.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/enclosure.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/enclosure.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/enclosure.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/f1.solid	4	Fillet	12	app	exact	57192.213157	57192.213157	0.000003	57192.213	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/f1.solid	4	Fillet	12	mesh_only	failed	NA	NA	NA	failed	NA	The triangle model could not verify the 12 mm fillet.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/flange.solid	11	Chamfer	2	app	exact	256821.220080	256821.220080	0.000079	256821.22	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/flange.solid	12	Fillet	3	app	exact	257254.092768	257254.092768	0.000079	257254.093	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/flange.solid	11	Chamfer	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/flange.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/knob2.solid	6	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/knob2.solid	6	Fillet	4	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pb2.solid	3	Fillet	3	app	exact	250665.972602	250665.972602	0.000037	250665.973	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pb2.solid	15	Chamfer	1	app	exact	248503.238908	248503.238908	0.000807	248503.24	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pb2.solid	3	Fillet	3	mesh_only	approx	250694.644459	250665.079692	283.267986	about 251000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pb2.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid	3	Fillet	3	app	exact	217773.338852	217773.338852	0.000036	217773.339	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid	15	Chamfer	1	app	exact	215555.397846	215555.397846	0.000813	215555.4	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid	3	Fillet	3	mesh_only	approx	217775.134774	217772.690389	201.213879	about 218000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid	15	Chamfer	1	mesh_only	approx	220478.480867	220534.257125	698.705600	about 220000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid	3	Fillet	3	app	exact	224047.123287	224047.123287	0.000032	224047.123	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid	15	Chamfer	1	app	exact	222167.666255	222167.666255	0.000047	222167.666	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid	3	Fillet	3	mesh_only	approx	224067.603185	224046.485494	202.334276	about 224000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-v1.solid	3	Fillet	3	app	exact	193773.338851	193773.338851	0.000028	193773.339	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-v1.solid	15	Chamfer	1	app	exact	191555.397846	191555.397846	0.000794	191555.4	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-v1.solid	3	Fillet	3	mesh_only	approx	193775.134774	193772.690389	201.213877	about 194000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow-v1.solid	15	Chamfer	1	mesh_only	approx	196478.480867	196534.118087	698.844636	about 200000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow.solid	3	Fillet	3	app	exact	217773.338852	217773.338852	0.000036	217773.339	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow.solid	15	Chamfer	1	app	exact	215555.397846	215555.397846	0.000813	215555.4	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow.solid	3	Fillet	3	mesh_only	approx	217775.134774	217772.690389	201.213879	about 218000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-4/pillow.solid	15	Chamfer	1	mesh_only	approx	220478.480867	220534.257125	698.705600	about 220000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-changed.solid	12	Fillet	2	app	exact	54413.329408	54413.329408	0.000020	54413.329	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-changed.solid	13	Chamfer	1	app	exact	54351.544752	54351.544752	0.000020	54351.545	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-changed.solid	12	Fillet	2	mesh_only	approx	65397.836586	64332.466321	1191.799303	about 60000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-changed.solid	13	Chamfer	1	mesh_only	approx	65335.514325	64308.856505	1215.260093	about 60000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.764448	2988.563979	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.617558	192.750541	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.764448	2988.563979	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.617558	192.750541	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-v1.solid	12	Fillet	2	app	exact	54413.329408	54413.329408	0.000020	54413.329	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-v1.solid	13	Chamfer	1	app	exact	54351.544752	54351.544752	0.000020	54351.545	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-v1.solid	12	Fillet	2	mesh_only	approx	65397.836586	64332.466321	1191.799303	about 60000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap-v1.solid	13	Chamfer	1	mesh_only	approx	65335.514325	64308.856505	1215.260093	about 60000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.764448	2988.563979	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/cap.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.617558	192.750541	about 100000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/encl-f9.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/encl-f9.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/encl-f9.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/encl-f9.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/enclosure.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid	3	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid	3	Fillet	4	mesh_only	approx	25169.912499	25658.665288	851.115128	about 30000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob-probe.solid	3	Fillet	4	app	exact	37768.083099	37768.083099	0.000005	37768.083	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob-probe.solid	3	Fillet	4	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob-v1.solid	3	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob-v1.solid	3	Fillet	4	mesh_only	approx	25169.912499	25658.665288	851.115128	about 30000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob.solid	3	Fillet	4	app	exact	37768.083099	37768.083099	0.000005	37768.083	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/knob.solid	3	Fillet	4	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	3	Fillet	3	app	exact	262773.338852	262773.338852	0.000040	262773.339	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	15	Chamfer	1	app	exact	260909.589783	260909.589783	0.000066	260909.59	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	3	Fillet	3	mesh_only	approx	262775.134774	262772.690389	201.213880	about 263000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow.solid	3	Fillet	3	app	exact	262773.338852	262773.338852	0.000040	262773.339	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow.solid	15	Chamfer	1	app	exact	260909.589783	260909.589783	0.000066	260909.59	0	exact
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow.solid	3	Fillet	3	mesh_only	approx	262775.134774	262772.690389	201.213880	about 263000	0	none
+tracked_finish	docs/notes/2026-12-02/by-hand-5/pillow.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-6/cap-n1.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/cap-n1.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/cap-n1.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/cap-n1.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.764448	2988.563979	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/cap-n1.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-6/cap-n1.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.617558	192.750541	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	12	Fillet	3	app	exact	36985.305290	36985.305290	0.000010	36985.305	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	13	Fillet	3	app	exact	37043.247786	37043.247786	0.000010	37043.248	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	14	Chamfer	1	app	exact	36990.887908	36990.887908	0.000010	36990.888	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 1: edge at Extrude 1 top / Extrude 2, copy 2 of Mirror 1 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 2: edge at Extrude 1 top / Extrude 2 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 end / Hole 1, copy 2 of Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	12	Fillet	3	app	exact	26167.207804	26167.207804	0.000006	26167.208	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	13	Fillet	3	app	exact	26225.150299	26225.150299	0.000006	26225.15	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	14	Chamfer	1	app	exact	26185.356792	26185.356792	0.000006	26185.357	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 1: edge at Extrude 1 top / Extrude 2, copy 2 of Mirror 1 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 2: edge at Extrude 1 top / Extrude 2 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 end / Hole 1, copy 2 of Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis.solid	12	Fillet	3	app	exact	36985.305290	36985.305290	0.000010	36985.305	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis.solid	13	Fillet	3	app	exact	37043.247786	37043.247786	0.000010	37043.248	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis.solid	14	Chamfer	1	app	exact	36990.887908	36990.887908	0.000010	36990.888	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 1: edge at Extrude 1 top / Extrude 2, copy 2 of Mirror 1 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 2: edge at Extrude 1 top / Extrude 2 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/clevis.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 end / Hole 1, copy 2 of Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-6/confuse.solid	8	Fillet	3	app	exact	127294.227329	127294.227329	0.000053	127294.227	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/confuse.solid	9	Chamfer	1	app	exact	127187.299551	127187.299551	0.007603	127187.3	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/confuse.solid	13	Chamfer	1	app	exact	133934.996002	133934.996002	0.000050	133934.996	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/confuse.solid	8	Fillet	3	mesh_only	approx	134115.499457	128700.810773	5899.420375	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/confuse.solid	9	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-6/confuse.solid	13	Chamfer	1	mesh_only	approx	133870.838140	133913.260386	226.370703	about 134000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-changed.solid	8	Fillet	3	app	exact	127465.967727	127465.967727	0.000053	127465.968	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-changed.solid	9	Chamfer	1	app	exact	127359.039950	127359.039950	0.007603	127359	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-changed.solid	8	Fillet	3	mesh_only	approx	134286.947449	128887.296521	5696.821223	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-changed.solid	9	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-final.solid	8	Fillet	3	app	exact	127294.227329	127294.227329	0.000053	127294.227	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-final.solid	9	Chamfer	1	app	exact	127187.299551	127187.299551	0.007603	127187.3	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-final.solid	13	Chamfer	1	app	exact	133934.996002	133934.996002	0.000050	133934.996	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-final.solid	8	Fillet	3	mesh_only	approx	134115.499457	128700.810773	5899.420375	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-final.solid	9	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-final.solid	13	Chamfer	1	mesh_only	approx	133870.838140	133913.260386	226.370703	about 134000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid	8	Fillet	3	app	exact	93802.273316	93802.273316	0.000030	93802.273	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid	9	Chamfer	1	app	exact	93703.215353	93703.215353	0.006149	93703.2	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid	8	Fillet	3	mesh_only	approx	98951.051161	96152.510670	3087.506488	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid	9	Chamfer	1	mesh_only	approx	98848.568482	96095.992876	3143.370947	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-v1.solid	8	Fillet	3	app	exact	93802.273316	93802.273316	0.000030	93802.273	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-v1.solid	9	Chamfer	1	app	exact	93703.215353	93703.215353	0.006149	93703.2	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-v1.solid	8	Fillet	3	mesh_only	approx	98951.051161	96152.510670	3087.506488	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub-v1.solid	9	Chamfer	1	mesh_only	approx	98848.568482	96095.992876	3143.370947	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub.solid	8	Fillet	3	app	exact	127080.729928	127080.729928	0.000052	127080.73	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub.solid	9	Chamfer	1	app	exact	126973.802151	126973.802151	0.007603	126973.8	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub.solid	13	Chamfer	1.5	app	exact	133721.498602	133721.498602	0.000050	133721.499	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub.solid	8	Fillet	3	mesh_only	approx	133902.316711	128486.680042	6111.653941	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub.solid	9	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-6/hub.solid	13	Chamfer	1.5	mesh_only	approx	133657.655394	133699.129058	438.604866	about 134000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-6/knob-n2.solid	3	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-6/knob-n2.solid	3	Fillet	4	mesh_only	approx	25169.912499	25658.665288	851.115128	about 30000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket-claims.solid	13	Fillet	3	app	exact	96115.920555	96115.920555	0.000028	96115.921	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket-claims.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket-claims.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket-claims.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket-v1.solid	13	Fillet	3	app	exact	59046.987776	59046.987776	0.000016	59046.988	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket-v1.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket.solid	13	Fillet	3	app	exact	96115.920555	96115.920555	0.000028	96115.921	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-7/bracket.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	12	Fillet	3	app	exact	32167.207804	32167.207804	0.000009	32167.208	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	13	Fillet	3	app	exact	32225.150299	32225.150299	0.000008	32225.15	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	14	Chamfer	1	app	exact	32205.253546	32205.253546	0.000008	32205.254	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 1: edge at Extrude 1 top / Extrude 2, copy 2 of Mirror 1 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 2: edge at Extrude 1 top / Extrude 2 end is not there because Mirror 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 1 Line 2 / Hole 1, copy 2 of Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-03/by-hand-7/hub-utn.solid	8	Fillet	3	app	exact	93802.273316	93802.273316	0.000030	93802.273	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/hub-utn.solid	9	Chamfer	1	app	exact	93703.215353	93703.215353	0.006149	93703.2	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/hub-utn.solid	8	Fillet	3	mesh_only	approx	98951.051161	96152.510670	3087.506488	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-7/hub-utn.solid	9	Chamfer	1	mesh_only	approx	98848.568482	96095.992876	3143.370947	about 100000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-7/shaft-v1.solid	3	Chamfer	1	app	exact	60879.876837	60879.876837	0.000012	60879.877	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/shaft-v1.solid	3	Chamfer	1	mesh_only	approx	60802.635125	60870.817300	135.117787	about 61000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-7/shaft.solid	3	Chamfer	1	app	exact	110608.146950	110608.146950	0.000021	110608.147	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-7/shaft.solid	3	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	13	Fillet	3	app	exact	96115.920555	96115.920555	0.000028	96115.921	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid	12	Chamfer	1	app	suppressed	NA	NA	NA	suppressed	NA	suppressed
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid	12	Chamfer	1	mesh_only	suppressed	NA	NA	NA	suppressed	NA	suppressed
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	12	Chamfer	1	app	exact	51127.753896	51127.753896	0.017005	51127.8	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	12	Chamfer	1	app	exact	51127.753896	51127.753896	0.017005	51127.8	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	13	Fillet	3	app	exact	39809.844397	39809.844397	0.000016	39809.844	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	14	Chamfer	1	app	exact	39761.673310	39761.673310	0.000016	39761.673	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	13	Fillet	3	mesh_only	approx	35953.452817	35953.701796	46.796164	about 36000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	13	Fillet	3	app	exact	56640.000000	56640.000000	0.000019	56640	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	13	Fillet	3	app	exact	39809.844397	39809.844397	0.000016	39809.844	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	14	Chamfer	1	app	exact	39761.673310	39761.673310	0.000016	39761.673	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	13	Fillet	3	mesh_only	approx	35953.452817	35953.701796	46.796164	about 36000	0	none
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	13	Fillet	3	app	exact	56640.000000	56640.000000	0.000019	56640	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	13	Fillet	3	app	exact	62565.701708	62565.701708	0.000022	62565.702	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	14	Chamfer	1	app	exact	62517.530621	62517.530621	0.000022	62517.531	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate.solid	13	Fillet	3	app	exact	62565.701708	62565.701708	0.000022	62565.702	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate.solid	14	Chamfer	1	app	exact	62517.530621	62517.530621	0.000022	62517.531	0	exact
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/by-hand-8/parts/plate.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/review-i3-probes/i2window/later-branch-fixture.solid	6	Fillet	1	app	exact	23991.415927	23991.415927	0.000001	23991.416	0	exact
+tracked_finish	docs/notes/2026-12-03/review-i3-probes/i2window/later-branch-fixture.solid	6	Fillet	1	mesh_only	approx	23991.380151	23991.425678	8.665376	about 24000	0	none
+tracked_finish	docs/notes/2026-12-03/review-l-probes/win/old-clamp-built.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	docs/notes/2026-12-03/review-l-probes/win/old-clamp-built.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid	13	Fillet	3	app	exact	39809.844397	39809.844397	0.000016	39809.844	0	exact
+tracked_finish	docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid	14	Chamfer	1	app	exact	39761.673310	39761.673310	0.000016	39761.673	0	exact
+tracked_finish	docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid	13	Fillet	3	mesh_only	approx	35953.452817	35953.701796	46.796164	about 36000	0	none
+tracked_finish	docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bg.solid	3	Fillet	2	app	exact	44232.586666	44232.586666	0.000016	44232.587	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bg.solid	13	Chamfer	1	app	exact	41677.635175	41677.635175	0.000596	41677.64	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bg.solid	3	Fillet	2	mesh_only	approx	44186.059105	41865.995172	2433.855786	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bg.solid	13	Chamfer	1	mesh_only	approx	43835.774405	41520.292584	2506.210076	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/block-built.solid	14	Chamfer	2	app	exact	54480.030282	54480.030282	0.004188	54480.03	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/block-built.solid	14	Chamfer	2	mesh_only	approx	58578.538358	58979.096628	665.202885	about 60000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid	14	Chamfer	2	app	exact	62813.888168	62813.888168	0.004482	62813.89	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid	14	Chamfer	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/block.solid	14	Chamfer	2	app	exact	62813.888168	62813.888168	0.004482	62813.89	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/block.solid	14	Chamfer	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	13	Fillet	3	app	exact	96115.920555	96115.920555	0.000028	96115.921	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	3	Fillet	2	app	exact	44232.586666	44232.586666	0.000016	44232.587	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	13	Chamfer	1	app	exact	41677.635175	41677.635175	0.000596	41677.64	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	3	Fillet	2	mesh_only	approx	44186.059105	41865.995172	2433.855786	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	13	Chamfer	1	mesh_only	approx	43835.774405	41520.292584	2506.210076	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	3	Fillet	2	app	exact	51470.816139	51470.816139	0.000024	51470.816	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	13	Chamfer	1	app	exact	49074.200394	49074.200394	0.001170	49074.2	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	3	Fillet	2	mesh_only	approx	51574.869084	47058.962674	4783.543585	about 50000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid	3	Fillet	2	app	exact	44232.586666	44232.586666	0.000016	44232.587	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid	3	Fillet	2	mesh_only	approx	44186.059105	41865.995172	2433.855786	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	3	Fillet	2	app	exact	51470.816139	51470.816139	0.000024	51470.816	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	13	Chamfer	1	app	exact	49074.200394	49074.200394	0.001170	49074.2	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	3	Fillet	2	mesh_only	approx	51574.869084	47058.962674	4783.543585	about 50000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/clamp.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/clamp.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	The wall of Extrude 3 is 1 mm high beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	14	Fillet	3	app	exact	31751.726373	31751.726373	0.081075	31752	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lever.solid	14	Fillet	3	app	exact	31751.726373	31751.726373	0.081075	31752	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lever.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lp.solid	14	Chamfer	2	app	exact	54480.030282	54480.030282	0.004188	54480.03	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/lp.solid	14	Chamfer	2	mesh_only	approx	58578.538358	58979.096628	665.202885	about 60000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	13	Fillet	3	app	exact	35280.000000	35280.000000	0.000014	35280	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	13	Fillet	3	mesh_only	approx	35953.452817	35953.701796	46.796164	about 36000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	13	Fillet	3	app	exact	34940.707993	34940.707993	0.000014	34940.708	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate.solid	13	Fillet	3	app	exact	34940.707993	34940.707993	0.000014	34940.708	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	13	Fillet	3	app	exact	39809.844397	39809.844397	0.000016	39809.844	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	14	Chamfer	1	app	exact	39761.673310	39761.673310	0.000016	39761.673	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	13	Fillet	3	mesh_only	approx	35953.452817	35953.701796	46.796164	about 36000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rb.solid	14	Chamfer	2	app	exact	54860.180018	54860.180018	0.007646	54860.2	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rb.solid	14	Chamfer	2	mesh_only	approx	57537.826201	57937.950153	665.637204	about 60000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid	14	Chamfer	2	app	exact	54480.030282	54480.030282	0.004188	54480.03	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid	14	Chamfer	2	mesh_only	approx	58578.538358	58979.096628	665.202885	about 60000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	3	Fillet	2	app	exact	44232.586666	44232.586666	0.000016	44232.587	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	13	Chamfer	1	app	exact	41677.635175	41677.635175	0.000596	41677.64	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	3	Fillet	2	mesh_only	approx	44186.059105	41865.995172	2433.855786	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	13	Chamfer	1	mesh_only	approx	43835.774405	41520.292584	2506.210076	about 40000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	3	Fillet	2	app	exact	51470.816139	51470.816139	0.000024	51470.816	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	13	Chamfer	1	app	exact	49074.200394	49074.200394	0.001170	49074.2	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	3	Fillet	2	mesh_only	approx	51574.869084	47058.962674	4783.543585	about 50000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	The wall of Extrude 3 is 1 mm high beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/up.solid	13	Fillet	3	app	exact	35280.000000	35280.000000	0.000014	35280	0	exact
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/up.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/up.solid	13	Fillet	3	mesh_only	approx	35953.452817	35953.701796	46.796164	about 36000	0	none
+tracked_finish	docs/notes/2026-12-04/by-hand-9/parts/up.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-04/review-n-work/cutter-skin-flat-row.solid	3	Fillet	6	app	exact	21508.034803	21508.034803	0.000001	21508.035	0	exact
+tracked_finish	docs/notes/2026-12-04/review-n-work/cutter-skin-flat-row.solid	3	Fillet	6	mesh_only	approx	21501.916910	21702.243952	200.327043	about 22000	0	none
+tracked_finish	docs/notes/2026-12-04/review-n-work/cutter-ui.solid	3	Fillet	6	app	exact	21508.034803	21508.034803	0.000001	21508.035	0	exact
+tracked_finish	docs/notes/2026-12-04/review-n-work/cutter-ui.solid	3	Fillet	6	mesh_only	approx	21501.916910	21702.243952	200.327043	about 22000	0	none
+tracked_finish	docs/notes/2026-12-04/review-n-work/nested-0-1.solid	4	Fillet	2	app	exact	22277.787747	22277.787747	0.000003	22277.788	0	exact
+tracked_finish	docs/notes/2026-12-04/review-n-work/nested-0-1.solid	4	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-04/review-n-work/partial-author.solid	4	Fillet	2	app	exact	22277.787747	22277.787747	0.000003	22277.788	0	exact
+tracked_finish	docs/notes/2026-12-04/review-n-work/partial-author.solid	4	Fillet	2	mesh_only	approx	23409.371241	23408.949850	26.557315	about 23400	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat-row.solid	3	Fillet	6	app	exact	21508.034803	21508.034803	0.000001	21508.035	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat-row.solid	3	Fillet	6	mesh_only	approx	21501.916910	21702.243952	200.327043	about 22000	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/cutter-ui.solid	3	Fillet	6	app	exact	21508.034803	21508.034803	0.000001	21508.035	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/cutter-ui.solid	3	Fillet	6	mesh_only	approx	21501.916910	21702.243952	200.327043	about 22000	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/main-seat-over-fillet.solid	2	Fillet	3	app	exact	17942.057504	17942.057504	0.000001	17942.058	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/main-seat-over-fillet.solid	2	Fillet	3	mesh_only	approx	17941.816021	17942.124105	58.492063	about 18000	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nest-cbore-edge.solid	4	Fillet	2	app	exact	63708.053109	63708.053109	0.000006	63708.053	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nest-cbore-edge.solid	4	Fillet	2	mesh_only	approx	63708.236853	63708.078786	35.003151	about 63700	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nest-legacy-1.9.solid	4	Fillet	2	app	exact	63777.168147	63777.168147	0.000006	63777.168	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nest-legacy-1.9.solid	4	Fillet	2	mesh_only	approx	63777.264201	63777.208612	34.676546	about 63800	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nest-pocket.solid	6	Fillet	2	app	exact	63040.000000	63040.000000	0.000006	63040	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nest-pocket.solid	6	Fillet	2	mesh_only	approx	63040.016336	63040.039834	34.671801	about 63000	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nested-0-1.solid	4	Fillet	2	app	exact	22277.787747	22277.787747	0.000003	22277.788	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/nested-0-1.solid	4	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/partial-author-reopen.solid	4	Fillet	2	app	exact	22277.787747	22277.787747	0.000003	22277.788	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/partial-author-reopen.solid	4	Fillet	2	mesh_only	approx	23409.371241	23408.949850	26.557315	about 23400	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/partial-author.solid	4	Fillet	2	app	exact	22277.787747	22277.787747	0.000003	22277.788	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/partial-author.solid	4	Fillet	2	mesh_only	approx	23409.371241	23408.949850	26.557315	about 23400	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/seat-before-fillet.solid	2	Fillet	3	app	exact	17942.057504	17942.057504	0.000001	17942.058	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/seat-before-fillet.solid	2	Fillet	3	mesh_only	approx	17941.816021	17942.124105	58.492063	about 18000	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet-reopen.solid	2	Fillet	3	app	exact	17942.057504	17942.057504	0.000001	17942.058	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet-reopen.solid	2	Fillet	3	mesh_only	approx	17941.816021	17942.124105	58.492063	about 18000	0	none
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet.solid	2	Fillet	3	app	exact	17942.057504	17942.057504	0.000001	17942.058	0	exact
+tracked_finish	docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet.solid	2	Fillet	3	mesh_only	approx	17941.816021	17942.124105	58.492063	about 18000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.746142	2987.741883	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.195991	192.328973	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.746142	2987.741883	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-active.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.195991	192.328973	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.746142	2987.741883	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.195991	192.328973	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-preview.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-preview.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-preview.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-preview.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.746142	2987.741883	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-preview.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/cap-preview.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.195991	192.328973	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	The wall of Extrude 3 is 1 mm high beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/lever-built-main.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	The wall of Extrude 3 is 1 mm high beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-05/review-t-work/lever-built-main.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	12	Fillet	2	app	exact	86190.739844	86190.739844	0.000036	86190.74	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	13	Chamfer	1	app	exact	86128.955189	86128.955189	0.000036	86128.955	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	17	Chamfer	1	app	exact	88829.579478	88829.579478	0.000035	88829.579	0	exact
+tracked_finish	docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	12	Fillet	2	mesh_only	approx	100417.986781	97728.746142	2987.741883	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	13	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	17	Chamfer	1	mesh_only	approx	100322.554235	100359.195991	192.328973	about 100000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/all-corner.solid	2	Fillet	3	app	exact	9822.265362	9822.265362	0.000000	9822.265	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/all-corner.solid	2	Fillet	3	mesh_only	approx	9821.073118	9888.317899	67.244781	about 10000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/fillet-axial-bore.solid	2	Fillet	4	app	exact	23862.654825	23862.654825	0.000001	23862.655	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/fillet-axial-bore.solid	2	Fillet	4	mesh_only	approx	23862.082420	23862.815797	138.650956	about 24000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/fillet-with-bore.solid	2	Fillet	4	app	exact	23862.654825	23862.654825	0.000001	23862.655	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/fillet-with-bore.solid	2	Fillet	4	mesh_only	approx	23862.082420	23862.815797	138.650956	about 24000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/mirror-fillet.solid	2	Fillet	2	app	exact	6231.659467	6231.659467	0.000001	6231.659	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/mirror-fillet.solid	2	Fillet	2	mesh_only	approx	6229.756225	6834.570787	650.271815	about 10000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/pattern-fillet.solid	2	Fillet	2	app	exact	6231.659467	6231.659467	0.000001	6231.659	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/pattern-fillet.solid	2	Fillet	2	mesh_only	approx	6229.756225	6834.570787	650.271815	about 10000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/replay-fillet.solid	2	Fillet	2	app	exact	23965.663706	23965.663706	0.000001	23965.664	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/replay-fillet.solid	2	Fillet	2	mesh_only	approx	23965.520605	23965.703331	34.662121	about 24000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/rib.solid	3	Fillet	3	app	exact	217773.338852	217773.338852	0.000036	217773.339	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/rib.solid	3	Fillet	3	mesh_only	approx	217775.134774	217772.690389	201.213879	about 218000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid	2	Chamfer	2	app	exact	6165.899181	6165.899181	0.000001	6165.899	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid	2	Chamfer	2	mesh_only	approx	6158.076160	6165.580729	124.641888	about 6000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/round-rim-fillet.solid	2	Fillet	2	app	exact	6231.659467	6231.659467	0.000001	6231.659	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/round-rim-fillet.solid	2	Fillet	2	mesh_only	approx	6229.756225	6834.570787	650.271815	about 10000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	2	Fillet	3	app	exact	9822.265362	9822.265362	0.000000	9822.265	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	2	Fillet	3	mesh_only	approx	9821.073118	9888.317899	67.244781	about 10000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/trihedral-ball-patch.solid	2	Fillet	3	app	exact	23830.692428	23830.692428	0.000002	23830.692	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/trihedral-ball-patch.solid	2	Fillet	3	mesh_only	approx	23831.692467	23992.235726	328.850793	about 24000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid	2	Fillet	4	app	exact	23862.654825	23862.654825	0.000001	23862.655	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid	3	Fillet	2	app	exact	23781.191033	23781.191033	0.001118	23781.19	0	exact
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid	2	Fillet	4	mesh_only	approx	23862.082420	23862.815797	138.650956	about 24000	0	none
+tracked_finish	docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid	3	Fillet	2	mesh_only	approx	23785.204991	24058.597612	488.187630	about 24000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/bush1.solid	3	Fillet	2	app	exact	44232.586666	44232.586666	0.000016	44232.587	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/bush1.solid	13	Chamfer	1	app	exact	41677.635175	41677.635175	0.000596	41677.64	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/bush1.solid	3	Fillet	2	mesh_only	approx	44186.059105	41865.995172	2433.855786	about 40000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/bush1.solid	13	Chamfer	1	mesh_only	approx	43835.774405	41520.292584	2506.210076	about 40000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/clamp.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/clamp.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover-before-resave.solid	14	Fillet	1	app	exact	71686.580090	71686.580090	0.000028	71686.58	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover-before-resave.solid	14	Fillet	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover-built.solid	14	Fillet	1	app	exact	59299.619328	59299.619328	0.000021	59299.619	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover-built.solid	14	Fillet	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover-changed.solid	14	Fillet	1	app	exact	71686.580090	71686.580090	0.000028	71686.58	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover-changed.solid	14	Fillet	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover.solid	14	Fillet	1	app	exact	71686.580090	71686.580090	0.000028	71686.58	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/cover.solid	14	Fillet	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/lever-ch.solid	14	Fillet	3	app	exact	31751.726373	31751.726373	0.081075	31752	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/lever-ch.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid	14	Fillet	3	app	exact	58498.080436	58498.080436	0.357213	58498	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid	15	Chamfer	1	app	exact	58387.077496	58387.077496	0.357213	58387	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-built.solid	14	Fillet	2	app	exact	40801.895416	40801.895416	0.225541	40802	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-built.solid	15	Chamfer	1	app	exact	40690.892475	40690.892475	0.225541	40691	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-built.solid	14	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-built.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid	14	Fillet	2	app	exact	58287.472080	58287.472080	0.283626	58287	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid	15	Chamfer	1	app	exact	58176.469139	58176.469139	0.283626	58176	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid	14	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Arc 1 / top) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	15	Chamfer	1	app	exact	60272.774235	60272.774235	0.000032	60272.774	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link.solid	14	Fillet	3	app	exact	58274.494230	58274.494230	0.357213	58274	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link.solid	15	Chamfer	1	app	exact	58163.491290	58163.491290	0.357213	58163	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/link.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid	15	Fillet	3	app	exact	94364.709203	94364.709203	0.000036	94364.709	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid	16	Chamfer	1	app	exact	94148.331622	94148.331622	0.000035	94148.332	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid	15	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid	16	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid	15	Fillet	3	app	exact	79304.709202	79304.709202	0.000024	79304.709	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid	16	Chamfer	1	app	exact	79118.331622	79118.331622	0.000024	79118.332	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid	15	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid	16	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid	15	Fillet	3	app	exact	94364.709203	94364.709203	0.000036	94364.709	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid	16	Chamfer	1	app	exact	94148.331622	94148.331622	0.000035	94148.332	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid	15	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid	16	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate.solid	15	Fillet	3	app	exact	94364.709203	94364.709203	0.000036	94364.709	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate.solid	16	Chamfer	1	app	exact	94148.331622	94148.331622	0.000035	94148.332	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate.solid	15	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate.solid	16	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	13	Fillet	3	app	exact	34940.707993	34940.707993	0.000014	34940.708	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	13	Fillet	3	app	exact	34940.707993	34940.707993	0.000014	34940.708	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 2 (removed) edge (Circle 1 / top) is gone. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/bracket.solid	13	Fillet	3	app	exact	96115.920555	96115.920555	0.000028	96115.921	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/bracket.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/bracket.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/bracket.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/clamp.solid	12	Chamfer	1	app	exact	42349.601075	42349.601075	0.017015	42349.6	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/clamp.solid	12	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse.solid	11	Fillet	5	app	exact	7343.417257	7343.417257	0.000005	7343.417	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse.solid	12	Chamfer	0.5	app	exact	7339.228467	7339.228467	0.000005	7339.228	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse.solid	11	Fillet	5	mesh_only	approx	6768.116514	6767.764367	32.846408	about 6800	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse.solid	12	Chamfer	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid	11	Chamfer	1	app	exact	70529.611206	70529.611206	0.002289	70529.61	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid	12	Fillet	0.5	app	exact	70537.102609	70537.102609	0.002289	70537.1	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid	11	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid	12	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/enc.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/enc.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/enc.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/enc.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid	11	Fillet	5	app	exact	14327.132029	14327.132029	0.000009	14327.132	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid	12	Chamfer	0.5	app	exact	14324.385823	14324.385823	0.002315	14324.39	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid	11	Fillet	5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid	12	Chamfer	0.5	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 1 Line 4 / Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid	11	Fillet	5	app	exact	7640.297762	7640.297762	0.000005	7640.298	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid	12	Chamfer	0.5	app	exact	7636.894370	7636.894370	0.000005	7636.894	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid	11	Fillet	5	mesh_only	approx	6874.010742	6873.788080	32.740804	about 6900	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid	12	Chamfer	0.5	mesh_only	approx	6873.462783	6873.241563	33.287327	about 6900	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid	11	Fillet	5	app	exact	14327.132029	14327.132029	0.000009	14327.132	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid	12	Chamfer	0.5	app	exact	14324.385823	14324.385823	0.002315	14324.39	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid	11	Fillet	5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid	12	Chamfer	0.5	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 1 Line 4 / Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge.solid	11	Fillet	5	app	exact	14327.132029	14327.132029	0.000009	14327.132	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge.solid	12	Chamfer	0.5	app	exact	14324.385823	14324.385823	0.002315	14324.39	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge.solid	11	Fillet	5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/hinge.solid	12	Chamfer	0.5	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 1 Line 4 / Hole 1 wall is not there because Hole 1 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid	14	Fillet	2	app	exact	58287.472080	58287.472080	0.283626	58287	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid	15	Chamfer	1	app	exact	58176.469139	58176.469139	0.283626	58176	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid	14	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	14	Fillet	3	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Arc 1 / top) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	15	Chamfer	1	app	exact	60041.867176	60041.867176	0.000032	60041.867	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid	14	Fillet	3	app	exact	58274.494230	58274.494230	0.357213	58274	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid	15	Chamfer	1	app	exact	58163.491290	58163.491290	0.357213	58163	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid	11	Chamfer	1	app	exact	70529.611206	70529.611206	0.002289	70529.61	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid	12	Fillet	0.5	app	exact	70537.102609	70537.102609	0.002289	70537.1	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid	11	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid	12	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid	11	Chamfer	1	app	exact	48075.906917	48075.906917	0.002290	48075.91	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid	12	Fillet	0.5	app	exact	48083.398321	48083.398321	0.002290	48083.4	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid	11	Chamfer	1	mesh_only	approx	48498.514382	48552.245449	120.912765	about 49000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid	12	Fillet	0.5	mesh_only	approx	48504.310333	44930.180188	3683.525367	about 40000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid	11	Chamfer	1	app	exact	70529.611206	70529.611206	0.002289	70529.61	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid	12	Fillet	0.5	app	exact	70537.102609	70537.102609	0.002289	70537.1	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid	11	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid	12	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid	11	Chamfer	1	app	exact	70529.611206	70529.611206	0.002289	70529.61	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid	12	Fillet	0.5	app	exact	70537.102609	70537.102609	0.002289	70537.1	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid	11	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid	12	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft.solid	11	Chamfer	1	app	exact	70529.611206	70529.611206	0.002289	70529.61	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft.solid	12	Fillet	0.5	app	exact	70537.102609	70537.102609	0.002289	70537.1	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft.solid	11	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/shaft.solid	12	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/slant.solid	3	Chamfer	10	app	exact	22000.000000	22000.000000	0.000000	22000	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/slant.solid	3	Chamfer	10	mesh_only	approx	22000.000000	22000.000000	2000.000000	about 20000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	2	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 1 is 2 mm wide beside this edge, Box 1 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	5	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 2 is 2 mm wide beside this edge, Box 2 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	2	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	5	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid	13	Fillet	3	app	exact	106177.725883	106177.725883	0.000034	106177.726	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid	14	Chamfer	1	app	exact	108654.000000	108654.000000	0.000000	108654	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid	13	Fillet	3	app	exact	106177.725883	106177.725883	0.000034	106177.726	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid	14	Chamfer	1	app	exact	108654.000000	108654.000000	0.000000	108654	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid	11	Fillet	5	app	exact	7640.297762	7640.297762	0.000005	7640.298	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid	12	Chamfer	0.5	app	exact	7636.894370	7636.894370	0.000005	7636.894	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid	11	Fillet	5	mesh_only	approx	6874.010742	6873.788080	32.740804	about 6900	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid	12	Chamfer	0.5	mesh_only	approx	6873.462783	6873.241563	33.287327	about 6900	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid	14	Fillet	2	app	exact	58287.472080	58287.472080	0.283626	58287	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid	15	Chamfer	1	app	exact	58176.469139	58176.469139	0.283626	58176	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid	14	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid	11	Chamfer	1	app	exact	48075.906917	48075.906917	0.002290	48075.91	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid	12	Fillet	0.5	app	exact	48083.398321	48083.398321	0.002290	48083.4	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid	11	Chamfer	1	mesh_only	approx	48498.514382	48552.245449	120.912765	about 49000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid	12	Fillet	0.5	mesh_only	approx	48504.310333	44930.180188	3683.525367	about 40000	0	none
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid	11	Chamfer	1	app	exact	70529.611206	70529.611206	0.002289	70529.61	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid	12	Fillet	0.5	app	exact	70537.102609	70537.102609	0.002289	70537.1	0	exact
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid	11	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid	12	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	17	Chamfer	1	app	exact	78691.584018	78691.584018	0.000040	78691.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	17	Chamfer	1	app	exact	78183.475602	78183.475602	0.000039	78183.476	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	17	Chamfer	1	mesh_only	approx	74533.284618	74533.166501	70.118125	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	17	Chamfer	1	app	exact	78183.475602	78183.475602	0.000039	78183.476	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	17	Chamfer	1	mesh_only	approx	74533.284618	74533.166501	70.118125	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	17	Chamfer	1	app	exact	78750.488880	78750.488880	0.000039	78750.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	17	Chamfer	1	app	exact	78691.584018	78691.584018	0.000040	78691.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	17	Chamfer	1	app	exact	78150.488880	78150.488880	0.000039	78150.489	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	17	Chamfer	1	app	exact	78091.584018	78091.584018	0.000040	78091.584	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	17	Chamfer	1	app	exact	78209.393742	78209.393742	0.000039	78209.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	17	Chamfer	1	app	exact	78809.393742	78809.393742	0.000039	78809.394	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	13	Fillet	3	app	exact	96165.920555	96165.920555	0.000028	96165.921	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	14	Chamfer	15	app	failed	NA	NA	NA	failed	NA	The face of Extrude 1 is 10 mm wide beside this edge, Extrude 1 edge (Line 5 / Line 6). A 15 mm chamfer needs 15 mm.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	21	Chamfer	15	app	failed	NA	NA	NA	failed	NA	The face of Extrude 4 is 10 mm wide beside this edge, Extrude 4 edge (Line 5 / Line 6). A 15 mm chamfer needs 15 mm.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	27	Fillet	3	app	exact	96165.920555	96165.920555	0.000028	96165.921	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	14	Chamfer	15	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	21	Chamfer	15	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	27	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	13	Fillet	3	app	exact	96165.920555	96165.920555	0.000028	96165.921	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	14	Chamfer	15	app	failed	NA	NA	NA	failed	NA	The face of Extrude 1 is 10 mm wide beside this edge, Extrude 1 edge (Line 5 / Line 6). A 15 mm chamfer needs 15 mm.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	16	Fillet	50	app	failed	NA	NA	NA	failed	NA	The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 50 mm fillets need 100 mm.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	14	Chamfer	15	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	16	Fillet	50	mesh_only	failed	NA	NA	NA	failed	NA	The triangle model could not verify the 50 mm fillet.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h0-as-made.solid	8	Fillet	2	app	exact	78675.944061	78675.944061	0.001377	78675.94	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h0-as-made.solid	8	Fillet	2	mesh_only	approx	78676.808996	78675.758860	40.254586	about 78700	0	none
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h1-left-cut-away.solid	8	Fillet	2	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h1-left-cut-away.solid	8	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h2-right-cut-away.solid	8	Fillet	2	app	exact	41687.767865	41687.767865	0.001371	41687.77	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h2-right-cut-away.solid	8	Fillet	2	mesh_only	approx	41688.337191	41687.864967	39.037672	about 41700	0	none
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h3-end-cut-shorter.solid	8	Fillet	2	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h3-end-cut-shorter.solid	8	Fillet	2	mesh_only	approx	63194.048693	63192.885533	22.901864	about 63200	0	none
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h4-hole-deleted.solid	8	Fillet	2	app	exact	79414.159265	79414.159265	0.000002	79414.159	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/h4-hole-deleted.solid	8	Fillet	2	mesh_only	approx	79413.801513	79414.249982	86.646957	about 79000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r1a-left-line-redrawn.solid	8	Fillet	2	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r1a-left-line-redrawn.solid	8	Fillet	2	mesh_only	approx	78676.808996	78675.758860	40.254586	about 78700	0	none
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r1b-redrawn-then-left-cut-away.solid	8	Fillet	2	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r1b-redrawn-then-left-cut-away.solid	8	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r2-0-notch.solid	9	Fillet	2	app	exact	78184.528134	78184.528134	0.001376	78184.53	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r2-0-notch.solid	9	Fillet	2	mesh_only	approx	78185.428845	78184.290615	31.546644	about 78200	0	none
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r2-1-notch-redrawn-wider.solid	9	Fillet	2	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/r2-1-notch-redrawn-wider.solid	9	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid	9	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid	9	Chamfer	1	mesh_only	approx	79183.098315	79181.840615	33.757702	about 79200	0	none
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	2	Chamfer	5	app	exact	47250.000000	47250.000000	0.000000	47250	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	3	Fillet	3	app	exact	47181.106172	47181.106172	0.000311	47181.106	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	Fillet	2	app	exact	47153.666830	47153.666830	0.037217	47153.7	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	2	Chamfer	5	mesh_only	approx	47250.000000	47250.000000	750.000001	about 50000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	3	Fillet	3	mesh_only	approx	47182.118691	47182.489632	818.252250	about 50000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The triangle model could not verify the 2 mm fillet.
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/slantcyl-R1.solid	4	Fillet	1	app	exact	6264.264365	6264.264365	0.262616	6264	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/slantcyl-R1.solid	4	Fillet	1	mesh_only	approx	6258.522025	6685.247179	443.417616	about 7000	0	none
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/slanted-boss15-R1-lean10.solid	6	Fillet	1	app	exact	30276.830673	30276.830673	0.020329	30276.8	0	exact
+tracked_finish	docs/notes/2026-12-06/review-ah-parts/slanted-boss15-R1-lean10.solid	6	Fillet	1	mesh_only	approx	30274.609226	30262.884649	21.775243	about 30300	0	none
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	13	Fillet	3	app	failed	NA	NA	NA	failed	NA	Fillet 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	14	Chamfer	1	app	failed	NA	NA	NA	failed	NA	Chamfer 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Fillet 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	2	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 1 is 2 mm wide beside this edge, Box 1 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	4	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 2 is 2 mm wide beside this edge, Box 2 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	6	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 3 is 2 mm wide beside this edge, Box 3 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	8	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 4 is 2 mm wide beside this edge, Box 4 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	10	Fillet	3	app	failed	NA	NA	NA	failed	NA	The face of Box 5 is 2 mm wide beside this edge, Box 5 edge (front / top). A 3 mm fillet needs 3 mm.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	2	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	4	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	6	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	8	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-06/review-ai-parts/fivefail.solid	10	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid	13	Fillet	3	app	exact	95889.725884	95889.725884	0.000028	95889.726	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid	13	Fillet	3	app	exact	105951.531212	105951.531212	0.000034	105951.531	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid	14	Chamfer	1	app	exact	108654.000000	108654.000000	0.000000	108654	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/p1-1-block-left-end-past-hole.solid	4	Fillet	2	app	exact	35162.230077	35162.230077	0.000001	35162.23	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/p1-1-block-left-end-past-hole.solid	4	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/s1-h0-left-line-dragged-to-6.solid	8	Fillet	2	app	exact	34662.230077	34662.230077	0.000001	34662.23	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/s1-h0-left-line-dragged-to-6.solid	8	Fillet	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid	9	Chamfer	1	app	exact	78414.186938	78414.186938	0.000094	78414.187	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid	9	Chamfer	1	mesh_only	approx	78416.196631	78413.866185	17.330447	about 78400	0	none
+tracked_finish	docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid	14	Fillet	3	app	exact	58274.494230	58274.494230	0.357213	58274	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid	15	Chamfer	1	app	exact	58163.491290	58163.491290	0.357213	58163	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid	14	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid	13	Fillet	3	app	exact	105951.531212	105951.531212	0.000034	105951.531	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid	14	Chamfer	1	app	exact	108654.000000	108654.000000	0.000000	108654	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f2-w0-web-20.solid	6	Fillet	1	app	exact	28622.007563	28622.007563	0.000735	28622.01	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f2-w0-web-20.solid	6	Fillet	1	mesh_only	failed	NA	NA	NA	failed	NA	The triangle model could not verify the 1 mm fillet.
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f2-w1-web-40.solid	6	Fillet	1	app	exact	47089.110403	47089.110403	0.000005	47089.11	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f2-w1-web-40.solid	6	Fillet	1	mesh_only	approx	47077.296755	46933.262925	166.096230	about 47000	0	none
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f3-pc0-copy-8-apart.solid	7	Fillet	0.5	app	exact	21490.412710	21490.412710	0.000815	21490.41	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f3-pc0-copy-8-apart.solid	7	Fillet	0.5	mesh_only	failed	NA	NA	NA	failed	NA	The triangle model could not verify the 0.5 mm fillet.
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f3-pc1-copy-12-apart.solid	7	Fillet	0.5	app	exact	21572.519454	21572.519454	0.000005	21572.519	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-4-parts/f3-pc1-copy-12-apart.solid	7	Fillet	0.5	mesh_only	approx	21570.134479	21459.283056	113.805819	about 21000	0	none
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc0-left.solid	6	Fillet	1	app	exact	78423.836819	78423.836819	0.000518	78423.84	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc0-left.solid	6	Fillet	1	mesh_only	approx	78425.809225	78424.324112	6.930115	about 78400	0	none
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc0-middle.solid	6	Fillet	1	app	exact	78422.762010	78422.762010	0.001051	78422.76	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc0-middle.solid	6	Fillet	1	mesh_only	approx	78424.731744	78423.244097	7.980728	about 78400	0	none
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc1-left-left-circle-deleted.solid	6	Fillet	1	app	exact	79200.650909	79200.650909	0.000518	79200.65	0	exact
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc1-left-left-circle-deleted.solid	6	Fillet	1	mesh_only	approx	79201.591061	79200.901803	14.846433	about 79200	0	none
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc1-middle-left-circle-deleted.solid	6	Fillet	1	app	failed	NA	NA	NA	failed	NA	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+tracked_finish	docs/notes/2026-12-07/review-ag-5-parts/tc1-middle-left-circle-deleted.solid	6	Fillet	1	mesh_only	approx	79201.591061	79200.901803	14.846433	about 79200	0	none
+tracked_finish	samples/bracket.solid	12	Fillet	4	app	exact	116829.517461	116829.517461	0.000036	116829.517	0	exact
+tracked_finish	samples/bracket.solid	13	Chamfer	2	app	exact	116586.567629	116586.567629	0.000036	116586.568	0	exact
+tracked_finish	samples/bracket.solid	12	Fillet	4	mesh_only	approx	116740.789746	115333.135339	1823.249396	about 120000	0	none
+tracked_finish	samples/bracket.solid	13	Chamfer	2	mesh_only	approx	116498.632145	115206.368957	1935.434822	about 120000	0	none
+tracked_finish	samples/flange.solid	6	Chamfer	2	app	exact	71636.690082	71636.690082	0.000028	71636.69	0	exact
+tracked_finish	samples/flange.solid	6	Chamfer	2	mesh_only	approx	71557.595318	71609.395518	669.715633	about 70000	0	none
+tracked_finish	tools/gate/parts/bracket-session8.solid	13	Fillet	3	app	exact	96115.920555	96115.920555	0.000028	96115.921	0	exact
+tracked_finish	tools/gate/parts/bracket-session8.solid	14	Chamfer	1	app	exact	98654.000000	98654.000000	0.000000	98654	0	exact
+tracked_finish	tools/gate/parts/bracket-session8.solid	13	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	tools/gate/parts/bracket-session8.solid	14	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	Checking the named face or edge.
+tracked_finish	tools/gate/parts/bracket.solid	3	Fillet	5	app	exact	97123.805510	97123.805510	0.000004	97123.806	0	exact
+tracked_finish	tools/gate/parts/bracket.solid	3	Fillet	5	mesh_only	approx	97126.488654	97123.877443	646.645332	about 100000	0	none
+tracked_finish	tools/gate/parts/enclosure.solid	3	Fillet	6	app	exact	390763.893422	390763.893422	0.000034	390763.893	0	exact
+tracked_finish	tools/gate/parts/enclosure.solid	17	Chamfer	1	app	exact	77973.774294	77973.774294	0.000040	77973.774	0	exact
+tracked_finish	tools/gate/parts/enclosure.solid	3	Fillet	6	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	tools/gate/parts/enclosure.solid	17	Chamfer	1	mesh_only	approx	74559.169874	74559.087848	70.082034	about 75000	0	none
+tracked_finish	tools/gate/parts/f1.solid	4	Fillet	12	app	exact	57192.213157	57192.213157	0.000003	57192.213	0	exact
+tracked_finish	tools/gate/parts/f1.solid	4	Fillet	12	mesh_only	failed	NA	NA	NA	failed	NA	The triangle model could not verify the 12 mm fillet.
+tracked_finish	tools/gate/parts/flange.solid	11	Chamfer	2	app	exact	256821.220080	256821.220080	0.000079	256821.22	0	exact
+tracked_finish	tools/gate/parts/flange.solid	12	Fillet	3	app	exact	257254.092768	257254.092768	0.000079	257254.093	0	exact
+tracked_finish	tools/gate/parts/flange.solid	11	Chamfer	2	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	tools/gate/parts/flange.solid	12	Fillet	3	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	tools/gate/parts/knob2.solid	6	Fillet	4	app	exact	25152.503500	25152.503500	0.000003	25152.504	0	exact
+tracked_finish	tools/gate/parts/knob2.solid	6	Fillet	4	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	tools/gate/parts/pb2.solid	3	Fillet	3	app	exact	250665.972602	250665.972602	0.000037	250665.973	0	exact
+tracked_finish	tools/gate/parts/pb2.solid	15	Chamfer	1	app	exact	248503.238908	248503.238908	0.000807	248503.24	0	exact
+tracked_finish	tools/gate/parts/pb2.solid	3	Fillet	3	mesh_only	approx	250694.644459	250665.079692	283.267986	about 251000	0	none
+tracked_finish	tools/gate/parts/pb2.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	tools/gate/parts/pillow-160-approx.solid	3	Fillet	3	app	exact	217773.338852	217773.338852	0.000036	217773.339	0	exact
+tracked_finish	tools/gate/parts/pillow-160-approx.solid	15	Chamfer	1	app	exact	215555.397846	215555.397846	0.000813	215555.4	0	exact
+tracked_finish	tools/gate/parts/pillow-160-approx.solid	3	Fillet	3	mesh_only	approx	217775.134774	217772.690389	201.213879	about 218000	0	none
+tracked_finish	tools/gate/parts/pillow-160-approx.solid	15	Chamfer	1	mesh_only	approx	220478.480867	220534.257125	698.705600	about 220000	0	none
+tracked_finish	tools/gate/parts/pillow-h60-approx.solid	3	Fillet	3	app	exact	224047.123287	224047.123287	0.000032	224047.123	0	exact
+tracked_finish	tools/gate/parts/pillow-h60-approx.solid	15	Chamfer	1	app	exact	222167.666255	222167.666255	0.000047	222167.666	0	exact
+tracked_finish	tools/gate/parts/pillow-h60-approx.solid	3	Fillet	3	mesh_only	approx	224067.603185	224046.485494	202.334276	about 224000	0	none
+tracked_finish	tools/gate/parts/pillow-h60-approx.solid	15	Chamfer	1	mesh_only	failed	NA	NA	NA	failed	NA	The edge is no longer at the stored point. Pick it again.
+tracked_finish	tools/gate/parts/pillow-v1.solid	3	Fillet	3	app	exact	193773.338851	193773.338851	0.000028	193773.339	0	exact
+tracked_finish	tools/gate/parts/pillow-v1.solid	15	Chamfer	1	app	exact	191555.397846	191555.397846	0.000794	191555.4	0	exact
+tracked_finish	tools/gate/parts/pillow-v1.solid	3	Fillet	3	mesh_only	approx	193775.134774	193772.690389	201.213877	about 194000	0	none
+tracked_finish	tools/gate/parts/pillow-v1.solid	15	Chamfer	1	mesh_only	approx	196478.480867	196534.118087	698.844636	about 200000	0	none
+tracked_finish	tools/gate/parts/pillow.solid	3	Fillet	3	app	exact	217773.338852	217773.338852	0.000036	217773.339	0	exact
+tracked_finish	tools/gate/parts/pillow.solid	15	Chamfer	1	app	exact	215555.397846	215555.397846	0.000813	215555.4	0	exact
+tracked_finish	tools/gate/parts/pillow.solid	3	Fillet	3	mesh_only	approx	217775.134774	217772.690389	201.213879	about 218000	0	none
+tracked_finish	tools/gate/parts/pillow.solid	15	Chamfer	1	mesh_only	approx	220478.480867	220534.257125	698.705600	about 220000	0	none
+demo_fixture	demos/fixtures/v034-sheave.solid	1	Sketch	NA	app	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/v034-sheave.solid	2	Revolve	NA	app	exact	61826.543423	61826.543423	0.000023	61826.543	0	exact
+demo_fixture	demos/fixtures/v034-sheave.solid	3	Sketch	NA	app	failed	NA	NA	NA	failed	NA	No body to build at item 3
+demo_fixture	demos/fixtures/v034-sheave.solid	1	Sketch	NA	mesh_only	unreached	NA	NA	NA	unreached	NA	unreached
+demo_fixture	demos/fixtures/v034-sheave.solid	2	Revolve	NA	mesh_only	approx	61785.871217	61826.531381	5.246155	about 61800	0	none
+demo_fixture	demos/fixtures/v034-sheave.solid	3	Sketch	NA	mesh_only	failed	NA	NA	NA	failed	NA	No body to build at item 3

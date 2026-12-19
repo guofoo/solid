@@ -1,0 +1,60 @@
+trial-n-200-value-none-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-200-value-none-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-n-200-value-none-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-n-200-value-none-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-n-200-value-none-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-n-200-value-none-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-n-200-value-stand-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-200-value-stand-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+trial-n-200-value-stand-return open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm. Size has “42.059482”. Press Return to use it, or Escape to keep 42.0594
+trial-n-200-value-stand-return beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm. Size has “42.059482”. Press Return to use it, or Escape to keep 42.0594
+trial-n-200-value-stand-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-n-200-value-stand-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-n-200-value-stand-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-n-200-value-standdiff-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-200-value-standdiff-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '44', 'sizeSel': '2..2'}
+trial-n-200-value-standdiff-return open part.solid - Solid 44 44 Value 0..2 Distance 1 = 42.059482 mm. Size has “44”. Press Return to use it, or Escape to keep 42.059482. Ske
+trial-n-200-value-standdiff-return beforeexit part.solid - Solid 44 44 Value 0..2 Distance 1 = 42.059482 mm. Size has “44”. Press Return to use it, or Escape to keep 42.059482. Ske
+trial-n-200-value-standdiff-return answer part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-n-200-value-standdiff-return end part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-n-200-value-standdiff-return saved Saved <file> [[('distance', 44.0), ('diameter', 2.000000268)]]
+trial-n-200-value-type-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-200-value-type-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-n-200-value-type-return beforeexit part.solid - Solid 42.059482 42.059482 Value 9..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-n-200-value-type-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-n-200-value-type-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-n-200-value-type-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-n-2-value-none-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-2-value-none-return open part.solid - Solid None  viewport None No outline selected
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/thirdread.py", line 40, in probe
+    with session(os.environ.get('PREFIX','r3')+'-'+tag,src) as w:fun(w,*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/number8.py", line 24, in numbers
+    w.grab('missing');raise AssertionError(a)
+AssertionError: {'step': 'open', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-2-value-stand-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-2-value-stand-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+trial-n-2-value-stand-return open part.solid - Solid None 42.059482 viewport None No outline selected
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/thirdread.py", line 40, in probe
+    with session(os.environ.get('PREFIX','r3')+'-'+tag,src) as w:fun(w,*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/number8.py", line 24, in numbers
+    w.grab('missing');raise AssertionError(a)
+AssertionError: {'step': 'open', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '42.059482', 'sizeSel': None}
+trial-n-2-value-standdiff-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-2-value-standdiff-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '44', 'sizeSel': '2..2'}
+trial-n-2-value-standdiff-return open part.solid - Solid None 44 viewport None No outline selected
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/thirdread.py", line 40, in probe
+    with session(os.environ.get('PREFIX','r3')+'-'+tag,src) as w:fun(w,*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/number8.py", line 24, in numbers
+    w.grab('missing');raise AssertionError(a)
+AssertionError: {'step': 'open', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '44', 'sizeSel': None}
+trial-n-2-value-type-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-n-2-value-type-return open part.solid - Solid None  viewport None No outline selected
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/thirdread.py", line 40, in probe
+    with session(os.environ.get('PREFIX','r3')+'-'+tag,src) as w:fun(w,*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/number8.py", line 24, in numbers
+    w.grab('missing');raise AssertionError(a)
+AssertionError: {'step': 'open', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}

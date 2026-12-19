@@ -1,0 +1,36 @@
+form	handler (file)	return	word	visit ends there on 91774552+main	visit after the repair
+feature form (Fillet, Chamfer, Shell, Cut, patterns: feature_pick_value, feature_pick_count)	apply_feature_pick_with_axis (commands/picking.rs)	no form open (the command's prompt only)	n/a (no field)	n/a	n/a
+feature form	apply_feature_pick_with_axis	nothing picked yet ("Pick ... first")	refuses it	yes, on re-entry (door broke the history): law (e) broken	kept (Answer::Refused)
+feature form	apply_feature_pick_with_axis	the document changed under the form	closes the form (set_text on next open)	yes	yes (the next open's set_text)
+feature form	apply_feature_pick_with_axis	Sweep: waits for its path	defers (form stays, nothing read)	n/a	n/a
+feature form	apply_feature_pick_with_axis	start_picked_feature refuses (range, number, plane, ids)	refuses it	yes, on re-entry: law (e) broken	kept (Answer::Refused)
+feature form	apply_feature_pick_with_axis	start_picked_feature starts the feature	takes the text	yes (focus to the view; door on re-entry)	yes (Answer::Took)
+feature form	feature_pick_actions	Return in Value with a Count field	moves the focus to Count (takes nothing)	n/a	n/a
+feature form	feature_pick_actions	Cancel, Escape	closes the form	yes	yes
+Sketch Row / Ring (copy_count, copy_spacing, copy_direction, copy_second_count, copy_second_spacing)	sketch_pattern_actions (sketch_copies/panel.rs) -> edit_gate::refuse_unchecked_edit	the edit gate refuses (sketch not checked)	refuses it	yes, on re-entry: law (e) broken	kept (the gate answers Refused for COPY_FIELDS)
+Sketch Row / Ring	apply_pattern_fields -> pattern_fields_answer	second_direction Err	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	pattern_fields_answer	Row fields do not read (count, spacing, direction)	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	pattern_fields_answer	Ring count does not read	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	pattern_fields_answer	editing, the selection is no pattern ("Select a sketch pattern to edit.")	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	pattern_fields_answer	editing, prior == layout ("The sketch pattern already has these settings.")	finds nothing to change	NO: the bound field's draft stayed edited, Cmd+Z back in it brought the text before (finding 2, law (b))	yes (Answer::Unchanged -> end_panel_input)
+Sketch Row / Ring	pattern_fields_answer	editing, the edit is made	takes the text	yes	yes (Answer::Took)
+Sketch Row / Ring	pattern_fields_answer	editing, the edit is refused by the document	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	pattern_fields_answer	not editing and not creating ("Select a sketch pattern to edit.")	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	pattern_fields_answer	creating: apply_copy / copy_sketch_picks makes the copies	takes the text	yes	yes (Answer::Took)
+Sketch Row / Ring	pattern_fields_answer	creating: apply_copy / copy_sketch_picks refuses (counts, picks, direction line)	refuses it	yes, on re-entry: law (e) broken	kept
+Sketch Row / Ring	sketch_pattern_actions	Return in a field but the last	moves the focus on (takes nothing)	n/a	n/a
+Sketch Row / Ring	cancel_sketch_pattern	Escape, Cancel	closes the form	yes (refill)	yes (Answer::Closed)
+sketch bar size (sketch_size)	sketch_key -> edit_gate::refuse_unchecked_edit	the edit gate refuses a typed size or picks	refuses it	yes, on re-entry: law (e) broken	kept (the gate answers Refused for SIZE_FIELD)
+sketch bar size	size_returned (sketch_ui.rs)	the drawing takes the size (cleared)	takes the text	yes	yes (Answer::Took)
+sketch bar size	size_returned	the drawing cannot read it ("Enter a positive length, or a length and angle")	refuses it	yes, on re-entry: law (e) broken	kept (Answer::Refused)
+sketch bar size	apply_sketch_picks (sketch_ui/picking.rs)	Fillet or a copy reads the size: made	takes the text	yes	yes (Answer::Took)
+sketch bar size	apply_sketch_picks	Fillet or a copy reads the size: nothing made	refuses it	yes, on re-entry: law (e) broken	kept (Answer::Refused)
+sketch bar size	sketch_command (sketch_ui.rs)	Fillet or Copy with a size, nothing made (revision unchanged)	refuses it	yes, on re-entry: law (e) broken	kept (Answer::Refused)
+sketch bar size	sketch_command	made (the size emptied)	takes the text	yes	yes (Answer::Took)
+sketch bar size	sketch_key	Escape with a size typed	takes it back (set_text "")	yes	yes
+name for a copy (conflict_name)	handle_save_choices (disk/recovery.rs)	empty name ("Enter a new filename or a full path")	refuses it	yes, on re-entry: law (e) broken	kept (Answer::Refused)
+name for a copy	handle_save_choices -> write_document CreateNew	the disk refuses ("taken.solid already exists. Choose its full name to replace it.") in the file reply (file_commands.rs)	refuses it	yes, on re-entry: law (e) broken	kept (Answer::Refused in the reply while the copy form shows)
+name for a copy	write_document CreateNew	written; the form closes (close_save_choices)	takes the text	yes	yes (Answer::Closed in close_save_choices)
+name for a copy	handle_save_choices	Cancel	closes the form	yes	yes (Answer::Closed)
+placement of an attached sketch (pos_x/y/z, rot_x/y/z)	none: the fields are disabled while attached	no apply handler	n/a (finding 3, main's: the disabled fields take typing)	n/a	n/a
+any form (Save, Cmd+S with a form open)	save_hand remember_form / enter_form	gives the form back its last applied texts ("Entry not applied")	restores (set_text, history emptied)	yes	yes

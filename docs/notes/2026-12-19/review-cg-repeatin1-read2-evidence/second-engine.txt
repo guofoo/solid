@@ -1,0 +1,53 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.41s
+     Running tests/absent_original_instance.rs (target/release/build/solid-engine/1469326b30e2ed9a/out/absent_original_instance-1469326b30e2ed9a)
+
+running 3 tests
+test copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance ... ok
+test marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false ... ok
+test original_pick_survives_absent_repeat_across_every_engine_lookup ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/exact.rs (target/release/build/solid-engine/b28cd30d1dfe31ba/out/exact-b28cd30d1dfe31ba)
+
+running 36 tests
+test a_circle_crossing_either_way_fills_and_extrudes_the_same_notch ... ok
+test a_display_job_publishes_its_preview_before_refining_after_quiet ... ok
+test a_five_metre_cylinder_stays_within_the_same_chord_as_trimmed_faces ... ok
+test a_hole_crossing_the_plate_edge_removes_only_the_material_inside_the_plate ... ok
+test a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face ... ok
+test a_preview_edge_on_a_smooth_cylinder_wall_does_not_jump_to_a_distant_rim ... ok
+test a_shell_cavity_cannot_reopen_above_its_collapse_thickness ... ok
+test a_short_open_tray_accepts_the_same_face_pick_at_any_normal_magnitude ... ok
+test a_superseded_rounding_returns_control_and_the_next_body_builds ... ok
+test a_drag_can_pause_without_starting_exact_work_and_a_crossing_hole_never_reports_a_preview_error ... ok
+test a_tiny_cylinder_drawn_as_a_sketch_has_the_same_resolution_limit_as_a_primitive ... ok
+test a_copy_inside_a_closed_cavity_is_loose_and_a_copy_enclosing_stock_is_attached ... ok
+test an_intersection_whose_exact_triangles_lose_a_cylinder_uses_the_whole_preview ... ok
+test an_unsupported_input_rebuilds_the_whole_combination_on_the_mesh_backend ... ok
+test an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final ... ok
+test cylinder_picks_belong_to_two_rims_two_caps_and_one_wall ... ok
+test a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals ... ok
+test drafting_a_circle_gives_the_frustum_between_the_two_exact_radii ... ok
+test extruding_nested_outlines_subtracts_the_hole_and_puts_its_island_back ... ok
+test failed_intersections_still_evict_their_cached_inputs ... ok
+test four_sketch_lines_loft_like_the_same_literal_rectangle ... ok
+test exact_history_depth_and_pattern_count_include_their_last_supported_value ... ok
+test intersecting_drilling_reflecting_and_repeating_keep_their_measures_and_frames ... ok
+test lofting_two_similar_rectangles_encloses_a_pyramidal_frustum ... ok
+test opening_a_busy_window_cannot_finish_refinement_before_it_consumes_the_preview ... ok
+test planar_trimmed_faces_keep_outward_normals_in_every_frame ... ok
+test rounding_two_separate_cubes_into_contact_cannot_certify_an_exact_surface ... ok
+test sub_chord_cylinders_do_not_claim_an_exact_lens_at_tangency ... ok
+test hole_tools_fit_beside_the_base_contour_up_to_the_exact_limit ... ok
+test the_environment_switch_returns_the_original_faceted_cylinder ... ok
+test sweeping_a_normal_line_or_lofting_parallel_copies_preserves_the_exact_section ... ok
+test the_stored_top_front_pick_still_finishes_the_same_edge_after_widening_the_box ... ok
+test widening_a_box_changes_the_origin_key_but_preserves_each_primitive_face_role ... ok
+test the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces ... ok
+test a_tapered_shells_display_encloses_its_measured_material ... ok
+test an_annular_turn_preserves_its_cylinders_and_sector_volume_or_explains_the_preview ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.37s
+

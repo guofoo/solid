@@ -1,0 +1,5 @@
+1345 387 0 22 43 Counter({'pick_names': 43})
+('chamfer', 'hole') 5 5
+('fillet', 'mirror') 19 20
+('sketch', 'mirror') 15 16
+('sketch', 'linear') 2 2

@@ -1,0 +1,9 @@
+case	route	exact	true_vol	raw_vol	corr_vol	err	step	written	miss_corr	miss_written	in_est	in_half_step	in_full_step	nm_edges	approx_reason
+table2_bent_sweep_90deg_R30_sq20	app	false	18849.555922	18857.567825	18873.047341	1.547952	10	about 18870	+23.491420	+20.444078	false	false	false	0	this sweep needs a straight path for an exact build
+table2_bent_sweep_90deg_R30_sq20	mesh_only	false	18849.555922	18857.567825	18873.047341	1.547952	10	about 18870	+23.491420	+20.444078	false	false	false	0	none
+bent_sweep_180deg_R30_sq20	app	false	37699.111843	37715.135651	37746.641018	3.150538	10	about 37750	+47.529175	+50.888157	false	false	false	0	this sweep needs a straight path for an exact build
+bent_sweep_180deg_R30_sq20	mesh_only	false	37699.111843	37715.135651	37746.641018	3.150538	10	about 37750	+47.529175	+50.888157	false	false	false	0	none
+bent_sweep_90deg_R30_circR8	app	false	9474.820225	9466.821102	9486.850918	2.257444	10	about 9490	+12.030693	+15.179775	false	false	false	0	this sweep needs a straight path for an exact build
+bent_sweep_90deg_R30_circR8	mesh_only	false	9474.820225	9466.821102	9486.850918	2.257444	10	about 9490	+12.030693	+15.179775	false	false	false	0	none
+bent_sweep_90deg_R15_sq10	app	false	2356.194490	2357.537439	2360.117755	0.258032	1	about 2360	+3.923265	+3.805510	false	false	false	0	this sweep needs a straight path for an exact build
+bent_sweep_90deg_R15_sq10	mesh_only	false	2356.194490	2357.537439	2360.117755	0.258032	1	about 2360	+3.923265	+3.805510	false	false	false	0	none

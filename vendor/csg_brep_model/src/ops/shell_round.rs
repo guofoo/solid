@@ -130,6 +130,8 @@ pub(crate) fn display(
         edges: vec![],
         faces,
         cylinders: Default::default(),
+        non_plane_flat_faces: Default::default(),
+        non_plane_flat_trim_gaps: Default::default(),
     }))
 }
 

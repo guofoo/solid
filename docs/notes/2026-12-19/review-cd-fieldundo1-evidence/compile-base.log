@@ -1,0 +1,61 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/tree/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `UNHELD` is never used
+   --> app/src/panel_text.rs:422:18
+    |
+422 | pub(crate) const UNHELD: [LiveId; 15] = [
+    |                  ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: `fields::Field` doesn't implement `std::fmt::Debug`
+    --> app/src/refresh/tests/field_numbers/intent/operations/visits.rs:1059:26
+     |
+1059 |     eprintln!("CD attach {f:?} shown={shown} focus={focus} back={befor...
+     |                          ^^^^^ `fields::Field` cannot be formatted using `{:?}` because it doesn't implement `std::fmt::Debug`
+     |
+help: the trait `std::fmt::Debug` is not implemented for `fields::Field`
+    --> app/src/fields.rs:130:1
+     |
+ 130 | pub(crate) enum Field {
+     | ^^^^^^^^^^^^^^^^^^^^^
+     = note: add `#[derive(Debug)]` to `fields::Field` or manually `impl std::fmt::Debug for fields::Field`
+     = note: this error originates in the macro `$crate::format_args_nl` which comes from the expansion of the macro `eprintln` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: variable does not need to be mutable
+    --> app/src/refresh/tests/field_numbers/intent/operations/visits.rs:1038:47
+     |
+1038 | ...ytes=v.saved();let mut d=Document::from_json(&bytes).unwrap();
+     |                       ----^
+     |                       |
+     |                       help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate)
+For more information about this error, try `rustc --explain E0277`.
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates)
+error: could not compile `solid` (bin "solid" test) due to 1 previous error; 4 warnings emitted

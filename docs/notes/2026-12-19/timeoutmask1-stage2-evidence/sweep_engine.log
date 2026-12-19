@@ -1,0 +1,35 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.45s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+SWEEP	chamfer_varying_angle_tee_r1.5	cpu=603.594ms	first(T/TO/O)=8/33/0	last(T/TO/O)=4/37/0	truth=Ok(exact, vol=16969.769613)
+test mesh_engine::tests::stage2_sweep_engine has been running for over 60 seconds
+SWEEP	chamfer_varying_angle_tee_r6	cpu=694.600ms	first(T/TO/O)=1/40/0	last(T/TO/O)=1/40/0	truth=Ok(exact, vol=17378.107464)
+SWEEP	chamfer_width_box_25mm	cpu=5.059ms	first(T/TO/O)=29/12/0	last(T/TO/O)=31/10/0	truth=Err(kind=InvalidFeature(FinishWidth), given_up=None, msg="The face is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm.")
+SWEEP	loft_circle_to_rect	cpu=7.862ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Ok(approx, reason=Some("a loft between a round and a straight-sided section uses triangles"), given_up=None)
+SWEEP	shell_blind_pocket_3mm	cpu=1046.381ms	first(T/TO/O)=37/4/0	last(T/TO/O)=37/4/0	truth=Ok(approx, reason=Some("the exact kernel could not offset the shell walls inward by 3 mm"), given_up=None)
+SWEEP	fillet_too_large_cyl_r10	cpu=9.175ms	first(T/TO/O)=5/36/0	last(T/TO/O)=7/34/0	truth=Err(kind=MeshFinish, given_up=None, msg="The triangle model could not verify the 10 mm fillet.")
+SWEEP	finish_108_edges	cpu=34.709ms	first(T/TO/O)=0/41/0	last(T/TO/O)=0/41/0	truth=Err(kind=General, given_up=None, msg="This body has 108 sharp edges. Pick the ones to round, at most 96 at a time")
+SWEEP	shell_non_outermost_ledge	cpu=8.800ms	first(T/TO/O)=7/34/0	last(T/TO/O)=8/33/0	truth=Err(kind=General, given_up=None, msg="Only the outermost face can be opened. The picked plane is at -0.005 mm and the outermost is at 0.000 mm along its normal.")
+SWEEP	shell_beyond_cavity_tagged	cpu=0.020ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Err(kind=General, given_up=None, msg="The wall is too thick to leave a cavity. Reduce its thickness.")
+SWEEP	hole_counterbore_inverted	cpu=1.599ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Err(kind=InvalidFeature(RecessDiameter), given_up=None, msg="The recess diameter must be larger than the drill diameter.")
+SWEEP	sketch_zero_thickness_wall	cpu=0.019ms	first(T/TO/O)=40/1/0	last(T/TO/O)=39/2/0	truth=Err(kind=General, given_up=None, msg="The hole only touches the plate's edge, which would leave a wall of no thickness. Move it in, or let it cross the edge")
+SWEEP	box_zero_width	cpu=0.007ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Err(kind=General, given_up=None, msg="the box width (X) must be greater than zero (it is 0)")
+SWEEP	sketch_two_points	cpu=0.007ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Err(kind=General, given_up=None, msg="A path needs at least three different corners")
+SWEEP	sphere_negative_radius	cpu=0.010ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Err(kind=General, given_up=None, msg="the sphere radius must be greater than zero (it is -1)")
+SWEEP	torus_50_15	cpu=46.873ms	first(T/TO/O)=32/9/0	last(T/TO/O)=33/8/0	truth=Ok(exact, vol=222066.099025)
+SWEEP	repeated_named_hole	cpu=205.436ms	first(T/TO/O)=41/0/0	last(T/TO/O)=2/39/0	truth=Ok(exact, vol=23434.513322)
+SWEEP	long_shell_filleted_box	cpu=198.749ms	first(T/TO/O)=8/33/0	last(T/TO/O)=8/33/0	truth=Ok(exact, vol=18566.233253)
+SWEEP	long_fillet_many_edges	cpu=4798.713ms	first(T/TO/O)=14/27/0	last(T/TO/O)=18/23/0	truth=Ok(exact, vol=27090.249203)
+SWEEP	long_pattern_of_holes	cpu=860.594ms	first(T/TO/O)=41/0/0	last(T/TO/O)=4/37/0	truth=Ok(exact, vol=91928.495921)
+SWEEP	long_loft_exact	cpu=38.870ms	first(T/TO/O)=11/30/0	last(T/TO/O)=11/30/0	truth=Ok(exact, vol=2785.398163)
+SWEEP	long_sweep_exact	cpu=53.593ms	first(T/TO/O)=4/37/0	last(T/TO/O)=4/37/0	truth=Ok(exact, vol=7141.592654)
+SWEEP	long_boolean_two_round	cpu=33.421ms	first(T/TO/O)=40/1/0	last(T/TO/O)=40/1/0	truth=Ok(approx, reason=Some("a ball inside a combination is built from triangles"), given_up=None)
+SWEEP	long_drafted_frustum_shell	cpu=2107.991ms	first(T/TO/O)=9/32/0	last(T/TO/O)=7/34/0	truth=Ok(exact, vol=16306.860189)
+VERIFY_KEPT	chamfer_varying_angle_tee_r6	ans=Ok(exact, vol=17378.107464)	log=[allow=0.000ms spent=0.006ms exp=true to=false pre=Ready(exact=true,vol=17378.107)]
+SWEEP_TOTAL	truth=1061	timeout=825	other=0
+test mesh_engine::tests::stage2_sweep_engine ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 506.98s
+

@@ -1,0 +1,9 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.94s
+     Running tests/copykept.rs (target/release/build/solid-model/b5a682a31aec136d/out/copykept-b5a682a31aec136d)
+
+running 1 test
+test records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.17s
+

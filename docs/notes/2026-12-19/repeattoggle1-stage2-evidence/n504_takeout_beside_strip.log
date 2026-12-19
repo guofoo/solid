@@ -1,0 +1,22 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyF/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyF/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.77s
+     Running tests/repeatin1.rs (target/release/build/solid-model/df374aa6f7cec5dd/out/repeatin1-df374aa6f7cec5dd)
+
+running 1 test
+
+thread 'split_face_piece_beside_reindexed_on_insert' (305161243) panicked at crates/model/tests/repeatin1.rs:1979:9:
+assertion `left == right` failed: piece_beside/Linear1D: toggling Whole body off must shift piece_beside back to 0
+  left: Some(1)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test split_face_piece_beside_reindexed_on_insert ... FAILED
+
+failures:
+
+failures:
+    split_face_piece_beside_reindexed_on_insert
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.22s
+
+error: test failed, to rerun pass `-p solid-model --test repeatin1`

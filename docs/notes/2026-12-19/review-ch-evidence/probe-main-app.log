@@ -1,0 +1,103 @@
+   Compiling makepad-network-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform/network_api)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/git_oid)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/thread_local)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/base64)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/filesystem_watcher)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform/network)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/zune/zune-jpeg)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/byteorder-lite)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/gif/weezl)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/toml_parser)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/mp4_index)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform/video)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/remote)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/gif)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/webp)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/relax_api)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/live_reload_core)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform/script/std)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/prof_stream)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform/studio)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/platform/script/census)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/tsdf)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/futures)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/tween)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/alloc_guard)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/image_decode)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/live_id)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/widgets/derive_widget_impl)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/svg)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/widgets/derive_widget)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/libs/app_icons)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/probe-main/app)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/draw)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/widgets/core)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/widgets/families/data)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/mp/makepad/widgets)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/probe-main/crates/viewport)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 48s
+     Running unittests src/main.rs (target/release/build/solid/ef84cd113f3d07b6/out/solid-ef84cd113f3d07b6)
+
+running 5 tests
+test editor_entry::tests::review_ch::ch_save_bytes ... ok
+test editor_entry::tests::review_ch::ch_write_docs ... ok
+test editor_entry::tests::review_ch::ch_refresh_counts ... ok
+test editor_entry::tests::review_ch::ch_routes ... ok
+test editor_entry::tests::review_ch::ch_orders_random ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 48.97s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/27e74229372cc628/out/sketch_latency-27e74229372cc628)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/56b4a6801c79b3d8/out/sketch_parity-56b4a6801c79b3d8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/6e1e6506fa8e5823/out/step_exchange-6e1e6506fa8e5823)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

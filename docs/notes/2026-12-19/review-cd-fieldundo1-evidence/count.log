@@ -1,0 +1,11 @@
+count
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/extra.py", line 43, in <module>
+    with window(case,FIX/('length.solid' if case in ('size','switch') else 'two.solid')) as w:
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 117, in __enter__
+    return next(self.gen)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/fu.py", line 82, in window
+    (folder / 'data').mkdir(parents=True)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 1313, in mkdir
+    self._accessor.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/head/count/data'

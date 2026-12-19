@@ -1,0 +1,24 @@
+START single 55889 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086-single.solid.unchecked
+before
+#192 static_text "188 x 100 x 10 mm, volume 187657.566 mm3" 1083,544 217x38
+['  #186 check_box "Suppressed" off focusable 1080,477 100x28 [focus,toggle]']
+handled: #186 check_box "Suppressed" on focusable 1080,527 100x28 [focus,toggle]
+
+paused
+['  #184 check_box "Whole body" on focusable 1080,381 99x28 [focus,toggle]', '  #186 check_box "Suppressed" off focusable 1080,413 100x28 [focus,toggle]']
+handled: #184 check_box "Whole body" off focusable 1080,450 99x28 [focus,toggle]
+
+unticked
+['  #186 check_box "Suppressed" on focusable 1080,527 100x28 [focus,toggle]']
+handled: #186 check_box "Suppressed" off focusable 1080,477 100x28 [focus,toggle]
+
+resume
+#192 static_text "100 x 100 x 10 mm, volume 99685.841 mm3" 1083,544 217x38
+floor
+#192 static_text "100 x 100 x 10 mm, volume 99343.407 mm3" 1083,544 217x38
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086-single.solid.unchecked" 11,872 913x19
+#192 static_text "100 x 100 x 10 mm, volume 99343.407 mm3" 1083,544 217x38
+QUIT 55889 {"ok":1}
+
+GONE 55889 0

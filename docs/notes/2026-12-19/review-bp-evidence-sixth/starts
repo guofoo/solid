@@ -1,0 +1,28 @@
+1797686915 build cargo build --release --offline -p solid -p solid-remote-client
+1797687192 main cargo build --release --offline -p solid -p solid-remote-client
+1797687499 model cargo test --release --offline -p solid-model --test copykept --test removealone1
+1797687535 engine cargo test --release --offline -p solid-engine --test absent_original_instance --test exact
+1797687537 files cargo test --release --offline -p solid-model --no-fail-fast -- every_tracked_part_round_trips round_trip roundtrip file::
+1797687699 guards cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+1797687914 demos tools/gate/demos.sh demos/v0.2.sh demos/v0.4.sh demos/v0.6.sh demos/v0.7.sh demos/v0.9.sh demos/v0.11.sh demos/v0.12.sh demos/v0.14.sh demos/v0.16.sh demos/v0.17.sh demos/v0.18.sh demos/v0.19.sh demos/v0.20.sh demos/v0.22.sh demos/v0.24.sh demos/v0.25.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.32.sh demos/v0.33.sh demos/v0.34.sh
+1797689505 probe cargo test --release --offline -p solid-model --test removealone1 -- bp_ --nocapture --test-threads=1
+1797689512 exact cargo test --release --offline -p solid-engine --test exact
+1797689548 addnames cargo test --release --offline -p solid-engine --test absent_original_instance
+1797689551 parent-absent_original_instance cargo test --release --offline -p solid-engine --test absent_original_instance
+1797689554 parent-removealone1 cargo test --release --offline -p solid-model --test removealone1
+1797689569 freshwords cargo test --release --offline -p solid-model --test removealone1 -- controls_copy --nocapture
+1797689576 probe2 cargo test --release --offline -p solid-model --test removealone1 -- bp_ --nocapture --test-threads=1
+1797689592 merge cargo test --release --offline -p solid -- fields::tests::dimensions_from_geometry:: patterns::tests::copy_sequences:: patterns::tests::copysay:: each_command_selects_its_new_feature a_cylinder_centered_on_the_axis the_toolbar_and_property_widgets_dispatch coincident_circular_feature_copies the_status_counts_copies_of_the_row every_construction_word_survives_the_bar nonzero_spacing_receipt tests::sources::copy_words:: --show-output
+1797690469 cpu-before cargo test --release --offline -p solid-model --test bp_cost -- --nocapture
+1797690511 cpu-trial cargo test --release --offline -p solid-model --test bp_cost -- --nocapture
+1797690548 bodies-main cargo test --release --offline -p solid-model --test bp_compare -- --nocapture
+1797690577 bodies-trial cargo test --release --offline -p solid-model --test bp_compare -- --nocapture
+1797690605 replay cargo test --release --offline -p solid-model --test copykept -- an_older_save_keeps a_returned_piece a_save_after_renaming --nocapture
+1797690613 regen cargo test --release --offline -p solid -- a_mirrored_sketch_keeps --nocapture
+1797690631 normal cargo test --release --offline -p solid -- a_mirrored_sketch_keeps --nocapture
+1797690650 routes cargo test --release --offline -p solid --bin solid -- bp_review_ --nocapture --test-threads=1
+1797690667 restored cargo test --release --offline -p solid -- a_mirrored_sketch_keeps --nocapture
+1797690985 checkturn-main1 cargo test --release --offline -p solid-model --test bp_turn -- --nocapture
+1797690985 checkturn-head1 cargo test --release --offline -p solid-model --test bp_turn -- --nocapture
+1797690991 checkturn-main2 cargo test --release --offline -p solid-model --test bp_turn -- --nocapture
+1797690993 checkturn-head2 cargo test --release --offline -p solid-model --test bp_turn -- --nocapture

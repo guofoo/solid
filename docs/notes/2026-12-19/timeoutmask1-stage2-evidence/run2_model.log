@@ -1,0 +1,63 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.37s
+     Running tests/history.rs (target/release/build/solid-model/c7225938691ad369/out/history-c7225938691ad369)
+
+running 11 tests
+test a_refused_insertion_leaves_no_partial_tool_or_cycle_and_preserves_redo ... ok
+test a_missing_named_rim_and_a_repeat_of_a_failed_seed_each_give_their_own_reason ... ok
+test a_suppressed_repeat_of_a_failed_hole_is_never_an_export_omission ... ok
+test a_lost_mirror_plane_leaves_only_the_body_the_mirror_kept ... ok
+test inserting_between_a_pattern_and_its_seed_cannot_silently_retarget_the_pattern ... ok
+test inserting_one_feature_between_two_others_survives_undo_redo_and_reopening ... ok
+test history_answers_for_extrusions_on_offset_base_planes ... ok
+test the_slots_before_a_seed_after_a_repeat_and_inside_a_whole_body_repeat_accept_an_insertion ... ok
+test a_tool_with_no_solid_skips_only_its_combination_and_suppressing_it_skips_the_tool_entirely ... ok
+test a_failed_tool_skips_its_whole_cut_or_union_and_a_missing_base_leaves_its_successors_waiting ... ok
+test the_partly_cut_mirror_passes_its_plate_to_both_rounds_the_bevel_and_the_shell ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.49s
+
+     Running tests/legacy_hole_open.rs (target/release/build/solid-model/cf92ca33c1a6a6ad/out/legacy_hole_open-cf92ca33c1a6a6ad)
+
+running 5 tests
+test a_missing_named_face_is_a_build_failure_and_the_file_keeps_its_offset ... ok
+test editing_an_offset_on_a_moved_and_turned_input_records_the_owner_coordinates ... ok
+test saving_an_untouched_v13_hole_preserves_even_its_original_json_spelling ... ok
+test a_pattern_resolves_the_old_seed_offset_and_a_failed_successor_leaves_it_alone ... ok
+test opening_and_saving_an_offset_is_independent_of_the_engine_and_never_calls_it ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/named_files.rs (target/release/build/solid-model/c5b60fbeee40717d/out/named_files-c5b60fbeee40717d)
+
+running 4 tests
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.45s
+
+     Running tests/volumes.rs (target/release/build/solid-model/78d4da52c11ce859/out/volumes-78d4da52c11ce859)
+
+running 13 tests
+test comparator::a_body_that_still_runs_out_of_time_is_the_only_one_not_compared ... ok
+test comparator::a_body_added_differs_whether_it_finishes_or_not ... ok
+test comparator::a_body_gone_differs_whether_it_finished_or_not ... ok
+test comparator::a_body_that_ran_out_of_time_and_now_finishes_differs ... ok
+test comparator::a_note_on_opening_is_compared_but_not_counted_as_a_body ... ok
+test comparator::an_approximate_body_that_runs_out_of_time_differs ... ok
+test comparator::an_exact_body_that_becomes_approximate_differs ... ok
+test comparator::an_exact_body_that_fails_differs ... ok
+test comparator::an_exact_body_that_runs_out_of_time_differs ... ok
+test comparator::an_exact_body_with_another_digit_differs_and_says_by_how_much ... ok
+test comparator::the_same_table_is_all_as_recorded ... ok
+test comparator::the_summary_of_a_lost_exact_body_is_a_difference_and_counts_both ... ok
+test every_part_builds_to_the_recorded_table_of_volumes has been running for over 60 seconds
+test every_part_builds_to_the_recorded_table_of_volumes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 362.93s
+
+real 396.46
+user 312.35
+sys 6.35

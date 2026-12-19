@@ -1,0 +1,89 @@
+[makepad-remote] pid=95665 app=solid socket=/tmp/makepad-501/makepad-remote-95665.sock
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs:141:17 - text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0
+[solid-engine] kernel started live=1 retired=0
+[solid-engine] kernel started live=2 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.2
+  names.entities: calls=2 cpu_ms=0.6 items=0
+  read.entities: calls=2 cpu_ms=0.9 items=0
+  step.other: calls=2 cpu_ms=5.5 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=2 cpu_ms=0.1 items=0
+  query.volume_centre: calls=2 cpu_ms=0.7 items=12
+  read.display: calls=2 cpu_ms=0.9 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=2 cpu_ms=0.5 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.4
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.2
+ phase display_properties: engine_cpu_ms=0.0
+ phase mesh: engine_cpu_ms=0.0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.4
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=3.1 items=0
+  names.input: calls=2 cpu_ms=0.0 items=0
+  query.volume: calls=2 cpu_ms=0.9 items=18
+  query.volume_area: calls=1 cpu_ms=0.9 items=0
+  query.volume_centre: calls=4 cpu_ms=1.7 items=30
+  read.entities: calls=1 cpu_ms=0.6 items=0
+  step.other: calls=1 cpu_ms=32.8 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.1 items=0
+  query.volume_area: calls=1 cpu_ms=0.8 items=0
+  query.volume_centre: calls=1 cpu_ms=0.5 items=9
+  read.display: calls=1 cpu_ms=0.6 items=0
+  step.other: calls=1 cpu_ms=32.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=3.0 items=0
+  read.mesh: calls=1 cpu_ms=0.3 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.4
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Shell 1
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  read.entities: calls=1 cpu_ms=0.7 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.1 items=0
+  query.volume_centre: calls=1 cpu_ms=0.5 items=9
+  read.display: calls=1 cpu_ms=0.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.4 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.4
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=4848.000 triangles=24 time_ms=207.690 process_cpu_ms=105.8
+[solid-exact] Hole 1
+ phase lower: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.2 items=0
+ phase build+entities+names: engine_cpu_ms=0.2
+  boolean.check: calls=1 cpu_ms=14.3 items=0
+  boolean.input_check: calls=2 cpu_ms=43.5 items=0
+  boolean.kernel: calls=1 cpu_ms=2.8 items=0
+  names.entities: calls=1 cpu_ms=17.7 items=0
+  query.bounds: calls=3 cpu_ms=8.1 items=0
+  query.volume: calls=3 cpu_ms=49.7 items=23
+  read.entities: calls=1 cpu_ms=18.3 items=0
+  step.difference: calls=1 cpu_ms=61.0 items=0
+  step.other: calls=1 cpu_ms=5.6 items=0
+  step.place: calls=1 cpu_ms=0.2 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.volume_centre: calls=1 cpu_ms=13.4 items=11
+  read.display: calls=1 cpu_ms=13.4 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=9.9 items=0
+ phase acceptance: engine_cpu_ms=0.7
+ phase names: engine_cpu_ms=0.9
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=4835.434 triangles=626 time_ms=666.750 process_cpu_ms=263.0
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

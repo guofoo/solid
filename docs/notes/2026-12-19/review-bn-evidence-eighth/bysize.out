@@ -1,0 +1,72 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/eighth/app)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.09s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 4 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 214 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 321 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-96357-3/cell.solid
+[bar-longest] 376 chars, 3 lines at 1320: Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-96357-6/cell.solid
+[bar-longest] 377 chars, 3 lines at 1320: Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-96357-12/cell.solid
+[bar-longest] 381 chars, 3 lines at 1320: What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-96357-39/cell.solid
+[bar-longest] 389 chars, 3 lines at 1320: Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-96357-42/cell.solid
+[bar-longest] 390 chars, 3 lines at 1320: Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-96357-107/cell.solid
+CELLS replies.rs: 140 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::bn8_size_replies ... ok
+CELLS deferred_input.rs: 140 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::bn8_size_held ... ok
+CELLS save_hand.rs: 420 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::bn8_size_saves ... ok
+test dimensions::ask_ends::wait::press::input::senders::bn8_size_exits has been running for over 60 seconds
+CELLS commands.rs: 560 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::bn8_size_exits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1582 filtered out; finished in 74.19s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f8f0c06d163f1ea6/out/sketch_latency-f8f0c06d163f1ea6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e3308e909603f5a/out/sketch_parity-4e3308e909603f5a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/011fb28bf935fb50/out/step_exchange-011fb28bf935fb50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
