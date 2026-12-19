@@ -27,6 +27,24 @@ pub(crate) struct Meaning {
     pub(crate) controls: Vec<(LiveId, String)>,
 }
 
+/// Law U (g), N-468: every text field the window declares that the panel's texts do not hold
+/// all the time. The door (`open_panel_visit`) opens their visits from this list: never in
+/// the texts (the sketch bar's size; the value and count of the form a command opens before its
+/// picks, such as Fillet's Radius, a Cut's Depth, a pattern's Spacing and Count; the name for a
+/// copy when the file changed on disk), and out of them at times (a
+/// Sketch Row's fields while the row is being made; the placement of an attached sketch,
+/// shown read only). Every other text field is published with a binding; `tests::sources`
+/// holds that each declared field is in one of the two places.
+pub(crate) const UNHELD: [LiveId; 15] = [
+    live_id!(sketch_size),
+    live_id!(feature_pick_value), live_id!(feature_pick_count),
+    live_id!(conflict_name),
+    live_id!(copy_count), live_id!(copy_spacing), live_id!(copy_direction),
+    live_id!(copy_second_count), live_id!(copy_second_spacing),
+    live_id!(pos_x), live_id!(pos_y), live_id!(pos_z),
+    live_id!(rot_x), live_id!(rot_y), live_id!(rot_z),
+];
+
 const ROW_0: LiveId = live_id!(param0);
 const BOTH: LiveId = live_id!(both_sides);
 const REVERSE: LiveId = live_id!(reverse_direction);
@@ -320,6 +338,19 @@ impl App {
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
                 if !value.edited.get() { break_history(cx, &input); }
+            }
+            return;
+        }
+        // Law U (g): a field the texts do not hold begins its visit with an empty history too,
+        // and a text waiting in its form stays. No refusal hands such a field the focus back:
+        // a refused Apply leaves the focus in it (the same visit), a refused Return lets it go
+        // as Return does and refuses with a sentence alone, so there is no exception here.
+        for key in UNHELD {
+            let input = self.ui.text_input(cx, &[key]);
+            if !cx.has_key_focus(input.area()) { continue; }
+            if text.visit.get() != Some(key) {
+                text.visit.set(Some(key));
+                break_history(cx, &input);
             }
             return;
         }

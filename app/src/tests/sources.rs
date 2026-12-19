@@ -371,6 +371,138 @@ fn one_place_puts_a_field_in_the_panels_texts() {
     assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "publish_panel_text".to_owned())]);
 }
 
+/// Law U (g), N-468: every text field the window declares is under the door's law, either
+/// published with a binding (so the texts hold it, `show_field` or `publish_panel_text` with a
+/// binding other than `None`) or named in `panel_text::UNHELD`. The list of declared fields is
+/// made again from the sources: a template `let T = TextInput`, and every `name := TextInput`
+/// or `name := T` in the app's code, tests left out. A field is published when its id is
+/// written in a function of the app's code (or in a constant that function names) that calls
+/// `show_field` or gives `publish_panel_text` a binding. A name in the list that the window
+/// does not declare is a stale entry and fails as well.
+#[test]
+fn every_text_field_is_published_or_in_the_door_list() {
+    fn word(text: &str) -> &str {
+        let end = text.find(|c: char| !(c.is_alphanumeric() || c == '_')).unwrap_or(text.len());
+        &text[..end]
+    }
+    // Each file of the app's code with its comments and strings out and its spaces closed up
+    // except between two words ("pub fn show_field(", "let Field=TextInput{").
+    let mut sources = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let relative = path.strip_prefix(root()).unwrap().to_string_lossy().into_owned();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if relative.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let mut closed = String::new();
+        for piece in code.split_whitespace() {
+            let joins = closed.ends_with(|c: char| c.is_alphanumeric() || c == '_')
+                && piece.starts_with(|c: char| c.is_alphanumeric() || c == '_');
+            if joins { closed.push(' '); }
+            closed.push_str(piece);
+        }
+        // A test module written in the file (`#[cfg(test)] mod tests { .. }`) is left out.
+        while let Some(at) = closed.find("#[cfg(test)]mod ") {
+            let Some(open) = closed[at..].find(['{', ';']).map(|i| at + i) else { break };
+            let mut end = open + 1;
+            if closed[open..].starts_with('{') {
+                let mut depth = 0;
+                for (i, c) in closed[open..].char_indices() {
+                    if c == '{' { depth += 1; }
+                    if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+                }
+            }
+            closed.replace_range(at..end, "");
+        }
+        sources.push((relative, closed));
+    }
+    let at_word = |code: &str, at: usize| at == 0 || !code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_');
+    // The templates, then the declarations.
+    let mut kinds = vec!["TextInput".to_owned()];
+    for (_, code) in &sources {
+        for (at, _) in code.match_indices("let ") {
+            let name = word(&code[at + 4..]);
+            if at_word(code, at) && !name.is_empty() && code[at + 4 + name.len()..].starts_with("=TextInput") {
+                kinds.push(name.to_owned());
+            }
+        }
+    }
+    let mut declared = Vec::new();
+    for (file, code) in &sources {
+        for (at, _) in code.match_indices(":=") {
+            let kind = word(&code[at + 2..]);
+            if !kinds.iter().any(|k| k == kind) || !code[at + 2 + kind.len()..].starts_with('{') { continue; }
+            let before = &code[..at];
+            let start = before.rfind(|c: char| !(c.is_alphanumeric() || c == '_')).map_or(0, |i| i + 1);
+            declared.push((before[start..].to_owned(), file.clone()));
+        }
+    }
+    assert!(declared.len() > 20, "the declared text fields were not found: {declared:?}");
+    // The functions and the constants of the app's code, by name, with their bodies.
+    let mut bodies: Vec<(String, String)> = Vec::new();
+    for (_, code) in &sources {
+        for opener in ["fn ", "const "] {
+            for (at, _) in code.match_indices(opener) {
+                let name = word(&code[at + opener.len()..]);
+                if !at_word(code, at) || name.is_empty() { continue; }
+                let rest = &code[at..];
+                let Some(open) = rest.find(if opener == "fn " { '{' } else { '=' }) else { continue };
+                let (mut depth, mut end) = (0i32, rest.len());
+                for (i, c) in rest[open..].char_indices() {
+                    match c {
+                        '{' | '[' | '(' => depth += 1,
+                        '}' | ']' | ')' => depth -= 1,
+                        ';' if opener == "const " && depth == 0 => { end = open + i; break; }
+                        _ => {}
+                    }
+                    if opener == "fn " && depth == 0 && c == '}' { end = open + i + 1; break; }
+                }
+                bodies.push((name.to_owned(), rest[..end].to_owned()));
+            }
+        }
+    }
+    let publishes = |body: &str| -> bool {
+        body.contains(".show_field(") || body.match_indices("publish_panel_text(").any(|(at, _)| {
+            let args = &body[at + "publish_panel_text(".len()..];
+            let (mut depth, mut commas) = (0, 0);
+            for (i, c) in args.char_indices() {
+                match c {
+                    '(' | '[' | '{' => depth += 1,
+                    ')' | ']' | '}' if depth == 0 => return false,
+                    ')' | ']' | '}' => depth -= 1,
+                    ',' if depth == 0 => {
+                        commas += 1;
+                        if commas == 2 { return !args[i + 1..].starts_with("None,") && !args[i + 1..].starts_with("None)"); }
+                    }
+                    _ => {}
+                }
+            }
+            false
+        })
+    };
+    let publishing: Vec<&String> = bodies.iter()
+        .filter(|(name, body)| name != "show_field" && name != "publish_panel_text" && body.starts_with("fn ") && publishes(body))
+        .map(|(_, body)| body).collect();
+    let names = |body: &str, field: &str| ["ids!(", "id!(", "live_id!("].iter().any(|m| body.contains(&format!("{m}{field})")));
+    let unheld = crate::panel_text::UNHELD;
+    let id = makepad_widgets::LiveId::from_str;
+    let mut wrong = Vec::new();
+    for (field, file) in &declared {
+        let direct = publishing.iter().any(|body| names(body, field));
+        let by_constant = bodies.iter().filter(|(_, b)| b.starts_with("const ") && names(b, field))
+            .any(|(constant, _)| publishing.iter().any(|body| body.contains(constant.as_str())));
+        if !(direct || by_constant || unheld.contains(&id(field))) {
+            wrong.push(format!("{file}: {field} is neither published with a binding nor in panel_text::UNHELD"));
+        }
+    }
+    for (i, key) in unheld.iter().enumerate() {
+        if !declared.iter().any(|(field, _)| id(field) == *key) {
+            wrong.push(format!("panel_text::UNHELD's entry {i} names a field the window does not declare"));
+        }
+    }
+    eprintln!("LAW-U-G guard: {} declared text fields, {} in the door's list", declared.len(), unheld.len());
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// N-382. One private maker, called on creation, by the checked transition
 /// and by the single fixture constructor. A second literal anywhere fails.
 #[test]
