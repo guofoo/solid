@@ -1,0 +1,9 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/b963972b/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.34s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/b963972b/tools/gate/cargo-runner.sh target/release/examples/cgprobe doors`
+UNDO Fillet 7   "next_id": 7,   "next_id": 8, new 8
+UNDO Hole 7   "next_id": 7,   "next_id": 8, new 8
+UNDO Points 8   "next_id": 8,   "next_id": 9, new 9
+UNDO Radial 9   "next_id": 9,   "next_id": 10, new 10
+UNDO Repeat 7   "next_id": 7,   "next_id": 8, new 8
+REFUSED byte-equal
