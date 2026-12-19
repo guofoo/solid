@@ -653,7 +653,7 @@ and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
   9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
   N-491).
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434, N-450)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434, N-450, N-519)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -693,7 +693,13 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   Save or a click.
 - The label, Value field and bar show up to six decimal places. For example,
   12.3456789 appears as 12.345679. Leaving it alone keeps every stored digit.
-  Typing 12.345679 over it changes the stored value to 12.345679.
+  Backspace at the start or Delete at the end of either field keeps those
+  digits too. So does typing a digit and taking it out, or undoing a change.
+  Typing 12.345679 over the selection in either field writes 12.345679.
+- If the bar offers a number you already typed in Size, Return, Tab, clicking
+  away, Save and a command that takes the value use that number, even when
+  its digits match the rounded display. Escape keeps the original. If Size
+  already gives the exact stored number, there is nothing to solve.
 - Tab takes the value as Return does. A value the sketch cannot take changes nothing: the bar
   says the value the dimension stays at and the constraints around it (“Length 1 stays 10 mm.
   Related constraints: …”). Both fields keep your entry. It stays selected in
