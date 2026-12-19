@@ -194,15 +194,10 @@ pub(super) fn read(
                 if version < super::COPY_FRAME_SINCE || arity != 1
                     || !(matches!(kind, Kind::Plane(_)) || i == 0 && matches!(kind, Kind::Sketch(_) | Kind::Hole { .. }))
                 { return Err(bad()); }
-                let slots = name.faces[0].slots();
-                for value in mark.as_arr().ok_or_else(bad)? {
-                    let id = value.as_u64().ok_or_else(bad)?;
-                    if name.fixed_to.contains(&id) || !slots.iter().any(|&(item, _)| item == id) {
-                        return Err(bad());
-                    }
-                    name.fixed_to.push(id);
-                }
-                if name.fixed_to.is_empty() { return Err(bad()); }
+                name.fixed_to = mark.as_arr().ok_or_else(bad)?.iter()
+                    .map(|value| value.as_u64().ok_or_else(bad))
+                    .collect::<Result<_, _>>()?;
+                if !name.has_complete_copy_mark() { return Err(bad()); }
             }
             if let Some(removed) = v.get("removed_owners") {
                 for pair in removed.as_arr().ok_or_else(bad)? {

@@ -68,6 +68,17 @@ impl SurfaceName {
         out
     }
 
+    /// Only the instances of this maker carry its coordinates. A drill
+    /// point is named by the Hole itself. Slots deeper in the lineage
+    /// belong to the faces that generated this one (e.g. a blend).
+    /// A deleted repeat still has its slot, even after its row is gone.
+    pub(crate) fn placement_slots(&self) -> impl Iterator<Item = (u64, u32)> + '_ {
+        self.parents.iter().filter_map(|p| {
+            let slot = p.role.strip_prefix("instance ")?.parse().ok()?;
+            (slot > 0 && p.item != self.item).then_some((p.item, slot))
+        })
+    }
+
     /// `owner` followed by the instances it lies in: "Hole 1, copy 3 of Circular Pattern 1",
     /// "Hole 1 at Point 4, the copy of Mirror 1" (N-367).
     pub fn copy_label(&self, owner: &str, name: impl FnMut(u64) -> Option<crate::pick_words::RepeatName>) -> String {
@@ -161,6 +172,16 @@ impl SurfaceName {
 }
 
 impl PickName {
+    /// A present mark must cover the entire path, in any order (N-542).
+    /// Absence is the earlier coordinate convention, handled separately.
+    pub fn has_complete_copy_mark(&self) -> bool {
+        let [face] = self.faces.as_slice() else { return false };
+        let mut expected: std::collections::HashSet<_> =
+            face.placement_slots().map(|(item, _)| item).collect();
+        !expected.is_empty() && self.fixed_to.len() == expected.len()
+            && self.fixed_to.iter().all(|id| expected.remove(id))
+    }
+
     /// An older file may already have ends on an edge. Only the exact input
     /// distinguishes a split shared generator from an ordinary end-qualified edge.
     pub fn may_need_split_marker(&self) -> bool {
