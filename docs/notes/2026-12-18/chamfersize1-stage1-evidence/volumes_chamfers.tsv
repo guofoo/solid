@@ -1,0 +1,14 @@
+file	in_volumes_txt	row	suppressed	size	picks	roots	status	root_exact	v_before	v_after_now	v_root_now	chamfered_edges	non90_edges	angles	geom	measured_dV_now	hand_dV_ball	hand_dV_face	est_v_after_face	notes
+crates/model/tests/fixtures/by-hand-5/cap.solid	true	Chamfer 1 #13	false	1	1	Hole 2 #16	exact_90_only	exact	86190.739844	86128.955189	85877.942330	1	0	90°	all_90	61.784656	62.831853	62.831853	86127.907992	
+crates/model/tests/fixtures/by-hand-5/cap.solid	true	Chamfer 2 #17	false	1	1	Hole 2 #16	exact_90_only	exact	88985.611913	88829.579478	85877.942330	1	0	90°	all_90	156.032435	157.079632	157.079632	88828.532281	
+crates/model/tests/fixtures/recheck-border.solid	true	Chamfer 1 #11	false	1.5	1	Hole 3 #17	exact_90_only	exact	165965.154303	165883.865593	163441.273438	1	0	90°	all_90	81.288710	84.823002	84.823002	165880.331302	
+samples/bracket.solid	true	Chamfer 1 #13	false	2	1	Chamfer 1 #13	exact_90_only	exact	116829.517461	116586.567629	116586.567629	1	0	90°	all_90	242.949832	251.327412	251.327412	116578.190049	
+samples/flange.solid	true	Chamfer 1 #6	false	2	1	Union 1 #10	exact_90_only	exact	72256.631032	71636.690082	77851.393468	1	0	90°	all_90	619.940950	628.318530	628.318530	71628.312503	
+tools/gate/parts/bracket-session8.solid	true	Chamfer 1 #14	false	1	1	Fillet 1 #13	exact_90_only	exact	98704.000000	98654.000000	96115.920555	1	0	90°	all_90	50.000000	50.000000	50.000000	98654.000000	
+tools/gate/parts/enclosure.solid	true	Chamfer 1 #17	false	1	1	Chamfer 1 #17	exact_90_only	exact	78177.576652	77973.774294	77973.774294	8	0	90°	all_90	203.802358	204.849556	204.849556	77972.727096	8 shared corner(s)
+tools/gate/parts/flange.solid	true	Chamfer 1 #11	false	2	1	Cut 2 #15	exact_90_only	exact	257080.925073	256821.220080	255840.376074	1	0	90°	all_90	259.704994	251.327412	251.327412	256829.597661	
+tools/gate/parts/pb2.solid	true	Chamfer 1 #15	false	1	2	Chamfer 1 #15	exact_90_only	exact	248630.997009	248503.238908	248503.238908	2	0	90°	all_90	127.758101	125.663706	125.663706	248505.333303	
+tools/gate/parts/pillow-160-approx.solid	true	Chamfer 1 #15	false	1	2	Chamfer 1 #15	exact_90_only	exact	215667.447985	215555.397846	215555.397846	2	0	90°	all_90	112.050138	109.955743	109.955743	215557.492242	
+tools/gate/parts/pillow-h60-approx.solid	true	Chamfer 1 #15	false	1	2	Chamfer 1 #15	exact_90_only	exact	222295.424356	222167.666255	222167.666255	2	0	90°	all_90	127.758101	125.663706	125.663706	222169.760650	
+tools/gate/parts/pillow-v1.solid	true	Chamfer 1 #15	false	1	2	Chamfer 1 #15	exact_90_only	exact	191667.447984	191555.397846	191555.397846	2	0	90°	all_90	112.050138	109.955743	109.955743	191557.492241	
+tools/gate/parts/pillow.solid	true	Chamfer 1 #15	false	1	2	Chamfer 1 #15	exact_90_only	exact	215667.447985	215555.397846	215555.397846	2	0	90°	all_90	112.050138	109.955743	109.955743	215557.492242	
