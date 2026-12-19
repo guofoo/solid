@@ -160,16 +160,16 @@ impl ProjectedEdge {
         Some(selected)
     }
 
-    /// Equality of face lists as a projection reads them: across an explicit "instance 0".
-    fn same_faces(&self, ours: &[crate::SurfaceName], saved: &[crate::SurfaceName]) -> bool {
-        ours == saved || self.source.is_some() && same_original_surfaces(ours, saved)
+    /// Equality of face lists as a projection reads them: by the one absent-repeat rule (N-448),
+    /// and for a free-plane projection also across an explicit "instance 0" of a whole-part repeat.
+    pub(crate) fn same_faces(&self, ours: &[crate::SurfaceName], saved: &[crate::SurfaceName]) -> bool {
+        crate::SurfaceName::same_saved_faces(ours, saved, self.makers.as_deref())
+            || self.source.is_some() && same_original_surfaces(ours, saved)
     }
 
     /// Returns whether the canonical curve runs opposite to this stored corner.
     fn orientation_for(&self, name: &PickName) -> Option<bool> {
-        let same = |ours: &[crate::SurfaceName], saved: &[crate::SurfaceName]| {
-            ours == saved || self.source.is_some() && same_original_surfaces(ours, saved)
-        };
+        let same = |ours: &[crate::SurfaceName], saved: &[crate::SurfaceName]| self.same_faces(ours, saved);
         if !same(&self.name.faces, &name.faces) {
             return None;
         }
@@ -339,7 +339,8 @@ impl Mesh {
         face: &PickName,
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
-        let selected = self.sketch_face_index(face).ok().map(|i| i as u32);
+        let face = self.resolve_saved_pick(face);
+        let selected = self.sketch_face_index(&face).ok().map(|i| i as u32);
         if !self.exact && selected.is_none() {
             return Err(BuildError::new("Part references need an exact support body."));
         }
@@ -583,12 +584,13 @@ impl Mesh {
         frame: SketchFrame,
     ) -> Result<PartLine, BuildError> {
         use crate::edge_match::{find, Context, EdgeMatch};
+        let name = self.resolve_saved_pick(name);
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
         let at_end = |i: usize, f: &crate::SurfaceName| self.part_edges[i].corner_faces.iter().flatten().any(|g| g == f);
         let whole = |i: usize| self.whole_rim(&self.part_edges[i]);
         let end_faces = |i: usize, k: usize| self.part_edges[i].corner_faces[k].clone();
         let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None, whole: &whole, end_faces: &end_faces };
-        let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), name, &cx) {
+        let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), &name, &cx) {
             EdgeMatch::Found(i) => &self.part_edges[i],
             EdgeMatch::Gone => return Err(BuildError::stale_pick(format!(
                 "{} Pick two edges again.", EdgeMatch::Gone.words(&name.description).unwrap_or_default()))),
@@ -666,6 +668,7 @@ impl Mesh {
 
     pub(crate) fn outline_pieces(&self, name: &PickName, fill: &[ProjectedFaceTriangle],
         bounds: [P2;2]) -> std::collections::HashSet<u32> {
+        let name = self.resolve_saved_pick(name);
         let mut pieces = std::collections::HashSet::new();
         for tri in fill {
             let Some(n) = self.face_names.get(tri.face as usize).and_then(Option::as_ref) else { continue };

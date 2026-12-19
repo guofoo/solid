@@ -235,7 +235,8 @@ impl Mesh {
     /// A sketch only consumes a plane. A stored piece may now be the single
     /// undivided face of the same generator (including its outline and copy).
     pub(crate) fn sketch_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
-        self.face_index(name, "Sketch face", "The saved pick needs a replacement.").or_else(|reason| {
+        let name = self.resolve_saved_pick(name);
+        self.face_index(&name, "Sketch face", "The saved pick needs a replacement.").or_else(|reason| {
             if !self.exact || name.ends.is_empty() { return Err(reason); }
             let mut same = self.face_names.iter().enumerate().filter_map(|(i, n)| {
                 let n = n.as_ref()?;
@@ -267,6 +268,7 @@ impl Mesh {
         plane: Plane,
         preview_normal: Option<P3>,
     ) -> Result<SketchFrame, BuildError> {
+        let name = self.resolve_saved_pick(name);
         let missing = || BuildError::stale_pick(format!("{} is gone. Pick a flat face.", name.description));
         let owner = name.faces.first().ok_or_else(missing)?.item;
         let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
@@ -275,7 +277,7 @@ impl Mesh {
         // A named piece can be the entire surface again. Unqualified surfaces
         // must agree in both orientation and height before they supply a plane.
         let piece = if self.exact && !name.ends.is_empty() {
-            Some(self.sketch_face_index(name)?)
+            Some(self.sketch_face_index(&name)?)
         } else { None };
         let mut support = None;
         for (i, face) in self.face_info.iter().enumerate() {
@@ -338,6 +340,7 @@ impl Solid {
     /// original cap. A changed line or another island can be parallel to the missing side.
     pub(crate) fn preview_plane_normal(&self, name: &PickName) -> Option<P3> {
         let [face] = name.faces.as_slice() else { return None };
+        let face = face.without_absent_originals(&|id| self.has_origin_item(id));
         let mut source = self;
         let mut owner = None;
         let mut pose = ([0.; 3], [0.; 3]);
