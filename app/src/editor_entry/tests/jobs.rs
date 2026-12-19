@@ -166,9 +166,9 @@ fn walkup_entry_follows_recovered_stock() {
     settle(&mut app, &mut cx);
     assert!(app.s.history.omitted_items().contains(&fillet), "Fillet 1 must be omitted");
     assert!(
-        app.s.build_failure(sk).is_none(),
-        "Sketch 1 must not fail after recovery: {:?}",
-        app.s.build_failure(sk)
+        app.s.history.row(sk).is_none(),
+        "Sketch 1 must not fail in history: {:?}",
+        app.s.history.row(sk).and_then(|r| r.reason())
     );
     let init_vol = app.s.bodies.get(&ext).map(|b| b.mesh.volume);
     assert!(
@@ -192,6 +192,7 @@ fn walkup_entry_follows_recovered_stock() {
     settle(&mut app, &mut cx);
     let open_bar = app.status_text();
     assert_eq!(app.s.editor.as_ref().map(|e| e.id), Some(sk), "{open_bar}");
+    assert!(app.s.build_failure(sk).is_none(), "Sketch 1 failed at opening: {:?}", app.s.build_failure(sk));
     assert!(!first_bar.contains("is gone") && !open_bar.contains("is gone"), "{first_bar} | {open_bar}");
     assert_eq!(count, (0, 1), "walkup matches Followed: recovery omitted Fillet 1 after initial nested check; {first_bar}");
 
