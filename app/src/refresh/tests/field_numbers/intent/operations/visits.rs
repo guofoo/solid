@@ -915,6 +915,31 @@ fn law_u_an_exit_with_the_focus_staying() {
     });
     let hand = 6.5 * 10. * 40.;
     let (mut cells, mut faults) = (0, vec![]);
+    // Position X (a field that means itself, `Meaning::of`): no new binding at the refresh
+    // empties its history, only the exit's own break. 2.5 typed over 0.0000009.
+    let mut x = Visit::new(&seed(X).json, Select::Row(1), Some(Field::Position(0)));
+    for then in THENS {
+        for next in DOORS {
+            cells += 1;
+            x.start();
+            x.send(key(KeyCode::KeyA, primary(false)));
+            x.send(text("2.5"));
+            x.leave(Door::SaveAsAnswer);
+            x.settle();
+            let stays = x.cx.has_key_focus(x.input.area()) && x.cx.key_focus_takes_text();
+            // The file Save As wrote (a Save here would give the focus to the view).
+            let after_first = std::fs::read_to_string(x.app.s.path.as_ref().unwrap()).unwrap();
+            let seen = x.then(then);
+            if matches!(next, Door::Save | Door::CmdS) || x.cx.has_key_focus(x.input.area()) {
+                x.leave(next);
+            }
+            let after_next = x.saved();
+            let at = Document::from_json(&after_next).unwrap().item(1).unwrap().position[0];
+            if !stays || after_next != after_first || at != 2.5 {
+                faults.push(format!("Save As, Position X {then:?} {next:?}: focus stayed {stays}, seen {seen:?}: X {at} for 2.5"));
+            }
+        }
+    }
     for then in THENS {
         for next in DOORS {
             cells += 1;
@@ -922,10 +947,10 @@ fn law_u_an_exit_with_the_focus_staying() {
             v.send(key(KeyCode::KeyA, primary(false)));
             v.send(text("6.5"));
             v.leave(Door::SaveAsAnswer);
-            let stays = v.cx.has_key_focus(v.input.area());
-            let after_first = v.saved();
+            v.settle();
+            let stays = v.cx.has_key_focus(v.input.area()) && v.cx.key_focus_takes_text();
+            let after_first = std::fs::read_to_string(v.app.s.path.as_ref().unwrap()).unwrap();
             let built_first = volume(&after_first);
-            v.come_back(Way::Click);
             let seen = v.then(then);
             if matches!(next, Door::Save | Door::CmdS) || v.cx.has_key_focus(v.input.area()) {
                 v.leave(next);
