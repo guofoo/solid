@@ -129,7 +129,9 @@ private copy under your folder, not in the worktree.
 - A hidden private window only, ended with the remote client's `quit`;
   never `kill` or `pkill` in any form; `solid` has no `--help` (a bare
   `solid`, `solid --help` or an unknown flag opens a real window on the
-  owner's screen). Never a bare `patch`.
+  owner's screen). Never a bare `patch`. The rule on `kill` is for what
+  you type: the demo scripts' own handling of the apps they start is
+  theirs, and `tools/gate/demos.sh` is run as it is.
 
 ## Hand back
 
