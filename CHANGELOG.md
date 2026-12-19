@@ -50,12 +50,13 @@ A new Fillet or Chamfer gives its name once. At 760 points wide, the Chamfer
 on the part with three failed Fillets now leaves room to say what happened
 to all three.
 
-**Sketches following a body with a failed feature** (decision N-459)
+**Sketches following a body with a failed feature** (decisions N-459, N-496)
 
-A feature that fails on a body no longer makes a sketch in another part, which
-follows an edge of that body, say that its edge is gone, nor the features built
-on that sketch fail. When the failing feature cannot pass its body on, the
-following sketch waits for it rather than saying its edge is gone.
+A sketch that follows an edge no longer says the edge is gone when the feature
+that failed after it is left out, whether or not a feature uses the sketch, nor
+do the features built on that sketch fail. When the failing feature cannot pass
+its body on, the following sketch waits for it rather than saying its edge is
+gone.
 
 **Still open**
 
