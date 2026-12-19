@@ -107,18 +107,21 @@ size, the value and count of the form a command opens before its picks
 fields while you make it, and the name for a copy when the file changed on
 disk. Coming back to one of them, Cmd+Z no longer brings back what you typed
 and erased there before, which the form’s Return or Apply then used (a Fillet
-of 3 mm when the field read 2, 13 copies when it read 3). A text you typed
-and have not applied stays in the field.
+of 3 mm when the field read 2, 13 copies when it read 3). A value the form
+refuses (a Radius of -1, a Count of 1, a row Direction of Q) stays in its
+field with the sentence that says why. Return lets the focus go, and a press
+on Apply or Apply Row takes it to the button, but the refused value is still
+the same visit: back in the field, Cmd+Z brings back the text before it. An
+Apply that finds nothing to change (“The sketch pattern already has these
+settings”) has taken the text like any other. A text you typed and have not
+applied stays in the field until you save: Save or Cmd+S with a form open
+gives the form back its last applied values and says “Entry not applied” (a
+Radius of -1 refused, then Cmd+S, shows 2 again).
 
 **Still open** (a field’s Cmd+Z)
 
 - Cmd+Z in a field with nothing to undo does nothing. The document’s Undo is
   the toolbar’s, or Cmd+Z outside a field.
-- A value a form refuses on Return (a Radius of -1, a Count of 1) stays in its
-  field with the sentence that says why, and the field lets the focus go as
-  Return does. Back in the field, Cmd+Z does not bring back the text before it:
-  type the value again. A refused Apply Row keeps the focus, and Cmd+Z there
-  undoes the refused text.
 
 **Still open**
 
