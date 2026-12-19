@@ -1,0 +1,32 @@
+=== 1. LEANING EDGES + REPLAY WITH OPTION (iv) + item1_repair.diff ===
+  [REPLAY pick2 after C1 (mesh_only)] id=6 segs=1 len=6.493718 ends=(20.000,9.592,20.408)->(20.000,5.000,25.000)
+  corner_cut edge1 C0.5 (mo)         | raw=19978.430600 | hand=19978.430600 | raw-hand=+0.000000  | shown=19982.068694 err=4.374161 wr=19980 step=10 ok=yes
+  corner_cut edge1->edge2 C0.5 (mo)  | raw=19977.733817 | hand=19977.733817 | raw-hand=+0.000000  | shown=19979.399182 err=3.098215 wr=19980 step=10 ok=yes
+  corner_cut top_diag C0.5 (mo)      | raw=19978.430600 | hand=19978.430600 | raw-hand=+0.000000  | shown=19983.974408 err=6.279875 wr=20000 step=100 ok=yes
+  corner_cut edge1 F0.5 (mo)         | raw=19979.094464 | hand=19979.095537 | raw-hand=-0.001072  | shown=19979.095037 err=0.072775 wr=19979 step=1 ok=yes
+  corner_cut edge1->edge2 F0.5 (mo)  | raw=19978.243412 | hand=-            | raw-hand=-          | shown=19978.863958 err=1.588076 wr=19980 step=10 ok=-
+  loft_40x20_20x10 side C0.5 (mo)    | raw=11663.252493 | hand=11663.252493 | raw-hand=-0.000000  | shown=11663.252493 err=3.414174 wr=11660 step=10 ok=yes
+  loft_40x20_20x10 side F0.5 (mo)    | raw=11665.423682 | hand=11665.429598 | raw-hand=-0.005916  | shown=11665.431902 err=1.251205 wr=11670 step=10 ok=yes
+  loft_40x20_20x10 side C1 (mo)      | raw=11653.009972 | hand=11653.009972 | raw-hand=+0.000000  | shown=11653.009972 err=13.656695 wr=11700 step=100 ok=yes
+  loft_40x20_20x10 side F1 (mo)      | raw=11661.694728 | hand=11661.718391 | raw-hand=-0.023663  | shown=11661.723441 err=5.000652 wr=11700 step=100 ok=yes
+  loft_40x20_20x10 side C2 (mo)      | raw=11612.039889 | hand=11612.039889 | raw-hand=-0.000000  | shown=11612.039889 err=54.626778 wr=12000 step=1000 ok=yes
+  loft_40x20_20x10 side F2 (mo)      | raw=11646.778913 | hand=11646.873564 | raw-hand=-0.094651  | shown=11646.917457 err=20.026298 wr=11600 step=100 ok=yes
+  wedge hyp_top C0.5 (mo)            | raw=5995.538200 | hand=5995.538200  | raw-hand=+0.000000  | shown=5995.538200 err=4.461800 wr=6000 step=10 ok=yes
+  wedge hyp_top C1 (mo)              | raw=5982.333355 | hand=5982.333355  | raw-hand=+0.000000  | shown=5982.333355 err=17.666645 wr=6000 step=100 ok=yes
+  wedge hyp_top C2 (mo)              | raw=5930.777863 | hand=5930.777863  | raw-hand=+0.000000  | shown=5930.777863 err=69.222137 wr=6000 step=1000 ok=yes
+
+=== 2. SMOOTH 9-SECTION TWISTED LOFT CHECK (0..32 deg, 4 deg/step) ===
+  9-sec twisted loft side chains (top 4): [(61, 1.7797553139553584, [-4.00703818474133, -13.37570297794968, 22.743055555555554]), (63, 1.7797553139553584, [13.37570297794968, -4.00703818474133, 22.743055555555554]), (57, 1.7797553139553581, [4.0070381847413294, 13.37570297794968, 22.743055555555557]), (59, 1.7797553139553581, [-13.37570297794968, 4.0070381847413294, 22.743055555555557])]
+
+=== 3. REACH CHECK (DEMO FIXTURES + 17 TRACKED DIFF ROWS) ===
+  demos/fixtures/history-plate.solid #10: ex_len=30.000 tri_len=30.000 diff=+0.000 | app=exact fc=tri
+  demos/fixtures/history-plate.solid #11: ex_len=75.398 tri_len=75.374 diff=-0.024 | app=exact fc=tri
+  demos/fixtures/history-plate.solid #12: ex_len=75.398 tri_len=75.374 diff=-0.024 | app=exact fc=tri
+  demos/fixtures/v034-shaft.solid #3: ex_len=138.230 tri_len=138.186 diff=-0.044 | app=exact fc=tri
+  docs/notes/2026-12-04/by-hand-9/parts/lever.solid #14: ex_len=53.666 tri_len=55.129 diff=+1.463 | app=exact fc=exact
+  docs/notes/2026-12-06/by-hand-10/parts/link.solid #14: ex_len=227.642 tri_len=231.265 diff=+3.623 | app=exact fc=exact
+  docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid #4: ex_len=140.559 tri_len=140.557 diff=-0.002 | app=exact fc=tri
+  tools/gate/parts/enclosure.solid #3: ex_len=160.000 tri_len=160.000 diff=+0.000 | app=exact fc=tri
+  tools/gate/parts/enclosure.solid #17: ex_len=409.699 tri_len=409.688 diff=-0.011 | app=exact fc=tri
+  tools/gate/parts/pillow.solid #3: ex_len=100.000 tri_len=100.000 diff=+0.000 | app=exact fc=tri
+  tools/gate/parts/pillow.solid #15: ex_len=219.911 tri_len=219.842 diff=-0.070 | app=exact fc=tri
