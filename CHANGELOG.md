@@ -524,21 +524,19 @@ two flat end faces are its section caps, as before.
   A dimension to a copied bore also names the missing copy. Undo brings the
   row back. Redo, Save and reopen keep the names. Older versions open the
   file but warn that saving it will drop the new information about removed copies.
-- Save records the names you see when you hand the file to an older version.
-  If you save in that version and come back, a sentence saved here with
-  “(removed)” beside the missing name comes back whole. “Rails (owner removed)
-  East” still names the pattern, even beside a sketch called “Rails East”.
-  Solid adds no second mark.
+- Save keeps the description stored with the pick. If you save the file
+  in an older version, it drops the record of a removed copy. When you
+  come back, Solid describes the pick as that version does, using the rows
+  it can still name. “The top of Box 1, the copy of Mirror 1 (removed)”
+  becomes “the top of Box 1”. The sketch still needs a replacement face.
 - If a file has an unusable record about a removed copy, Solid tells you on
   opening and leaves that record out on Save. The pick and its other records
   stay. A Chamfer that lost its picked edge still fails, even if a different
   edge now passes through the same point.
-- **Still open** — Saving in the older version loses the kind of the removed
-  repeat. Renames and removals made in that version or after you come back
-  cannot update the saved sentence. If the repeat was removed
-  in an older version, you can still see “copy 202” with “(owner removed)”
-  at the end. In those old descriptions Solid treats “(owner removed)” as a
-  mark even inside a name.
+- **Still open** — On a mirrored copy, a sketch heading can say “top”
+  while the failure detail says “bottom”, or the other way round. The
+  heading names the side you picked. The failure detail names the side
+  before it was mirrored.
 - **Still open** — If someone edits the file by hand and gives a removed
   repeat a valid kind it never had, Solid trusts that record and can name
   the wrong copy.
