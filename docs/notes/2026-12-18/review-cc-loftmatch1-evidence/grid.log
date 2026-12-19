@@ -1,0 +1,11 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.19s
+     Running tests/review_grid.rs (target/release/build/solid-model/fd0e540948424995/out/review_grid-fd0e540948424995)
+
+running 1 test
+test loftmatch_grid_cells_both_ways has been running for over 60 seconds
+SUMMARY stride 1: cells 8550, exact not built 0, approx doubt not holding exact 0, written not within a step 0, worst vertex distance 0.004660 mm, worst |mesh-exact|/exact 1.269e-3
+test loftmatch_grid_cells_both_ways ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 744.64s
+

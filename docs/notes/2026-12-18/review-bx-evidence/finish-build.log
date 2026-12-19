@@ -1,0 +1,3 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.21s
+  Executable tests/finish.rs (target/release/build/solid-engine/d22ec1f92f1faab8/out/finish-d22ec1f92f1faab8)

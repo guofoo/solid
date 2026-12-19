@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/reject.py", line 5, in <module>
+    w.press('Sketch Row');w.quiet();k='copy_direction';w.clickfield(k);w.replace(k,'Q')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/fu.py", line 66, in replace
+    assert got == v, (k, got, v)
+AssertionError: ('copy_direction', 'X', 'Q')

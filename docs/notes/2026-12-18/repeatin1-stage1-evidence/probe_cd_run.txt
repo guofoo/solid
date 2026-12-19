@@ -1,0 +1,41 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/model)
+warning: unused import: `PickName`
+ --> crates/model/tests/repeatin1_probe_cd.rs:5:64
+  |
+5 | ...NodeTag, Outline, PatternStep, PickName, Plane, Plane3, Repeat,
+  |                                   ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "repeatin1_probe_cd") generated 1 warning (run `cargo fix --test "repeatin1_probe_cd" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.86s
+     Running tests/repeatin1_probe_cd.rs (target/release/build/solid-model/dfc7048cddeb7cef/out/repeatin1_probe_cd-dfc7048cddeb7cef)
+
+running 2 tests
+line	deciding_body_exists	result	detail
+T3_hole_instances_in_Makers	yes_raw_engine_only	lookup_ok=true	raw Repeat::solid_for(hole, Some(99)) without outer tag: has_tag_99=false, body_markers={(99, 0), (99, 1)}, floor=PickName { faces: [SurfaceName { item: 2, role: "floor", curve: None, parents: [SurfaceName { item: 99, role: "instance 0", curve: None, parents: [] }] }], description: "the floor of Hole 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: None }; Document::recipe_of ALWAYS wraps repeats in .tagged(tag_for()) at document.rs:949
+T5_Solid_has_origin_chamfer	yes_real_document	kind=Some("BuildError { message: \"Chamfer 1: could not verify Extrude 1 edge (Line 2 / end) on its input.\", hole_failure: None, feature: Some(ErrorFeature { label: \"Chamfer 1\", detail_start: Some(11) }), kind: General, beside: None, lost: None }") err=Some("Chamfer 1: could not verify Extrude 1 edge (Line 2 / end) on its input.")	drafted Extrude 1 stays in recipe while approximate -> hits bindings.rs:992 has_origin; with T5: could not verify (Other), without T5: is gone (MissingPick)
+T5_Solid_has_origin_uptoface	yes_real_document	kind=Some("BuildError { message: \"Could not verify the end of Extrude 1 on the input.\", hole_failure: None, feature: None, kind: General, beside: None, lost: None }") err=Some("Could not verify the end of Extrude 1 on the input.")	drafted Extrude 1 stays in recipe while approximate -> hits bindings.rs:803 has_origin; with T5: Could not verify (Other), without T5: is gone (MissingPick)
+test probe_part_d_finding4 ... ok
+PART C SUMMARY: nested_total=8, nested_in_makers_not_marking=2
+scenario	repeats_in_doc	repeats_in_makers	repeats_marking_body	in_makers_not_marking	slots_in_body	orig_builds_now	copy_builds_now	unqual_builds_now	note
+nested/mirror_of_pattern/both_on	[6, 7]	{6, 7}	{6, 7}	[]	{(6, 0), (6, 1), (7, 0), (7, 1)}	true	-	-	b_ok=true c_ok=true d_ok=true unqual_ok=false
+nested/mirror_of_pattern/inner_off	[6, 7]	{7}	{}	[7]	{}	false (Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+nested/mirror_of_pattern/outer_off	[6, 7]	{6}	{6}	[]	{(6, 0), (6, 1)}	true	-	-	b_ok=false c_ok=true d_ok=false unqual_ok=false
+nested/mirror_of_pattern/both_off	[6, 7]	{}	{}	[]	{}	true	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+nested/pattern_of_mirror/both_on	[6, 7]	{6, 7}	{6, 7}	[]	{(6, 0), (6, 1), (7, 0), (7, 1)}	true	-	-	b_ok=true c_ok=true d_ok=true unqual_ok=false
+nested/pattern_of_mirror/inner_off	[6, 7]	{7}	{}	[7]	{}	false (Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+nested/pattern_of_mirror/outer_off	[6, 7]	{6}	{6}	[]	{(6, 0), (6, 1)}	true	-	-	b_ok=true c_ok=false d_ok=false unqual_ok=false
+nested/pattern_of_mirror/both_off	[6, 7]	{}	{}	[]	{}	true	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+seed_boss_suppressed_under_linear_feature	[6]	{6}	{}	[6]	{}	false (Chamfer 2: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	boss itself suppressed -> pat passes plate through with pat tag still in Makers
+seed_boss_suppressed_under_chain	[6, 7]	{6, 7}	{}	[6, 7]	{}	-	-	-	seed suppressed -> BOTH pat and mir pass plate through with tags in Makers
+whole_mirror_over_suppressed_inner_linear	[6, 7]	{7}	{7}	[]	{(7, 0), (7, 1)}	true	-	-	whole-body outer still marks body (instance 0 & 1); inner pat is suppressed
+hole_repeat_all_copies_off_part_passed_body	[4]	{4}	{4}	[]	{(4, 0)}	true	-	-	when all hole copies miss, bindings.rs:915 sets layout.passed_body -> body has NO pat marks yet pat is in Makers!
+mirror_keep_false	[6]	{6}	{6}	[]	{(6, 1)}	false (Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	body carries (mir, 1) -> mir IS marking body, so orig pick MUST fail (copy builds=true)
+mirror_cutting_boss_partial_merge	[6]	{6}	{6}	[]	{(6, 0), (6, 1)}	-	-	-	top & front merged via common_surface (no instance), left/right still carry instance 0 & 1
+pocket_mirror_copy_off_plate	[6]	{6}	{6}	[]	{(6, 0)}	true	-	-	copy cuts air at x=+100, original pocket still carries instance 0
+nested_hole_inner_suppressed	[4, 5]	{5}	{}	[5]	{}	false (Chamfer 1: edge at Extrude 1 end / Hole 1 wall is gone. The saved pick needs a replacement.)	-	-	same Finding 1 on chained Hole repeat: outer mir in Makers but marks 0 faces
+test probe_part_c_finding1 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+

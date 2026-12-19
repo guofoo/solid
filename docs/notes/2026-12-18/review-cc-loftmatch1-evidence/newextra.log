@@ -1,0 +1,67 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/model)
+warning: unused import: `P3`
+ --> crates/model/examples/extra.rs:1:74
+  |
+1 | ...sh,Plane,Outline,Segment,FacePick,P3,shown_step,rounded_within};
+  |                                      ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "extra") generated 1 warning (run `cargo fix --example "extra" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 14.03s
+     Running `target/release/examples/extra`
+ROW	slope	preview	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	26	0	None
+ROW	slope	final	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	26	0	Some("an exact loft needs two sections")
+SUPPORT slope exact=false faces=6 names=0 sketch=0 side=Some(FaceInfo { area: 750.0, middle: [5.0, -10.0, 4.166666666666667], normal: Some([0.0, -1.0, 0.0]) }) edge=Some([17.5, 10.0, 6.25])
+ROW	slope-shell	final	false	3143.3564786728	3143.3564786728	0.0000003264	3143.356478672837	0.001	1348	0	Some("an exact loft needs two sections")
+PLACE slope-shell None [-1.6588752581973732e-14, -1.5431397750673239e-15, 9.263696652601089]
+ROW	slope-shell	history	false	3143.3564786728	3143.3564786728	0.0000003264	3143.356478672837	0.001	1348	0	Some("an exact loft needs two sections")
+ERROR slope-fillet The edge is no longer at the stored point. Pick it again.
+FAIL slope-fillet 5 The edge is no longer at the stored point. Pick it again.
+ROW	slope-fillet	history	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	26	0	Some("an exact loft needs two sections")
+ERROR slope-chamfer The edge is no longer at the stored point. Pick it again.
+FAIL slope-chamfer 5 The edge is no longer at the stored point. Pick it again.
+ROW	slope-chamfer	history	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	26	0	Some("an exact loft needs two sections")
+ROW	slope-hole	final	false	14998.4497484737	14998.4480237431	0.0001036776	14998.448023743134	0.001	310	0	Some("an exact loft needs two sections")
+PLACE slope-hole None [-0.0005077978579495404, 0.0009312821092948668, 11.112212337144605]
+ROW	slope-hole	history	false	14998.4497484737	14998.4480237431	0.0001036776	14998.448023743134	0.001	310	0	Some("an exact loft needs two sections")
+NO SUPPORT slope-sketch
+NO SUPPORT slope-plane
+NO SUPPORT slope-upto
+ROW	broken	preview	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	16	0	None
+ROW	broken	final	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	16	0	Some("an exact loft needs identical outlines here, directly in line")
+SUPPORT broken exact=false faces=6 names=0 sketch=0 side=Some(FaceInfo { area: 750.0, middle: [3.333333333333332, -10.0, 8.333333333333334], normal: Some([0.0, -1.0, 0.0]) }) edge=Some([15.0, 10.0, 12.5])
+ROW	broken-shell	final	false	3143.3564786729	3143.3564786729	0.0000003264	3143.356478672855	0.001	748	0	Some("an exact loft needs identical outlines here, directly in line")
+PLACE broken-shell None [4.725865561143653e-14, -3.0862795501346304e-15, 9.263696652601142]
+ROW	broken-shell	history	false	3143.3564786729	3143.3564786729	0.0000003264	3143.356478672855	0.001	748	0	Some("an exact loft needs identical outlines here, directly in line")
+ERROR broken-fillet The edge is no longer at the stored point. Pick it again.
+FAIL broken-fillet 4 The edge is no longer at the stored point. Pick it again.
+ROW	broken-fillet	history	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	16	0	Some("an exact loft needs identical outlines here, directly in line")
+ERROR broken-chamfer The edge is no longer at the stored point. Pick it again.
+FAIL broken-chamfer 4 The edge is no longer at the stored point. Pick it again.
+ROW	broken-chamfer	history	false	15000.0000000000	15000.0000000000	0.0000001935	15000	0.001	16	0	Some("an exact loft needs identical outlines here, directly in line")
+ROW	broken-hole	final	false	14998.4311966306	14998.4292048113	0.0001197030	14998.429204811297	0.001	306	0	Some("an exact loft needs identical outlines here, directly in line")
+PLACE broken-hole None [-0.0005042586688502695, 0.0009425758194637737, 11.112177812141372]
+ROW	broken-hole	history	false	14998.4311966306	14998.4292048113	0.0001197030	14998.429204811297	0.001	306	0	Some("an exact loft needs identical outlines here, directly in line")
+NO SUPPORT broken-sketch
+NO SUPPORT broken-plane
+NO SUPPORT broken-upto
+ROW	tilt	preview	false	14999.9992000574	14999.9992000574	0.0000001935	14999.999200057364	0.001	20	0	None
+ROW	tilt	final	false	14999.9992000574	14999.9992000574	0.0000001935	14999.999200057364	0.001	20	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+SUPPORT tilt exact=false faces=6 names=0 sketch=0 side=Some(FaceInfo { area: 750.0000000000036, middle: [3.3333339151097015, -9.999999418223531, 8.333333333333334], normal: Some([0.0, -0.9999999999999976, 6.981317618226495e-8]) }) edge=Some([14.999999046325684, 10.000000953674316, 12.5])
+ROW	tilt-shell	final	false	3143.3567308784	3143.3567308784	0.0000003264	3143.3567308784022	0.001	782	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+PLACE tilt-shell None [1.3529524961172388e-7, -7.867110752357006e-8, 9.263697136035521]
+ROW	tilt-shell	history	false	3143.3567308784	3143.3567308784	0.0000003264	3143.3567308784022	0.001	782	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+ERROR tilt-fillet The edge is no longer at the stored point. Pick it again.
+FAIL tilt-fillet 4 The edge is no longer at the stored point. Pick it again.
+ROW	tilt-fillet	history	false	14999.9992000574	14999.9992000574	0.0000001935	14999.999200057364	0.001	20	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+ERROR tilt-chamfer The edge is no longer at the stored point. Pick it again.
+FAIL tilt-chamfer 4 The edge is no longer at the stored point. Pick it again.
+ROW	tilt-chamfer	history	false	14999.9992000574	14999.9992000574	0.0000001935	14999.999200057364	0.001	20	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+ROW	tilt-hole	final	false	14998.4303966879	14998.4284048686	0.0001197030	14998.428404868646	0.001	310	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+PLACE tilt-hole None [-0.0005061256937217201, 0.0009425758636485802, 11.11218743541166]
+ROW	tilt-hole	history	false	14998.4303966879	14998.4284048686	0.0001197030	14998.428404868646	0.001	310	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+NO SUPPORT tilt-sketch
+NO SUPPORT tilt-plane
+NO SUPPORT tilt-upto

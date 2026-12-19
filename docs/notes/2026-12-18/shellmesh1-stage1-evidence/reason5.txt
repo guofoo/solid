@@ -1,0 +1,16 @@
+shift	0	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	0.0036000000501000004
+report	BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 107, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+rejected 15 1 1 Vec3d { x: -3000000.0, y: -3599999.88978, z: 1799999.9499 } Vec3d { x: -2999999.9999999995, y: -3600000.0, z: 1799999.9499 }
+rejected 20 1 1 Vec3d { x: -2999999.9499, y: -3600000.0, z: 1799999.9499 } Vec3d { x: -2999999.9499, y: -3599999.9499, z: 1799999.9499 }
+rejected 30 1 1 Vec3d { x: -2999999.9499, y: -3600000.0501, z: 1799999.9499 } Vec3d { x: -2999999.9499, y: -3599999.9499, z: 1799999.9499 }
+shift	0.0000000008065490087349327	[-3000000.0, -3599999.88978, 1799999.9499, -3000000.0000000005, -3599999.8897800003, 1799999.9498999994]	0.0036000000501000004
+report	BooleanReport { classes: 2, aliases: 1, refused: 3, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 103, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 9, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	0.0036000000501000004
+conflict operand 1 root 0 seam true in 2 out 0 area2 25920003777508.906 0
+report	BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 1, 0], refined_open: [0, 0], joined_open: 3, exact: 150, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 6, wall_exact: 8, ray_tests: 1, joined_nonmanifold: 3, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	0.0036000000501000004
+report	BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 416, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 7, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out

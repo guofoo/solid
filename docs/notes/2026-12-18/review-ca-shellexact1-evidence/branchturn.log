@@ -1,0 +1,7 @@
+TURN 0.000000e0 SHIFT 0 [6, 0, 0] Ok((true, Bounded { value: 87253.33333333334, error: 8.725333333333334e-10 }, 87253.33333333334, None))
+TURN 1.666667e-11 SHIFT 0 [2, 4, 0] Ok((false, Bounded { value: 87253.33333172668, error: 1.4027644194694605e-6 }, 87253.33333172668, Some("an exact loft needs the sides of the rectangles to be parallel")))
+TURN 1.666667e-8 SHIFT 0 [2, 0, 4] Ok((false, Bounded { value: 87253.33172666669, error: 1.4027644063954672e-6 }, 87253.33172666669, Some("an exact loft needs the sides of the rectangles to be parallel")))
+TURN 1.500000e-1 SHIFT 0 [2, 0, 4] Ok((false, Bounded { value: 94618.75186938977, error: 7827.408764491158 }, 100000.0, Some("an exact loft needs the sides of the rectangles to be parallel")))
+TURN 0.000000e0 SHIFT 0.000000001 [6, 0, 0] Ok((true, Bounded { value: 87253.33333333334, error: 8.725333333333334e-10 }, 87253.33333333334, None))
+TURN 0.000000e0 SHIFT 0.000001 [6, 0, 0] Ok((true, Bounded { value: 87253.33333333334, error: 8.725333333333334e-10 }, 87253.33333333334, None))
+TURN 0.000000e0 SHIFT 3 [6, 0, 0] Ok((true, Bounded { value: 87253.33333333334, error: 8.725333333333334e-10 }, 87253.33333333334, None))

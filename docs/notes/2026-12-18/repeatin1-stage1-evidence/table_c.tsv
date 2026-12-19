@@ -1,0 +1,17 @@
+scenario	repeats_in_doc	repeats_in_makers	repeats_marking_body	in_makers_not_marking	slots_in_body	orig_builds_now	copy_builds_now	unqual_builds_now	note
+nested/mirror_of_pattern/both_on	[6, 7]	{6, 7}	{6, 7}	[]	{(6, 0), (6, 1), (7, 0), (7, 1)}	true	-	-	b_ok=true c_ok=true d_ok=true unqual_ok=false
+nested/mirror_of_pattern/inner_off	[6, 7]	{7}	{}	[7]	{}	false (Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+nested/mirror_of_pattern/outer_off	[6, 7]	{6}	{6}	[]	{(6, 0), (6, 1)}	true	-	-	b_ok=false c_ok=true d_ok=false unqual_ok=false
+nested/mirror_of_pattern/both_off	[6, 7]	{}	{}	[]	{}	true	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+nested/pattern_of_mirror/both_on	[6, 7]	{6, 7}	{6, 7}	[]	{(6, 0), (6, 1), (7, 0), (7, 1)}	true	-	-	b_ok=true c_ok=true d_ok=true unqual_ok=false
+nested/pattern_of_mirror/inner_off	[6, 7]	{7}	{}	[7]	{}	false (Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+nested/pattern_of_mirror/outer_off	[6, 7]	{6}	{6}	[]	{(6, 0), (6, 1)}	true	-	-	b_ok=true c_ok=false d_ok=false unqual_ok=false
+nested/pattern_of_mirror/both_off	[6, 7]	{}	{}	[]	{}	true	-	-	b_ok=false c_ok=false d_ok=false unqual_ok=true
+seed_boss_suppressed_under_linear_feature	[6]	{6}	{}	[6]	{}	false (Chamfer 2: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	boss itself suppressed -> pat passes plate through with pat tag still in Makers
+seed_boss_suppressed_under_chain	[6, 7]	{6, 7}	{}	[6, 7]	{}	-	-	-	seed suppressed -> BOTH pat and mir pass plate through with tags in Makers
+whole_mirror_over_suppressed_inner_linear	[6, 7]	{7}	{7}	[]	{(7, 0), (7, 1)}	true	-	-	whole-body outer still marks body (instance 0 & 1); inner pat is suppressed
+hole_repeat_all_copies_off_part_passed_body	[4]	{4}	{4}	[]	{(4, 0)}	true	-	-	when all hole copies miss, bindings.rs:915 sets layout.passed_body -> body has NO pat marks yet pat is in Makers!
+mirror_keep_false	[6]	{6}	{6}	[]	{(6, 1)}	false (Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.)	-	-	body carries (mir, 1) -> mir IS marking body, so orig pick MUST fail (copy builds=true)
+mirror_cutting_boss_partial_merge	[6]	{6}	{6}	[]	{(6, 0), (6, 1)}	-	-	-	top & front merged via common_surface (no instance), left/right still carry instance 0 & 1
+pocket_mirror_copy_off_plate	[6]	{6}	{6}	[]	{(6, 0)}	true	-	-	copy cuts air at x=+100, original pocket still carries instance 0
+nested_hole_inner_suppressed	[4, 5]	{5}	{}	[5]	{}	false (Chamfer 1: edge at Extrude 1 end / Hole 1 wall is gone. The saved pick needs a replacement.)	-	-	same Finding 1 on chained Hole repeat: outer mir in Makers but marks 0 faces

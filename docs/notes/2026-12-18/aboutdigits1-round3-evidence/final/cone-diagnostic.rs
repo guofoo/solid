@@ -1,0 +1,222 @@
+use makepad_csg_graph::{Evaluator,Graph,Op,Open};
+use makepad_csg_mesh::TriMesh;
+mod closure {
+//! A signed volume depends on the origin on an open surface. Check the
+//! oriented boundary of the Shell before trusting that integral.
+use super::TriMesh;
+use std::collections::{HashMap, HashSet};
+
+// Vertex indices in the original mesh and the incident triangle.
+type Edge = (usize, usize, usize);
+
+pub(super) fn closed(mesh: &TriMesh) -> bool {
+    if mesh.triangles.is_empty() {
+        return false;
+    }
+    // Boolean triangles can have separate indices at the same point.
+    // Preserve every distinct position here, however short the edge.
+    let mut ids = HashMap::new();
+    let exact: Vec<_> = mesh
+        .vertices
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let key = [p.x, p.y, p.z].map(|x| if x == 0. { 0 } else { x.to_bits() });
+            *ids.entry(key).or_insert(i)
+        })
+        .collect();
+    let mut edges = Vec::with_capacity(mesh.triangles.len() * 3);
+    for (i, t) in mesh.triangles.iter().enumerate() {
+        let [a, b, c] = t.map(|v| exact[v as usize]);
+        if a == b || b == c || c == a {
+            println!("degenerate {:?}",t);
+            return false;
+        }
+        edges.extend([(a, b, i), (b, c, i), (c, a, i)]);
+    }
+    let mut sheets = Sheets {
+        parent: (0..mesh.triangles.len()).collect(),
+        contacts: vec![],
+    };
+    let mut boundary = sheets.pair(edges);
+    println!("boundary={} contacts={}",boundary.len(),sheets.contacts.len());for &(a,b,_) in boundary.iter().take(12) {println!("{:?} -> {:?} {}",mesh.vertices[a],mesh.vertices[b],mesh.vertices[a].distance(mesh.vertices[b]));}
+    if !boundary.is_empty() {
+        // Half the old grid pitch at unit scale, as a fraction of the
+        // longest side. Only the unmatched uses go near a tolerance.
+        let bounds = mesh.bounding_box();
+        let d = bounds.max - bounds.min;
+        let reach = 5e-9 * d.x.max(d.y).max(d.z);
+        if !weld(mesh, &exact, &mut boundary, reach) {
+            println!("collapsed in weld");
+            return false;
+        }
+        let left = sheets.pair(boundary);
+        println!("left={}",left.len());for &(a,b,_) in left.iter().take(12) {println!("{:?} -> {:?} {}",mesh.vertices[a],mesh.vertices[b],mesh.vertices[a].distance(mesh.vertices[b]));}
+        if !left.is_empty() && !sheets.pair(split_seams(mesh, left, reach)).is_empty() {
+            return false;
+        }
+    }
+    sheets.contacts_close()
+}
+
+struct Sheets {
+    parent: Vec<usize>,
+    contacts: Vec<Edge>,
+}
+
+impl Sheets {
+    fn root(&mut self, mut i: usize) -> usize {
+        while self.parent[i] != i {
+            self.parent[i] = self.parent[self.parent[i]];
+            i = self.parent[i];
+        }
+        i
+    }
+
+    // Ordinary pairs join triangles. A line shared by two touching
+    // posts has multiple pairs: keep them apart until we know the sheets.
+    fn pair(&mut self, mut edges: Vec<Edge>) -> Vec<Edge> {
+        let key = |&(a, b, _): &Edge| (a.min(b), a.max(b));
+        edges.sort_unstable_by_key(key);
+        let mut left = vec![];
+        for group in edges.chunk_by(|a, b| key(a) == key(b)) {
+            let forward = group.iter().filter(|&&(a, b, _)| a < b).count();
+            if forward == 0 || forward == group.len() {
+                left.extend_from_slice(group);
+            } else if group.len() == 2 {
+                let u = self.root(group[0].2);
+                self.parent[u] = self.root(group[1].2);
+            } else {
+                self.contacts.extend_from_slice(group);
+            }
+        }
+        left
+    }
+
+    fn contacts_close(mut self) -> bool {
+        let mut uses = HashSet::new();
+        for (a, b, i) in std::mem::take(&mut self.contacts) {
+            if !uses.insert((a, b, self.root(i))) {
+                return false;
+            }
+        }
+        uses.iter().all(|&(a, b, sheet)| uses.contains(&(b, a, sheet)))
+    }
+}
+
+// Search neighbouring cells as well: a cell boundary must not decide
+// whether two ends meet. Never discard an unmatched edge that collapses.
+fn weld(mesh: &TriMesh, exact: &[usize], edges: &mut [Edge], reach: f64) -> bool {
+    // Two ends of a real, paired edge might both be on the boundary
+    // of a different seam. They must remain distinct there too.
+    let mut distinct = HashSet::new();
+    for t in &mesh.triangles {
+        let [a, b, c] = t.map(|i| exact[i as usize]);
+        for (u, v) in [(a, b), (b, c), (c, a)] {
+            if mesh.vertices[u].distance(mesh.vertices[v]) <= reach {
+                distinct.insert((u.min(v), u.max(v)));
+            }
+        }
+    }
+    let origin = mesh.bounding_box().min;
+    let mut cells = HashMap::<[i64; 3], Vec<usize>>::new();
+    let mut found = HashMap::new();
+    let mut vertex = |i: usize| {
+        *found.entry(i).or_insert_with(|| {
+            let p = mesh.vertices[i];
+            let v = p - origin;
+            let [x, y, z] = [v.x, v.y, v.z].map(|c| (c / reach).floor() as i64);
+            for a in x - 1..=x + 1 {
+                for b in y - 1..=y + 1 {
+                    for c in z - 1..=z + 1 {
+                        if let Some(bucket) = cells.get(&[a, b, c]) {
+                            for &j in bucket {
+                                if p.distance(mesh.vertices[j]) <= reach && !distinct.contains(&(i.min(j), i.max(j))) {
+                                    return j;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            cells.entry([x, y, z]).or_default().push(i);
+            i
+        })
+    };
+    for (a, b, _) in edges {
+        *a = vertex(*a);
+        *b = vertex(*b);
+        if a == b {
+            return false;
+        }
+    }
+    true
+}
+
+// The graph may return a Boolean wall or a sampled cavity. Neither
+// interface promises matching subdivisions at a seam. At a T, compare
+// the long edge as consecutive directed intervals. Each interval still
+// needs its own opposite. This does not alter the displayed triangles.
+fn split_seams(mesh: &TriMesh, edges: Vec<Edge>, reach: f64) -> Vec<Edge> {
+    let mut ends = HashSet::new();
+    for &(a, b, _) in &edges {
+        ends.extend([a, b]);
+    }
+    // Index the boundary by each axis so a long rim with many short
+    // edges does not scan every other vertex for each interval.
+    let coord = |i: usize, k: usize| {
+        let p = mesh.vertices[i];
+        [p.x, p.y, p.z][k]
+    };
+    let sorted = [0, 1, 2].map(|k| {
+        let mut ids: Vec<_> = ends.iter().copied().collect();
+        ids.sort_unstable_by(|&i, &j| coord(i, k).total_cmp(&coord(j, k)));
+        ids
+    });
+    let mut pieces = vec![];
+    for (a, b, face) in edges {
+        let start = mesh.vertices[a];
+        let delta = mesh.vertices[b] - start;
+        let mut cuts = vec![];
+        let axis = (0..3)
+            .max_by(|&i, &j| {
+                let span = |k| (coord(a, k) - coord(b, k)).abs();
+                span(i).total_cmp(&span(j))
+            })
+            .unwrap();
+        let (u, v) = (coord(a, axis), coord(b, axis));
+        let ids = &sorted[axis];
+        let lo = ids.partition_point(|&i| coord(i, axis) < u.min(v) - reach);
+        let hi = ids.partition_point(|&i| coord(i, axis) <= u.max(v) + reach);
+        for &i in &ids[lo..hi] {
+            if i == a || i == b {
+                continue;
+            }
+            let v = mesh.vertices[i] - start;
+            let t = v.dot(delta) / delta.dot(delta);
+            if t > 0. && t < 1. && v.distance(delta * t) <= reach {
+                cuts.push((t, i));
+            }
+        }
+        cuts.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        let mut prev = a;
+        for (_, i) in cuts {
+            pieces.push((prev, i, face));
+            prev = i;
+        }
+        pieces.push((prev, b, face));
+    }
+    pieces
+}
+}
+fn main(){
+ let mut graph=Graph::new();let mut ev=Evaluator::new();ev.tolerance.min_segments=72;
+ let source=graph.push(Op::Cylinder{radius:10.,top_radius:6.,height:24.,segments:72}).unwrap();
+ let result=graph.push(Op::Shell{source,thickness:0.06,open:Open::Top,cell:None}).unwrap();
+ let m=ev.mesh(&graph,result,None).unwrap();
+ let mut v=0.;let mut s=0.;
+ for i in 0..m.triangles.len(){let(a,b,c)=m.triangle_vertices(i);
+ let n=(b-a).cross(c-a);v+=a.dot(n)/6.;s+=n.length()/2.;}
+ println!("volume {v} area {s} triangles {}",m.triangles.len());
+ println!("closed {}",closure::closed(&m));
+}

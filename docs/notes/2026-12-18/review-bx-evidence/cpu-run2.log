@@ -1,0 +1,48 @@
+Fri Dec 18 18:02:40 PST 2026
+18:02  up 14 days,  3:20, 7 users, load averages: 37.84 35.14 36.69
+== the_same_frustum_as_a_primitive_has_the_same_offset_volume rep 1
+test the_same_frustum_as_a_primitive_has_the_same_offset_volume ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=15698.061 triangles=11876 time_ms=3860.658 process_cpu_ms=3781.9
+[solid-engine] kernel ended live=0 retired=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 3.95s
+        3.96 real         3.95 user         0.05 sys
+== the_same_frustum_as_a_primitive_has_the_same_offset_volume rep 2
+test the_same_frustum_as_a_primitive_has_the_same_offset_volume ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=15698.061 triangles=11876 time_ms=3745.177 process_cpu_ms=3604.8
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 3.81s
+[solid-engine] kernel ended live=0 retired=0
+        3.83 real         3.74 user         0.05 sys
+== a_gusset_conforms_to_a_drafted_circular_extrusion rep 1
+test a_gusset_conforms_to_a_drafted_circular_extrusion ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=45949.092 triangles=1534 time_ms=656.028 process_cpu_ms=655.7
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.66s
+        0.67 real         0.65 user         0.00 sys
+== a_gusset_conforms_to_a_drafted_circular_extrusion rep 2
+test a_gusset_conforms_to_a_drafted_circular_extrusion ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=45949.092 triangles=1534 time_ms=670.134 process_cpu_ms=669.9
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.67s
+        0.69 real         0.67 user         0.00 sys
+== rounded_sketch_makes_an_exact_open_enclosure rep 1
+test rounded_sketch_makes_an_exact_open_enclosure ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=38517.805 triangles=1388 time_ms=121.445 process_cpu_ms=121.3
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.12s
+        0.13 real         0.12 user         0.00 sys
+== rounded_sketch_makes_an_exact_open_enclosure rep 2
+test rounded_sketch_makes_an_exact_open_enclosure ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=38517.805 triangles=1388 time_ms=124.519 process_cpu_ms=124.4
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.12s
+        0.13 real         0.12 user         0.00 sys
+== extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop rep 1
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=24188.790 triangles=6820 time_ms=3235.512 process_cpu_ms=3234.0
+[solid-engine] exact volume=24031.709 triangles=7752 time_ms=2116.521 process_cpu_ms=2071.1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 5.42s
+        5.43 real         5.37 user         0.01 sys
+== extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop rep 2
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... [solid-engine] kernel started live=1 retired=0
+[solid-engine] exact volume=24188.790 triangles=6820 time_ms=3465.385 process_cpu_ms=3367.1
+[solid-engine] exact volume=24031.709 triangles=7752 time_ms=2069.114 process_cpu_ms=2062.7
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 5.60s
+[solid-engine] kernel ended live=0 retired=0
+        5.61 real         5.49 user         0.01 sys
+Fri Dec 18 18:03:00 PST 2026

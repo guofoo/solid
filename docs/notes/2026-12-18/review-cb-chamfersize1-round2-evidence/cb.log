@@ -1,0 +1,168 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/bytemuck)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax/session)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/live_id/id_macros)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax/lex)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax/base)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax_api)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/cpu_budget)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/micro_serde)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/key_code)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax/backend)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/script/derive)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/math)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/html)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/shader)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/ttf-parser)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/stack_budget)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/regex)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/script)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/core_util)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/simd-adler32)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/script/compute)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_exact)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/bitflags)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/fast_inflate)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/byteorder)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/zune/zune-png)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/rustybuzz)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/script/compute_sched)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/sdfer)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/apple_sys)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/font_core)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-remote-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/remote_core)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/gpu_trace)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/a11y)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/platform/hal)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_brep)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/jobs)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_brep_model)
+warning: function `row` is never used
+  --> vendor/csg_brep_model/tests/cb.rs:23:4
+   |
+23 | fn row(name: &str, val: String) {
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `near` is never used
+  --> vendor/csg_brep_model/tests/cb.rs:54:4
+   |
+54 | fn near(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+   |    ^^^^
+
+warning: `makepad-csg-brep-model` (test "cb") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 12s
+     Running tests/cb.rs (target/release/build/makepad-csg-brep-model/fe2949f8f0185d8c/out/cb-fe2949f8f0185d8c)
+
+running 3 tests
+test curved ... CB sphere h=10 tilt=0
+input Some(([17.320508075688775, 10.0, 0.0], [17.320508075688775, 10.0, 0.0])) mid Some([-17.320508075688775, 10.0, 2.121150477449814e-15]) 17=Some((119.9999999999958, 120.00000000001492, 6.814811915232171e-12)) dense=Some((119.99997387159145, 120.00001486858783, 9.336890576931223e-6))
+ch Ok(()) V0=28274.334555153 V1=28030.431593560
+out 20.00000000 0.00000000 -0.00000000 axial=0.000000000 radial=20.000000000 flat=-2.679491924 arc=10.471975512
+out -18.37142776 7.90510226 0.00000055 axial=7.905102260 radial=18.371427764 flat=-1.050919688 arc=2.345064262
+out -15.18940313 10.00000000 0.00000046 axial=10.000000000 radial=15.189403135 flat=2.131104941 arc=0.000000000
+out 16.78041545 8.95255113 -0.00000000 axial=8.952551130 radial=16.780415453 flat=0.540092622 arc=1.189765811
+CB sphere h=-10 tilt=0
+input Some(([17.320508075688775, -10.0, 0.0], [17.320508075688775, -10.0, 0.0])) mid Some([-17.320508075688775, -10.0, 2.121150477449814e-15]) 17=Some((59.99999999998505, 60.000000000004206, 6.814971021113649e-12)) dense=Some((59.999985131412146, 60.00002612840859, 9.33689059367629e-6))
+ch Ok(()) V0=5235.987083314 V1=5031.849402032
+out -16.12009739 -11.83817807 -0.00000990 axial=-11.838178068 radial=16.120097388 flat=1.200410687 arc=2.196527271
+out -15.18940313 -10.00000000 -0.00000932 axial=-10.000000000 radial=15.189403132 flat=2.131104944 arc=-0.000000000
+out 15.65475027 -10.91908903 -0.00000000 axial=-10.919089034 radial=15.654750267 flat=1.665757809 arc=1.078582647
+CB sphere h=0 tilt=0
+input Some(([-3.673940397442059e-15, 0.0, -20.0], [6.123233995736766e-15, 0.0, 20.0])) mid Some([20.0, 0.0, -4.898587196589413e-15]) 17=Some((89.99999999999997, 90.00000000000006, 1.628663499255034e-14)) dense=Some((89.9999999999948, 90.00000000000927, 3.412270059808006e-14))
+input Some(([1.2246467991473533e-15, 0.0, 20.0], [-3.673940397442059e-15, 0.0, -20.0])) mid Some([-20.0, 0.0, 2.4492935982947065e-15]) 17=Some((89.99999999999999, 90.0000000000004, 1.3487461512238016e-13)) dense=Some((89.99999999999702, 90.00000000003249, 1.4127054862618627e-13))
+ch Err(Kernel("unported: upstream `SmFace::PointClassify` (unit query.face_p2) is not ported yet")) V0=16755.160819236 V1=16755.160819236
+CB sphere h=10 tilt=30
+input Some(([20.0, 1.7763568394002505e-15, 0.0], [20.0, 1.7763568394002505e-15, 0.0])) mid Some([-10.000000000000005, 17.32050807568877, 2.121150477449814e-15]) 17=Some((119.9999999999907, 120.00000000000574, 1.3116276478659036e-11)) dense=Some((119.99997474317468, 120.00001384380855, 9.300958119711571e-6))
+ch Err(Kernel("the 2 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure)")) V0=28274.334431989 V1=28274.334431989
+CB cone h=5.176380902050415 tilt=75
+input Some(([10.717967697244907, -20.0, 16.885649778460248], [-2.6645352591003757e-15, 20.000000000000014, -6.493103958027325e-15])) mid Some([5.358983848622453, 6.217248937900877e-15, 8.442824889230122]) 17=Some((125.36175739916784, 125.36175739919392, 4.068959381943925e-12)) dense=Some((125.36175739916764, 125.36175739919841, 4.091997991209168e-12))
+input Some(([10.717967697244909, -20.0, -16.885649778460248], [-8.881784197001252e-16, 20.000000000000007, 7.717750757174679e-15])) mid Some([5.358983848622454, 3.552713678800501e-15, -8.442824889230119]) 17=Some((125.36175739917827, 125.36175739919317, 2.329849613275521e-12)) dense=Some((125.36175739914759, 125.36175739920222, 2.3348913316570966e-12))
+input Some(([10.717967697244909, -20.0, 16.885649778460248], [10.717967697244909, -20.0, -16.885649778460248])) mid Some([10.717967697244909, -20.0, 0.0]) 17=Some((75.0, 75.0, 1.6280579355608324e-14)) dense=Some((75.0, 75.0, 2.040878629308206e-14))
+ch Err(Kernel("the 2 mm chamfer cannot end at (0.000, 20.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)")) V0=13807.026229848 V1=13807.026229848
+CB cone h=3.4729635533386083 tilt=80
+input Some(([7.053079228338602, -20.0, 18.71507609919817], [-2.6645352591003757e-15, 20.000000000000004, 6.123233995736766e-16])) mid Some([3.5265396141692995, 1.3322676295501878e-15, 9.357538049599086]) 17=Some((112.84808584931149, 112.84808584933351, 3.4298442888203563e-12)) dense=Some((112.84808584929971, 112.84808584933371, 3.4554394502086387e-12))
+input Some(([7.0530792283386, -20.0, -18.71507609919817], [-8.881784197001252e-16, 19.999999999999996, 6.123233995736766e-16])) mid Some([3.5265396141692995, -2.220446049250313e-15, -9.357538049599086]) 17=Some((112.84808584930994, 112.84808584931316, 5.015090618525825e-13)) dense=Some((112.84808584930371, 112.84808584932495, 5.087766327138088e-13))
+input Some(([7.0530792283386, -20.0, 18.71507609919817], [7.0530792283386, -20.0, -18.715076099198164])) mid Some([7.0530792283386, -20.0, 0.0]) 17=Some((80.0, 80.0, 1.4210854715202004e-14)) dense=Some((80.0, 80.0, 1.4210854715202004e-14))
+ch Err(Kernel("the 2 mm chamfer cannot end at (0.000, 20.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)")) V0=12059.730033105 V1=12059.730033105
+CB torus h=9.8 tilt=0.3
+input Some(([27.402116776998255, 9.656655878700766, 2.9564981780795913e-16], [27.402116776998255, 9.656655878700766, 2.9564981780795913e-16])) mid Some([-29.02236198946945, 9.952096458555063, -3.3275128176721335e-6]) 17=Some((164.64249768606828, 174.68958532188432, 2.6252516117344597e-6)) dense=Some((164.64249768606828, 174.68958532188432, 4.344521362274754e-6))
+input Some(([32.69886319506294, 9.628921925861412, 2.948007103936487e-16], [32.69886319506294, 9.628921925861412, 2.948007103936487e-16])) mid Some([-30.873368200298888, 9.961788392981342, 1.7625336424491843e-5]) 17=Some((164.64249768606817, 174.689585321782, 1.9321654404314315e-6)) dense=Some((164.64249768606817, 174.689585321782, 4.50601561885358e-6))
+ch Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length")) V0=59105.490173726 V1=59105.490173726
+CB torus h=9 tilt=1.8
+input Some(([24.33370314452914, 8.239725720294398, 2.522688432302663e-16], [24.33370314452914, 8.239725720294398, 2.522688432302663e-16])) mid Some([-28.61575118322922, 9.903729358848803, -5.866920896054062e-6]) 17=Some((143.68446371877658, 173.84328881910747, 3.4108422934808653e-6)) dense=Some((143.68446371877658, 173.84328881910747, 4.530968758088865e-6))
+input Some(([36.17249237172531, 7.867676780409371, 2.408781296463572e-16], [36.17249237172531, 7.867676780409371, 2.408781296463572e-16])) mid Some([-30.7596570062274, 9.97110431361423, 1.015166582796212e-5]) 17=Some((143.68446371877664, 173.8432888188789, 1.9083727738290585e-6)) dense=Some((143.68446371877664, 173.8432888188789, 2.842357764705994e-6))
+ch Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length")) V0=57923.595236909 V1=57923.595236909
+CB torus h=5 tilt=0
+input Some(([38.66025403784438, 5.0, 3.061616997868383e-16], [38.66025403784438, 5.0, 3.061616997868383e-16])) mid Some([-38.66025403784438, 5.0, -4.428353936380128e-15]) 17=Some((119.99999999999999, 120.00000000000007, 5.786126235883532e-14)) dense=Some((119.99999999999997, 120.00000000000007, 6.675533876472724e-14))
+input Some(([21.339745962155614, 5.000000000000001, 3.0616169978683836e-16], [21.339745962155614, 5.000000000000001, 3.0616169978683836e-16])) mid Some([-21.339745962155614, 5.000000000000001, -2.307203458930315e-15]) 17=Some((119.99999999999997, 120.00000000000001, 1.3586517280808823e-14)) dense=Some((119.99999999999994, 120.00000000000007, 4.714044091868032e-14))
+ch Ok(()) V0=47640.514743396 V1=46414.427647621
+out 28.84096436 -9.93260471 -0.00000000 axial=-9.932604714 radial=28.840964364 flat=-9.476047633 arc=15.447846263
+out -40.00000000 0.00000000 -0.00000000 axial=0.000000000 radial=40.000000000 flat=-20.635083269 arc=5.053605103
+out 39.93260471 1.15903564 0.00000000 axial=1.159035636 radial=39.932604714 flat=-20.567687982 arc=3.893919732
+out -39.71996765 2.34994226 -0.00000533 axial=2.349942264 radial=39.719967655 flat=-20.355050924 arc=2.698221919
+out -20.28003233 2.34994226 -0.00000109 axial=2.349942264 radial=20.280032334 flat=-0.915115603 arc=2.698221919
+out 38.03641988 3.67497113 0.00000000 axial=3.674971132 radial=38.036419878 flat=-18.671503147 arc=1.357633303
+out -36.35287209 5.00000000 -0.00000488 axial=5.000000000 radial=36.352872088 flat=-16.987955357 arc=0.000000000
+out -23.64712790 5.00000000 -0.00000127 axial=5.000000000 radial=23.647127901 flat=-4.282211170 arc=-0.000000000
+out 21.96358012 3.67497113 0.00000000 axial=3.674971132 radial=21.963580122 flat=-2.598663391 arc=1.357633303
+ok
+test cylinders ... CB cylinder h=10 120.000000000..120.000000000 Ok(()) 40438.524868572 -> 40347.088028386
+rail x=7.905102260, z=18.371427769, along 2.345064262
+rail x=10.000000000, z=15.189403138, along 2.131104937
+CB cylinder h=-10 60.000000000..60.000000000 Ok(()) 9826.957588871 -> 9746.845370815
+rail x=-10.000000000, z=15.189403138, along 2.131104937
+rail x=-11.838178068, z=16.120097395, along 2.196527271
+CB cylinder h=0 90.000000000..90.000000000 Ok(()) 25132.741228727 -> 25037.059505997
+rail x=-2.222222222, z=19.876159800, along 2.226820287
+rail x=0.000000000, z=17.888543820, along 2.111456180
+ok
+test sweeps ... CB [] one=false angle 90.000000000..90.000000000 gap 4.300e-14 L 128.000000000 OK dV 256.000000000 2L 256.000000000 rail 2.000000000..2.000000000 rail 2.000000000..2.000000000 
+CB [(0.01, 64.0, 3.0)] one=false angle 90.000000000..90.089398315 gap 8.609e-14 L 128.006124267 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.04, 64.0, 3.0)] one=false angle 90.000000000..91.398163884 gap 7.196e-14 L 128.097151698 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.1, 64.0, 3.0)] one=false angle 90.000000000..97.769820218 gap 1.707e-13 L 128.581158122 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.04, 64.0, 6.0)] one=false angle 90.000000000..90.458234622 gap 8.574e-14 L 128.056166757 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.04, 68.0, 3.0)] one=false angle 90.000000000..91.398328191 gap 7.196e-14 L 128.097151970 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.025, 31.0, 2.0)] one=false angle 90.000000000..90.988270199 gap 8.589e-14 L 128.050200097 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(-0.05, 90.0, 5.0)] one=false angle 90.000000000..90.961749133 gap 1.717e-13 L 128.101972662 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.08, 22.0, 7.0), (0.03, 47.0, 3.0)] one=false angle 90.000000000..91.380247801 gap 8.622e-14 L 128.250324082 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.003, 55.0, 1.0)] one=false angle 90.000000000..90.025883091 gap 8.563e-14 L 128.001030762 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.02, 15.0, 4.0)] one=false angle 90.000000000..90.224958161 gap 7.150e-14 L 128.019646917 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+CB [(0.04, 71.0, 3.0)] one=true angle 90.000000000..90.000000000 gap 5.709e-14 L 128.048792961 OK dV 256.097305719 2L 256.097585923 rail 1.999934876..2.000016357 rail 2.000000000..2.000000000 
+CB [(0.01, 73.0, 6.0)] one=true angle 90.000000000..90.000000000 gap 5.695e-14 L 128.001760323 OK dV 256.003373803 2L 256.003520646 rail 2.000000000..2.000000000 rail 1.999962998..2.000031819 
+CB [(0.065, 101.0, 2.0), (0.03, 47.0, 3.0)] one=false angle 90.000000000..96.088695415 gap 1.707e-13 L 128.382993680 REFUSE an exact chamfer needs an edge whose angle stays the same along its length
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.01s
+

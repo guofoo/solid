@@ -1,0 +1,54 @@
+diff --git a/vendor/csg_brep_model/src/query.rs b/vendor/csg_brep_model/src/query.rs
+index fa2f77a5..cabad429 100644
+--- a/vendor/csg_brep_model/src/query.rs
++++ b/vendor/csg_brep_model/src/query.rs
+@@ -266,19 +266,7 @@ pub(crate) fn trim_gap(k: &Kernel, b: &Body, e: EdgeId, f: FaceId) -> Option<f64
+             .ok()?
+     };
+ 
+-    let dist_to_c3 = |ps: Point3| -> Option<f64> {
+-        if straight {
+-            let s = ((ps - p0).dot(ab) / len2).clamp(0.0, 1.0);
+-            return Some(ps.distance(p0 + ab * s));
+-        }
+-        let (best_i, _) = samples_3d
+-            .iter()
+-            .enumerate()
+-            .map(|(i, q)| (i, ps.distance(*q)))
+-            .min_by(|a, b| a.1.total_cmp(&b.1))?;
+-        let at = |j: usize| lo3 + (hi3 - lo3) * j as f64 / N as f64;
+-        let mut a = at(best_i.saturating_sub(1));
+-        let mut c = at((best_i + 1).min(N));
++    let golden = |ps: Point3, mut a: f64, mut c: f64| -> Option<f64> {
+         for _ in 0..80 {
+             if c - a <= 1e-14 * (1.0 + a.abs().max(c.abs())) {
+                 break;
+@@ -296,6 +284,28 @@ pub(crate) fn trim_gap(k: &Kernel, b: &Body, e: EdgeId, f: FaceId) -> Option<f64
+         Some(ps.distance(c3.evaluate_point(k, 0.5 * (a + c)).ok()?))
+     };
+ 
++    let dist_to_c3 = |ps: Point3| -> Option<f64> {
++        if straight {
++            let s = ((ps - p0).dot(ab) / len2).clamp(0.0, 1.0);
++            return Some(ps.distance(p0 + ab * s));
++        }
++        let (best_i, _) = samples_3d
++            .iter()
++            .enumerate()
++            .map(|(i, q)| (i, ps.distance(*q)))
++            .min_by(|a, b| a.1.total_cmp(&b.1))?;
++        let at = |j: usize| lo3 + (hi3 - lo3) * j as f64 / N as f64;
++        // On a closed (or nearly closed) edge, sample 0 and sample N coincide or lie close, so
++        // picking either end must refine both [0, 1] and [N-1, N] rather than only one side.
++        let mut best = golden(ps, at(best_i.saturating_sub(1)), at((best_i + 1).min(N)))?;
++        if best_i == 0 {
++            best = best.min(golden(ps, at(N - 1), at(N))?);
++        } else if best_i == N {
++            best = best.min(golden(ps, at(0), at(1))?);
++        }
++        Some(best.min(ps.distance(p0)).min(ps.distance(p1)))
++    };
++
+     let mut max_gap: Option<f64> = None;
+     for &eu in &b.edge(e).ok()?.edgeuses {
+         let Ok(Some(fu)) = eu1::faceuse(b, eu) else { continue };

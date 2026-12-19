@@ -1,0 +1,77 @@
+route	pos	way	omitted	settle_root	settle_nested	open_root	open_nested	edges_differ_omit	omit_detail	pre_stale	pre_detail	post_ok	post_detail	needed_at_open	category	b_total_nested	b_changed_at_recov	hist_row_sk	first_bar
+ModifierSource	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+ModifierSource	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+ModifierSource	off	Toolbar	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+ModifierSource	off	Row	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineBase	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineBase	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineBase	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineBase	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineTool	on	Toolbar	[3]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineTool	on	Row	[3]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+CombineTool	off	Toolbar	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+CombineTool	off	Row	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+CombineUpToFace	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 2
+CombineUpToFace	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 2
+CombineUpToFace	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 2
+CombineUpToFace	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 2
+PatternWholeSource	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PatternWholeSource	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PatternWholeSource	off	Toolbar	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PatternWholeSource	off	Row	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PatternFeatureSeed	on	Toolbar	[2, 3]	1	1	0	1	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PatternFeatureSeed	on	Row	[2, 3]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PatternFeatureSeed	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+PatternFeatureSeed	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+MirrorSource	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+MirrorSource	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+MirrorSource	off	Toolbar	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+MirrorSource	off	Row	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+MirrorOnPlane	on	Toolbar	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+MirrorOnPlane	on	Row	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+MirrorOnPlane	off	Toolbar	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+MirrorOnPlane	off	Row	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+SketchOnFace	on	Toolbar	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+SketchOnFace	on	Row	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+SketchOnFace	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+SketchOnFace	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+FollowedEdgeUpstream	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+FollowedEdgeUpstream	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+FollowedEdgeUpstream	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+FollowedEdgeUpstream	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+FollowedEdgeWalkUp	on	Toolbar	[4]	1	1	0	0	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	false(open=true)	err_mismatch(app=true,omit=false)	true	NEEDED_AND_NOT_SENT	0	0	true	Sketch 1: Box 1 edge (front / right) is gone
+FollowedEdgeWalkUp	on	Row	[4]	1	1	0	0	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	false(open=true)	err_mismatch(app=true,omit=false)	true	NEEDED_AND_NOT_SENT	0	0	true	Sketch 1: Box 1 edge (front / right) is gone
+FollowedEdgeWalkUp	off	Toolbar	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+FollowedEdgeWalkUp	off	Row	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+PlaneFromFaceStock	on	Toolbar	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneFromFaceStock	on	Row	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneFromFaceStock	off	Toolbar	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneFromFaceStock	off	Row	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneFromFaceFrame	on	Toolbar	[2]	1	2	0	0	true	raw_err_vs_omit_ok	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+PlaneFromFaceFrame	on	Row	[2]	1	2	0	0	true	raw_err_vs_omit_ok	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+PlaneFromFaceFrame	off	Toolbar	[7]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+PlaneFromFaceFrame	off	Row	[7]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+PlaneMidwaySecondFace	on	Toolbar	[3]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneMidwaySecondFace	on	Row	[3]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneMidwaySecondFace	off	Toolbar	[9]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+PlaneMidwaySecondFace	off	Row	[9]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+RevolveSketchInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+RevolveSketchInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+RevolveSketchInput	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+RevolveSketchInput	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+SweepPathInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+SweepPathInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+SweepPathInput	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+SweepPathInput	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+LoftSectionInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+LoftSectionInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+LoftSectionInput	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+LoftSectionInput	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+RibSketchInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+RibSketchInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+RibSketchInput	off	Toolbar	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	3	2	false	Checking support edges for Sketch 3
+RibSketchInput	off	Row	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	3	2	false	Checking support edges for Sketch 3
+HoleSketchInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+HoleSketchInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+HoleSketchInput	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+HoleSketchInput	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2

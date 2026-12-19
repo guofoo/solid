@@ -1,0 +1,26 @@
+baseline 0 279s cargo test --release --offline -p solid-engine shell
+measurebuild 0 12s cargo build --offline --release -p solid-model --example measure_shell
+capture 0 5s /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/measure
+tables 0 1s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/tables.py
+graphbuild 1 0s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/compile.py graph.rs graph
+graphbuild2 0 1s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/compile.py graph.rs graph
+internbuild 0 4s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/compile.py internal/main.rs intern
+replay 0 4s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/replay.py
+stages 0 21s python3 stage.py
+motionbuild 0 3s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/compile.py motion/main.rs motions
+batch 0 17s python3 batch.py
+extra 0 1s /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/measure
+reduction 0 6s python3 reduce.py
+detailsbuild 0 4s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/compile.py detail/main.rs reasons
+contacts 0 2s python3 snap.py
+small 0 0s /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/measure
+hulls 0 11s python3 hulls.py
+hullprecision 0 11s python3 hulls.py
+tables2 0 2s python3 tables.py
+reduction2 0 8s python3 reduce.py
+pure 0 9s cargo build --release --offline -p solid-model
+publicbuild 0 1s python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/publicbuild.py ordinary.rs ordinary
+ordinary 0 11s /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellmesh1/ordinary
+skips 0 1s python3 disjoint.py
+publish 0 0s python3 publish.py
+coverage 0 0s python3 coverage.py

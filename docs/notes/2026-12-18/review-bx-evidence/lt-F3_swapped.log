@@ -1,0 +1,60 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.35s
+     Running tests/loft_frames.rs (target/release/build/solid-engine/91abf604d060a06b/out/loft_frames-91abf604d060a06b)
+
+running 4 tests
+test why_a_loft_still_needs_triangles ... ok
+test equal_arcs_can_start_elsewhere_and_run_backwards ... ok
+
+thread 'oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane' (290489537) panicked at crates/engine/tests/loft_frames.rs:334:21:
+Xy above first=ccw second=ccw: bounds [12.399999999999999, -3.2999999999999954, 0.0]..[42.39999999999999, 29.700000000000003, 40.00000000000001] != [13.5, -10.0, 0.0]..[46.5, 20.0, 40.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane ... FAILED
+
+thread 'parallel_rectangles_need_not_follow_either_grid' (290489538) panicked at crates/engine/tests/loft_frames.rs:157:13:
+[-19.999999999999996, -22.0, 0.0] [19.999999999999996, 22.0, 30.000000000000004]
+test parallel_rectangles_need_not_follow_either_grid ... FAILED
+
+failures:
+
+failures:
+    oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane
+    parallel_rectangles_need_not_follow_either_grid
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p solid-engine --test loft_frames`
+     Running tests/review_bx_cells.rs (target/release/build/solid-engine/ab2d68894ad3e745/out/review_bx_cells-ab2d68894ad3e745)
+
+running 1 test
+CELL Xy above first=ccw second=ccw: FAIL bounds [12.399999999999999, -3.2999999999999954, 0.0]..[42.39999999999999, 29.700000000000003, 40.00000000000001]; 8/8 corners missed
+CELL Xy above first=ccw second=cw: FAIL bounds [12.399999999999999, -3.2999999999999954, 0.0]..[42.39999999999999, 29.700000000000003, 40.00000000000001]; 8/8 corners missed
+CELL Xy above first=cw second=ccw: FAIL bounds [-42.4, -29.699999999999996, 0.0]..[-12.399999999999999, 3.3000000000000007, 40.00000000000001]; 8/8 corners missed
+CELL Xy above first=cw second=cw: FAIL bounds [-42.4, -29.699999999999996, 0.0]..[-12.399999999999999, 3.3000000000000007, 40.00000000000001]; 8/8 corners missed
+CELL Xy below first=ccw second=ccw: FAIL bounds [12.399999999999999, -3.2999999999999954, -40.00000000000001]..[42.39999999999999, 29.700000000000003, 0.0]; 8/8 corners missed
+CELL Xy below first=ccw second=cw: FAIL bounds [12.399999999999999, -3.2999999999999954, -40.00000000000001]..[42.39999999999999, 29.700000000000003, 0.0]; 8/8 corners missed
+CELL Xy below first=cw second=ccw: FAIL bounds [-42.4, -29.699999999999996, -40.00000000000001]..[-12.399999999999999, 3.3000000000000007, 0.0]; 8/8 corners missed
+CELL Xy below first=cw second=cw: FAIL bounds [-42.4, -29.699999999999996, -40.00000000000001]..[-12.399999999999999, 3.3000000000000007, 0.0]; 8/8 corners missed
+CELL Xz above first=ccw second=ccw: FAIL bounds [12.399999999999999, 0.0, -29.700000000000003]..[42.39999999999999, 40.00000000000001, 3.2999999999999954]; 8/8 corners missed
+CELL Xz above first=ccw second=cw: FAIL bounds [12.399999999999999, 0.0, -29.700000000000003]..[42.39999999999999, 40.00000000000001, 3.2999999999999954]; 8/8 corners missed
+CELL Xz above first=cw second=ccw: FAIL bounds [-42.400000000000006, 0.0, -3.299999999999999]..[-12.4, 40.00000000000001, 29.700000000000003]; 8/8 corners missed
+CELL Xz above first=cw second=cw: FAIL bounds [-42.400000000000006, 0.0, -3.299999999999999]..[-12.4, 40.00000000000001, 29.700000000000003]; 8/8 corners missed
+CELL Xz below first=ccw second=ccw: FAIL bounds [12.399999999999999, -40.00000000000001, -29.700000000000003]..[42.39999999999999, 0.0, 3.2999999999999954]; 8/8 corners missed
+CELL Xz below first=ccw second=cw: FAIL bounds [12.399999999999999, -40.00000000000001, -29.700000000000003]..[42.39999999999999, 0.0, 3.2999999999999954]; 8/8 corners missed
+CELL Xz below first=cw second=ccw: FAIL bounds [-42.400000000000006, -40.00000000000001, -3.299999999999999]..[-12.4, 0.0, 29.700000000000003]; 8/8 corners missed
+CELL Xz below first=cw second=cw: FAIL bounds [-42.400000000000006, -40.00000000000001, -3.299999999999999]..[-12.4, 0.0, 29.700000000000003]; 8/8 corners missed
+CELL Yz above first=ccw second=ccw: FAIL bounds [2.0818995585505003e-15, -3.3000000000000007, -42.39999999999999]..[40.00000000000001, 29.699999999999996, -12.399999999999995]; 8/8 corners missed
+CELL Yz above first=ccw second=cw: FAIL bounds [2.0818995585505003e-15, -3.3000000000000007, -42.39999999999999]..[40.00000000000001, 29.699999999999996, -12.399999999999995]; 8/8 corners missed
+CELL Yz above first=cw second=ccw: FAIL bounds [1.102182119232618e-15, -29.699999999999996, 12.399999999999995]..[40.00000000000001, 3.3000000000000007, 42.4]; 8/8 corners missed
+CELL Yz above first=cw second=cw: FAIL bounds [1.102182119232618e-15, -29.699999999999996, 12.399999999999995]..[40.00000000000001, 3.3000000000000007, 42.4]; 8/8 corners missed
+CELL Yz below first=ccw second=ccw: FAIL bounds [-40.00000000000001, -3.299999999999992, -42.4]..[4.5311931568452076e-15, 29.70000000000001, -12.400000000000002]; 8/8 corners missed
+CELL Yz below first=ccw second=cw: FAIL bounds [-40.00000000000001, -3.299999999999992, -42.4]..[4.5311931568452076e-15, 29.70000000000001, -12.400000000000002]; 8/8 corners missed
+CELL Yz below first=cw second=ccw: FAIL bounds [-40.00000000000001, -29.69999999999999, 12.400000000000004]..[2.3268289183799706e-15, 3.3000000000000043, 42.400000000000006]; 8/8 corners missed
+CELL Yz below first=cw second=cw: FAIL bounds [-40.00000000000001, -29.69999999999999, 12.400000000000004]..[2.3268289183799706e-15, 3.3000000000000043, 42.400000000000006]; 8/8 corners missed
+CELLS failed 24 of 24
+test review_bx_cells ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+error: 1 target failed:
+    `-p solid-engine --test loft_frames`

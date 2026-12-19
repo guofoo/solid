@@ -1,4 +1,11 @@
 use solid_engine::{Engine, MeshEngine, NodeTag, Solid};
+use std::time::Duration;
+
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
 
 #[test]
 fn the_named_short_top_edge_moves_with_the_end_of_a_lengthened_plate() {
@@ -411,7 +418,7 @@ fn placing_a_tagged_round_body_keeps_its_exact_surface_and_owner() {
             position: [12., 2., 5.],
             rotation: [0., 40., 0.],
         };
-        let mesh = MeshEngine::new().build(&placed).unwrap();
+        let mesh = MeshEngine::new().build_within(&placed, hang()).unwrap();
         assert!(mesh.exact, "{placed:?}");
         assert!(mesh
             .face_names

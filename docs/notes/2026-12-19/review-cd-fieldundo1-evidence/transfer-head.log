@@ -1,0 +1,80 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/tree/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 36.91s
+     Running unittests src/main.rs (target/release/build/solid/a856f96345b0d8cd/out/solid-a856f96345b0d8cd)
+
+running 2 tests
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 106 chars, 1 lines at 1320: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+CD driving first=60 Z=60 width=47 undo=false
+CD transfer copy_count to held=true counts=[1, 0]
+CD transfer copy_count to held=false counts=[1, 0]
+CD driving typed Z=60 redo=51 saved=Some(Box { width: 51.0, height: 10.0, depth: 40.0 })
+test refresh::tests::field_numbers::intent::operations::visits::unheld::cd_driving ... ok
+CD transfer copy_spacing to held=true counts=[1, 0]
+CD transfer copy_spacing to held=false counts=[1, 0]
+CD transfer copy_direction to held=true counts=[1, 0]
+CD transfer copy_direction to held=false counts=[1, 0]
+CD transfer copy_second_count to held=true counts=[1, 0]
+CD transfer copy_second_count to held=false counts=[1, 0]
+CD transfer copy_second_spacing to held=true counts=[1, 0]
+CD transfer copy_second_spacing to held=false counts=[1, 0]
+CD transfer pos_x to held=false counts=[1, 0]
+CD transfer pos_x to held=true counts=[1, 0]
+CD transfer pos_y to held=false counts=[1, 0]
+CD transfer pos_y to held=true counts=[1, 0]
+CD transfer pos_z to held=false counts=[1, 0]
+CD transfer pos_z to held=true counts=[1, 0]
+CD transfer rot_x to held=false counts=[1, 0]
+CD transfer rot_x to held=true counts=[1, 0]
+CD transfer rot_y to held=false counts=[1, 0]
+CD transfer rot_y to held=true counts=[1, 0]
+CD transfer rot_z to held=false counts=[1, 0]
+CD transfer rot_z to held=true counts=[1, 0]
+test refresh::tests::field_numbers::intent::operations::visits::unheld::cd_transitions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1512 filtered out; finished in 0.79s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f04b7faf36eaf5dd/out/sketch_latency-f04b7faf36eaf5dd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e789e773c7f8537/out/sketch_parity-4e789e773c7f8537)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/df11742140b39862/out/step_exchange-df11742140b39862)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

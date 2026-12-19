@@ -1,0 +1,9 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/meshS/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.30s
+     Running tests/enclosure.rs (target/release/build/solid-engine/200d06c93fdb562c/out/enclosure-200d06c93fdb562c)
+
+running 1 test
+test opening_both_caps_of_a_filleted_box_or_a_revolved_cup_removes_both_floors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.42s
+

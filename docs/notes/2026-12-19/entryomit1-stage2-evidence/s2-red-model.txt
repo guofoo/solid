@@ -1,0 +1,34 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.82s
+     Running tests/projection_history.rs (target/release/build/solid-model/c3bdeb5a57f95000/out/projection_history-c3bdeb5a57f95000)
+
+running 4 tests
+
+thread 'non_passing_walk_up_failure_makes_sketch_wait_not_is_gone' (295762475) panicked at crates/model/tests/projection_history.rs:680:9:
+assertion `left == right` failed: with_modifier_above=false: expected waiting_for=Some(5), got None (Sketch 1: Box 1 edge (front / right) is gone.)
+  left: None
+ right: Some(5)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test non_passing_walk_up_failure_makes_sketch_wait_not_is_gone ... FAILED
+test built_walk_up_stock_that_removes_edge_still_says_is_gone ... ok
+
+thread 'walk_up_failing_fillet_omitted_in_follower_history' (295762476) panicked at crates/model/tests/projection_history.rs:226:9:
+width=40: Part 2 history must omit failing Fillet 1 on followed stock
+test walk_up_failing_fillet_omitted_in_follower_history ... FAILED
+
+thread 'all_routes_follow_stock_with_omissions' (295762473) panicked at crates/model/tests/projection_history.rs:630:21:
+FollowedEdgeWalkUp on=true used=true: sketch row failed in history: Some("Sketch 1: Box 1 edge (front / right) is gone.")
+test all_routes_follow_stock_with_omissions ... FAILED
+
+failures:
+
+failures:
+    all_routes_follow_stock_with_omissions
+    non_passing_walk_up_failure_makes_sketch_wait_not_is_gone
+    walk_up_failing_fillet_omitted_in_follower_history
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+
+error: test failed, to rerun pass `-p solid-model --test projection_history`
+error: 1 target failed:
+    `-p solid-model --test projection_history`
