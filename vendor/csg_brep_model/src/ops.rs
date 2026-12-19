@@ -588,26 +588,59 @@ fn corner_failure(k: &Kernel, b: &mut Body, edges: &[EdgeId], vertex: Option<Ver
 /// varying-angle edges measure `>= 23.165°` in the test cases and `0.2°` even at `0.1°` tilt).
 const CHAMFER_ANGLE_SPREAD_TOL: f64 = 1e-3 * std::f64::consts::PI / 180.0;
 
-/// Per-edge rolling-ball radii `size * tan(a / 2)` so each chamfer rail lands at `size`
-/// along its adjacent face (N-412, N-445). Refuses an edge whose angle changes along it.
-fn chamfer_radii(k: &Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<Vec<f64>, BrepError> {
+const CHAMFER_VARYING_REFUSAL: &str =
+    "an exact chamfer needs an edge whose angle stays the same along its length";
+
+/// Compute the rolling-ball radius `size * tan(a / 2)` for one edge from its sampled
+/// `(effective_angle_rad, is_convex)` pairs (N-412, N-445, N-465). Refuses when the angle
+/// varies by more than `CHAMFER_ANGLE_SPREAD_TOL` or when convexity flips along the edge.
+pub(crate) fn chamfer_radius_from_samples(samples: &[(f64, Option<bool>)], size: f64) -> Result<f64, BrepError> {
     use std::f64::consts::{FRAC_PI_2, PI};
+    let mut lo = f64::INFINITY;
+    let mut hi = f64::NEG_INFINITY;
+    let mut first_convex: Option<bool> = None;
+    let mut mixed = false;
+    for &(angle, convex) in samples {
+        lo = lo.min(angle);
+        hi = hi.max(angle);
+        if let Some(c) = convex {
+            if let Some(prev) = first_convex {
+                if prev != c {
+                    mixed = true;
+                }
+            } else {
+                first_convex = Some(c);
+            }
+        }
+    }
+    if !lo.is_finite() || !hi.is_finite() {
+        return Ok(size);
+    }
+    if mixed || hi - lo > CHAMFER_ANGLE_SPREAD_TOL {
+        return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
+    }
+    let angle = 0.5 * (lo + hi);
+    if angle <= 1e-6 || angle >= PI - 1e-6 || (angle - FRAC_PI_2).abs() < 1e-12 {
+        Ok(size)
+    } else {
+        Ok(size * (0.5 * angle).tan())
+    }
+}
+
+/// Per-edge rolling-ball radii `size * tan(a / 2)` so each chamfer rail lands at `size`
+/// along its adjacent face (N-412, N-445, N-465). Refuses an edge whose angle changes along
+/// it or whose piece breaks cannot be determined by the kernel.
+fn chamfer_radii(k: &Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<Vec<f64>, BrepError> {
     let mut radii = Vec::with_capacity(edges.len());
     for &e in edges {
-        let Some((lo, hi, mixed)) = crate::tess::edge_dihedral_angle_range(k, b, e)? else {
-            radii.push(size);
-            continue;
-        };
-        if mixed || hi - lo > CHAMFER_ANGLE_SPREAD_TOL {
-            return Err(BrepError::Kernel(
-                "an exact chamfer needs an edge whose angle stays the same along its length".into(),
-            ));
-        }
-        let angle = 0.5 * (lo + hi);
-        if angle <= 1e-6 || angle >= PI - 1e-6 || (angle - FRAC_PI_2).abs() < 1e-12 {
-            radii.push(size);
-        } else {
-            radii.push(size * (0.5 * angle).tan());
+        match crate::tess::edge_dihedral_angle_samples(k, b, e)? {
+            crate::tess::EdgeAngle::Unclassified => radii.push(size),
+            crate::tess::EdgeAngle::Unknown => {
+                return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
+            }
+            crate::tess::EdgeAngle::Known(pts) => {
+                radii.push(chamfer_radius_from_samples(&pts, size)?);
+            }
         }
     }
     Ok(radii)
@@ -622,7 +655,7 @@ pub fn fillet(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radius: f64) -> Re
     check_solid(b, "fillet")
 }
 
-/// Bevels these edges by `size` along each adjacent face (N-412, N-445).
+/// Bevels these edges by `size` along each adjacent face (N-412, N-445, N-465).
 pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<(), BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));

@@ -14,7 +14,9 @@ use makepad_csg_boolean::cdt::{Point2 as CdtPoint, CDT};
 use makepad_csg_brep::curve::curve::Curve;
 use makepad_csg_brep::kernel::Kernel;
 use makepad_csg_brep::limits;
+use makepad_csg_brep::geom::extent1d::Extent1d;
 use makepad_csg_brep::math::{Point2, Point3, Vec3};
+use makepad_csg_brep::nurbs::b_spline_surface::p1::SurfParamType;
 use makepad_csg_brep::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use makepad_csg_brep::surface::surface::{Surface, SurfaceKind};
 use makepad_csg_brep::topology::edgeuse::p1 as eu;
@@ -753,17 +755,203 @@ pub fn edge_is_convex(k: &Kernel, b: &mut Body, e: EdgeId) -> Result<(bool, bool
     Ok((dir.cross(n1).dot(n2) < 0.0, smooth))
 }
 
-/// Smallest and largest effective bevel angle (radians, in `[0, pi]`) along an edge, and
-/// whether convexity changes along it. For a convex edge this is the solid's interior angle;
-/// for a concave edge it is the bevel-gap angle (`2*pi` minus the solid's interior angle).
-/// Both equal `pi - acos(n1 · n2)` for unit outward normals `n1`, `n2`. Returns `None` when
-/// the edge does not separate two distinct faces with trim curves.
-pub(crate) fn edge_dihedral_angle_range(
+/// Result of sampling the effective bevel dihedral angle along an edge for an exact Chamfer
+/// (decisions N-445, N-465).
+pub(crate) enum EdgeAngle {
+    /// Edge does not separate two distinct faces (e.g. seam) or lacks a curve/normal;
+    /// pass through so the kernel handles or refuses it directly.
+    Unclassified,
+    /// At least one adjacent face is non-simple and the kernel could not report the piece
+    /// breaks needed to sample every span (N-465 (c)): refuse the exact chamfer.
+    Unknown,
+    /// Sampled `(effective_angle_rad, is_convex)` values across every piece along the edge.
+    Known(Vec<(f64, Option<bool>)>),
+}
+
+/// Whether a surface is a single analytic piece with no local features between samples
+/// (N-465 (a): plane or planar as `face_kind` finds it, cylinder/cone, sphere, torus).
+fn is_simple_surface(k: &Kernel, surface: &Surface) -> bool {
+    matches!(
+        surface.kind(),
+        SurfaceKind::Plane(_)
+            | SurfaceKind::Cone(_)
+            | SurfaceKind::Sphere(_)
+            | SurfaceKind::Torus(_)
+    ) || surface.is_planar(k, 1e-9).is_ok_and(|p| p.is_planar)
+}
+
+/// Interior breaks (knots) of `curve` strictly inside `interval`.
+/// Returns `None` when the kernel reports a failing status or fewer than two knots.
+fn curve_breaks(k: &Kernel, curve: &Curve, interval: Extent1d) -> Option<Vec<f64>> {
+    let nat = curve.natural_interval();
+    let (a, b) = (nat.clamp_value(interval.min()), nat.clamp_value(interval.max()));
+    let query_ivl = Extent1d::from_min_max(a, b);
+    let ks = curve.knots_with_status(k, Some(&query_ivl)).ok()?;
+    if ks.status.is_err() || ks.knots.len() < 2 || !ks.knots.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let (lo, hi) = (interval.min(), interval.max());
+    Some(ks.knots.into_iter().filter(|&v| v > lo && v < hi).collect())
+}
+
+/// Surface knots `(u_knots, v_knots)` for N-465 (b); simple surfaces have no interior breaks.
+/// Returns `None` when the kernel cannot report the surface's piece breaks (N-465 (c)).
+fn surface_uv_knots(k: &Kernel, surface: &Surface) -> Option<(Vec<f64>, Vec<f64>)> {
+    if is_simple_surface(k, surface) {
+        return Some((Vec::new(), Vec::new()));
+    }
+    match surface.kind() {
+        SurfaceKind::BSpline(_)
+        | SurfaceKind::SurfOfRevolution(_)
+        | SurfaceKind::SurfOfExtrusion(_) => {
+            let (u, _) = surface.knots_with_nurb(k, SurfParamType::U, None).ok()?;
+            let (v, _) = surface.knots_with_nurb(k, SurfParamType::V, None).ok()?;
+            if u.len() < 2 || v.len() < 2 || !u.iter().chain(&v).all(|x| x.is_finite()) {
+                return None;
+            }
+            Some((u, v))
+        }
+        SurfaceKind::OffsetSurface(off) => {
+            if let (Ok((u, _)), Ok((v, _))) = (
+                surface.knots_with_nurb(k, SurfParamType::U, None),
+                surface.knots_with_nurb(k, SurfParamType::V, None),
+            ) {
+                if u.len() >= 2 && v.len() >= 2 && u.iter().chain(&v).all(|x| x.is_finite()) {
+                    return Some((u, v));
+                }
+            }
+            surface_uv_knots(k, off.base_surface())
+        }
+        SurfaceKind::Step(step) => {
+            // `StepSurface::knots` returns only the outer domain `[lo, hi]` and drops
+            // interior knots; accept only when its base surface is simple.
+            step.surface()
+                .filter(|base| is_simple_surface(k, base))
+                .map(|_| (Vec::new(), Vec::new()))
+        }
+        SurfaceKind::CurveBounded(_) | SurfaceKind::SrfInVolume(_) => None,
+        SurfaceKind::Plane(_)
+        | SurfaceKind::Cone(_)
+        | SurfaceKind::Sphere(_)
+        | SurfaceKind::Torus(_) => Some((Vec::new(), Vec::new())),
+    }
+}
+
+fn sort_dedup_breaks(breaks: &mut Vec<f64>, lo: f64, hi: f64) {
+    let tol = 1e-12 * (hi - lo).abs().max(1.0);
+    breaks.retain(|&v| v.is_finite() && v >= lo && v <= hi);
+    breaks.push(lo);
+    breaks.push(hi);
+    breaks.sort_by(f64::total_cmp);
+    let mut out = Vec::with_capacity(breaks.len());
+    for v in breaks.drain(..) {
+        if out.last().is_none_or(|&prev: &f64| v - prev > tol) {
+            out.push(v);
+        }
+    }
+    if let Some(last) = out.last_mut() {
+        *last = hi;
+    }
+    if let Some(first) = out.first_mut() {
+        *first = lo;
+    }
+    *breaks = out;
+}
+
+/// Bring surface knot lines `u_knots` and `v_knots` crossed by `trim` on `base_breaks` into
+/// the edge's own parameter `t`, appending each crossing parameter to `out`.
+fn collect_surface_knot_crossings(
+    k: &Kernel,
+    trim: &Curve,
+    base_breaks: &[f64],
+    u_knots: &[f64],
+    v_knots: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), BrepError> {
+    if u_knots.len() <= 2 && v_knots.len() <= 2 {
+        return Ok(());
+    }
+    const SUB: usize = 4;
+    let nat = trim.natural_interval();
+    let eval_coord = |t: f64, is_u: bool| -> Result<f64, BrepError> {
+        let q = trim.evaluate_point(k, nat.clamp_value(t))?;
+        Ok(if is_u { q.x } else { q.y })
+    };
+    let mut find_crossings =
+        |ta: f64, tb: f64, va: f64, vb: f64, knots: &[f64], is_u: bool| -> Result<(), BrepError> {
+            let (lo, hi) = (va.min(vb), va.max(vb));
+            if hi - lo <= 1e-12 || knots.len() <= 2 {
+                return Ok(());
+            }
+            let eps = 1e-12 * (hi - lo).max(1.0);
+            let start = knots.partition_point(|&v| v <= lo + eps);
+            let end = knots.partition_point(|&v| v < hi - eps);
+            let t_tol = 1e-12 * (tb - ta).abs().max(1.0);
+            for &target in &knots[start..end] {
+                let (mut a, mut b) = (ta, tb);
+                let mut fa = va - target;
+                for _ in 0..48 {
+                    let mid = 0.5 * (a + b);
+                    if (b - a).abs() <= t_tol {
+                        a = mid;
+                        b = mid;
+                        break;
+                    }
+                    let fm = eval_coord(mid, is_u)? - target;
+                    if fm.abs() <= eps {
+                        a = mid;
+                        b = mid;
+                        break;
+                    }
+                    if (fa < 0.0) == (fm < 0.0) {
+                        a = mid;
+                        fa = fm;
+                    } else {
+                        b = mid;
+                    }
+                }
+                out.push(0.5 * (a + b));
+            }
+            Ok(())
+        };
+
+    for span in base_breaks.windows(2) {
+        let (a, b) = (span[0], span[1]);
+        let mut ts = [0.0f64; SUB + 1];
+        let mut us = [0.0f64; SUB + 1];
+        let mut vs = [0.0f64; SUB + 1];
+        for i in 0..=SUB {
+            let t = a + (b - a) * (i as f64 / SUB as f64);
+            let q = trim.evaluate_point(k, nat.clamp_value(t))?;
+            ts[i] = t;
+            us[i] = q.x;
+            vs[i] = q.y;
+        }
+        for i in 0..SUB {
+            find_crossings(ts[i], ts[i + 1], us[i], us[i + 1], u_knots, true)?;
+            find_crossings(ts[i], ts[i + 1], vs[i], vs[i + 1], v_knots, false)?;
+        }
+    }
+    Ok(())
+}
+
+/// Sample the effective bevel dihedral angle (radians, in `[0, pi]`) and convexity along an
+/// edge (decisions N-445, N-465).
+///
+/// - When both adjacent faces are simple (plane/planar, cone/cylinder, sphere, torus), samples
+///   17 evenly spaced points (N-465 (a)).
+/// - Otherwise gathers the piece breaks (knots) of the edge curve, both trim curves, and both
+///   surfaces in edge-parameter space, and samples every span's ends plus at least 8 interior
+///   points (N-465 (b)). Returns [`EdgeAngle::Unknown`] if any piece list cannot be obtained
+///   (N-465 (c)).
+pub(crate) fn edge_dihedral_angle_samples(
     k: &Kernel,
     b: &mut Body,
     e: EdgeId,
-) -> Result<Option<(f64, f64, bool)>, BrepError> {
-    const SAMPLES: usize = 17;
+) -> Result<EdgeAngle, BrepError> {
+    const SIMPLE_SAMPLES: usize = 17;
+    const SPAN_INTERIOR: usize = 8;
+
     let uses = edge::edgeuses(b, e, None, None)?;
     let mut loop_uses: Vec<(EdgeuseId, FaceId)> = Vec::new();
     for u in uses {
@@ -778,60 +966,96 @@ pub(crate) fn edge_dihedral_angle_range(
         }
     }
     if loop_uses.len() != 2 {
-        return Ok(None);
+        return Ok(EdgeAngle::Unclassified);
     }
     let interval = b.edge(e)?.interval;
     let Some(curve) = edge::curve(b, e)?.cloned() else {
-        return Ok(None);
+        return Ok(EdgeAngle::Unclassified);
     };
     let mut trims = Vec::with_capacity(2);
     for &(u, f) in &loop_uses {
         eu3::get_or_create_uv_trim_curve(k, b, u, false, false, true)?;
         let Some(trim) = eu::uv_trim_curve(b, u)?.0.cloned() else {
-            return Ok(None);
+            return Ok(EdgeAngle::Unclassified);
         };
         let same = !matches!(eu::orientation(b, u)?, OrientType::Opposite);
         trims.push((f, trim, same));
     }
     let [(f1, ref trim1, same1), (f2, ref trim2, _)] = trims[..] else {
-        return Ok(None);
+        return Ok(EdgeAngle::Unclassified);
     };
-    let mut min_angle = f64::INFINITY;
-    let mut max_angle = f64::NEG_INFINITY;
-    let mut first_convex: Option<bool> = None;
-    let mut mixed_convexity = false;
-    for i in 0..SAMPLES {
-        let frac = i as f64 / (SAMPLES - 1) as f64;
-        let t = interval.min() + (interval.max() - interval.min()) * frac;
+    let (Some(s1), Some(s2)) = (b.face(f1)?.surface.as_ref(), b.face(f2)?.surface.as_ref()) else {
+        return Ok(EdgeAngle::Unclassified);
+    };
+
+    let ts = if is_simple_surface(k, s1) && is_simple_surface(k, s2) {
+        (0..SIMPLE_SAMPLES)
+            .map(|i| {
+                let frac = i as f64 / (SIMPLE_SAMPLES - 1) as f64;
+                interval.min() + (interval.max() - interval.min()) * frac
+            })
+            .collect()
+    } else {
+        let (Some(cb), Some(t1b), Some(t2b), Some((s1u, s1v)), Some((s2u, s2v))) = (
+            curve_breaks(k, &curve, interval),
+            curve_breaks(k, trim1, interval),
+            curve_breaks(k, trim2, interval),
+            surface_uv_knots(k, s1),
+            surface_uv_knots(k, s2),
+        ) else {
+            return Ok(EdgeAngle::Unknown);
+        };
+
+        let mut base_breaks = Vec::with_capacity(2 + cb.len() + t1b.len() + t2b.len());
+        base_breaks.extend_from_slice(&cb);
+        base_breaks.extend_from_slice(&t1b);
+        base_breaks.extend_from_slice(&t2b);
+        sort_dedup_breaks(&mut base_breaks, interval.min(), interval.max());
+
+        let mut all_breaks = base_breaks.clone();
+        collect_surface_knot_crossings(k, trim1, &base_breaks, &s1u, &s1v, &mut all_breaks)?;
+        collect_surface_knot_crossings(k, trim2, &base_breaks, &s2u, &s2v, &mut all_breaks)?;
+        sort_dedup_breaks(&mut all_breaks, interval.min(), interval.max());
+
+        let spans = all_breaks.len().saturating_sub(1).max(1);
+        let interior = if spans == 1 { SIMPLE_SAMPLES - 2 } else { SPAN_INTERIOR };
+        let steps = interior + 1;
+        let mut ts = Vec::with_capacity(spans * steps + 1);
+        for (idx, span) in all_breaks.windows(2).enumerate() {
+            let (a, b) = (span[0], span[1]);
+            let start_j = usize::from(idx > 0);
+            for j in start_j..=steps {
+                ts.push(a + (b - a) * (j as f64 / steps as f64));
+            }
+        }
+        ts
+    };
+
+    let mut samples = Vec::with_capacity(ts.len());
+    for t in ts {
         let q1 = trim1.evaluate_point(k, trim1.natural_interval().clamp_value(t))?;
         let q2 = trim2.evaluate_point(k, trim2.natural_interval().clamp_value(t))?;
         let n1 = oriented_normal(k, b, f1, Point2::new(q1.x, q1.y))?;
         let n2 = oriented_normal(k, b, f2, Point2::new(q2.x, q2.y))?;
         let (l1, l2) = (n1.length(), n2.length());
         if l1 <= 1e-30 || l2 <= 1e-30 {
-            return Ok(None);
+            return Ok(EdgeAngle::Unclassified);
         }
         let cos = (n1.dot(n2) / (l1 * l2)).clamp(-1.0, 1.0);
         let ext = cos.acos();
         let angle = std::f64::consts::PI - ext;
-        min_angle = min_angle.min(angle);
-        max_angle = max_angle.max(angle);
-        if ext > 1e-6 {
+        let convex = if ext > 1e-6 {
             let eval = curve.evaluate(k, t, 1, false, true)?;
-            if let Some(&tangent) = eval.get(1) {
+            eval.get(1).map(|&tangent| {
                 let dir = if same1 { tangent } else { -tangent };
-                let convex = dir.cross(n1).dot(n2) < 0.0;
-                if let Some(prev) = first_convex {
-                    if prev != convex {
-                        mixed_convexity = true;
-                    }
-                } else {
-                    first_convex = Some(convex);
-                }
-            }
-        }
+                dir.cross(n1).dot(n2) < 0.0
+            })
+        } else {
+            None
+        };
+        samples.push((angle, convex));
     }
-    Ok(Some((min_angle, max_angle, mixed_convexity)))
+    Ok(EdgeAngle::Known(samples))
 }
 
 /// A face's surface kind, and its outward normal when it is flat.
