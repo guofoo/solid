@@ -34,7 +34,7 @@ says the same where its receipt of the creation had given a run. A radius edited
 afterwards that makes the feature fail gets the failure's own words on the bar
 (the width there and the radius it would need), and no run.
 
-**Where to read the rest of the status** (decision N-355)
+**Where to read the rest of the status** (decisions N-355, N-450)
 
 When the status bar runs out of room, it tells you which notices you can read
 in Properties and when to select another marked row in the tree. A Union of
@@ -71,8 +71,9 @@ Fields show up to six decimal places. Type the displayed number over
 itself and press Return, Tab or click away to replace the more precise
 value with the number you typed. If you undo the typing in the field
 or erase what you added to get back to the original text, the stored
-value stays as it was. Backspace at the start and Delete at the end
-with nothing selected leave it alone too. Escape cancels the edit.
+value stays as it was, as long as you have not left the field in
+between. Backspace at the start and Delete at the end with nothing
+selected leave it alone too. Escape cancels the edit.
 A Hole on a cylinder stores From end and Angle to six decimal places.
 
 The bar gives the same spacing as the Linear Pattern field, even at
@@ -128,6 +129,15 @@ drafts and cone shapes when rounding hides the difference.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
+- A field’s own Undo (Cmd-Z in the field) used after you have left the
+  field once brings back the rounded text the field showed before, and
+  leaving the field again writes it. A Circular Pattern’s Angle of
+  359.9999996, changed to 11 and undone that way, is saved as 360 and
+  the pattern closes: the reviewers’ part goes from 48000 to 72000 mm³.
+  The bar says “(full circle)” when it happens.
+- Messages about creating a feature shorten names to their first 14 and
+  last 6 characters even when the whole name would fit, and the cut can
+  fall inside an emoji.
 
 **Later**
 
