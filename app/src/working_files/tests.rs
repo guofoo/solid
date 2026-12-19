@@ -1277,7 +1277,7 @@ fn a_recovery_copy_keeps_the_committed_name_while_its_field_keeps_the_draft() {
     app.files.as_mut().unwrap().snapshot(&app.s);
     let field = app.ui.text_input(&cx, ids!(name));
     field.set_key_focus(&mut cx);
-    field.set_text(&mut cx, "Mount");
+    app.type_into_field(&field, &mut cx, "Mount");
     until(&mut cx, &mut app, |a| a.files.as_ref().unwrap().busy.is_none());
     assert_eq!(Document::open(&copies(&root)[0]).unwrap().item(id).unwrap().name, "Box 1");
     assert_eq!(field.text(), "Mount");

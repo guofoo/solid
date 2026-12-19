@@ -85,7 +85,7 @@ fn press(tool: PatternTool, cut: Cut, when: Press, file: &std::path::Path) -> (S
             (PatternTool::Mirror, Cut::All) => "4 of 4",
             (PatternTool::Mirror, _) => "2 of 4",
         };
-        made && status.starts_with(&format!("{} 1: ", tool.label())) && status.contains(" of Row 5. Tick Whole body")
+        made && status.starts_with(&format!("{} 1: ", tool.label())) && status.contains(if tool == PatternTool::Circular { " of Row 5 (full circle). Tick Whole body" } else { " of Row 5. Tick Whole body" })
             && status.contains(&format!("{count} holes cut"))
     };
     (saved.to_json(), status, correct)

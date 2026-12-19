@@ -71,12 +71,12 @@ impl App {
         if let Some(id) = self.s.props_item {
             for (key, field, shown) in self.s.shown_fields.clone() {
                 let text = self.ui.text_input(cx, &[key]).text();
-                if text == shown {
+                if !self.s.panel_text.edited(key) {
                     continue;
                 }
                 let revision = self.s.doc.revision();
                 let exit = FieldExit::Blur(text);
-                if self.enter_field(cx, key, id, field, &shown, &exit) {
+                if self.enter_field(cx, key, id, field, &exit) {
                     if self.s.end_face_target() == Some(id) {
                         entry.words.push("Click the flat face to extrude up to".into());
                     } else {
@@ -85,7 +85,7 @@ impl App {
                     break;
                 }
                 let draft = self.s.hole_draft;
-                let message = exit.finish_displayed(&mut self.s, id, field, &shown);
+                let message = exit.finish_displayed(&mut self.s, id, field);
                 entry.words.extend(message);
                 // A different spelling of the same value can also leave the
                 // revision alone. Retain the field's own answer either way.

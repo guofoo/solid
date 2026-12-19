@@ -259,7 +259,7 @@ impl Drawing {
         let side = self.joined_side()?;
         let at = side.to;
         let delta = [at[0] - side.from[0], at[1] - side.from[1]];
-        Some(format!("Joined at ({}, {}). Segment {} mm at {}", crate::show_number(at[0]), crate::show_number(at[1]),
+        Some(format!("{}. Segment {} mm at {}", crate::fields::point_words("Joined", at),
             crate::show_number(delta[0].hypot(delta[1])), relations::degrees_words(delta[1].atan2(delta[0]).to_degrees())))
     }
 }

@@ -34,5 +34,15 @@ pub use shape::{Shape, ShapeKind};
 
 pub use solid_engine::{FacePick, Plane3};
 
+/// N-396. A numeric field and every sentence repeating it share six
+/// decimal places. This is for display only, never for storage.
+pub fn field_number(value: f64) -> String {
+    if value.abs() < solid_engine::SMALLEST_LENGTH {
+        return "0".into();
+    }
+    let text = format!("{value:.6}");
+    text.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
 #[cfg(test)]
 const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

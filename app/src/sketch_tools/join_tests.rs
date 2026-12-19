@@ -341,7 +341,7 @@ fn hole_and_dimension_blur() {
             app.pick_label(&mut cx, dim.into(), false, None);
             assert!(!in_progress(&app));
             let field = app.ui.text_input(&cx, &[dimension(&app).unwrap()]);
-            field.set_text(&mut cx, "2.5");
+            app.type_into_field(&field, &mut cx, "2.5");
             Some(field.widget_uid())
         } else { None };
         let hole = app.ui.button(&cx, ids!(sketch_hole));

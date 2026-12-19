@@ -21,7 +21,7 @@ fn enter(app: &mut App, cx: &mut Cx, key: LiveId) {
 fn type_in(app: &App, cx: &mut Cx, key: LiveId, text: &str) -> TextInputRef {
     let input = app.ui.text_input(cx, &[key]);
     input.set_key_focus(cx);
-    input.set_text(cx, text);
+    app.type_into_field(&input, cx, text);
     input
 }
 
@@ -143,7 +143,7 @@ fn tab_to_name_then_click_another_row_commits_both_fields_to_the_chamfer() {
     name.set_key_focus(&mut cx);
     field_action(&mut app, &mut cx, key, TextInputAction::KeyFocusLost);
     assert_eq!(chamfer_size(&app.s.doc), 1.);
-    name.set_text(&mut cx, "Finished edge");
+    app.type_into_field(&name, &mut cx, "Finished edge");
     assert_round(&round(&mut app, &mut cx), &[]);
     assert_eq!(name.text(), "Finished edge");
     let uid = name.widget_uid();

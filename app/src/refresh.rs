@@ -25,6 +25,19 @@ pub(crate) const STATUS_MORE: &str = "There is more: select a marked row in the 
 pub(crate) const STATUS_LINES: usize = 3;
 /// What ends a status the bar cuts in its last step (N-283, ruling 3).
 pub(crate) const STATUS_CUT: &str = "…";
+
+/// Keep the identifying ends of a name and leave the direction intact.
+/// Two occurrences, even in wide letters, must fit the 483-point bar.
+pub(crate) fn direction_name(name: &str, room: usize) -> String {
+    let end = room * 3 / 10;
+    let start = room - end;
+    if name.chars().count() <= start + end + 1 {
+        return name.to_owned();
+    }
+    let first = name.char_indices().nth(start).unwrap().0;
+    let last = name.char_indices().rev().nth(end - 1).unwrap().0;
+    format!("{}{STATUS_CUT}{}", &name[..first], &name[last..])
+}
 /// The bar's spacing between its widgets (`Bar` in `layout.rs`).
 const BAR_SPACING: f64 = 4.;
 /// The status's sides beyond its text: its padding (3 and 3) and its ground's margin (1).
@@ -44,13 +57,60 @@ pub(crate) struct StatusPieces {
     /// A marked feature whose own Properties are on view, never a part
     /// heading or the operands of an active tool.
     pub(crate) shown: Option<ItemId>,
+    // Only omitted owners matter. Capture their destinations with the
+    // pieces so a width or hint change can fit a different suffix.
+    hidden: std::collections::HashMap<ItemId, HiddenRow>,
     pub(crate) picking: bool,
     pub(crate) prompt: Option<&'static str>,
     pub(crate) after: Vec<String>,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+struct HiddenRow {
+    part: ItemId,
+    heading: String,
+    row: String,
+    refused: bool,
+}
+
 impl StatusPieces {
-    fn closing(&self, kept: usize) -> &'static str {
+    fn closing(&self, kept: usize) -> String {
+        if self.hidden.is_empty() { return self.visible_closing(kept).into(); }
+        let mut owners = Vec::new();
+        let mut parts = Vec::new();
+        let mut here = false;
+        for &id in self.rows[kept..].iter().flat_map(|piece| &piece.owners) {
+            if Some(id) == self.shown { here = true; continue; }
+            if !owners.contains(&id) { owners.push(id); }
+            if let Some(row) = self.hidden.get(&id) {
+                if !parts.iter().any(|p: &&HiddenRow| p.part == row.part) { parts.push(row); }
+            }
+        }
+        let Some(last) = parts.pop() else { return self.visible_closing(kept).into() };
+        // The click's own receipt already directs the reader to show
+        // this part. Complete that direction without giving it twice.
+        if !self.picking && owners.len() == 1 && last.refused {
+            return if here {
+                format!("Read the notice in Properties, then select {} in the tree", last.row)
+            } else {
+                format!("Then select {} in the tree to read the notice", last.row)
+            };
+        }
+        let mut show = last.heading.clone();
+        if !parts.is_empty() {
+            let others = parts.iter().map(|p| p.heading.as_str()).collect::<Vec<_>>().join(", ");
+            show = format!("{others} and {show}");
+        }
+        let start = if self.picking { "There is more: leave the tool, show" }
+            else if here { "Read the notice in Properties. Show" }
+            else { "There is more: show" };
+        let what = if owners.len() == 1 { &last.row }
+            else if !parts.is_empty() && owners.iter().all(|id| self.hidden.contains_key(id)) { "their marked rows" }
+            else { "the marked rows" };
+        format!("{start} {show}, then select {what} in the tree")
+    }
+
+    fn visible_closing(&self, kept: usize) -> &'static str {
         // A feature picker consumes a tree click as an operand (N-355).
         if self.picking { return "There is more: leave the tool, then select a marked row in the tree to read it"; }
         let Some(shown) = self.shown else { return STATUS_MORE };
@@ -69,7 +129,7 @@ impl StatusPieces {
         let more = (rows < self.rows.len()).then(|| self.closing(rows));
         let mut kept = self.rows[..rows].iter().map(|p| p.words.as_str());
         let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(kept.next()).chain(self.prompt).chain(kept)
-            .chain(self.after.iter().map(String::as_str)).chain(more).collect();
+            .chain(self.after.iter().map(String::as_str)).chain(more.as_deref()).collect();
         join_status(&pieces)
     }
 }
@@ -162,6 +222,15 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        self.publish_with_target(cx, text, keep, None);
+    }
+
+    pub(super) fn hidden_row_answer(&mut self, cx: &mut Cx, id: ItemId, heading: &str) {
+        let keep = self.displayed_revision != self.s.doc.revision();
+        self.publish_with_target(cx, &format!("Show {heading} to select its rows"), keep, Some(id));
+    }
+
+    fn publish_with_target(&mut self, cx: &mut Cx, text: &str, keep: bool, refused: Option<ItemId>) {
         self.end_sketch_answer(cx);
         // The cancellation said earlier in this input stays beside a later receipt: a value,
         // set after the cancellation's own words were published, left out only where the
@@ -174,6 +243,7 @@ impl App {
         let (answer, row) = self.s.split_row(text);
         let mut edit = EditStatus::new(revision, answer, keep, holds);
         edit.row = row;
+        edit.refused_hidden_row = refused;
         edit.visit = visit;
         let rows = self.s.marked_rows();
         edit.health = self.s.health_pieces(&rows, holds);
@@ -261,7 +331,7 @@ impl App {
         crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.iter().map(|r| r.piece.words.as_str())).chain(edit.row.as_ref().and_then(|r| r.prompt)).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
         let prompt = edit.row.as_ref().and_then(|r| r.prompt);
-        let rows = edit.row.iter().map(|row| row.piece.clone()).chain(edit.health.iter().cloned())
+        let rows: Vec<_> = edit.row.iter().map(|row| row.piece.clone()).chain(edit.health.iter().cloned())
             .chain(edit.notices.iter().map(|words| crate::health::RowPiece {
                 words: words.clone(), owners: edit.holds.own.into_iter().collect(),
             })).collect();
@@ -270,7 +340,13 @@ impl App {
             self.s.pending_feature_name().is_none() && self.s.inputs().parts().is_empty() &&
             !(self.s.visit.is_some() && !self.s.inputs().rows().is_empty()) &&
             (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
-        let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, prompt, after: edit.events.clone() };
+        let hidden = rows.iter().flat_map(|piece| &piece.owners).filter_map(|&id| {
+            let (part, heading) = self.s.hidden_part(id)?;
+            Some((id, HiddenRow {
+                part, heading, row: self.s.doc.item(id)?.name.clone(), refused: edit.refused_hidden_row == Some(id),
+            }))
+        }).collect();
+        let pieces = StatusPieces { receipt: edit.receipt(), rows, hidden, shown, picking, prompt, after: edit.events.clone() };
         #[cfg(test)]
         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
         self.show_status_keeping(cx, &message, Some(pieces));
@@ -815,7 +891,7 @@ impl App {
         let binding = self.s.props_item.map(|id| self.s.panel_text.property(id, path[0], field));
         self.publish_panel_text(cx, path, binding, &text);
         // Hole coordinates can arrive after their empty fields were shown.
-        // Blur and command replies must compare against the latest published value.
+        // The panel must carry the latest value even when a draft covers it.
         self.s.shown_fields.retain(|(key, _, _)| *key != path[0]);
         self.s.shown_fields.push((path[0], field, text));
     }
@@ -1059,7 +1135,7 @@ impl App {
                 if let Field::Outline(outline, index @ (2 | 3)) = target {
                     features::sketch(&self.s.doc, item.id)
                         .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
-                        .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
+                        .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::field_number(value)))
                 } else {
                     (target, value.clone())
                 }

@@ -215,7 +215,7 @@ fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
     if when == SketchAlone {
         hold_nested(&mut app);
         set_picks(&mut app, vec![Pick::Label(LENGTH_1)]);
-        let said = FieldExit::Return("10".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1), "12");
+        let said = FieldExit::Return("10".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1));
         assert!(said.as_deref().is_some_and(|s| s.starts_with("Length 1 = 10 mm")), "{said:?}");
         app.document_changed(&mut cx);
         assert!(app.s.nested_builds.pending.contains(&SKETCH), "SketchAlone: its own answer is outstanding");
@@ -473,7 +473,7 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
         }
         Row::Field(field) => {
             let g = app.s.display_geometry(SKETCH).unwrap();
-            let (picks, field, shown, text) = match field {
+            let (picks, field, _shown, text) = match field {
                 FieldRow::Point => (vec![Pick::Point(free.start)], Field::Point(free.start, 0),
                     crate::fields::field_number(lookup(&g.points, free.start).unwrap()[0]), "33"),
                 FieldRow::Dimension => (vec![Pick::Label(LENGTH_1)], Field::Dimension(LENGTH_1),
@@ -484,7 +484,7 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
                 FieldRow::RoundMeasure => (vec![Pick::Label(free.across)], Field::RoundMeasure(free.across), String::new(), "Farthest"),
             };
             set_picks(app, picks);
-            if let Some(words) = FieldExit::Return(text.into()).finish_displayed(&mut app.s, SKETCH, field, &shown) {
+            if let Some(words) = FieldExit::Return(text.into()).finish_displayed(&mut app.s, SKETCH, field) {
                 app.field_answer(cx, &words);
             }
             app.document_changed(cx);
@@ -505,7 +505,7 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
                 .unwrap_or_else(|| panic!("Length 1's Value field: {:?} picks {:?} props {:?} said {:?} panel {:?}", app.s.shown_fields.iter().map(|f| f.2.clone()).collect::<Vec<_>>(),
                     app.s.editor.as_ref().map(|e| e.picked.clone()), app.s.props_item, app.status_text(), app.s.sketch_panel(SKETCH).fields));
             let text = crate::fields::field_number(number(&shown).unwrap() + 2.);
-            app.ui.text_input(cx, &[key]).set_text(cx, &text);
+            app.type_into_field(&app.ui.text_input(cx, &[key]), cx, &text);
             // A refused field stops here, as its callers do (N-360).
             if app.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return; }
             let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -798,7 +798,7 @@ fn picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked()
     sketch_command(&mut app, &mut cx, SketchCommand::Tool(SketchTool::Pick));
     set_picks(&mut app, vec![Pick::Label(LENGTH_1)]);
     hold_nested(&mut app);
-    let said = FieldExit::Return("10".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1), "12");
+    let said = FieldExit::Return("10".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1));
     assert!(said.as_deref().is_some_and(|s| s.starts_with("Length 1 = 10 mm")), "{said:?}");
     app.document_changed(&mut cx);
     assert!(app.s.unchecked_editor().is_none(), "an edit of the sketch alone does not close the gate");
@@ -869,7 +869,7 @@ fn draft(tool: SketchTool, step: Step) -> (Cx, App) {
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     release_all(&mut app, &mut cx);
     set_picks(&mut app, vec![Pick::Label(LENGTH_1)]);
-    let said = FieldExit::Return("14".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1), "12");
+    let said = FieldExit::Return("14".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1));
     assert!(said.as_deref().is_some_and(|s| s.starts_with("Length 1 = 14 mm")), "{said:?}");
     app.document_changed(&mut cx);
     release_all(&mut app, &mut cx);

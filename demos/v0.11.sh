@@ -471,7 +471,7 @@ answer_y_axis() {
     rc ui act q="role=button name=\"Y axis\"" press wait=1 2>&1 | grep -q '^handled:'
 }
 retry answer_y_axis || fail "the axis question (Y axis) did not open"
-expect_status "Circular Pattern 1: 5 copies of Cut 1. Tick Whole body to copy the part"
+expect_status "Circular Pattern 1: 5 copies of Cut 1 (full circle). Tick Whole body to copy the part"
 expect_volume_near 21262.30 40
 press Top
 press Fit

@@ -156,13 +156,23 @@ impl Solid {
 }
 
 impl SketchFrame {
-    /// Keep the first face's grid. The other face contributes only its signed height.
+    /// The first check of a proposed pair has no earlier plane to refer to.
+    pub fn midway(self, other: Self) -> Result<Self, BuildError> {
+        self.reference_frame(0., Some(other), "The two plane faces are not parallel.")
+    }
+
+    /// Resolve an existing reference after its supports have moved.
     pub fn reference(self, offset: f64, other: Option<Self>) -> Result<Self, BuildError> {
+        self.reference_frame(offset, other, "The two plane faces are no longer parallel.")
+    }
+
+    /// Keep the first face's grid. The other face contributes only its signed height.
+    fn reference_frame(self, offset: f64, other: Option<Self>, mismatch: &'static str) -> Result<Self, BuildError> {
         let (u, v, n) = self.axes();
         let distance = if let Some(other) = other {
             let (_, _, nn) = other.axes();
             if dot(n, nn).abs() < 1. - 1e-8 {
-                return Err(BuildError::new("The two plane faces are no longer parallel."));
+                return Err(BuildError::new(mismatch));
             }
             dot(n, sub(other.position, self.position)) * 0.5
         } else { offset };
@@ -398,4 +408,16 @@ impl Solid {
         let m = crate::placement_matrix([0.; 3], pose.1);
         Some(m.map(|r| dot([r[0], r[1], r[2]], normal)))
     }
+}
+
+#[test]
+fn only_an_existing_midplane_can_lose_parallelism() {
+    let a = SketchFrame { plane: Plane::Xy, position: [0.; 3], rotation: [0.; 3] };
+    let b = SketchFrame { position: [0., 0., 8.], ..a };
+    let mid = a.midway(b).unwrap();
+    assert_eq!(mid.position, [0., 0., 4.]);
+    assert_eq!(a.reference(0., Some(b)).unwrap().position, mid.position);
+    let turned = SketchFrame { plane: Plane::Xz, ..b };
+    assert_eq!(a.midway(turned).unwrap_err().message, "The two plane faces are not parallel.");
+    assert_eq!(a.reference(0., Some(turned)).unwrap_err().message, "The two plane faces are no longer parallel.");
 }
