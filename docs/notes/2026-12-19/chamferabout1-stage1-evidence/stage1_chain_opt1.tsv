@@ -1,0 +1,127 @@
+stock	radius	pick	size	size_rel	opt1_status	opt1_raw_vol	opt1_corr_vol	opt1_err	opt1_step	opt1_written	opt1_bevelled	opt1_nm	hand_vol	opt1_miss	opt1_in_est	opt1_in_half_step	opt1_verdict
+cube_fillet_R1	1	S1	0.5	under	ok	7990.776651	7990.784568	0.007930	0.1	about 7990.8	S1,A1,S2	0	7990.794339	-0.009771	false	true	same part outside its doubt
+cube_fillet_R1	1	S1	1	at	ok	7993.187730	7993.196191	0.008461	0.1	about 7993.2	none	39	7976.184364	+17.011826	false	false	other part
+cube_fillet_R1	1	S1	1.5	over	ok	7987.516311	7987.525425	0.009114	0.1	about 7987.5	none	39	7952.083332	+35.442093	false	false	other part
+cube_fillet_R1	1	A1	0.5	under	ok	7990.776651	7990.784568	0.007930	0.1	about 7990.8	S1,A1,S2	0	7990.794339	-0.009771	false	true	same part outside its doubt
+cube_fillet_R1	1	A1	1	at	ok	7993.187730	7993.196191	0.008461	0.1	about 7993.2	none	39	7976.184364	+17.011826	false	false	other part
+cube_fillet_R1	1	A1	1.5	over	ok	7987.516311	7987.525425	0.009114	0.1	about 7987.5	none	39	7952.083332	+35.442093	false	false	other part
+cube_fillet_R1	1	S2	0.5	under	ok	7990.776651	7990.784568	0.007930	0.1	about 7990.8	S1,A1,S2	0	7990.794339	-0.009771	false	true	same part outside its doubt
+cube_fillet_R1	1	S2	1	at	ok	7993.187730	7993.196191	0.008461	0.1	about 7993.2	none	39	7976.184364	+17.011826	false	false	other part
+cube_fillet_R1	1	S2	1.5	over	ok	7987.516311	7987.525425	0.009114	0.1	about 7987.5	none	39	7952.083332	+35.442093	false	false	other part
+cube_fillet_R1	1	S1+S2	0.5	under	ok	7990.776651	7990.784568	0.007930	0.1	about 7990.8	S1,A1,S2	0	7990.794339	-0.009771	false	true	same part outside its doubt
+cube_fillet_R1	1	S1+S2	1	at	ok	7993.187730	7993.196191	0.008461	0.1	about 7993.2	none	39	7976.184364	+17.011826	false	false	other part
+cube_fillet_R1	1	S1+S2	1.5	over	ok	7987.516311	7987.525425	0.009114	0.1	about 7987.5	none	39	7952.083332	+35.442093	false	false	other part
+cube_fillet_R1	1	S1+A1	0.5	under	ok	7990.776651	7990.784568	0.007930	0.1	about 7990.8	S1,A1,S2	0	7990.794339	-0.009771	false	true	same part outside its doubt
+cube_fillet_R1	1	S1+A1	1	at	ok	7993.187730	7993.196191	0.008461	0.1	about 7993.2	none	39	7976.184364	+17.011826	false	false	other part
+cube_fillet_R1	1	S1+A1	1.5	over	ok	7987.516311	7987.525425	0.009114	0.1	about 7987.5	none	39	7952.083332	+35.442093	false	false	other part
+cube_fillet_R2	2	S1	1	under	ok	7963.452951	7963.478892	0.026042	0.1	about 7963.5	S1,A1,S2	0	7963.522856	-0.043965	false	true	same part outside its doubt
+cube_fillet_R2	2	S1	2	at	ok	7972.529545	7972.559455	0.029910	0.1	about 7972.6	none	37	7906.643063	+65.916392	false	false	other part
+cube_fillet_R2	2	S1	3	over	ok	7951.372272	7951.405955	0.033683	0.1	about 7951.4	none	35	7813.834804	+137.571151	false	false	other part
+cube_fillet_R2	2	A1	1	under	ok	7963.452951	7963.478892	0.026042	0.1	about 7963.5	S1,A1,S2	0	7963.522856	-0.043965	false	true	same part outside its doubt
+cube_fillet_R2	2	A1	2	at	ok	7972.529545	7972.559455	0.029910	0.1	about 7972.6	none	37	7906.643063	+65.916392	false	false	other part
+cube_fillet_R2	2	A1	3	over	ok	7951.372272	7951.405955	0.033683	0.1	about 7951.4	none	35	7813.834804	+137.571151	false	false	other part
+cube_fillet_R2	2	S2	1	under	ok	7963.452951	7963.478892	0.026042	0.1	about 7963.5	S1,A1,S2	0	7963.522856	-0.043965	false	true	same part outside its doubt
+cube_fillet_R2	2	S2	2	at	ok	7972.529545	7972.559455	0.029910	0.1	about 7972.6	none	37	7906.643063	+65.916392	false	false	other part
+cube_fillet_R2	2	S2	3	over	ok	7951.372272	7951.405955	0.033683	0.1	about 7951.4	none	35	7813.834804	+137.571151	false	false	other part
+cube_fillet_R2	2	S1+S2	1	under	ok	7963.452951	7963.478892	0.026042	0.1	about 7963.5	S1,A1,S2	0	7963.522856	-0.043965	false	true	same part outside its doubt
+cube_fillet_R2	2	S1+S2	2	at	ok	7972.529545	7972.559455	0.029910	0.1	about 7972.6	none	37	7906.643063	+65.916392	false	false	other part
+cube_fillet_R2	2	S1+S2	3	over	ok	7951.372272	7951.405955	0.033683	0.1	about 7951.4	none	35	7813.834804	+137.571151	false	false	other part
+cube_fillet_R2	2	S1+A1	1	under	ok	7963.452951	7963.478892	0.026042	0.1	about 7963.5	S1,A1,S2	0	7963.522856	-0.043965	false	true	same part outside its doubt
+cube_fillet_R2	2	S1+A1	2	at	ok	7972.529545	7972.559455	0.029910	0.1	about 7972.6	none	37	7906.643063	+65.916392	false	false	other part
+cube_fillet_R2	2	S1+A1	3	over	ok	7951.372272	7951.405955	0.033683	0.1	about 7951.4	none	35	7813.834804	+137.571151	false	false	other part
+cube_fillet_R3	3	S1	1.5	under	ok	7918.548492	7918.621530	0.073835	1	about 7919	S1,A1,S2	0	7918.703805	-0.082274	false	true	same part outside its doubt
+cube_fillet_R3	3	S1	3	at	ok	7937.406228	7937.495338	0.089110	1	about 7937	none	40	7794.234502	+143.260835	false	false	other part
+cube_fillet_R3	3	S1	4	over	ok	7900.954586	7901.044104	0.089518	1	about 7901	none	31	7668.499252	+232.544852	false	false	other part
+cube_fillet_R3	3	A1	1.5	under	ok	7918.548492	7918.621530	0.073835	1	about 7919	S1,A1,S2	0	7918.703805	-0.082274	false	true	same part outside its doubt
+cube_fillet_R3	3	A1	3	at	ok	7937.406228	7937.495338	0.089110	1	about 7937	none	40	7794.234502	+143.260835	false	false	other part
+cube_fillet_R3	3	A1	4	over	ok	7900.954586	7901.044104	0.089518	1	about 7901	none	31	7668.499252	+232.544852	false	false	other part
+cube_fillet_R3	3	S2	1.5	under	ok	7918.548492	7918.621530	0.073835	1	about 7919	S1,A1,S2	0	7918.703805	-0.082274	false	true	same part outside its doubt
+cube_fillet_R3	3	S2	3	at	ok	7937.406228	7937.495338	0.089110	1	about 7937	none	40	7794.234502	+143.260835	false	false	other part
+cube_fillet_R3	3	S2	4	over	ok	7900.954586	7901.044104	0.089518	1	about 7901	none	31	7668.499252	+232.544852	false	false	other part
+cube_fillet_R3	3	S1+S2	1.5	under	ok	7918.548492	7918.621530	0.073835	1	about 7919	S1,A1,S2	0	7918.703805	-0.082274	false	true	same part outside its doubt
+cube_fillet_R3	3	S1+S2	3	at	ok	7937.406228	7937.495338	0.089110	1	about 7937	none	40	7794.234502	+143.260835	false	false	other part
+cube_fillet_R3	3	S1+S2	4	over	ok	7900.954586	7901.044104	0.089518	1	about 7901	none	31	7668.499252	+232.544852	false	false	other part
+cube_fillet_R3	3	S1+A1	1.5	under	ok	7918.548492	7918.621530	0.073835	1	about 7919	S1,A1,S2	0	7918.703805	-0.082274	false	true	same part outside its doubt
+cube_fillet_R3	3	S1+A1	3	at	ok	7937.406228	7937.495338	0.089110	1	about 7937	none	40	7794.234502	+143.260835	false	false	other part
+cube_fillet_R3	3	S1+A1	4	over	ok	7900.954586	7901.044104	0.089518	1	about 7901	none	31	7668.499252	+232.544852	false	false	other part
+cube_fillet_R5	5	S1	2	under	ok	7818.655662	7818.798405	0.144920	1	about 7819	S1,A1,S2	0	7819.085514	-0.287109	false	true	same part outside its doubt
+cube_fillet_R5	5	S1	5	at	ok	7452.033806	7451.728471	1.041391	10	about 7450	S1,A1,S2	39	7452.249235	-0.520764	true	true	other part
+cube_fillet_R5	5	S1	6	over	ok	7745.201554	7745.379822	0.178268	1	about 7745	none	29	7267.947614	+477.432208	false	false	other part
+cube_fillet_R5	5	A1	2	under	ok	7818.655662	7818.798405	0.144920	1	about 7819	S1,A1,S2	0	7819.085514	-0.287109	false	true	same part outside its doubt
+cube_fillet_R5	5	A1	5	at	ok	7452.033806	7451.728471	1.041391	10	about 7450	S1,A1,S2	39	7452.249235	-0.520764	true	true	other part
+cube_fillet_R5	5	A1	6	over	ok	7745.201554	7745.379822	0.178268	1	about 7745	none	29	7267.947614	+477.432208	false	false	other part
+cube_fillet_R5	5	S2	2	under	ok	7818.655662	7818.798405	0.144920	1	about 7819	S1,A1,S2	0	7819.085514	-0.287109	false	true	same part outside its doubt
+cube_fillet_R5	5	S2	5	at	ok	7452.033806	7451.728471	1.041391	10	about 7450	S1,A1,S2	39	7452.249235	-0.520764	true	true	other part
+cube_fillet_R5	5	S2	6	over	ok	7745.201554	7745.379822	0.178268	1	about 7745	none	29	7267.947614	+477.432208	false	false	other part
+cube_fillet_R5	5	S1+S2	2	under	ok	7818.655662	7818.798405	0.144920	1	about 7819	S1,A1,S2	0	7819.085514	-0.287109	false	true	same part outside its doubt
+cube_fillet_R5	5	S1+S2	5	at	ok	7452.033806	7451.728471	1.041391	10	about 7450	S1,A1,S2	39	7452.249235	-0.520764	true	true	other part
+cube_fillet_R5	5	S1+S2	6	over	ok	7745.201554	7745.379822	0.178268	1	about 7745	none	29	7267.947614	+477.432208	false	false	other part
+cube_fillet_R5	5	S1+A1	2	under	ok	7818.655662	7818.798405	0.144920	1	about 7819	S1,A1,S2	0	7819.085514	-0.287109	false	true	same part outside its doubt
+cube_fillet_R5	5	S1+A1	5	at	ok	7452.033806	7451.728471	1.041391	10	about 7450	S1,A1,S2	39	7452.249235	-0.520764	true	true	other part
+cube_fillet_R5	5	S1+A1	6	over	ok	7745.201554	7745.379822	0.178268	1	about 7745	none	29	7267.947614	+477.432208	false	false	other part
+slot_cutout_R4	4	S1	2	under	ok	31657.400615	31656.297015	1.105495	10	about 31660	S1,A1,S2,A2	0	31656.047288	+0.249727	true	true	same part within its doubt
+slot_cutout_R4	4	S1	4	at	ok	31208.254835	31204.827882	3.439588	10	about 31200	S1,A1,S2,A2	0	31206.607778	-1.779896	true	false	same part within its doubt
+slot_cutout_R4	4	S1	5	over	ok	30854.263935	30845.389040	8.904391	100	about 30800	S1,A1,S2,A2	0	30849.631392	-4.242352	true	true	same part within its doubt
+slot_cutout_R4	4	A1	2	under	ok	31657.400615	31656.297015	1.105495	10	about 31660	S1,A1,S2,A2	0	31656.047288	+0.249727	true	true	same part within its doubt
+slot_cutout_R4	4	A1	4	at	ok	31208.254835	31204.827882	3.439588	10	about 31200	S1,A1,S2,A2	0	31206.607778	-1.779896	true	false	same part within its doubt
+slot_cutout_R4	4	A1	5	over	ok	30854.263935	30845.389040	8.904391	100	about 30800	S1,A1,S2,A2	0	30849.631392	-4.242352	true	true	same part within its doubt
+slot_cutout_R4	4	S2	2	under	ok	31657.400615	31656.297015	1.105495	10	about 31660	S1,A1,S2,A2	0	31656.047288	+0.249727	true	true	same part within its doubt
+slot_cutout_R4	4	S2	4	at	ok	31208.254835	31204.827882	3.439588	10	about 31200	S1,A1,S2,A2	0	31206.607778	-1.779896	true	false	same part within its doubt
+slot_cutout_R4	4	S2	5	over	ok	30854.263935	30845.389040	8.904391	100	about 30800	S1,A1,S2,A2	0	30849.631392	-4.242352	true	true	same part within its doubt
+slot_cutout_R4	4	A2	2	under	ok	31657.400615	31656.297015	1.105495	10	about 31660	S1,A1,S2,A2	0	31656.047288	+0.249727	true	true	same part within its doubt
+slot_cutout_R4	4	A2	4	at	ok	31208.254835	31204.827882	3.439588	10	about 31200	S1,A1,S2,A2	0	31206.607778	-1.779896	true	false	same part within its doubt
+slot_cutout_R4	4	A2	5	over	ok	30854.263935	30845.389040	8.904391	100	about 30800	S1,A1,S2,A2	0	30849.631392	-4.242352	true	true	same part within its doubt
+slot_cutout_R4	4	S1+S2	2	under	ok	31657.400615	31656.297015	1.105495	10	about 31660	S1,A1,S2,A2	0	31656.047288	+0.249727	true	true	same part within its doubt
+slot_cutout_R4	4	S1+S2	4	at	ok	31208.254835	31204.827882	3.439588	10	about 31200	S1,A1,S2,A2	0	31206.607778	-1.779896	true	false	same part within its doubt
+slot_cutout_R4	4	S1+S2	5	over	ok	30854.263935	30845.389040	8.904391	100	about 30800	S1,A1,S2,A2	0	30849.631392	-4.242352	true	true	same part within its doubt
+slot_cutout_R4	4	S1+A1	2	under	ok	31657.400615	31656.297015	1.105495	10	about 31660	S1,A1,S2,A2	0	31656.047288	+0.249727	true	true	same part within its doubt
+slot_cutout_R4	4	S1+A1	4	at	ok	31208.254835	31204.827882	3.439588	10	about 31200	S1,A1,S2,A2	0	31206.607778	-1.779896	true	false	same part within its doubt
+slot_cutout_R4	4	S1+A1	5	over	ok	30854.263935	30845.389040	8.904391	100	about 30800	S1,A1,S2,A2	0	30849.631392	-4.242352	true	true	same part within its doubt
+rounded_rect_R4	4	S_top	2	under	ok	23466.332765	23467.117658	0.791861	10	about 23470	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	23467.421747	-0.304089	true	true	same part within its doubt
+rounded_rect_R4	4	S_top	4	at	ok	23161.676045	23162.681103	1.005058	10	about 23160	none	193	22727.268363	+435.412740	false	false	other part
+rounded_rect_R4	4	S_top	5	over	ok	22758.045998	22759.016996	0.970998	10	about 22760	none	146	22192.336213	+566.680782	false	false	other part
+rounded_rect_R4	4	A_tr	2	under	ok	23466.332765	23467.117658	0.791861	10	about 23470	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	23467.421747	-0.304089	true	true	same part within its doubt
+rounded_rect_R4	4	A_tr	4	at	ok	23161.676045	23162.681103	1.005058	10	about 23160	none	193	22727.268363	+435.412740	false	false	other part
+rounded_rect_R4	4	A_tr	5	over	ok	22758.045998	22759.016996	0.970998	10	about 22760	none	146	22192.336213	+566.680782	false	false	other part
+rounded_rect_R4	4	S_right	2	under	ok	23466.332765	23467.117658	0.791861	10	about 23470	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	23467.421747	-0.304089	true	true	same part within its doubt
+rounded_rect_R4	4	S_right	4	at	ok	23161.676045	23162.681103	1.005058	10	about 23160	none	193	22727.268363	+435.412740	false	false	other part
+rounded_rect_R4	4	S_right	5	over	ok	22758.045998	22759.016996	0.970998	10	about 22760	none	146	22192.336213	+566.680782	false	false	other part
+rounded_rect_R4	4	S_top+S_right	2	under	ok	23466.332765	23467.117658	0.791861	10	about 23470	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	23467.421747	-0.304089	true	true	same part within its doubt
+rounded_rect_R4	4	S_top+S_right	4	at	ok	23161.676045	23162.681103	1.005058	10	about 23160	none	193	22727.268363	+435.412740	false	false	other part
+rounded_rect_R4	4	S_top+S_right	5	over	ok	22758.045998	22759.016996	0.970998	10	about 22760	none	146	22192.336213	+566.680782	false	false	other part
+rounded_rect_R4	4	S_top+A_tr	2	under	ok	23466.332765	23467.117658	0.791861	10	about 23470	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	23467.421747	-0.304089	true	true	same part within its doubt
+rounded_rect_R4	4	S_top+A_tr	4	at	ok	23161.676045	23162.681103	1.005058	10	about 23160	none	193	22727.268363	+435.412740	false	false	other part
+rounded_rect_R4	4	S_top+A_tr	5	over	ok	22758.045998	22759.016996	0.970998	10	about 22760	none	146	22192.336213	+566.680782	false	false	other part
+plate_fillet_all_round_R4	4	S_top	2	under	ok	18721.499797	18721.878104	0.385651	1	about 18722	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	18722.359817	-0.481713	false	true	same part outside its doubt
+plate_fillet_all_round_R4	4	S_top	4	at	ok	18559.963664	18560.407709	0.444046	1	about 18560	none	208	17982.206433	+578.201277	false	false	other part
+plate_fillet_all_round_R4	4	S_top	5	over	ok	18114.205807	18114.657841	0.452034	1	about 18115	none	114	17447.274284	+667.383557	false	false	other part
+plate_fillet_all_round_R4	4	A_tr	2	under	ok	18721.499797	18721.878104	0.385651	1	about 18722	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	18722.359817	-0.481713	false	true	same part outside its doubt
+plate_fillet_all_round_R4	4	A_tr	4	at	ok	18559.963664	18560.407709	0.444046	1	about 18560	none	208	17982.206433	+578.201277	false	false	other part
+plate_fillet_all_round_R4	4	A_tr	5	over	ok	18114.205807	18114.657841	0.452034	1	about 18115	none	114	17447.274284	+667.383557	false	false	other part
+plate_fillet_all_round_R4	4	S_right	2	under	ok	18721.499797	18721.878104	0.385651	1	about 18722	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	18722.359817	-0.481713	false	true	same part outside its doubt
+plate_fillet_all_round_R4	4	S_right	4	at	ok	18559.963664	18560.407709	0.444046	1	about 18560	none	208	17982.206433	+578.201277	false	false	other part
+plate_fillet_all_round_R4	4	S_right	5	over	ok	18114.205807	18114.657841	0.452034	1	about 18115	none	114	17447.274284	+667.383557	false	false	other part
+plate_fillet_all_round_R4	4	S_top+S_right	2	under	ok	18721.499797	18721.878104	0.385651	1	about 18722	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	18722.359817	-0.481713	false	true	same part outside its doubt
+plate_fillet_all_round_R4	4	S_top+S_right	4	at	ok	18559.963664	18560.407709	0.444046	1	about 18560	none	208	17982.206433	+578.201277	false	false	other part
+plate_fillet_all_round_R4	4	S_top+S_right	5	over	ok	18114.205807	18114.657841	0.452034	1	about 18115	none	114	17447.274284	+667.383557	false	false	other part
+plate_fillet_all_round_R4	4	S_top+A_tr	2	under	ok	18721.499797	18721.878104	0.385651	1	about 18722	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	0	18722.359817	-0.481713	false	true	same part outside its doubt
+plate_fillet_all_round_R4	4	S_top+A_tr	4	at	ok	18559.963664	18560.407709	0.444046	1	about 18560	none	208	17982.206433	+578.201277	false	false	other part
+plate_fillet_all_round_R4	4	S_top+A_tr	5	over	ok	18114.205807	18114.657841	0.452034	1	about 18115	none	114	17447.274284	+667.383557	false	false	other part
+closed_chain_stadium_R5	5	S1	2	under	ok	5434.422032	5435.599012	1.179569	10	about 5440	S1,A1,S2,A2	0	5436.342054	-0.743042	true	true	same part within its doubt
+closed_chain_stadium_R5	5	S1	5	at	ok	5271.609349	5273.240838	1.631489	10	about 5270	none	171	4808.996939	+464.243899	false	false	other part
+closed_chain_stadium_R5	5	S1	6	over	ok	5268.037244	5269.645004	1.607760	10	about 5270	none	111	NONE	NA	false	false	other part
+closed_chain_stadium_R5	5	A1	2	under	ok	5434.422032	5435.599012	1.179569	10	about 5440	S1,A1,S2,A2	0	5436.342054	-0.743042	true	true	same part within its doubt
+closed_chain_stadium_R5	5	A1	5	at	ok	5271.609349	5273.240838	1.631489	10	about 5270	none	171	4808.996939	+464.243899	false	false	other part
+closed_chain_stadium_R5	5	A1	6	over	ok	5268.037244	5269.645004	1.607760	10	about 5270	none	111	NONE	NA	false	false	other part
+closed_chain_stadium_R5	5	S2	2	under	ok	5434.422032	5435.599012	1.179569	10	about 5440	S1,A1,S2,A2	0	5436.342054	-0.743042	true	true	same part within its doubt
+closed_chain_stadium_R5	5	S2	5	at	ok	5271.609349	5273.240838	1.631489	10	about 5270	none	171	4808.996939	+464.243899	false	false	other part
+closed_chain_stadium_R5	5	S2	6	over	ok	5268.037244	5269.645004	1.607760	10	about 5270	none	111	NONE	NA	false	false	other part
+closed_chain_stadium_R5	5	A2	2	under	ok	5434.422032	5435.599012	1.179569	10	about 5440	S1,A1,S2,A2	0	5436.342054	-0.743042	true	true	same part within its doubt
+closed_chain_stadium_R5	5	A2	5	at	ok	5271.609349	5273.240838	1.631489	10	about 5270	none	171	4808.996939	+464.243899	false	false	other part
+closed_chain_stadium_R5	5	A2	6	over	ok	5268.037244	5269.645004	1.607760	10	about 5270	none	111	NONE	NA	false	false	other part
+closed_chain_stadium_R5	5	S1+S2	2	under	ok	5434.422032	5435.599012	1.179569	10	about 5440	S1,A1,S2,A2	0	5436.342054	-0.743042	true	true	same part within its doubt
+closed_chain_stadium_R5	5	S1+S2	5	at	ok	5271.609349	5273.240838	1.631489	10	about 5270	none	171	4808.996939	+464.243899	false	false	other part
+closed_chain_stadium_R5	5	S1+S2	6	over	ok	5268.037244	5269.645004	1.607760	10	about 5270	none	111	NONE	NA	false	false	other part
+closed_chain_stadium_R5	5	S1+A1	2	under	ok	5434.422032	5435.599012	1.179569	10	about 5440	S1,A1,S2,A2	0	5436.342054	-0.743042	true	true	same part within its doubt
+closed_chain_stadium_R5	5	S1+A1	5	at	ok	5271.609349	5273.240838	1.631489	10	about 5270	none	171	4808.996939	+464.243899	false	false	other part
+closed_chain_stadium_R5	5	S1+A1	6	over	ok	5268.037244	5269.645004	1.607760	10	about 5270	none	111	NONE	NA	false	false	other part
