@@ -1,0 +1,588 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.39s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 480 tests
+test combine::tests::a_feature_deep_in_a_part_is_placed_in_its_part_and_a_tool_in_its_cut ... ok
+test combine::tests::combining_needs_two_roots_and_keeps_the_first_pick_as_base ... ok
+test combine::tests::a_sketch_under_a_feature_is_placed_in_its_part_as_a_feature_is ... ok
+test combine::tests::duplicate_refuses_loose_inputs_and_copies_only_the_selected_roots ... ok
+test combine::tests::delete_counts_removed_requests_and_explains_each_refused_input ... ok
+test combine::tests::inputs_mark_their_outermost_visible_root_and_only_selected_roots_get_handles ... ok
+test combine::tests::an_empty_intersection_loses_its_mesh_and_undo_restores_its_row_and_measure ... ok
+test combine::tests::nested_combinations_have_their_own_measure_without_becoming_scene_bodies ... ok
+test combine::tests::nested_rows_follow_their_parent_in_base_first_order_at_each_depth ... ok
+test combine::tests::only_root_solids_are_submitted_and_only_input_placement_rebuilds_them ... ok
+test combine::tests::measure_reports_updating_while_a_previous_mesh_is_visible ... ok
+test combine::tests::shallow_nested_measures_stay_eager_in_a_large_document ... ok
+test combine::tests::selecting_a_partly_cut_hole_row_names_its_omission_once ... ok
+test dimensions::display::a_negative_right_angle_spans_one_clockwise_quadrant_and_a_reflex_angle_spans_three ... ok
+test dimensions::display::angle_guides_start_at_the_retained_corner_in_both_pick_orders ... ok
+test dimensions::display::guides::multiple_directed_turns_share_the_same_circle_and_finish_at_the_stored_angle ... ok
+test dimensions::display::guides::tests::a_distance_through_its_old_label_offset_has_two_nonzero_witnesses_and_parallel_strokes ... ok
+test dimensions::display::guides::tests::an_angle_arc_meets_both_rays_and_the_arrows_follow_the_arc ... ok
+test dimensions::display::guides::tests::the_arc_for_two_separate_directed_lines_can_show_a_reflex_turn ... ok
+test dimensions::display::guides::tests::the_length_witnesses_start_at_the_measured_points_and_arrows_end_at_the_dimension_line ... ok
+test dimensions::display::guides::tests::the_radius_leader_and_its_arrow_meet_at_the_arc ... ok
+test dimensions::display::three_hundred_angle_guides_share_one_set_of_corner_directions ... ok
+test dimensions::tests::a_boss_selects_its_depth_and_a_cut_names_the_extrusion_while_keeping_its_measurement ... ok
+test dimensions::tests::a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned ... ok
+test dimensions::tests::a_dimension_value_uses_angle_or_length_units_based_on_the_dimension ... ok
+test dimensions::tests::a_fillet_radius_label_leaves_its_construction_corner_free_to_pick ... ok
+test dimensions::tests::a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one_undo ... ok
+test dimensions::tests::a_label_removed_before_its_click_arrives_preserves_the_current_sketch_pick ... ok
+test dimensions::tests::a_multi_line_relation_is_one_undo_step_and_a_conflicting_batch_leaves_no_trace ... ok
+test dimensions::tests::a_point_to_line_dimension_names_the_point_and_actual_line_in_the_panel ... ok
+test dimensions::tests::a_refused_dimension_keeps_the_point_its_fields_and_the_size_entry ... ok
+test dimensions::tests::a_refused_extrude_cut_keeps_both_picks_and_the_document ... ok
+test dimensions::tests::a_retraced_outline_in_an_older_file_also_explains_why_extrude_will_refuse_it ... ok
+test dimensions::tests::a_row_direction_can_be_picked_where_a_ring_guide_doubles_back_over_it ... ok
+test dimensions::tests::a_short_side_still_has_a_middle_and_corner_picks_at_each_zoom ... ok
+test dimensions::tests::an_arc_radius_uses_its_center_and_point_on_arc_reports_the_document_refusal ... ok
+test dimensions::tests::an_axis_centreline_has_its_own_construction_style_and_is_pickable ... ok
+test dimensions::tests::an_axis_dimension_uses_the_label_side_and_offers_radius_or_diameter ... ok
+test dimensions::tests::an_empty_sketch_has_its_own_state_and_a_shared_corner_displays_its_inside_angle ... ok
+test dimensions::tests::an_overall_plate_dimension_and_a_shared_radius_work_in_either_order ... ok
+test dimensions::tests::crossing_or_touching_outlines_explain_the_extrude_refusal_in_properties_and_on_finish ... ok
+test dimensions::tests::deleting_a_selected_relation_dimension_or_curves_preserves_other_outlines_and_undo ... ok
+test dimensions::tests::deleting_the_height_row_then_dragging_point_three_updates_the_plate ... ok
+test dimensions::tests::dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_plane ... ok
+test dimensions::tests::dimension_picks_the_origin_without_allocating_it_until_the_dimension_commits ... ok
+test combine::tests::n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build ... ok
+test dimensions::tests::dragging_a_tangent_circle_through_a_fixed_line_names_the_circle_that_would_collapse ... ok
+test dimensions::tests::each_dimension_starts_at_the_existing_measurement_and_selects_its_value ... ok
+test dimensions::tests::each_driving_dimension_adds_witnesses_or_arrowheads_without_adding_pickable_labels ... ok
+test dimensions::tests::each_relation_checks_its_operands_and_reports_what_the_button_needs ... ok
+test dimensions::tests::dimension_with_an_empty_selection_stops_the_drawing_tool ... ok
+test dimensions::tests::escape_cancels_the_gesture_then_clears_picks_then_returns_to_pick_and_keeps_editing ... ok
+test dimensions::tests::every_relation_has_an_ascii_mark_and_marks_on_one_curve_share_an_ordered_row ... ok
+test dimensions::tests::escape_during_a_point_drag_is_delivered_to_the_view ... ok
+test dimensions::tests::extrude_and_body_tools_explain_the_required_selection_in_plain_words ... ok
+test dimensions::tests::finishing_a_sketch_with_only_loose_geometry_preserves_its_points_and_dimensions ... ok
+test dimensions::tests::fixing_several_points_skips_the_fixed_origin_and_undo_restores_the_free_corner ... ok
+test dimensions::tests::foreign_snaps_fixed_points_and_escape_restorations_leave_history_untouched ... ok
+test dimensions::tests::geometry_wins_over_a_label_and_the_label_can_be_selected_directly ... ok
+test dimensions::tests::live_point_dragging_changes_only_the_preview_and_release_is_one_undo_step ... ok
+test dimensions::tests::four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks ... ok
+test dimensions::tests::loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selected ... ok
+test dimensions::tests::marks_start_checked_and_can_be_hidden_without_removing_panel_relations ... ok
+test dimensions::tests::opening_a_loft_section_deletes_the_selected_relation_in_the_same_step ... ok
+test dimensions::tests::picking_a_centreline_can_dimension_it_and_delete_it_together_with_a_second_line ... ok
+test dimensions::tests::picking_an_oblique_circle_uses_eight_layout_points_for_the_curve_and_three_for_its_centre ... ok
+test dimensions::tests::points_win_over_curves_inside_reach_and_shift_toggles_geometry_and_labels ... ok
+test dimensions::tests::only_the_current_sketch_tool_is_highlighted_while_editing ... ok
+test dimensions::tests::removing_sketch_picks_names_the_dimension_outline_or_relations ... ok
+test dimensions::tests::repeated_relations_keep_distinct_button_names_in_the_panel ... ok
+test dimensions::tests::pressing_each_relation_button_checks_the_selection_then_commits_the_named_relation ... ok
+test dimensions::tests::retyping_the_outline_of_a_fixed_circle_explains_why_its_center_stayed ... ok
+test dimensions::tests::sketch_fillet_preserves_the_pick_and_document_on_a_bad_radius_even_at_a_held_corner ... ok
+test dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius ... ok
+test dimensions::tests::sketch_fillet_with_no_picks_switches_to_picking_corners ... ok
+test dimensions::tests::snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_targets ... ok
+test dimensions::tests::solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the_fill ... ok
+test dimensions::tests::returning_the_value_field_commits_or_restores_the_document_value_and_reports_freedom ... ok
+test dimensions::tests::tangent_with_a_point_first_holds_the_tangency_at_that_point ... ok
+test dimensions::tests::switching_to_move_rotate_or_measure_keeps_the_selected_face_and_edge ... ok
+test dimensions::tests::the_bare_extrude_keeps_its_mesh_while_the_profile_is_open_and_undo_rebuilds_it ... ok
+test dimensions::tests::the_coordinate_fields_move_free_points_and_report_constrained_coordinates ... ok
+test dimensions::tests::the_dimension_tool_pairs_points_and_parallel_lines_and_stays_active ... ok
+test dimensions::tests::the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press ... ok
+test dimensions::tests::the_next_fillet_uses_the_last_edited_radius_until_size_overrides_it_or_the_session_ends ... ok
+test dimensions::tests::the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint ... ok
+test dimensions::tests::the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields ... ok
+test dimensions::tests::the_dimensioned_plate_rebuilds_around_its_positioned_hole_and_refuses_a_second_width ... ok
+test dimensions::tests::the_section_commands_explain_shift_click_and_an_implied_relation_says_so ... ok
+test dimensions::tests::the_sketch_axes_take_relations_and_keep_their_fixed_coordinates ... ok
+test combine::tests::a_mirror_keeps_its_seed_row_and_its_moved_row_distinct_in_the_status ... ok
+test dimensions::tests::the_properties_panel_scrolls_to_the_end_of_a_long_constraint_list ... ok
+test dimensions::tests::two_point_alignment_can_use_the_fixed_sketch_origin ... ok
+test dimensions::tests::the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_chain ... ok
+test dimensions::tests::two_retained_corners_dimension_the_width_after_rounding ... ok
+test dimensions::tests::the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_commands ... ok
+test dimensions::tests::widget_drag_actions_show_the_solved_pose_and_fixed_point_feedback_before_release ... ok
+test edge_edit::tests::a_click_before_finishs_answer_waits_and_is_an_ordinary_click ... ok
+test edge_edit::tests::a_failed_chamfer_says_in_edges_only_the_length_and_a_built_one_that_it_is_bevelled ... ok
+test edge_edit::tests::a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click ... ok
+test edge_edit::tests::a_failed_fillet_says_in_edges_only_the_length_of_its_edge ... ok
+test edge_edit::tests::a_failed_edges_receipt_says_the_rows_failure_once ... ok
+test edge_edit::tests::a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence ... ok
+test edge_edit::tests::a_kept_edge_is_stored_as_it_is_now_when_the_fillet_cannot_be_built ... ok
+test edge_edit::tests::a_genuine_loss_is_said_only_where_the_build_fails_for_it ... ok
+test edge_edit::tests::a_rim_whose_hole_is_gone_stays_in_the_set_when_an_edge_is_added ... ok
+test edge_edit::tests::a_rolled_back_or_suppressed_fillet_says_in_one_sentence_how_to_change_its_edges ... ok
+test edge_edit::tests::an_answer_the_document_refuses_ends_edges_and_the_window_answers ... ok
+test edge_edit::tests::a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name ... ok
+test edge_edit::tests::an_edge_found_from_two_picks_carries_both_kinds_of_end_in_either_order ... ok
+test combine::tests::the_selected_mirror_numbers_every_omitted_drill_in_its_seed_row ... ok
+test edge_edit::tests::edges_chosen_then_the_part_resized_before_finish_follow_the_part ... ok
+test edge_edit::tests::a_finish_on_every_edge_shows_every_edge_and_taking_one_away_keeps_the_others ... ok
+test edge_edit::tests::edges_finish_answered_without_names_keeps_the_untouched_name ... ok
+test edge_edit::tests::edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_last ... ok
+test edge_edit::tests::edges_names_the_edge_under_the_pointer ... ok
+test edge_edit::tests::edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start ... ok
+test edge_edit::tests::edges_counts_each_kind_of_unheld_end_by_edge ... ok
+test edge_edit::tests::escape_cancel_or_another_command_keeps_the_feature_as_it_was ... ok
+test edge_edit::tests::edges_stands_on_the_body_the_build_gives_the_feature ... ok
+test edge_edit::tests::finish_applies_the_new_set_as_one_edit_that_one_undo_takes_back ... ok
+test edge_edit::tests::finish_applies_what_was_chosen_when_the_exact_body_replaces_the_preview ... ok
+test edge_edit::tests::lost_is_said_on_the_exact_bodys_answer_and_a_commit_keeps_the_untouched_name ... ok
+test edge_edit::tests::one_edges_session_keeps_an_edge_that_ends_elsewhere_as_it_is_now ... ok
+test edge_edit::tests::changed_edges_follow_repeats_rims_and_a_resized_part ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_an_edge_added_then_taken_away ... ok
+test edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_the_whole_beside_every_piece ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_a_fourth_piece ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a ... ok
+test edge_edit::tests::promises::the_pinned_counts_are_the_tenth_reads_figures ... ok
+test edge_edit::tests::return_in_edges_keeps_an_edge_whose_end_face_is_gone_as_it_is_now ... ok
+test edge_edit::tests::split::a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b ... ok
+test edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it ... ok
+test edge_edit::tests::split::a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_picks_place ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_six_losses ... ok
+test edge_edit::tests::split::after_any_click_in_edges_the_hint_gives_the_length_of_the_edge_it_names ... ok
+test edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b ... ok
+test edge_edit::tests::the_clamps_chamfer_on_two_interrupted_rims_shows_two_edges_none_lost ... ok
+test edge_edit::tests::the_status_counts_every_edge_or_names_a_lost_one_when_the_body_arrives ... ok
+test edge_edit::tests::split::a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag ... ok
+test edge_edit::tests::the_reviewers_held_opposite_and_tricap_say_each_end_once ... ok
+test edge_edit::tests::two_stored_picks_found_as_one_edge_are_one_edge_until_return_writes_one_name ... ok
+test edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place ... ok
+test edge_edit::tests::unheld::two_edges_that_read_alike_are_said_once_with_how_many_more ... ok
+test feature_dimensions::tests::a_rib_follows_its_stock_with_one_sketch_child_and_drives_its_own_thickness ... ok
+test feature_dimensions::tests::blind_and_through_holes_offer_only_their_numeric_drivers ... ok
+test feature_dimensions::tests::each_finish_dimension_edits_its_own_row_even_below_another_finish ... ok
+test feature_dimensions::tests::the_cut_depth_and_its_sketch_dimension_edit_their_owners_and_an_automatic_end_has_no_depth_label ... ok
+test file_commands::tests::a_dirty_window_close_waits_for_one_of_three_answers_and_cancel_keeps_the_edit ... ok
+test file_commands::tests::a_failed_save_disarms_new_and_preserves_the_active_document ... ok
+test file_commands::tests::a_non_unicode_launch_path_keeps_its_original_bytes ... ok
+test file_commands::tests::a_waiting_file_worker_leaves_view_commands_live_and_preserves_the_busy_status ... ok
+test file_commands::tests::close_save_waits_for_publication_and_a_conflict_keeps_the_document_open ... ok
+test edge_edit::tests::unheld::a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place ... ok
+test file_commands::tests::explicit_save_as_after_a_conflict_establishes_the_new_disk_version ... ok
+test file_commands::tests::export_dialog_answers_report_cancellation_success_and_write_errors ... ok
+test file_commands::tests::export_panel_reply_uses_the_save_worker_and_keeps_the_document_modified ... ok
+test file_commands::tests::file_dialog_replies_respect_the_rendered_name_field ... ok
+test file_commands::tests::file_operations_keep_the_live_document_until_the_ui_accepts_the_result ... ok
+test file_commands::tests::first_save_reports_a_collision_even_when_the_folder_refuses_staging ... ok
+test file_commands::tests::native_quit_checks_unsaved_changes_and_waits_for_file_work ... ok
+test file_commands::tests::only_a_dialog_name_without_an_extension_gets_a_suffix ... ok
+test file_commands::tests::open_rechecks_a_feature_committed_while_the_chooser_was_up ... ok
+test file_commands::tests::open_reports_adjustments_in_the_window_and_save_clears_the_modified_state ... ok
+test file_commands::tests::remote_quit_bypasses_discard_and_shutdown_finishes_the_save ... ok
+test file_commands::tests::save_encodes_the_submitted_step_snapshot_on_the_file_worker ... ok
+test file_commands::tests::save_refuses_a_document_that_appeared_after_startup ... ok
+test file_commands::tests::save_refuses_changed_bytes_after_open_and_after_its_own_save ... ok
+test file_commands::tests::the_chooser_and_launch_path_offer_the_same_open_conflict_choice ... ok
+test finish::edge_hole::tests::a_failed_input_ends_two_edge_placement_with_its_build_reason ... ok
+test finish::edge_hole::tests::edge_placement_while_rolled_back_draws_the_hole_and_resolves_edges_on_its_input ... ok
+test finish::edge_hole::tests::the_two_edge_hole_can_start_over_after_losing_its_worker ... ok
+test finish::face_sketch::a_fin_piece_finds_the_whole_plane_behind_the_rollback_marker_and_its_border_ahead_of_it ... ok
+test finish::face_sketch::tests::a_cut_inside_a_later_union_keeps_its_sketch_on_the_body_it_cuts ... ok
+test finish::face_sketch::tests::a_new_cap_of_a_bent_rib_takes_a_fixed_sketch_while_its_stock_keeps_its_name ... ok
+test finish::face_sketch::tests::a_new_face_sketch_can_snap_to_its_first_corner_before_the_scene_worker_returns ... ok
+test finish::face_sketch::tests::a_sketch_with_nothing_built_moves_to_another_part_and_undo_and_redo_carry_it ... ok
+test finish::face_sketch::tests::an_attached_sketch_under_a_joined_boss_is_shown_its_stock_and_takes_a_face_of_it ... ok
+test finish::face_sketch::tests::an_exact_command_preview_waits_for_its_face_names_and_a_new_selection_cancels_the_request ... ok
+test finish::face_sketch::tests::an_unnamed_flat_face_creates_one_fixed_sketch_at_the_hit_height ... ok
+test finish::face_sketch::tests::either_flat_end_of_the_sample_sweep_and_loft_takes_a_fixed_sketch ... ok
+test finish::face_sketch::tests::indistinguishable_middle_pieces_each_start_on_the_clicked_plane_without_a_reference ... ok
+test finish::face_sketch::tests::replace_reference_onto_another_part_is_refused_at_every_door_and_changes_nothing ... ok
+test finish::face_sketch::tests::replace_reference_switches_to_face_picking_and_keeps_the_joined_boss_on_its_input ... ok
+test finish::face_sketch::the_fins_top_has_the_same_name_on_both_sides_of_the_history_marker ... ok
+test finish::hole_points::tests::a_new_hole_from_a_plane_keeps_the_side_of_the_part_the_plane_was_on ... ok
+test finish::hole_points::tests::a_point_on_the_origin_is_a_pickable_hole_position_with_a_removable_snap ... ok
+test finish::hole_points::tests::hole_with_a_sketch_selected_drills_at_its_points_and_one_undo_takes_it_back ... ok
+test finish::hole_points::tests::sketch_points_resolves_the_single_holes_face_on_the_worker ... ok
+test finish::hole_points::tests::sketch_points_says_why_a_new_selection_or_edit_cancelled_it ... ok
+test finish::hole_points::tests::the_point_tool_places_one_point_per_click ... ok
+test finish::radial_hole::tests::displayed_cylinder_coordinates_keep_the_saved_millionth ... ok
+test file_commands::tests::final_shutdown_waits_for_an_unacknowledged_save ... ok
+test edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once ... ok
+test finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route ... ok
+test finish::reach_table::all_three_failures_stay_on_the_bar_after_the_stack_chamfer ... ok
+test finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known ... ok
+test edge_edit::tests::split::a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit has been running for over 60 seconds
+test finish::reach_table::the_box_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_link_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_lug_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::the_plate_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_lug_says_its_run_by_every_route ... ok
+test finish::reach_table::the_link_says_its_run_by_every_route ... ok
+test finish::tests::a_centred_hole_and_its_two_kinds_of_repeat_follow_the_middle_of_a_widened_face ... ok
+test finish::tests::a_chamfer_above_a_failed_fillet_builds_on_the_surviving_placed_body ... ok
+test finish::tests::a_command_check_given_up_for_time_still_makes_its_row_with_the_shown_names ... ok
+test finish::tests::a_command_on_a_preview_saves_the_exact_edge_in_its_single_undo_step ... ok
+test finish::tests::a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread ... ok
+test finish::tests::a_failed_modifier_edit_keeps_the_previous_root_mesh_and_marks_the_failed_row_even_when_nested ... ok
+test finish::tests::a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard ... ok
+test finish::tests::a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request ... ok
+test finish::tests::a_hole_command_retires_the_previous_panel_before_another_keystroke ... ok
+test finish::tests::a_hole_depth_is_chosen_from_blind_and_through_all ... ok
+test finish::tests::a_hole_rounds_to_the_face_grid_and_stays_on_a_slanted_plane ... ok
+test finish::tests::a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole ... ok
+test finish::tests::a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis ... ok
+test finish::tests::a_named_holes_xy_fields_and_centre_edit_its_current_rotated_face ... ok
+test finish::tests::a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hides_it ... ok
+test finish::tests::a_new_fillet_answered_without_names_keeps_the_picked_name ... ok
+test finish::tests::a_pending_hole_commits_its_requested_recipe_when_refinement_renumbers_its_face ... ok
+test finish::tests::a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates ... ok
+test finish::tests::a_refused_modifier_returns_the_engine_reason_and_preserves_picks_history_and_selection ... ok
+test finish::tests::a_repair_answered_without_names_keeps_the_picked_name ... ok
+test finish::tests::a_repaired_shell_names_its_new_opening_with_the_current_document_label ... ok
+test finish::tests::a_size_edit_without_a_resolved_face_never_anchors_the_stored_click ... ok
+test finish::tests::a_sketch_on_a_turned_copy_uses_the_orientation_of_the_picked_cap ... ok
+test finish::tests::a_sketch_on_the_underside_names_the_actual_face_and_a_free_sketch_keeps_its_grid ... ok
+test finish::tests::a_stocked_boss_with_an_overlapping_profile_is_not_committed_while_its_preview_is_checked ... ok
+test finish::tests::a_timed_out_fillet_keeps_the_entered_radius_and_the_picked_edge_name ... ok
+test finish::tests::a_worker_reply_cannot_finish_an_older_command_or_a_different_pick ... ok
+test finish::tests::all_five_finishing_tools_are_blocked_while_drawing ... ok
+test finish::tests::all_four_finishing_commands_wrap_the_shown_stock_below_the_rollback_anchor ... ok
+test finish::tests::an_entry_outside_a_resized_named_face_keeps_its_coordinates_and_can_be_centred ... ok
+test finish::tests::another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed ... ok
+test finish::tests::centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_rebuilt ... ok
+test finish::tests::centre_on_a_boss_tracks_its_axis_after_reopening_and_xy_releases_it ... ok
+test finish::tests::centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane ... ok
+test finish::tests::centring_and_typing_keep_the_drill_on_the_inclined_upper_plate ... ok
+test finish::tests::choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half ... ok
+test finish::tests::choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_undone ... ok
+test finish::tests::choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening ... ok
+test finish::tests::drilling_a_finished_body_keeps_its_face_ready_for_the_new_hole ... ok
+test finish::tests::editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step ... ok
+test finish::tests::empty_hole_coordinates_answer_as_sizes_do_and_signed_zero_reads_zero ... ok
+test finish::tests::empty_property_and_section_fields_show_no_sample_text ... ok
+test finish::tests::escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice ... ok
+test finish::tests::extrude_cut_points_toward_the_body_from_its_top_or_from_the_ground ... ok
+test finish::tests::extruding_a_sketch_with_one_body_adds_material_as_one_undo_step_in_either_order ... ok
+test finish::tests::fillet_and_chamfer_use_chain_middles_or_all_edges_and_commit_one_undo_step ... ok
+test finish::tests::finishes_use_the_measured_mirror_before_and_after_its_offset_changes ... ok
+test finish::tests::finishing_a_reopened_sketch_on_the_bracket_scans_no_body_triangles_on_the_ui_thread ... ok
+test finish::tests::hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside ... ok
+test finish::tests::hole_offsets_have_no_editable_field_until_the_source_face_is_available ... ok
+test finish::tests::hole_on_a_round_face_says_how_a_hole_is_drilled_there ... ok
+test finish::tests::hole_panel_replies_follow_the_selected_hole_its_input_and_its_revision ... ok
+test finish::tests::modifier_parameters_suppression_and_removal_edit_the_selected_feature_in_single_steps ... ok
+test finish::tests::one_selected_face_sketch_joins_or_cuts_its_support_and_can_still_extrude_separately ... ok
+test finish::tests::opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the_stock ... ok
+test finish::tests::other_end_pressed_before_the_resized_input_arrives_uses_the_new_span ... ok
+test finish::tests::reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_placement ... ok
+test finish::tests::reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion ... ok
+test finish::tests::selecting_a_buried_repair_keeps_the_picture_until_its_own_input_can_be_picked ... ok
+test finish::tests::selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that_row ... ok
+test finish::tests::selecting_a_hole_on_the_bracket_never_scans_its_cached_input_on_the_ui_thread ... ok
+test finish::tests::shell_and_hole_open_the_clicked_face_and_undo_restores_the_source ... ok
+test finish::tests::sketch_points_takes_the_face_its_placement_resolved_on_the_worker ... ok
+test finish::tests::sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_world_space ... ok
+test finish::tests::snapping_a_preview_hole_across_a_gap_cannot_name_the_other_plates_face ... ok
+test finish::tests::suppressing_a_failed_shell_names_it_suppressed_even_while_its_input_fails ... ok
+test finish::tests::suppressing_a_finish_exposes_the_control_to_replace_its_pick_in_place ... ok
+test finish::tests::the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_feedback ... ok
+test finish::tests::the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text ... ok
+test finish::tests::the_face_hint_worker_distinguishes_a_surface_from_an_interior_plane_and_preserves_new_status ... ok
+test finish::tests::the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edit ... ok
+test finish::tests::the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone ... ok
+test finish::tests::the_first_radius_edit_can_preview_with_the_commands_verified_edge ... ok
+test finish::tests::the_hole_depth_accepts_numbers_empty_and_through_and_keeps_invalid_edits_out_of_history ... ok
+test finish::reach_table::the_plate_says_its_run_by_every_route ... ok
+test finish::tests::typed_radial_coordinates_survive_an_input_rebuild_and_the_next_return ... ok
+test finish::tests::typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo ... ok
+test finish::tests::typing_on_a_thin_distant_face_rejects_its_extension_before_editing ... ok
+test finish::tests::use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo ... ok
+test finish::tests::use_pick_keeps_the_last_edge_driven_hole_centre_after_the_wall_grows ... ok
+test finish::tests::the_worker_validates_the_exact_solid_the_document_will_rebuild ... ok
+test history::lost_picks_tests::a_row_deleted_alone_leaves_each_lost_pick_its_repair ... ok
+test finish::reach_table::the_slot_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_slot_says_its_run_by_every_route ... ok
+test history::tests::a_boss_added_before_a_hole_follows_the_same_face_after_roll_forward_and_thinning ... ok
+test history::tests::a_history_reply_from_before_an_edit_or_a_change_of_view_cannot_restore_an_old_body ... ok
+test history::tests::a_late_pick_on_the_previous_top_cannot_be_used_on_the_rolled_back_stock ... ok
+test history::tests::a_rolled_back_export_refuses_before_preparation_and_when_an_older_export_is_ready ... ok
+test history::tests::a_selected_hole_gets_its_coordinates_when_its_stock_arrives_from_history ... ok
+test history::tests::an_offset_datum_history_request_delivers_the_selected_fillets_result ... ok
+test history::tests::an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_history_view ... ok
+test history::tests::changing_parts_removing_the_anchor_or_opening_a_file_ends_rollback ... ok
+test history::tests::deleting_the_hubs_face_names_the_removal_before_the_lost_bore ... ok
+test history::tests::deleting_the_hubs_row_names_the_removal_before_the_lost_bore ... ok
+test history::tests::extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back ... ok
+test history::tests::imported_stock_is_a_heading_without_a_feature_and_a_later_fillet_is_its_first_row ... ok
+test history::tests::refreshing_support_frames_keeps_the_lost_sketch_failed_and_its_extrusion_waiting ... ok
+test history::tests::rollback_excludes_a_cuts_tool_and_the_tools_of_its_successors_from_measurement ... ok
+test history::tests::rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place ... ok
+test history::tests::rolling_back_or_forward_changes_only_the_view_and_keeps_other_parts_visible ... ok
+test history::tests::selecting_a_part_heading_and_another_parts_feature_deletes_each_at_its_own_scope ... ok
+test history::tests::selecting_an_excluded_tool_requests_no_geometry ... ok
+test history::tests::successive_build_reports_replace_the_detail_and_a_new_selection_ends_the_edit_receipt ... ok
+test history::tests::suppressing_the_hub_names_the_suppression_before_the_lost_bore ... ok
+test history::tests::the_panel_has_no_fields_for_a_rolled_back_tool ... ok
+test history::tests::the_part_heading_precedes_its_flat_history_and_the_bar_precedes_the_anchor ... ok
+test history::tests::the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_feature ... ok
+test patterns::tests::a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geometry ... ok
+test patterns::tests::a_centered_rectangular_box_still_rotates_about_y_and_gets_the_on_axis_notice ... ok
+test patterns::tests::a_circular_hole_notice_follows_the_resolved_bores_in_both_directions ... ok
+test patterns::tests::a_cylinder_centered_on_the_axis_gets_a_pattern_and_a_notice_about_the_copies ... ok
+test patterns::tests::a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once ... ok
+test patterns::tests::a_file_with_a_feature_mode_pattern_of_an_ordinary_body_builds_a_named_failure ... ok
+test patterns::tests::a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face ... ok
+test history::failed_marks::a_failed_row_stays_marked_and_says_its_own_reason_when_the_build_runs_again_with_nothing_changed ... ok
+test patterns::tests::a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plane ... ok
+test patterns::tests::a_hole_with_a_fillet_after_it_is_repeated_where_it_stands_and_the_fillet_stays ... ok
+test patterns::tests::a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arrive ... ok
+test patterns::tests::a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing ... ok
+test patterns::tests::a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body ... ok
+test patterns::tests::a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch ... ok
+test patterns::tests::a_partial_feature_row_keeps_the_placed_seed_on_redo_and_reopen ... ok
+test patterns::tests::a_partial_first_row_keeps_the_placed_seed_and_explains_the_mode_switch ... ok
+test patterns::tests::a_repeat_inserted_inside_a_part_leaves_no_preview_standing_for_its_body ... ok
+test patterns::tests::a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated ... ok
+test patterns::tests::a_repeat_on_a_part_already_in_two_pieces_warns_only_of_a_piece_it_adds ... ok
+test patterns::tests::a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face ... ok
+test patterns::tests::a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts ... ok
+test patterns::tests::a_row_of_revolve_cuts_says_how_many_grooves_cut ... ok
+test patterns::tests::a_second_press_while_a_mirror_is_built_waits_and_does_not_cancel_it ... ok
+test patterns::tests::a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice ... ok
+test patterns::tests::all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes ... ok
+test patterns::tests::both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed ... ok
+test patterns::tests::building_a_clean_row_cannot_change_the_bytes_that_save_will_write ... ok
+test patterns::tests::circular_axis::a_body_and_a_circular_cut_cannot_turn_about_their_own_axis ... ok
+test patterns::tests::circular_axis::coincident_hole_axes_are_refused_before_or_after_the_question ... ok
+test edge_edit::tests::split::a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit ... ok
+test patterns::tests::circular_axis::designers_bushing_keeps_its_saved_axis_and_a_new_bolt_circle_waits_for_the_bore ... ok
+test patterns::tests::a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_keeps_the_last_good_body ... ok
+test patterns::tests::circular_axis::reference_kinds::a_second_pattern_of_the_turned_bushing_keeps_both_first_drills ... ok
+test history::lost_picks_tests::a_row_that_loses_its_pick_tells_its_repair_and_shows_the_button has been running for over 60 seconds
+test patterns::tests::circular_axis::reference_kinds::a_repeat_of_a_picked_pair_on_the_turned_bushing_repeats_the_pair ... ok
+test patterns::tests::circular_axis::two_references_ask_for_one_axis_and_the_next_click_finishes ... ok
+test patterns::tests::circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed ... ok
+test patterns::tests::circular_copy_whose_written_angle_is_a_full_turn_has_a_number ... ok
+test patterns::tests::circular_copy_whose_written_angle_is_zero_has_a_number ... ok
+test patterns::tests::coincident_circular_feature_copies_explain_why_they_add_no_bores ... ok
+test patterns::tests::converted_angles_and_fractional_lengths_use_the_field_precision_in_status ... ok
+test patterns::tests::copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel ... ok
+test patterns::tests::copy_sequences::an_older_save_freezes_the_sentence_through_a_rename_and_another_loss ... ok
+test patterns::tests::copy_sequences::an_original_and_a_copy_on_the_same_finish_keep_separate_records ... ok
+test patterns::tests::circular_axis::every_seed_on_every_plane_builds_only_about_its_given_axis has been running for over 60 seconds
+test patterns::tests::circular_axis::reference_kinds::round_surfaces_and_trim_edges_only_supply_the_axis_they_have ... ok
+test patterns::tests::copy_sequences::three_repeats_and_a_mirror_of_a_mirror ... ok
+test patterns::tests::copysay::every_notice_about_an_entry_names_it_as_a_picks_words_do ... ok
+test patterns::tests::each_command_requires_exactly_one_root_body_and_blocks_sketch_mode ... ok
+test patterns::tests::each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_placement ... ok
+test patterns::tests::each_feature_can_be_suppressed_enabled_and_removed_with_the_same_history_as_finishing ... ok
+test patterns::tests::every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals ... ok
+test patterns::tests::every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference ... ok
+test patterns::tests::failed_creation_returns_the_engine_error_without_changing_history_or_selection ... ok
+test patterns::tests::mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_side ... ok
+test patterns::tests::mirror_without_a_plane_waits_without_changing_the_document ... ok
+test patterns::tests::mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so ... ok
+test patterns::tests::mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body ... ok
+test patterns::tests::older_jobs_or_jobs_for_a_changed_document_or_selection_cannot_create_a_feature ... ok
+test patterns::tests::patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_paths ... ok
+test patterns::tests::picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback ... ok
+test patterns::tests::refusal_at_the_feature_build_stage_leaves_no_pattern_after_a_successful_source_build ... ok
+test patterns::tests::removing_a_repeated_feature_is_refused_by_name_without_retargeting_the_row ... ok
+test patterns::tests::reopening_an_edited_partial_row_restores_its_seed_and_count ... ok
+test patterns::tests::repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_pattern ... ok
+test patterns::tests::source_timing::a_batch_of_checked_rows_reports_each_rows_measurement_once ... ok
+test patterns::tests::copy_sequences::every_order_of_renames_and_losses_speaks_from_the_rows has been running for over 60 seconds
+test patterns::tests::source_timing::a_command_on_a_hole_row_has_one_saved_result_at_every_display_stage ... ok
+test patterns::tests::source_timing::a_mirror_on_a_face_supported_plane_repeats_the_partial_rows_nominal_drills ... ok
+test patterns::tests::the_axis_and_plane_names_round_trip_in_either_case ... ok
+test patterns::tests::the_demo_cuts_four_then_five_holes_and_six_bolt_holes_and_mirrors_half_an_l ... ok
+test patterns::tests::the_first_published_pattern_can_name_a_copy_before_another_build_arrives ... ok
+test patterns::tests::the_linear_gap_uses_the_rounded_up_world_width_of_a_rotated_body ... ok
+test patterns::tests::the_status_counts_copies_of_the_row_not_holes ... ok
+test patterns::tests::the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_controls ... ok
+test patterns::tests::the_written_turn_keeps_the_half_thousandth_of_a_degree ... ok
+test patterns::tests::circular_axis::every_seed_on_every_plane_builds_only_about_its_given_axis ... ok
+test refresh::tests::bar_answers::finish::middle has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::narrow has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::middle ... ok
+test refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer ... ok
+test refresh::tests::bar_answers::finish::narrow ... ok
+test refresh::tests::bar_answers::finish::wide has been running for over 60 seconds
+test refresh::tests::bar_history::finish_face_answers_and_interruptions_ignore_the_previous_companion ... ok
+test refresh::tests::bar_history::the_same_message_hint_and_width_give_the_same_bar ... ok
+test history::lost_picks_tests::a_row_that_loses_its_pick_tells_its_repair_and_shows_the_button ... ok
+test refresh::tests::health_table::a_free_plane_sketch_s_unheld_end_and_a_split_whole_edge_are_health_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::wide ... ok
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_chamfer has been running for over 60 seconds
+test refresh::tests::health_table::a_free_plane_sketch_s_unheld_end_and_a_split_whole_edge_are_health_in_every_order ... ok
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_mirrors has been running for over 60 seconds
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_chamfer ... ok
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_point has been running for over 60 seconds
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_point ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_chamfer_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_chamfer_in_every_order ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_fillet_in_every_order ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_sketch_in_every_order has been running for over 60 seconds
+test patterns::tests::copy_sequences::every_order_of_renames_and_losses_speaks_from_the_rows ... ok
+test refresh::tests::health_table::finding_a_an_edit_at_once_after_opening has been running for over 60 seconds
+test refresh::tests::health_table::finding_a_an_edit_at_once_after_opening ... ok
+test refresh::tests::health_table::finding_b_a_failing_size_before_the_last_edit_s_counts has been running for over 60 seconds
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_sketch_in_every_order ... ok
+test refresh::tests::health_table::finding_b_a_rename_before_the_last_edit_s_counts has been running for over 60 seconds
+test refresh::tests::health_table::a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order ... ok
+test refresh::tests::health_table::finding_b_a_suppress_before_the_last_edit_s_counts has been running for over 60 seconds
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_mirrors ... ok
+test refresh::tests::health_table::finding_c_a_cancel_after_the_counts has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_failing_size_before_the_last_edit_s_counts ... ok
+test refresh::tests::health_table::finding_c_a_selection_after_the_counts has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_rename_before_the_last_edit_s_counts ... ok
+test refresh::tests::health_table::finding_d_a_sketch_s_cue has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_suppress_before_the_last_edit_s_counts ... ok
+test refresh::tests::health_table::finding_d_delete_s_question has been running for over 60 seconds
+test refresh::tests::health_table::finding_c_a_cancel_after_the_counts ... ok
+test refresh::tests::health_table::finding_d_new_s_question has been running for over 60 seconds
+test refresh::tests::health_table::finding_c_a_selection_after_the_counts ... ok
+test refresh::tests::health_table::finding_d_new_while_a_short_count_arrives ... ok
+test refresh::tests::health_table::health_a_failing_part_beside_a_part_that_only_waits has been running for over 60 seconds
+test refresh::tests::health_table::finding_d_a_sketch_s_cue ... ok
+test refresh::tests::health_table::finding_d_delete_s_question ... ok
+test refresh::tests::health_table::health_a_failing_part_beside_a_part_that_only_waits ... ok
+test refresh::tests::health_table::health_a_failing_row_and_a_suppressed_row has been running for over 60 seconds
+test refresh::tests::health_table::health_a_failing_row_in_the_middle has been running for over 60 seconds
+test refresh::tests::health_table::health_five_failing_parts has been running for over 60 seconds
+test refresh::tests::health_table::health_a_failing_row_and_a_suppressed_row ... ok
+test refresh::tests::health_table::health_one_part_nothing_failing has been running for over 60 seconds
+test refresh::tests::health_table::finding_d_new_s_question ... ok
+test refresh::tests::health_table::health_rolled_back_above_the_failure has been running for over 60 seconds
+test refresh::tests::health_table::health_one_part_nothing_failing ... ok
+test refresh::tests::health_table::health_a_failing_row_in_the_middle ... ok
+test refresh::tests::health_table::health_rolled_back_below_the_failure has been running for over 60 seconds
+test refresh::tests::health_table::health_the_first_row_failing has been running for over 60 seconds
+test refresh::tests::health_table::health_rolled_back_above_the_failure ... ok
+test refresh::tests::health_table::health_the_last_row_failing has been running for over 60 seconds
+test refresh::tests::health_table::health_the_first_row_failing ... ok
+test refresh::tests::health_table::health_three_failing_parts has been running for over 60 seconds
+test refresh::tests::health_table::health_rolled_back_below_the_failure ... ok
+test refresh::tests::health_table::health_two_parts_failing_alike has been running for over 60 seconds
+test refresh::tests::health_table::health_the_last_row_failing ... ok
+test refresh::tests::health_table::health_twofail_as_saved has been running for over 60 seconds
+test refresh::tests::health_table::health_twofail_as_saved ... ok
+test refresh::tests::health_table::health_twofail_built has been running for over 60 seconds
+test refresh::tests::health_table::health_twofail_built ... ok
+test refresh::tests::health_table::new_s_question_keeps_the_bar_while_a_failure_arrives_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::new_s_question_keeps_the_bar_while_a_failure_arrives_in_every_order ... ok
+test refresh::tests::health_table::nothing_of_a_part_is_shown_when_no_row_of_it_built ... ok
+test refresh::tests::health_table::notices::a_live_row_marked_idle_by_a_fault_is_not_excused ... ok
+test refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order ... ok
+test refresh::tests::health_table::notices::an_idle_repeat_takes_no_place_among_the_three_notices ... ok
+test refresh::tests::health_table::notices::an_unheld_end_among_the_three_said_leaves_a_union_counted_in_every_order ... ok
+test refresh::tests::health_table::notices::an_unheld_end_that_is_the_fourth_notice_is_counted_and_not_said_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::notices::an_unheld_end_that_is_the_fourth_notice_is_counted_and_not_said_in_every_order ... ok
+test refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order ... ok
+test refresh::tests::health_table::notices::selecting_a_short_row_says_its_count_once_without_its_name ... ok
+test refresh::tests::health_table::the_cost_of_one_edit_of_a_thirty_row_part has been running for over 60 seconds
+test refresh::tests::health_table::the_cost_of_one_edit_of_a_thirty_row_part ... ok
+test refresh::tests::health_table::the_reviewers_findings_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::the_reviewers_findings_in_every_order ... ok
+test refresh::tests::health_table::twofail_steps_status_by_status ... ok
+test tests::sources::copy_words::only_the_one_match_makes_words_from_an_instance_number ... ok
+test tests::sources::copy_words::the_guard_catches_the_nine_spellings_of_review_be_in_each_crate ... ok
+test tests::sources::copy_words::the_guard_finds_a_number_after_copy_where_it_is_not_listed ... ok
+test working_files::tests::a_failed_copy_warns_once_retries_and_keeps_the_window_editable ... ok
+test working_files::tests::a_held_copy_whose_writer_has_gone_is_a_copy_not_written ... ok
+test working_files::tests::a_held_quit_after_its_recovery_folder_went_missing_says_it_loses_the_changes_since_the_save ... ok
+test working_files::tests::a_held_quit_of_a_never_saved_document_without_a_usable_data_folder_says_it_loses_the_document ... ok
+test working_files::tests::a_held_quit_or_close_brings_the_recovery_copy_up_to_date_and_a_second_quit_keeps_it ... ok
+test working_files::tests::a_held_quit_or_close_whose_copy_is_written_says_so_and_a_second_request_ends_with_it_kept ... ok
+test working_files::tests::a_held_quit_whose_recovery_copy_cannot_be_written_says_so_before_a_second_quit ... ok
+test working_files::tests::a_held_quit_with_no_unsaved_change_or_no_recovery_says_what_it_loses ... ok
+
+running 1 test
+test working_files::tests::a_held_recent_list_does_not_delay_a_recovery_copy ... ok
+test working_files::tests::a_normal_mac_launch_uses_application_support_and_an_override_wins ... ok
+test working_files::tests::a_recent_list_that_cannot_be_written_is_reported_once_until_it_works_again ... ok
+test working_files::tests::a_recent_or_recovered_document_with_idle_repeats_says_nothing_of_them ... ok
+test working_files::tests::a_recovered_planned_path_never_replaces_a_file_that_appeared_during_the_outage ... ok
+test working_files::tests::a_recovery_copy_keeps_the_committed_name_while_its_field_keeps_the_draft ... ok
+test working_files::tests::a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destination ... ok
+test working_files::tests::a_save_that_answers_between_the_two_quits_closes_with_the_file_written ... ok
+test working_files::tests::a_second_quit_during_a_save_that_never_replies_ends_at_once_and_keeps_the_copy ... ok
+test working_files::tests::a_second_quit_while_the_copy_is_written_stays_to_say_it_failed_and_a_third_ends ... ok
+test working_files::tests::a_second_quit_while_the_copy_is_written_waits_for_it_and_then_ends ... ok
+test working_files::tests::a_second_save_waits_for_confirmation_and_can_write_the_later_revision ... ok
+test working_files::tests::a_working_file_goes_when_its_writer_has_ended_and_never_while_it_lives ... ok
+test working_files::tests::an_in_progress_chain_recovers_its_completed_segments_without_committing_the_live_sketch ... ok
+test working_files::tests::an_unreadable_native_file_still_offers_its_recovery_under_a_step_suffix ... ok
+test working_files::tests::new_needs_confirmation_and_retires_only_its_own_copy ... ok
+test working_files::tests::once_solid_is_ending_the_recent_list_is_not_begun_again_and_leaves_no_working_file ... ok
+test working_files::tests::open_import_and_reload_retire_the_old_copy_only_after_the_replacement_arrives ... ok
+
+running 1 test
+test working_files::tests::quit_of_a_saved_document_does_not_wait_for_a_held_recent_list ... ok
+test working_files::tests::rebuilds_and_selection_do_not_write_and_undo_to_clean_suspends_the_old_offer ... ok
+test working_files::tests::recovered_untitled_save_uses_the_picker_reply_and_retires_only_after_publication ... ok
+test working_files::tests::recovery_preserves_the_original_save_guard_and_cancelled_or_failed_operations ... ok
+test working_files::tests::recovery_remembers_the_planned_target_of_a_dangling_link ... ok
+test working_files::tests::remote_defaults_never_enable_personal_storage ... ok
+test working_files::tests::shutdown_acknowledges_only_the_revision_that_reached_disk ... ok
+test working_files::tests::shutdown_keeps_the_recovery_copy_after_a_file_worker_panic ... ok
+test working_files::tests::shutdown_keeps_the_recovery_copy_after_a_write_error ... ok
+test working_files::tests::shutdown_keeps_the_recovery_copy_after_disconnection ... ok
+test working_files::tests::shutdown_keeps_the_recovery_copy_when_save_needs_another_decision ... ok
+test working_files::tests::shutdown_waits_for_the_last_recovery_copy_behind_a_slow_queue ... ok
+test working_files::tests::the_working_files_of_an_unclean_end_go_once_its_recovery_is_answered ... ok
+test working_files::tests::two_windows_with_unsaved_work_each_say_what_became_of_their_own_copy ... ok
+test working_files::tests::window_tests_leave_inherited_working_files_alone ... ok
+test refresh::tests::health_table::health_three_failing_parts ... ok
+test refresh::tests::health_table::health_five_failing_parts ... ok
+test refresh::tests::health_table::health_two_parts_failing_alike ... ok
+
+test result: ok. 480 passed; 0 failed; 0 ignored; 0 measured; 951 filtered out; finished in 11143.49s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

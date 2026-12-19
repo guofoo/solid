@@ -1,0 +1,115 @@
+[makepad-remote] pid=99086 app=solid socket=/tmp/makepad-501/makepad-remote-99086.sock
+[solid-engine] mesh volume=48000.000 triangles=24 time_ms=0.224 process_cpu_ms=0.9
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.3
+  boolean.check: calls=1 cpu_ms=0.7 items=0
+  boolean.input_check: calls=2 cpu_ms=0.8 items=0
+  boolean.kernel: calls=1 cpu_ms=2.1 items=0
+  names.entities: calls=1 cpu_ms=6.2 items=0
+  query.bounds: calls=3 cpu_ms=0.2 items=0
+  query.volume: calls=3 cpu_ms=1.3 items=24
+  read.entities: calls=1 cpu_ms=0.9 items=0
+  step.mirror: calls=1 cpu_ms=5.2 items=0
+  step.other: calls=1 cpu_ms=3.2 items=0
+  step.place: calls=1 cpu_ms=0.4 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.1 items=0
+  query.volume_centre: calls=1 cpu_ms=0.6 items=12
+  read.display: calls=1 cpu_ms=0.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.4 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.5
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=48000.000 triangles=24 time_ms=90.656 process_cpu_ms=25.3
+[solid-engine] kernel started live=2 retired=0
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.3
+  boolean.check: calls=1 cpu_ms=0.6 items=0
+  boolean.input_check: calls=2 cpu_ms=0.8 items=0
+  boolean.kernel: calls=1 cpu_ms=1.7 items=0
+  names.entities: calls=1 cpu_ms=3.4 items=0
+  query.bounds: calls=3 cpu_ms=0.2 items=0
+  query.volume: calls=3 cpu_ms=1.2 items=24
+  read.entities: calls=1 cpu_ms=0.8 items=0
+  step.mirror: calls=1 cpu_ms=4.5 items=0
+  step.other: calls=1 cpu_ms=2.6 items=0
+  step.place: calls=1 cpu_ms=0.4 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.1 items=0
+  query.volume_centre: calls=1 cpu_ms=0.6 items=12
+  read.display: calls=1 cpu_ms=0.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.4 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.5
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=48000.000 triangles=24 time_ms=17.492 process_cpu_ms=18.1
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=48000.000 triangles=24 time_ms=0.312 process_cpu_ms=0.3
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs:141:17 - text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0
+[solid-engine] mesh volume=24000.000 triangles=12 time_ms=0.072 process_cpu_ms=0.2
+[solid-exact] Box 1
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=2 cpu_ms=0.0 items=0
+  read.entities: calls=2 cpu_ms=0.8 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=2 cpu_ms=0.1 items=0
+  query.volume_centre: calls=2 cpu_ms=0.6 items=12
+  read.display: calls=2 cpu_ms=0.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=2 cpu_ms=0.6 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Box 1
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+ phase display_properties: engine_cpu_ms=0.0
+ phase mesh: engine_cpu_ms=0.0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=24000.000 triangles=12 time_ms=42.087 process_cpu_ms=8.8
+[solid-engine] mesh volume=24000.000 triangles=12 time_ms=0.018 process_cpu_ms=0.0
+[solid-exact] Base
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.3 items=6
+  read.display: calls=1 cpu_ms=0.3 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=24000.000 triangles=12 time_ms=2.228 process_cpu_ms=1.8
+[solid-exact] Base
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.3 items=6
+  read.display: calls=1 cpu_ms=0.4 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

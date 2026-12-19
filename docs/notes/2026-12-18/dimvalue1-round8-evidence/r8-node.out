@@ -1,0 +1,92 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.65s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 185 chars, 2 lines at 1320: Distance 1 = 44 mm. Sketch 1 has 188 degrees of freedom left. Circle 2 can still change radius. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-67685-0/cell.solid
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+[bar-longest] 186 chars, 2 lines at 1320: Distance 1 = 44 mm. Sketch 1 has 188 degrees of freedom left. Circle 2 can still change radius. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-67685-11/cell.solid
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends/wait/press/input/senders.rs:41:29:
+Size needs a live node
+RED Value Save second=false: the cell failed: Size needs a live node
+RED Value Save second=true: the cell failed: Size needs a live node
+RED Value Shortcut second=false: the cell failed: Size needs a live node
+RED Value Shortcut second=true: the cell failed: Size needs a live node
+RED Size Save second=false: the cell failed: Size needs a live node
+RED Size Save second=true: the cell failed: Size needs a live node
+RED Size Shortcut second=false: the cell failed: Size needs a live node
+RED Size Shortcut second=true: the cell failed: Size needs a live node
+CELLS BN seven Save: 8 made, 8 red
+
+thread 'dimensions::ask_ends::wait::press::input::senders::bn_seven_save' (290443217) panicked at app/src/dimensions/ask_ends.rs:100:5:
+BN seven Save: 8 of 8 cells red
+test dimensions::ask_ends::wait::press::input::senders::bn_seven_save ... FAILED
+
+failures:
+
+failures:
+    dimensions::ask_ends::wait::press::input::senders::bn_seven_save
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1501 filtered out; finished in 1.97s
+
+error: test failed, to rerun pass `-p solid --bin solid`
