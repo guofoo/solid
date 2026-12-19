@@ -92,10 +92,17 @@ pub(crate) mod shown {
     pub(crate) fn section_offset(offset: f64) -> String { field_number(offset) }
 }
 
-/// A measure of an exact body that can be off by `error` (mm, mm2, mm3, g): written only to the
-/// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
-pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
-    show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
+/// A body or face measure, or a centre coordinate with its axis span.
+/// The engine decides whether the written step leaves a digit (N-425).
+pub(crate) fn measure_text(measure: solid_engine::Bounded, span: Option<f64>) -> Option<String> {
+    measure.readable(span).map(show_number)
+}
+
+/// The same edge is named on hover and on the first Measure pick.
+pub(crate) fn edge_length(value: f64, approximate: bool) -> String {
+    let qualifier = if approximate { "about " } else { "" };
+    measure_text(solid_engine::Bounded { value, error: 0. }, None)
+        .map_or_else(|| "length unavailable".into(), |n| format!("{qualifier}{n} mm"))
 }
 
 /// A measure of the geometry without the solver's noise: rounded to the model's smallest
@@ -540,6 +547,8 @@ pub(crate) struct EditStatus {
     pub(crate) holds: crate::health::Holds,
     /// The words of a tool the command left ("Fillet cancelled"), after the command's own.
     pub(crate) visit: Option<String>,
+    /// Whose figures Properties shows for a failed selection.
+    pub(crate) stock: Option<String>,
     pub(crate) health: Vec<crate::health::RowPiece>,
     /// The receipt's own row's full count, as the tree shows it (N-165, point 4).
     pub(crate) notices: Vec<String>,
@@ -552,7 +561,7 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, refused_hidden_row: None, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
+        Self { revision, answer, refused_hidden_row: None, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, stock: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
@@ -566,7 +575,7 @@ impl EditStatus {
 
     pub(crate) fn last_answer(&self) -> String {
         let hint = (self.holds.hint && !self.follows()).then_some(crate::health::DELETE_HINT);
-        refresh::join_status(&[Some(self.answer.as_str()), self.idle_words.as_deref(), hint, self.visit.as_deref()].into_iter().flatten().collect::<Vec<_>>())
+        refresh::join_status(&[Some(self.answer.as_str()), self.idle_words.as_deref(), hint, self.visit.as_deref(), self.stock.as_deref()].into_iter().flatten().collect::<Vec<_>>())
     }
 
     pub(crate) fn message(&self) -> String {

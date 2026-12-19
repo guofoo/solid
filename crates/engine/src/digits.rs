@@ -102,6 +102,8 @@ pub(crate) struct Walls {
 /// the mesh is made (`display::facet_shortfall`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Facets {
+    pub(crate) finish: crate::finish_spread::FinishSpread,
+    pub(crate) sag: P3,
     pub(crate) sides: [FacetSide; 2],
     pub(crate) walls: Walls,
     pub(crate) area: f64,
@@ -113,7 +115,7 @@ impl Facets {
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
         let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
         let w = -self.walls.offset;
-        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread)
+        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread + self.finish.volume)
     }
 }
 
@@ -312,6 +314,38 @@ impl Mesh {
         Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
+    /// Separation of the two supporting planes of the evaluated
+    /// triangles. Translation cancels, even far from the origin.
+    pub fn shown_span(&self, axis: P3) -> f64 {
+        let [lo, hi] = self.facet_bounds;
+        for i in 0..3 {
+            if axis[i].abs() == 1. && axis[(i+1)%3] == 0. && axis[(i+2)%3] == 0. {
+                return hi[i]-lo[i];
+            }
+        }
+        let mut lower = f64::INFINITY;
+        let mut upper = f64::NEG_INFINITY;
+        for p in &self.source_positions {
+            let d = (p[0]-lo[0])*axis[0] + (p[1]-lo[1])*axis[1] + (p[2]-lo[2])*axis[2];
+            lower = lower.min(d);
+            upper = upper.max(d);
+        }
+        upper - lower
+    }
+
+    /// Widths in the body's own frame. Two ends can each miss by a
+    /// facet's sag and the sketch miss. Use the original double bounds.
+    pub fn shown_size(&self, sketch_miss: f64) -> [Bounded; 3] {
+        let [lo, hi] = self.exact_bounds.unwrap_or(self.facet_bounds);
+        let facets = self.facets.unwrap_or_default();
+        std::array::from_fn(|i| Bounded {
+            value: hi[i] - lo[i],
+            error: if self.exact { 0. } else {
+                2. * (facets.sag[i] + sketch_miss.max(self.projected_miss)) + facets.finish.span[i]
+            },
+        })
+    }
+
     /// The area (mm2) as the window writes it, with how far it can be off ([`Mesh::shown_volume`]).
     pub fn shown_area(&self, sketch_miss: f64) -> Bounded {
         let (_, from_sketch) = self.sketch_spread(sketch_miss);
@@ -319,7 +353,7 @@ impl Mesh {
             return Bounded { value: self.area, error: error + from_sketch };
         }
         let facets = self.facets.unwrap_or_default();
-        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+        Bounded { value: self.area + facets.area, error: facets.area_size + facets.finish.area + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
     /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:
@@ -373,16 +407,20 @@ impl Mesh {
     }
 }
 
+// The uncertainty alone, before the display's decimal limit.
+fn doubt_step(error: f64) -> f64 {
+    if error > 0. && error.is_finite() {
+        10f64.powf((2. * error).log10().ceil())
+    } else {
+        0.
+    }
+}
+
 /// The step a number that can be off by `error` is written to: the smallest power of ten, and
 /// no finer than 0.001, that is at least twice the error. A number rounded to it is within
 /// one step of the truth.
 pub fn shown_step(error: f64) -> f64 {
-    const FINEST: f64 = 1e-3;
-    if !(error.is_finite() && error > 0.) {
-        return FINEST;
-    }
-    let step = 10f64.powf((2. * error).log10().ceil());
-    step.max(FINEST)
+    doubt_step(error).max(1e-3)
 }
 
 /// `value` rounded to the step [`shown_step`] gives for `error`.
@@ -392,6 +430,22 @@ pub fn rounded_within(value: f64, error: f64) -> f64 {
         return value;
     }
     (value / step).round() * step
+}
+
+impl Bounded {
+    /// N-425. A positive measure has to survive rounding, including the
+    /// writer's final three decimal places. For a centre coordinate zero
+    /// is meaningful, but a step spanning the entire axis is not.
+    /// Pass the unrounded span on that axis for a coordinate only.
+    pub fn readable(self, axis_span: Option<f64>) -> Option<f64> {
+        let value = self.shown();
+        if !self.error.is_finite() || !value.is_finite() { return None; }
+        let kept = match axis_span {
+            Some(span) => doubt_step(self.error) < span,
+            None => value >= shown_step(0.) / 2.,
+        };
+        kept.then_some(value)
+    }
 }
 
 #[cfg(test)]

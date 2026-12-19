@@ -420,6 +420,13 @@ pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
 // For convex primitives the inward half-spaces bound the cavity. Test them
 // before offsetting: a kernel can trim crossed offset planes into a solid again.
 pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]) -> Result<(), BuildError> {
+    // Both evaluators enter here. A wall outside the verified range
+    // cannot be rescued by falling back to a mesh (N-443).
+    if !crate::exact::supported_length(thickness) {
+        return Err(BuildError::new(format!(
+            "A Shell wall must be 0.05 to 100000 mm. This wall is {thickness} mm."
+        )));
+    }
     let mut normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
     loop {
         match source {
@@ -457,8 +464,14 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]
     if closed { Err(BuildError::new("The wall is too thick to leave a cavity. Reduce its thickness.")) } else { Ok(()) }
 }
 
+mod closure;
+use closure::closed;
+
 /// Compare in a local frame so translating a thin shell does not change the result.
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+    if !closed(shell) {
+        return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
+    }
     let origin = source.bounding_box().min;
     let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
         let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
@@ -468,3 +481,6 @@ pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), Buil
     if material > 0. && material < volume(source) { return Ok(()); }
     Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
 }
+
+#[cfg(test)]
+mod seams;
