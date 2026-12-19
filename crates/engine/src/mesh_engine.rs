@@ -797,11 +797,35 @@ fn lower(
             }
             let source = lower(graph, body, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let (node, uncertain) = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
-            let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+            let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
+            crate::finish::check_blend_body(&result, &blend.chains, *size, round)?;
+            for step in &blend.steps {
+                let mut tool_vols = Vec::with_capacity(step.tools.len());
+                for &t in &step.tools {
+                    let tm = engine.evaluator.mesh(graph, t, Some(stop)).map_err(|e| build_error(graph, e))?;
+                    let v = makepad_csg_mesh::volume::mesh_volume(&tm);
+                    if !v.is_finite() || v <= 0. {
+                        let tool = if round { "fillet" } else { "chamfer" };
+                        return Err(crate::finish::mesh_finish_error(format!(
+                            "The {size} mm {tool} cutter did not form a valid solid."
+                        )));
+                    }
+                    tool_vols.push(v);
+                }
+                let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
+                let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
+                crate::mesh_boolean::check_volume(
+                    step.mode,
+                    makepad_csg_mesh::volume::mesh_volume(&stock_m),
+                    &tool_vols,
+                    makepad_csg_mesh::volume::mesh_volume(&res_m),
+                )
+                .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
+            }
             let change = crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
-            if uncertain { picks.spread.blend(&mesh, &result, change); }
-            return Ok(node);
+            if blend.uncertain { picks.spread.blend(&mesh, &result, change); }
+            return Ok(blend.node);
         }
         Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {
             positive("hole diameter", *diameter)?;

@@ -284,6 +284,189 @@ fn surface_bounds(mesh: &TriMesh) -> (P3, P3) {
     (lo, hi)
 }
 
+pub(super) struct BlendStep {
+    pub(super) mode: BoolMode,
+    pub(super) stock: NodeId,
+    pub(super) tools: Vec<NodeId>,
+    pub(super) result: NodeId,
+}
+
+pub(super) struct Blend {
+    pub(super) node: NodeId,
+    pub(super) uncertain: bool,
+    pub(super) steps: Vec<BlendStep>,
+    pub(super) chains: Vec<cad::EdgeChain>,
+}
+
+pub(super) fn mesh_finish_error(message: String) -> BuildError {
+    BuildError {
+        kind: crate::BuildErrorKind::MeshFinish,
+        ..BuildError::new(message)
+    }
+}
+
+fn point_triangle_dist2(p: P3, a: P3, b: P3, c: P3) -> f64 {
+    let ab = sub(b, a);
+    let ac = sub(c, a);
+    let ap = sub(p, a);
+    let d1 = dot(ab, ap);
+    let d2 = dot(ac, ap);
+    if d1 <= 0. && d2 <= 0. {
+        return dot(ap, ap);
+    }
+    let bp = sub(p, b);
+    let d3 = dot(ab, bp);
+    let d4 = dot(ac, bp);
+    if d3 >= 0. && d4 <= d3 {
+        return dot(bp, bp);
+    }
+    let vc = d1 * d4 - d3 * d2;
+    if vc <= 0. && d1 >= 0. && d3 <= 0. {
+        let v = d1 / (d1 - d3);
+        let d = sub(p, [a[0] + v * ab[0], a[1] + v * ab[1], a[2] + v * ab[2]]);
+        return dot(d, d);
+    }
+    let cp = sub(p, c);
+    let d5 = dot(ab, cp);
+    let d6 = dot(ac, cp);
+    if d6 >= 0. && d5 <= d6 {
+        return dot(cp, cp);
+    }
+    let vb = d5 * d2 - d1 * d6;
+    if vb <= 0. && d2 >= 0. && d6 <= 0. {
+        let w = d2 / (d2 - d6);
+        let d = sub(p, [a[0] + w * ac[0], a[1] + w * ac[1], a[2] + w * ac[2]]);
+        return dot(d, d);
+    }
+    let va = d3 * d6 - d5 * d4;
+    if va <= 0. && (d4 - d3) >= 0. && (d5 - d6) >= 0. {
+        let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+        let d = sub(
+            p,
+            [b[0] + w * (c[0] - b[0]), b[1] + w * (c[1] - b[1]), b[2] + w * (c[2] - b[2])],
+        );
+        return dot(d, d);
+    }
+    let denom = 1. / (va + vb + vc);
+    let v = vb * denom;
+    let w = vc * denom;
+    let q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+    let d = sub(p, q);
+    dot(d, d)
+}
+
+fn mesh_distance_below(mesh: &TriMesh, p: P3, limit: f64) -> bool {
+    let limit2 = limit * limit;
+    for t in &mesh.triangles {
+        let [a, b, c] = t.map(|i| {
+            let v = mesh.vertices[i as usize];
+            [v.x, v.y, v.z]
+        });
+        let mut outside = false;
+        for k in 0..3 {
+            let lo = a[k].min(b[k]).min(c[k]);
+            let hi = a[k].max(b[k]).max(c[k]);
+            if p[k] < lo - limit || p[k] > hi + limit {
+                outside = true;
+                break;
+            }
+        }
+        if outside {
+            continue;
+        }
+        if point_triangle_dist2(p, a, b, c) < limit2 {
+            return true;
+        }
+    }
+    false
+}
+
+fn chain_still_on_mesh(mesh: &TriMesh, c: &cad::EdgeChain, size: f64, round: bool) -> bool {
+    let mut segs = Vec::with_capacity(c.segment_normals.len());
+    let mut total = 0.;
+    for ((a, b), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
+        let d = sub(b, a);
+        let len = dot(d, d).sqrt();
+        if len <= 1e-12 {
+            continue;
+        }
+        let mid = [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.5 * (a[2] + b[2])];
+        let s_mid = total + 0.5 * len;
+        total += len;
+        segs.push((mid, s_mid, n1, n2));
+    }
+    if segs.is_empty() {
+        return false;
+    }
+    let setback = if round { size * (0.5 * c.bend_deg.to_radians()).tan() } else { size };
+    let interior: Vec<_> = if c.closed {
+        segs.iter().collect()
+    } else {
+        let margin = (0.5 * setback).min(0.25 * total);
+        let kept: Vec<_> = segs
+            .iter()
+            .filter(|(_, s, _, _)| *s >= margin && *s <= total - margin)
+            .collect();
+        if kept.is_empty() {
+            let target = 0.5 * total;
+            let best = segs
+                .iter()
+                .min_by(|a, b| (a.1 - target).abs().total_cmp(&(b.1 - target).abs()))
+                .unwrap();
+            vec![best]
+        } else {
+            kept
+        }
+    };
+    let n = interior.len();
+    let sample_count = n.min(16);
+    for k in 0..sample_count {
+        let idx = if sample_count == 1 {
+            0
+        } else {
+            k * (n - 1) / (sample_count - 1)
+        };
+        let &(mid, _, n1, n2) = interior[idx];
+        let local_bend = n1.dot(n2).clamp(-1., 1.).acos();
+        let bend = if local_bend > 1e-4 { local_bend } else { c.bend_deg.to_radians() };
+        let half = 0.5 * bend;
+        let expected = if round {
+            size * (1. / half.cos().max(1e-6) - 1.)
+        } else {
+            size * half.sin()
+        };
+        let thresh = (0.05 * expected).clamp(1e-5, 1e-2);
+        if mesh_distance_below(mesh, mid, thresh) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Check (A): a triangle finish is shown only if the result is a closed manifold body
+/// and each picked chain is no longer sitting unchanged on it.
+pub(super) fn check_blend_body(
+    result: &TriMesh,
+    chains: &[cad::EdgeChain],
+    size: f64,
+    round: bool,
+) -> Result<(), BuildError> {
+    let tool = if round { "fillet" } else { "chamfer" };
+    if !crate::shell::closed(result) {
+        return Err(mesh_finish_error(format!(
+            "The {size} mm {tool} could not be closed as a solid body."
+        )));
+    }
+    for c in chains {
+        if chain_still_on_mesh(result, c, size, round) {
+            return Err(mesh_finish_error(format!(
+                "The {size} mm {tool} did not change one of the selected edges."
+            )));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, round: bool) -> Result<P3, BuildError> {
     let (lo, hi) = surface_bounds(source);
     let (new_lo, new_hi) = surface_bounds(result);
@@ -308,7 +491,7 @@ pub(super) fn blend(
     size: f64,
     round: bool,
     stop: &dyn Fn() -> bool,
-) -> Result<(NodeId, bool), BuildError> {
+) -> Result<Blend, BuildError> {
     let what = if round { "fillet" } else { "chamfer" };
     let bb = mesh.bounding_box();
     let diagonal = (bb.max - bb.min).length();
@@ -351,12 +534,13 @@ pub(super) fn blend(
             return Err(BuildError::new("Build cancelled."));
         }
         if let Some(body) = rounded_box(g, mesh, &chains[0], size)? {
-            return Ok((body, false));
+            return Ok(Blend { node: body, uncertain: false, steps: Vec::new(), chains });
         }
     }
     let tol = crate::sketch::tolerance();
     let mut cuts = Vec::new();
     let mut fills = Vec::new();
+    let mut chosen_chains = Vec::new();
     for (i, c) in chains.iter().enumerate().filter(|(i, _)| chosen[*i]) {
         if stop() {
             return Err(BuildError::new("Build cancelled."));
@@ -379,8 +563,10 @@ pub(super) fn blend(
         } else {
             cuts.push(node);
         }
+        chosen_chains.push(c.clone());
     }
     let mut body = source;
+    let mut steps = Vec::new();
     for (mode, tools) in [(BoolMode::Difference, cuts), (BoolMode::Union, fills)] {
         if let Some((&a, rest)) = tools.split_first() {
             let tool = if rest.is_empty() {
@@ -388,14 +574,16 @@ pub(super) fn blend(
             } else {
                 push(g, Op::Boolean { mode: BoolMode::Union, a, b: rest.to_vec() })?
             };
-            body = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
+            let next = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
+            steps.push(BlendStep { mode, stock: body, tools, result: next });
+            body = next;
         }
     }
     let parallel_box = round && matches!(g.node(source).op, Op::Box { radius: 0., .. }) && {
         let mut axes = chains.iter().zip(&chosen).filter(|(_, yes)| **yes).map(|(c, _)| c.n1.cross(c.n2));
         axes.next().is_some_and(|axis| axes.all(|other| axis.dot(other).abs() > 1. - 1e-10))
     };
-    Ok((body, !parallel_box))
+    Ok(Blend { node: body, uncertain: !parallel_box, steps, chains: chosen_chains })
 }
 
 // The platform deliberately enlarges its arc to intersect the faces at an
