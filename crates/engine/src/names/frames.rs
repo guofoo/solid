@@ -102,12 +102,11 @@ impl Mesh {
     pub(crate) fn datum_name(&self, name: &PickName) -> PickName {
         let mut name = name.clone();
         if let [face] = name.faces.as_slice() {
-            let slots = face.slots();
             name.fixed_to = self
                 .item_frames
                 .path(face.item)
                 .filter_map(Step::owner)
-                .filter(|id| slots.iter().any(|(item, _)| item == id))
+                .filter(|id| face.placement_slots().any(|(item, _)| item == *id))
                 .collect();
         }
         name
@@ -118,7 +117,9 @@ impl Mesh {
         if name.fixed_to.is_empty() {
             return self.item_frames.get(&face.item).copied();
         }
-        let slots = face.slots();
+        if !name.has_complete_copy_mark() {
+            return None;
+        }
         let mut frame = (IDENTITY, [0.; 3]);
         let mut matched = 0;
         for step in self.item_frames.path(face.item) {
@@ -136,7 +137,7 @@ impl Mesh {
             if !name.fixed_to.contains(&id) {
                 continue;
             }
-            let slot = slots.iter().find(|(item, _)| *item == id)?.1;
+            let slot = face.placement_slots().find(|(item, _)| *item == id)?.1;
             let m = match step {
                 Step::Pattern(_, step, count) => {
                     let index = (1..*count).find(|&i| step.slot(i) == slot)?;
@@ -167,21 +168,19 @@ impl Solid {
         };
         let mut todo = vec![(self, None, None)];
         while let Some((node, mut path, tag)) = todo.pop() {
-            match node {
-                Self::Placed {
-                    solid,
-                    position,
-                    rotation,
-                } => {
-                    path = frames.push(Step::Place(placement_matrix(*position, *rotation)), path);
-                    todo.push((solid, path, tag));
-                    continue;
-                }
-                Self::Tagged { solid, tag } => {
-                    todo.push((solid, path, Some(tag.as_ref())));
-                    continue;
-                }
-                _ => {}
+            if let Self::Placed {
+                solid,
+                position,
+                rotation,
+            } = node
+            {
+                path = frames.push(Step::Place(placement_matrix(*position, *rotation)), path);
+                todo.push((solid.as_ref(), path, tag));
+                continue;
+            }
+            if let Self::Tagged { solid, tag } = node {
+                todo.push((solid.as_ref(), path, Some(tag.as_ref())));
+                continue;
             }
             if let Some(tag) = tag {
                 let mut maker = path;
@@ -197,33 +196,123 @@ impl Solid {
                     maker = frames.push(Step::Drills(drill.clone()), maker);
                 }
                 frames.paths.insert(tag.item, maker);
-                // An Across mirror has already become Place / Mirror / Place.
-                match node {
-                    Self::Mirror { plane, offset, .. } => {
-                        path = frames.push(Step::Mirror(tag.item, *plane, *offset), path)
-                    }
-                    Self::Pattern { step, count, .. } => {
-                        path = frames.push(Step::Pattern(tag.item, *step, *count), path)
-                    }
-                    _ => {}
-                }
             }
+            // The exact builder normally lowers deferred operations first.
+            // A recipe inspected before lowering must still reach its inputs.
             match node {
-                Self::Mirror { solid, .. }
-                | Self::Pattern { solid, .. }
-                | Self::Rib { solid, .. }
+                Self::Tagged { .. } | Self::Placed { .. } => unreachable!("handled above"),
+                Self::Mirror {
+                    solid,
+                    plane,
+                    offset,
+                    ..
+                } => {
+                    // Across has already become Place / Mirror / Place.
+                    if let Some(tag) = tag {
+                        path = frames.push(Step::Mirror(tag.item, *plane, *offset), path);
+                    }
+                    todo.push((solid, path, None));
+                }
+                Self::Pattern { solid, step, count } => {
+                    if let Some(tag) = tag {
+                        path = frames.push(Step::Pattern(tag.item, *step, *count), path);
+                    }
+                    todo.push((solid, path, None));
+                }
+                Self::Rib { solid, .. }
                 | Self::Fillet { solid, .. }
                 | Self::Chamfer { solid, .. }
                 | Self::Shell { solid, .. }
                 | Self::Holes { solid, .. }
-                | Self::Hole { solid, .. } => todo.push((solid, path, None)),
+                | Self::Hole { solid, .. }
+                | Self::DeferredRepeat { solid, .. }
+                | Self::HoleToNext(solid) => todo.push((solid, path, None)),
+                Self::SketchHoles(holes) => todo.push((&holes.stock, path, None)),
+                Self::RadialHole(hole) => todo.push((&hole.stock, path, None)),
+                Self::ExtrudeUntil { stock, tool, .. } => {
+                    todo.push((stock, path, None));
+                    todo.push((tool, path, None));
+                }
                 Self::Boolean { a, tools, .. } => {
                     todo.push((a, path, None));
                     todo.extend(tools.iter().map(|tool| (tool, path, None)));
                 }
-                _ => {}
+                Self::OnFace(on) => {
+                    sketch_inputs(&on.usage, |s| todo.push((s, path, None)));
+                    todo.push((&on.source.recipe, path, None));
+                }
+                Self::OnPlane(on) => {
+                    sketch_inputs(&on.usage, |s| todo.push((s, path, None)));
+                    if let crate::ProjectionFrame::Reference(face) = &on.frame {
+                        sketch_inputs(&face.usage, |s| todo.push((s, path, None)));
+                        todo.push((&face.source.recipe, path, None));
+                    }
+                    for stock in &on.stocks {
+                        todo.push((&stock.source.recipe, path, None));
+                    }
+                }
+                Self::Imported(_)
+                | Self::Embedded(_)
+                | Self::Invalid(_)
+                | Self::Box { .. }
+                | Self::Cylinder { .. }
+                | Self::Sphere { .. }
+                | Self::Torus { .. }
+                | Self::Extrude { .. }
+                | Self::DraftedExtrude { .. }
+                | Self::Sweep { .. }
+                | Self::Loft { .. }
+                | Self::Revolve { .. }
+                | Self::RevolveAbout { .. } => {}
             }
         }
         frames
     }
+}
+
+fn sketch_inputs<'a>(usage: &'a crate::SketchPlaneUse, mut visit: impl FnMut(&'a Solid)) {
+    use crate::SketchPlaneUse::*;
+    let mut pending = vec![usage];
+    while let Some(next) = pending.pop() {
+        match next {
+            Draw => {}
+            Place(solid) | Section { feature: solid, .. } | Mirror { source: solid, .. } => {
+                visit(solid)
+            }
+            Reference { other, usage, .. } => {
+                if let Some(face) = other {
+                    visit(&face.source.recipe);
+                    pending.push(&face.usage);
+                }
+                pending.push(usage);
+            }
+        }
+    }
+}
+
+#[test]
+fn copy_path_before_hole_to_next_resolves_its_depth() {
+    use crate::{FacePick, NodeTag};
+
+    let seed = Solid::Box { size: [10.; 3] }.tagged(NodeTag::new(1, "Box"));
+    let mirror = Solid::Mirror {
+        solid: Box::new(seed),
+        plane: Plane3::Yz,
+        offset: 5.,
+        keep: true,
+    }
+    .tagged(NodeTag::new(2, "Mirror"));
+    let recipe = Solid::HoleToNext(Box::new(Solid::Hole {
+        solid: Box::new(mirror),
+        shape: Default::default(),
+        diameter: 2.,
+        depth: None,
+        at: FacePick {
+            point: [0., 0., 5.],
+            normal: [0., 0., 1.],
+        },
+    }));
+    let frames = recipe.item_frames();
+    let path: Vec<_> = frames.path(1).filter_map(Step::owner).collect();
+    assert_eq!(path, [2], "HoleToNext lost the stock's repeat path");
 }
