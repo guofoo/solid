@@ -11,7 +11,7 @@ pub(crate) fn show_number(v: f64) -> String {
 }
 
 // The original three-decimal tolerance is also used for construction
-// decisions (N-181) and copy names. A finer label must not move a point.
+// decisions (N-181). A finer label must not move a point.
 pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
 
 pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {

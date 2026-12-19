@@ -2,7 +2,7 @@
 
 mod attached;
 
-use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
+use super::{ensure_build_worker, read_value, App, Document, ItemId, PickedPart, Quantity, State, Tool};
 use makepad_widgets::*;
 use std::sync::Arc;
 use solid_engine::{BuildError, Engine, Job, Mesh, PickName, RepeatReference, RepeatReferenceKind, Solid};

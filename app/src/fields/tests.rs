@@ -113,6 +113,19 @@ mod dimensions_from_geometry {
         (q[0] - p[0]).hypot(q[1] - p[1])
     }
 
+    // A dimension made from a measurement stores the rounded value.
+    // A typed dimension can keep more digits than its field shows.
+    #[test]
+    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.inputs().rows()[0];
+        s.doc.sketch_add(id, Outline::Rect { center: [0.; 2], size: [19.98765432109, 10.] }).unwrap();
+        let k = press(&mut s, &[Pick::Curve(1)]);
+        assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.987654));
+        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.987654".to_string())]);
+    }
+
     #[test]
     fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places() {
         assert_eq!(without_noise(19.999999998), 20.);
