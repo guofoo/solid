@@ -178,11 +178,8 @@ impl State {
         let id = holds.failure?;
         if self.properties_row() != Some((id, false)) { return None; }
         let part = rows.iter().find(|r| r.id == id && !r.heading && r.mark == Mark::Failed)?.part;
-        // With several failures, the part's own sentence below already
-        // identifies what survived at its root.
-        if rows.iter().any(|r| r.part == part && r.id != id && !r.heading && r.mark == Mark::Failed) {
-            return None;
-        }
+        // The part summary names the surviving root. Properties may
+        // instead be measuring the stock at an earlier failed row.
         let history = self.history.part_containing(id)?;
         history.rows.get(&id)?.mesh.as_ref()?;
         let shown = Self::shown_row(&self.doc, id, history)?;

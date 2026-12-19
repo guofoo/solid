@@ -22,12 +22,14 @@ pub(super) struct BodyMeasures {
     pub(super) volume: solid_engine::Bounded,
     area: solid_engine::Bounded,
     centre: (P3, f64),
+    // A cached nested measure may be turned after evaluation.
+    approximate: Option<std::sync::Arc<Mesh>>,
 }
 
 impl BodyMeasures {
     /// The measures of `mesh`, a body built from sketches that miss their own dimensions by up
     /// to `sketch_miss` mm (`Document::sketch_miss`).
-    pub(super) fn from_mesh(mesh: &Mesh, sketch_miss: f64) -> Self {
+    pub(super) fn from_mesh(mesh: &std::sync::Arc<Mesh>, sketch_miss: f64) -> Self {
         Self {
             exact: mesh.exact, hole_counts: mesh.hole_counts.clone(), finish_runs: mesh.finish_runs.clone(), combination: mesh.combination, left_out: mesh.left_out.clone(),
             unheld_ends: mesh.unheld_ends.clone(),
@@ -36,6 +38,7 @@ impl BodyMeasures {
             volume: mesh.shown_volume(sketch_miss),
             area: mesh.shown_area(sketch_miss),
             centre: mesh.shown_centre(sketch_miss),
+            approximate: (!mesh.exact).then(|| mesh.clone()),
         }
     }
 
@@ -46,7 +49,7 @@ impl BodyMeasures {
     }
 
     pub(super) fn size_and_volume(&self) -> String {
-        let [x, y, z] = self.size.map(|side| measure_text(side, None).unwrap_or_else(|| "unavailable".into()));
+        let [x, y, z] = self.size.map(|side| measure_text(side, None).unwrap_or_else(|| "—".into()));
         let prefix = if self.exact { "" } else { "about " };
         let volume = match measure_text(self.volume, None) {
             Some(value) if self.exact => format!("volume {value} mm3"),
@@ -68,17 +71,18 @@ impl BodyMeasures {
             None => "area unavailable".into(),
         };
         if !self.has_volume() { return format!("{area}{suffix}"); }
-        // Centre coordinates are in world axes. Project the unrounded
-        // body box into that same frame, without its translation.
         let point = apply(world, self.centre.0);
         let coordinates = [0, 1, 2].map(|i| {
-            let span = (0..3).map(|j| world[i][j].abs() * self.size[j].value).sum();
+            // Only an approximate body's doubt can exhaust a coordinate.
+            // An exact centre keeps its normal display rounding.
+            let [x,y,z,_] = world[i];
+            let span = self.approximate.as_ref().map_or(f64::INFINITY, |mesh| mesh.shown_span([x,y,z]));
             measure_text(Bounded { value: point[i], error: self.centre.1 }, Some(span))
         });
         if coordinates.iter().all(Option::is_none) {
             return format!("{area}, centre unavailable{suffix}");
         }
-        let [x, y, z] = coordinates.map(|v| v.unwrap_or_else(|| "unavailable".into()));
+        let [x, y, z] = coordinates.map(|v| v.unwrap_or_else(|| "—".into()));
         format!("{area}, centre ({x}, {y}, {z}){suffix}")
     }
 }

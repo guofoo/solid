@@ -155,3 +155,11 @@ fn closure_belongs_to_the_triangles() {
     }
     assert!(bad.is_empty(), "mesh, scale, wrong orders: {bad:?}");
 }
+
+#[test]
+fn wall_range_includes_both_endpoints() {
+    let block = Solid::Box { size: [300000.; 3] };
+    for wall in [0.05, 100000.] {
+        check_cavity(&block, wall, &[]).unwrap();
+    }
+}

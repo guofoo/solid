@@ -453,13 +453,21 @@ fn slit_centres_and_doubt_below_display_precision() {
                 )
                 .unwrap();
             assert_eq!(m.exact, !forced);
+            if !forced && h == 100. {
+                // Even a large numerical allowance on an exact thin slice
+                // changes rounding only. It never exhausts the coordinate.
+                let mut measures = BodyMeasures::from_mesh(&m, 0.);
+                measures.centre.1 = 0.0004;
+                let text = measures.area_and_centre(&d.world_matrix(i));
+                assert!(text.contains("centre (-5, 12, 0)"), "{text}");
+            }
             let [line, _, note] = read(Document::from_json(&d.to_json()).unwrap(), i, m);
             // Slice4 on the forced mesh has a .001 uncertainty step on X.
-            if forced && h==100. {
-                assert!(note.contains("centre (—, 12, 0)"),"{note}");
+            if forced && h == 100. {
+                assert!(note.contains("centre (—, 12, 0)"), "{note}");
                 continue;
             }
-            if !note.contains("centre (-5, 12, 0)") && !note.contains("centre (-4.999, 12, 0)")
+            if !note.contains(if w < 0.001 { "centre (-5, 12, 0)" } else { "centre (-4.999, 12, 0)" })
                 || w < 0.0005 && !line.contains("— x")
             {
                 bad.push(format!("{w} {line} {note}"));

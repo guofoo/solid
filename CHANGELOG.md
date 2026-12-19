@@ -11,15 +11,30 @@ finish changed. A copy or a later cut keeps that allowance. The sizes
 also say only as much as the triangles can tell us. If the volume is
 unavailable, you can still read the area when it is known. A Shell whose
 walls do not close asks you to change the thickness or the opening.
-A short edge on a small part no longer makes a closed Shell fail.
-When a failed selection leaves the previous body in Properties, the
-status bar names that body.
+Shell accepts walls from 0.05 to 100000 mm. Thinner walls used to build
+approximately, sometimes with missing or extra material. Even a thinner
+wall that came out right now fails. Its saved feature stays in the file.
+Select a failed feature and the bar names the body measured in Properties,
+even when several features failed.
 
 If rounding would turn a positive measurement into zero, Solid leaves
-it out or says it is unavailable. The centre can keep some coordinates
-even when others are unavailable, as on a thin plate.
+it out or says it is unavailable. This includes an edge length and the
+total length of selected edges. A dash (—) marks a missing size or centre
+coordinate. Turning a thin part can change which centre coordinates
+are useful. An exact centre keeps all three.
 
 **Still open**
+
+- An approximate Shell is checked for gaps. We compared measurements
+  with hand calculations on nine kinds of test part. Other shapes still
+  depend on the platform cutting the cavity correctly. For example,
+  a 5 mm wall on a 20 × 24 × 12 mm box open at both ends can fail on
+  the approximate route even though a cavity fits.
+- The gap check can miss a notch shallower than five billionths of the
+  longest side. In tests with artificial meshes it can also accept a
+  reversed inner solid or coincident opposite faces inside a larger body.
+- When a different part is selected, the failure summary can still say
+  which body survived in the failed part.
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
   the whole change the finish made. That can cost useful digits. An area
@@ -368,14 +383,6 @@ A sketch saved as fixed stays fixed.
   order of the two sections can come out the other way round than for the same picks
   a moment later. The body and its volume are the same; which cap is the first
   section's, and so the names of the sides, follow the order (`loftorder1`, N-398).
-- A finish on a body that is still approximate (a Loft from a circle to a rectangle,
-  or of three sections) can show a volume with more digits than it holds: a Shell on
-  an approximate Loft read "about 5738.99 mm³" where the exact build of the same shape
-  gives 5012.094. And a Chamfer on an approximate body is cut with the same setback
-  on both faces, where on an exact body the setback follows the angle between them,
-  so one saved Chamfer is two slightly different shapes by whether its body is exact
-  (10891.782 against 10888.945 mm³ on a tapered block). As before this change
-  (`aboutdigits1`, N-400).
 
 **A Loft's sides have names** (`loftnames1`, decisions N-315, N-319, N-349)
 

@@ -331,6 +331,13 @@ pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
 // For convex primitives the inward half-spaces bound the cavity. Test them
 // before offsetting: a kernel can trim crossed offset planes into a solid again.
 pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]) -> Result<(), BuildError> {
+    // Both evaluators enter here. A wall outside the verified range
+    // cannot be rescued by falling back to a mesh (N-443).
+    if !crate::exact::supported_length(thickness) {
+        return Err(BuildError::new(format!(
+            "A Shell wall must be 0.05 to 100000 mm. This wall is {thickness} mm."
+        )));
+    }
     let mut normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
     loop {
         match source {

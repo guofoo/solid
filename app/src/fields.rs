@@ -75,6 +75,13 @@ pub(crate) fn measure_text(measure: solid_engine::Bounded, span: Option<f64>) ->
     measure.readable(span).map(show_number)
 }
 
+/// The same edge is named on hover and on the first Measure pick.
+pub(crate) fn edge_length(value: f64, approximate: bool) -> String {
+    let qualifier = if approximate { "about " } else { "" };
+    measure_text(solid_engine::Bounded { value, error: 0. }, None)
+        .map_or_else(|| "length unavailable".into(), |n| format!("{qualifier}{n} mm"))
+}
+
 /// A stored number in full, as a person edits it: every digit the file holds, where the
 /// labels show three decimals ([`show_number`]).
 pub(crate) fn full_number(v: f64) -> String {

@@ -394,7 +394,7 @@ fn every_bounded_writer_has_a_digit_table() {
                 function = name.split('(').next().unwrap();
             }
             let compact = line.split_whitespace().collect::<String>();
-            for token in ["measure_text(", ".readable(", "rounded_within(", ".shown(", "show_within("] {
+            for token in ["measure_text(", "fields::edge_length(", ".readable(", "rounded_within(", ".shown(", "show_within("] {
                 if compact.contains(&format!("fn{token}")) { continue; }
                 for _ in compact.match_indices(token) {
                     sites.push(format!("{} {function} {token}",file.display()));
@@ -417,7 +417,9 @@ fn every_bounded_writer_has_a_digit_table() {
         "app/src/mass_properties.rs area_and_centre measure_text(", // area
         "app/src/mass_properties.rs area_and_centre measure_text(", // centre
         "app/src/mass_properties.rs body_mass measure_text(",
-        "app/src/parts.rs part_caption measure_text(", // edge
+        "app/src/fields.rs edge_length measure_text(",
+        "app/src/parts.rs part_caption fields::edge_length(",
+        "app/src/measurement.rs measurement_point fields::edge_length(",
         "app/src/parts.rs part_caption measure_text(", // face
         "app/src/parts.rs picked_note measure_text(", // both totals
     ];

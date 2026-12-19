@@ -277,6 +277,25 @@ impl Mesh {
         Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
+    /// Separation of the two supporting planes of the evaluated
+    /// triangles. Translation cancels, even far from the origin.
+    pub fn shown_span(&self, axis: P3) -> f64 {
+        let [lo, hi] = self.facet_bounds;
+        for i in 0..3 {
+            if axis[i].abs() == 1. && axis[(i+1)%3] == 0. && axis[(i+2)%3] == 0. {
+                return hi[i]-lo[i];
+            }
+        }
+        let mut lower = f64::INFINITY;
+        let mut upper = f64::NEG_INFINITY;
+        for p in &self.source_positions {
+            let d = (p[0]-lo[0])*axis[0] + (p[1]-lo[1])*axis[1] + (p[2]-lo[2])*axis[2];
+            lower = lower.min(d);
+            upper = upper.max(d);
+        }
+        upper - lower
+    }
+
     /// Widths in the body's own frame. Two ends can each miss by a
     /// facet's sag and the sketch miss. Use the original double bounds.
     pub fn shown_size(&self, sketch_miss: f64) -> [Bounded; 3] {
@@ -351,16 +370,20 @@ impl Mesh {
     }
 }
 
+// The uncertainty alone, before the display's decimal limit.
+fn doubt_step(error: f64) -> f64 {
+    if error > 0. && error.is_finite() {
+        10f64.powf((2. * error).log10().ceil())
+    } else {
+        0.
+    }
+}
+
 /// The step a number that can be off by `error` is written to: the smallest power of ten, and
 /// no finer than 0.001, that is at least twice the error. A number rounded to it is within
 /// one step of the truth.
 pub fn shown_step(error: f64) -> f64 {
-    const FINEST: f64 = 1e-3;
-    if !(error.is_finite() && error > 0.) {
-        return FINEST;
-    }
-    let step = 10f64.powf((2. * error).log10().ceil());
-    step.max(FINEST)
+    doubt_step(error).max(1e-3)
 }
 
 /// `value` rounded to the step [`shown_step`] gives for `error`.
@@ -381,7 +404,7 @@ impl Bounded {
         let value = self.shown();
         if !self.error.is_finite() || !value.is_finite() { return None; }
         let kept = match axis_span {
-            Some(span) => shown_step(self.error) < span,
+            Some(span) => doubt_step(self.error) < span,
             None => value >= shown_step(0.) / 2.,
         };
         kept.then_some(value)

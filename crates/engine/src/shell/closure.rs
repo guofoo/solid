@@ -93,7 +93,8 @@ impl Sheets {
                 return false;
             }
         }
-        uses.iter().all(|&(a, b, sheet)| uses.contains(&(b, a, sheet)))
+        uses.iter()
+            .all(|&(a, b, sheet)| uses.contains(&(b, a, sheet)))
     }
 }
 
@@ -113,32 +114,56 @@ fn weld(mesh: &TriMesh, exact: &[usize], edges: &mut [Edge], reach: f64) -> bool
     }
     let origin = mesh.bounding_box().min;
     let mut cells = HashMap::<[i64; 3], Vec<usize>>::new();
-    let mut found = HashMap::new();
-    let mut vertex = |i: usize| {
-        *found.entry(i).or_insert_with(|| {
-            let p = mesh.vertices[i];
-            let v = p - origin;
-            let [x, y, z] = [v.x, v.y, v.z].map(|c| (c / reach).floor() as i64);
-            for a in x - 1..=x + 1 {
-                for b in y - 1..=y + 1 {
-                    for c in z - 1..=z + 1 {
-                        if let Some(bucket) = cells.get(&[a, b, c]) {
-                            for &j in bucket {
-                                if p.distance(mesh.vertices[j]) <= reach && !distinct.contains(&(i.min(j), i.max(j))) {
-                                    return j;
+    // Every close neighbour must belong to the same group, and every
+    // member of that group must be a neighbour. A-B-C with A too far
+    // from C therefore fails in any order. Pick representatives by
+    // position so that splitting a remaining T is independent of ids.
+    let mut ends: Vec<_> = edges.iter().flat_map(|&(a, b, _)| [a, b]).collect();
+    ends.sort_unstable_by(|&a, &b| {
+        let (p, q) = (mesh.vertices[a], mesh.vertices[b]);
+        p.x.total_cmp(&q.x)
+            .then(p.y.total_cmp(&q.y))
+            .then(p.z.total_cmp(&q.z))
+    });
+    ends.dedup();
+    let mut group = HashMap::new();
+    let mut sizes = HashMap::<usize, usize>::new();
+    for i in ends {
+        let p = mesh.vertices[i];
+        let v = p - origin;
+        let [x, y, z] = [v.x, v.y, v.z].map(|c| (c / reach).floor() as i64);
+        let mut root = i;
+        let mut near = 0;
+        for a in x - 1..=x + 1 {
+            for b in y - 1..=y + 1 {
+                for c in z - 1..=z + 1 {
+                    if let Some(bucket) = cells.get(&[a, b, c]) {
+                        for &j in bucket {
+                            if p.distance(mesh.vertices[j]) <= reach
+                                && !distinct.contains(&(i.min(j), i.max(j)))
+                            {
+                                if near != 0 && root != group[&j] {
+                                    return false;
                                 }
+                                root = group[&j];
+                                near += 1;
                             }
                         }
                     }
                 }
             }
-            cells.entry([x, y, z]).or_default().push(i);
-            i
-        })
-    };
+        }
+        let size = sizes.entry(root).or_default();
+        if near != *size {
+            return false;
+        }
+        *size += 1;
+        group.insert(i, root);
+        cells.entry([x, y, z]).or_default().push(i);
+    }
     for (a, b, _) in edges {
-        *a = vertex(*a);
-        *b = vertex(*b);
+        *a = group[a];
+        *b = group[b];
         if a == b {
             return false;
         }
@@ -192,6 +217,12 @@ fn split_seams(mesh: &TriMesh, edges: Vec<Edge>, reach: f64) -> Vec<Edge> {
             }
         }
         cuts.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        // Two distinct vertices at the same parameter cannot both
+        // subdivide this interval into pieces of positive length.
+        if cuts.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+            pieces.push((a, b, face));
+            continue;
+        }
         let mut prev = a;
         for (_, i) in cuts {
             pieces.push((prev, i, face));

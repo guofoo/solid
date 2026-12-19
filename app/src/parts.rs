@@ -113,7 +113,8 @@ impl State {
         let qualifier = if pick.details.approximate { "about " } else { "" };
         let message = match pick.details.geometry {
             PartGeometry::Edge(edge) => {
-                (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
+                let length = crate::fields::edge_length(edge.length, pick.details.approximate);
+                (format!("Edge {origin}, {length}"), "Fillet rounds it, Chamfer bevels it")
             }
             PartGeometry::Face(face) => {
                 // Written as the panel writes a body's numbers (N-088): to what the body bears.
@@ -212,18 +213,18 @@ impl State {
         // the picks, then how far it runs, in the words its row says after the build (N-339).
         let reach = self.finish_reach().filter(|(_, reach)| reach.runs_on());
         let mut parts = Vec::new();
-        for (n, noun, total, error, unit, approximate) in [(count, "edge", length, None, "mm", approximate_edges), (self.inputs().parts().len() - count, "face", area, Some(area_error), "mm2", approximate_faces)] {
+        for (n, noun, total, error, unit, quantity, approximate) in [
+            (count, "edge", length, 0., "mm", "length", approximate_edges),
+            (self.inputs().parts().len() - count, "face", area, area_error, "mm2", "area", approximate_faces),
+        ] {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
                 let qualifier = if approximate { "about " } else { "" };
-                let figure = if let Some(error) = error {
-                    let measure = solid_engine::Bounded { value: total, error };
-                    let Some(text) = crate::fields::measure_text(measure, None) else {
-                        parts.push(format!("{n} {noun}{suffix}, area unavailable"));
-                        continue;
-                    };
-                    text
-                } else { show_number(total) };
+                let measure = solid_engine::Bounded { value: total, error };
+                let Some(figure) = crate::fields::measure_text(measure, None) else {
+                    parts.push(format!("{n} {noun}{suffix}, {quantity} unavailable"));
+                    continue;
+                };
                 parts.push(match &reach {
                     Some((name, reach)) if noun == "edge" => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit}. {}", reach.words(name, n)),
                     _ => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit} in all"),
