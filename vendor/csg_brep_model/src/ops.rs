@@ -733,11 +733,19 @@ pub fn chamfer_measured(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f6
     if edges.is_empty() {
         return Err(input("no edges selected"));
     }
-    let (radii, targets) = chamfer_prepare(k, b, edges, size)?;
-    let snap = crate::tess::snapshot_chamfer_faces(k, b, targets)?;
+    // Inspect and verify on private clones of `b` so lazy in-place edits made by kernel
+    // queries (`get_or_create_uv_trim_curve`, `face_internal_point`: UV trim curves, gap
+    // caches, tolerance growth) never perturb `blend` or subsequent volume integration of
+    // unrelated faces on `b` (decisions N-522, N-529).
+    let (radii, snap) = {
+        let mut pre = b.clone();
+        let (radii, targets) = chamfer_prepare(k, &mut pre, edges, size)?;
+        let snap = crate::tess::snapshot_chamfer_faces(k, &mut pre, targets)?;
+        (radii, snap)
+    };
     blend(k, b, edges, &radii, size, FilletSurfaceGeneratorType::Linear, true)?;
     check_solid(b, "chamfer")?;
-    verify_chamfer_rails(k, b, &snap, size)
+    verify_chamfer_rails(k, &mut b.clone(), &snap, size)
 }
 
 /// Evaluate measured rail stats against `size` and `CHAMFER_RAIL_TOL` (decisions N-477 (a),
