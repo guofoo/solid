@@ -141,3 +141,42 @@ fn late_chamfer_refusal_does_not_report_gave_up_for_time_at_the_command_door() {
         "expected the 25 mm chamfer refusal to return its own words after spending past its allowance"
     );
 }
+
+#[test]
+fn build_named_late_refusal_keeps_own_words_instead_of_timeout() {
+    // Holds `resolve_timed_out` in `build_named` (`mesh_engine.rs:356-361`, N-475 / N-505).
+    let _guard = COST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut warm = MeshEngine::new();
+    let plate = Solid::Box { size: [40., 20., 30.] }.tagged(NodeTag::new(1, "Plate"));
+    let source = warm.build(&plate).unwrap();
+    let at = [20., 10., 0.];
+    let mut tag = NodeTag::new(2, "Chamfer");
+    tag.picks = vec![source.edge_name(source.edge_at(at).unwrap() as usize)];
+    let named_chamfer = Solid::Chamfer { solid: plate.into(), size: 25., edges: vec![at] }.tagged(tag);
+
+    let expected = "The face of Plate is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm.";
+    let (base_res, base_cost) = exact_cost(|| MeshEngine::new().build_within(&named_chamfer, hang()));
+    let base_err = base_res.unwrap_err();
+    assert_eq!(base_err.feature_refusal(), Some(FeatureRefusal::FinishWidth));
+    assert_eq!(base_err.message, expected);
+
+    let mut saw_late_own_words = false;
+    for step in 1..=32u32 {
+        let allow = base_cost.cpu.mul_f64(f64::from(step) / 32.0);
+        let (res, step_cost) = exact_cost(|| MeshEngine::new().build_within(&named_chamfer, allow));
+        let err = res.unwrap_err();
+        if err.message == expected {
+            assert!(!err.gave_up_for_time());
+            assert_eq!(err.feature_refusal(), Some(FeatureRefusal::FinishWidth));
+            if step_cost.cpu > allow.mul_f64(1.05) {
+                saw_late_own_words = true;
+            }
+        } else {
+            assert!(err.gave_up_for_time(), "unexpected error at step {step}: {err}");
+        }
+    }
+    assert!(
+        saw_late_own_words,
+        "expected named 25 mm chamfer refusal to keep its own words after spending past its allowance (base={base_cost:?})"
+    );
+}

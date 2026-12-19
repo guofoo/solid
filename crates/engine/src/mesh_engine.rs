@@ -1496,4 +1496,220 @@ mod tests {
         assert!(!err.gave_up_for_time());
         assert_eq!(polls.get(), target, "named target={target}: extra stop poll after cancellation");
     }
+
+    #[test]
+    fn dead_exact_worker_is_retired_and_subsequent_builds_stay_exact() {
+        use makepad_csg_graph::BrepEngine;
+        use std::f64::consts::PI;
+
+        let hang = Duration::from_secs(
+            include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap(),
+        );
+        let torus = Solid::Torus { radius: 50., tube: 15. };
+        let torus_vol = 2.0 * PI * PI * 50.0 * 15.0 * 15.0;
+        let block = Solid::Box { size: [10., 20., 30.] };
+
+        // Capture real BrepSteps for a filleted 6x30x6 box (the same slow `bounds` tool as
+        // Review CF's `mine_feature_pattern_rounded_cut_on_coned_x5`), then call `BrepEngine::bounds`
+        // under an expired WorkTime so `Engine::ask` misses its 5 ms wait and marks `timed_out`
+        // through the real facade path (N-505, c1).
+        let heavy_steps = {
+            let mut helper = MeshEngine::new();
+            helper.exact.as_mut().unwrap().exchange_steps = Some(Vec::new());
+            let mut heavy = Solid::Fillet {
+                solid: Box::new(Solid::Box { size: [6., 30., 6.] }),
+                radius: 1.,
+                edges: vec![],
+            };
+            let mut steps = Vec::new();
+            for copies in [1u32, 3, 6] {
+                let recipe = if copies == 1 {
+                    heavy.clone()
+                } else {
+                    Solid::Boolean {
+                        mode: BoolMode::Union,
+                        a: Box::new(Solid::Box { size: [60., 12., 12.] }),
+                        tools: (0..copies)
+                            .map(|i| Solid::Placed {
+                                solid: Box::new(heavy.clone()),
+                                position: [-20. + 9. * f64::from(i), 0., 0.],
+                                rotation: [0.; 3],
+                            })
+                            .collect(),
+                    }
+                };
+                helper.exact.as_mut().unwrap().exchange_steps = Some(Vec::new());
+                helper.build_within(&recipe, hang).unwrap();
+                steps = helper.exact.as_mut().unwrap().exchange_steps.take().unwrap();
+                let probe = MeshEngine::new();
+                let ex = probe.exact.as_ref().unwrap();
+                let _ = WorkTime::new(Duration::ZERO).run(|| BrepEngine::bounds(ex.worker(), steps.clone()));
+                if ex.timed_out() {
+                    break;
+                }
+                heavy = recipe;
+            }
+            steps
+        };
+        let poison_worker = |engine: &mut MeshEngine| {
+            let exact = engine.exact.as_ref().expect("exact engine");
+            let _ = WorkTime::new(Duration::ZERO).run(|| BrepEngine::bounds(exact.worker(), heavy_steps.clone()));
+            assert!(exact.timed_out(), "expected real bounds ask under zero WorkTime to set timed_out");
+        };
+
+        // 1. Direct `build_within` door: poisoned worker is retired on the timed-out attempt,
+        //    and the very next builds on the same engine are exact again.
+        let mut engine = MeshEngine::new();
+        poison_worker(&mut engine);
+        let first = engine.build_within(&torus, hang).unwrap();
+        assert!(
+            first.exact_given_up().is_some(),
+            "dead worker must report timed out, not {:?}",
+            first.approximation_reason()
+        );
+        assert!(!engine.exact.as_ref().unwrap().timed_out(), "dead worker must be replaced");
+        let after_torus = engine.build_within(&torus, hang).unwrap();
+        assert!(after_torus.exact, "next torus after dead worker was not exact: {:?}", after_torus.approximation_reason());
+        assert!((after_torus.volume - torus_vol).abs() < 1e-3);
+        let after_box = engine.build_within(&block, hang).unwrap();
+        assert!(after_box.exact, "next box after dead worker was not exact: {:?}", after_box.approximation_reason());
+        assert!((after_box.volume - 6000.).abs() < 1e-3);
+
+        // 2. Kept display engine (`display_worker::refine_body`, as `exact_loop` keeps one engine):
+        //    after poisoning, the kept engine recovers exactness for torus and box.
+        let mut display = MeshEngine::new();
+        poison_worker(&mut display);
+        let preview_torus = MeshEngine::mesh_only().build(&torus);
+        let disp_first = crate::display_worker::refine_body(&mut display, &torus, preview_torus, &|| false, || {}).unwrap();
+        assert!(
+            disp_first.exact_given_up().is_some(),
+            "kept display engine must report timed out on dead worker, not {:?}",
+            disp_first.approximation_reason()
+        );
+        let preview_torus2 = MeshEngine::mesh_only().build(&torus);
+        let disp_torus = crate::display_worker::refine_body(&mut display, &torus, preview_torus2, &|| false, || {}).unwrap();
+        assert!(disp_torus.exact, "kept display engine lost exact torus: {:?}", disp_torus.approximation_reason());
+        assert!((disp_torus.volume - torus_vol).abs() < 1e-3);
+        let preview_box = MeshEngine::mesh_only().build(&block);
+        let disp_box = crate::display_worker::refine_body(&mut display, &block, preview_box, &|| false, || {}).unwrap();
+        assert!(disp_box.exact, "kept display engine lost exact box: {:?}", disp_box.approximation_reason());
+        assert!((disp_box.volume - 6000.).abs() < 1e-3);
+    }
+
+    #[test]
+    fn draft_validate_stop_inside_exact_attempt_reports_timeout_not_unsupported() {
+        // Circular DraftedExtrude inside a Boolean bypasses `Round::identify` and reaches
+        // `exact/recipe.rs:365 -> crate::draft::validate` (N-505, c3).
+        let solid = Solid::Boolean {
+            mode: BoolMode::Union,
+            a: Box::new(Solid::Box { size: [40., 40., 10.] }),
+            tools: vec![Solid::DraftedExtrude {
+                profile: crate::Profile {
+                    outlines: vec![crate::Outline::Circle { center: [0., 0.], radius: 10. }],
+                },
+                plane: crate::Plane::Xy,
+                height: 15.,
+                both: false,
+                draft: 4.,
+            }],
+        };
+        let mut engine = MeshEngine::new();
+        let expired = BuildBudget {
+            clock: WorkTime::new(FIRST_ALLOWANCE),
+            cause: std::cell::OnceCell::from(Approximation::TimedOut),
+        };
+        let refinement = engine.exact_until(&solid, &|| false, &expired, false).unwrap();
+        assert!(
+            matches!(refinement, Refinement::TimedOut),
+            "draft::validate with expired clock must yield TimedOut, not {:?}",
+            match refinement {
+                Refinement::Ready(_) => "Ready".to_string(),
+                Refinement::TimedOut => "TimedOut".to_string(),
+                Refinement::Unsupported(w) => format!("Unsupported({:?})", w.as_ref().map(|a| a.reason())),
+            }
+        );
+        let built = MeshEngine::new().build_within(&solid, Duration::ZERO).unwrap();
+        assert!(
+            built.exact_given_up().is_some(),
+            "drafted extrude at zero allowance must report timed out, not {:?}",
+            built.approximation_reason()
+        );
+    }
+
+    #[test]
+    fn build_named_cancelled_preview_and_final_build_stay_cancelled_after_timeout() {
+        use std::cell::Cell;
+        use std::sync::atomic::AtomicBool;
+
+        // 1. Holds the `Cancelled` guard at `build_named` line 378 (`build_preview` cancelled
+        //    with an edge-triggered stop after `exact(&prepared, Exact)` returned TimedOut).
+        let block = Solid::Box { size: [10., 10., 10.] };
+        let mut cap = crate::NodeTag::new(1, "Union 1");
+        cap.capture = true;
+        let named_union = Solid::Boolean {
+            mode: BoolMode::Union,
+            a: Box::new(block.clone()),
+            tools: vec![block; 8],
+        }
+        .tagged(cap);
+        assert!(named_union.needs_pick_resolution());
+
+        let mut probe = MeshEngine::new();
+        probe.retired_wait = Some(Arc::new(AtomicBool::new(true)));
+        let total_union = Cell::new(0);
+        let _ = probe.build_cancellable(&named_union, &|| {
+            total_union.set(total_union.get() + 1);
+            false
+        });
+        assert!(total_union.get() >= 4, "expected preview stop polls: {}", total_union.get());
+        let mut saw_preview_cancel = false;
+        for target in 1..=total_union.get() {
+            let mut engine = MeshEngine::new();
+            engine.retired_wait = Some(Arc::new(AtomicBool::new(true)));
+            let polls = Cell::new(0);
+            let res = engine.build_cancellable(&named_union, &|| {
+                polls.set(polls.get() + 1);
+                polls.get() == target
+            });
+            if let Err(err) = res {
+                assert!(
+                    matches!(err.kind, crate::BuildErrorKind::Cancelled),
+                    "build_named preview target={target}/{}: expected Cancelled, got {err}",
+                    total_union.get()
+                );
+                assert!(!err.gave_up_for_time());
+                if target > 2 {
+                    saw_preview_cancel = true;
+                }
+            }
+        }
+        assert!(saw_preview_cancel, "never exercised build_preview cancellation after exact timeout");
+
+        // 2. Holds the `Cancelled` guard at `build_named` line 384 (`final_build` returns
+        //    `Err(Cancelled)` via an edge-triggered stop after `bindings.prepare` already set
+        //    `timed_out = true` without `deadline.expired()`). A `tag.capture = true` Fillet
+        //    resolves `bindings.prepare` to `Ok(())` even when its stock timed out (`bindings.rs:786`),
+        //    then enters `exact(&prepared, ResolveInput::Exact)` where poll 2 cancels `final_build`.
+        let plate = Solid::Box { size: [60., 10., 40.] }.tagged(crate::NodeTag::new(1, "Plate"));
+        let at = [30., 5., 0.];
+        let mut tag = crate::NodeTag::new(2, "Fillet");
+        tag.capture = true;
+        let named_fillet = Solid::Fillet { solid: plate.into(), radius: 1., edges: vec![at] }.tagged(tag);
+        assert!(named_fillet.needs_pick_resolution());
+
+        let mut engine = MeshEngine::new();
+        engine.retired_wait = Some(Arc::new(AtomicBool::new(true)));
+        let polls = Cell::new(0);
+        let err = engine
+            .build_named(&named_fillet, None, FIRST_ALLOWANCE, &|| {
+                polls.set(polls.get() + 1);
+                polls.get() == 2
+            })
+            .unwrap_err();
+        assert!(
+            matches!(err.kind, crate::BuildErrorKind::Cancelled),
+            "build_named final_build poll=2: expected Cancelled, got {err}"
+        );
+        assert!(!err.gave_up_for_time());
+    }
 }

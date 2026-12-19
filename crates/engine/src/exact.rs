@@ -133,6 +133,11 @@ impl Exact {
         self.worker.timed_out()
     }
 
+    #[cfg(test)]
+    pub(crate) fn worker(&self) -> &makepad_csg_brep_model::engine::Engine {
+        &self.worker
+    }
+
     pub(crate) fn retire(&self) -> Arc<std::sync::atomic::AtomicBool> {
         self.worker.retire();
         self.worker.waiting_for_cpu()
