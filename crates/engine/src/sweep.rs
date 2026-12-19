@@ -1,5 +1,5 @@
-//! A planar rail has a fixed binormal. Its offset lines intersect at the
-//! miter, so a section cut square to either leg has the drawn dimensions.
+//! A planar rail has a fixed binormal. At corners the offset lines meet
+//! at a miter. On an arc the sections follow the radial normal planes.
 use crate::display::{cross, dot, sub};
 use crate::sections::along;
 use crate::mesh_engine::check_cancelled;
@@ -33,24 +33,26 @@ struct Rail {
 }
 impl Rail {
     fn new(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() -> bool) -> Result<Self, BuildError> {
-        let pts = path.stations(stop)?;
+        let stations = path.stations(stop)?;
         let minimum = if path.closed { 3 } else { 2 };
-        if pts.len() < minimum || !path.frame.valid() || !profile.frame.valid() {
+        if stations.len() < minimum || !path.frame.valid() || !profile.frame.valid() {
             return Err(BuildError::new("Sweep needs a placed path with distinct points."));
         }
-        let count = pts.len() - usize::from(!path.closed);
+        let count = stations.len() - usize::from(!path.closed);
+        // Form the frame and miters from the drawn tangents, including
+        // where a tangent end leg meets the inscribed part of an arc.
         let mut directions = Vec::with_capacity(count);
         for i in 0..count {
             if i % 256 == 0 { check_cancelled(stop)?; }
-            let [x, y] = between(pts[i], pts[(i + 1) % pts.len()]);
+            let [x, y] = between(stations[i].crossing, stations[(i + 1) % stations.len()].crossing);
             let len = x.hypot(y);
             if !(len.is_finite() && len > 1e-9) {
                 return Err(BuildError::new("A sweep path leg has no usable length."));
             }
             directions.push([x / len, y / len]);
         }
-        let mut miters = Vec::with_capacity(pts.len());
-        for i in 0..pts.len() {
+        let mut miters = Vec::with_capacity(stations.len());
+        for (i, station) in stations.iter().enumerate() {
             if i % 256 == 0 { check_cancelled(stop)?; }
             let before = directions[if i == 0 && !path.closed {
                 0
@@ -62,7 +64,8 @@ impl Rail {
             if denom < 1e-12 {
                 return Err(BuildError::new(CORNER));
             }
-            miters.push([-(before[1] + after[1]) / denom, (before[0] + after[0]) / denom]);
+            let miter = [-(before[1] + after[1]) / denom, (before[0] + after[0]) / denom];
+            miters.push(miter.map(|x| x * station.miter_scale));
         }
         let (pu, pv, mut pn) = profile.frame.axes();
         let (a, b, up) = path.frame.axes();
@@ -85,11 +88,11 @@ impl Rail {
         };
         let u = convert(pu);
         let v = convert(pv);
-        let delta = along(sub(path.frame.position, profile.frame.position), a, b, pts[0]);
+        let delta = along(sub(path.frame.position, profile.frame.position), a, b, stations[0].centre);
         let anchor = [dot(delta, pu), dot(delta, pv)];
         let origin = std::array::from_fn(|i| -anchor[0] * u[i] - anchor[1] * v[i]);
         Ok(Self {
-            points: pts,
+            points: stations.into_iter().map(|s| s.centre).collect(),
             closed: path.closed,
             directions,
             miters,
