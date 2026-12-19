@@ -1,0 +1,62 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/candidate/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.90s
+     Running tests/shellexact1.rs (target/release/build/solid-engine/fdfea074d5db6034/out/shellexact1-fdfea074d5db6034)
+
+running 1 test
+test table_2_unpromoted_loft_shells_hold_honest_digits ... FAILED
+
+failures:
+
+---- table_2_unpromoted_loft_shells_hold_honest_digits stdout ----
+MAP 11 8 32 0
+MAP 11 8 32 0
+MAP 11 8 32 0
+MAP 11 8 32 0
+MAP 12 8 32 0
+MAP 11 8 32 0
+MAP 11 8 32 0
+
+thread 'table_2_unpromoted_loft_shells_hold_honest_digits' (297582019) panicked at crates/engine/tests/shellexact1.rs:414:5:
+table 2 failures:
+flat-1x-t2-open1: volume step 0.001 not coarser than 0.001 (err 1.680e-10, shown 5012.094 vs hand 5012.094692)
+flat-1x-t2-open1: volume 5012.094281495 vs hand 5012.094691703 exceeds bound 1.680e-10 (off -4.102e-4)
+flat-1x-t2-open1: area 5191.430900188 vs hand 5191.430691887 exceeds bound 5.191e-6 (off +2.083e-4)
+flat-1x-t2-open1: shown (5012.094, 5191.431, cy=21.864) != expected (5012.09, 5191.43, cy=21.864)
+flat-2x-t4-open1: volume step 0.001 not coarser than 0.001 (err 1.344e-9, shown 40096.756 vs hand 40096.757534)
+flat-2x-t4-open1: volume 40096.756137811 vs hand 40096.757533628 exceeds bound 1.344e-9 (off -1.396e-3)
+flat-2x-t4-open1: area 20765.723134725 vs hand 20765.722767547 exceeds bound 2.077e-5 (off +3.672e-4)
+flat-2x-t4-open1: shown volume 40096.7561378112 contradicts hand 40096.757533628 at step 0.001
+flat-2x-t4-open1: shown (40096.756, 20765.723, cy=43.729) != expected (40096.8, 20765.72, cy=43.729)
+flat-5x-t20-open1: volume step 0.001 not coarser than 0.001 (err 1.661e-8, shown 1065812.445 vs hand 1065812.448910)
+flat-5x-t20-open1: volume 1065812.445342521 vs hand 1065812.448909813 exceeds bound 1.661e-8 (off -3.567e-3)
+flat-5x-t20-open1: area 115446.329709485 vs hand 115446.328879804 exceeds bound 1.154e-4 (off +8.297e-4)
+flat-5x-t20-open1: shown volume 1065812.4453425212 contradicts hand 1065812.448909813 at step 0.001
+flat-5x-t20-open1: shown (1065812.445, 115446.33, cy=113.121) != expected (1065812, 115446.33, cy=113.121)
+flat-2x-t1-open1: volume step 0.001 not coarser than 0.001 (err 1.633e-9, shown 11222.377 vs hand 11222.378922)
+flat-2x-t1-open1: volume 11222.376901715 vs hand 11222.378922315 exceeds bound 1.633e-9 (off -2.021e-3)
+flat-2x-t1-open1: area 22625.619971418 vs hand 22625.619585118 exceeds bound 2.263e-5 (off +3.863e-4)
+flat-2x-t1-open1: shown volume 11222.376901714779 contradicts hand 11222.378922315 at step 0.001
+flat-2x-t1-open1: shown (11222.377, 22625.62, cy=42.529) != expected (11222.4, 22625.62, cy=42.529)
+flat-2x-t4-closed: volume step 0.001 not coarser than 0.001 (err 1.300e-9, shown 44522.877 vs hand 44522.878299)
+flat-2x-t4-closed: volume 44522.876958655 vs hand 44522.878298535 exceeds bound 1.300e-9 (off -1.340e-3)
+flat-2x-t4-closed: area 22392.534556439 vs hand 22392.534199854 exceeds bound 2.239e-5 (off +3.566e-4)
+flat-2x-t4-closed: shown volume 44522.87695865461 contradicts hand 44522.878298535 at step 0.001
+flat-2x-t4-closed: shown (44522.877, 22392.535, cy=47.138) != expected (44522.9, 22392.53, cy=47.138)
+flat-steep-t3-open1: volume step 0.001 not coarser than 0.001 (err 7.414e-10, shown 21864.498 vs hand 21864.498756)
+flat-steep-t3-open1: volume 21864.497771338 vs hand 21864.498756297 exceeds bound 7.414e-10 (off -9.850e-4)
+flat-steep-t3-open1: area 15181.952347853 vs hand 15181.952119083 exceeds bound 1.518e-5 (off +2.288e-4)
+flat-steep-t3-open1: shown (21864.498, 15181.952, cy=35.633) != expected (21864.5, 15181.95, cy=35.633)
+flat-square-t4-open1: volume step 0.001 not coarser than 0.001 (err 2.921e-9, shown 56915.047 vs hand 56915.049843)
+flat-square-t4-open1: volume 56915.046653896 vs hand 56915.049843472 exceeds bound 2.921e-9 (off -3.190e-3)
+flat-square-t4-open1: area 29421.397531521 vs hand 29421.397192591 exceeds bound 2.942e-5 (off +3.389e-4)
+flat-square-t4-open1: shown volume 56915.0466538957 contradicts hand 56915.049843472 at step 0.001
+flat-square-t4-open1: shown (56915.047, 29421.398, cy=42.65) != expected (56915, 29421.4, cy=42.65)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    table_2_unpromoted_loft_shells_hold_honest_digits
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 2.71s
+
+error: test failed, to rerun pass `-p solid-engine --test shellexact1`
