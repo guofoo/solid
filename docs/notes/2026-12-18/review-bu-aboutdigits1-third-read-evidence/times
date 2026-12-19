@@ -1,0 +1,36 @@
+build 0 2 cargo build --release --offline -p solid -p solid-remote-client
+geometry 0 6 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/geometry
+timing 0 20 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/timing.py
+replay 0 82 bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/check.sh
+mainref 0 23 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+settle 0 18 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/settle.py
+stretch-run 0 6 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/scan
+displaced-run 0 2 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+limits-run 0 74 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/scan
+faults 0 28 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/faults.py
+winlimits 0 151 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/winlimits.py
+ordinary-run 0 78 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/scan
+more-run 0 1 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+long-run 0 41 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/scan
+oldlong-run 0 13 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+morefaults 0 25 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/morefaults.py
+engine 0 386 cargo test --release --offline -p solid-engine --no-fail-fast
+right 0 11 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/right.py
+savecheck 0 10 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/savecheck.py
+scanrange 0 833 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/scan
+allrange 0 1227 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/allrange.py
+modules 0 8852 cargo test --release --offline -p solid -- mass_properties:: measurement:: finish:: features:: patterns:: refresh:: health:: parts:: fields:: selection::
+guards 0 41 cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+out-weld 101 152 cargo test --release --offline -p solid-engine --lib -- --exact shell::seams::closure_belongs_to_the_triangles --nocapture
+out-range 101 111 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::walls::outside_the_shell_range --nocapture
+out-doubt 101 9 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::slit_centres_and_doubt_below_display_precision --nocapture
+out-extent 101 9 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::oblique_support_planes --nocapture
+out-exact 101 7 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::slit_centres_and_doubt_below_display_precision --nocapture
+out-size 101 7 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::each_side_keeps_only_positive_digits --nocapture
+out-dash 101 6 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::mixed_centre_fits_slot --nocapture
+out-inset 101 5 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::mixed_centre_fits_slot --nocapture
+out-caption 101 7 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::tiny_edge_and_total --nocapture
+out-total 101 7 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::tiny_edge_and_total --nocapture
+out-measure 101 8 cargo test --release --offline -p solid --bin solid -- --exact measurement::tests::first_measure_pick_does_not_report_zero_length --nocapture
+out-stock 101 8 cargo test --release --offline -p solid --bin solid -- --exact refresh::tests::bar_answers::several_failed_rows_name_the_measured_stock --nocapture
+diagnose 0 7 cargo test --release --offline -p solid-model --test reviewer -- --nocapture

@@ -1,0 +1,610 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.42s
+     Running unittests src/lib.rs (target/release/build/solid-model/91002dedc662bc0e/out/solid_model-91002dedc662bc0e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.00s
+
+     Running tests/approx1.rs (target/release/build/solid-model/f2eebcc4b60f1cef/out/approx1-f2eebcc4b60f1cef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/bracket_digits.rs (target/release/build/solid-model/e592bbe0acd3ee07/out/bracket_digits-e592bbe0acd3ee07)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/builds_as_tag.rs (target/release/build/solid-model/fcd02d480153fa45/out/builds_as_tag-fcd02d480153fa45)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/chamferend.rs (target/release/build/solid-model/fd70ed470169a142/out/chamferend-fd70ed470169a142)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/clamp_digits.rs (target/release/build/solid-model/2e067b76e98c10b6/out/clamp_digits-2e067b76e98c10b6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/command_picks.rs (target/release/build/solid-model/a865725cd21c7a5e/out/command_picks-a865725cd21c7a5e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/command_time.rs (target/release/build/solid-model/2e86e980c2a8d20c/out/command_time-2e86e980c2a8d20c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/copywords.rs (target/release/build/solid-model/69d4b6ca98f4e0c1/out/copywords-69d4b6ca98f4e0c1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/cylinder_holes.rs (target/release/build/solid-model/d21b09ea86428d1a/out/cylinder_holes-d21b09ea86428d1a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+     Running tests/delete_designer_parts.rs (target/release/build/solid-model/2b7c742147026199/out/delete_designer_parts-2b7c742147026199)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/delete_only_states.rs (target/release/build/solid-model/4fe2d429ab529c23/out/delete_only_states-4fe2d429ab529c23)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/delete_references.rs (target/release/build/solid-model/409f94a5abcc9770/out/delete_references-409f94a5abcc9770)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/delete_table.rs (target/release/build/solid-model/e78d0cca2b13b59a/out/delete_table-e78d0cca2b13b59a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/delete_with_dependents.rs (target/release/build/solid-model/7e50200e436b2a9c/out/delete_with_dependents-7e50200e436b2a9c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/designer_steps.rs (target/release/build/solid-model/223fb9975456b8c3/out/designer_steps-223fb9975456b8c3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/digits.rs (target/release/build/solid-model/f69bfc6b90530f57/out/digits-f69bfc6b90530f57)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/dimensions.rs (target/release/build/solid-model/8dda5e0f4a34f2af/out/dimensions-8dda5e0f4a34f2af)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/edge_pattern.rs (target/release/build/solid-model/70436d5a69315095/out/edge_pattern-70436d5a69315095)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/exact_profiles.rs (target/release/build/solid-model/e9d6c0fea388e50b/out/exact_profiles-e9d6c0fea388e50b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/exact_time.rs (target/release/build/solid-model/3057d9596b78efcb/out/exact_time-3057d9596b78efcb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/face_sketch.rs (target/release/build/solid-model/29649307705955d8/out/face_sketch-29649307705955d8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+     Running tests/fillet_runs_on.rs (target/release/build/solid-model/b8c3b69c0d57e66a/out/fillet_runs_on-b8c3b69c0d57e66a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/finish.rs (target/release/build/solid-model/b93e931f61b8d49a/out/finish-b93e931f61b8d49a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/finish_edges.rs (target/release/build/solid-model/aea13e1fa951e7f6/out/finish_edges-aea13e1fa951e7f6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/finish_ties.rs (target/release/build/solid-model/62fbf9527dfa5cdc/out/finish_ties-62fbf9527dfa5cdc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/fitted_edges.rs (target/release/build/solid-model/7eec167221d4da29/out/fitted_edges-7eec167221d4da29)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/follows_as_tag.rs (target/release/build/solid-model/66328f8b22d263d3/out/follows_as_tag-66328f8b22d263d3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/fully_fixed_edits.rs (target/release/build/solid-model/b4077aff2624f98a/out/fully_fixed_edits-b4077aff2624f98a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/gridwords.rs (target/release/build/solid-model/4b9ffc462bf01b88/out/gridwords-4b9ffc462bf01b88)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/history.rs (target/release/build/solid-model/c7225938691ad369/out/history-c7225938691ad369)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/hole_copies.rs (target/release/build/solid-model/ac11fd939280d11a/out/hole_copies-ac11fd939280d11a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+     Running tests/hole_side.rs (target/release/build/solid-model/dd2e0096a6a6c2ad/out/hole_side-dd2e0096a6a6c2ad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/hole_specs.rs (target/release/build/solid-model/4484112bf15ec6c2/out/hole_specs-4484112bf15ec6c2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/holes_from_edges.rs (target/release/build/solid-model/21b3d1e542bc6f40/out/holes_from_edges-21b3d1e542bc6f40)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/holes_from_planes.rs (target/release/build/solid-model/814e8228d3f6a83b/out/holes_from_planes-814e8228d3f6a83b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+     Running tests/hub_up_to_next.rs (target/release/build/solid-model/2f36b5721c7d3d4a/out/hub_up_to_next-2f36b5721c7d3d4a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/imported_step.rs (target/release/build/solid-model/093e6838f006fc68/out/imported_step-093e6838f006fc68)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/island_names.rs (target/release/build/solid-model/479928f8d32de9f6/out/island_names-479928f8d32de9f6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/lasting_faces.rs (target/release/build/solid-model/88a2f79c7d4ac747/out/lasting_faces-88a2f79c7d4ac747)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/legacy_hole_open.rs (target/release/build/solid-model/cf92ca33c1a6a6ad/out/legacy_hole_open-cf92ca33c1a6a6ad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/lever_fillet.rs (target/release/build/solid-model/d71f1e3ff47de22b/out/lever_fillet-d71f1e3ff47de22b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+     Running tests/linear_grid.rs (target/release/build/solid-model/5c33e50e5665eea5/out/linear_grid-5c33e50e5665eea5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/loft_grids.rs (target/release/build/solid-model/cd6a0401b4b0ccac/out/loft_grids-cd6a0401b4b0ccac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/loftcopies.rs (target/release/build/solid-model/80252ac39124420e/out/loftcopies-80252ac39124420e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/loftnames.rs (target/release/build/solid-model/a5a321ca0cf2fe43/out/loftnames-a5a321ca0cf2fe43)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/loftsides.rs (target/release/build/solid-model/57be8578ee30b517/out/loftsides-57be8578ee30b517)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/many_holes.rs (target/release/build/solid-model/b31ca32b8d096f99/out/many_holes-b31ca32b8d096f99)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/name_words.rs (target/release/build/solid-model/04e468f2d5ae06e2/out/name_words-04e468f2d5ae06e2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/named_files.rs (target/release/build/solid-model/c5b60fbeee40717d/out/named_files-c5b60fbeee40717d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/names.rs (target/release/build/solid-model/ed5b573c51a73ca5/out/names-ed5b573c51a73ca5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/one_pose.rs (target/release/build/solid-model/bb46a24f26600977/out/one_pose-bb46a24f26600977)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/one_pose_lever.rs (target/release/build/solid-model/7f2ba82b68ce8126/out/one_pose_lever-7f2ba82b68ce8126)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/opening_quietly.rs (target/release/build/solid-model/fa188fa97fa979e5/out/opening_quietly-fa188fa97fa979e5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/opens_as_main.rs (target/release/build/solid-model/85da48d37c31aa2b/out/opens_as_main-85da48d37c31aa2b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/outlines.rs (target/release/build/solid-model/17edd1d5693b6b9b/out/outlines-17edd1d5693b6b9b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/part_names.rs (target/release/build/solid-model/7f4fb72dd8a7ffe2/out/part_names-7f4fb72dd8a7ffe2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/part_references.rs (target/release/build/solid-model/0148ee4982601b19/out/part_references-0148ee4982601b19)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+
+     Running tests/patterns.rs (target/release/build/solid-model/406d04fb79235740/out/patterns-406d04fb79235740)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+
+     Running tests/picked_repeats.rs (target/release/build/solid-model/90ee1a4614f6e1fb/out/picked_repeats-90ee1a4614f6e1fb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/plane_projections.rs (target/release/build/solid-model/6000e3e4ede42d27/out/plane_projections-6000e3e4ede42d27)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/read_as_tag.rs (target/release/build/solid-model/1bab40efbca37def/out/read_as_tag-1bab40efbca37def)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/reference_planes.rs (target/release/build/solid-model/894506d9e8273861/out/reference_planes-894506d9e8273861)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+     Running tests/refgone.rs (target/release/build/solid-model/7a43cd2dedcc182b/out/refgone-7a43cd2dedcc182b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+
+     Running tests/refsay.rs (target/release/build/solid-model/59f96983e7a1aa86/out/refsay-59f96983e7a1aa86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/release_reference.rs (target/release/build/solid-model/fb4a51d5f8b8ddd3/out/release_reference-fb4a51d5f8b8ddd3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/removed_owner.rs (target/release/build/solid-model/a0f909ac16b85b24/out/removed_owner-a0f909ac16b85b24)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/repeat_history.rs (target/release/build/solid-model/a23bb454a0f4364d/out/repeat_history-a23bb454a0f4364d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/replace_reference_parts.rs (target/release/build/solid-model/689cbcd21dbcf365/out/replace_reference_parts-689cbcd21dbcf365)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/review_h_grid.rs (target/release/build/solid-model/f62c591dd9cd6e5d/out/review_h_grid-f62c591dd9cd6e5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/review_h_ring.rs (target/release/build/solid-model/837581c7ef281fc8/out/review_h_ring-837581c7ef281fc8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/revolve_axis_edits.rs (target/release/build/solid-model/be3524a1686e0b31/out/revolve_axis_edits-be3524a1686e0b31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/round_part_dimensions.rs (target/release/build/solid-model/bd82101dd50e7a38/out/round_part_dimensions-bd82101dd50e7a38)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/row_names.rs (target/release/build/solid-model/4357ecef8cc3ddd4/out/row_names-4357ecef8cc3ddd4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/seed_off.rs (target/release/build/solid-model/1df558efc2fd7a2d/out/seed_off-1df558efc2fd7a2d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/settle_cost.rs (target/release/build/solid-model/a620149557bc40a4/out/settle_cost-a620149557bc40a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/silent_ends.rs (target/release/build/solid-model/07ab490a2c348843/out/silent_ends-07ab490a2c348843)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/sketch.rs (target/release/build/solid-model/496295324c6bc942/out/sketch-496295324c6bc942)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/sketch_anchors.rs (target/release/build/solid-model/fadc1172f0a52e01/out/sketch_anchors-fadc1172f0a52e01)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/e60df2d8786097b2/out/sketch_file_roundtrip-e60df2d8786097b2)
+
+running 1 test
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 20.17s
+
+     Running tests/sketch_holes.rs (target/release/build/solid-model/cddf064a40b8a21b/out/sketch_holes-cddf064a40b8a21b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/sketch_miss.rs (target/release/build/solid-model/601b1500d39c4bda/out/sketch_miss-601b1500d39c4bda)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_more.rs (target/release/build/solid-model/f2899bc761a5572d/out/sketch_more-f2899bc761a5572d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+
+     Running tests/sketch_motion_advice.rs (target/release/build/solid-model/484e7bbbdb521d65/out/sketch_motion_advice-484e7bbbdb521d65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_review.rs (target/release/build/solid-model/68510f40942e614c/out/sketch_review-68510f40942e614c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+     Running tests/sketch_tools.rs (target/release/build/solid-model/fbb5bb025123e658/out/sketch_tools-fbb5bb025123e658)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+
+     Running tests/step_parts.rs (target/release/build/solid-model/f08625d685d0ceb2/out/step_parts-f08625d685d0ceb2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/step_round.rs (target/release/build/solid-model/0d9e57ccf8ae2d31/out/step_round-0d9e57ccf8ae2d31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/step_seams.rs (target/release/build/solid-model/43fb162177df9403/out/step_seams-43fb162177df9403)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/sweep_loft_draft.rs (target/release/build/solid-model/9ad349334152c4eb/out/sweep_loft_draft-9ad349334152c4eb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+     Running tests/take_sketch_edit.rs (target/release/build/solid-model/dda406e065c82989/out/take_sketch_edit-dda406e065c82989)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/through_ends.rs (target/release/build/solid-model/a938c486149c2e67/out/through_ends-a938c486149c2e67)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/ties.rs (target/release/build/solid-model/c56b71a8c9b2d43c/out/ties-c56b71a8c9b2d43c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/touching_holes.rs (target/release/build/solid-model/6dda31088db6a8ae/out/touching_holes-6dda31088db6a8ae)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/trim_meetings.rs (target/release/build/solid-model/4dd23516c4470ccd/out/trim_meetings-4dd23516c4470ccd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+
+     Running tests/unknown_fields.rs (target/release/build/solid-model/c4a7904c690295ed/out/unknown_fields-c4a7904c690295ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/up_to_next.rs (target/release/build/solid-model/127381da865cb15f/out/up_to_next-127381da865cb15f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/up_to_next_drills.rs (target/release/build/solid-model/382439fad7cf02e9/out/up_to_next_drills-382439fad7cf02e9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/volumes.rs (target/release/build/solid-model/78d4da52c11ce859/out/volumes-78d4da52c11ce859)
+
+running 1 test
+test every_part_builds_to_the_recorded_table_of_volumes has been running for over 60 seconds
+test every_part_builds_to_the_recorded_table_of_volumes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 243.19s
+
+     Running tests/worker_snapshots.rs (target/release/build/solid-model/218daf192b4b24ba/out/worker_snapshots-218daf192b4b24ba)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+   Doc-tests solid_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

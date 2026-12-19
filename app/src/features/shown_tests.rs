@@ -18,6 +18,13 @@ fn selecting_and_finishing_a_sketch_keeps_the_tags_words() {
         let [file, name, state, readout, bar, note] = fields[..] else {
             panic!("bad word table row {line}");
         };
+        // N-372 changes two area readings that the old tag rounded
+        // away. Keep its record intact and check the rectangle products.
+        let readout = match file.rsplit('/').next().unwrap() {
+            "flat-1000-by-1.1e-7-extruded.solid" => "1 closed outline, area 0.00011 mm2",
+            "flat-200-by-1.5e-8-extruded.solid" => "1 closed outline, area 0.000003 mm2",
+            _ => readout,
+        };
         rows += 1;
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         app.s = State::with_document(Document::from_json(&text).unwrap());

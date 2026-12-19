@@ -802,7 +802,7 @@ fn a_close_is_squared_only_by_moving_its_last_corner_alone_and_a_little() {
                         // atan(1 / its run along it)). A move that reads 0 mm is made and not said.
                         let sentence = match (close, squared) {
                             (Close::Click, _) => None,
-                            (Close::Return, Some(p)) if n(distance(p, last)) != "0" => Some(format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {}", n(distance(p, last)), n(p[0]), n(p[1]), word(axis))),
+                            (Close::Return, Some(p)) if distance(p, last) >= 0.0005 => Some(format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {}", n(distance(p, last)), n(p[0]), n(p[1]), word(axis))),
                             (Close::Return, Some(_)) => None,
                             (Close::Return, None) => Some(format!(". The closing side is {} degrees off {} and was not squared", n(1f64.atan2((distance(last, corners[0]).powi(2) - 1.).sqrt()).to_degrees()), word(axis))),
                             (Close::TypedBack, _) => unreachable!(),
@@ -893,7 +893,7 @@ fn the_closing_click_s_cue_says_where_the_last_corner_goes_and_the_file_has_it_t
             let shown = n(distance(last, made_last));
             let good_cue = said.end == Some(first) && ends.contains(&(before, made_last)) && ends.contains(&(made_last, first)) && said.status.contains(what) && match case.moved {
                 // A move that reads 0 mm is made and not said (N-170).
-                Some(_) if shown == "0" => !said.status.contains("moves") && said.status.contains(direction) && !ends.iter().any(|&(a, b)| a == last || b == last),
+                Some(_) if distance(last, made_last) < 0.0005 => !said.status.contains("moves") && said.status.contains(direction) && !ends.iter().any(|&(a, b)| a == last || b == last),
                 Some(_) => said.status.contains(&format!("moves the last corner {shown} mm to ({}, {})", n(made_last[0]), n(made_last[1])))
                     && said.status.contains(direction) && !ends.iter().any(|&(a, b)| a == last || b == last),
                 None => !said.status.contains("moves") && !said.status.contains(direction) && said.status.contains("degrees"),
@@ -990,7 +990,7 @@ fn square_already_is_square_as_the_words_show_it() {
                 _ => d.place([0., 0.], 0.1, place),
             };
             let receipt = d.commit(&mut doc, id, effect);
-            let note = format!(". The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::full_number(segments[j].length));
+            let note = format!(". The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::field_number(segments[j].length));
             let want_end = match (case.inside, close) {
                 (true, _) => note.clone(),
                 (false, Close::Return) => case.not_squared.to_owned(),
@@ -1224,7 +1224,7 @@ fn rz9_held_hairs() {
                         "not" => {
                             let degrees = (first[1] - from[1]).atan2(first[0] - from[0]).to_degrees();
                             if !["90", "-90", "180", "-180", "0"].contains(&n(degrees).as_str()) { format!(" at {} degrees", n(degrees)) }
-                            else if n(h) == "0" { format!(", less than 0.001 mm off {word}") } else { format!(", {} mm off {word}", n(h)) }
+                            else if h.abs() < 0.0005 { format!(", less than 0.001 mm off {word}") } else { format!(", {} mm off {word}", n(h)) }
                         }
                         _ => format!(", {word}"),
                     };
@@ -1248,11 +1248,11 @@ fn rz9_held_hairs() {
                         .into_iter().filter(|(k, _)| *k > 0).map(|(k, name)| format!("{k} {name}")).collect();
                     let made = if made.is_empty() { "Added closed outline".to_owned() } else { format!("Outline added: {}", made.join(", ")) };
                     let sentence = match (close, state) {
-                        (Close::Return, "moves") if n(h) != "0" => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {word}", n(h), n(from[0]), n(from[1])),
+                        (Close::Return, "moves") if h.abs() >= 0.0005 => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {word}", n(h), n(from[0]), n(from[1])),
                         (Close::Return, "not") => {
                             let off = (h / l).atan().to_degrees();
-                            if n(off) != "0" { format!(". The closing side is {} degrees off {word} and was not squared", n(off)) }
-                            else if n(h) == "0" { format!(". The closing side is less than 0.001 mm off {word} and was not squared") }
+                            if off.abs() >= 0.0005 { format!(". The closing side is {} degrees off {word} and was not squared", n(off)) }
+                            else if h.abs() < 0.0005 { format!(". The closing side is less than 0.001 mm off {word} and was not squared") }
                             else { format!(". The closing side is {} mm off {word} and was not squared", n(h)) }
                         }
                         _ => String::new(),
@@ -1294,8 +1294,8 @@ fn rz9_rounding_edge() {
                 let receipt = unsquared_words(start, last, axis, Said::Receipt);
                 let reads_axis = |words: &str| ["at 90 ", "at -90 ", "at 0 ", "at 180 ", "at -180 "].iter().any(|w| words.contains(w));
                 let nothing = |words: &str| words.contains(" 0 mm") || words.starts_with("0 ") || words.contains(" 0 degree");
-                let angle_nothing = n(degrees_off(start, last, axis)) == "0";
-                let third = across == "0" && angle_nothing;
+                let angle_nothing = (degrees_off(start, last, axis)).abs() < 0.0005;
+                let third = h < 0.0005 && angle_nothing;
                 if third { less += 1; }
                 let says_less = |words: &str| words.contains("less than 0.001 mm off");
                 match close_square(start, last, axis, true, None, None) {
@@ -1307,8 +1307,8 @@ fn rz9_rounding_edge() {
                     other => odd.push(format!("l {l} h {h:e}: tied, {other:?}")),
                 }
                 match close_square(start, last, axis, false, None, Some(1.)) {
-                    CloseSquare::Already if across != "0" => odd.push(format!("l {l} h {h:e}: Already at {across} mm")),
-                    CloseSquare::Not if across == "0" => odd.push(format!("l {l} h {h:e}: typed in full, Not at a distance that reads 0")),
+                    CloseSquare::Already if h >= 0.0005 => odd.push(format!("l {l} h {h:e}: Already at {across} mm")),
+                    CloseSquare::Not if h < 0.0005 => odd.push(format!("l {l} h {h:e}: typed in full, Not at a distance that reads 0")),
                     CloseSquare::Moves(_) => odd.push(format!("l {l} h {h:e}: moved with nothing to move it along")),
                     _ => {}
                 }
@@ -1500,7 +1500,7 @@ fn n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of() {
             for p in &want {
                 // Square already by a hair: the length named gives way, by what reads as nothing.
                 let off = near(*p);
-                if if r.want == Want::Already { n(off) != "0" } else { off > 1e-6 } {
+                if if r.want == Want::Already { off.abs() >= 0.0005 } else { off > 1e-6 } {
                     failures.push(format!("{cell}: no saved corner at {p:?} ({} mm off); saved {got:?}", n(off)));
                 }
             }
@@ -1517,7 +1517,7 @@ fn n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of() {
             let tail = if r.want != Want::Not { ", vertical".to_owned() } else {
                 let degrees = dy.atan2(dx).to_degrees();
                 if !["90", "-90"].contains(&n(degrees).as_str()) { format!(" at {} degrees", n(degrees)) }
-                else if n(dx.abs()) == "0" { ", less than 0.001 mm off vertical".to_owned() } else { format!(", {} mm off vertical", n(dx.abs())) }
+                else if dx.abs() < 0.0005 { ", less than 0.001 mm off vertical".to_owned() } else { format!(", {} mm off vertical", n(dx.abs())) }
             };
             let cue = format!("Segment {} mm{tail}, {} corners", n(dx.hypot(dy)), drawn.len());
             if read.2 != cue || r.cue.is_some_and(|c| c != read.2) || read.1 != (r.want != Want::Not).then_some(Axis::Vertical) || distance(read.0, end) > 1e-9 {
@@ -1525,12 +1525,12 @@ fn n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of() {
             }
             // The receipt, by hand.
             let sentence = match (close, r.want) {
-                (Close::Return, Want::Moves) if n(distance(last, end)) != "0" =>
+                (Close::Return, Want::Moves) if distance(last, end) >= 0.0005 =>
                     format!(". The last corner moved {} mm to ({}, {}) so that the closing side is vertical", n(distance(last, end)), n(end[0]), n(end[1])),
                 (Close::Return, Want::Not) => {
                     let off = (dx.abs() / dy.abs()).atan().to_degrees();
                     format!(". The closing side is {} and was not squared",
-                        if n(off) != "0" { format!("{} degrees off vertical", n(off)) } else if n(dx.abs()) != "0" { format!("{} mm off vertical", n(dx.abs())) } else { "less than 0.001 mm off vertical".to_owned() })
+                        if off.abs() >= 0.0005 { format!("{} degrees off vertical", n(off)) } else if dx.abs() >= 0.0005 { format!("{} mm off vertical", n(dx.abs())) } else { "less than 0.001 mm off vertical".to_owned() })
                 }
                 _ => String::new(),
             };
@@ -1767,7 +1767,7 @@ fn n181_a_length_gives_way_only_on_a_side_that_runs_back_and_a_hair_only_where_i
                 let got = saved_ends(&doc, id, None);
                 let closest = |p: P2| *got.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap();
                 for p in &drawn {
-                    if n(distance(closest(*p), *p)) != "0" { failures.push(format!("{cell}: the corner drawn at {p:?} is saved at {:?}", closest(*p))); }
+                    if distance(closest(*p), *p) >= 0.0005 { failures.push(format!("{cell}: the corner drawn at {p:?} is saved at {:?}", closest(*p))); }
                 }
                 let squared = gives.is_some();
                 let direction = direction_on(&doc, id, closest(last), closest(first));
@@ -1777,7 +1777,7 @@ fn n181_a_length_gives_way_only_on_a_side_that_runs_back_and_a_hair_only_where_i
                 let tail = if squared { ", vertical".to_owned() } else {
                     let degrees = dy.atan2(dx).to_degrees();
                     if !["90", "-90"].contains(&n(degrees).as_str()) { format!(" at {} degrees", n(degrees)) }
-                    else if n(dx.abs()) == "0" { ", less than 0.001 mm off vertical".to_owned() } else { format!(", {} mm off vertical", n(dx.abs())) }
+                    else if dx.abs() < 0.0005 { ", less than 0.001 mm off vertical".to_owned() } else { format!(", {} mm off vertical", n(dx.abs())) }
                 };
                 let cue = format!("Segment {} mm{tail}, {} corners", n(dx.hypot(dy)), drawn.len());
                 if read.2 != cue || read.1 != squared.then_some(Axis::Vertical) { failures.push(format!("{cell}: the cue {:?} along {:?}; want {cue:?}", read.2, read.1)); }
@@ -1791,11 +1791,11 @@ fn n181_a_length_gives_way_only_on_a_side_that_runs_back_and_a_hair_only_where_i
                 let made: Vec<String> = [(horizontal, "horizontal"), (vertical, "vertical"), (lengths, "length dimension"), (angles, "angle dimension"), (origin as usize, "coincident with the origin")]
                     .into_iter().filter(|(k, _)| *k > 0).map(|(k, name)| format!("{k} {name}")).collect();
                 let sentence = match (gives, close) {
-                    (Some(j), _) => format!(". The length of Line {j}, {} mm, follows from the close and was not added", crate::fields::full_number(sides[j - 1].0)),
+                    (Some(j), _) => format!(". The length of Line {j}, {} mm, follows from the close and was not added", crate::fields::field_number(sides[j - 1].0)),
                     (None, Close::Return) => {
                         let off = (dx.abs() / dy.abs()).atan().to_degrees();
-                        format!(". The closing side is {} and was not squared", if n(off) != "0" { format!("{} degrees off vertical", n(off)) }
-                            else if n(dx.abs()) != "0" { format!("{} mm off vertical", n(dx.abs())) } else { "less than 0.001 mm off vertical".to_owned() })
+                        format!(". The closing side is {} and was not squared", if off.abs() >= 0.0005 { format!("{} degrees off vertical", n(off)) }
+                            else if dx.abs() >= 0.0005 { format!("{} mm off vertical", n(dx.abs())) } else { "less than 0.001 mm off vertical".to_owned() })
                     }
                     _ => String::new(),
                 };

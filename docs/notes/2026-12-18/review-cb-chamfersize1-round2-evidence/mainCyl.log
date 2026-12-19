@@ -1,0 +1,33 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/main/vendor/csg_brep_model)
+warning: function `row` is never used
+  --> vendor/csg_brep_model/tests/cb.rs:23:4
+   |
+23 | fn row(name: &str, val: String) {
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `near` is never used
+  --> vendor/csg_brep_model/tests/cb.rs:54:4
+   |
+54 | fn near(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+   |    ^^^^
+
+warning: `makepad-csg-brep-model` (test "cb") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.64s
+     Running tests/cb.rs (target/release/build/makepad-csg-brep-model/fe2949f8f0185d8c/out/cb-fe2949f8f0185d8c)
+
+running 1 test
+CB cylinder h=10 120.000000000..120.000000000 Ok(()) 40438.524868572 -> 40411.613214597
+rail x=10.000000000, z=16.124515497, along 1.195992579
+rail x=8.888888889, z=17.916128330, along 1.260895678
+CB cylinder h=-10 60.000000000..60.000000000 Ok(()) 9826.957588871 -> 9555.031379976
+rail x=-13.333333333, z=14.907119850, along 4.122577613
+rail x=-10.000000000, z=13.416407865, along 3.904100211
+CB cylinder h=0 90.000000000..90.000000000 Ok(()) 25132.741228727 -> 25037.059505997
+rail x=-2.222222222, z=19.876159800, along 2.226820287
+rail x=0.000000000, z=17.888543820, along 2.111456180
+test cylinders ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.23s
+

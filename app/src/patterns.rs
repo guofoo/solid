@@ -112,6 +112,13 @@ enum Creation {
     AboutPick { name: PickName, angle: f64, count: u32 },
 }
 
+// Two names precede the sweep or the copy count. Keep both ends of
+// each, leaving the number and its construction on the 483-point bar.
+fn construction_names(name: &str, source: &str, word: &str) -> (String, String) {
+    if word.is_empty() { return (name.into(), source.into()); }
+    [name, source].map(|s| crate::refresh::direction_name(s, 20)).into()
+}
+
 impl Creation {
     fn from_source(world: WorldPattern, item: &Item, mesh: &Mesh, whole_body: bool) -> Self {
         // For whole-body copies the measured mesh includes rotation only. Feature rows use its width.
@@ -202,20 +209,30 @@ impl Creation {
         match *self {
             Self::OnPlane(_) => format!("{name}: {source} across the picked plane, keeping the original"),
             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
-            Self::AboutPick { count, .. } => format!("{name}: {count} of {source} about the picked axis"),
+            Self::AboutPick { count, angle, .. } => {
+                let word = crate::fields::sweep_note(angle);
+                let (name, source) = construction_names(name, source, word);
+                crate::fields::qualified(
+                    format!("{name}: {count} of {source} about the picked axis, over {} degrees", crate::fields::field_number(angle)),
+                    word,
+                )
+            }
             Self::AlongCylinder { spacing, count, .. } => format!(
-                "{name}: {count} of {source} along the cylinder axis, {} mm apart", show_number(spacing)
+                "{name}: {count} of {source} along the cylinder axis, {} mm apart", crate::fields::field_number(spacing)
             ),
             Self::LinearEdge { spacing, count, .. } => format!(
-                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
+                "{name}: {count} of {source} along the picked edge, {} mm apart", crate::fields::field_number(spacing)
             ),
             Self::Linear { axis, spacing, count } => {
-                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", crate::fields::field_number(spacing),)
             }
             Self::Circular { axis, on_axis, angle, count } => {
+                let word = crate::fields::sweep_note(angle);
+                let (name, source) = construction_names(name, source, word);
                 let mut message = format!(
-                    "{name}: {count} of {source} about {axis:?} through the world origin, over {angle} degrees",
+                    "{name}: {count} of {source} about {axis:?} through the world origin, over {} degrees", crate::fields::field_number(angle),
                 );
+                message = crate::fields::qualified(message, word);
                 if on_axis {
                     message.push_str(&format!(
                         ". Copies turn in place about the middle of {source}. Move the body off the axis, or move the centre in the properties",
@@ -1032,7 +1049,10 @@ impl State {
                             _ => 1,
                         };
                         let copies = if copies == 1 { "1 copy".to_owned() } else { format!("{copies} copies") };
-                        message = format!("{}: {copies} of {source}. Tick Whole body to copy the part", feature.name);
+                        let word = crate::fields::construction(&feature.kind);
+                        let (name, source) = construction_names(&feature.name, &source, word);
+                        let what = crate::fields::qualified(format!("{name}: {copies} of {source}"), word);
+                        message = format!("{what}. Tick Whole body to copy the part");
                     }
                 }
                 if self.doc.is_hole_repeater(id) {
@@ -1219,7 +1239,7 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
             let value = read_value(text, Quantity::Angle).map_err(|error| error.explain(text, || message.into()))?;
             if !(0. < value && value <= SWEEP) { return Err(message.into()); }
             *angle = value;
-            format!("Angle {} degrees", crate::fields::field_number(*angle))
+            crate::fields::qualified(format!("Angle {} degrees", crate::fields::field_number(*angle)), crate::fields::sweep_note(*angle))
         }
         (Linear { count, .. } | LinearEdge { count, .. } | LinearCylinder { count, .. } | LinearGrid { count, .. } | CircularPick { count, .. }, 2)
         | (Circular { count, .. }, 5)

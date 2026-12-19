@@ -1,0 +1,1451 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: variant `Nothing` is never constructed
+ --> app/src/refresh/tests/field_numbers/intent/operations/fieldundo_probe.rs:9:5
+  |
+5 | enum After {
+  |      ----- variant in this enum
+...
+9 |     Nothing,
+  |     ^^^^^^^
+  |
+  = note: `After` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 40.30s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 4 tests
+[bar-longest] 27 chars, 1 lines at 1320: Selected Circular Pattern 1
+[bar-longest] 31 chars, 1 lines at 1320: Angle 360 degrees (full circle)
+[bar-longest] 96 chars, 1 lines at 1320: Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-10966-0/case.solid
+OPS	harness	angle(rounded)	Type	Return	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Type	Tab	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Type	Click	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+[bar-longest] 114 chars, 1 lines at 1320: Angle 11 degrees. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-10966-0/case.solid
+OPS	harness	angle(rounded)	Type	Save	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Type	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+OPS	harness	angle(rounded)	RightBack	Return	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	RightBack	Tab	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	RightBack	Click	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	RightBack	Save	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	RightBack	Escape	Undo1	Return	"360"	"36"	"360"	"360"	"360"	no-second-write
+OPS	harness	angle(rounded)	Set	Return	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Set	Tab	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Set	Click	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	angle(rounded)	Return	shown="360"	same_file=true
+EMUL	harness	angle(rounded)	Type	Return	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Return	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Set	Save	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	angle(rounded)	Tab	shown="360"	same_file=true
+CELL	harness	angle(rounded)	Type	Return	Undo1	Click	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Return	Undo1	Click	"360"	"11"	"11"	"11"	"11"	no-second-write
+UNEDITED	harness	angle(rounded)	Click	shown="360"	same_file=true
+OPS	harness	angle(rounded)	Set	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Return	UndoAll	Return	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Return	UndoAll	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Return	UndoAll	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Return	UndoAll	Click	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+CELL	harness	angle(rounded)	Type	Return	UndoRedo	Return	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Return	UndoRedo	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+UNEDITED	harness	angle(rounded)	Save	shown="360"	same_file=true
+EMUL	harness	angle(rounded)	Type	Return	UndoRedo	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Return	UndoRedo	Click	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Tab	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Tab	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Remote	Return	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+CELL	harness	angle(rounded)	Type	Tab	Undo1	Click	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Tab	Undo1	Click	"360"	"11"	"11"	"11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Remote	Tab	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Tab	UndoAll	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Tab	UndoAll	Return	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Remote	Click	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	count(whole)	Return	shown="3"	same_file=true
+EMUL	harness	angle(rounded)	Type	Tab	UndoAll	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+[bar-longest] 115 chars, 1 lines at 1320: Angle 11 degrees. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-10966-10/case.solid
+CELL	harness	angle(rounded)	Type	Tab	UndoAll	Click	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Tab	UndoRedo	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+UNEDITED	harness	count(whole)	Tab	shown="3"	same_file=true
+CELL	harness	angle(rounded)	Type	Tab	UndoRedo	Return	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Tab	UndoRedo	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Remote	Save	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	count(whole)	Click	shown="3"	same_file=true
+EMUL	harness	angle(rounded)	Type	Click	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Remote	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Tab	UndoRedo	Click	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Click	Undo1	Click	"360"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Click	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	count(whole)	Save	shown="3"	same_file=true
+EMUL	harness	angle(rounded)	Type	Click	UndoAll	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Click	Undo1	Click	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Click	UndoAll	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Click	UndoAll	Return	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+OPS	harness	angle(rounded)	Paste	Return	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Click	UndoRedo	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Click	UndoAll	Click	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Click	UndoRedo	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Paste	Tab	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	posx-9e-7(rounded)	Return	shown="0"	same_file=true
+CELL	harness	angle(rounded)	Type	Click	UndoRedo	Return	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Paste	Click	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+CELL	harness	angle(rounded)	Type	Click	UndoRedo	Click	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+UNEDITED	harness	posx-9e-7(rounded)	Tab	shown="0"	same_file=true
+EMUL	harness	angle(rounded)	Type	Save	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+UNEDITED	harness	posx-9e-7(rounded)	Click	shown="0"	same_file=true
+OPS	harness	angle(rounded)	Paste	Save	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+CELL	harness	angle(rounded)	Type	Save	Undo1	Return	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	posx-9e-7(rounded)	Save	shown="0"	same_file=true
+EMUL	harness	angle(rounded)	Type	Save	Undo1	Click	"360"	"11"	"11"	"11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Paste	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Save	Undo1	Click	"360"	"11"	"11"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Save	UndoAll	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Save	UndoAll	Return	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+UNEDITED	harness	name(text)	Return	shown="Box 1"	same_file=true
+EMUL	harness	angle(rounded)	Type	Save	UndoAll	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Compose	Return	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+UNEDITED	harness	name(text)	Tab	shown="Box 1"	same_file=true
+OPS	harness	angle(rounded)	Compose	Tab	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+UNEDITED	harness	name(text)	Click	shown="Box 1"	same_file=true
+OPS	harness	angle(rounded)	Compose	Click	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Save	UndoAll	Click	"360"	"11"	"11"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	angle(rounded)	Type	Save	UndoRedo	Return	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	angle(rounded)	Type	Save	UndoRedo	Return	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+UNEDITED	harness	name(text)	Save	shown="Box 1"	same_file=true
+OPS	harness	angle(rounded)	Compose	Save	Undo1	Return	"360"	"11"	"11"	"11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Save	UndoRedo	Click	"360"	"11"	"11"	"11" > "11"	"11"	no-second-write
+OPS	harness	angle(rounded)	Compose	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+test refresh::tests::field_numbers::intent::operations::fieldundo_probe::fieldundo_probe_operations ... ok
+EMUL	harness	angle(rounded)	Type	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Save	UndoRedo	Click	"360"	"11"	"11"	"360" > "11"	"11"	no-second-write
+EMUL	harness	angle(rounded)	Type	Escape	Undo1	Click	"360"	"11"	"360"	"360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Escape	Undo1	Return	"360"	"11"	"360"	"360"	"360"	no-second-write
+UNEDITED	harness	length(dimension value)	Return	shown="19.987654"	same_file=true
+EMUL	harness	angle(rounded)	Type	Escape	UndoAll	Return	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Escape	Undo1	Click	"360"	"11"	"360"	"360"	"360"	no-second-write
+UNEDITED	harness	length(dimension value)	Tab	shown="19.987654"	same_file=true
+EMUL	harness	angle(rounded)	Type	Escape	UndoAll	Click	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Escape	UndoAll	Return	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+UNEDITED	harness	length(dimension value)	Click	shown="19.987654"	same_file=true
+EMUL	harness	angle(rounded)	Type	Escape	UndoRedo	Return	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Escape	UndoAll	Click	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+EMUL	harness	angle(rounded)	Type	Escape	UndoRedo	Click	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	angle(rounded)	Type	Escape	UndoRedo	Return	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+UNEDITED	harness	length(dimension value)	Save	shown="19.987654"	same_file=true
+CELL	harness	angle(rounded)	Type	Escape	UndoRedo	Click	"360"	"11"	"360"	"360" > "360"	"360"	no-second-write
+EMUL	harness	count(whole)	Type	Return	Undo1	Return	"3"	"5"	"5"	"5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Return	Undo1	Click	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Return	Undo1	Return	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Return	UndoAll	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+UNEDITED	harness	diameter(dimension value, worker ask)	Return	shown="2.123457"	same_file=true
+CELL	harness	count(whole)	Type	Return	Undo1	Click	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Return	UndoAll	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+UNEDITED	harness	diameter(dimension value, worker ask)	Tab	shown="2.123457"	same_file=true
+CELL	harness	count(whole)	Type	Return	UndoAll	Return	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Return	UndoRedo	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Return	UndoAll	Click	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+UNEDITED	harness	diameter(dimension value, worker ask)	Click	shown="2.123457"	same_file=true
+EMUL	harness	count(whole)	Type	Return	UndoRedo	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Return	UndoRedo	Return	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Tab	Undo1	Return	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Return	UndoRedo	Click	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Tab	Undo1	Click	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Tab	Undo1	Return	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+UNEDITED	harness	diameter(dimension value, worker ask)	Save	shown="2.123457"	same_file=true
+EMUL	harness	count(whole)	Type	Tab	UndoAll	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+test refresh::tests::field_numbers::intent::operations::fieldundo_probe::fieldundo_probe_unedited ... ok
+CELL	harness	count(whole)	Type	Tab	Undo1	Click	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Tab	UndoAll	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Tab	UndoAll	Return	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Tab	UndoRedo	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Tab	UndoAll	Click	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Tab	UndoRedo	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Tab	UndoRedo	Return	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Click	Undo1	Return	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Tab	UndoRedo	Click	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Click	Undo1	Click	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Click	Undo1	Return	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Click	UndoAll	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Click	Undo1	Click	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Click	UndoAll	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Click	UndoAll	Return	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Click	UndoRedo	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Click	UndoRedo	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Click	UndoAll	Click	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+CELL	harness	count(whole)	Type	Click	UndoRedo	Return	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Save	Undo1	Return	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Click	UndoRedo	Click	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Save	Undo1	Click	"3"	"5"	"5"	"5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Save	Undo1	Return	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Save	UndoAll	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Save	Undo1	Click	"3"	"5"	"5"	"3"	"3"	RESTORES-OLD-EXACT
+CELL	harness	count(whole)	Type	Save	UndoAll	Return	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Save	UndoAll	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Save	UndoAll	Click	"3"	"5"	"5"	"3" > "3"	"3"	RESTORES-OLD-EXACT
+EMUL	harness	count(whole)	Type	Save	UndoRedo	Return	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+CELL	harness	count(whole)	Type	Save	UndoRedo	Return	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Save	UndoRedo	Click	"3"	"5"	"5"	"5" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Escape	Undo1	Return	"3"	"5"	"3"	"3"	"3"	no-second-write
+EMUL	harness	count(whole)	Type	Escape	Undo1	Click	"3"	"5"	"3"	"3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Save	UndoRedo	Click	"3"	"5"	"5"	"3" > "5"	"5"	no-second-write
+EMUL	harness	count(whole)	Type	Escape	UndoAll	Return	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Escape	Undo1	Return	"3"	"5"	"3"	"3"	"3"	no-second-write
+EMUL	harness	count(whole)	Type	Escape	UndoAll	Click	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Escape	Undo1	Click	"3"	"5"	"3"	"3"	"3"	no-second-write
+EMUL	harness	count(whole)	Type	Escape	UndoRedo	Return	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Escape	UndoAll	Return	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+EMUL	harness	count(whole)	Type	Escape	UndoRedo	Click	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Escape	UndoAll	Click	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Escape	UndoRedo	Return	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+CELL	harness	count(whole)	Type	Escape	UndoRedo	Click	"3"	"5"	"3"	"3" > "3"	"3"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Return	Undo1	Return	"0"	"11"	"11"	"11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Return	Undo1	Click	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Return	Undo1	Return	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Return	UndoAll	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Return	UndoAll	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Return	Undo1	Click	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Return	UndoRedo	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Return	UndoAll	Return	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Return	UndoRedo	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Return	UndoAll	Click	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Tab	Undo1	Return	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Return	UndoRedo	Return	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Tab	Undo1	Click	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Return	UndoRedo	Click	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Tab	UndoAll	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Tab	UndoAll	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Tab	Undo1	Return	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Tab	UndoRedo	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Tab	Undo1	Click	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Tab	UndoRedo	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Tab	UndoAll	Return	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Click	Undo1	Return	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Tab	UndoAll	Click	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Click	Undo1	Click	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Tab	UndoRedo	Return	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Click	UndoAll	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Tab	UndoRedo	Click	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Click	UndoAll	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Click	Undo1	Return	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Click	UndoRedo	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Click	Undo1	Click	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Click	UndoRedo	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Click	UndoAll	Return	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+CELL	harness	posx-9e-7(rounded)	Type	Click	UndoAll	Click	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Save	Undo1	Return	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Click	UndoRedo	Return	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Click	UndoRedo	Click	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Save	Undo1	Click	"0"	"11"	"11"	"11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Save	Undo1	Return	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Save	UndoAll	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Save	Undo1	Click	"0"	"11"	"11"	"0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Save	UndoAll	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Save	UndoAll	Return	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Save	UndoRedo	Return	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Save	UndoAll	Click	"0"	"11"	"11"	"0" > "0"	"0"	WRITES-UNTYPED
+EMUL	harness	posx-9e-7(rounded)	Type	Save	UndoRedo	Click	"0"	"11"	"11"	"11" > "11"	"11"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Save	UndoRedo	Return	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Escape	Undo1	Return	"0"	"11"	"0"	"0"	"0"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Escape	Undo1	Click	"0"	"11"	"0"	"0"	"0"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Escape	UndoAll	Return	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Save	UndoRedo	Click	"0"	"11"	"11"	"0" > "11"	"11"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Escape	UndoAll	Click	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Escape	Undo1	Return	"0"	"11"	"0"	"0"	"0"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Escape	UndoRedo	Return	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Escape	Undo1	Click	"0"	"11"	"0"	"0"	"0"	no-second-write
+EMUL	harness	posx-9e-7(rounded)	Type	Escape	UndoRedo	Click	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Escape	UndoAll	Return	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Escape	UndoAll	Click	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Escape	UndoRedo	Return	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+CELL	harness	posx-9e-7(rounded)	Type	Escape	UndoRedo	Click	"0"	"11"	"0"	"0" > "0"	"0"	no-second-write
+EMUL	harness	name(text)	Type	Return	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Return	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Return	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Return	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Return	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Return	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Return	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Return	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Return	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Tab	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Return	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Tab	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Return	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Tab	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Return	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Tab	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Tab	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Tab	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Tab	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Tab	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Tab	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Click	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Tab	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Click	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Tab	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Click	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Tab	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Click	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Click	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Click	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Click	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Click	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Click	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+CELL	harness	name(text)	Type	Click	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+CELL	harness	name(text)	Type	Click	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Save	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Click	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Save	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Save	Undo1	Return	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Save	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Save	Undo1	Click	"Box 1"	"Plate"	"Plate"	"Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Save	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Save	UndoAll	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Save	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+CELL	harness	name(text)	Type	Save	UndoAll	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Box 1"	"Box 1"	RESTORES-OLD-EXACT
+EMUL	harness	name(text)	Type	Save	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Plate" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Escape	Undo1	Return	"Box 1"	"Plate"	"Box 1"	"Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Save	UndoRedo	Return	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Escape	Undo1	Click	"Box 1"	"Plate"	"Box 1"	"Box 1"	"Box 1"	no-second-write
+EMUL	harness	name(text)	Type	Escape	UndoAll	Return	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Save	UndoRedo	Click	"Box 1"	"Plate"	"Plate"	"Box 1" > "Plate"	"Plate"	no-second-write
+EMUL	harness	name(text)	Type	Escape	UndoAll	Click	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Escape	Undo1	Return	"Box 1"	"Plate"	"Box 1"	"Box 1"	"Box 1"	no-second-write
+EMUL	harness	name(text)	Type	Escape	UndoRedo	Return	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Escape	Undo1	Click	"Box 1"	"Plate"	"Box 1"	"Box 1"	"Box 1"	no-second-write
+EMUL	harness	name(text)	Type	Escape	UndoRedo	Click	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Escape	UndoAll	Return	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Escape	UndoAll	Click	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Escape	UndoRedo	Return	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+CELL	harness	name(text)	Type	Escape	UndoRedo	Click	"Box 1"	"Plate"	"Box 1"	"Box 1" > "Box 1"	"Box 1"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Return	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Return	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Return	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Return	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Return	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Return	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Return	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Return	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Return	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Return	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Tab	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Return	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Tab	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Return	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Tab	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Tab	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Tab	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Tab	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Tab	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Tab	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Tab	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Click	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Tab	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Click	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Tab	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Click	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Tab	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Click	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Click	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Click	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Click	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Click	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Click	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+[bar-longest] 185 chars, 2 lines at 1320: Length 1 = 19.98765 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-10966-24/case.solid
+CELL	harness	length(dimension value)	RightBack	Click	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Save	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Click	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Click	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Save	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Save	Undo1	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Save	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Save	Undo1	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Save	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Save	UndoAll	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Save	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Save	UndoAll	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.987654"	"19.987654"	WRITES-UNTYPED
+EMUL	harness	length(dimension value)	RightBack	Save	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.98765" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Escape	Undo1	Return	"19.987654"	"19.98765"	"19.987654"	"19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Save	UndoRedo	Return	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Escape	Undo1	Click	"19.987654"	"19.98765"	"19.987654"	"19.987654"	"19.987654"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Escape	UndoAll	Return	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Save	UndoRedo	Click	"19.987654"	"19.98765"	"19.98765"	"19.987654" > "19.98765"	"19.98765"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Escape	UndoAll	Click	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Escape	Undo1	Return	"19.987654"	"19.98765"	"19.987654"	"19.987654"	"19.987654"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Escape	UndoRedo	Return	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Escape	Undo1	Click	"19.987654"	"19.98765"	"19.987654"	"19.987654"	"19.987654"	no-second-write
+EMUL	harness	length(dimension value)	RightBack	Escape	UndoRedo	Click	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Escape	UndoAll	Return	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Escape	UndoAll	Click	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Escape	UndoRedo	Return	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+CELL	harness	length(dimension value)	RightBack	Escape	UndoRedo	Click	"19.987654"	"19.98765"	"19.987654"	"19.987654" > "19.987654"	"19.987654"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Return	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Return	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Return	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Return	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Tab	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Return	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Tab	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Tab	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Tab	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Click	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Click	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Tab	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Click	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Click	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+[bar-longest] 188 chars, 2 lines at 1320: Diameter 1 = 2.12345 mm. Sketch 1 has 128 degrees of freedom left. Point 1 can still move. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-10966-26/case.solid
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Save	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Click	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Save	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Save	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Save	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Escape	Undo1	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Escape	Undo1	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoAll	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Save	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoAll	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Escape	Undo1	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoRedo	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Escape	Undo1	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+EMUL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoRedo	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoAll	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoAll	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoRedo	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	diameter(dimension value, worker ask)	RightBack	Escape	UndoRedo	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Return	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Return	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Return	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Return	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Tab	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Tab	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Return	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Tab	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Tab	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Click	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Click	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Tab	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Click	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Click	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Save	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Save	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Click	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Save	Undo1	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Save	Undo1	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.12345" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Escape	Undo1	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoAll	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Escape	Undo1	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoAll	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoAll	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.123457"	"2.123457"	WRITES-UNTYPED
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoAll	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoRedo	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoRedo	Return	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+EMUL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoRedo	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Save	UndoRedo	Click	"2.123457"	"2.12345"	"2.12345"	"2.123457" > "2.12345"	"2.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Escape	Undo1	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Escape	Undo1	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoAll	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoAll	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoRedo	Return	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sketch 1 (2.123457)	RightBack	Escape	UndoRedo	Click	"2.123457"	"2.12345"	"2.123457"	"2.123457" > "2.123457"	"2.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Extrude 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Plane 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Plane 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Union 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Union 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Union 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Mirror 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Hole 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Hole 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Fillet 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Return	Undo1	Return	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Return	Undo1	Click	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoAll	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoAll	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Chamfer 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoRedo	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoRedo	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Tab	Undo1	Return	"360"	"36"	"36"	"36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Tab	Undo1	Click	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Return	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoAll	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Return	Undo1	Click	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoAll	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoAll	Return	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoRedo	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoAll	Click	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoRedo	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoRedo	Return	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Click	Undo1	Return	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Return	UndoRedo	Click	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Click	Undo1	Click	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Tab	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoAll	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Tab	Undo1	Click	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoAll	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoAll	Return	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoRedo	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoAll	Click	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoRedo	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoRedo	Return	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Tab	UndoRedo	Click	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Save	Undo1	Return	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Click	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Click	Undo1	Click	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Save	Undo1	Click	"360"	"36"	"36"	"36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoAll	Return	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoAll	Click	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoAll	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoRedo	Return	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Click	UndoRedo	Click	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoAll	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Save	Undo1	Return	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoRedo	Return	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Save	Undo1	Click	"360"	"36"	"36"	"360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoRedo	Click	"360"	"36"	"36"	"36" > "36"	"36"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Escape	Undo1	Return	"360"	"36"	"360"	"360"	"360"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Escape	Undo1	Click	"360"	"36"	"360"	"360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoAll	Return	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoAll	Return	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoAll	Click	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoAll	Click	"360"	"36"	"36"	"360" > "360"	"360"	WRITES-UNTYPED
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoRedo	Return	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+EMUL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoRedo	Click	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoRedo	Return	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Save	UndoRedo	Click	"360"	"36"	"36"	"360" > "36"	"36"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Escape	Undo1	Return	"360"	"36"	"360"	"360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Escape	Undo1	Click	"360"	"36"	"360"	"360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoAll	Return	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoAll	Click	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoRedo	Return	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+CELL	harness	row Circular Pattern 1 (360)	RightBack	Escape	UndoRedo	Click	"360"	"36"	"360"	"360" > "360"	"360"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Revolve 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Shell 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Box 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Box 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cylinder 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Cone 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Sphere 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Return	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Return	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Return	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Tab	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Tab	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Tab	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Click	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.12345" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Click	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Click	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+EMUL-TOTAL cells=660 writes_untyped=0 restores_old_exact=0
+CELL	harness	row Torus 1 (12.123457)	RightBack	Save	Undo1	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Save	Undo1	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoAll	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+test refresh::tests::field_numbers::intent::operations::fieldundo_probe::fieldundo_probe_emulated_rule ... ok
+CELL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoAll	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.123457"	"12.123457"	WRITES-UNTYPED
+CELL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoRedo	Return	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Save	UndoRedo	Click	"12.123457"	"12.12345"	"12.12345"	"12.123457" > "12.12345"	"12.12345"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Escape	Undo1	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Escape	Undo1	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoAll	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoAll	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoRedo	Return	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL	harness	row Torus 1 (12.123457)	RightBack	Escape	UndoRedo	Click	"12.123457"	"12.12345"	"12.123457"	"12.123457" > "12.123457"	"12.123457"	no-second-write
+CELL-TOTAL cells=660 writes_untyped=320 restores_old_exact=32
+test refresh::tests::field_numbers::intent::operations::fieldundo_probe::fieldundo_probe_table ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1490 filtered out; finished in 17.86s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

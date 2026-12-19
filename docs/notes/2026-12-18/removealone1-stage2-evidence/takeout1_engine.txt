@@ -1,0 +1,43 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/engine)
+warning: method `has_original_instance` is never used
+  --> crates/engine/src/names.rs:87:19
+   |
+39 | impl SurfaceName {
+   | ---------------- method in this implementation
+...
+87 |     pub(crate) fn has_original_instance(&self) -> bool {
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.22s
+     Running tests/absent_original_instance.rs (target/release/build/solid-engine/28ef0ea2cd807f44/out/absent_original_instance-28ef0ea2cd807f44)
+
+running 2 tests
+test original_pick_survives_absent_repeat_across_every_engine_lookup ... FAILED
+test copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance ... FAILED
+
+failures:
+
+---- original_pick_survives_absent_repeat_across_every_engine_lookup stdout ----
+
+thread 'original_pick_survives_absent_repeat_across_every_engine_lookup' (290655598) panicked at crates/engine/tests/absent_original_instance.rs:73:77:
+linear face: Face: the top of Box 1 is gone. The saved pick needs a replacement.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance stdout ----
+
+thread 'copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance' (290655597) panicked at crates/engine/tests/absent_original_instance.rs:211:53:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "Face: the top of Box 1 is gone. The saved pick needs a replacement.", hole_failure: None, feature: Some(ErrorFeature { label: "Face", detail_start: Some(6) }), kind: MissingPick, beside: None, lost: Some(Gone) }
+
+
+failures:
+    copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance
+    original_pick_survives_absent_repeat_across_every_engine_lookup
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p solid-engine --test absent_original_instance`
+error: 1 target failed:
+    `-p solid-engine --test absent_original_instance`

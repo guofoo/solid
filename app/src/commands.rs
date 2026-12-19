@@ -61,7 +61,7 @@ impl App {
         let mut ended = false;
         let mut refused = false;
         let mut cancel_dimension = false;
-        for (key, field, ref shown) in self.s.shown_fields.clone() {
+        for (key, field, _) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
                 if input.escaped(actions) {
@@ -73,7 +73,7 @@ impl App {
                 } else {
                     continue;
                 }
-            } else if input.text() != *shown {
+            } else if self.s.panel_text.edited(key) {
                 // A worker reply or native close can precede focus loss. The panel
                 // still names the original item and only rendered fields are here.
                 FieldExit::Blur(input.text())
@@ -83,7 +83,11 @@ impl App {
             // N-348: a refused exit leaves the field as it was, its text and the focus (the
             // batch's own entry, `refuse_field_entry`, asks first; this is for the other callers,
             // which stop on the answer, N-360).
-            let typed = matches!(&exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown);
+            let typed = !matches!(exit, FieldExit::Escape);
+            if typed && !self.s.panel_text.edited(key) {
+                if exit.focuses_view() { self.ui.widget(cx, ids!(viewport)).set_key_focus(cx); }
+                continue;
+            }
             if typed && self.refuse_field(cx, key, field) { refused = true; continue; }
             ended = true;
             cancel_dimension |= matches!(exit, FieldExit::Escape)
@@ -91,10 +95,10 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if self.start_field_edit(cx, key, id, field, shown, &exit) {
+            if self.start_field_edit(cx, key, id, field, &exit) {
                 return FieldCommit::Taken;
             }
-            if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
+            if let Some(status) = exit.finish_displayed(&mut self.s, id, field) {
                 // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
                 self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);

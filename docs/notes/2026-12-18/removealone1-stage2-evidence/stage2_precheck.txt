@@ -1,0 +1,60 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.17s
+     Running tests/stage2_precheck.rs (target/release/build/solid-model/78b3d6a4ee2cf594/out/stage2_precheck-78b3d6a4ee2cf594)
+
+running 3 tests
+test measure_other_side_a ... ===OTHER_SIDE_A_BEGIN===
+mode	original	later	repeat	whole_body	repeats_in_place	default_whole	before_ok	after_ok	after_err
+boss_feature	boss_feature	fillet	linear	false	true	false	true	false	Fillet 1: Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	fillet	circular	false	true	false	true	false	Fillet 1: Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	fillet	mirror	false	true	false	true	false	Fillet 1: Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	chamfer	linear	false	true	false	true	false	Chamfer 1: Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	chamfer	circular	false	true	false	true	false	Chamfer 1: Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	chamfer	mirror	false	true	false	true	false	Chamfer 1: Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	hole	linear	false	true	false	true	false	Hole 1: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	hole	circular	false	true	false	true	false	Hole 1: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	hole	mirror	false	true	false	true	false	Hole 1: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+boss_feature	boss_feature	sketch_extrude	linear	false	true	false	true	false	Union 2: Union 2: its tool Extrude 3 failed || [waiting] Extrude 3: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Sketch 3: Sketch 3: the end of Extrude 2 is gone. Pick a flat face.
+boss_feature	boss_feature	sketch_extrude	circular	false	true	false	true	false	Union 2: Union 2: its tool Extrude 3 failed || [waiting] Extrude 3: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Sketch 3: Sketch 3: the end of Extrude 2 is gone. Pick a flat face.
+boss_feature	boss_feature	sketch_extrude	mirror	false	true	false	true	false	Union 2: Union 2: its tool Extrude 3 failed || [waiting] Extrude 3: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Sketch 3: Sketch 3: the end of Extrude 2 is gone. Pick a flat face.
+boss_whole	boss_whole	fillet	linear	true	true	false	true	false	Fillet 1: Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	fillet	circular	true	true	false	true	false	Fillet 1: Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	fillet	mirror	true	true	false	true	false	Fillet 1: Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	chamfer	linear	true	true	false	true	false	Chamfer 1: Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	chamfer	circular	true	true	false	true	false	Chamfer 1: Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	chamfer	mirror	true	true	false	true	false	Chamfer 1: Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	hole	linear	true	true	false	true	false	Hole 1: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	hole	circular	true	true	false	true	false	Hole 1: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	hole	mirror	true	true	false	true	false	Hole 1: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+boss_whole	boss_whole	sketch_extrude	linear	true	true	false	true	false	Union 2: Union 2: its tool Extrude 3 failed || [waiting] Extrude 3: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Sketch 3: Sketch 3: the end of Extrude 2 is gone. Pick a flat face.
+boss_whole	boss_whole	sketch_extrude	circular	true	true	false	true	false	Union 2: Union 2: its tool Extrude 3 failed || [waiting] Extrude 3: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Sketch 3: Sketch 3: the end of Extrude 2 is gone. Pick a flat face.
+boss_whole	boss_whole	sketch_extrude	mirror	true	true	false	true	false	Union 2: Union 2: its tool Extrude 3 failed || [waiting] Extrude 3: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Sketch 3: Sketch 3: the end of Extrude 2 is gone. Pick a flat face.
+whole_body	whole_body	fillet	linear	true	false	true	true	false	Fillet 1: Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_body	whole_body	fillet	circular	true	false	true	true	false	Fillet 1: Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_body	whole_body	fillet	mirror	true	false	true	true	false	Fillet 1: Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_body	whole_body	chamfer	linear	true	false	true	true	false	Chamfer 1: Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_body	whole_body	chamfer	circular	true	false	true	true	false	Chamfer 1: Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_body	whole_body	chamfer	mirror	true	false	true	true	false	Chamfer 1: Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_body	whole_body	hole	linear	true	false	true	true	false	Hole 1: Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_body	whole_body	hole	circular	true	false	true	true	false	Hole 1: Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_body	whole_body	hole	mirror	true	false	true	true	false	Hole 1: Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_body	whole_body	sketch_extrude	linear	true	false	true	true	false	Union 1: Union 1: its tool Extrude 2 failed || [waiting] Extrude 2: Extrude 2 waits for Sketch 2, which failed: the end of Extrude 1 is gone. Pick a flat face. || Sketch 2: Sketch 2: the end of Extrude 1 is gone. Pick a flat face.
+whole_body	whole_body	sketch_extrude	circular	true	false	true	true	false	Union 1: Union 1: its tool Extrude 2 failed || [waiting] Extrude 2: Extrude 2 waits for Sketch 2, which failed: the end of Extrude 1 is gone. Pick a flat face. || Sketch 2: Sketch 2: the end of Extrude 1 is gone. Pick a flat face.
+whole_body	whole_body	sketch_extrude	mirror	true	false	true	true	false	Union 1: Union 1: its tool Extrude 2 failed || [waiting] Extrude 2: Extrude 2 waits for Sketch 2, which failed: the end of Extrude 1 is gone. Pick a flat face. || Sketch 2: Sketch 2: the end of Extrude 1 is gone. Pick a flat face.
+===OTHER_SIDE_A_END===
+ok
+test measure_other_side_c_tracked_solids ... ===OTHER_SIDE_C_BEGIN===
+total_tracked=1345	open_err=0	with_repeat=377	unqualified_picks=0
+===OTHER_SIDE_C_END===
+ok
+test measure_removed_owners_sentences_and_main_fixtures ... ===REMOVED_OWNERS_TABLE_BEGIN===
+case	pick_description	edge_words	saved_pick_words	saved_pick_owner_removed	finish_edges_desc	delete_orig_err
+chamfer_orig	Extrude 2 edge (Line 2 / end)	Extrude 2 edge (Line 2 / end)	Extrude 2 edge (Line 2 / end)	false	1 edge picked: Extrude 2 edge (Line 2 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails	Chamfer 1: Chamfer 1: Extrude 2 (removed) edge (Line 2 / top) is gone. The saved pick needs a replacement. [pick_desc_after_orig_gone=Extrude 2 (removed) edge (Line 2 / top)]
+hole_orig	the end of Extrude 2	-	the end of Extrude 2	false	-	Hole 1: Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement. [pick_desc_after_orig_gone=the top of Extrude 2 (removed)]
+chamfer_orig_renamed	Lug edge (Line 2 / end)	Extrude 2 edge (Line 2 / end)	Extrude 2 edge (Line 2 / end)	false	1 edge picked: Lug edge (Line 2 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails	-
+chamfer_copy_ctrl	Extrude 2 edge (Line 2 / end)	Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end)	Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end)	false	1 edge picked: Extrude 2 edge (Line 2 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails	-
+===REMOVED_OWNERS_TABLE_END===
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.99s
+

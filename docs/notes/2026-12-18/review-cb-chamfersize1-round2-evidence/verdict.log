@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 2 tests
+test ops::chamfer_verdict_tests::constant_non_right_angles_scale_by_tan_half_and_spread_above_tol_is_refused ... ok
+test ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+

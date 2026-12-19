@@ -13,7 +13,7 @@ impl Sketch {
             RoundMeasure::Nearest => format!("the nearest side of {rim}"),
             RoundMeasure::Farthest => format!("the farthest side of {rim}"),
         };
-        format!("Distance {from} to {locus} = {} mm", shown(value))
+        format!("Distance {from} to {locus} = {} mm", crate::field_number(value))
     }
 
     // A reference dimension can become a driver within the edit (including
@@ -333,7 +333,7 @@ impl Document {
                 if let Some(reference) = reference {
                     let note = if sk.is_reference_dimension(c) { " (reference)" } else { "" };
                     return Some(format!("Distance {} to {} = {} mm{note}", sk.point_name(point),
-                        self.pick_description(reference), shown(value)));
+                        self.pick_description(reference), crate::field_number(value)));
                 }
             }
         }

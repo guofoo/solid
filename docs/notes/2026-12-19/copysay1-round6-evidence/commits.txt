@@ -1,0 +1,85 @@
+cfb10d7c Describe older Saves and the mirrored failure detail
+3cf3b5a9 Use the picked support normal when a repeat leaves a sketch or plane
+bc97fcc8 Drop returned-sentence replay and write stored pick descriptions unchanged (N-454)
+bb660f5f Expect the remaining rows after an older Save and check both mirrored sides (N-454)
+20074c36 Merge branch 'main' into copysay1
+8e1ce532 Decision N-454 (review BP's fifth read of copysay1 not clean by ordinary tools on a false side: N-435's limit applied, laws M (c) and M (d) withdrawn, measured first; mirrorside1 queued), the report with its evidence, and the round 6 message
+333c75d8 Decision N-453 (dimvalue1 round 8 in: three unprotected senders, not one; the held key listed; the branch takes main in before its eighth read, with the order at the window's door ruled), the hand-back with its evidence, the node's run of finishsay1 on the old main, and the message
+7effdab5 finishsay1: the brief for merging main (with gatefew1 stage 2) into the branch with no side's test dropped, and the changelog's three sentences
+d17e3259 Merge gatefew1 stage 2: Edit Sketch opens once, on a checked answer, with the part on screen until then; the cancellation is never what the bar cuts (decisions N-382, N-399, N-403, N-414, N-429, N-439, N-451, N-452)
+ec4fa7ec Decision N-452 (review BW's third read of gatefew1 stage 2: no loss of work, no wrong part or number, one cost; the stage merges on the owner's test with the cost listed; law P (b) made exact; stage 3's first piece), the report and its evidence
+f84e15f9 Decision N-451 (gatefew1's whole run green on the node, waiting for review BW; agy print mode ends early in two ways: the report folder joins every agy workspace; appclock1 queued) and the node's result
+316b9cf1 shellexact1 stage 2: a refused write ended the agy run after four commits; the third message (the report folder joins its workspace; go on from progress.md)
+81128aa7 shellexact1 stage 2: the agy engineer's session ended mid-wait with eight files uncommitted; the second message (go on, keep state on disk, commit as you go; the facade's process-wide switch confined to locked test files; a failed promotion must not cost the Loft)
+b3a51176 N-450: the local run was stopped at 17:54, from the clock
+dde5f4c9 Decision N-450 (review BV's third read of finishsay1 clean: its whole run is on the node; review BN's seventh read of dimvalue1 not clean on one sender, Save: the edit is the ask's from its start, decided in one place; round 8, the last on the wait), the two reports with their evidence, and the round 8 message
+aecc0de5 N-449: both stale waits under this session were old subagents' own (review BL and the editwait1 engineer)
+fcb6c35b N-449: the stale waits were this session's, one at least a subagent's (review BL's agent ended when its wait was stopped)
+4a7d13d9 Decision N-449 (the owner's two words: the devhub nodes take the whole runs again; four stale waits of the architect's own found and stopped, today's workers all at work)
+095f0194 Decision N-448 (removealone1's measurement in: a pick on the original carries its repeat's instance 0 and is compared for equality; a pick on the original is the original's when its repeat is not in the body; the insertion side is measured first), the report with its tables, and the stage 2 message
+18f17040 N-447: the time of the places' reading is 17:09, from the clock
+ba72895c Decision N-447 (capclock1 handed back whole and read; it and loftturn1 go to one review, BX; the freed agy place measures removealone1)
+5e849d99 The brief for review BX (loftturn1 and capclock1, both tests of the engine written by agy engineers), for the first free Codex or Opus place
+4488dbf4 capclock1's hand-back from the agy engineer with its CPU table, and the brief for removealone1's measurement
+6cf517db Decision N-446 (shellexact1's measurement in: a tapered Loft's flat walls are splines and the kernel integrates over bowed trims; a Loft's flat faces become planes at the Loft and the doubt stops trusting a face's look), the report with its tables, and the stage 2 message
+5b914a88 Decision N-445 (chamfersize1's measurement in: the exact Chamfer is the Fillet's ball with a straight section; stage 2 scales the radius in the facade where the edge's angle is constant), the report with its tables, and the stage 2 message
+5ce4e4ca Decision N-444 (agy's first two hand-backs: loftturn1 done and awaiting a reader of another kind; capclock1 narrowed to the tests a CPU measurement shows at risk; two engine findings queued as timeoutmask1), the stop and the second message
+2f225b5f loftturn1's hand-back from the agy engineer, and the brief for shellexact1's measurement
+fe2d784f Decision N-443 (the 1e-5 floor failed too: law H (d) is the exact route's own range, 0.05 to 100000 mm, on both routes; N-425's 'at any scale' taken back), the second stop and the third message
+e575fa4c Decision N-442 (the eight places filled: three agy engineers on capclock1, loftturn1 and chamfersize1's measurement; the node still out; the whole run of dimvalue1's trial merge made here)
+94b1086d Decision N-441 (aboutdigits1's engineer stopped with a measurement: the platform's Boolean loses an opening, no floor near the reach separates wrong from right; law H (d) is a floor at 1e-5 of the longest side), its stop, the second message, and the three agy briefs
+df78d684 Decision N-440 (review BU's second read of aboutdigits1 not clean: law H (d) the approximate Shell's range, H (b) and D (e) made exact, D (g) the dash; round 3 to the same engineer) and the round 3 message
+5957044e Review BU's second read of aboutdigits1 stage 2 (3c953d5b): the report and its loose evidence
+2100aba6 Briefs for the two fresh Opus reviewers: review BV (finishsay1, third read) and review BW (gatefew1 stage 2, third read)
+009d5cee Decision N-439 (four hand-backs of 2026-12-16 taken up: dimvalue1 round 7, copysay1 round 5, gatefew1 stage 2 round 4, finishsay1's follow-up; who reads each under the new kinds), the hand-backs, and the two Codex reviewers' messages
+59942b7d Decision N-438 (owner, 2026-12-18: workers are two Claude subagents on Opus 5.5, three Codex agents on gpt-6.3-astra and three agy agents on Gemini Neon; read as eight places at once; how an agy agent is run) and AGENTS.md's worker rules
+c18f9569 Decision N-437 (finishsay1's round 4 in: the write decided where the operation is known, the construction word kept; law N (c) (1) to hold by construction before the third read: one hand-over of events, any differing text writes), the hand-back, and the second message
+fd597f4a Decision N-436 (copysay1's fresh engineer stopped at my brief's fence: the returned-files table is an app test; test code under app/ in scope, production in the model), its stop, and the second message
+b095f761 Decision N-435 (review BP's fourth read of copysay1 not clean: a repeated ID surviving a wrong length, a sentence stale at Save replayed after an older build; law M (b) made exact, law M (d); round 5 by a fresh engineer), the report with its evidence, and the brief
+88931c39 Decision N-434 (review BN's sixth read of dimvalue1 not clean: a refused press outliving its ask, an accessibility replacement on another road; the cut completed, no input at all in an ask's wait, law S (c) withdrawn; round 7 with the same engineer), the report with its evidence, and the round 7 message
+6bca9eec Decision N-433 (aboutdigits1's stage 2 round 2 in: one place decides a written figure, the Shell's closure check pairs before it welds, the bar keeps the stock's name; second read by review BU's Codex session), the hand-back, and the reviewer's message
+28a9d5a4 Decision N-432 (dimvalue1's follow-up in: main's three conditions restored; round 6 to review BN's Codex session for a sixth read against the changed law), the follow-up's hand-back, and the reviewer's message
+847d9c15 Decision N-431 (dimvalue1's round 6 in: the wait closed to presses, the notes first, round 5's construction out; three lines of main that my brief made the engineer replace go back before the sixth read), the hand-back with its changed expectations, and the third message
+971f7e56 Replay complete Saved receipts as text in the width table
+5d186eba Reserve the cancellation in the fitted bar and compare only followed projection stocks
+af03418d Decision N-430 (copysay1's round 4 in: law M (b) and (c) built; fourth read by review BP's Codex session; the whole run after a clean read), the hand-back, and the reviewer's message
+d83c7b4a Count opening submissions and read every cancellation through the label fit (red)
+882813ef Reproduce BS's clipped cancellation and extra projection unchanged (red)
+da162b64 Decision N-429 (review BS's second read of gatefew1 stage 2 not clean, no lost work: the end cut off the bar at 483 points by a long path, an unneeded projection at an ordinary opening; law E (c), law P (b); round 4 with the same engineer and why), the report with its evidence, and the round 4 message
+2f9b10ec Decision N-428 (review BT's second read of finishsay1 not clean: a deletion of nothing rounds a stored value; law N (c) made exact, N (d)'s word kept from the bar's cut, two alike names listed; round 4), the report with its evidence, and the round 4 message
+e8a43d99 Decision N-427 (finishsay1's round 3 in: law N (c), (d), (a) and law F built; second read by review BT's Codex session; the whole run after a clean read), the hand-back, and the reviewer's message
+84b9e92f Decision N-426 (gatefew1's stage 2 round 3 in: laws E and P built; second read by review BS's Codex session; the whole run of the trial merge after a clean read while the node is out), the hand-back, and the reviewer's message
+36eeb13f Decision N-425 (review BU of aboutdigits1's stage 2 not clean: four closed Shells refused, a face's area and two centres written as zero; law D (e) made exact, law H (b) and (c); round 2), the report with its evidence, and the round 2 message
+7f798377 Decision N-424 (the node's run of dimvalue1's round 5 trial never started: the Mac mini's disk is under what a run needs, by nothing of ours; the request withdrawn; a trial merge's whole run is made on this machine in a worker's place until the node has room)
+8d6050a5 Decision N-423 (dimvalue1's round 6 stopped at its red tests: a refused press is still counted as a tap, and a note at the bar's end is cut; ruled: the tap count is the person's, the note comes first; the round goes on), the stop's hand-back with its tests, and the second message
+620c06f4 Decision N-422 (review BN's fifth read of dimvalue1 not clean: a held press lands on what the answer drew; the construction withdrawn and the corner cut: while an ask awaits its answer the window takes no press and says so; a fresh Codex engineer), the report with its evidence, and the round 6 brief
+6106415a Decision N-421 (review BP's third read of copysay1 not clean: a record not the pick's, a record that cannot be read, a sentence back from an older build; law M's clauses (b) and (c); a flaky engine test queued as capclock1; round 4), the report with its evidence, and the round 4 message
+3a4e2870 Decision N-420 (dimvalue1's round 5 in: the presses wait whole and are given to the window after the answer, under a finger state of their own; the tap count not taken on trust; fifth read by review BN's Codex session; the trial merge on the node), the hand-back, and the reviewer's message
+43b8f981 Decision N-419 (aboutdigits1's stage 2 in: laws D and H built in the engine and the readout; law D (e), a figure without a digit is withheld; the exact Shell's volume queued as the kernel item shellexact1; a fresh Codex reviewer, review BU; the trial merge on the node), the hand-back with its evidence, and the reviewer's brief
+57b146fa Expect the queued save reply before the entry cancellation in both held-exit tables
+7316bbac Decision N-418 (copysay1's round 3 in: law M built with one optional key in the file, the model's whole crate green on a tree with the Loft merge; third read by review BP's Codex session; the trial merge on the node), the hand-back, and the reviewer's message
+3bf46d03 Decision N-417 (review BN's fourth read of dimvalue1 not clean: a click in the field loses its place in the text, a click on the tree sends later digits back to the refused dimension; law S (e), the answer comes first; round 5), the report with its evidence, and the round 5 message
+2e40edb0 Decision N-416 (dimvalue1's round 4 in: laws K and S built, the three findings repaired by its own windows; fourth read by review BN's Codex session; the trial merge on the node), the hand-back, and the reviewer's message
+08956dae Decision N-415 (review BT of finishsay1's round 2 not clean: a value typed over itself is lost, two circular arrangements share a receipt, two directions lose their step; law N's clauses (c) and (d), law F's step never cut; round 3), the report with its evidence, and the round 3 message
+3bf67096 Keep entry cancellations across worker replies and verify projected stock at handoff
+09293f6b Cross every cancellation with replies and re-entry across stock recovery (red)
+7a36a246 Reproduce both BS failures on Escape during Save and re-entry after recovery
+60b85a42 Decision N-414 (review BS of gatefew1's stage 2 round 2 not clean: an Escape during a save ends the request in silence; main's wrong part on the road cancel, recover, ask again; law E made exact and law P; round 3), the report with its evidence, and the round 3 message
+9e8a4efe Decision N-413 (finishsay1's round 2 in: one six-place function for fields, receipts and dimension names, Sketch on Face's directions followed; second read by a fresh Codex reviewer, review BT; the model's crate does not fit on the node), the hand-back, and the reviewer's brief
+5b7d798c Decision N-412 (aboutdigits1's measurement: laws D and H for stage 2; a Chamfer's Size is the distance along each face, queued as the kernel repair chamfersize1), the measurement's report with its tables, and the stage 2 message
+a975a274 Decision N-411 (gatefew1's stage 2 round 2 in: laws T, W and E built, the red tests were the helper's, N-323's fault found on a new road by the widened table; second read by a fresh Codex reviewer, review BS), the hand-back, and the reviewer's brief
+546a5611 Keep double clicks on one target and give the live request its own words and Escape
+7fe954fa Recheck pending projections after a failed feature is omitted from the stock
+2b53adf7 Deliver the cylinder support answer before Size clicks the Rim
+2e321f60 Check presses through the document view and read the final Hole row from either worker (red)
+24c1904d Deliver stale mail, held free entries, cancellations and lost or solved edges after recovery (six red)
+ac4800bb Cross second presses, wait receipts and Escape layers on the merged editor (red)
+5e5528a4 Expose the missing checked Rim editor before the first Size click (red)
+05aa8818 Merge branch 'main' into gatefew1
+f973df17 Merge branch 'main' into gatefew1
+ef0e57c4 Assert the saved diameter and point-to-axis distance by kind as well as value
+d7801b39 Keep path and part receipts when a double click waits for held input
+8b219ccd Merge branch 'main' into gatefew1
+a205688a Merge branch 'main' into gatefew1
+65da756f Open Edit Sketch once the selected support has answered and part input has finished
+fa26a3fe Exercise Edit Sketch entry against ordered worker replies and part inputs (red)

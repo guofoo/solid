@@ -1,0 +1,26 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.12s
+     Running tests/projection_history.rs (target/release/build/solid-model/c3bdeb5a57f95000/out/projection_history-c3bdeb5a57f95000)
+
+running 4 tests
+
+thread 'non_passing_walk_up_failure_makes_sketch_wait_not_is_gone' (295990799) panicked at crates/model/tests/projection_history.rs:685:9:
+assertion `left == right` failed: with_modifier_above=false: expected waiting_for=Some(5), got None (Sketch 1: Box 1 edge (front / right) is gone.)
+  left: None
+ right: Some(5)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test built_walk_up_stock_that_removes_edge_still_says_is_gone ... ok
+test non_passing_walk_up_failure_makes_sketch_wait_not_is_gone ... FAILED
+test walk_up_failing_fillet_omitted_in_follower_history ... ok
+test all_routes_follow_stock_with_omissions ... ok
+
+failures:
+
+failures:
+    non_passing_walk_up_failure_makes_sketch_wait_not_is_gone
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+
+error: test failed, to rerun pass `-p solid-model --test projection_history`
+error: 1 target failed:
+    `-p solid-model --test projection_history`

@@ -10,14 +10,12 @@ impl State {
 }
 
 impl App {
-    pub(crate) fn start_end_pick(&mut self, cx: &mut Cx, key: LiveId, owner: ItemId, shown: &str, exit: &FieldExit) -> bool {
+    pub(crate) fn start_end_pick(&mut self, cx: &mut Cx, owner: ItemId, exit: &FieldExit) -> bool {
         let text = match exit {
-            FieldExit::Return(text) => text,
-            FieldExit::Blur(text) if text != shown => text,
+            FieldExit::Return(text) | FieldExit::Blur(text) => text,
             _ => return false,
         };
         if text.trim().eq_ignore_ascii_case("Up to Face") && self.s.doc.extrusion_settings(owner).is_some() {
-            self.end_panel_input(cx, key, exit);
             self.end_visit(cx);
             self.s.visit_for_row(owner, false).pick_end_face(owner);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);

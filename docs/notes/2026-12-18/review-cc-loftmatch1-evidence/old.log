@@ -1,0 +1,52 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.23s
+     Running tests/loft_joining.rs (target/release/build/solid-engine/f65e6aa77c8f00ac/out/loft_joining-f65e6aa77c8f00ac)
+
+running 5 tests
+test a_tie_at_45_degrees_turns_counter_clockwise ... FAILED
+test the_reviewers_case_on_the_front_plane ... FAILED
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... FAILED
+test three_sections_join_pair_by_pair ... FAILED
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... FAILED
+
+failures:
+
+---- a_tie_at_45_degrees_turns_counter_clockwise stdout ----
+
+thread 'a_tie_at_45_degrees_turns_counter_clockwise' (298443484) panicked at crates/engine/tests/loft_joining.rs:137:5:
+the counter-clockwise crease is missing
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_reviewers_case_on_the_front_plane stdout ----
+
+thread 'the_reviewers_case_on_the_front_plane' (298443486) panicked at crates/engine/tests/loft_joining.rs:199:5:
+volume 22503.07972928083 against 22047.694655894313 (within 62.55104678457308)
+
+---- a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn stdout ----
+
+thread 'a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn' (298443483) panicked at crates/engine/tests/loft_joining.rs:98:17:
+square 30 to the same turned 1 deg, off centre [0.0, 0.0]: no crease from corner [-15.0, -15.0, 0.0] to the corner [-14.735929330786616, -15.25950152390512, 25.0] it is joined to
+
+---- three_sections_join_pair_by_pair stdout ----
+
+thread 'three_sections_join_pair_by_pair' (298443488) panicked at crates/engine/tests/loft_joining.rs:90:5:
+three squares turned 0, 10, 20: volume 22471.338529, corner to corner 22386.058148, more than 62.570 apart
+
+---- parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too stdout ----
+
+thread 'parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too' (298443485) panicked at crates/engine/tests/loft_joining.rs:163:9:
+40x20 to 20x20: from triangles 14861.111111111, exact 15000.000000000
+
+
+failures:
+    a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn
+    a_tie_at_45_degrees_turns_counter_clockwise
+    parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too
+    the_reviewers_case_on_the_front_plane
+    three_sections_join_pair_by_pair
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`
+error: 1 target failed:
+    `-p solid-engine --test loft_joining`

@@ -1,0 +1,67 @@
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW one true 5012.094281495 5191.430900188 [-0.000000046, 21.864359251, -0.000000009] 5012.090 5191.430 [-0.000, 21.864, -0.000] err 4.41197e-3 8.08024e-4 9.19024e-5 None
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW double true 40096.756137811 20765.723134725 [-0.000000035, 43.728719051, -0.000000007] 40096.800 20765.720 [-0.000, 43.729, -0.000] err 2.00543e-2 1.84458e-3 1.04434e-4 None
+MAP 11 0 0 0
+ROW step-double true 40096.757533628 20765.722767547 [-0.000000000, 43.728719092, 0.000000000] 40096.758 20765.723 [-0.000, 43.729, 0.000] err 1.34410e-9 2.07657e-5 6.99947e-12 None
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW five true 1065812.445342521 115446.329709485 [0.000000003, 113.121418926, 0.000000001] 1065812.000 115446.330 [0.000, 113.121, 0.000] err 7.23782e-2 4.25380e-3 3.54495e-5 None
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW thin true 11222.376901715 22625.619971418 [-0.000000239, 42.528576911, -0.000000057] 11222.400 22625.620 [-0.000, 42.529, -0.000] err 2.25432e-2 1.63169e-3 4.19445e-4 None
+MAP 12 8 32 0
+ROW closed true 44522.876958655 22392.534556439 [-0.000000014, 47.137684581, -0.000000003] 44522.900 22392.530 [-0.000, 47.138, -0.000] err 1.83946e-2 1.75022e-3 8.62680e-5 None
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW steep true 21864.497771338 15181.952347853 [-0.000000067, 35.632631691, -0.000000007] 21864.500 15181.950 [-0.000, 35.633, -0.000] err 6.85108e-3 9.93272e-4 6.39096e-5 None
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW square true 56915.046653896 29421.397531521 [0.000000000, 42.649708754, 0.000000000] 56915.000 29421.400 [0.000, 42.650, 0.000] err 4.61092e-2 1.80580e-3 1.88956e-4 None
+MAP 6 4 16 0
+MAP 11 8 32 0
+ROW mine true 34733.623443607 28351.706453011 [-0.000000096, 54.761882728, -0.000000026] 34733.600 28351.710 [-0.000, 54.762, -0.000] err 4.25350e-2 2.32906e-3 3.06778e-4 None
+MAP 6 4 16 0
+ROW bare true 87253.333333333 13436.046329534 [0.000000000, 47.872860636, -0.000000000] 87253.333 13436.046 [0.000, 47.873, -0.000] err 1.16147e-5 1.34360e-5 2.77952e-8 None
+FACE Some([-0.98503, -0.17238, 0.00000]) Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "the side of Loft 1 along Line 4", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4")], location: None })
+FACE Some([0.00000, -0.08717, 0.99619]) Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(1), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "the side of Loft 1 along Line 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1")], location: None })
+FACE Some([0.98503, -0.17238, 0.00000]) Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "the side of Loft 1 along Line 2", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 2")], location: None })
+FACE Some([0.00000, -0.08717, -0.99619]) Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "the side of Loft 1 along Line 3", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 3")], location: None })
+FACE Some([0.00000, -1.00000, 0.00000]) Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "the section cap of Loft 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: None })
+FACE Some([0.00000, 1.00000, 0.00000]) Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 2, role: "section", curve: None, parents: [] }] }], description: "the section cap of Loft 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: None })
+EDGE [-16.00000, 0.00000, 0.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 4)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 4")], location: None })
+EDGE [-30.00000, 80.00000, 0.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 2, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 4)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 4")], location: None })
+EDGE [-23.00000, 40.00000, 11.50000] Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(1), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (Line 1 / Line 4)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), Some("Line 4")], location: None })
+EDGE [0.00000, 0.00000, 8.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(1), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 1)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 1")], location: None })
+EDGE [0.00000, 80.00000, 15.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 2, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(1), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 1)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 1")], location: None })
+EDGE [23.00000, 40.00000, 11.50000] Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(1), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (Line 1 / Line 2)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), Some("Line 2")], location: None })
+EDGE [16.00000, 0.00000, 0.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 2)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 2")], location: None })
+EDGE [30.00000, 80.00000, 0.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 2, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 2)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 2")], location: None })
+EDGE [0.00000, 0.00000, -8.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 3")], location: None })
+EDGE [23.00000, 40.00000, -11.50000] Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (Line 2 / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 2"), Some("Line 3")], location: None })
+EDGE [0.00000, 80.00000, -15.00000] Some(PickName { faces: [SurfaceName { item: 3, role: "section cap", curve: None, parents: [SurfaceName { item: 2, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (section cap / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None, Some("Line 3")], location: None })
+EDGE [-23.00000, 40.00000, -11.50000] Some(PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1 edge (Line 3 / Line 4)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 3"), Some("Line 4")], location: None })
+MAP 6 0 0 0
+ROW step-bare true 87253.333333333 13436.046329534 [0.000000000, 47.872860636, 0.000000000] 87253.333 13436.046 [0.000, 47.873, 0.000] err 8.72533e-10 1.34360e-5 2.08806e-12 None
+MAP 11 4 20 0
+ROW cut true 82053.334349696 14212.989760037 [-0.000000000, 48.258043417, -0.527807041] 82053.330 14212.990 [-0.000, 48.258, -0.528] err 3.71590e-3 2.93845e-4 9.45607e-6 None
+MAP 6 4 16 0
+MAP 7 4 16 0
+ROW fillet true 87185.784953728 13366.797582316 [-0.017474140, 47.878962068, -0.008569024] 87186.000 13366.800 [-0.017, 47.879, -0.009] err 9.20857e-2 6.47005e-3 2.20541e-4 None
+MAP 6 4 16 0
+MAP 7 4 16 0
+ROW chamfer true 87095.148750092 13339.713876479 [-0.040562596, 47.887159251, -0.019689701] 87095.000 13339.710 [-0.041, 47.887, -0.020] err 5.39868e-2 3.86648e-3 1.29431e-4 None
+MAP 6 4 16 0
+MAP 8 4 17 0
+ROW hole true 87190.501480262 13498.878191169 [-0.014799828, 47.878223479, -0.000000000] 87190.000 13500.000 [-0.000, 47.900, -0.000] err 2.24145e0 1.12073e0 5.36787e-3 None
+MAP 6 4 16 0
+MAP 6 0 0 0
+ROW sketch true 48.000000000 80.000000000 [17.002106040, -2.975368557, 0.000000000] 48.000 80.000 [17.002, -2.975, 0.000] err 4.80000e-13 8.00000e-8 1.40215e-13 None
+SKETCH Some([[15.17979967609526, -5.20399998899811, -2.0], [18.824412404571365, -0.7467371251185484, 2.0000000000000004]]) Some(SketchAttachment { target: 3, grid: FaceGrid { origin: [15.52456033959976, -2.7167980594299572, 0.0], u: [0.0, 0.0, -1.0], normal: [0.9850304671557042, -0.17238033175224823, 0.0] }, separate: false })
+MAP 12 8 32 0
+ROW mirror true 174506.666666667 26872.092659067 [55.000000000, 47.872860636, -0.000000000] 174506.667 26872.093 [55.000, 47.873, -0.000] err 4.23316e-5 2.68721e-5 9.23076e-8 None
+MAP 6 0 0 0
+ROW sweep true 2160.000000000 1224.000000000 [0.000000000, 15.000000000, 0.000000000] 2160.000 1224.000 [0.000, 15.000, 0.000] err 2.16000e-11 1.22400e-6 6.57267e-13 None
+ROW sphere true 9081.297163977 9098.052324796 [0.000000000, 0.000000000, 0.000000000] 9081.297 9098.052 [0.000, 0.000, 0.000] err 6.30514e-6 9.09805e-6 9.62049e-8 None

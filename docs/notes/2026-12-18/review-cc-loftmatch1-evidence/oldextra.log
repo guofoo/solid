@@ -1,0 +1,67 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/model)
+warning: unused import: `P3`
+ --> crates/model/examples/extra.rs:1:74
+  |
+1 | ...sh,Plane,Outline,Segment,FacePick,P3,shown_step,rounded_within};
+  |                                      ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "extra") generated 1 warning (run `cargo fix --example "extra" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.02s
+     Running `target/release/examples/extra`
+ROW	slope	preview	false	14965.2777777778	14972.1569192015	9.1570592498	15000	100	490	0	None
+ROW	slope	final	false	14965.2777777778	14972.1569192015	9.1570592498	15000	100	490	0	Some("an exact loft needs two sections")
+SUPPORT slope exact=false faces=14 names=0 sketch=0 side=Some(FaceInfo { area: 696.875, middle: [4.907407407407412, -10.0, 0.46296296296296297], normal: Some([0.0, -1.0, 0.0]) }) edge=Some([19.72222137451172, 9.907407760620117, 0.6944444179534912])
+ROW	slope-shell	final	false	3105.8987717228	3108.1144792674	46.9412037920	3100	100	123492	0	Some("an exact loft needs two sections")
+PLACE slope-shell None [5.2410006822520306e-5, 0.00016632912131073462, 9.162129189939638]
+ROW	slope-shell	history	false	3105.8987717228	3108.1144792674	46.9412037920	3100	100	123492	0	Some("an exact loft needs two sections")
+ROW	slope-fillet	final	false	14964.7735731117	14971.7016118410	8.9958233899	15000	100	668	0	Some("an exact loft needs two sections")
+PLACE slope-fillet None [-0.000611298071798307, -0.00031830665234819236, 11.105221599578215]
+ROW	slope-fillet	history	false	14964.7735731117	14971.7016118410	8.9958233899	15000	100	668	0	Some("an exact loft needs two sections")
+ROW	slope-chamfer	final	false	14964.0494765638	14970.8919216049	8.8430746672	15000	100	540	0	Some("an exact loft needs two sections")
+PLACE slope-chamfer None [-0.0014976089193664529, -0.000772227693724286, 11.105584101791015]
+ROW	slope-chamfer	history	false	14964.0494765638	14970.8919216049	8.8430746672	15000	100	540	0	Some("an exact loft needs two sections")
+ROW	slope-hole	final	false	14963.7275262515	14970.6044112122	9.1593157131	15000	100	778	0	Some("an exact loft needs two sections")
+PLACE slope-hole None [-0.0005084104752685736, 0.0009324056263405036, 11.106090327316675]
+ROW	slope-hole	history	false	14963.7275262515	14970.6044112122	9.1593157131	15000	100	778	0	Some("an exact loft needs two sections")
+NO SUPPORT slope-sketch
+NO SUPPORT slope-plane
+NO SUPPORT slope-upto
+ROW	broken	preview	false	14861.1111111111	14885.0033838981	36.7886692378	14900	100	176	0	None
+ROW	broken	final	false	14861.1111111111	14885.0033838981	36.7886692378	14900	100	176	0	Some("an exact loft needs identical outlines here, directly in line")
+SUPPORT broken exact=false faces=10 names=0 sketch=0 side=Some(FaceInfo { area: 631.9444444444447, middle: [4.814814814814817, -10.0, 0.9259259259259259], normal: Some([0.0, -1.0, 0.0]) }) edge=Some([19.44444465637207, 9.814815521240234, 1.3888888359069824])
+ROW	broken-shell	final	false	3066.7538223359	3067.3279472872	55.4137430508	3000	1000	122204	0	Some("an exact loft needs identical outlines here, directly in line")
+PLACE broken-shell None [1.0833283952188878e-5, 8.973525736116553e-5, 9.119062577454285]
+ROW	broken-shell	history	false	3066.7538223359	3067.3279472872	55.4137430508	3000	1000	122204	0	Some("an exact loft needs identical outlines here, directly in line")
+ROW	broken-fillet	final	false	14859.6878283322	14885.2720669344	35.6780346128	14900	100	354	0	Some("an exact loft needs identical outlines here, directly in line")
+PLACE broken-fillet None [-0.0015004353812343343, -0.0008281098772303092, 11.098203437068214]
+ROW	broken-fillet	history	false	14859.6878283322	14885.2720669344	35.6780346128	14900	100	354	0	Some("an exact loft needs identical outlines here, directly in line")
+ROW	broken-chamfer	final	false	14857.9392623518	14882.8654460209	35.0199796797	14900	100	232	0	Some("an exact loft needs identical outlines here, directly in line")
+PLACE broken-chamfer None [-0.003411642379525589, -0.0018514143936289686, 11.098474992598284]
+ROW	broken-chamfer	history	false	14857.9392623518	14882.8654460209	35.0199796797	14900	100	232	0	Some("an exact loft needs identical outlines here, directly in line")
+ROW	broken-hole	final	false	14859.5423077416	14884.0066262822	36.2166234846	14900	100	466	0	Some("an exact loft needs identical outlines here, directly in line")
+PLACE broken-hole None [-0.000508326403893419, 0.0009501793549699526, 11.099204776577599]
+ROW	broken-hole	history	false	14859.5423077416	14884.0066262822	36.2166234846	14900	100	466	0	Some("an exact loft needs identical outlines here, directly in line")
+NO SUPPORT broken-sketch
+NO SUPPORT broken-plane
+NO SUPPORT broken-upto
+ROW	tilt	preview	false	14861.1110674779	14883.7468180191	35.2370650634	14900	100	194	0	None
+ROW	tilt	final	false	14861.1110674779	14883.7468180191	35.2370650634	14900	100	194	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+SUPPORT tilt exact=false faces=10 names=0 sketch=0 side=Some(FaceInfo { area: 631.2500032724932, middle: [4.833335922238394, -9.999999941822352, 0.8333333333333334], normal: Some([0.0, -0.9999999999999976, 6.981317639542777e-8]) }) edge=Some([19.5, 9.833333969116211, 1.25])
+ROW	tilt-shell	final	false	3066.6088752505	3067.4964310446	55.2237578545	3000	1000	124078	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+PLACE tilt-shell None [0.00011446860137364644, 0.00010964126239854728, 9.11872596933669]
+ROW	tilt-shell	history	false	3066.6088752505	3067.4964310446	55.2237578545	3000	1000	124078	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+ROW	tilt-fillet	final	false	14859.4950996519	14883.7599549020	34.0258699965	14900	100	374	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+PLACE tilt-fillet None [-0.001675157248757441, -0.0009321629893858857, 11.098144021671862]
+ROW	tilt-fillet	history	false	14859.4950996519	14883.7599549020	34.0258699965	14900	100	374	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+ROW	tilt-chamfer	final	false	14857.6713587143	14881.4813664608	33.7076551571	14900	100	258	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+PLACE tilt-chamfer None [-0.0036471433505776787, -0.0019922904181589145, 11.098374173376794]
+ROW	tilt-chamfer	history	false	14857.6713587143	14881.4813664608	33.7076551571	14900	100	258	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+ROW	tilt-hole	final	false	14859.5422641084	14882.6358812723	34.7791984410	14900	100	484	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+PLACE tilt-hole None [-0.0005102768862918026, 0.0009501793244278548, 11.099214547979507]
+ROW	tilt-hole	history	false	14859.5422641084	14882.6358812723	34.7791984410	14900	100	484	0	Some("an exact loft needs the sides of the rectangles to be parallel")
+NO SUPPORT tilt-sketch
+NO SUPPORT tilt-plane
+NO SUPPORT tilt-upto

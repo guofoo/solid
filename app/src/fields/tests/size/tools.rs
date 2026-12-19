@@ -365,7 +365,7 @@ impl Window {
     }
     fn enter(&mut self, key: LiveId, text: &str) {
         let input = self.app.ui.text_input(&self.cx, &[key]);
-        input.set_text(&mut self.cx, text);
+        self.app.type_into_field(&input, &mut self.cx, text);
         let actions = self.cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });
@@ -453,7 +453,9 @@ impl Trial {
             for (r, wanted) in radii.into_iter().zip(&self.radii) {
                 close(r, *wanted);
             }
-            if self.moved() {
+            if n > 1 && self.shape != Shape::Point {
+                assert_eq!(bar, "Outline unchanged");
+            } else if self.moved() {
                 let center = if self.field == Width { "(30, 10)" } else { "(20, 20)" };
                 assert!(bar.contains(&format!("centre moved to {center}")) && bar.contains("Origin"), "{bar}");
             } else if self.shape == Shape::Point {

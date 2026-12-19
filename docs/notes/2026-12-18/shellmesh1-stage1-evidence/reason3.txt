@@ -1,0 +1,18 @@
+shift	0	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	0.000001128
+report	BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 37, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0.0000000000001271057488356627	[470.0, 563.95, -0.05, 469.99999999999994, 563.9499999999999, -0.049999999999999996]	0.000001128
+report	BooleanReport { classes: 3, aliases: 4, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 231, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 27, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0.00000000032054003895609655	[469.94999999999993, 0.049999999999999996, -0.049999999999999996, 469.9499999996794, 0.04999999999999999, -0.04999999999999999]	0.00000112805
+report	BooleanReport { classes: 1, aliases: 2, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 164, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 2, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0.0000009049647928804916	[469.9499999998397, 0.09996012170323537, 281.9749933504743, 469.9500009048045, 0.09996012170323537, 281.9749933504743]	0.00000112805
+report	BooleanReport { classes: 2, aliases: 1, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 1195, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 58, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0.0000009049917366610316	[469.95, 563.95, 282.05, 469.9500009049917, 563.95, 282.05]	0.00000112805
+report	BooleanReport { classes: 3, aliases: 4, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 420, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 40, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out
+shift	0.0000009049917935044505	[469.95, 563.95, 282.05, 469.9500009049918, 563.95, 282.05]	0.00000112805
+report	BooleanReport { classes: 1, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 1152, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 62, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out

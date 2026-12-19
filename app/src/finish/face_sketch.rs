@@ -135,7 +135,7 @@ impl App {
         }
         let Some(current) = self.s.bodies.get(&p.body).filter(|b| b.current) else {
             self.pending_face_sketch = None;
-            self.field_answer(cx, "The body changed. Pick a flat face again.");
+            self.field_answer(cx, &Obstacle::Changed.words());
             return;
         };
         let [PickedPart {
@@ -146,7 +146,7 @@ impl App {
         }] = self.s.inputs().parts()[..]
         else {
             self.pending_face_sketch = None;
-            self.field_answer(cx, "Pick a flat face, then try again.");
+            self.field_answer(cx, &Obstacle::Lost.words());
             return;
         };
         if body != p.body {

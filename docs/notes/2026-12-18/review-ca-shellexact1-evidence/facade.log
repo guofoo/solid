@@ -1,0 +1,32 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+test ops::shell_round::tests::a_closed_cavity_with_the_wrong_radius_or_centre_fails_the_face_check ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 5.44s
+
+     Running tests/corners.rs (target/release/build/makepad-csg-brep-model/a5089c64a4060d74/out/corners-a5089c64a4060d74)
+
+running 1 test
+test bevel_reaches_the_conical_loft ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.46s
+
+     Running tests/corpus.rs (target/release/build/makepad-csg-brep-model/0b8dc998d88e767e/out/corpus-0b8dc998d88e767e)
+
+running 4 tests
+test a_shell_never_builds_a_wall_the_part_has_no_room_for ... ok
+test a_shell_holds_the_volume_of_its_wall ... ok
+test a_rounded_box_shells_open_with_walls_that_follow_its_rounds ... ok
+test a_shell_of_smooth_corners_builds_the_same_body_without_intersecting_them ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 15.60s
+
+     Running tests/unmade_refused.rs (target/release/build/makepad-csg-brep-model/12e689a5cddcc989/out/unmade_refused-12e689a5cddcc989)
+
+running 1 test
+test a_loft_section_on_a_frame_of_its_own_is_refused_in_words ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
