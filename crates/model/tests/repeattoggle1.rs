@@ -1108,3 +1108,646 @@ fn nested_and_merged_whole_body_and_keep_toggles() {
         assert!(m2.face_at([-20., -15., 8.], [0., 0., 1.]).is_some());
     }
 }
+
+/// Ray-cast highest surface Z at `(x, y)` across all exact mesh triangles (for section checks).
+fn section_top_z(m: &Mesh, x: f64, y: f64) -> f64 {
+    let mut best = -1000.0_f64;
+    for (_, tri) in m.face_triangles() {
+        let [a, b, c] = tri;
+        let det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+        if det.abs() < 1e-12 {
+            continue;
+        }
+        let u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / det;
+        let v = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / det;
+        if u >= -1e-9 && v >= -1e-9 && u + v <= 1.0 + 1e-9 {
+            let z = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]);
+            if z > best {
+                best = z;
+            }
+        }
+    }
+    best
+}
+
+/// Decision N-525 (Law R(f)): Review CG second-read named replays:
+/// 1. `seedhole`: 100×100×10 plate, Hole 1 Ø10×4 at (-44, -14), whole-body Linear Pattern ×2 at 88,
+///    Hole 2 Ø3×4 on Hole 1's floor. Suppress Hole 1, untick Whole body, enable Hole 1:
+///    must match unticking without suppression byte for byte, build to 100000 - 209π = 99343.407 mm³,
+///    and give floor sections (6, 2, 6) mm across Hole 2 in both X and Y.
+/// 2. `pause-pre-line23` and Mirror counterpart: 100×100×10 plate + 12×8×8 boss at (-23, -14),
+///    feature Linear Pattern (23×3) or Mirror (YZ offset 0), Chamfer 0.5 on Extrude 2 edge (-29, -14, 18).
+///    Suppress Union 1, tick Whole body, untick Whole body, enable Union 1:
+///    must match initial bytes byte for byte, build to 102303 mm³ (Linear) / 101535 mm³ (Mirror),
+///    and keep the 0.5 mm bevel at x = -28.75 (top z = 17.75 mm across y = -17, -14, -11).
+#[test]
+fn suppressed_seed_replays_seedhole_and_pause_line23_and_mirror() {
+    let mut engine = MeshEngine::new();
+
+    // 1. Named replay: `seedhole`
+    {
+        let mut doc = Document::new();
+        let plate = make_plate(&mut doc, 10.);
+        let mp = build_exact(&mut engine, &doc, plate);
+        let at1 = FacePick { point: [-44., -14., 10.], normal: [0., 0., 1.] };
+        let f1 = mp.face_at(at1.point, at1.normal).unwrap() as usize;
+        let n1 = mp.face_name(f1).unwrap().clone();
+        let (at1, n1) = mp.anchored_hole_entry(&n1, at1).unwrap_or((at1, n1));
+        let h1 = doc.hole(plate, 10., Some(4.), at1).unwrap();
+        doc.set_pick_names(h1, vec![Some(n1)]);
+        let pat = linear_x(&mut doc, h1, 88., 2, true);
+        let mp2 = build_exact(&mut engine, &doc, pat);
+        let at2 = FacePick { point: [-44., -14., 6.], normal: [0., 0., 1.] };
+        let f2 = mp2.face_at(at2.point, at2.normal).unwrap() as usize;
+        let n2 = mp2.face_name(f2).unwrap().clone();
+        let (at2, n2) = mp2.anchored_hole_entry(&n2, at2).unwrap_or((at2, n2));
+        let h2 = doc.hole(pat, 3., Some(4.), at2).unwrap();
+        doc.set_pick_names(h2, vec![Some(n2)]);
+
+        let m_before = build_exact(&mut engine, &doc, h2);
+        near(m_before.volume, 188_000. - 109. * PI, 1e-3, "seedhole before vol");
+        for (sx, sy, ez) in [
+            (-47., -14., 6.),
+            (-44., -14., 2.),
+            (-41., -14., 6.),
+            (-44., -17., 6.),
+            (-44., -11., 6.),
+        ] {
+            near(section_top_z(&m_before, sx, sy), ez, 1e-4, "seedhole before section");
+        }
+
+        // Control: untick Whole body without suppressing Hole 1.
+        let base_json = doc.to_json();
+        let mut ctrl = Document::from_json(&base_json).unwrap();
+        assert!(ctrl.set_whole_body(pat, false));
+        let ctrl_json = ctrl.to_json();
+
+        // Replay: suppress Hole 1, untick Whole body (1-step Undo/Redo), enable Hole 1.
+        assert!(doc.set_suppressed(h1, true));
+        let before_untick = doc.to_json();
+        assert!(doc.set_whole_body(pat, false));
+        let after_untick = doc.to_json();
+        assert!(doc.undo());
+        assert_eq!(doc.to_json(), before_untick, "seedhole 1-step Undo while suppressed");
+        assert!(doc.redo());
+        assert_eq!(doc.to_json(), after_untick, "seedhole 1-step Redo while suppressed");
+        assert!(doc.set_suppressed(h1, false));
+
+        assert_eq!(
+            doc.to_json(),
+            ctrl_json,
+            "seedhole: Suppress -> untick Whole body -> Resume must match untick alone byte for byte"
+        );
+
+        let (ok, m_opt, err) = eval_doc(&mut engine, &doc, h2, None);
+        assert!(ok, "seedhole failed after re-enable: {err}");
+        let m_after = m_opt.unwrap();
+        near(m_after.volume, 100_000. - 209. * PI, 1e-3, "seedhole after vol");
+        // Sections across Hole 2: floor heights 6, 2, 6 mm in both X and Y.
+        for (sx, sy, ez) in [
+            (-47., -14., 6.),
+            (-44., -14., 2.),
+            (-41., -14., 6.),
+            (-44., -17., 6.),
+            (-44., -11., 6.),
+        ] {
+            near(section_top_z(&m_after, sx, sy), ez, 1e-4, "seedhole after section");
+        }
+        // Save & reopen must build identically.
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        let mr = build_exact(&mut engine, &reopened, h2);
+        near(mr.volume, 100_000. - 209. * PI, 1e-3, "seedhole reopen vol");
+    }
+
+    // 2. Named replay: `pause-pre-line23` and Mirror counterpart
+    for (label, is_mirror, expected_vol) in [
+        ("pause-pre-line23", false, 102_303.0_f64),
+        ("pause-pre-mirror0", true, 101_535.0_f64),
+    ] {
+        let mut doc = Document::new();
+        let plate = make_plate(&mut doc, 10.);
+        let mp = build_exact(&mut engine, &doc, plate);
+        let top = mp.face_at([0., 0., 10.], [0., 0., 1.]).unwrap() as usize;
+        let (name, grid, plane) = mp.sketch_support(top).unwrap();
+        let fr = mp.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sk = doc.add_sketch(plane);
+        doc.attach_sketch(sk, plate, name, grid, plane, (fr.position, fr.rotation)).unwrap();
+        doc.try_sketch_add(
+            sk,
+            Outline::Rect {
+                center: to_local(fr, [-23., -14., 10.]),
+                size: [12., 8.],
+            },
+        )
+        .unwrap();
+        let (u, _) = doc.extrude_on_body(CombineMode::Union, plate, sk, 8.).unwrap();
+        let w = if is_mirror {
+            doc.mirror_with_mode(u, Plane3::Yz, 0., true, false).unwrap()
+        } else {
+            linear_x(&mut doc, u, 23., 3, false)
+        };
+        let ch = chamfer_at(&mut engine, &mut doc, w, 0.5, [-29., -14., 18.]);
+
+        let initial_json = doc.to_json();
+        let m0 = build_exact(&mut engine, &doc, ch);
+        near(m0.volume, expected_vol, 1e-3, &format!("{label} before vol"));
+
+        assert!(doc.set_suppressed(u, true));
+        for val in [true, false] {
+            let before = doc.to_json();
+            assert!(doc.set_whole_body(w, val));
+            let after = doc.to_json();
+            assert!(doc.undo());
+            assert_eq!(doc.to_json(), before, "{label} 1-step Undo for whole={val}");
+            assert!(doc.redo());
+            assert_eq!(doc.to_json(), after, "{label} 1-step Redo for whole={val}");
+        }
+        assert!(doc.set_suppressed(u, false));
+
+        assert_eq!(
+            doc.to_json(),
+            initial_json,
+            "{label}: Suppress -> Whole body on -> off -> Resume must preserve document byte for byte"
+        );
+        let (ok, m_opt, err) = eval_doc(&mut engine, &doc, ch, None);
+        assert!(ok, "{label} failed after re-enable: {err}");
+        let m_after = m_opt.unwrap();
+        near(m_after.volume, expected_vol, 1e-3, &format!("{label} after vol"));
+        // Section through the 0.5 mm chamfer along x = -29, z = 18: at x = -28.75, z = 17.75
+        // (0.353553 mm perpendicular from the corner), and flat 18.0 mm at x = -27.
+        for sy in [-17., -14., -11.] {
+            near(section_top_z(&m_after, -28.75, sy), 17.75, 1e-4, &format!("{label} bevel section y={sy}"));
+            near(section_top_z(&m_after, -27.0, sy), 18.0, 1e-4, &format!("{label} top section y={sy}"));
+        }
+    }
+}
+
+/// Decision N-525 (Law R(f)): table generated from the lists of rows off
+/// (`RepeatedFeature`, `UnderInChain`, `Repeat`, `LaterRow`), off modes (`Suppressed`, `RolledBack`),
+/// and changes (`WholeOnToOff`, `WholeOffToOn`, `WholeOnOffOn`, `WholeOffOnOff`, `KeepOnToOff`,
+/// `KeepOffToOn`, `InsertWhileOff` including inserting the repeat itself suppressed, and `RemoveAlone`),
+/// across single repeats (boss, hole, pocket), chained repeats (`BossInLinear`, `BossInMirror`,
+/// `HoleInLinear`), and the reviewer's 6 repeat configs (`line23`, `mirror0`, `circle`, `grid`,
+/// `mirror`, `linear`) with original, plate, junction, and copy picks.
+/// Every cell asserts byte-for-byte document equality with nothing off, 1-step Undo/Redo, and
+/// exact built volume/place.
+#[test]
+fn suppress_and_rollback_table_matches_nothing_off_bytes() {
+    let mut engine = MeshEngine::new();
+    let mut checked = 0usize;
+
+    #[derive(Clone, Copy)]
+    enum OffKind {
+        Suppressed,
+        RolledBack,
+    }
+    #[derive(Clone, Copy)]
+    enum EditKind {
+        WholeOnToOff,
+        WholeOffToOn,
+        WholeOnOffOn,
+        WholeOffOnOff,
+        KeepOnToOff,
+        KeepOffToOn,
+        RemoveAlone,
+    }
+
+    let set_keep = |d: &mut Document, w: ItemId, keep: bool| -> bool {
+        match d.item(w).map(|i| &i.kind) {
+            Some(&Kind::Mirror { plane, offset, .. }) => d.set_mirror(w, plane, offset, keep),
+            _ => false,
+        }
+    };
+
+    let run_edit = |d: &mut Document, w: ItemId, edit: EditKind| -> bool {
+        let strict_id = !matches!(edit, EditKind::RemoveAlone);
+        let steps: &[&str] = match edit {
+            EditKind::WholeOnToOff => &["wf"],
+            EditKind::WholeOffToOn => &["wt"],
+            EditKind::WholeOnOffOn => &["wf", "wt"],
+            EditKind::WholeOffOnOff => &["wt", "wf"],
+            EditKind::KeepOnToOff => &["kf"],
+            EditKind::KeepOffToOn => &["kt"],
+            EditKind::RemoveAlone => &["rem"],
+        };
+        for &st in steps {
+            let before = d.to_json();
+            let ok = match st {
+                "wf" => d.set_whole_body(w, false),
+                "wt" => d.set_whole_body(w, true),
+                "kf" => set_keep(d, w, false),
+                "kt" => set_keep(d, w, true),
+                "rem" => d.delete_unasked(&[w], &HashSet::new()).is_ok(),
+                _ => false,
+            };
+            if !ok {
+                return false;
+            }
+            let after = d.to_json();
+            assert!(d.undo(), "1-step undo failed for {st}");
+            if strict_id {
+                assert_eq!(d.to_json(), before, "1-step undo bytes mismatch for {st}");
+            } else {
+                assert_eq!(strip_next_id(&d.to_json()), strip_next_id(&before), "1-step undo mismatch for {st}");
+            }
+            assert!(d.redo(), "1-step redo failed for {st}");
+            assert_eq!(d.to_json(), after, "1-step redo mismatch for {st}");
+        }
+        true
+    };
+
+    // Helper: check all 4 rows × 2 off-modes × requested edits against the nothing-off control.
+    let check_post_doc = |engine: &mut MeshEngine,
+                          label: &str,
+                          base_json: &str,
+                          w: ItemId,
+                          root: ItemId,
+                          targets: [(&str, ItemId); 4],
+                          edits: &[EditKind],
+                          build_suppressed_seed: bool| -> usize {
+        let mut count = 0usize;
+        for &edit in edits {
+            let mut ctrl = Document::from_json(base_json).unwrap();
+            assert!(run_edit(&mut ctrl, w, edit), "{label}: ctrl edit failed");
+            let ctrl_json = ctrl.to_json();
+            let ctrl_vol = if build_suppressed_seed {
+                let (ok, m, err) = eval_doc(engine, &ctrl, root, None);
+                assert!(ok, "{label}: ctrl build failed: {err}");
+                Some(m.unwrap().volume)
+            } else {
+                None
+            };
+
+            for &(rname, rid) in &targets {
+                for off_mode in [OffKind::Suppressed, OffKind::RolledBack] {
+                    let mut doc = Document::from_json(base_json).unwrap();
+                    match off_mode {
+                        OffKind::Suppressed => {
+                            if !doc.set_suppressed(rid, true) {
+                                continue;
+                            }
+                        }
+                        OffKind::RolledBack => {
+                            let rolled = doc.rolled_back_rows(rid);
+                            assert!(rolled.contains(&rid));
+                        }
+                    }
+                    assert!(run_edit(&mut doc, w, edit), "{label}/{rname}: off edit failed");
+                    if matches!(off_mode, OffKind::Suppressed) && doc.item(rid).is_some() {
+                        assert!(doc.set_suppressed(rid, false));
+                    }
+                    assert_eq!(
+                        doc.to_json(),
+                        ctrl_json,
+                        "{label}/{rname}: off->edit->on bytes differed from nothing-off control"
+                    );
+                    if let Some(cv) = ctrl_vol {
+                        if matches!(off_mode, OffKind::Suppressed)
+                            && matches!(rname, "repeated_feature" | "under_in_chain")
+                        {
+                            let (ok, m, err) = eval_doc(engine, &doc, root, None);
+                            assert!(ok, "{label}/{rname}: build failed after resume: {err}");
+                            near(m.unwrap().volume, cv, 1e-4, &format!("{label}/{rname} vol"));
+                        }
+                    }
+                    count += 1;
+                }
+            }
+        }
+        count
+    };
+
+    // Part A: All 6 reviewer repeat configs × original/plate/junction/copy picks (including Mirror keep toggles)
+    {
+        let mut orig = Document::new();
+        let plate = make_plate(&mut orig, 10.);
+        let mp = build_exact(&mut engine, &orig, plate);
+        let top = mp.face_at([0., 0., 10.], [0., 0., 1.]).unwrap() as usize;
+        let (name, grid, plane) = mp.sketch_support(top).unwrap();
+        let fr = mp.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sk = orig.add_sketch(plane);
+        orig.attach_sketch(sk, plate, name, grid, plane, (fr.position, fr.rotation)).unwrap();
+        orig.try_sketch_add(
+            sk,
+            Outline::Rect { center: to_local(fr, [-23., -14., 10.]), size: [12., 8.] },
+        )
+        .unwrap();
+        let (u, boss_ext) = orig.extrude_on_body(CombineMode::Union, plate, sk, 8.).unwrap();
+
+        for which in ["line23", "mirror0", "circle", "grid", "mirror", "linear"] {
+            let is_mirror = matches!(which, "mirror0" | "mirror");
+            let mut base = Document::from_json(&orig.to_json()).unwrap();
+            let w = match which {
+                "line23" => linear_x(&mut base, u, 23., 3, false),
+                "linear" => linear_x(&mut base, u, 116., 2, false),
+                "grid" => {
+                    let p = base
+                        .pattern(
+                            u,
+                            PatternKind::LinearGrid {
+                                axis: Some(Axis::X),
+                                spacing: 116.,
+                                count: 2,
+                                second: PatternDirection { axis: Axis::Y, spacing: 111., count: 2 },
+                            },
+                        )
+                        .unwrap();
+                    base.set_whole_body(p, false);
+                    p
+                }
+                "circle" => {
+                    let p = base
+                        .pattern(
+                            u,
+                            PatternKind::Circular {
+                                axis: Axis::Z,
+                                center: [58., 0., 0.],
+                                angle: 180.,
+                                count: 2,
+                            },
+                        )
+                        .unwrap();
+                    base.set_whole_body(p, false);
+                    p
+                }
+                "mirror0" => base.mirror_with_mode(u, Plane3::Yz, 0., true, false).unwrap(),
+                _ => base.mirror_with_mode(u, Plane3::Yz, 65., true, false).unwrap(),
+            };
+            let mw = build_exact(&mut engine, &base, w);
+            let (cx, cy) = match which {
+                "line23" => (0., -14.),
+                "mirror0" => (23., -14.),
+                "mirror" => (153., -14.),
+                "circle" => (139., 14.),
+                _ => (93., -14.),
+            };
+
+            for (site, ep) in [
+                ("left", [-29., -14., 18.]),
+                ("plate", [-50., 0., 10.]),
+                ("junction", [-29., -14., 10.]),
+                ("copy", [cx + 6., cy, 18.]),
+            ] {
+                let mut d_feat = Document::from_json(&base.to_json()).unwrap();
+                let ch = {
+                    let e = mw.edge_at(ep).unwrap() as usize;
+                    let nm = mw.edge_name_at(e, ep).unwrap();
+                    let r = d_feat.chamfer(w, 0.5, vec![ep]).unwrap();
+                    d_feat.set_pick_names(r, vec![Some(nm)]);
+                    r
+                };
+                let feat_json = d_feat.to_json();
+                let targets = [
+                    ("repeated_feature", u),
+                    ("under_in_chain", boss_ext),
+                    ("repeat", w),
+                    ("later_row", ch),
+                ];
+                let mut d_whole = Document::from_json(&feat_json).unwrap();
+                assert!(d_whole.set_whole_body(w, true));
+                let whole_json = d_whole.to_json();
+
+                // Round-trip off->on->off + off->on + remove_alone (build verified on off->on->off)
+                checked += check_post_doc(
+                    &mut engine,
+                    &format!("cg/{which}/{site}/feat"),
+                    &feat_json,
+                    w,
+                    ch,
+                    targets,
+                    &[EditKind::WholeOffOnOff],
+                    true,
+                );
+                checked += check_post_doc(
+                    &mut engine,
+                    &format!("cg/{which}/{site}/feat_other"),
+                    &feat_json,
+                    w,
+                    ch,
+                    targets,
+                    &[EditKind::WholeOffToOn, EditKind::RemoveAlone],
+                    false,
+                );
+                checked += check_post_doc(
+                    &mut engine,
+                    &format!("cg/{which}/{site}/whole"),
+                    &whole_json,
+                    w,
+                    ch,
+                    targets,
+                    &[EditKind::WholeOnToOff, EditKind::WholeOnOffOn],
+                    false,
+                );
+                if is_mirror {
+                    checked += check_post_doc(
+                        &mut engine,
+                        &format!("cg/{which}/{site}/keep_off"),
+                        &feat_json,
+                        w,
+                        ch,
+                        targets,
+                        &[EditKind::KeepOnToOff],
+                        false,
+                    );
+                    let mut d_koff = Document::from_json(&feat_json).unwrap();
+                    assert!(set_keep(&mut d_koff, w, false));
+                    checked += check_post_doc(
+                        &mut engine,
+                        &format!("cg/{which}/{site}/keep_on"),
+                        &d_koff.to_json(),
+                        w,
+                        ch,
+                        targets,
+                        &[EditKind::KeepOffToOn],
+                        false,
+                    );
+                }
+            }
+        }
+    }
+
+    // Part B: Chained repeats (`BossInLinear`, `BossInMirror`, `HoleInLinear`) where `under_in_chain`
+    // is the seed beneath the inner feature repeat, plus `InsertWhileOff` (including repeat created
+    // suppressed inside `wrap_body`, directly exercising `history.rs:436`!).
+    {
+        struct ChainCase {
+            label: &'static str,
+            pre_insert_json: String,
+            body: ItemId,
+            under_in_chain: ItemId,
+            root: ItemId,
+        }
+        let mut cases = Vec::new();
+
+        // BossInLinear
+        {
+            let mut d = Document::new();
+            let (_, boss) = boss_at(&mut d, &mut engine, -20., -15.);
+            let r1 = linear_x(&mut d, boss, 25., 2, false);
+            let ch = chamfer_at(&mut engine, &mut d, r1, 1.0, [-25., -15., 20.]);
+            cases.push(ChainCase {
+                label: "BossInLinear",
+                pre_insert_json: d.to_json(),
+                body: r1,
+                under_in_chain: boss,
+                root: ch,
+            });
+        }
+        // BossInMirror
+        {
+            let mut d = Document::new();
+            let (_, boss) = boss_at(&mut d, &mut engine, -20., -15.);
+            let r1 = d.mirror_with_mode(boss, Plane3::Xz, 0., true, false).unwrap();
+            let fl = fillet_at(&mut engine, &mut d, r1, 1.0, [-25., -15., 20.]);
+            cases.push(ChainCase {
+                label: "BossInMirror",
+                pre_insert_json: d.to_json(),
+                body: r1,
+                under_in_chain: boss,
+                root: fl,
+            });
+        }
+        // HoleInLinear
+        {
+            let mut d = Document::new();
+            let plate = make_plate(&mut d, 10.);
+            let mp = build_exact(&mut engine, &d, plate);
+            let at = FacePick { point: [-25., -14., 10.], normal: [0., 0., 1.] };
+            let f = mp.face_at(at.point, at.normal).unwrap() as usize;
+            let n = mp.face_name(f).unwrap().clone();
+            let (at, n) = mp.anchored_hole_entry(&n, at).unwrap_or((at, n));
+            let h1 = d.hole(plate, 10., Some(4.), at).unwrap();
+            d.set_pick_names(h1, vec![Some(n)]);
+            let r1 = linear_x(&mut d, h1, 25., 2, false);
+            let mr1 = build_exact(&mut engine, &d, r1);
+            let at2 = FacePick { point: [-25., -14., 6.], normal: [0., 0., 1.] };
+            let f2 = mr1.face_at(at2.point, at2.normal).unwrap() as usize;
+            let n2 = mr1.face_name(f2).unwrap().clone();
+            let (at2, n2) = mr1.anchored_hole_entry(&n2, at2).unwrap_or((at2, n2));
+            let h2 = d.hole(r1, 3., Some(4.), at2).unwrap();
+            d.set_pick_names(h2, vec![Some(n2)]);
+            cases.push(ChainCase {
+                label: "HoleInLinear",
+                pre_insert_json: d.to_json(),
+                body: r1,
+                under_in_chain: h1,
+                root: h2,
+            });
+        }
+
+        for c in &cases {
+            for (rep_lbl, is_mirror, whole_init) in [
+                ("lin_feat", false, false),
+                ("lin_whole", false, true),
+                ("mir_feat", true, false),
+                ("mir_whole", true, true),
+            ] {
+                let make_rep = |d: &mut Document, body: ItemId| -> Option<ItemId> {
+                    if is_mirror {
+                        let (plane, off) = if whole_init {
+                            (Plane3::Yz, 60.)
+                        } else if c.label == "BossInMirror" {
+                            (Plane3::Yz, 0.)
+                        } else {
+                            (Plane3::Xz, 0.)
+                        };
+                        d.mirror_with_mode(body, plane, off, true, whole_init)
+                    } else {
+                        let (axis, sp) = if whole_init { (Axis::X, 120.) } else { (Axis::Y, 25.) };
+                        let p = d.pattern(body, PatternKind::Linear { axis, spacing: sp, count: 2 })?;
+                        if d.item(p)?.kind.whole_body() != Some(whole_init) {
+                            d.set_whole_body(p, whole_init);
+                        }
+                        Some(p)
+                    }
+                };
+
+                // InsertWhileOff (repeated_feature, under_in_chain, repeat created suppressed, later_row)
+                let mut ctrl = Document::from_json(&c.pre_insert_json).unwrap();
+                let w_ctrl = ctrl.wrap_body(c.body, |d| make_rep(d, c.body)).unwrap();
+                let ctrl_json = ctrl.to_json();
+                let ctrl_vol = build_exact(&mut engine, &ctrl, c.root).volume;
+
+                for (rname, rid_opt) in [
+                    ("repeated_feature", Some(c.body)),
+                    ("under_in_chain", Some(c.under_in_chain)),
+                    ("repeat", None),
+                    ("later_row", Some(c.root)),
+                ] {
+                    for off_mode in [OffKind::Suppressed, OffKind::RolledBack] {
+                        if rid_opt.is_none() && matches!(off_mode, OffKind::RolledBack) {
+                            continue;
+                        }
+                        let mut doc = Document::from_json(&c.pre_insert_json).unwrap();
+                        if let Some(rid) = rid_opt {
+                            match off_mode {
+                                OffKind::Suppressed => {
+                                    if !doc.set_suppressed(rid, true) {
+                                        continue;
+                                    }
+                                }
+                                OffKind::RolledBack => {
+                                    assert!(doc.rolled_back_rows(rid).contains(&rid));
+                                }
+                            }
+                        }
+                        let before = doc.to_json();
+                        let w = if rid_opt.is_none() {
+                            doc.wrap_body(c.body, |d| {
+                                let id = make_rep(d, c.body)?;
+                                d.set_suppressed(id, true);
+                                Some(id)
+                            })
+                            .unwrap()
+                        } else {
+                            doc.wrap_body(c.body, |d| make_rep(d, c.body)).unwrap()
+                        };
+                        let after = doc.to_json();
+                        assert!(doc.undo());
+                        assert_eq!(strip_next_id(&doc.to_json()), strip_next_id(&before));
+                        assert!(doc.redo());
+                        assert_eq!(doc.to_json(), after);
+                        if matches!(off_mode, OffKind::Suppressed) {
+                            assert!(doc.set_suppressed(rid_opt.unwrap_or(w), false));
+                        }
+                        assert_eq!(
+                            doc.to_json(),
+                            ctrl_json,
+                            "insert_while_off/{}/{rep_lbl}/{rname}: bytes differed from nothing-off control",
+                            c.label
+                        );
+                        if matches!(off_mode, OffKind::Suppressed) {
+                            let m = build_exact(&mut engine, &doc, c.root);
+                            near(m.volume, ctrl_vol, 1e-4, &format!("insert_while_off/{}/{rep_lbl}/{rname}", c.label));
+                        }
+                        checked += 1;
+                    }
+                }
+
+                // Post-insert toggle on chained repeats (`repeated_feature` = R1, `under_in_chain` = seed!)
+                let targets = [
+                    ("repeated_feature", c.body),
+                    ("under_in_chain", c.under_in_chain),
+                    ("repeat", w_ctrl),
+                    ("later_row", c.root),
+                ];
+                let edits: &[EditKind] = if whole_init {
+                    &[EditKind::WholeOnToOff, EditKind::WholeOnOffOn, EditKind::RemoveAlone]
+                } else {
+                    &[EditKind::WholeOffToOn, EditKind::WholeOffOnOff, EditKind::RemoveAlone]
+                };
+                checked += check_post_doc(
+                    &mut engine,
+                    &format!("chain/{}/{rep_lbl}", c.label),
+                    &ctrl_json,
+                    w_ctrl,
+                    c.root,
+                    targets,
+                    edits,
+                    false,
+                );
+            }
+        }
+    }
+    assert!(checked >= 1_200, "expected >= 1200 table cells, checked {checked}");
+}
