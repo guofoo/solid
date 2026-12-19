@@ -1,0 +1,190 @@
+app/src/edge_edit/tests.rs:20 heavy=True  let mesh = MeshEngine::new().build(&app.s.doc.solid_of(b).unwrap()).unwrap();
+app/src/edge_edit/tests.rs:26 heavy=True  let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
+app/src/edge_edit/tests.rs:957 heavy=True  let built = MeshEngine::new().build(&doc.tagged_solid_of(f).unwrap()).unwrap_or_else(|e| panic!("{}", e.messag
+app/src/features.rs:1212 heavy=False  let mesh = MeshEngine::new().build(&reopened.solid_of(cut).unwrap()).unwrap();
+app/src/features/cut_part_tests.rs:179 heavy=True  let before = MeshEngine::new().build(&s.doc.solid_of(part).unwrap()).unwrap();
+app/src/features/cut_part_tests.rs:190 heavy=True  let after = MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap();
+app/src/features/cut_part_tests.rs:199 heavy=True  let rebuilt = MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap();
+app/src/features/revolve_cut_tests.rs:30 heavy=True  let mesh = MeshEngine::new().build(&s.doc.solid_of(id).unwrap()).unwrap();
+app/src/finish/face_sketch.rs:216 heavy=False  let mesh = MeshEngine::new().build(&app.s.doc.solid_of(stock).unwrap()).unwrap();
+app/src/finish/face_sketch.rs:274 heavy=False  let mesh = MeshEngine::new().build(&source.tagged_solid_of(body).unwrap()).unwrap();
+app/src/finish/face_sketch.rs:329 heavy=True  let mesh = MeshEngine::new().build(&rib).unwrap();
+app/src/finish/face_sketch.rs:352 heavy=False  let mesh = MeshEngine::new().build(&Solid::Boolean {
+app/src/finish/tests.rs:895 heavy=False  let source=MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+app/src/finish/tests.rs:914 heavy=False  s.hole_inputs.insert(id,MeshEngine::new().build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
+app/src/finish/tests.rs:918 heavy=False  let drilled=MeshEngine::new().build(&s.doc.solid_of(hole).unwrap()).unwrap();
+app/src/finish/tests.rs:929 heavy=False  assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err().message.contains("outside"));
+app/src/finish/tests.rs:930 heavy=False  s.hole_inputs.insert(id,engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
+app/src/finish/tests.rs:933 heavy=False  assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap().exact);
+app/src/finish/tests.rs:980 heavy=False  let rebuilt=engine.build(&restored.tagged_solid_of(h).unwrap()).unwrap();
+app/src/finish/tests.rs:1018 heavy=False  let rebuilt=engine.build(&restored.tagged_solid_of(h).unwrap()).unwrap();
+app/src/finish/tests.rs:1037 heavy=False  let input=MeshEngine::new().build(&recipe).unwrap();
+app/src/finish/tests.rs:1045 heavy=False  assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
+app/src/finish/tests.rs:1084 heavy=True  let fresh = MeshEngine::new().build(&app.s.doc.solid_of(source.id).unwrap()).unwrap();
+app/src/finish/tests.rs:1394 heavy=False  assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
+app/src/finish/tests.rs:1450 heavy=False  assert!(engine.build(&app.s.doc.solid_of(parent).unwrap()).unwrap().exact);
+app/src/finish/tests.rs:2207 heavy=False  let mesh = MeshEngine::new().build(&doc.tagged_solid_of(f).unwrap()).unwrap_or_else(|e| panic!("{row}: {}", e.
+app/src/history/tests.rs:667 heavy=False  let cut_mesh = engine.build(&s.displayed_solid(cut, true).unwrap()).unwrap();
+app/src/history/tests.rs:672 heavy=False  let final_mesh = engine.build(&s.displayed_solid(later, true).unwrap()).unwrap();
+app/src/mass_properties.rs:314 heavy=False  let large = engine.build(&Solid::Box { size: [99999.999, 8., 12.] }).unwrap();
+app/src/mass_properties.rs:327 heavy=True  let body = MeshEngine::new().build(&Solid::Cylinder { radius: 100001., top_radius: 100001., height: 1. }).unwr
+app/src/mass_properties.rs:349 heavy=True  let mesh=MeshEngine::new().build(&s.doc.solid_of(root).unwrap()).unwrap();
+app/src/mass_properties.rs:561 heavy=False  let exact = MeshEngine::new().build(&solid).unwrap();
+app/src/mass_properties.rs:562 heavy=False  let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+app/src/mass_properties.rs:611 heavy=True  let mesh = MeshEngine::new().build(&s.doc.solid_of(root).unwrap()).unwrap();
+app/src/mass_properties.rs:624 heavy=True  let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(cylinder).unwrap()).unwrap();
+app/src/mass_properties.rs:643 heavy=False  let nested = MeshEngine::mesh_only().build(&s.doc.solid_of(cut).unwrap()).unwrap();
+app/src/mass_properties.rs:719 heavy=False  let mesh = MeshEngine::new().build(&solid).unwrap();
+app/src/mass_properties.rs:752 heavy=False  let Ok(mesh) = MeshEngine::mesh_only().build(&solid) else { failed.push(format!("{what}: not built")); continu
+app/src/measurement/tests.rs:725 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+app/src/measurement/tests/machined_part.rs:33 heavy=False  let mesh = MeshEngine::new().build(&doc.tagged_solid_of(root).unwrap()).unwrap();
+app/src/measurement/tests/machined_part.rs:141 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(sink).unwrap()).unwrap();
+app/src/measurement/tests/machined_part.rs:238 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+app/src/part_sketch/tests.rs:153 heavy=True  let body = engine.build(&round).unwrap();
+app/src/part_sketch/tests.rs:684 heavy=False  let m = engine.build(&s.doc.tagged_solid_of(body).unwrap()).unwrap();
+app/src/parts.rs:330 heavy=False  s.accept_body(id, MeshEngine::new().build(&solid));
+app/src/parts.rs:722 heavy=False  let mesh = engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+app/src/parts/tests/delete_picks.rs:11 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(union).unwrap()).unwrap();
+app/src/parts/tests/delete_picks.rs:32 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+app/src/parts/tests/delete_picks.rs:96 heavy=False  let mesh = engine.build(&s.doc.solid_of(union).unwrap()).unwrap();
+app/src/patterns/tests.rs:1343 heavy=False  let base = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+app/src/patterns/tests.rs:1350 heavy=False  let mesh = engine.build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+app/src/patterns/tests.rs:1464 heavy=True  let edit = draft.build(&mut engine, &|| false).map_err(|e| e.message).unwrap();
+app/src/patterns/tests.rs:1468 heavy=True  let built = engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+app/src/patterns/tests.rs:1561 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+app/src/patterns/tests.rs:1578 heavy=False  let built = MeshEngine::new().build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+app/src/patterns/tests.rs:1666 heavy=True  let drilled = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
+app/src/patterns/tests.rs:1669 heavy=True  let filleted = engine.build(&s.doc.solid_of(fillet).unwrap()).unwrap();
+app/src/patterns/tests.rs:1683 heavy=True  let part = engine.build(&s.doc.solid_of(fillet).unwrap()).unwrap();
+app/src/patterns/tests.rs:1756 heavy=False  let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap();
+app/src/patterns/tests.rs:1951 heavy=True  let built = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+app/src/refresh/tests/sketch_area.rs:40 heavy=True  assert!(!MeshEngine::new().build(&d.tagged_solid_of(loft).unwrap()).unwrap().exact);
+app/src/sections/draft_tests.rs:116 heavy=False  let mesh=MeshEngine::new().build(&s.doc.solid_of(id).unwrap()).unwrap();
+app/src/sections/tests.rs:559 heavy=True  let mesh = MeshEngine::new().build(&s.doc.solid_of(boss).unwrap()).unwrap();
+app/src/visit/tests/boolean_delete.rs:28 heavy=False  let mesh = MeshEngine::new().build(&doc.tagged_solid_of(result).unwrap()).unwrap();
+crates/model/src/document/patterns/attached_tests.rs:68 heavy=False  let mesh = engine.build(&doc.solid_of(pattern).unwrap()).unwrap();
+crates/model/src/document/patterns/attached_tests.rs:133 heavy=False  .build(&doc.tagged_solid_of(pattern).unwrap())
+crates/model/src/extrusion_tests.rs:29 heavy=False  let validated = doc.draft_extrusion(CombineMode::Cut, stock, sketch).unwrap().build(&mut engine, &|| false).un
+crates/model/src/extrusion_tests.rs:35 heavy=False  let rebuilt = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:84 heavy=False  let preview = doc.draft_extrusion(mode, stock, sketch).unwrap().build(&mut engine, &|| false).unwrap();
+crates/model/src/extrusion_tests.rs:86 heavy=False  let result = engine.build(&doc.solid_of(root).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:110 heavy=False  let m = e.build(&doc.solid_of(id).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:149 heavy=False  let m = e.build(&doc.solid_of(id).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:175 heavy=False  let mesh = engine.build(&doc.solid_of(id).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:350 heavy=False  assert!(doc.draft_extrusion(CombineMode::Cut, failed, sk).unwrap().build(&mut engine, &|| false).is_err());
+crates/model/src/extrusion_tests.rs:352 heavy=False  let valid = draft.build(&mut engine, &|| false).unwrap();
+crates/model/src/extrusion_tests.rs:393 heavy=False  let before = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:394 heavy=False  let after = engine.build(&opened.solid_of(cut).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:430 heavy=False  let before = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:436 heavy=False  let after = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+crates/model/src/extrusion_tests.rs:622 heavy=False  assert!(engine.build(&doc.solid_of(shell).unwrap()).unwrap().exact);
+crates/model/src/revolve_cut_tests.rs:13 heavy=True  let mesh = engine.build(&doc.solid_of(id).unwrap()).unwrap();
+crates/model/src/revolve_cut_tests.rs:28 heavy=True  let edit = draft.build(engine, &|| false).map_err(|e| e.message)?;
+crates/model/src/revolve_cut_tests.rs:176 heavy=True  let mesh = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+crates/model/src/tests.rs:1339 heavy=False  let mesh=MeshEngine::new().build(&shape.to_solid()).unwrap();
+crates/model/src/tests.rs:1341 heavy=False  let preview = MeshEngine::mesh_only().build(&shape.to_solid()).unwrap();
+crates/model/tests/command_time.rs:51 heavy=False  let (command, cost) = exact_cost(|| MeshEngine::for_command().build(&job));
+crates/model/tests/copywords.rs:453 heavy=True  let m=MeshEngine::new().build(&d.tagged_solid_of(body).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:37 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(seed).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:45 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:72 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(box_id).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:76 heavy=False  let body = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:151 heavy=False  let body = engine.build(&reopened.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:206 heavy=False  let body = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/edge_pattern.rs:240 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap();
+crates/model/tests/exact_profiles.rs:23 heavy=True  let mesh = e.build(&d.tagged_solid_of(id).unwrap()).unwrap_or_else(|err| panic!("{what}: {err:?}"));
+crates/model/tests/exact_profiles.rs:96 heavy=False  match e.build(&d.tagged_solid_of(named(&d, "Chamfer 1")).unwrap()) {
+crates/model/tests/exact_profiles.rs:239 heavy=True  let mesh = e.build(solid).unwrap_or_else(|err| panic!("{what}: {err:?}"));
+crates/model/tests/exact_profiles.rs:295 heavy=False  let mesh = e.build(&revolve(outline.clone(), angle)).unwrap();
+crates/model/tests/exact_profiles.rs:316 heavy=True  let err = e.build(&crossing).map(|m| m.exact).unwrap_err();
+crates/model/tests/face_sketch.rs:55 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(root).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:274 heavy=False  assert!(e.build(&d.solid_of(boss).unwrap()).unwrap().exact);
+crates/model/tests/face_sketch.rs:408 heavy=False  let result = MeshEngine::new().build(&opened.tagged_solid_of(boss).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:427 heavy=False  let before = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:428 heavy=False  let after = engine.build(&opened.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:446 heavy=False  let original = engine.build(&opened.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:447 heavy=False  let repaired = engine.build(&reopened.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:474 heavy=False  let rebuilt = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
+crates/model/tests/face_sketch.rs:498 heavy=False  let failure = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap_err();
+crates/model/tests/face_sketch.rs:505 heavy=False  let repaired = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
+crates/model/tests/hole_specs.rs:30 heavy=False  assert!(engine.build(&doc.tagged_solid_of(hole).unwrap()).unwrap().exact);
+crates/model/tests/hole_specs.rs:77 heavy=False  .build(&doc.tagged_solid_of(hole).unwrap())
+crates/model/tests/hole_specs.rs:136 heavy=False  let m = engine.build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+crates/model/tests/holes_from_edges.rs:67 heavy=False  let mesh = engine.build(&c.doc.tagged_solid_of(c.part).unwrap()).unwrap();
+crates/model/tests/holes_from_edges.rs:82 heavy=False  let body = engine.build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+crates/model/tests/imported_step.rs:55 heavy=False  .build(&rebuilt.tagged_solid_of(root).unwrap())
+crates/model/tests/imported_step.rs:161 heavy=False  let mirrored = engine.build(&doc.tagged_solid_of(mirror).unwrap()).unwrap();
+crates/model/tests/imported_step.rs:254 heavy=False  .build(&reopened.tagged_solid_of(hole).unwrap())
+crates/model/tests/imported_step.rs:303 heavy=False  .build(&reopened.tagged_solid_of(hole).unwrap())
+crates/model/tests/imported_step.rs:350 heavy=False  .build(&d.tagged_solid_of(rib).unwrap())
+crates/model/tests/imported_step.rs:385 heavy=False  let mesh = MeshEngine::new().build(&read.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/island_names.rs:122 heavy=False  let face=engine.build(&grown.tagged_solid_of(plate).unwrap()).unwrap();
+crates/model/tests/island_names.rs:125 heavy=False  assert!(engine.build(&grown.solid_of(h).unwrap()).unwrap().exact);
+crates/model/tests/lasting_faces.rs:11 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(8).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:31 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(6).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:35 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(13).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:109 heavy=False  let rounded = engine.build(&d.tagged_solid_of(13).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:117 heavy=False  let machined = engine.build(&d.tagged_solid_of(14).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:147 heavy=False  let stock = engine.build(&doc.tagged_solid_of(12).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:148 heavy=False  let finished = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:238 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(bore).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:253 heavy=False  .build(&doc.tagged_solid_of(id).unwrap())
+crates/model/tests/lasting_faces.rs:376 heavy=False  let mesh = engine.build(&doc.build_snapshot().tagged_solid_of(14).unwrap()).unwrap();
+crates/model/tests/lasting_faces.rs:384 heavy=False  let changed = engine.build(&opened.tagged_solid_of(14).unwrap()).unwrap();
+crates/model/tests/legacy_hole_open.rs:70 heavy=False  let result = engine.build(&doc.solid_of(2).unwrap());
+crates/model/tests/legacy_hole_open.rs:128 heavy=False  let mesh = engine.build(&doc.solid_of(row).unwrap()).unwrap();
+crates/model/tests/linear_grid.rs:45 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/loft_grids.rs:531 heavy=True  let mesh = e.build(&saved.tagged_solid_of(cell.loft).unwrap()).unwrap();
+crates/model/tests/loft_grids.rs:694 heavy=False  .build(&reopened.tagged_solid_of(id).unwrap())
+crates/model/tests/names.rs:54 heavy=False  assert!(engine.build(&doc.solid_of(f).unwrap()).unwrap().exact);
+crates/model/tests/names.rs:245 heavy=False  .build(&doc.tagged_solid_of(root.id).unwrap())
+crates/model/tests/outlines.rs:77 heavy=False  let mesh = engine.build(&d.tagged_solid_of(body).unwrap()).unwrap();
+crates/model/tests/part_references.rs:65 heavy=False  let q = engine.build(&d.sketch_plane_query(sk).unwrap()).unwrap();
+crates/model/tests/part_references.rs:72 heavy=False  let body = engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+crates/model/tests/part_references.rs:153 heavy=False  let body = eng.build(&ddoc.tagged_solid_of(root).unwrap()).unwrap();
+crates/model/tests/part_references.rs:215 heavy=False  let good = eng.build(&doc.tagged_solid_of(cut).unwrap()).unwrap();
+crates/model/tests/part_references.rs:315 heavy=False  let mesh = engine.build(&loaded.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/part_references.rs:331 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/part_references.rs:526 heavy=False  assert!(eng.build(&doc.tagged_solid_of(stock).unwrap()).unwrap().exact);
+crates/model/tests/part_references.rs:559 heavy=False  let mesh = engine.build(&opened.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/part_references.rs:757 heavy=False  let mesh = engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+crates/model/tests/patterns.rs:922 heavy=False  let built = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/patterns.rs:933 heavy=False  let part = MeshEngine::new().build(&doc.tagged_solid_of(cut).unwrap()).unwrap();
+crates/model/tests/patterns.rs:960 heavy=False  let built = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/patterns.rs:981 heavy=False  let built = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+crates/model/tests/picked_repeats.rs:5 heavy=False  let result = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+crates/model/tests/plane_projections.rs:55 heavy=False  let support = engine.build(&display).unwrap();
+crates/model/tests/plane_projections.rs:62 heavy=False  let body = engine.build(&doc.tagged_solid_of(2).unwrap()).unwrap();
+crates/model/tests/plane_projections.rs:104 heavy=False  assert!(engine.build(&doc.tagged_solid_of(9).unwrap()).unwrap().exact);
+crates/model/tests/plane_projections.rs:105 heavy=False  let body = engine.build(&doc.tagged_solid_of(12).unwrap()).unwrap();
+crates/model/tests/plane_projections.rs:139 heavy=False  let stock = engine.build(&doc.tagged_solid_of(7).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:98 heavy=False  .build(&doc.tagged_solid_of(mirrored).unwrap())
+crates/model/tests/reference_planes.rs:405 heavy=False  .build(&doc.reference_plane_query(plane).unwrap())
+crates/model/tests/reference_planes.rs:410 heavy=False  let tool = engine.build(&doc.tagged_solid_of(boss).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:414 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(joined).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:765 heavy=False  assert!(engine.build(&doc.rib_candidate(stock,sketch,6.,false).unwrap()).unwrap().exact);
+crates/model/tests/reference_planes.rs:773 heavy=False  let body=engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:812 heavy=False  assert!(MeshEngine::new().build(&rib).unwrap().exact);
+crates/model/tests/reference_planes.rs:847 heavy=False  let rebuilt = engine.build(&reopened.tagged_solid_of(repeat).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:883 heavy=False  let (ma,mb)=(engine.build(&a).unwrap(),engine.build(&b).unwrap());
+crates/model/tests/reference_planes.rs:884 heavy=False  let combined=engine.build(&Solid::Boolean {mode:BoolMode::Union,a:Box::new(a),tools:vec![b]}).unwrap();
+crates/model/tests/reference_planes.rs:913 heavy=False  let mesh = engine.build(&candidate).unwrap();
+crates/model/tests/reference_planes.rs:921 heavy=False  let mesh = engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:980 heavy=False  let body = engine.build(&doc.tagged_solid_of(rib).unwrap()).unwrap();
+crates/model/tests/reference_planes.rs:1054 heavy=False  let mesh = engine.build(&doc.tagged_solid_of(rib).unwrap()).unwrap();
+crates/model/tests/refgone.rs:1447 heavy=False  MeshEngine::new().build(&d.drawing_plane_in_history(s4, &h.omitted).expect("Sketch 4's query")).expect("Sketch
+crates/model/tests/repeat_history.rs:102 heavy=False  let preview = MeshEngine::mesh_only().build(&recipe).unwrap();
+crates/model/tests/review_h_grid.rs:74 heavy=False  let seed = engine.build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+crates/model/tests/revolve_axis_edits.rs:12 heavy=False  let body = MeshEngine::new().build(&doc.tagged_solid_of(2).unwrap()).unwrap();
+crates/model/tests/round_part_dimensions.rs:73 heavy=True  let rebuilt = engine.build(&doc.tagged_solid_of(7).unwrap()).unwrap();
+crates/model/tests/round_part_dimensions.rs:133 heavy=False  let body = engine.build(&doc.tagged_solid_of(mirror).unwrap()).unwrap();
+crates/model/tests/sketch_anchors.rs:139 heavy=False  let body = engine.build(&doc.tagged_solid_of(2).unwrap()).unwrap();
+crates/model/tests/sketch_holes.rs:411 heavy=False  let body = MeshEngine::new().build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+crates/model/tests/sketch_holes.rs:415 heavy=False  let body = MeshEngine::new().build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+crates/model/tests/sketch_more.rs:671 heavy=False  let mesh = engine.build(&d.tagged_solid_of(body).unwrap()).unwrap();
+crates/model/tests/sketch_tools.rs:910 heavy=False  let mesh=MeshEngine::new().build(&d.solid_of(id).unwrap()).unwrap();
+crates/model/tests/step_round.rs:16 heavy=False  let shown = MeshEngine::new().build(&solid).unwrap();
+crates/model/tests/step_round.rs:23 heavy=False  let again = MeshEngine::new().build(&Solid::Imported(body.clone())).unwrap();
+crates/model/tests/step_seams.rs:264 heavy=False  let built = MeshEngine::new().build(&solid).unwrap();
+crates/model/tests/touching_holes.rs:24 heavy=False  let body = engine.build(&doc.tagged_solid_of(cut).unwrap()).unwrap_or_else(|e| panic!("{e}"));
+total 189

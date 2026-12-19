@@ -1,0 +1,60 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.30s
+     Running tests/review_bx_cells.rs (target/release/build/solid-engine/ab2d68894ad3e745/out/review_bx_cells-ab2d68894ad3e745)
+
+running 2 tests
+test review_bx_cells ... CELL Xy above first=ccw second=ccw: ok
+CELL Xy above first=ccw second=cw: ok
+CELL Xy above first=cw second=ccw: ok
+CELL Xy above first=cw second=cw: ok
+CELL Xy below first=ccw second=ccw: ok
+CELL Xy below first=ccw second=cw: ok
+CELL Xy below first=cw second=ccw: ok
+CELL Xy below first=cw second=cw: ok
+CELL Xz above first=ccw second=ccw: ok
+CELL Xz above first=ccw second=cw: ok
+CELL Xz above first=cw second=ccw: ok
+CELL Xz above first=cw second=cw: ok
+CELL Xz below first=ccw second=ccw: ok
+CELL Xz below first=ccw second=cw: ok
+CELL Xz below first=cw second=ccw: ok
+CELL Xz below first=cw second=cw: ok
+CELL Yz above first=ccw second=ccw: ok
+CELL Yz above first=ccw second=cw: ok
+CELL Yz above first=cw second=ccw: ok
+CELL Yz above first=cw second=cw: ok
+CELL Yz below first=ccw second=ccw: ok
+CELL Yz below first=ccw second=cw: ok
+CELL Yz below first=cw second=ccw: ok
+CELL Yz below first=cw second=cw: ok
+CELLS failed 0 of 24
+ok
+test review_bx_cells_shifted ... SHIFTED Xy above first=ccw second=ccw: ok
+SHIFTED Xy above first=ccw second=cw: ok
+SHIFTED Xy above first=cw second=ccw: ok
+SHIFTED Xy above first=cw second=cw: ok
+SHIFTED Xy below first=ccw second=ccw: ok
+SHIFTED Xy below first=ccw second=cw: ok
+SHIFTED Xy below first=cw second=ccw: ok
+SHIFTED Xy below first=cw second=cw: ok
+SHIFTED Xz above first=ccw second=ccw: ok
+SHIFTED Xz above first=ccw second=cw: ok
+SHIFTED Xz above first=cw second=ccw: ok
+SHIFTED Xz above first=cw second=cw: ok
+SHIFTED Xz below first=ccw second=ccw: ok
+SHIFTED Xz below first=ccw second=cw: ok
+SHIFTED Xz below first=cw second=ccw: ok
+SHIFTED Xz below first=cw second=cw: ok
+SHIFTED Yz above first=ccw second=ccw: ok
+SHIFTED Yz above first=ccw second=cw: ok
+SHIFTED Yz above first=cw second=ccw: ok
+SHIFTED Yz above first=cw second=cw: ok
+SHIFTED Yz below first=ccw second=ccw: ok
+SHIFTED Yz below first=ccw second=cw: ok
+SHIFTED Yz below first=cw second=ccw: ok
+SHIFTED Yz below first=cw second=cw: ok
+SHIFTEDS failed 0 of 24
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
