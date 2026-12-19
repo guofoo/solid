@@ -260,8 +260,8 @@ fn expected(maker: Maker, state: State) -> (Kind, &'static str, Says) {
 /// The part of review BH's guide: Sketch 3 on Extrude 1's top face, with the front and rear edges
 /// converted (curves 5 and 6, Points 5 to 8), a reference Length 2 on the front edge, the
 /// rectangle tied to it and a centreline at x = -15 (curve 7, Points 9 and 10).
-const GUIDE: &str = include_str!("../../../docs/notes/2026-12-14/areawait1-handback-evidence/guide.solid.unchecked");
-const GUIDE_SKETCH: ItemId = 6;
+pub(super) const GUIDE: &str = include_str!("../../../docs/notes/2026-12-14/areawait1-handback-evidence/guide.solid.unchecked");
+pub(super) const GUIDE_SKETCH: ItemId = 6;
 const FRONT: u32 = 5;
 const REAR: u32 = 6;
 const REAR_START: u32 = 7;
@@ -526,17 +526,19 @@ pub(super) struct Win {
     pub(super) framed: bool,
     // N-423 control window. Makepad still counts every mouse tap.
     pub(super) ignore_input: bool,
+    /// Collect a sequence for a test of the input filter alone.
+    pub(super) recorded: Option<Vec<Event>>,
     /// Inputs after which the window held an edit solved on the sketch worker (N-393).
     pub(super) worker_seen: usize,
 }
 
-fn release_all(app: &mut App, cx: &mut Cx) {
+pub(super) fn release_all(app: &mut App, cx: &mut Cx) {
     for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
     crate::refresh::tests::round(app, cx);
 }
 
 impl Win {
-    pub(super) fn open(made: &Made) -> Win {
+    pub(super) fn in_part(made: &Made) -> Win {
         let place = crate::tests::temp_place::TempPlace::new("ask-table");
         let path = place.join("cell.solid");
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
@@ -547,11 +549,15 @@ impl Win {
             app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
         }
         app.document_changed(&mut cx);
-        if made.part { release_all(&mut app, &mut cx); }
-        app.pick(&mut cx, Some(made.sketch), false);
-        assert!(app.command(&mut cx, crate::Command::Sketch(SketchCommand::Edit)));
-        if made.part { release_all(&mut app, &mut cx); }
-        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, framed: false, ignore_input: false, worker_seen: 0 };
+        Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, framed: false, ignore_input: false, recorded: None, worker_seen: 0 }
+    }
+
+    pub(super) fn open(made: &Made) -> Win {
+        let mut win = Win::in_part(made);
+        if made.part { release_all(&mut win.app, &mut win.cx); }
+        win.app.pick(&mut win.cx, Some(made.sketch), false);
+        assert!(win.app.command(&mut win.cx, crate::Command::Sketch(SketchCommand::Edit)));
+        if made.part { release_all(&mut win.app, &mut win.cx); }
         win.draw();
         win
     }
@@ -582,6 +588,7 @@ impl Win {
     }
 
     pub(super) fn event(&mut self, event: Event) {
+        if let Some(events) = &mut self.recorded { events.push(event); return; }
         if self.ignore_input && matches!(event, Event::MouseDown(_) | Event::MouseUp(_) |
             Event::TouchUpdate(_) | Event::KeyDown(_) | Event::KeyUp(_) | Event::TextInput(_)) {
             self.draw();
@@ -1405,7 +1412,7 @@ fn hold_nested(win: &mut Win) {
 
 fn length_1(win: &Win) -> f64 { lookup(&dims(&win.app.s.doc, win.sketch), GUIDE_LENGTH_1).unwrap() }
 
-fn double_click_length_1(win: &mut Win) {
+pub(super) fn double_click_length_1(win: &mut Win) {
     let at = win.on(GUIDE_RIGHT);
     win.click(at, Some(GUIDE_LENGTH_1), false, false);
     win.click(at, Some(GUIDE_LENGTH_1), false, true);

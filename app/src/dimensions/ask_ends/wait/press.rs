@@ -101,7 +101,7 @@ fn mouse(w: &mut Win, abs: DVec2, button: MouseButton) {
     mouse_at(w, abs, button, 100., false)
 }
 
-fn mouse_at(w: &mut Win, abs: DVec2, button: MouseButton, time: f64, split: bool) {
+pub(super) fn mouse_at(w: &mut Win, abs: DVec2, button: MouseButton, time: f64, split: bool) {
     use makepad_widgets::makepad_platform::studio::{RemoteMouseDown, RemoteMouseUp, StudioToApp};
     let window_id = w
         .app
@@ -1234,4 +1234,4 @@ fn bn_five_motion() {
     report("motion", cases.len(), red)
 }
 
-mod input;
+pub(super) mod input;

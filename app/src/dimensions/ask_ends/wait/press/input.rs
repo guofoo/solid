@@ -164,7 +164,7 @@ const ACCESS: &[(Act, &str)] = &[
 ];
 
 #[derive(Clone, Copy, Debug)]
-enum Input {
+pub(crate) enum Input {
     Mouse,
     Touch,
     LongPress,
@@ -187,7 +187,7 @@ enum Input {
     Access(Act),
 }
 impl Input {
-    const EVENTS: &[Input] = &[
+    pub(crate) const EVENTS: &[Input] = &[
         Self::Mouse,
         Self::Touch,
         Self::LongPress,
@@ -226,7 +226,7 @@ impl Input {
                 | Access(Act::REPLACE_TEXT | Act::SET_VALUE | Act::SET_TEXT_SELECTION)
         )
     }
-    fn send(self, w: &mut Win) {
+    pub(crate) fn send(self, w: &mut Win) {
         use Input::*;
         let window_id = w
             .app

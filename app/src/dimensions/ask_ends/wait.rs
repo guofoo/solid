@@ -1050,4 +1050,5 @@ fn bn_framed_row() {
     report("framed row", 4, red)
 }
 
+mod entry;
 mod press;
