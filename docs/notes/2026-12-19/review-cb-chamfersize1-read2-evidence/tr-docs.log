@@ -1,0 +1,88 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/trial/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.59s
+     Running tests/cbcheck.rs (target/release/build/solid-model/aa35c31f4bbfd59f/out/cbcheck-aa35c31f4bbfd59f)
+
+running 1 test
+across-0.03 fail BuildError { message: "Solid 1 'ProbeASlab' was left out: the file encloses 19999.880000000 mm³ but the built solid measures 20000.000000000 mm³", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+across0.0 true 19960.0000000000 19960.0000000000 0.0000000002 0.001 19959.999999999996 None
+across0.003 true 19960.0000000000 19960.0000000000 0.0000000002 0.001 19960 None
+across0.01 fail BuildError { message: "Solid 1 'ProbeASlab' was left out: the file encloses 20000.040000000 mm³ but the built solid measures 20000.000000000 mm³", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+across0.03 fail BuildError { message: "Solid 1 'ProbeASlab' was left out: the file encloses 20000.120000000 mm³ but the built solid measures 20000.000000000 mm³", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+across0.1 fail BuildError { message: "Solid 1 'ProbeASlab' was left out: the file encloses 20000.400000000 mm³ but the built solid measures 20000.000000000 mm³", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+along0.0 true 50944.0000000000 50944.0000000000 0.0000097325 0.001 50944 None
+along0.0002 false 50944.0000000000 50944.0000000000 0.0000014270 0.001 50943.99999999999 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+along0.001 false 50944.0000000000 50944.0000000000 0.0000014270 0.001 50943.99999999999 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+along0.005 false 50944.0000000000 50944.0000000000 0.0000014270 0.001 50943.99999999999 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+along0.02 false 50944.0000000000 50944.0000000000 0.0000014270 0.001 50943.99999999999 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+along0.1 false 50944.0000000000 50944.0000000000 0.0000014270 0.001 50943.99999999999 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+along5e-05 false 50944.0000000000 50944.0000000000 0.0000014270 0.001 50943.99999999999 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+b5b true 6049.9502975382 6049.9502975382 0.0226458467 0.1 6050 None
+int b5b Ok([(6049.950427361362, 2028.165450337066, 17829709), (6049.95030203432, 2028.1654299031052, 42558959), (6049.95029760617, 2028.165429620974, 137236417), (6049.950297542517, 2028.1654296144225, 537785208)])
+b5c true 514.2494107761 514.2494107761 0.0172206863 0.1 514.2 None
+int b5c Ok([(514.2494298042718, 470.1452771650144, 25199584), (514.2494112085022, 470.14527537322687, 43230584), (514.2494107813302, 470.14527534689375, 136542125), (514.2494107765617, 470.1452753457145, 531824583)])
+b5d true 1433.7793219070 1433.7793219070 0.0227234281 0.1 1433.8000000000002 None
+int b5d Ok([(1433.779405416412, 949.4386227249815, 11425959), (1433.7793233093776, 949.4386224946753, 21856916), (1433.7793219276655, 949.4386219737218, 76642792), (1433.7793219080584, 949.4386219659949, 345135208)])
+ball false 7858.5958723364 7858.4898671596 0.0063603993 0.1 7858.5 Some("a ball inside a combination is built from triangles")
+ballfirst false 7858.5958723363 7858.4898671595 0.0063603993 0.1 7858.5 Some("a ball inside a combination is built from triangles")
+cf true 7944.1652293517 7944.1652293517 0.0001147838 0.001 7944.165229351701 None
+corner4 false 7630.5483631025 7630.3721563926 0.1762067944 1 7630 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+corner6 false 7317.0416036402 7316.6473835594 0.3942201636 1 7317 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+cyl-10 false 9738.3368208331 9763.1949056102 24.8580849613 100 9800 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+cyl0 false 25021.0352247284 25060.0979293782 39.0627049683 100 25100 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+cyl10 false 40325.1471956997 40365.7625148022 2.4369195770 10 40370 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+diff true 7889.0000000000 7889.0000000000 0.0000000001 0.001 7889 None
+fc false 7972.5295448666 7972.5594552479 0.0299104637 0.1 7972.6 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+grid-10_1 false 9788.8315483586 9814.8851959712 26.0536478004 100 9800 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-10_2 false 9738.3368208331 9763.1949056102 24.8580849613 100 9800 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-10_4 false 9544.5966536415 9568.2710200959 23.6743666309 100 9600 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-10_6 false 9238.2844458955 9260.7750940273 22.4906483000 100 9300 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-10_8 false 8831.8705309668 8853.1774607758 21.3069299686 100 8900 Some("The exact kernel reports that chamfer: the result is not a closed solid.")
+grid-15_1 false 3598.9439819677 3612.4773747048 0.8120036760 10 3610 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-15_2 false 3561.8776629498 3575.1994163747 0.7993053137 10 3580 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-15_4 false 3421.6276159402 3434.0555010265 0.7456732060 10 3430 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-15_6 false 3205.1246783645 3219.3292982371 14.2046199658 100 3200 Some("The exact kernel reports that chamfer: the result is not a closed solid.")
+grid-15_8 false 2925.6537369967 2938.6746385467 13.0209016353 100 2900 Some("The exact kernel reports that the 8 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).")
+grid-5_1 false 17171.8191839700 17197.6348463185 1.5489399986 10 17200 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-5_2 false 17117.5555763740 17143.2328725454 1.5406380252 10 17140 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-5_4 false 16907.2649600209 16932.0567903696 1.4875100694 10 16930 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-5_6 false 16570.7518824102 16594.6587234213 1.4344107020 10 16590 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid-5_8 false 16117.9664912616 16140.9906161399 1.3814477262 10 16140 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid0_1 false 25080.8729468939 25111.5012813520 1.8468019361 10 25110 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid0_2 false 25021.0352247284 25060.0979293782 39.0627049683 100 25100 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid0_4 false 24789.5637526916 24827.4427390187 37.8789866408 100 24800 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid0_6 false 24418.8272159877 24455.5224839921 36.6952683122 100 24500 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid0_8 false 23919.0884258511 23954.5999755328 35.5115499828 100 24000 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid10_1 false 40378.2682287127 40419.5475708626 2.5253025513 10 40420 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid10_2 false 40325.1471956997 40365.7625148022 2.4369195770 10 40370 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid10_4 false 40120.0284332957 40159.7648275820 2.3841840857 10 40160 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid10_6 false 39791.2347034149 39830.1681860928 2.3360093864 10 39830 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid10_8 false 39346.5096555388 39385.0290225181 2.3111624412 10 39390 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid15_1 false 46576.2066884782 46628.8235498243 6.7067654339 100 46600 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid15_2 false 46536.4328949344 47257.0970890684 720.6641946157 10000 50000 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid15_4 false 46384.5374999806 47079.3172520589 694.7797525588 10000 50000 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid15_6 false 46142.0134957577 46764.7091157478 622.6956204689 10000 50000 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid15_8 false 45814.0932550691 46321.1940227685 507.1007681760 10000 50000 Some("The exact kernel reports that the 8 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).")
+grid5_1 false 32991.9343745711 33027.7497683165 2.1535718805 10 33030 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid5_2 false 32933.6563898159 32968.8020438895 2.1087396202 10 32970 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid5_4 false 32708.7467678988 32742.9960543966 2.0549575626 10 32740 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid5_6 false 32348.0290833032 32381.4342379143 2.0043096457 10 32380 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+grid5_8 false 31860.4336001903 31893.0420352448 1.9565064678 10 31890 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+high0.0005 false 50944.0000000026 50944.0000000026 0.0000014270 0.001 50944.00000000262 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+high0.001 false 50944.0000000052 50944.0000000052 0.0000014270 0.001 50944.00000000521 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+high0.003 false 50944.0000000156 50944.0000000156 0.0000014270 0.001 50944.00000001557 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+high0.01 false 50944.0000000518 50944.0000000518 0.0000014270 0.001 50944.000000051776 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+mirror true 15920.0000000000 15920.0000000000 0.0000000002 0.001 15920 None
+multi false 40005.1582358482 40039.7926971092 34.6347772255 100 40000 Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+one true 7892.0000000000 7892.0000000000 0.0000000001 0.001 7892 None
+pattern true 23880.0000000000 23880.0000000000 0.0000000002 0.001 23880 None
+piece1 true 7916.0000000000 7916.0000000000 0.0000000001 0.001 7916 None
+piece2 true 7904.0000000000 7904.0000000000 0.0000000001 0.001 7904 None
+piece3 true 7892.0000000000 7892.0000000000 0.0000000001 0.001 7891.999999999999 None
+return fail BuildError { message: "The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+round true 7640.6725877110 7640.6725877110 0.0000003390 0.001 7640.672587710984 None
+roundfirst true 7640.6725877135 7640.6725877135 0.0000003390 0.001 7640.672587713451 None
+twist false 8617.6229135508 8955.0931199899 354.9488618228 1000 9000 Some("an exact loft needs the sides of the rectangles to be parallel")
+test cbcheck ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.16s
+
