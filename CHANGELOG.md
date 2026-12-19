@@ -26,7 +26,7 @@ in the parts, tests and demos we checked. All seven had the expected volume.
   2 mm wall and its top open is written as 3392 mm³, where the body by hand is
   3392.056427 mm³ (`shallowarc1`, decision N-493).
 
-**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477)
+**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511)
 
 A Chamfer's Size is the distance from the edge along each adjacent face on both
 the exact and triangle builds. Previously the exact build used the rolling-ball
@@ -34,13 +34,20 @@ radius Size without checking the built rails, so on a non-right-angle edge it
 cut more than Size on an acute edge and less on an obtuse one, and on a face
 curving across the bevel it moved both rails away from Size even at a right
 angle. Now the exact Chamfer scales the rolling-ball radius to `Size * tan(a/2)`
-and keeps an exact result only when, measured on the built body itself, both
-rails of every chamfered edge stand within 1e-6 mm of Size from the pre-chamfer
-edge and both faces stay straight across the bevel (midpoint within 1e-6 mm of
-the pre-chamfer face). That equal-distance guarantee comes from measuring the
-built rails rather than from the dihedral-angle samples alone, which serve only
-as an early refusal when the angle varies by more than 0.001° or flips between
-outside and inside. Flat or planar faces meeting at any constant angle (convex
+after an early dihedral-angle check (refusing edges whose sampled angle varies
+by more than 0.001°, flips between outside and inside, or does not separate two
+measurable faces with surfaces), and then measures the built rails against the
+pre-chamfer edge and faces: 33 samples per knot span plus the original edge's
+interior knots on each built rail edge, the vertex distance where a rail shrinks
+to a vertex (such as a Chamfer at a neighbouring Fillet's radius), and merged
+bevels built from smooth-connected picks (such as an edge split by a vertex).
+Any measured rail sample more than 1e-6 mm off Size, or whose midpoint between
+rail and edge stands more than 1e-6 mm off the pre-chamfer face, refuses the
+exact Chamfer in plain words. Where a rail cannot be found or measured (such as
+a face completely consumed when Size equals its width, a sample that cannot be
+dropped onto the edge or face, or a rail overhanging the end of a non-line,
+non-circular carrier), the measure does not refuse and the exact Chamfer stands
+as it does on `main`. Flat or planar faces meeting at any constant angle (convex
 or concave), cylinder rims, and cone rims build exact where the chamfer fits
 and the kernel builds them (a 60° edge whose face is 3 mm wide now takes a 2 mm
 Chamfer exact instead of failing for lack of room). Right-angle edges between
@@ -64,11 +71,24 @@ flat cut along a cylinder) now opens as "about" with the reason in Properties.
   length (such as an edge whose angle varies along its length, turns from an
   outside to an inside corner, or has a hidden single-span bump) has no exact
   equal-distance cut yet. The exact kernel refuses it in plain words and Solid
-  builds the body approximately by the Size-along-each-face rule, within the
-  doubt Properties writes — unless the chamfer does not fit, the kernel itself
-  cannot build on that surface kind, or the triangle route cannot build the
-  cut either, in which case the refusal is shown directly. (A twisted Loft is
-  already built approximately upstream before Chamfer runs.)
+  falls back to the triangle route — unless the chamfer does not fit, the kernel
+  itself cannot build on that surface kind, or the triangle route cannot build
+  the cut either, in which case the refusal is shown directly. (A twisted Loft
+  is already built approximately upstream before Chamfer runs.)
+- **Triangle route limits (`chamferabout1`, decision N-511)** — On a curved
+  face, an approximate Chamfer built by the triangle route can miss its own
+  written doubt and step (for example a cut cylinder of radius 20 at `h = 5`,
+  Size 8 shows about `31890` mm³ against `31694.236` mm³ by hand), and on a
+  tangent chain the triangle route does not follow tangent edges and can leave
+  an unchamfered corner.
+- **Midpoint aliasing across the bevel (`chamfermid1`, decision N-511)** —
+  Straightness across the bevel is checked at the midpoint between each rail
+  sample and its dropped point on the edge (and at 33 samples per rail span,
+  so variation strictly between samples at the 1e-6 mm boundary is bounded by
+  the sampling density). An imported curved wall that bumps between the edge
+  and the rail and returns to the tangent plane at both the midpoint and the
+  rail passes as exact (for example `ac0.05`, written exact at `19960` mm³
+  against `19960.215` mm³ by hand), as on `main`.
 
 **The December 10 platform update**
 
