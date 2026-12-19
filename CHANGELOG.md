@@ -26,7 +26,7 @@ in the parts, tests and demos we checked. All seven had the expected volume.
   2 mm wall and its top open is written as 3392 mm³, where the body by hand is
   3392.056427 mm³ (`shallowarc1`, decision N-493).
 
-**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511)
+**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511, N-522, N-529)
 
 A Chamfer's Size is the distance from the edge along each adjacent face on both
 the exact and triangle builds. Previously the exact build used the rolling-ball
@@ -54,14 +54,16 @@ Chamfer exact instead of failing for lack of room). Right-angle edges between
 flat faces and on cylinder rims keep the same cut and volume to the last digit.
 
 A saved part with an exact Chamfer on a non-right-angle edge between straight
-faces changes shape when it is opened (less cut than before on an acute edge,
-more on an obtuse one); no tracked part has one. The window gives no word of
-the change on opening (the title gets no star, and Properties shows the new
-exact figures with no "about"), and Save rewrites the same bytes once the file
-is in the writer's own form (a hand-authored file may still be normalised on
-its first save), so an older build opens the same file as the old shape. A
-saved part whose Chamfer bordered a face curving across the bevel (such as a
-flat cut along a cylinder) now opens as "about" with the reason in Properties.
+faces — such as the rim of a tapered Loft or a Cone — now builds to the new
+equal-distance size when it is opened (cutting less than before on an acute
+edge or rim, and more on an obtuse one); no tracked part has one. The window
+gives no word of the change on opening (the title gets no star, and Properties
+shows the new exact figures with no "about"), and Save rewrites the same bytes
+once the file is in the writer's own form (a hand-authored file may still be
+normalised on its first save), so an older build opens the same file as the old
+shape. A saved part whose Chamfer bordered a face curving across the bevel
+(such as a flat cut along a cylinder) now opens as "about" with the reason in
+Properties.
 
 **Still open**
 
