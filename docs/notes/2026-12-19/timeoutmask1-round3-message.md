@@ -18,6 +18,17 @@ folder with your file tool: such a read is refused and ends your run.**
 no background tasks at all.** A turn that ends with "waiting for" is a
 run that has stopped.
 
+## First: take `main` in
+
+`main` has moved since your branch was cut: it holds `removealone1` and
+`shellexact1`, and `shellexact1` changes `vendor/csg_brep_model/src/engine.rs`,
+the file your accessor goes into. In your worktree, `git merge main` before
+anything else. I measured it without a checkout: one conflict, the
+changelog (two sides adding at one place: keep both entries); no other
+file is changed by both sides. Say in the hand-back what conflicted and
+how you resolved it. The `main` the reviewer compared with was
+`3402f2d6`; your tables compare with `main` as you merged it.
+
 ## What held
 
 The fault you repaired is gone in every case of the reviewer's replay (a
