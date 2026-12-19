@@ -601,10 +601,10 @@ fn law_u_arrival_print() {
     let json = two_boxes();
     let mut v = Visit::new(&json, Select::Row(1), Some(Field::Position(0)));
     v.start();
-    let at_click = v.input.selection();
+    let at_click = TextInputRef::selection(&v.input);
     v.leave(Door::Tab);
     v.give_focus(&v.widget.clone(), Way::TabBack);
-    let at_tab = v.input.selection();
+    let at_tab = TextInputRef::selection(&v.input);
     eprintln!("LAW-U ARRIVAL click {:?}..{:?} tab {:?}..{:?}", at_click.anchor.index, at_click.cursor.index, at_tab.anchor.index, at_tab.cursor.index);
     let _ = Binding::Section;
 }
@@ -813,12 +813,12 @@ fn law_u_controls() {
         v.start();
         v.select(2);
         v.send(key(KeyCode::ArrowLeft, KeyModifiers { shift: true, ..Default::default() }));
-        let left = v.input.selection();
+        let left = TextInputRef::selection(&v.input);
         let away = v.away();
         v.give_focus(&away, Way::Click);
         v.draw();
         v.give_focus(&v.widget.clone(), way);
-        let now = v.input.selection();
+        let now = TextInputRef::selection(&v.input);
         eprintln!("LAW-U ARRIVAL {way:?}: left {}..{} now {}..{}", left.anchor.index, left.cursor.index, now.anchor.index, now.cursor.index);
         if (now.anchor.index, now.cursor.index) != (2, 1) { wrong.push(format!("arrival {way:?}: {}..{}", now.anchor.index, now.cursor.index)); }
     }
