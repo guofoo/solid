@@ -812,7 +812,7 @@ impl App {
             }
             // Once captured, the queue owns this value. An earlier queued Save
             // must see its own revision, even if this widget still shows a later Return.
-            self.end_panel_input(key);
+            self.end_panel_input(cx, key);
             held |= self.hold_input(After::Field(owner, key, field, exit));
         }
         if refused { commands::FieldCommit::Refused } else if held { commands::FieldCommit::Taken } else { commands::FieldCommit::Nothing }

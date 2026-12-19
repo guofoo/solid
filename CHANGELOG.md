@@ -89,6 +89,23 @@ its end. The bar shortens long names to make room for those words.
 The fields’ answers also distinguish full and partial turns, small
 drafts and cone shapes when rounding hides the difference.
 
+**A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
+
+Cmd+Z in a field you have come back to no longer brings back an older text
+that the next Return then wrote as if it had been typed: a rounded number in
+place of the stored one (a Circular Pattern’s Angle of 359.9999996, changed
+to 11 and undone that way, was saved as 360 and the reviewers’ part went from
+48000 to 72000 mm³), or a text erased in another row. Cmd+Z and Cmd+Shift+Z
+in a field undo and redo what you typed there since you last came to it, as
+before; once Return, Tab, a click elsewhere, Escape, Save or Cmd+S has taken
+the field’s text, or the field shows another row or another meaning, there is
+nothing left in it to undo.
+
+**Still open** (a field’s Cmd+Z)
+
+- Cmd+Z in a field with nothing to undo does nothing. The document’s Undo is
+  the toolbar’s, or Cmd+Z outside a field.
+
 **Still open**
 
 - Directions shorten long names in the middle. Two hidden parts with
@@ -129,12 +146,6 @@ drafts and cone shapes when rounding hides the difference.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
-- A field’s own Undo (Cmd-Z in the field) used after you have left the
-  field once brings back the rounded text the field showed before, and
-  leaving the field again writes it. A Circular Pattern’s Angle of
-  359.9999996, changed to 11 and undone that way, is saved as 360 and
-  the pattern closes: the reviewers’ part goes from 48000 to 72000 mm³.
-  The bar says “(full circle)” when it happens.
 - Messages about creating a feature shorten names to their first 14 and
   last 6 characters even when the whole name would fit, and the cut can
   fall inside an emoji.

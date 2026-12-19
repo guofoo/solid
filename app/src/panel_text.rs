@@ -130,6 +130,19 @@ pub(crate) struct PanelText {
     texts: HashMap<LiveId, PanelValue>,
     pub(crate) meaning: Meaning,
     solved: Option<SolvedOutline>,
+    /// Law U: the field of `texts` whose visit the door has opened (`open_panel_visit`).
+    visit: std::cell::Cell<Option<LiveId>>,
+}
+
+/// Law U: a field's Undo and Redo reach only what was typed in the present visit of the
+/// present binding. The field's own text given back to it empties its history: Makepad's
+/// `set_text` clears it whatever the text, sends no Changed and keeps the caret and the
+/// selection on the same text. It is done where a visit opens (`open_panel_visit`, the door),
+/// where an exit takes the text (`end_panel_input`) and where the field is given to another
+/// binding (`publish_panel_text`).
+fn break_history(cx: &mut Cx, input: &TextInputRef) {
+    let text = input.text();
+    input.set_text(cx, &text);
 }
 
 // A constrained outline stores the solved points. A second solve with
@@ -258,6 +271,7 @@ impl App {
     /// Observe the focused control's own change alongside the event that
     /// caused it. The original actions still reach the normal event loop.
     pub(crate) fn dispatch_panel_event(&self, cx: &mut Cx, event: &Event) {
+        self.open_panel_visit(cx, event);
         let dispatch = |cx: &mut Cx| self.ui.handle_event(cx, event, &mut Scope::empty());
         if matches!(event, Event::TextInput(_) | Event::TextRangeReplace(_)
             | Event::TextCut(_) | Event::KeyDown(_)) && cx.key_focus_takes_text()
@@ -284,6 +298,33 @@ impl App {
         dispatch(cx);
     }
 
+    /// Law U at the door, before the event reaches the widgets. Every event sees whether the
+    /// visit's field still has the focus, so a visit ends when the focus leaves, also when it
+    /// comes back with no key between (the leaving's own `KeyFocus` passes here). An event
+    /// that can reach a field's history (the focus arriving, a key, text, a cut) opens the
+    /// visit of the focused field first, and a field that holds no draft begins it with an
+    /// empty history; a refused draft is the same visit and keeps its own (law U (a), (e)).
+    fn open_panel_visit(&self, cx: &mut Cx, event: &Event) {
+        let text = &self.s.panel_text;
+        if let Some(key) = text.visit.get() {
+            if !cx.has_key_focus(self.ui.text_input(cx, &[key]).area()) { text.visit.set(None); }
+        }
+        if !matches!(event, Event::KeyFocus(_) | Event::KeyDown(_) | Event::KeyUp(_) | Event::TextInput(_)
+            | Event::TextRangeReplace(_) | Event::TextCut(_)) || !cx.key_focus_takes_text()
+        {
+            return;
+        }
+        for (&key, value) in &text.texts {
+            let input = self.ui.text_input(cx, &[key]);
+            if !cx.has_key_focus(input.area()) { continue; }
+            if text.visit.get() != Some(key) {
+                text.visit.set(Some(key));
+                if !value.edited.get() { break_history(cx, &input); }
+            }
+            return;
+        }
+    }
+
     // Accessibility replacements, including replay after a solve, can
     // replace the selection with itself without emitting Changed.
     pub(crate) fn apply_panel_request(
@@ -291,6 +332,12 @@ impl App {
     ) -> a11y_tree::ActionResult {
         use a11y_tree::{ActionArg, ActionResult};
         let input = self.ui.text_input(cx, &[key]);
+        // Law U: an edit that does not come through the door opens its own visit.
+        let text = &self.s.panel_text;
+        if text.visit.get() != Some(key) {
+            if !text.edited(key) { break_history(cx, &input); }
+            if cx.has_key_focus(input.area()) { text.visit.set(Some(key)); }
+        }
         let before = input.text();
         let Some(mut field) = input.borrow_mut() else { return ActionResult::Unhandled };
         let result = field.handle_action(cx, request, &mut Scope::empty());
@@ -330,6 +377,9 @@ impl App {
         value: &str,
     ) {
         let input = self.ui.text_input(cx, path);
+        // Law U (c): a field given to another binding starts with an empty history, also when
+        // its text happens to be the same.
+        let rebound = self.s.panel_text.texts.get(&path[0]).map(|v| v.binding) != binding;
         if let Some(binding) = binding {
             if self.s.panel_text.is_draft(cx, path[0], binding, &input) {
                 return;
@@ -341,7 +391,7 @@ impl App {
         } else {
             self.s.panel_text.texts.remove(&path[0]);
         }
-        if input.text() != value {
+        if rebound || input.text() != value {
             input.set_text(cx, value);
         }
     }
@@ -364,8 +414,12 @@ impl App {
 
     /// The exit now owns the edit. A later keystroke, even on the
     /// same binding while the first one solves, starts a fresh edit.
-    pub(crate) fn end_panel_input(&self, key: LiveId) {
+    /// Law U (b): the exit ends the visit and empties the field's history, also when the focus
+    /// stays (Save, Cmd+S); nothing typed before it can be brought back to be written again.
+    pub(crate) fn end_panel_input(&self, cx: &mut Cx, key: LiveId) {
         if let Some(value) = self.s.panel_text.texts.get(&key) { value.edited.set(false); }
+        break_history(cx, &self.ui.text_input(cx, &[key]));
+        if self.s.panel_text.visit.get() == Some(key) { self.s.panel_text.visit.set(None); }
     }
 
     pub(crate) fn start_field_edit(
@@ -380,7 +434,7 @@ impl App {
     pub(crate) fn enter_field(
         &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field, exit: &FieldExit,
     ) -> bool {
-        self.end_panel_input(key);
+        self.end_panel_input(cx, key);
         if field == Field::ExtrusionEnd && self.start_end_pick(cx, owner, exit)
             || self.defer_hole_coordinate(owner, key, field, exit)
         { return true; }
