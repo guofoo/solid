@@ -603,6 +603,9 @@ const CHAMFER_CURVED_FACE_REFUSAL: &str =
 const CHAMFER_RAIL_SIZE_REFUSAL: &str =
     "an exact chamfer could not keep the requested size along both faces";
 
+pub(crate) const CHAMFER_UNTARGETED_REFUSAL: &str =
+    "an exact chamfer needs an edge between two measurable faces";
+
 /// Running accumulator for the early-refusal dihedral-angle check (decision N-477 (b)).
 /// Stops as soon as convexity flips or the spread exceeds `CHAMFER_ANGLE_SPREAD_TOL`.
 #[derive(Default)]
@@ -672,11 +675,11 @@ fn chamfer_prepare(
     let mut targets = Vec::with_capacity(edges.len());
     for &e in edges {
         let mut acc = ChamferAngleAcc::default();
-        let target = crate::tess::inspect_chamfer_edge(k, b, e, |a, c| acc.push(a, c))?;
+        let Some(t) = crate::tess::inspect_chamfer_edge(k, b, e, |a, c| acc.push(a, c))? else {
+            return Err(BrepError::Kernel(CHAMFER_UNTARGETED_REFUSAL.into()));
+        };
         radii.push(acc.finish(size));
-        if let Some(t) = target {
-            targets.push(t);
-        }
+        targets.push(t);
     }
     Ok((radii, targets))
 }
@@ -1042,5 +1045,78 @@ mod chamfer_verdict_tests {
         )
         .expect_err("spread above tolerance must be refused");
         assert!(err.to_string().contains(CHAMFER_VARYING_REFUSAL), "err = {err}");
+    }
+
+    #[test]
+    fn zero_normal_sample_keeps_target_and_unmeasured_face_is_refused() {
+        // Decision N-497 / N-501 (item 1): a face whose normal vanishes at one sample along
+        // the edge ends the early angle check without dropping the target, while a target
+        // whose face cannot be snapshotted is refused in plain words.
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+        use makepad_csg_brep::surface::surface::Surface;
+        use makepad_csg_brep::topology::brep;
+
+        let mut k = new_kernel();
+        let mut b = make_box(&mut k, [20.0, 20.0, 20.0]).unwrap();
+        let e = brep::p1::edges(&b, None).unwrap()[0];
+        // Materialize the edge's UV trim curves on the clean box first, then replace one
+        // adjacent face's surface with a collapsed B-spline covering the UV domain so
+        // `du = dv = 0` (`l1 = 0 <= 1e-30`) at the first sample.
+        let mut warmup = ChamferAngleAcc::default();
+        assert!(crate::tess::inspect_chamfer_edge(&k, &mut b, e, |a, c| warmup.push(a, c))
+            .unwrap()
+            .is_some());
+        let f = crate::names::edge_faces(&b, e).unwrap()[0];
+        let uv = b.face(f).unwrap().uv_domain;
+        let p0 = b
+            .face(f)
+            .unwrap()
+            .surface
+            .as_ref()
+            .unwrap()
+            .evaluate_point(&k, uv.mid())
+            .unwrap();
+        let p1 = Point3::new(p0.x + 10.0, p0.y, p0.z);
+        let p2 = Point3::new(p0.x + 20.0, p0.y, p0.z);
+        // Nonzero parallel partial derivatives (`du || dv`) so evaluation succeeds while
+        // `du.cross(dv) = 0` (`l1 = 0 <= 1e-30`).
+        let ctrl = [p0, p1, p1, p2];
+        let degen = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 1,
+            v_degree: 1,
+            control_points: &ctrl,
+            form: Default::default(),
+            u_multiplicities: &[2, 2],
+            v_multiplicities: &[2, 2],
+            u_knots: &[-1e4, 1e4],
+            v_knots: &[-1e4, 1e4],
+            knot_type: Default::default(),
+            weights: None,
+            uv_domain: None,
+        })
+        .unwrap();
+        b.face_mut(f).unwrap().surface = Some(Surface::from(degen));
+        let mut acc = ChamferAngleAcc::default();
+        let mut sample_calls = 0usize;
+        let target = crate::tess::inspect_chamfer_edge(&k, &mut b, e, |a, c| {
+            sample_calls += 1;
+            acc.push(a, c)
+        })
+        .expect("inspect should not error on degenerate normal");
+        assert_eq!(sample_calls, 0, "zero-length normal at sample 0 must stop the early check");
+        assert!(
+            target.is_some(),
+            "zero-length normal at a sample must end early check only and keep the target"
+        );
+        // Clear surface on face `f` after inspection: `snapshot_chamfer_faces` must refuse
+        // rather than silently dropping the target.
+        b.face_mut(f).unwrap().surface = None;
+        let err = crate::tess::snapshot_chamfer_faces(&k, &mut b, vec![target.unwrap()])
+            .err()
+            .expect("missing snapshotted face must be refused");
+        assert!(
+            err.to_string().contains(CHAMFER_UNTARGETED_REFUSAL),
+            "snapshot refusal err = {err}"
+        );
     }
 }

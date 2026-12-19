@@ -17,6 +17,8 @@ const VARYING_REFUSAL: &str =
     "an exact chamfer needs an edge whose angle stays the same along its length";
 const CURVED_FACE_REFUSAL: &str =
     "an exact chamfer needs both faces to stay straight across the bevel";
+const UNTARGETED_REFUSAL: &str =
+    "an exact chamfer needs an edge between two measurable faces";
 
 fn run(f: impl FnOnce() -> Result<(), BrepError> + Send + 'static) {
     std::thread::Builder::new()
@@ -820,6 +822,100 @@ fn many_bump_sweep_exits_early_and_refuses() {
         let err = ops::chamfer(&mut k, &mut b, &[long_edge], 2.0)
             .expect_err("64-bump sweep must refuse");
         assert!(err.to_string().contains(VARYING_REFUSAL), "err = {err}");
+        Ok(())
+    });
+}
+
+#[test]
+fn untargeted_edges_are_refused_in_plain_words() {
+    run(|| {
+        // Decisions N-497, N-501 (item 1): no target, no exact Chamfer. An edge that does not
+        // separate two measurable faces (a cylinder seam, a sheet boundary, or a face missing
+        // its surface) must be refused in plain words before `blend` instead of being dropped
+        // from rail verification.
+        let mut k = new_kernel();
+
+        // 1) Cylinder vertical seam edge (one material face on both edgeuses).
+        {
+            let mut cyl = ops::make_cylinder(&mut k, 10.0, 20.0)?;
+            let seam = brep::p1::edges(&cyl, None)?
+                .into_iter()
+                .find(|&e| {
+                    let Some(c) = edge::curve(&cyl, e).ok().flatten() else { return false };
+                    let ivl = cyl.edge(e).unwrap().interval;
+                    let p0 = c.evaluate_point(&k, ivl.min()).unwrap();
+                    let p1 = c.evaluate_point(&k, ivl.max()).unwrap();
+                    (p0.y - p1.y).abs() > 10.0
+                })
+                .expect("cylinder vertical seam edge");
+            let err = ops::chamfer(&mut k, &mut cyl, &[seam], 2.0)
+                .expect_err("cylinder seam edge must be refused");
+            assert!(
+                err.to_string().contains(UNTARGETED_REFUSAL),
+                "cylinder seam err = {err}"
+            );
+        }
+
+        // 2) Cylinder top rim + vertical seam selected together: must still refuse in plain words.
+        {
+            let mut cyl = ops::make_cylinder(&mut k, 10.0, 20.0)?;
+            let mut seam = None;
+            let mut rim = None;
+            for e in brep::p1::edges(&cyl, None)? {
+                let Some(c) = edge::curve(&cyl, e)? else { continue };
+                let ivl = cyl.edge(e)?.interval;
+                let p0 = c.evaluate_point(&k, ivl.min())?;
+                let p1 = c.evaluate_point(&k, ivl.max())?;
+                if (p0.y - p1.y).abs() > 10.0 {
+                    seam = Some(e);
+                } else if (p0.y - 10.0).abs() < 1e-6 && (p1.y - 10.0).abs() < 1e-6 {
+                    rim = Some(e);
+                }
+            }
+            let (seam, rim) = (seam.expect("seam"), rim.expect("top rim"));
+            let err = ops::chamfer(&mut k, &mut cyl, &[rim, seam], 2.0)
+                .expect_err("rim + seam must be refused");
+            assert!(
+                err.to_string().contains(UNTARGETED_REFUSAL),
+                "rim + seam err = {err}"
+            );
+        }
+
+        // 3) Open sheet body boundary edge (only one adjacent material face).
+        {
+            use makepad_csg_brep::curve::curve::Curve;
+            use makepad_csg_brep::math::{Point3, Vec3};
+            use makepad_csg_brep::primitive::api_curves;
+            use makepad_csg_brep::sweep::api_brep::create_linear_sweep;
+
+            let seg = Curve::from(api_curves::create_line_segment(
+                Point3::new(0.0, 0.0, 0.0),
+                Point3::new(10.0, 0.0, 0.0),
+            )?);
+            let mut sheet = create_linear_sweep(&mut k, &[Some(&seg)], Vec3::new(0.0, 1.0, 0.0), 10.0, false)?;
+            let e0 = brep::p1::edges(&sheet, None)?[0];
+            let err = ops::chamfer(&mut k, &mut sheet, &[e0], 2.0)
+                .expect_err("sheet boundary edge must be refused");
+            assert!(
+                err.to_string().contains(UNTARGETED_REFUSAL),
+                "sheet boundary err = {err}"
+            );
+        }
+
+        // 4) Box edge whose adjacent face has no surface (way 5).
+        {
+            let mut b = ops::make_box(&mut k, [20.0, 20.0, 20.0])?;
+            let e = query::edges(&k, &mut b)?[0].id;
+            let f = makepad_csg_brep_model::names::edge_faces(&b, e)?[0];
+            b.face_mut(f)?.surface = None;
+            let err = ops::chamfer(&mut k, &mut b, &[e], 2.0)
+                .expect_err("edge with missing face surface must be refused");
+            assert!(
+                err.to_string().contains(UNTARGETED_REFUSAL),
+                "missing surface err = {err}"
+            );
+        }
+
         Ok(())
     });
 }

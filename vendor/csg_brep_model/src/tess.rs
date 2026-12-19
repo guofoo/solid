@@ -866,12 +866,14 @@ fn edge_material_faces(b: &Body, e: EdgeId) -> Result<Vec<(EdgeuseId, FaceId)>, 
     Ok(loop_uses)
 }
 
-/// Early-refusal dihedral-angle check and pre-blend snapshot for one edge (decision N-477 (b)).
+/// Early-refusal dihedral-angle check and pre-blend snapshot for one edge (decisions N-477 (b), N-497).
 ///
 /// Uses 17 evenly spaced samples when both faces are simple, or every span of the edge curve
 /// and both trim curves (ignoring any curve whose knots are unavailable; never refuses for
-/// unknown pieces). Stops at the first sample that fails `accept`.
-/// Returns `Ok(None)` when the edge does not separate two distinct faces with trim curves.
+/// unknown pieces). Stops at the first sample that fails `accept`. A zero-length normal at
+/// a sample ends the early angle check and nothing else, keeping the target for measurement.
+/// Returns `Ok(None)` when the edge does not separate two distinct faces with trim curves
+/// and surfaces (refused by `chamfer_prepare`).
 pub(crate) fn inspect_chamfer_edge<F>(
     k: &Kernel,
     b: &mut Body,
@@ -955,7 +957,7 @@ where
         let n2 = oriented_normal(k, b, f2, Point2::new(q2.x, q2.y))?;
         let (l1, l2) = (n1.length(), n2.length());
         if l1 <= 1e-30 || l2 <= 1e-30 {
-            return Ok(None);
+            break;
         }
         let cos = (n1.dot(n2) / (l1 * l2)).clamp(-1.0, 1.0);
         let ext = cos.acos();
@@ -1110,15 +1112,13 @@ pub(crate) fn snapshot_chamfer_faces(
         });
         id_to_idx.insert(f, idx);
     }
-    targets.retain_mut(|t| {
-        if let (Some(&i1), Some(&i2)) = (id_to_idx.get(&t.f1_id), id_to_idx.get(&t.f2_id)) {
-            t.f1_idx = i1;
-            t.f2_idx = i2;
-            true
-        } else {
-            false
-        }
-    });
+    for t in &mut targets {
+        let (Some(&i1), Some(&i2)) = (id_to_idx.get(&t.f1_id), id_to_idx.get(&t.f2_id)) else {
+            return Err(BrepError::Kernel(crate::ops::CHAMFER_UNTARGETED_REFUSAL.into()));
+        };
+        t.f1_idx = i1;
+        t.f2_idx = i2;
+    }
     Ok(ChamferSnapshot { faces, targets })
 }
 
