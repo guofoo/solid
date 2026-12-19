@@ -1201,3 +1201,120 @@ fn continued_bevels_stay_exact_with_rails_at_size_and_hand_volume() {
         Ok(())
     });
 }
+
+#[test]
+fn shrunk_vertex_rails_split_edges_and_consumed_faces_law_c_d() {
+    run(|| {
+        // Decision N-511 (Law C (d1), (d2), (d3)):
+        // (d1) Shrunk-to-vertex rail on a Fillet tangent chain at Size == R measures exact with 0 unmeasured.
+        // (d2) Passing BOTH collinear pieces of a split edge (as the app's tangent chain does) measures
+        //      exact as one merged bevel with 0 unmeasured.
+        // (d3) When Size == face_width consumes an adjacent face, the missing rail stands unmeasured
+        //      (returned count = 1) without refusing the exact Chamfer.
+        let pi = std::f64::consts::PI;
+
+        // (d1) Box [0,20]^3 + Fillet R on (10, 0, 20), then Chamfer on full 3-edge tangent chain on x = 20.
+        let fillet_cases: &[(f64, &[f64])] = &[
+            (1.0, &[0.5, 1.0]),
+            (2.0, &[1.0, 2.0]),
+            (3.0, &[1.0, 2.0, 3.0]),
+            (5.0, &[2.0, 3.0, 5.0]),
+        ];
+        for &(r, sizes) in fillet_cases {
+            let v_fil = 8000.0 - 20.0 * r * r * (1.0 - 0.25 * pi);
+            for &s in sizes {
+                let mut k = new_kernel();
+                let mut b = ops::make_box(&mut k, [20.0, 20.0, 20.0])?;
+                ops::place(&mut k, &mut b, [10.0, 10.0, 10.0], [0.0; 3])?;
+                let fil_e: Vec<EdgeId> = query::edges(&k, &mut b)?
+                    .into_iter()
+                    .filter(|e| e.mid[1].abs() < 1e-5 && (e.mid[2] - 20.0).abs() < 1e-5)
+                    .map(|e| e.id)
+                    .collect();
+                assert_eq!(fil_e.len(), 1);
+                ops::fillet(&mut k, &mut b, &fil_e, r)?;
+
+                // Select the exact 3-edge tangent chain on x = 20 that the app passes:
+                // top-right straight, fillet arc, front-right straight.
+                let chain: Vec<EdgeId> = query::edges(&k, &mut b)?
+                    .into_iter()
+                    .filter(|e| {
+                        (e.mid[0] - 20.0).abs() < 1e-5
+                            && ((e.mid[2] - 20.0).abs() < 1e-5
+                                || e.mid[1].abs() < 1e-5
+                                || (e.mid[1] < r + 1e-4 && e.mid[2] > 20.0 - r - 1e-4))
+                    })
+                    .map(|e| e.id)
+                    .collect();
+                assert_eq!(chain.len(), 3, "R={r} S={s}: expected 3-edge tangent chain");
+                let unm = ops::chamfer_measured(&mut k, &mut b, &chain, s)?;
+                assert_eq!(unm, 0, "R={r} S={s}: shrunk-vertex arc rail must be measured (unmeasured=0)");
+                let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+                let hand = v_fil - s * s * (20.0 - r) - 0.25 * pi * (r * s * s - s * s * s / 3.0);
+                assert!((vol - hand).abs() < 1e-6, "R={r} S={s}: vol={vol:.9}, hand={hand:.9}");
+            }
+        }
+
+        // (d2) Split straight edge (symmetric x=10 and asymmetric x=2), passing BOTH pieces as the app does.
+        for &(label, split_x, size) in &[
+            ("split_sym_s2", 10.0_f64, 2.0_f64),
+            ("split_asym_s2", 2.0, 2.0),
+        ] {
+            let mut k = new_kernel();
+            let sk = Sketch::new(vec![Shape::Polygon {
+                points: vec![[0.0, 0.0], [split_x, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]],
+                fillet: 0.0,
+            }]);
+            let frame = Frame { origin: [0.0; 3], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+            let mut b = ops::extrude(&mut k, &sk, &frame, [0.0, 0.0, 1.0], 20.0)?;
+            let both: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| e.mid[1].abs() < 1e-5 && (e.mid[2] - 20.0).abs() < 1e-5)
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(both.len(), 2, "{label}: expected 2 collinear pieces");
+            let unm = ops::chamfer_measured(&mut k, &mut b, &both, size)?;
+            assert_eq!(unm, 0, "{label}: merged bevel must measure both targets (unmeasured=0)");
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let hand = 8000.0 - 10.0 * size * size;
+            assert!((vol - hand).abs() < 1e-6, "{label}: vol={vol:.9}, hand={hand:.9}");
+        }
+
+        // (d3) Size == face_width completely consumes one or both adjacent faces: stands exact
+        // with unmeasured = 1 rather than refusing.
+        {
+            // Thin box 20 x 4 x 20, Size = 4 -> 1440.0
+            let mut k = new_kernel();
+            let mut b = ops::make_box(&mut k, [20.0, 4.0, 20.0])?;
+            ops::place(&mut k, &mut b, [10.0, 2.0, 10.0], [0.0; 3])?;
+            let e: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| e.mid[1].abs() < 1e-5 && (e.mid[2] - 20.0).abs() < 1e-5)
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(e.len(), 1);
+            let unm = ops::chamfer_measured(&mut k, &mut b, &e, 4.0)?;
+            assert_eq!(unm, 1, "thin_box_w4_s4: consumed face must report 1 unmeasured target");
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            assert!((vol - 1440.0).abs() < 1e-6, "thin_box_w4_s4 vol={vol:.9}");
+        }
+        {
+            // Thin cylinder R=10, H=3, top rim Size = 3 -> 219*pi
+            let mut k = new_kernel();
+            let mut b = ops::make_cylinder(&mut k, 10.0, 3.0)?;
+            let rim: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| (e.mid[1] - 1.5).abs() < 1e-5 && !e.smooth)
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(rim.len(), 1);
+            let unm = ops::chamfer_measured(&mut k, &mut b, &rim, 3.0)?;
+            assert_eq!(unm, 1, "cyl_thin_h3_s3: consumed wall must report 1 unmeasured target");
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let hand = 219.0 * pi;
+            assert!((vol - hand).abs() < 1e-6, "cyl_thin_h3_s3 vol={vol:.9}, hand={hand:.9}");
+        }
+
+        Ok(())
+    });
+}
