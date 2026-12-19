@@ -24,6 +24,9 @@ enum Door {
     Escape,
     Save,
     CmdS,
+    /// Save As's dialog answering with a path (`commit_reply_field`): the text is taken and the
+    /// focus stays in the field. Not in `DOORS`: it is the first exit of its own table.
+    SaveAsAnswer,
 }
 const DOORS: [Door; 6] = [Door::Return, Door::Tab, Door::Click, Door::Escape, Door::Save, Door::CmdS];
 
@@ -285,6 +288,12 @@ impl Visit {
                 self.flush();
             }
             Door::CmdS => self.send(key(KeyCode::KeyS, primary(false))),
+            Door::SaveAsAnswer => {
+                self.app.s.asked = Some(crate::state::Asked::Save);
+                let path = self.app.s.path.clone().unwrap();
+                self.app.handle_actions(&mut self.cx, &[Box::new(FileDialogAction::SaveFileSelected { id: live_id!(dialog), path })]);
+                self.flush();
+            }
         }
         self.settle();
     }
@@ -886,5 +895,51 @@ fn law_u_box_volume_by_hand() {
         eprintln!("LAW-U box {f}");
     }
     eprintln!("LAW-U box by hand: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty());
+}
+
+/// An exit that takes the field's text while the focus stays in it: Save As's answer (Save and
+/// Cmd+S give the focus to the view, `save_hand.rs`; Return, Tab and a click take it away). The
+/// door sees no new visit, so the exit's own break is what empties the history. Box 1's Width
+/// typed 6.5: 2600 mm³ by hand after the first exit and after the next, whatever follows.
+#[test]
+fn law_u_an_exit_with_the_focus_staying() {
+    let json = include_str!("../../../../../finish/reach_parts/box.solid");
+    let mut v = Visit::new(json, Select::Row(1), Some(Field::Size(0)));
+    let mut volumes = std::collections::HashMap::<String, f64>::new();
+    let mut volume = |bytes: &str| *volumes.entry(bytes.into()).or_insert_with(|| {
+        let file = Document::from_json(bytes).unwrap();
+        let mesh = MeshEngine::new().build(&file.tagged_solid_of(1).unwrap()).unwrap();
+        assert!(mesh.exact);
+        mesh.volume
+    });
+    let hand = 6.5 * 10. * 40.;
+    let (mut cells, mut faults) = (0, vec![]);
+    for then in THENS {
+        for next in DOORS {
+            cells += 1;
+            v.start();
+            v.send(key(KeyCode::KeyA, primary(false)));
+            v.send(text("6.5"));
+            v.leave(Door::SaveAsAnswer);
+            let stays = v.cx.has_key_focus(v.input.area());
+            let after_first = v.saved();
+            let built_first = volume(&after_first);
+            v.come_back(Way::Click);
+            let seen = v.then(then);
+            if matches!(next, Door::Save | Door::CmdS) || v.cx.has_key_focus(v.input.area()) {
+                v.leave(next);
+            }
+            let after_next = v.saved();
+            let built = volume(&after_next);
+            if !stays || (built_first - hand).abs() > 1e-6 || (built - hand).abs() > 1e-6 || after_next != after_first {
+                faults.push(format!("Save As {then:?} {next:?}: focus stayed {stays}, seen {seen:?}: built {built_first} then {built} mm3 for {hand}"));
+            }
+        }
+    }
+    for f in faults.iter().take(8) {
+        eprintln!("LAW-U {f}");
+    }
+    eprintln!("LAW-U focus staying: {cells} cells, {} faults", faults.len());
     assert!(faults.is_empty());
 }

@@ -286,5 +286,15 @@ fn a_refused_draft_keeps_its_own_undo() {
     window(&mut app, &mut cx, key_down(KeyCode::KeyZ, true, true));
     let redone = input.text();
     assert_eq!((undone.as_str(), redone.as_str()), ("14", "145"), "the refused draft's own Undo and Redo");
+    // The focus taken away (a press elsewhere): the blur is refused, the focus comes back with
+    // no key between, and the draft's own Undo is still there.
+    cx.set_key_focus_from_user(Area::Empty);
+    window(&mut app, &mut cx, Event::Signal);
+    target.draw(&mut cx, &widget, dvec2(170., 32.));
+    window(&mut app, &mut cx, Event::Signal);
+    assert!(cx.has_key_focus(input.area()), "the refused blur gives the focus back to the field");
+    assert_eq!(input.text(), "145");
+    window(&mut app, &mut cx, key_down(KeyCode::KeyZ, false, true));
+    assert_eq!(input.text(), "14", "the refused draft's own Undo after the focus came back");
     app.s.gate = None;
 }
