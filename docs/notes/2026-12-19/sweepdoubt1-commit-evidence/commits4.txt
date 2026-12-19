@@ -1,0 +1,5 @@
+623ce5a8 Record the two new wall sample points on the bent rectangular Sweep
+5d8dd958 Describe bent Sweep readings and the remaining Draft and finish problems
+8ca8fae3 Check curved wall figures, drilled Sweeps and later face and edge counts
+dfd00796 Record the inscribed handle Sweep in the volume gate
+e47546d7 Place Sweep sections on the arc and keep tangent end legs (ii-a)
