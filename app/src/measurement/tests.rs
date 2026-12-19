@@ -759,3 +759,15 @@ fn a_mirrored_hole_is_named_as_the_mirrors_copy() {
     assert!(Measurement::default().pick(s.measurement_point(hit).unwrap()).starts_with("Axis of Hole 1, the copy of Mirror 1:"));
 }
 
+
+#[test]
+fn first_measure_pick_does_not_report_zero_length() {
+    let mut state = State::default();
+    let body = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(body, solid_model::Shape::Box { width: 0.0004, height: 0.0004, depth: 0.0004 });
+    state.accept_body(body, MeshEngine::mesh_only().build(&state.doc.solid_of(body).unwrap()));
+    let hit = Hit { body, point: [0., 0.0002, 0.0002], part: Some(Part::Edge(0)) };
+    let mut measured = Measurement::default();
+    assert_eq!(measured.pick(state.measurement_point(hit).unwrap()),
+        "Pick the second point to measure. Edge of Box 1, length unavailable");
+}
