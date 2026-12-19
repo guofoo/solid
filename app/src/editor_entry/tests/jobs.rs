@@ -170,6 +170,11 @@ fn walkup_entry_follows_recovered_stock() {
         "Sketch 1 must not fail in history: {:?}",
         app.s.history.row(sk).and_then(|r| r.reason())
     );
+    assert!(
+        app.s.build_failure(sk).is_none(),
+        "Sketch 1 must have no false failure at rest (Law V (f)): {:?}",
+        app.s.build_failure(sk)
+    );
     let init_vol = app.s.bodies.get(&ext).map(|b| b.mesh.volume);
     assert!(
         init_vol.is_some_and(|v| (v - 300.).abs() < 1e-3),
