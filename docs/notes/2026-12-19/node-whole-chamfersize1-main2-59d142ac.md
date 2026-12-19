@@ -98,3 +98,13 @@ Round 4's engineer is asked, at its hand-back, for both tests on its head: each 
 row with its hand figure, the layer of the branch that moves it, and for the Loft's rim the
 hand figure and whether the body is exact. A recorded figure is changed only with the hand
 figure beside it.
+
+## The facade's crate on the same trial (lease L2092, then job J13), added at 09:18
+
+Pinned to the Mac mini. The driver left with status 5 at 09:04 when the crate's test that
+waits idle for 900 s met the node's idle verdict, as it does by design; the run went on as
+job J13 and ended at 09:18. The node's figures: `exit=0 seconds=1562`, `facade: 0`;
+15 result lines, 62 passed, 0 failed, 10 ignored.
+
+So on round 3's head the facade's own tests and the kernel's are green, and the red is in
+the model's two tests above. This is the baseline round 4's facade run is compared with.
