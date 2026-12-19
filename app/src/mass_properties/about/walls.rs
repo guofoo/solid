@@ -352,7 +352,8 @@ fn ordinary_shell_walls() {
                             let hand = truth[j] * [k * k * k, k * k, k, k, k][j];
                             assert!(
                                 (hand - value).abs() <= steps[j],
-                                "{label} column {j} {value} vs {hand} step {}",
+                                "{label} {} {value} vs {hand} step {}",
+                                ["volume", "area", "centre X", "centre Y", "centre Z"][j],
                                 steps[j]
                             );
                         }
