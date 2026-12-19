@@ -167,7 +167,7 @@ impl MeshEngine {
         let timing = crate::testtime::Attempt::begin(&deadline.clock);
         let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), stop));
         let expired = deadline.expired();
-        let timed_out = expired && stopped_for_time(&result);
+        let timed_out = exact.timed_out() || (expired && stopped_for_time(&result));
         #[cfg(feature = "testtime")]
         {
             let flags = [extrusion_next_faces, exact.reuse_kept, exact.exchange_steps.is_some()];
@@ -353,7 +353,15 @@ impl MeshEngine {
         let final_build = if command { Ok(None) } else {
             resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact))
         };
-        let resolve_timed_out = matches!(
+        let worker_timed_out = self.exact.as_ref().is_some_and(crate::exact::Exact::timed_out);
+        if worker_timed_out {
+            if let Some(exact) = &mut self.exact {
+                self.retired_wait = Some(exact.retire());
+                *exact = crate::exact::Exact::default();
+                exact.reuse_kept = self.preview_first;
+            }
+        }
+        let resolve_timed_out = worker_timed_out || matches!(
             &final_build,
             Err(e) if e.gave_up_for_time()
                 || (matches!(e.kind, crate::BuildErrorKind::Cancelled) && deadline.expired() && !stop())

@@ -129,6 +129,10 @@ impl From<makepad_csg_brep_model::engine::Diagnostic> for BuildError {
 }
 
 impl Exact {
+    pub(crate) fn timed_out(&self) -> bool {
+        self.worker.timed_out()
+    }
+
     pub(crate) fn retire(&self) -> Arc<std::sync::atomic::AtomicBool> {
         self.worker.retire();
         self.worker.waiting_for_cpu()
