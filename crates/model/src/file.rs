@@ -83,8 +83,6 @@ impl OriginalFile {
             && self.next_outline_id == doc.next_outline_id
             && self.sketch_ids == doc.sketch_ids
             && self.part_numbers == doc.part_numbers
-            // Even an untouched file may have arrived with stale copy words.
-            && doc.items().iter().all(|item| names::descriptions_current(doc, item))
     }
 }
 
@@ -376,7 +374,7 @@ impl Document {
         let preserve_offsets = version == names::SINCE && !self.original_hole_rows.is_empty() && !self.is_modified();
         for (i, item) in self.items.iter().enumerate() {
             out.push_str(if i == 0 { "\n    " } else { ",\n    " });
-            if preserve_offsets && names::descriptions_current(self, item) {
+            if preserve_offsets {
                 if let Some(original) = self.original_hole_rows.get(&item.id) {
                     out.push_str(original);
                     continue;
@@ -395,7 +393,7 @@ impl Document {
                 let _ = writeln!(out, "      \"density\": {:?},", item.density);
             }
             if !item.pick_names.is_empty() {
-                let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(self, &item.pick_names));
+                let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
             if let Some(link) = item.plane_link { planes::write_link(&mut out, link); }
             match &item.kind {

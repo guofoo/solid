@@ -1,7 +1,6 @@
 //! File version 13. Persist document IDs and generating roles, never kernel indices.
-use super::{quoted, Document, Kind, Value};
+use super::{quoted, Kind, Value};
 use solid_engine::{PickName, RepeatKind, RepeatName, SurfaceName};
-use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 pub(super) const SINCE: u64 = 13;
@@ -53,22 +52,7 @@ fn surface(f: &SurfaceName) -> String {
     format!("{{{out}}}")
 }
 
-// A live name can change after the last loss. Give an older reader the
-// sentence shown at Save, before it drops the kinds (N-435). The document
-// already knows when to replay an earlier sentence whole (N-421).
-fn description<'a>(doc: &Document, pick: &'a PickName) -> Cow<'a, str> {
-    if pick.removed_repeats.is_empty() {
-        Cow::Borrowed(&pick.description)
-    } else {
-        Cow::Owned(doc.pick_description(pick))
-    }
-}
-
-pub(super) fn descriptions_current(doc: &Document, item: &super::Item) -> bool {
-    item.pick_names.iter().flatten().all(|pick| description(doc, pick) == pick.description)
-}
-
-pub(super) fn write(doc: &Document, names: &[Option<PickName>]) -> String {
+pub(super) fn write(names: &[Option<PickName>]) -> String {
     names
         .iter()
         .map(|n| match n {
@@ -118,7 +102,7 @@ pub(super) fn write(doc: &Document, names: &[Option<PickName>]) -> String {
                 format!(
                     r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{repeats}{distance}{centre}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
-                    quoted(&description(doc, n))
+                    quoted(&n.description)
                 )
             }
         })

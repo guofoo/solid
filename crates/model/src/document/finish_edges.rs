@@ -15,9 +15,6 @@ pub struct FinishEdges {
     pub points: Vec<P3>,
     /// Each edge's lasting name, where it has one.
     pub names: Vec<Option<PickName>>,
-    /// The single pick as displayed, including an older file's removal
-    /// mark. Do not put that mark into the pick returned to the editor.
-    picked: Option<String>,
     /// The body the feature rounds, as the feature's first pick saw it, and its name.
     pub input: ItemId,
     pub input_name: String,
@@ -135,7 +132,11 @@ impl FinishEdges {
         let words = match (self.points.len(), &found[..]) {
             (1, &[edge]) => input.and_then(|mesh| mesh.edge_description(edge)).map(str::to_owned),
             _ => None,
-        }.or_else(|| self.picked.clone());
+        }.or_else(|| match &self.names[..] {
+            // Its stored name's words (FinishEdges::edge_words before refgone2 moved it).
+            [Some(name)] => Some(name.description.clone()),
+            _ => None,
+        });
         let picked = match words {
             Some(words) => format!("1 edge picked: {words}"),
             None => format!("{} picked", edges(self.points.len())),
@@ -410,8 +411,9 @@ impl Document {
     pub fn edge_words(&self, name: Option<&PickName>, point: P3) -> String {
         match name {
             None => format!("the edge through {}, {}, {}", point[0], point[1], point[2]),
-            Some(n) if !n.on_copy() && self.pick_words_now(n).is_some() => n.description.clone(),
-            Some(n) => self.pick_description(n),
+            Some(n) if !n.removed_repeats.is_empty() => self.pick_description(n),
+            Some(n) if self.pick_words_now(n).is_some() => n.description.clone(),
+            Some(n) => self.saved_pick(n).words(),
         }
     }
 
@@ -438,12 +440,7 @@ impl Document {
         for name in names.iter_mut().flatten() {
             if let Some(words) = self.pick_words_now(name) { name.description = words; }
         }
-        let picked = match &names[..] {
-            [Some(name)] => Some(self.pick_description(name)),
-            _ => None,
-        };
         Some(FinishEdges {
-            picked,
             name: item.name.clone(), kind, every: points.is_empty(), points, names, input_name: input.name.clone(),
             input: input.id, input_pose: (input.position, input.rotation),
         })
@@ -521,15 +518,13 @@ impl Document {
 }
 
 /// What a saved pick holds that words made now cannot give ([`Document::saved_pick`]): its
-/// visible text and whether an owner of it is removed.
+/// visible text, without a stored mark, and whether an owner of it is removed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SavedPick {
-    /// The returned sentence in full, or the cleaned legacy description.
+    /// The text saved with the pick, trimmed, any "(owner removed)" at its end taken off.
     pub text: String,
     /// An owner of the pick is not in the document.
     pub owner_removed: bool,
-    /// The sentence already marks the missing row at its name.
-    pub(crate) inline: bool,
     /// The pick is of an edge (or a corner), not of one face.
     pub(crate) edge: bool,
 }
@@ -537,7 +532,7 @@ pub struct SavedPick {
 impl SavedPick {
     pub(crate) const MARK: &'static str = "(owner removed)";
 
-    fn mark(&self) -> &'static str { if self.owner_removed && !self.inline { " (owner removed)" } else { "" } }
+    fn mark(&self) -> &'static str { if self.owner_removed { " (owner removed)" } else { "" } }
 
     fn none(&self) -> &'static str { if self.edge { "the edge saved with no description" } else { "the face saved with no description" } }
 

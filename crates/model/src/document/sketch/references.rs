@@ -296,9 +296,8 @@ impl Document {
     }
 
     fn round_edge_description(&self, name: &PickName) -> String {
-        // A live bore alone cannot name a rim on a removed copy. Use the
-        // same saved pick as the other dimensions and the rebuild notice.
-        if name.faces.iter().any(|f| f.slots().iter().any(|&(id, _)| self.item(id).is_none())) {
+        // Only a recorded copy needs the full edge in place of the live rim.
+        if !name.removed_repeats.is_empty() {
             return self.pick_description(name);
         }
         for face in &name.faces {
