@@ -46,6 +46,13 @@ impl Document {
         BuildError::waiting_for(&item.name, cause, result.rows[&id].failure.as_ref())
     }
 
+    /// What this item stands on during evaluation: like `support_ids`, except
+    /// each followed edge resolves through `projection_stock` to the stock its
+    /// projection reads (Law V (a), (c), N-459/N-496).
+    pub fn evaluated_support_ids(&self, id: ItemId) -> Vec<ItemId> {
+        self.item(id).map(|item| self.history_support_ids(item)).unwrap_or_default()
+    }
+
     /// Supports this item stands on in history evaluation: projected edges
     /// resolve to the walked-up stock the projection reads (Law V (a), N-459).
     fn history_support_ids(&self, item: &super::Item) -> Vec<ItemId> {

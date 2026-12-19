@@ -260,8 +260,8 @@ impl State {
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
         // A sketch's face or plane and a plane's faces are supports: a failure under one is
-        // waited for, not the sketch's or the plane's own (review I, finding 7).
-        for support in self.doc.support_ids(id).into_iter().filter_map(|s| self.doc.item(s)) {
+        // waited for, not the sketch's or the plane's own (review I, finding 7; Law V (a), (c)).
+        for support in self.doc.evaluated_support_ids(id).into_iter().filter_map(|s| self.doc.item(s)) {
             if !inputs.iter().any(|i| i.id == support.id) { inputs.push(support); }
         }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
