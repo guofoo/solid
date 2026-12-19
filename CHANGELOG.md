@@ -57,8 +57,8 @@ parts and save as before.
 
 The updated platform can show one fewer digit in the “about” volume of a
 shelled cone or, at large sizes, a shelled ball or torus. For one small shelled
-cone of 0.29 mm³, Properties now says “volume unavailable” where it said
-“about 0.3 mm3”. Every figure shown is true to its last digit. Exact bodies
+cone of 0.29 mm³, Properties changed from “about 0.3 mm3” to “volume
+unavailable”. Its 0.03 mm wall now falls below the Shell range. Every figure shown is true to its last digit. Exact bodies
 keep the same volumes to the last digit.
 
 **Fillet and Chamfer say how far they run before Return** (decisions N-339, N-340)

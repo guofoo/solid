@@ -514,15 +514,14 @@ fn shrinking_a_round_to_a_sharp_corner_cannot_create_a_negative_radius() {
             assert!(result.unwrap_err().message.contains("fills the body"));
             continue;
         }
-        let mesh = result.unwrap();
         if t == 0.01 {
-            assert!(!mesh.exact);
-            assert!(mesh
-                .approximation_reason()
-                .unwrap()
-                .contains("0.05 to 100000 mm"));
+            assert_eq!(
+                result.unwrap_err().message,
+                "A Shell wall must be 0.05 to 100000 mm. This wall is 0.01 mm."
+            );
             continue;
         }
+        let mesh = result.unwrap();
         let v = outer
             - ((100. - 2. * t) * (70. - 2. * t) - (4. - PI) * (6. - t).max(0.).powi(2)) * (40. - t);
         assert!(
