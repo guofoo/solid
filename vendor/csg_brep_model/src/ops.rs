@@ -718,8 +718,15 @@ pub fn fillet(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radius: f64) -> Re
     check_solid(b, "fillet")
 }
 
-/// Bevels these edges by `size` along each adjacent face (N-412, N-445, N-477).
+/// Bevels these edges by `size` along each adjacent face (N-412, N-445, N-477, N-511).
 pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<(), BrepError> {
+    chamfer_measured(k, b, edges, size).map(|_| ())
+}
+
+/// Bevels these edges and returns the count of targets whose built rails could not be
+/// fully measured (decision N-511 (d3): unmeasured targets do not refuse; only positive
+/// evidence of a measured rail off Size or a curved face across the bevel refuses).
+pub fn chamfer_measured(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<usize, BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));
     }
@@ -733,34 +740,49 @@ pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Res
     verify_chamfer_rails(k, b, &snap, size)
 }
 
-/// Confirm on the built body that both rails of every chamfered edge stand at `size` from
-/// the pre-chamfer edge and that both faces stay straight across the bevel (decision N-477 (a)).
-fn verify_chamfer_rails(
-    k: &Kernel,
-    b: &mut Body,
-    snap: &crate::tess::ChamferSnapshot,
+/// Evaluate measured rail stats against `size` and `CHAMFER_RAIL_TOL` (decisions N-477 (a),
+/// N-511 (d3)). Refuses only on positive measured evidence (a measured rail off Size or a
+/// midpoint gap exceeding tolerance). Returns the count of targets not fully measured.
+pub(crate) fn evaluate_chamfer_rail_stats(
+    stats: &[crate::tess::TargetRailStats],
     size: f64,
-) -> Result<(), BrepError> {
-    let stats = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+) -> Result<usize, BrepError> {
     let mut size_mismatch = false;
-    for st in &stats {
-        let (Some(r1), Some(r2)) = (&st.rail1, &st.rail2) else {
-            return Err(BrepError::Kernel(CHAMFER_RAIL_SIZE_REFUSAL.into()));
-        };
-        for r in [r1, r2] {
-            if !r.max_mid_gap.is_finite() || r.max_mid_gap > CHAMFER_RAIL_TOL {
+    let mut unmeasured_targets = 0usize;
+    for st in stats {
+        if !st.is_fully_measured() {
+            unmeasured_targets += 1;
+        }
+        for rail in [&st.rail1, &st.rail2] {
+            let Some(r) = &rail.stats else { continue };
+            if r.max_mid_gap.is_finite() && r.max_mid_gap > CHAMFER_RAIL_TOL {
                 return Err(BrepError::Kernel(CHAMFER_CURVED_FACE_REFUSAL.into()));
             }
-            let err = (r.min_d - size).abs().max((r.max_d - size).abs());
-            if !err.is_finite() || err > CHAMFER_RAIL_TOL {
-                size_mismatch = true;
+            if r.min_d.is_finite() && r.max_d.is_finite() {
+                let err = (r.min_d - size).abs().max((r.max_d - size).abs());
+                if err > CHAMFER_RAIL_TOL {
+                    size_mismatch = true;
+                }
             }
         }
     }
     if size_mismatch {
         return Err(BrepError::Kernel(CHAMFER_RAIL_SIZE_REFUSAL.into()));
     }
-    Ok(())
+    Ok(unmeasured_targets)
+}
+
+/// Confirm on the built body that every measured rail of every chamfered edge stands at
+/// `size` from the pre-chamfer edge and that both faces stay straight across the bevel
+/// (decisions N-477 (a), N-511 (d)). Returns the count of targets not fully measured.
+fn verify_chamfer_rails(
+    k: &Kernel,
+    b: &mut Body,
+    snap: &crate::tess::ChamferSnapshot,
+    size: f64,
+) -> Result<usize, BrepError> {
+    let stats = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+    evaluate_chamfer_rail_stats(&stats, size)
 }
 
 /// Intersect offset planes at a re-entrant corner of flat stock (an L or
@@ -1143,5 +1165,175 @@ mod chamfer_verdict_tests {
             err.to_string().contains(CHAMFER_UNTARGETED_REFUSAL),
             "snapshot refusal err = {err}"
         );
+    }
+
+    #[test]
+    fn rail_measure_never_merges_nan_and_unmeasured_does_not_refuse() {
+        // Decision N-511 (d3): a NaN is "not measured" and is never silently merged into a
+        // clean measurement; missing/unmeasured rails do not refuse and increment the returned
+        // unmeasured count; positive measured evidence off Size or curved still refuses.
+        use crate::tess::{merge_rail_measure, RailMeasure, RailStats, TargetRailStats};
+
+        let clean = RailMeasure {
+            stats: Some(RailStats { min_d: 2.0, max_d: 2.0, max_mid_gap: 0.0 }),
+            has_unmeasured: false,
+        };
+        let nan_piece = RailMeasure {
+            stats: Some(RailStats { min_d: f64::NAN, max_d: f64::NAN, max_mid_gap: f64::NAN }),
+            has_unmeasured: false,
+        };
+        let merged_ab = merge_rail_measure(clean.clone(), nan_piece.clone());
+        assert!(merged_ab.has_unmeasured, "merging (2,2,0) with NaN must mark unmeasured");
+        assert!(!merged_ab.is_fully_measured());
+        let merged_ba = merge_rail_measure(nan_piece, clean.clone());
+        assert!(merged_ba.has_unmeasured, "merging NaN with (2,2,0) must mark unmeasured");
+
+        // Missing rail on target 1: does not refuse, reports 1 unmeasured target.
+        let unm = evaluate_chamfer_rail_stats(
+            &[
+                TargetRailStats { rail1: clean.clone(), rail2: clean.clone() },
+                TargetRailStats { rail1: clean.clone(), rail2: RailMeasure::default() },
+            ],
+            2.0,
+        )
+        .expect("missing rail must not refuse");
+        assert_eq!(unm, 1);
+
+        // Partial rail (NaN merged with clean 2.0): does not refuse, reports 1 unmeasured target.
+        let unm_partial = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: merged_ab, rail2: clean.clone() }],
+            2.0,
+        )
+        .expect("partial unmeasured rail with good samples must not refuse");
+        assert_eq!(unm_partial, 1);
+
+        // Partial rail WITH a bad measured sample: positive evidence MUST still refuse.
+        let bad_partial = merge_rail_measure(
+            RailMeasure {
+                stats: Some(RailStats { min_d: 2.1, max_d: 2.1, max_mid_gap: 0.0 }),
+                has_unmeasured: false,
+            },
+            RailMeasure { stats: None, has_unmeasured: true },
+        );
+        let err_size = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: bad_partial, rail2: clean.clone() }],
+            2.0,
+        )
+        .expect_err("measured rail off Size must refuse even alongside unmeasured piece");
+        assert!(err_size.to_string().contains(CHAMFER_RAIL_SIZE_REFUSAL), "err = {err_size}");
+
+        let bad_curve = RailMeasure {
+            stats: Some(RailStats { min_d: 2.0, max_d: 2.0, max_mid_gap: 0.01 }),
+            has_unmeasured: true,
+        };
+        let err_curve = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: bad_curve, rail2: clean }],
+            2.0,
+        )
+        .expect_err("measured midpoint off face must refuse even alongside unmeasured piece");
+        assert!(err_curve.to_string().contains(CHAMFER_CURVED_FACE_REFUSAL), "err = {err_curve}");
+    }
+
+    #[test]
+    fn overhang_on_unknown_carrier_counts_unmeasured_without_refusing() {
+        // Decision N-511 (d3): a rail sample overhanging past the end of a curve whose carrier
+        // the measure does not know (e.g. a B-spline) must be recorded as unmeasured rather
+        // than falsely refusing with `d_bounded = hypot(size, overhang) > size`.
+        use crate::tess::{measure_sample_point, ChamferOldFace, ChamferTarget, RailMeasure, TargetRailStats};
+        use makepad_csg_brep::curve::curve::Curve;
+        use makepad_csg_brep::geom::extent1d::Extent1d;
+        use makepad_csg_brep::geom::extent2d::Extent2d;
+        use makepad_csg_brep::nurbs::b_spline_curve::{BSplineCurve, CanonicalData};
+        use makepad_csg_brep::surface::plane::Plane as BrepPlane;
+        use makepad_csg_brep::surface::surface::Surface;
+        use makepad_csg_brep::topology::FaceId;
+
+        let k = new_kernel();
+        let pts = [
+            Point3::new(0.0, 0.0, 0.0),
+            Point3::new(3.3333333333333335, 0.0, 0.0),
+            Point3::new(6.666666666666667, 0.0, 0.0),
+            Point3::new(10.0, 0.0, 0.0),
+        ];
+        let bsp = BSplineCurve::create_canonical(&CanonicalData {
+            dim: 3,
+            degree: 3,
+            control_points: &pts,
+            form: Default::default(),
+            knot_multiplicities: &[4, 4],
+            knots: &[0.0, 1.0],
+            knot_type: Default::default(),
+            weights: None,
+            trim: None,
+        })
+        .unwrap();
+        let curve = Curve::from(bsp);
+        let target = ChamferTarget {
+            curve,
+            interval: Extent1d::from_min_max(0.0, 1.0),
+            knots: Vec::new(),
+            v_start: None,
+            v_end: None,
+            p_start: pts[0],
+            p_end: pts[3],
+            tan_start: Some(Vec3::new(1.0, 0.0, 0.0)),
+            tan_end: Some(Vec3::new(1.0, 0.0, 0.0)),
+            f1_id: FaceId::from_index(0),
+            f2_id: FaceId::from_index(1),
+            f1_idx: 0,
+            f2_idx: 1,
+        };
+        let plane = BrepPlane::from_normal(Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0));
+        let old_face = ChamferOldFace {
+            surface: Surface::from(plane),
+            uv_domain: Extent2d::from_bounds(-100.0, -100.0, 100.0, 100.0),
+            outward: true,
+            plane: Some((Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0))),
+            p_int: Point3::new(5.0, 5.0, 0.0),
+            bbox_min: [0.0, 0.0, 0.0],
+            bbox_max: [10.0, 10.0, 0.0],
+        };
+
+        // 1) Overhang past x=10 on the B-spline carrier: marked unmeasured, does not refuse.
+        let mut out = RailMeasure::default();
+        let (mut prev_t, mut prev_uv) = (None, None);
+        measure_sample_point(
+            &k,
+            Point3::new(12.0, 2.0, 0.0),
+            &target,
+            &old_face,
+            2.0,
+            CHAMFER_RAIL_TOL,
+            &mut prev_t,
+            &mut prev_uv,
+            &mut out,
+        )
+        .unwrap();
+        assert!(out.has_unmeasured, "overhang on unknown carrier must mark unmeasured");
+        assert!(out.stats.is_none(), "overhang distance must not be treated as a rail error");
+        let unm = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: out, rail2: RailMeasure::default() }],
+            2.0,
+        )
+        .expect("unknown-carrier overhang must not refuse");
+        assert_eq!(unm, 1);
+
+        // 2) Non-overhanging endpoint (x=10, y=2, z=0) still measures exactly 2.0.
+        let mut out_end = RailMeasure::default();
+        let (mut prev_t2, mut prev_uv2) = (None, None);
+        measure_sample_point(
+            &k,
+            Point3::new(10.0, 2.0, 0.0),
+            &target,
+            &old_face,
+            2.0,
+            CHAMFER_RAIL_TOL,
+            &mut prev_t2,
+            &mut prev_uv2,
+            &mut out_end,
+        )
+        .unwrap();
+        assert!(out_end.is_fully_measured(), "perpendicular end sample must be measured");
+        assert!((out_end.stats.as_ref().unwrap().max_d - 2.0).abs() < 1e-9);
     }
 }

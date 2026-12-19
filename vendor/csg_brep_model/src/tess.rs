@@ -771,15 +771,54 @@ pub(crate) struct ChamferOldFace {
 }
 
 /// Snapshot of one selected edge before `blend`, referencing its two adjacent faces in
-/// `ChamferSnapshot::faces` (decision N-477).
+/// `ChamferSnapshot::faces` (decision N-477, N-511).
 pub(crate) struct ChamferTarget {
     pub curve: Curve,
     pub interval: Extent1d,
     pub knots: Vec<f64>,
+    pub v_start: Option<VertexId>,
+    pub v_end: Option<VertexId>,
+    pub p_start: Point3,
+    pub p_end: Point3,
+    pub tan_start: Option<Vec3>,
+    pub tan_end: Option<Vec3>,
     pub f1_id: FaceId,
     pub f2_id: FaceId,
     pub f1_idx: usize,
     pub f2_idx: usize,
+}
+
+impl ChamferTarget {
+    /// True when two selected edges meet smoothly at a shared pre-blend vertex (so `blend`
+    /// can merge them into one bevel face, decision N-511 (d2)).
+    fn shares_smooth_vertex(&self, other: &Self) -> bool {
+        const VERT_TOL: f64 = 1e-6;
+        const TAN_COS: f64 = 0.9999;
+        let a_ends = [
+            (self.v_start, self.p_start, self.tan_start),
+            (self.v_end, self.p_end, self.tan_end),
+        ];
+        let b_ends = [
+            (other.v_start, other.p_start, other.tan_start),
+            (other.v_end, other.p_end, other.tan_end),
+        ];
+        for (va, pa, ta) in a_ends {
+            for (vb, pb, tb) in b_ends {
+                let same_v = match (va, vb) {
+                    (Some(x), Some(y)) => x == y,
+                    _ => false,
+                };
+                if same_v || dist3(pa, pb) <= VERT_TOL {
+                    if let (Some(ta), Some(tb)) = (ta, tb) {
+                        if ta.dot(tb).abs() >= TAN_COS {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        false
+    }
 }
 
 /// Pre-blend snapshot of all faces on a body plus the selected chamfer targets.
@@ -788,7 +827,7 @@ pub(crate) struct ChamferSnapshot {
     pub targets: Vec<ChamferTarget>,
 }
 
-/// Result of measuring one rail on the built body against its pre-chamfer edge and face.
+/// Finite statistics from measured samples on one rail.
 #[derive(Clone, Debug)]
 pub(crate) struct RailStats {
     pub min_d: f64,
@@ -796,11 +835,32 @@ pub(crate) struct RailStats {
     pub max_mid_gap: f64,
 }
 
+/// Outcome of measuring a rail (edge(s) or shrunk vertex) against its pre-chamfer target
+/// (decision N-511 (d3)). Unmeasured samples or non-finite values are never silently merged
+/// into a clean measurement.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct RailMeasure {
+    pub stats: Option<RailStats>,
+    pub has_unmeasured: bool,
+}
+
+impl RailMeasure {
+    pub(crate) fn is_fully_measured(&self) -> bool {
+        self.stats.is_some() && !self.has_unmeasured
+    }
+}
+
 /// Result of measuring both rails of one chamfered edge on the built body.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct TargetRailStats {
-    pub rail1: Option<RailStats>,
-    pub rail2: Option<RailStats>,
+    pub rail1: RailMeasure,
+    pub rail2: RailMeasure,
+}
+
+impl TargetRailStats {
+    pub(crate) fn is_fully_measured(&self) -> bool {
+        self.rail1.is_fully_measured() && self.rail2.is_fully_measured()
+    }
 }
 
 /// Whether a surface is a single analytic piece with no local features between samples
@@ -911,10 +971,27 @@ where
         return Ok(None);
     };
     let orig_knots = curve_breaks(k, &curve, interval).unwrap_or_default();
+    let (v_start, v_end) = edge::start_end_vertices(b, e)?;
+    let p_start = curve.evaluate_point(k, interval.min())?;
+    let p_end = curve.evaluate_point(k, interval.max())?;
+    let unit_tan = |t: f64| -> Option<Vec3> {
+        let eval = curve.evaluate(k, t, 1, false, true).ok()?;
+        let v = *eval.get(1)?;
+        let l = v.length();
+        (l > 1e-30).then(|| v * (1.0 / l))
+    };
+    let tan_start = unit_tan(interval.min());
+    let tan_end = unit_tan(interval.max());
     let target = ChamferTarget {
         curve: curve.clone(),
         interval,
         knots: orig_knots.clone(),
+        v_start,
+        v_end,
+        p_start,
+        p_end,
+        tan_start,
+        tan_end,
         f1_id: f1,
         f2_id: f2,
         f1_idx: 0,
@@ -1033,25 +1110,26 @@ fn distance_to_old_face(
     face: &ChamferOldFace,
     pt: Point3,
     guess_uv: &mut Option<Point2>,
-) -> Result<f64, BrepError> {
+) -> Result<Option<f64>, BrepError> {
     if let Some((p0, n)) = face.plane {
-        return Ok((pt - p0).dot(n).abs());
+        let d = (pt - p0).dot(n).abs();
+        return Ok(d.is_finite().then_some(d));
     }
     let opts = DropPointOptions { guess_uv: *guess_uv, ..Default::default() };
     if let Ok(d) = face.surface.drop_point::<NoObject>(k, pt, &face.uv_domain, &opts) {
-        if d.success && d.gap < 1e-4 {
+        if d.success && d.gap.is_finite() && d.gap < 1e-4 {
             *guess_uv = Some(d.result_uv);
-            return Ok(d.gap);
+            return Ok(Some(d.gap));
         }
     }
     let d = face
         .surface
         .drop_point::<NoObject>(k, pt, &face.uv_domain, &DropPointOptions::default())?;
-    if d.success {
+    if d.success && d.gap.is_finite() {
         *guess_uv = Some(d.result_uv);
-        Ok(d.gap)
+        Ok(Some(d.gap))
     } else {
-        Ok(f64::INFINITY)
+        Ok(None)
     }
 }
 
@@ -1209,6 +1287,182 @@ fn matches_old_face(
     Ok(n_old.dot(n_after) >= MATCH_COS)
 }
 
+/// Combine two optional `RailStats`, refusing to merge any non-finite value into a
+/// measurement (decision N-511 (d3)). Returns `(combined_finite, saw_nonfinite)`.
+fn merge_finite_stats(acc: Option<RailStats>, next: Option<RailStats>) -> (Option<RailStats>, bool) {
+    let mut saw_nonfinite = false;
+    let clean = |s: Option<RailStats>, flag: &mut bool| -> Option<RailStats> {
+        let s = s?;
+        if s.min_d.is_finite() && s.max_d.is_finite() && s.max_mid_gap.is_finite() {
+            Some(s)
+        } else {
+            *flag = true;
+            None
+        }
+    };
+    let a = clean(acc, &mut saw_nonfinite);
+    let b = clean(next, &mut saw_nonfinite);
+    let combined = match (a, b) {
+        (Some(a), Some(b)) => Some(RailStats {
+            min_d: a.min_d.min(b.min_d),
+            max_d: a.max_d.max(b.max_d),
+            max_mid_gap: a.max_mid_gap.max(b.max_mid_gap),
+        }),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    };
+    (combined, saw_nonfinite)
+}
+
+pub(crate) fn merge_rail_measure(acc: RailMeasure, next: RailMeasure) -> RailMeasure {
+    let (stats, saw_nonfinite) = merge_finite_stats(acc.stats, next.stats);
+    RailMeasure {
+        stats,
+        has_unmeasured: acc.has_unmeasured || next.has_unmeasured || saw_nonfinite,
+    }
+}
+
+/// Measure one sample point `p` against `target` and `old_face`, updating `out`.
+/// Returns `Ok(true)` when positive curved-face evidence (`gap > gap_stop_tol`) is found.
+pub(crate) fn measure_sample_point(
+    k: &Kernel,
+    p: Point3,
+    target: &ChamferTarget,
+    old_face: &ChamferOldFace,
+    size: f64,
+    gap_stop_tol: f64,
+    prev_t: &mut Option<f64>,
+    prev_uv: &mut Option<Point2>,
+    out: &mut RailMeasure,
+) -> Result<bool, BrepError> {
+    let Some((tq, q_bounded, d_bounded)) =
+        drop_point_on_curve(k, &target.curve, &target.interval, p, *prev_t, size)?
+    else {
+        out.has_unmeasured = true;
+        return Ok(false);
+    };
+    *prev_t = Some(tq);
+
+    let orig_span = (target.interval.max() - target.interval.min()).abs().max(1.0);
+    let end_eps = 1e-7 * orig_span;
+    let at_min = (tq - target.interval.min()).abs() <= end_eps;
+    let at_max = (tq - target.interval.max()).abs() <= end_eps;
+    let (q_use, d_use) = if at_min || at_max {
+        if let Some((qe, de)) = closest_on_extended_carrier(&target.curve, p) {
+            (qe, de)
+        } else {
+            let tan = target
+                .curve
+                .evaluate(k, tq, 1, false, true)
+                .ok()
+                .and_then(|e| e.get(1).copied());
+            let Some(tan) = tan else {
+                out.has_unmeasured = true;
+                return Ok(false);
+            };
+            let tl = tan.length();
+            if tl <= 1e-30 {
+                out.has_unmeasured = true;
+                return Ok(false);
+            }
+            let u_tan = tan * (1.0 / tl);
+            let proj = (p - q_bounded).dot(u_tan);
+            let overhang_tol = 1e-6 * size.max(1.0);
+            if (at_min && proj < -overhang_tol) || (at_max && proj > overhang_tol) {
+                // Rail overhangs past an end whose carrier the measure does not know (N-511 (d3)).
+                out.has_unmeasured = true;
+                return Ok(false);
+            }
+            (q_bounded, d_bounded)
+        }
+    } else {
+        (q_bounded, d_bounded)
+    };
+
+    if !d_use.is_finite() {
+        out.has_unmeasured = true;
+        return Ok(false);
+    }
+
+    let mid = Point3::new(
+        0.5 * (p.x + q_use.x),
+        0.5 * (p.y + q_use.y),
+        0.5 * (p.z + q_use.z),
+    );
+    let Some(gap) = distance_to_old_face(k, old_face, mid, prev_uv)? else {
+        out.has_unmeasured = true;
+        let st = RailStats { min_d: d_use, max_d: d_use, max_mid_gap: 0.0 };
+        let (merged, nonfinite) = merge_finite_stats(out.stats.take(), Some(st));
+        out.stats = merged;
+        if nonfinite {
+            out.has_unmeasured = true;
+        }
+        return Ok(false);
+    };
+
+    let st = RailStats { min_d: d_use, max_d: d_use, max_mid_gap: gap };
+    let (merged, nonfinite) = merge_finite_stats(out.stats.take(), Some(st));
+    out.stats = merged;
+    if nonfinite {
+        out.has_unmeasured = true;
+    }
+    Ok(gap > gap_stop_tol)
+}
+
+/// Measure a rail that has shrunk to a single vertex `p` against `target` and `old_face`
+/// (decision N-511 (d1)).
+fn measure_vertex_rail(
+    k: &Kernel,
+    p: Point3,
+    target: &ChamferTarget,
+    old_face: &ChamferOldFace,
+    size: f64,
+    gap_stop_tol: f64,
+) -> Result<RailMeasure, BrepError> {
+    let mut out = RailMeasure::default();
+    let mut prev_t = None;
+    let mut prev_uv = None;
+    if let CurveKind::Ellipse(e) = target.curve.kind() {
+        let c = e.canonical();
+        if (c.radius_x - c.radius_y).abs() <= 1e-12 * c.radius_x.max(1.0) {
+            let rel = p - c.position.origin();
+            let ux = rel.dot(c.position.x_axis());
+            let uy = rel.dot(c.position.y_axis());
+            if ux.hypot(uy) <= 1e-9 * c.radius_x.max(1.0) {
+                let q_mid = target.curve.evaluate_point(k, target.interval.mid())?;
+                let d_mid = (p - q_mid).length();
+                if d_mid.is_finite() {
+                    let mid = Point3::new(
+                        0.5 * (p.x + q_mid.x),
+                        0.5 * (p.y + q_mid.y),
+                        0.5 * (p.z + q_mid.z),
+                    );
+                    if let Some(gap) = distance_to_old_face(k, old_face, mid, &mut prev_uv)? {
+                        out.stats = Some(RailStats { min_d: d_mid, max_d: d_mid, max_mid_gap: gap });
+                    } else {
+                        out.has_unmeasured = true;
+                        out.stats = Some(RailStats { min_d: d_mid, max_d: d_mid, max_mid_gap: 0.0 });
+                    }
+                    return Ok(out);
+                }
+            }
+        }
+    }
+    let _ = measure_sample_point(
+        k,
+        p,
+        target,
+        old_face,
+        size,
+        gap_stop_tol,
+        &mut prev_t,
+        &mut prev_uv,
+        &mut out,
+    )?;
+    Ok(out)
+}
+
 fn measure_one_rail(
     k: &Kernel,
     b: &Body,
@@ -1217,12 +1471,12 @@ fn measure_one_rail(
     old_face: &ChamferOldFace,
     size: f64,
     gap_stop_tol: f64,
-) -> Result<RailStats, BrepError> {
+) -> Result<RailMeasure, BrepError> {
     const PER_SPAN: usize = 33;
     let rail_ivl = b.edge(rail_edge)?.interval;
-    let rail_curve = edge::curve(b, rail_edge)?
-        .ok_or_else(|| BrepError::Kernel("a rail edge without a curve".into()))?
-        .clone();
+    let Some(rail_curve) = edge::curve(b, rail_edge)?.cloned() else {
+        return Ok(RailMeasure { stats: None, has_unmeasured: true });
+    };
 
     let mut breaks = curve_breaks(k, &rail_curve, rail_ivl).unwrap_or_default();
     sort_dedup_breaks(&mut breaks, rail_ivl.min(), rail_ivl.max());
@@ -1255,68 +1509,228 @@ fn measure_one_rail(
     }
     ts.sort_by(f64::total_cmp);
 
-    let orig_span = (target.interval.max() - target.interval.min()).abs().max(1.0);
-    let end_eps = 1e-7 * orig_span;
-
-    let mut min_d = f64::INFINITY;
-    let mut max_d = f64::NEG_INFINITY;
-    let mut max_mid_gap = 0.0_f64;
+    let mut out = RailMeasure::default();
     let mut prev_t: Option<f64> = None;
     let mut prev_uv: Option<Point2> = None;
 
     for &t in &ts {
         let p = rail_curve.evaluate_point(k, t)?;
-        let Some((tq, q_bounded, d_bounded)) =
-            drop_point_on_curve(k, &target.curve, &target.interval, p, prev_t, size)?
-        else {
-            return Ok(RailStats {
-                min_d: f64::NAN,
-                max_d: f64::NAN,
-                max_mid_gap: f64::NAN,
-            });
-        };
-        prev_t = Some(tq);
-
-        let at_end = (tq - target.interval.min()).abs() <= end_eps
-            || (tq - target.interval.max()).abs() <= end_eps;
-        let (q_use, d_use) = if at_end {
-            if let Some((qe, de)) = closest_on_extended_carrier(&target.curve, p) {
-                (qe, de)
-            } else {
-                (q_bounded, d_bounded)
-            }
-        } else {
-            (q_bounded, d_bounded)
-        };
-        min_d = min_d.min(d_use);
-        max_d = max_d.max(d_use);
-
-        let mid = Point3::new(
-            0.5 * (p.x + q_use.x),
-            0.5 * (p.y + q_use.y),
-            0.5 * (p.z + q_use.z),
-        );
-        let gap = distance_to_old_face(k, old_face, mid, &mut prev_uv)?;
-        max_mid_gap = max_mid_gap.max(gap);
-        if !gap.is_finite() || gap > gap_stop_tol {
+        if measure_sample_point(
+            k,
+            p,
+            target,
+            old_face,
+            size,
+            gap_stop_tol,
+            &mut prev_t,
+            &mut prev_uv,
+            &mut out,
+        )? {
             break;
         }
     }
 
-    Ok(RailStats { min_d, max_d, max_mid_gap })
+    Ok(out)
 }
 
-fn merge_rail_stats(acc: Option<RailStats>, next: RailStats) -> RailStats {
-    let Some(a) = acc else { return next };
-    RailStats {
-        min_d: a.min_d.min(next.min_d),
-        max_d: a.max_d.max(next.max_d),
-        max_mid_gap: a.max_mid_gap.max(next.max_mid_gap),
+/// Measure one merged rail edge spanning multiple smooth targets that `blend` combined into
+/// one bevel face (decision N-511 (d2)). Each target's ends are added as breaks so every
+/// piece gets 33 samples, and each sample is measured against its nearest target.
+fn measure_merged_rail(
+    k: &Kernel,
+    b: &Body,
+    rail_edge: EdgeId,
+    matching: &[(usize, bool)],
+    snap: &ChamferSnapshot,
+    size: f64,
+    gap_stop_tol: f64,
+    results: &mut [TargetRailStats],
+) -> Result<(), BrepError> {
+    const PER_SPAN: usize = 33;
+    let rail_ivl = b.edge(rail_edge)?.interval;
+    let Some(rail_curve) = edge::curve(b, rail_edge)?.cloned() else {
+        for &(ti, is_r1) in matching {
+            let slot = if is_r1 { &mut results[ti].rail1 } else { &mut results[ti].rail2 };
+            slot.has_unmeasured = true;
+        }
+        return Ok(());
+    };
+
+    let mut breaks = curve_breaks(k, &rail_curve, rail_ivl).unwrap_or_default();
+    // Drop each target's endpoints onto the rail curve as span breaks so even a short
+    // segment in a merged bevel receives full 33-point sampling.
+    for &(ti, _) in matching {
+        let t = &snap.targets[ti];
+        for end_pt in [t.p_start, t.p_end] {
+            if let Ok(d) = rail_curve.drop_point(
+                k,
+                &rail_ivl,
+                end_pt,
+                None,
+                1e-9,
+                None,
+                SolverOperation::Minimize,
+            ) {
+                if d.success && d.parameter > rail_ivl.min() && d.parameter < rail_ivl.max() {
+                    breaks.push(d.parameter);
+                }
+            }
+        }
     }
+    sort_dedup_breaks(&mut breaks, rail_ivl.min(), rail_ivl.max());
+
+    let steps = PER_SPAN - 1;
+    let mut ts = Vec::with_capacity(breaks.len() * steps + 8);
+    for (idx, span) in breaks.windows(2).enumerate() {
+        let (a, b_end) = (span[0], span[1]);
+        let start_j = usize::from(idx > 0);
+        for j in start_j..=steps {
+            ts.push(a + (b_end - a) * (j as f64 / steps as f64));
+        }
+    }
+    for &(ti, _) in matching {
+        let t = &snap.targets[ti];
+        for &tk in &t.knots {
+            let qk = t.curve.evaluate_point(k, tk)?;
+            if let Ok(d) = rail_curve.drop_point(
+                k,
+                &rail_ivl,
+                qk,
+                None,
+                1e-9,
+                None,
+                SolverOperation::Minimize,
+            ) {
+                if d.success && d.parameter >= rail_ivl.min() && d.parameter <= rail_ivl.max() {
+                    ts.push(d.parameter);
+                }
+            }
+        }
+    }
+    ts.sort_by(f64::total_cmp);
+
+    let mut per_target: Vec<RailMeasure> = vec![RailMeasure::default(); matching.len()];
+    let mut prev_ts: Vec<Option<f64>> = vec![None; matching.len()];
+    let mut prev_uvs: Vec<Option<Point2>> = vec![None; matching.len()];
+
+    for &t in &ts {
+        let p = rail_curve.evaluate_point(k, t)?;
+        let mut best_mi: Option<(usize, f64)> = None;
+        for (mi, &(ti, _)) in matching.iter().enumerate() {
+            let target = &snap.targets[ti];
+            if let Some((_, _, d)) =
+                drop_point_on_curve(k, &target.curve, &target.interval, p, prev_ts[mi], size)?
+            {
+                if best_mi.is_none_or(|(_, best_d)| d < best_d) {
+                    best_mi = Some((mi, d));
+                }
+            }
+        }
+        let Some((mi, _)) = best_mi else {
+            for m in &mut per_target {
+                m.has_unmeasured = true;
+            }
+            continue;
+        };
+        let (ti, is_r1) = matching[mi];
+        let target = &snap.targets[ti];
+        let old_face = &snap.faces[if is_r1 { target.f1_idx } else { target.f2_idx }];
+        if measure_sample_point(
+            k,
+            p,
+            target,
+            old_face,
+            size,
+            gap_stop_tol,
+            &mut prev_ts[mi],
+            &mut prev_uvs[mi],
+            &mut per_target[mi],
+        )? {
+            break;
+        }
+    }
+
+    for (&(ti, is_r1), meas) in matching.iter().zip(per_target) {
+        if meas.stats.is_some() || meas.has_unmeasured {
+            let slot = if is_r1 { &mut results[ti].rail1 } else { &mut results[ti].rail2 };
+            *slot = merge_rail_measure(std::mem::take(slot), meas);
+        }
+    }
+    Ok(())
+}
+
+/// Partition candidate target indices into smooth-vertex connected components (decision N-511 (d2)).
+fn smooth_target_components(cands: &[usize], targets: &[ChamferTarget]) -> Vec<Vec<usize>> {
+    let mut visited = vec![false; cands.len()];
+    let mut comps = Vec::new();
+    for start in 0..cands.len() {
+        if visited[start] {
+            continue;
+        }
+        visited[start] = true;
+        let mut comp = vec![cands[start]];
+        let mut stack = vec![start];
+        while let Some(i) = stack.pop() {
+            let ti = cands[i];
+            for j in 0..cands.len() {
+                if !visited[j] && targets[ti].shares_smooth_vertex(&targets[cands[j]]) {
+                    visited[j] = true;
+                    comp.push(cands[j]);
+                    stack.push(j);
+                }
+            }
+        }
+        comps.push(comp);
+    }
+    comps
+}
+
+/// Score a target component against a new face's adjacent rail edges (lower is closer).
+fn score_component_for_edges(
+    k: &Kernel,
+    b: &Body,
+    comp: &[usize],
+    adj: &[(EdgeId, FaceId)],
+    matched_old: &HashMap<FaceId, Vec<usize>>,
+    targets: &[ChamferTarget],
+    size: f64,
+) -> Result<f64, BrepError> {
+    let mut sum_d = 0.0;
+    let mut cnt = 0usize;
+    for &(re, rf) in adj {
+        let Some(ms) = matched_old.get(&rf) else { continue };
+        let relevant: Vec<usize> = comp
+            .iter()
+            .copied()
+            .filter(|&ti| ms.contains(&targets[ti].f1_idx) || ms.contains(&targets[ti].f2_idx))
+            .collect();
+        if relevant.is_empty() {
+            continue;
+        }
+        if let Some(rc) = edge::curve(b, re)? {
+            let mid_p = rc.evaluate_point(k, b.edge(re)?.interval.mid())?;
+            let mut min_d = f64::INFINITY;
+            for ti in relevant {
+                let t = &targets[ti];
+                if let Ok(Some((_, _, d))) =
+                    drop_point_on_curve(k, &t.curve, &t.interval, mid_p, None, size)
+                {
+                    if d < min_d {
+                        min_d = d;
+                    }
+                }
+            }
+            if min_d.is_finite() {
+                sum_d += min_d;
+                cnt += 1;
+            }
+        }
+    }
+    Ok(if cnt > 0 { sum_d / cnt as f64 } else { f64::INFINITY })
 }
 
 /// Measure both built rails of every chamfered edge against its pre-chamfer edge and faces
-/// (decision N-477 (a)).
+/// (decisions N-477 (a), N-511 (d1)-(d3)).
 pub(crate) fn measure_chamfer_rails(
     k: &Kernel,
     b: &mut Body,
@@ -1324,13 +1738,12 @@ pub(crate) fn measure_chamfer_rails(
     size: f64,
     gap_stop_tol: f64,
 ) -> Result<Vec<TargetRailStats>, BrepError> {
-    let mut results: Vec<TargetRailStats> = (0..snap.targets.len())
-        .map(|_| TargetRailStats { rail1: None, rail2: None })
-        .collect();
+    let mut results: Vec<TargetRailStats> = vec![TargetRailStats::default(); snap.targets.len()];
 
     // Classify every post-blend face geometrically against the pre-blend faces.
     let after_faces = brep::p1::faces(b, None)?;
     let mut matched_old: HashMap<FaceId, Vec<usize>> = HashMap::with_capacity(after_faces.len());
+    let mut surviving_old: HashSet<usize> = HashSet::new();
     for f in after_faces {
         let mut hits = Vec::new();
         if let Some((p_int, n_after)) = face_sample_and_normal(k, b, f)? {
@@ -1341,6 +1754,7 @@ pub(crate) fn measure_chamfer_rails(
             for (idx, old) in snap.faces.iter().enumerate() {
                 if matches_old_face(k, old, p_int, n_after, after_min, after_max)? {
                     hits.push(idx);
+                    surviving_old.insert(idx);
                 }
             }
         }
@@ -1348,10 +1762,22 @@ pub(crate) fn measure_chamfer_rails(
     }
     let is_new = |f: FaceId| matched_old.get(&f).is_some_and(Vec::is_empty);
 
-    // Map every new face to its edges shared with surviving pre-blend faces.
+    // Map every new face to its edges shared with surviving pre-blend faces, and record
+    // per-face vertices so Pass 2 can find rails that shrunk to a vertex (N-511 (d1)).
     let mut new_face_edges: HashMap<FaceId, Vec<(EdgeId, FaceId)>> = HashMap::new();
+    let mut face_vertices: HashMap<FaceId, HashSet<VertexId>> = HashMap::new();
     for e in brep::p1::edges(b, None)? {
+        let (v0, v1) = edge::start_end_vertices(b, e)?;
         let uses = edge_material_faces(b, e)?;
+        for &(_, f) in &uses {
+            let entry = face_vertices.entry(f).or_default();
+            if let Some(v) = v0 {
+                entry.insert(v);
+            }
+            if let Some(v) = v1 {
+                entry.insert(v);
+            }
+        }
         if uses.len() != 2 {
             continue;
         }
@@ -1363,55 +1789,218 @@ pub(crate) fn measure_chamfer_rails(
         }
     }
 
-    for (_new_face, adj) in new_face_edges {
-        let mut old_set: HashSet<usize> = HashSet::new();
-        for &(_, rf) in &adj {
-            if let Some(ms) = matched_old.get(&rf) {
-                old_set.extend(ms.iter().copied());
+    let mut vertex_old_faces: HashMap<VertexId, HashSet<usize>> = HashMap::new();
+    for (&rf, ms) in &matched_old {
+        if ms.is_empty() {
+            continue;
+        }
+        if let Some(vs) = face_vertices.get(&rf) {
+            for &v in vs {
+                vertex_old_faces.entry(v).or_default().extend(ms.iter().copied());
             }
         }
-        // Match this chamfer face to the target whose two original faces both bound it.
-        let mut best_ti: Option<(usize, f64)> = None;
-        for (ti, t) in snap.targets.iter().enumerate() {
-            if !(old_set.contains(&t.f1_idx) && old_set.contains(&t.f2_idx)) {
-                continue;
-            }
-            // Pick closest target curve when multiple targets share the same (f1, f2) pair
-            // (e.g., two straight edges where one plane cuts a cylinder wall).
-            let mut sum_d = 0.0;
-            let mut cnt = 0usize;
-            for &(re, rf) in &adj {
-                let Some(ms) = matched_old.get(&rf) else { continue };
-                if !ms.contains(&t.f1_idx) && !ms.contains(&t.f2_idx) {
-                    continue;
+    }
+
+    // Helper: measure all rail edges of `adj` belonging to `comp`.
+    let measure_comp_edges = |comp: &[usize],
+                              adj: &[(EdgeId, FaceId)],
+                              results: &mut [TargetRailStats]|
+     -> Result<(), BrepError> {
+        for &(re, rf) in adj {
+            let Some(ms) = matched_old.get(&rf) else { continue };
+            let mut matching: Vec<(usize, bool)> = Vec::new();
+            for &ti in comp {
+                let t = &snap.targets[ti];
+                if ms.contains(&t.f1_idx) {
+                    matching.push((ti, true));
+                } else if ms.contains(&t.f2_idx) {
+                    matching.push((ti, false));
                 }
-                if let Some(rc) = edge::curve(b, re)? {
-                    let mid_p = rc.evaluate_point(k, b.edge(re)?.interval.mid())?;
-                    if let Ok(Some((_, _, d))) =
-                        drop_point_on_curve(k, &t.curve, &t.interval, mid_p, None, size)
-                    {
-                        sum_d += d;
-                        cnt += 1;
+            }
+            if matching.len() == 1 {
+                let (ti, is_r1) = matching[0];
+                let t = &snap.targets[ti];
+                let old_face = &snap.faces[if is_r1 { t.f1_idx } else { t.f2_idx }];
+                let st = measure_one_rail(k, b, re, t, old_face, size, gap_stop_tol)?;
+                let slot = if is_r1 { &mut results[ti].rail1 } else { &mut results[ti].rail2 };
+                *slot = merge_rail_measure(std::mem::take(slot), st);
+            } else if matching.len() > 1 {
+                measure_merged_rail(k, b, re, &matching, snap, size, gap_stop_tol, results)?;
+            }
+        }
+        Ok(())
+    };
+
+    let mut claimed_new: HashSet<FaceId> = HashSet::new();
+
+    // Pass 1: new faces that bound both of a target's surviving pre-blend faces via edges.
+    // Smoothly connected targets merged into one bevel face are measured together (N-511 (d2)).
+    for (&nf, adj) in &new_face_edges {
+        let mut edge_old_set: HashSet<usize> = HashSet::new();
+        for &(_, rf) in adj {
+            if let Some(ms) = matched_old.get(&rf) {
+                edge_old_set.extend(ms.iter().copied());
+            }
+        }
+        let cands: Vec<usize> = snap
+            .targets
+            .iter()
+            .enumerate()
+            .filter(|(_, t)| edge_old_set.contains(&t.f1_idx) && edge_old_set.contains(&t.f2_idx))
+            .map(|(ti, _)| ti)
+            .collect();
+        if cands.is_empty() {
+            continue;
+        }
+        let comps = smooth_target_components(&cands, &snap.targets);
+        let mut best_comp: Option<(usize, f64)> = None;
+        for (ci, comp) in comps.iter().enumerate() {
+            let score =
+                score_component_for_edges(k, b, comp, adj, &matched_old, &snap.targets, size)?;
+            if best_comp.is_none_or(|(_, best)| score < best) {
+                best_comp = Some((ci, score));
+            }
+        }
+        let Some((ci, _)) = best_comp else { continue };
+        claimed_new.insert(nf);
+        measure_comp_edges(&comps[ci], adj, &mut results)?;
+    }
+
+    // Pass 2: unclaimed new faces where one rail is an edge and the other rail shrunk to a
+    // vertex shared with the target's other surviving pre-blend face (decision N-511 (d1)).
+    for (&nf, adj) in &new_face_edges {
+        if claimed_new.contains(&nf) {
+            continue;
+        }
+        let mut edge_old_set: HashSet<usize> = HashSet::new();
+        let mut edge_old_verts: HashMap<usize, HashSet<VertexId>> = HashMap::new();
+        for &(re, rf) in adj {
+            let (v0, v1) = edge::start_end_vertices(b, re)?;
+            if let Some(ms) = matched_old.get(&rf) {
+                for &idx in ms {
+                    edge_old_set.insert(idx);
+                    let vs = edge_old_verts.entry(idx).or_default();
+                    if let Some(v) = v0 {
+                        vs.insert(v);
+                    }
+                    if let Some(v) = v1 {
+                        vs.insert(v);
                     }
                 }
             }
-            let score = if cnt > 0 { sum_d / cnt as f64 } else { f64::INFINITY };
-            if best_ti.is_none_or(|(_, best)| score < best) {
-                best_ti = Some((ti, score));
+        }
+        let mut vert_only_old: HashMap<usize, Vec<VertexId>> = HashMap::new();
+        if let Some(nf_vs) = face_vertices.get(&nf) {
+            for &v in nf_vs {
+                if let Some(olds) = vertex_old_faces.get(&v) {
+                    for &old_idx in olds {
+                        if !edge_old_set.contains(&old_idx) {
+                            vert_only_old.entry(old_idx).or_default().push(v);
+                        }
+                    }
+                }
             }
         }
-        let Some((ti, _)) = best_ti else { continue };
-        let t = &snap.targets[ti];
-        for &(re, rf) in &adj {
-            let Some(ms) = matched_old.get(&rf) else { continue };
-            if ms.contains(&t.f1_idx) {
-                let st = measure_one_rail(k, b, re, t, &snap.faces[t.f1_idx], size, gap_stop_tol)?;
-                results[ti].rail1 = Some(merge_rail_stats(results[ti].rail1.take(), st));
-            } else if ms.contains(&t.f2_idx) {
-                let st = measure_one_rail(k, b, re, t, &snap.faces[t.f2_idx], size, gap_stop_tol)?;
-                results[ti].rail2 = Some(merge_rail_stats(results[ti].rail2.take(), st));
+        let shrunk_verts_for = |edge_side: usize, vert_side: usize| -> Vec<VertexId> {
+            let Some(vs) = vert_only_old.get(&vert_side) else { return Vec::new() };
+            let excl = edge_old_verts.get(&edge_side);
+            vs.iter()
+                .copied()
+                .filter(|v| excl.is_none_or(|s| !s.contains(v)))
+                .collect()
+        };
+        let cands: Vec<usize> = snap
+            .targets
+            .iter()
+            .enumerate()
+            .filter(|&(ti, t)| {
+                if results[ti].is_fully_measured() {
+                    return false;
+                }
+                (edge_old_set.contains(&t.f1_idx) && !shrunk_verts_for(t.f1_idx, t.f2_idx).is_empty())
+                    || (edge_old_set.contains(&t.f2_idx)
+                        && !shrunk_verts_for(t.f2_idx, t.f1_idx).is_empty())
+            })
+            .map(|(ti, _)| ti)
+            .collect();
+        if cands.is_empty() {
+            continue;
+        }
+        let comps = smooth_target_components(&cands, &snap.targets);
+        let mut best_comp: Option<(usize, f64)> = None;
+        for (ci, comp) in comps.iter().enumerate() {
+            let score =
+                score_component_for_edges(k, b, comp, adj, &matched_old, &snap.targets, size)?;
+            if best_comp.is_none_or(|(_, best)| score < best) {
+                best_comp = Some((ci, score));
             }
         }
+        let Some((ci, _)) = best_comp else { continue };
+        claimed_new.insert(nf);
+        measure_comp_edges(&comps[ci], adj, &mut results)?;
+        for &ti in &comps[ci] {
+            let t = &snap.targets[ti];
+            if edge_old_set.contains(&t.f1_idx) {
+                for v in shrunk_verts_for(t.f1_idx, t.f2_idx) {
+                    let p = b.vertex(v)?.point;
+                    let st = measure_vertex_rail(k, p, t, &snap.faces[t.f2_idx], size, gap_stop_tol)?;
+                    results[ti].rail2 =
+                        merge_rail_measure(std::mem::take(&mut results[ti].rail2), st);
+                }
+            }
+            if edge_old_set.contains(&t.f2_idx) {
+                for v in shrunk_verts_for(t.f2_idx, t.f1_idx) {
+                    let p = b.vertex(v)?.point;
+                    let st = measure_vertex_rail(k, p, t, &snap.faces[t.f1_idx], size, gap_stop_tol)?;
+                    results[ti].rail1 =
+                        merge_rail_measure(std::mem::take(&mut results[ti].rail1), st);
+                }
+            }
+        }
+    }
+
+    // Pass 3: unclaimed new faces for targets whose other pre-blend face was completely
+    // consumed (0 surviving faces match it). Measure the surviving rail so positive evidence
+    // on a curved or off-Size surviving face still refuses, while the consumed side remains
+    // unmeasured without refusing (decision N-511 (d3)).
+    for (&nf, adj) in &new_face_edges {
+        if claimed_new.contains(&nf) {
+            continue;
+        }
+        let mut edge_old_set: HashSet<usize> = HashSet::new();
+        for &(_, rf) in adj {
+            if let Some(ms) = matched_old.get(&rf) {
+                edge_old_set.extend(ms.iter().copied());
+            }
+        }
+        let cands: Vec<usize> = snap
+            .targets
+            .iter()
+            .enumerate()
+            .filter(|&(ti, t)| {
+                if results[ti].is_fully_measured() {
+                    return false;
+                }
+                (edge_old_set.contains(&t.f1_idx) && !surviving_old.contains(&t.f2_idx))
+                    || (edge_old_set.contains(&t.f2_idx) && !surviving_old.contains(&t.f1_idx))
+            })
+            .map(|(ti, _)| ti)
+            .collect();
+        if cands.is_empty() {
+            continue;
+        }
+        let comps = smooth_target_components(&cands, &snap.targets);
+        let mut best_comp: Option<(usize, f64)> = None;
+        for (ci, comp) in comps.iter().enumerate() {
+            let score =
+                score_component_for_edges(k, b, comp, adj, &matched_old, &snap.targets, size)?;
+            if best_comp.is_none_or(|(_, best)| score < best) {
+                best_comp = Some((ci, score));
+            }
+        }
+        let Some((ci, _)) = best_comp else { continue };
+        claimed_new.insert(nf);
+        measure_comp_edges(&comps[ci], adj, &mut results)?;
     }
 
     Ok(results)

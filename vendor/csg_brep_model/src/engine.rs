@@ -105,6 +105,8 @@ pub struct DisplayProperties {
     /// For each `(edge_id, face_id)` touching a face in `non_plane_flat_faces`, the largest
     /// distance (mm) between `surface(uv_trim)` and the edge's 3D curve, or `None` if unmeasured.
     pub non_plane_flat_trim_gaps: HashMap<(u32, u32), Option<f64>>,
+    /// Count of chamfer targets whose rails could not be fully measured on this recipe (N-511 (d3)).
+    pub chamfer_unmeasured: usize,
 }
 
 // A swept circular arc can be stored as a rational extrusion surface. Use
@@ -581,6 +583,7 @@ struct Kept {
     entities: Option<(Vec<BrepEntity>, Vec<BrepEntity>)>,
     /// Its faces' names in the body's face order, once something asked ([`Worker::names_of`]).
     names: Option<Arc<Vec<Names>>>,
+    chamfer_unmeasured: usize,
 }
 
 struct Worker {
@@ -602,6 +605,8 @@ struct Worker {
     taken: Vec<BrepTaken>,
     /// What the step being built noted.
     note: Option<StepNote>,
+    /// Unmeasured chamfer target count recorded by the step being built.
+    chamfer_unmeasured: usize,
 }
 
 /// The body's entity for each of a copy's: `copy` and `body` list them in the same order.
@@ -659,6 +664,7 @@ fn whole_round(k: &Kernel, body: &mut Body, original: &Body, op: &BrepOp) -> Res
         cylinders: HashMap::new(),
         non_plane_flat_faces: HashSet::new(),
         non_plane_flat_trim_gaps: HashMap::new(),
+        chamfer_unmeasured: 0,
     }))
 }
 
@@ -734,7 +740,7 @@ fn seed(key: &Key) -> u64 {
 
 impl Worker {
     fn new(shared: Arc<Shared>) -> Worker {
-        Worker { shared, failing: None, kernel: ops::new_kernel(), serial: 0, bodies: HashMap::new(), body_count: 0, meshes: HashMap::new(), clock: 0, input_names: None, taken: Vec::new(), note: None }
+        Worker { shared, failing: None, kernel: ops::new_kernel(), serial: 0, bodies: HashMap::new(), body_count: 0, meshes: HashMap::new(), clock: 0, input_names: None, taken: Vec::new(), note: None, chamfer_unmeasured: 0 }
     }
 
     fn serve(&mut self, job: &Job) -> Served {
@@ -832,6 +838,7 @@ impl Worker {
             };
             self.taken.clear();
             self.note = None;
+            self.chamfer_unmeasured = 0;
             let mut checked = None;
             let stage = crate::cost::stage(step_stage(&step.op));
             let body = self.step(step, &mut checked)?;
@@ -844,7 +851,17 @@ impl Worker {
             if Rc::strong_count(&body) == 1 {
                 self.body_count += 1;
             }
-            self.bodies.insert(step.key, Kept { body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None });
+            let mut inherited_unmeasured = 0usize;
+            let mut seen_inputs = HashSet::new();
+            for key in &step.inputs {
+                if seen_inputs.insert(*key) {
+                    if let Some(prev) = self.bodies.get(key) {
+                        inherited_unmeasured += prev.chamfer_unmeasured;
+                    }
+                }
+            }
+            let chamfer_unmeasured = inherited_unmeasured + self.chamfer_unmeasured;
+            self.bodies.insert(step.key, Kept { body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None, chamfer_unmeasured });
             self.shared.held().insert(step.key, Held { taken: std::mem::take(&mut self.taken), measure: None });
         }
         // A tool reading the entities reads the faces' names too: built while every step's body
@@ -999,6 +1016,7 @@ impl Worker {
                     cylinders,
                     non_plane_flat_faces,
                     non_plane_flat_trim_gaps,
+                    chamfer_unmeasured: kept.chamfer_unmeasured,
                 })
             }
             Want::Mesh(chord) => {
@@ -1336,7 +1354,7 @@ impl Worker {
             BrepOp::Chamfer { size, edges } => {
                 let mut b = first(self)?;
                 let picked = select_edges(&self.kernel, &mut b, edges, self.input_names.as_deref().map(|n| &n[..]), &mut self.taken)?;
-                ops::chamfer(&mut self.kernel, &mut b, &picked, *size)?;
+                self.chamfer_unmeasured = ops::chamfer_measured(&mut self.kernel, &mut b, &picked, *size)?;
                 Ok(b)
             }
             BrepOp::BevelVertex { .. } => {
