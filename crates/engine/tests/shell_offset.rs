@@ -1,5 +1,12 @@
 use solid_engine::*;
 use std::f64::consts::PI;
+use std::time::Duration;
+
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
 
 // A parallel cone has the same slope. At a fixed height its radius changes
 // by t / cos(angle), and the cavity ends at its apex if the top cap is higher.
@@ -35,7 +42,7 @@ fn check_draft(opening: bool) {
                 vec![]
             },
         };
-        let mesh = MeshEngine::new().build(&shell).unwrap();
+        let mesh = MeshEngine::new().build_within(&shell, hang()).unwrap();
         if !opening {
             assert!(mesh.exact, "{:?}", mesh.approximation_reason());
             assert!(
@@ -98,7 +105,7 @@ fn the_same_frustum_as_a_primitive_has_the_same_offset_volume() {
         thickness: 5.,
         open: vec![],
     };
-    let mesh = MeshEngine::new().build(&shell).unwrap();
+    let mesh = MeshEngine::new().build_within(&shell, hang()).unwrap();
     assert!(mesh.exact && (mesh.volume - 15698.06116418).abs() < 0.0005);
 }
 

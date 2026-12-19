@@ -4,6 +4,13 @@ mod display;
 mod child;
 use solid_engine::*;
 use std::f64::consts::PI;
+use std::time::Duration;
+
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
 
 fn block() -> Solid {
     Solid::Box {
@@ -127,7 +134,7 @@ fn the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces() {
     ];
     let mut engine = MeshEngine::new();
     for (solid, v, a) in cases {
-        let mesh = engine.build(&solid).unwrap();
+        let mesh = engine.build_within(&solid, hang()).unwrap();
         assert!(mesh.exact, "{solid:?} used fallback");
         assert!(
             (mesh.volume - v).abs() < v * 1e-6 && (mesh.area - a).abs() < a * 1e-6,
@@ -176,7 +183,7 @@ fn a_hole_crossing_the_plate_edge_removes_only_the_material_inside_the_plate() {
 
 #[test]
 fn cylinder_picks_belong_to_two_rims_two_caps_and_one_wall() {
-    let mesh = MeshEngine::new().build(&cylinder()).unwrap();
+    let mesh = MeshEngine::new().build_within(&cylinder(), hang()).unwrap();
     assert!(mesh.exact);
     assert_eq!(mesh.face_info.len(), 3);
     assert_eq!(
@@ -190,11 +197,14 @@ fn cylinder_picks_belong_to_two_rims_two_caps_and_one_wall() {
         assert!(edge.closed && (edge.length - 6. * PI).abs() < 1e-5);
     }
     let rounded = MeshEngine::new()
-        .build(&Solid::Fillet {
-            solid: block().into(),
-            radius: 1.,
-            edges: vec![],
-        })
+        .build_within(
+            &Solid::Fillet {
+                solid: block().into(),
+                radius: 1.,
+                edges: vec![],
+            },
+            hang(),
+        )
         .unwrap();
     assert!(rounded.exact && rounded.edge_info.is_empty());
     assert_eq!(rounded.face_info.len(), 26);
@@ -509,7 +519,7 @@ fn a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_n
         ),
     ] {
         let mesh = MeshEngine::new()
-            .build(&placed(solid, [2., 3., 4.]))
+            .build_within(&placed(solid, [2., 3., 4.]), hang())
             .unwrap();
         assert!(mesh.exact && (mesh.volume - volume).abs() < 1e-5 * volume);
         assert_eq!((mesh.face_info.len(), mesh.edge_info.len()), (faces, rims));
