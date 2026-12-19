@@ -1,0 +1,58 @@
+# round4_end.tsv (loftmatch1 round 4, N-499). before = ae492320 (main's straight_tool); after = ae492320 + the end_overrun repair (uncommitted; r4/item1_repair.diff).
+# (a)/(b): the reviewer's saved finishes; mesh = the triangle route; written/step/holds = the final answer (exact only for A-control).
+table	part	finish	hand	mesh_before	mesh_after	final_exact	written_before	step_before	holds_before	written_after	step_after	holds_after
+(a)	A-broken-bare	chamfer	14996.634272	14996.642605	14996.634272	false	14996.642605328872	0.001	False	14996.634271995537	0.001	True
+(b)	A-broken-bare-F	fillet	14998.555417	14998.551810	14998.549397	false	14998.6	0.1	True	14998.6	0.1	True
+(a)	A-broken-cut	chamfer	14896.634272	14896.642605	14896.634272	false	14896.642605328874	0.001	False	14896.634271995537	0.001	True
+(b)	A-broken-cut-F	fillet	14898.555417	14898.551810	14898.549397	false	14898.6	0.1	True	14898.6	0.1	True
+(a)	A-control	chamfer	9996.634272	9996.642605	9996.634272	true	9996.634271995541	0.001	True	9996.634271995541	0.001	True
+(b)	A-control-F	fillet	9998.555417	9998.551810	9998.549397	true	9998.555419810886	0.001	True	9998.555419810886	0.001	True
+(a)	A-slope-bare	chamfer	14996.634272	14996.642605	14996.634272	false	14996.642605328869	0.001	False	14996.634271995537	0.001	True
+(b)	A-slope-bare-F	fillet	14998.555417	14998.551810	14998.549397	false	14998.6	0.1	True	14998.6	0.1	True
+(a)	A-slope-cut	chamfer	14896.634272	14896.642605	14896.634272	false	14896.642605328872	0.001	False	14896.634271995541	0.001	True
+(b)	A-slope-cut-F	fillet	14898.555417	14898.551810	14898.549397	false	14898.6	0.1	True	14898.6	0.1	True
+(a)	A-tilt-bare	chamfer	14996.634272	14996.642604	14996.634272	false	14996.642604426235	0.001	False	14996.634271642366	0.001	True
+(b)	A-tilt-bare-F	fillet	14998.555417	14998.551809	14998.549396	false	14998.6	0.1	True	14998.6	0.1	True
+(a)	A-tilt-cut	chamfer	14896.634272	14896.642604	14896.634272	false	14896.642604232491	0.001	False	14896.634271642368	0.001	True
+(b)	A-tilt-cut-F	fillet	14898.555417	14898.551809	14898.549396	false	14898.6	0.1	True	14898.6	0.1	True
+(a)	broken-chamfer	chamfer	14996.634272	14996.642605	14996.634272	false	14996.642605328872	0.001	False	14996.634271995543	0.001	True
+(b)	broken-fillet	fillet	14998.555417	14998.551810	14998.549397	false	14998.6	0.1	True	14998.6	0.1	True
+(a)	slope-chamfer	chamfer	14996.634272	14996.642605	14996.634272	false	14996.642605328872	0.001	False	14996.634271995541	0.001	True
+(b)	slope-fillet	fillet	14998.555417	14998.551810	14998.549397	false	14998.6	0.1	True	14998.6	0.1	True
+(a)	tilt-chamfer	chamfer	14996.634272	14996.642605	14996.634272	false	14996.642604974573	0.001	False	14996.634271642362	0.001	True
+(b)	tilt-fillet	fillet	14998.555417	14998.551809	14998.549396	false	14998.6	0.1	True	14998.6	0.1	True
+# (c) one step to the side (zz_r4_side.rs). before = main's straight_tool (ae492320); after = with the repair. mesh = triangle route; written/step = the final answer; rail_gaps = how far each bevel rail stops short of each end plane (mm).
+table	case	finish	hand	mesh_before	mesh_after	final_route	written_before	step_before	holds_before	written_after	step_after	holds_after	rail_gaps_before	rail_gaps_after
+(c)	narrow-top	chamfer	14996.634272	14996.642605	14996.634272	exact	14996.634271995532	0.001	True	14996.634271995532	0.001	True	[[0.0, 0.2], [0.0, -0.0]]	[[0.0, 0.0], [0.0, -0.0]]
+(c)	narrow-bottom	chamfer	14996.634272	14996.642605	14996.634272	exact	14996.634271995543	0.001	True	14996.634271995543	0.001	True	[[0.2, 0.0], [0.0, -0.0]]	[[0.0, 0.0], [0.0, -0.0]]
+(c)	concave	chamfer	-	refused: The triangle model could not verify the 0.5 mm chamfer.	refused: The triangle model could not verify the 0.5 mm chamfer.	-	-	-	refused	-	-	refused	-	-
+(c)	corner-cut-edge1	chamfer	19978.430600	19978.452168	19978.430600	triangles	19979	1	True	19979	1	True	[[0.5, 0.5], [-0.0, 0.0]]	[[0.0, -1e-6], [-0.0, 0.0]]
+(c)	corner-cut-edge2	chamfer	19978.430600	19978.452168	19978.430600	triangles	19979	1	True	19979	1	True	[[0.5, 0.5], [0.0, 0.0]]	[[0.0, -1e-6], [0.0, 0.0]]
+(c)	corner-both-one-feature	chamfer	19977.733817	refused: The triangle model could not verify the 0.5 mm chamfer.	refused: The triangle model could not verify the 0.5 mm chamfer.	-	-	-	refused	-	-	refused	-	-
+(c)	corner-both-two-features	chamfer	19977.733817	19977.746563	19975.238547	triangles	19978	1	True	19976	1	False	-	-
+(c)	top-edge-first	chamfer	-	14997.500000	14997.483333	exact	14997.48333333333	0.001	-	14997.48333333333	0.001	-	-	-
+(c)	top-edge-then-side	chamfer	-	14994.170815	14994.162482	exact	14994.16248170216	0.001	-	14994.16248170216	0.001	-	-	-
+(c)	boss-on-plate	chamfer	26996.634272	26996.609272	26996.600939	exact	26996.63427199567	0.001	True	26996.63427199567	0.001	True	[[-0.2, 0.2], [0.0, -0.0]]	[[-0.2, 0.0], [0.0, -0.0]]
+(c)	curved-top	chamfer	-	14907.828415	14907.819008	exact	14962.810676002695	0.001	-	14962.810676002695	0.001	-	-	-
+(c)	narrow-top	fillet	14998.555417	14998.551810	14998.549397	exact	14998.555419812801	0.001	True	14998.555419812801	0.001	True	[[-0.000135, 0.2], [0.0, -0.0]]	[[-0.000134, 0.0], [0.0, -6e-6]]
+(c)	narrow-bottom	fillet	14998.555417	14998.551810	14998.549397	exact	14998.555419813954	0.001	True	14998.555419813954	0.001	True	[[0.2, 0.0], [0.0, -0.0]]	[[0.0, 0.0], [0.0, -0.0]]
+(c)	concave	fillet	-	refused: The triangle model could not verify the 0.5 mm fillet.	refused: The triangle model could not verify the 0.5 mm fillet.	-	-	-	refused	-	-	refused	-	-
+(c)	corner-cut-edge1	fillet	19979.095537	19979.095255	19979.094464	triangles	19979.100000000002	0.01	True	19979.100000000002	0.01	True	[[0.258818, 0.258819], [-0.00056, -0.0]]	[[0.0, -0.0], [-0.0, -0.0]]
+(c)	corner-cut-edge2	fillet	19979.095537	19979.095255	19979.094464	triangles	19979.100000000002	0.01	True	19979.100000000002	0.01	True	[[0.258819, 0.25882], [-0.0, -0.00056]]	[[-0.0, -0.0], [-0.0, -0.0]]
+(c)	corner-both-one-feature	fillet	[19979.0244,19979.0956]	19979.024890	19979.023536	triangles	19979	1	True	19979	1	True	-	-
+(c)	corner-both-two-features	fillet	[19979.0244,19979.0956]	19979.065527	19978.243551	triangles	19980	10	True	19980	10	True	-	-
+(c)	top-edge-first	fillet	-	14998.922519	14998.917693	exact	14998.922169201456	0.001	-	14998.922169201456	0.001	-	-	-
+(c)	top-edge-then-side	fillet	-	14997.482497	14997.572093	triangles	15000	100	-	15000	100	-	-	-
+(c)	boss-on-plate	fillet	26998.555417	26998.524397	26998.521984	exact	26998.55541981628	0.001	True	26998.55541981628	0.001	True	[[-0.2, 0.2], [0.0, -0.0]]	[[-0.2, 0.0], [0.0, -6e-6]]
+(c)	curved-top	fillet	-	14909.703579	14909.700855	exact	14964.712970673503	0.001	-	14964.712970673503	0.001	-	-	-
+# (a) generated: the 84 Chamfers of r3/gen (broken/slope/tilt x 7 edges x bare/cut/hole... as the reviewer's 84), rebuilt on both builds (gen_before/picks.tsv, gen_after/picks.tsv):
+#   before: 84 written False, doubt False.  after: 68 written True, doubt True; 16 written True, doubt False (tilt-e2..e11 bare and cut: shown 14996.634271642..797 with doubt 1.9e-7..2.0e-7 against the un-turned hand 14996.634271995; the hand itself moves by ~1e-6 with the 1e-5 degree turn, so these 16 are not judged).
+#   unchanged in verdict: 72 chamfer rows and 72 fillet rows with the same volume; 192 chamfer and 276 fillet rows whose volume changed and that hold before and after; 242 refused rows refused on both.
+# (b) generated: 348 Fillet rows built on both builds, all written True and doubt True before and after.
+# (d) tools/gate/volumes.txt: every_part_builds_to_the_recorded_table_of_volumes passed with the repair (in the model's whole crate, 09:38-11:27); the repair acted in no body of it.
+# (d) 1345 tracked .solid files, last row on the triangle route (zz_r4_all.rs): 1344 the same figure (or the same refusal) on both builds; 1 changes:
+#   docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid: before refused ("could not verify the 2 mm fillet"); after 47157.113911, shown 59146.693833 +- 11989.875604 (interval misses the truth 47153.666830 by 3.15). Final answer exact on both: 47153.666830 +- 0.037, written 47153.7.
+#   its row 3 (3 mm Fillet on a vertical edge ending on the 5 mm Chamfer): hand 47181.106172 (47250 - 9(1-pi/4)(45-9.329900)); before 47182.118691 shown 47182.489632 +- 0.370941 (misses); after 47180.815663 shown 47180.962982 +- 0.147319 (holds). Final exact 47181.106172 on both.
+# (d) tests on main: the repair acted (logged) in 10 builds of finishes_saved_on_a_side_edge_of_the_old_joining_build_on_the_edge_from_the_same_corner (round 3's, loft_saved_finishes.rs: its CHAMFER_END allowance records the wedge) and in 4 builds of the model's the_table_by_every_route_on_real_documents (delete_table.rs; compares parts with oracle documents built the same way, records no figure). engine crate: 479 passed, 0 failed; model crate: 914 passed, 0 failed, 4 ignored, with the repair in.
+# (d) demos: no demo builds a finish on a leaning edge (v0.6, v0.14 finish boxes and plates); their fixtures are among the 1345 tracked parts. The demo scripts were not run.
+# GO-ON RULE: (a) all 9 saved + control + 84 generated hold their written figure after: yes. (b)/(c)/(d) a row that holds before and fails after: YES, one: (c) corner-both-two-features chamfer (hand 19977.733817): before 19978 step 1 holds; after mesh 19975.238547, written 19976 step 1, fails (doubt 0.463 misses). No volumes.txt line, demo figure or expected test figure changes. => STOP with the table.
