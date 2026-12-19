@@ -4,6 +4,28 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Chamfer cuts Size along each face on non-right-angle edges** (`chamfersize1`, decisions N-412, N-445)
+
+A Chamfer's Size is the distance from the edge along each adjacent face on both
+the exact and triangle builds. Previously the exact build used the rolling-ball
+radius Size, so on a non-right-angle edge it cut more than Size on an acute edge
+and less on an obtuse one, disagreeing with the triangle build. Now every
+constant-angle edge — flat faces meeting at any angle, convex or concave, and
+rims between a flat face and a cone — puts both rails at Size along each face
+(less cut than before on an acute edge, more on an obtuse one; a 60° edge whose
+face is 3 mm wide now takes a 2 mm Chamfer exact instead of failing for lack of
+room). Right-angle edges keep the same cut and volume to the last digit. A saved
+part with an exact Chamfer on an edge that is not a right angle changes shape
+when it is opened; no tracked part has one.
+
+**Still open**
+
+- A Chamfer on an edge whose angle changes along its length (such as a tilted
+  plane cutting a cylinder or cone, a twisted loft edge, or a saddle between two
+  cylinders) has no exact equal-distance cut yet. The exact kernel refuses it in
+  plain words and Solid builds the body approximately by the Size-along-each-face
+  rule, within the doubt Properties writes.
+
 **The December 10 platform update**
 
 Solid now builds on the platform updated on 2026-12-10. The sketch solver used by
