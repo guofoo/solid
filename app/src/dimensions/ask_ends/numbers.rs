@@ -164,13 +164,14 @@ fn operate(w: &mut Win, side: Side, op: Operation, shown: &str) {
         }
         Back => {
             w.key(KeyCode::ArrowLeft, false);
-            assert_eq!(input.selection().start().index, 0);
-            assert_eq!(input.selection().end().index, 0);
+            assert!(input.selected_text().is_empty());
+            assert_eq!(input.cursor().index, 0);
             w.key(KeyCode::Backspace, false);
         }
         Delete | Cut | Paste | Remove | Redo => {
             w.key(KeyCode::ArrowRight, false);
-            assert_eq!(input.selection().start().index, before.len());
+            assert!(input.selected_text().is_empty());
+            assert_eq!(input.cursor().index, before.len());
             match op {
                 Delete => w.key(KeyCode::Delete, false),
                 Cut => w.event(Event::TextCut(Default::default())),
