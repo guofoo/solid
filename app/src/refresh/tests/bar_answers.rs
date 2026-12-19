@@ -296,3 +296,122 @@ fn refused_shell_names_the_body_in_properties_on_every_selection() {
     }
     assert!(missing.is_empty(),"{}",missing.join("\n"));
 }
+
+#[test]
+fn several_failed_rows_name_the_measured_stock() {
+    use solid_engine::{FacePick, Outline, Plane};
+    let mut bad = vec![];
+    for count in [2, 3] {
+        let mut d = Document::new();
+        let ids = [0., 12., 24.].map(|y| {
+            let i = d
+                .add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3])
+                .unwrap();
+            d.sketch_add(
+                i,
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [20., 12.],
+                },
+            )
+            .unwrap();
+            i
+        });
+        let l = d.loft(&ids).unwrap();
+        let a = d.chamfer(l, 100., vec![[0., 24., 6.]]).unwrap();
+        let h = d
+            .hole(
+                a,
+                4.,
+                None,
+                FacePick {
+                    point: [0., 24., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        let f = d.fillet(h, 90., vec![[0., 24., 6.]]).unwrap();
+        let mut failures = vec![a, f];
+        if count == 3 {
+            failures.push(d.chamfer(f, 80., vec![[0., 24., -6.]]).unwrap())
+        }
+        let root = *failures.last().unwrap();
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = d;
+        let history = app
+            .s
+            .doc
+            .build_history(root, &mut MeshEngine::mesh_only(), &|| false)
+            .unwrap();
+        let view = Some(std::sync::Arc::new(crate::view_mesh(
+            history.rows[&root].mesh.as_ref().unwrap(),
+        )));
+        app.s.install_history(crate::history::EvaluatedPart {
+            root,
+            revision: app.s.root_builds.revision,
+            document: app.s.doc.revision(),
+            history,
+            view,
+        });
+        let mut target = UiCheckTarget::new(&mut cx);
+        for width in [483, 760, 1320] {
+            for _ in 0..2 {
+                for &id in &failures {
+                    assert!(app.s.failures.contains_key(&id));
+                    app.s.set_input_rows(vec![id]);
+                    app.refresh_panels(&mut cx);
+                    let words = app.s.gesture_status();
+                    app.status(&mut cx, &words);
+                    let status = draw(&mut app, &mut cx, &mut target, width);
+                    let measure = app.ui.label(&cx, ids!(measure)).text();
+                    // 5760 before the through hole; 5760 - 96π = 5458.407 after it.
+                    let (name, volume) = if id == a {
+                        ("Loft 1", "5760")
+                    } else {
+                        ("Hole 1", "5458")
+                    };
+                    if !status.contains(name) || !measure.contains(volume) {
+                        bad.push(format!("{width} {count} {id} {measure}: {status}"))
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn saved_thin_shell_opens_on_its_stock() {
+    let mut d = Document::new();
+    let i = d.add(ShapeKind::Box);
+    d.set_shape(
+        i,
+        solid_model::Shape::Box {
+            width: 20.,
+            height: 24.,
+            depth: 12.,
+        },
+    );
+    let id = d.shell(i, 0.00000006, None).unwrap();
+    let folder = crate::tests::temp_place::TempPlace::new("thin-shell");
+    let file = folder.join("thin.solid");
+    d.save(&file).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.worker = Some(display_worker());
+    app.open_from(&mut cx, file.clone());
+    crate::tests::wait_for_file(&mut cx, &mut app);
+    settle(&mut app, &mut cx);
+    app.pick(&mut cx, Some(id), false);
+    settle(&mut app, &mut cx);
+    assert_eq!(before, std::fs::read(file).unwrap());
+    let status = app.ui.label(&cx, ids!(status)).text();
+    let measure = app.ui.label(&cx, ids!(measure)).text();
+    assert!(
+        app.s.failures.contains_key(&id)
+            && measure.contains("5760")
+            && status.contains("Showing Box 1")
+            && status.contains("0.00000006 mm"),
+        "{measure} / {status}"
+    );
+}

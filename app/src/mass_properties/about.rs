@@ -257,7 +257,7 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
                 readings[2] = lines[2].replace("centre unavailable", "centre (NaN, NaN, NaN)");
             }
         } else {
-            readings[2] = lines[2].replace("unavailable", "NaN");
+            readings[2] = lines[2].replace("—", "NaN");
         }
     }
     let numbers: Vec<f64> = readings
@@ -568,3 +568,5 @@ fn size_between_facets_and_on_slivers() {
 }
 
 mod digits;
+
+mod walls;

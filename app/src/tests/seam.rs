@@ -402,7 +402,7 @@ fn every_bounded_writer_has_a_digit_table() {
             }
             for tail in compact.split("show_number(").skip(1) {
                 let arg = tail.split(')').next().unwrap();
-                if arg.contains(".value") || arg.contains("face.area") {
+                if arg.contains(".value") || arg.contains("face.area") || arg.contains("edge.length") || (function == "picked_note" && arg == "total") {
                     sites.push(format!("{} {function} raw {arg}",file.display()));
                 }
             }
@@ -417,8 +417,9 @@ fn every_bounded_writer_has_a_digit_table() {
         "app/src/mass_properties.rs area_and_centre measure_text(", // area
         "app/src/mass_properties.rs area_and_centre measure_text(", // centre
         "app/src/mass_properties.rs body_mass measure_text(",
-        "app/src/parts.rs part_caption measure_text(",
-        "app/src/parts.rs picked_note measure_text(",
+        "app/src/parts.rs part_caption measure_text(", // edge
+        "app/src/parts.rs part_caption measure_text(", // face
+        "app/src/parts.rs picked_note measure_text(", // both totals
     ];
     expected.sort();
     sites.sort();

@@ -48,7 +48,9 @@ fn short_paired_edges_are_preserved_even_with_an_unmatched_seam() {
         let mut walls = tetra(k);
         let shift = dvec3(1., 1., 1.) * (k * 5e-10);
         let inner = tetra(k * (1. - 3e-9));
-        walls.vertices.extend(inner.vertices.iter().map(|p| *p + shift));
+        walls
+            .vertices
+            .extend(inner.vertices.iter().map(|p| *p + shift));
         for [a, b, c] in inner.triangles {
             walls.triangles.push([a + 4, c + 4, b + 4]);
         }
@@ -86,4 +88,70 @@ fn pairing_does_not_establish_positive_material() {
     let mut doubled = tetra(1.);
     doubled.triangles.extend(doubled.triangles.clone());
     assert!(!closed(&doubled));
+}
+
+// N-440. Same positions and orientations, every vertex permutation.
+#[test]
+fn closure_belongs_to_the_triangles() {
+    fn visit(m: &TriMesh, ids: &mut [u32], at: usize, expected: bool) -> usize {
+        if at < ids.len() {
+            let mut wrong = 0;
+            for j in at..ids.len() {
+                ids.swap(j, at);
+                wrong += visit(m, ids, at + 1, expected);
+                ids.swap(j, at);
+            }
+            return wrong;
+        }
+        let mut copy = m.clone();
+        for (old, &new) in ids.iter().enumerate() {
+            copy.vertices[new as usize] = m.vertices[old];
+        }
+        for tri in &mut copy.triangles {
+            *tri = tri.map(|i| ids[i as usize]);
+        }
+        let mut wrong = 0;
+        for _ in 0..copy.triangles.len() {
+            for _ in 0..2 {
+                wrong += usize::from(closed(&copy) != expected);
+                copy.triangles.reverse();
+            }
+            copy.triangles.rotate_left(1);
+        }
+        wrong
+    }
+    let mut bad = vec![];
+    for k in [0.01, 1., 100., 1000., 4000.] {
+        let r = k * 5e-9;
+        let mut chain = tetra(k);
+        chain
+            .vertices
+            .extend([dvec3(-0.8 * r, 0., 0.), dvec3(0.8 * r, 0., 0.)]);
+        chain.triangles[1][0] = 4;
+        chain.triangles[3][0] = 5;
+        let mut slit = tetra(k);
+        slit.vertices.push(dvec3(0.99 * r, 0., 0.));
+        slit.triangles[0][0] = 4;
+        let mut short = tetra(k);
+        short.vertices[2].x = 0.02 * r;
+        short.vertices.push(dvec3(0., 0., k + 0.02 * r));
+        short.triangles[0][2] = 4;
+        let mut split = tetra(k);
+        split.vertices.push(dvec3(0., 0., k / 2.));
+        split.triangles[0] = [0, 2, 4];
+        split.triangles.push([4, 2, 1]);
+        for (name, m, expected) in [
+            ("1.6 reaches", chain, false),
+            ("slit", slit, true),
+            ("short edge", short, true),
+            ("T", split, true),
+        ] {
+            let mut ids: Vec<_> = (0..m.vertices.len() as u32).collect();
+            let wrong = visit(&m, &mut ids, 0, expected);
+            if wrong > 0 {
+                bad.push((name, k, wrong))
+            }
+        }
+    }
+    assert!(bad.is_empty(), "mesh, scale, wrong orders: {bad:?}");
 }

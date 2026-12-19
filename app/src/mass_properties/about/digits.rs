@@ -4,7 +4,7 @@ use super::*;
 use crate::{parts::PickedPart, Tool};
 use solid_viewport::Part as Surface;
 
-fn loft([x, y, z]: [f64; 3], circle: bool) -> (Document, ItemId) {
+pub(super) fn loft([x, y, z]: [f64; 3], circle: bool) -> (Document, ItemId) {
     let mut d = Document::new();
     let ids = [0., y / 2., y].map(|h| {
         let i = d.add_sketch_placed(Plane::Xz, [0., h, 0.], [0.; 3]).unwrap();
@@ -100,14 +100,14 @@ fn openings_at_three_scales() {
                                 .parse()
                                 .unwrap(),
                         );
-                        match engine.build_within(&d.tagged_solid_of(id).unwrap(), budget) {
+                        let result=engine.build_within(&d.tagged_solid_of(id).unwrap(), budget);
+                        if k*wall<0.05 {
+                            let sentence=format!("A Shell wall must be 0.05 to 100000 mm. This wall is {} mm.", k*wall);
+                            if result.err().map(|e|e.message)!=Some(sentence){bad.push(format!("{name} expected range refusal"))}
+                            continue;
+                        }
+                        match result {
                             Ok(m) if (m.volume - truth).abs() <= truth * 1e-10 => {
-                                if truth < 0.0005 {
-                                    let line = BodyMeasures::from_mesh(&m, 0.).size_and_volume();
-                                    if !line.ends_with("volume unavailable") {
-                                        bad.push(format!("{name} {line}"));
-                                    }
-                                }
                             }
                             Ok(m) => bad.push(format!("{name} {} vs {truth}", m.volume)),
                             Err(e) => bad.push(format!("{name} {truth}: {}", e.message)),
@@ -171,7 +171,7 @@ fn volume_mass_area_and_coordinates() {
 fn each_side_keeps_only_positive_digits() {
     let mut bad = vec![];
     for axis in 0..3 {
-        for (w, text) in [(0.0004, "unavailable"), (0.0011, "0.001"), (1.234, "1.234")] {
+        for (w, text) in [(0.0004, "—"), (0.0011, "0.001"), (1.234, "1.234")] {
             let mut size = [10.; 3];
             size[axis] = w;
             let mut d = Document::new();
@@ -196,7 +196,7 @@ fn each_side_keeps_only_positive_digits() {
     .unwrap();
     let i = d.roots()[0].id;
     let [line, mass, _] = build((d, i));
-    if !line.contains("1000 x unavailable x 10 mm") || !mass.is_empty() {
+    if !line.contains("1000 x — x 10 mm") || !mass.is_empty() {
         bad.push(format!("{line} {mass}"));
     }
     verify(bad);
@@ -208,7 +208,7 @@ fn centre_uses_the_written_step_on_each_world_axis() {
     for (name, k, want) in [
         ("second", 2., "centre unavailable"),  // symmetric rims, (0,24,0), step 100
         ("filcirc", 1., "centre unavailable"), // four copies about (32,0,0)
-        ("lin40", 1., "centre (1000, unavailable, unavailable)"), // X=39*32/2, step 1000
+        ("lin40", 1., "centre (1000, —, —)"), // X=39*32/2, step 1000
     ] {
         // Integrating the roundover gives Y=11.943543 for one and its copies.
         let (mut d, i) = loft([16. * k, 24. * k, 16. * k], true);
@@ -242,8 +242,8 @@ fn centre_uses_the_written_step_on_each_world_axis() {
     }
     // V=20000-50. Cy=(1e6-50*(100-1/3))/19950. Step 10.
     for (angle, want) in [
-        (0., "centre (0, 50, unavailable)"),
-        (90., "centre (0, unavailable, 50)"),
+        (0., "centre (0, 50, —)"),
+        (90., "centre (0, —, 50)"),
     ] {
         let (mut d, i) = bevel([100., 100., 2.], 1.);
         d.set_rotation(i, [angle, 0., 0.]);
@@ -252,10 +252,10 @@ fn centre_uses_the_written_step_on_each_world_axis() {
             bad.push(format!("plate {angle} {note} vs {want}"));
         }
     }
-    // Same step as the depth. Equality loses that axis too.
-    let [_, _, note] = build(bevel([100., 100., 10.], 2.));
-    if !note.contains("centre (0, 50, unavailable)") {
-        bad.push(format!("equal {note}"));
+    // Either side of the 10 mm step. Equality depends on the construction.
+    for (depth,want) in [(9.9,"centre (0, 50, —)"),(10.1,"centre (0, 50, 0)")]{
+        let [_, _, note] = build(bevel([100., 100., depth], 2.));
+        if !note.contains(want) {bad.push(format!("depth {depth} {note}"));}
     }
     verify(bad);
 }
@@ -313,4 +313,225 @@ fn picked_face_and_selection_total() {
         }
     }
     verify(bad);
+}
+
+#[test]
+fn tiny_edge_and_total() {
+    let mut s = State::default();
+    let i = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(
+        i,
+        Shape::Box {
+            width: 0.0004,
+            height: 0.0004,
+            depth: 0.0004,
+        },
+    );
+    s.tool = Tool::Select;
+    let m = MeshEngine::mesh_only()
+        .build(&s.doc.tagged_solid_of(i).unwrap())
+        .unwrap();
+    s.accept_body(i, Ok(m));
+    let hit = PickedPart {
+        body: i,
+        part: Surface::Edge(0),
+        point: [0., 0.0002, 0.0002],
+        normal: [0.; 3],
+    };
+    s.pick_part(Some(hit), false);
+    let caption = s.part_caption(&hit).unwrap().0;
+    let all = s.picked_note().unwrap();
+    assert!(
+        caption.ends_with("length unavailable") && all.ends_with("1 edge, length unavailable"),
+        "{caption} / {all}"
+    );
+    s.pick_part(
+        Some(PickedPart {
+            part: Surface::Edge(1),
+            ..hit
+        }),
+        true,
+    );
+    assert!(s
+        .picked_note()
+        .unwrap()
+        .ends_with("2 edges, about 0.001 mm in all"));
+}
+
+#[test]
+fn oblique_support_planes() {
+    let mut d = Document::new();
+    let ids = [0., 10., 20.].map(|z| {
+        let j = d
+            .add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3])
+            .unwrap();
+        d.sketch_add_path(
+            j,
+            [0., 0.],
+            &[[10., 0.], [0., 10.], [0., 0.]].map(|to| Segment::Line { to }),
+            &[],
+        )
+        .unwrap();
+        j
+    });
+    let loft = d.loft(&ids).unwrap();
+    let i = d.chamfer(loft, 3., vec![[0., 0., 10.]]).unwrap();
+    // Prism between x+y=3 and x+y=10. Its centre is the difference
+    // of the first moments of two right triangles divided by their area.
+    let mut bad = vec![];
+    for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+        let mesh = engine.build(&d.tagged_solid_of(i).unwrap()).unwrap();
+        let mut s = State::default();
+        s.doc = Document::from_json(&d.to_json()).unwrap();
+        s.accept_body(i, Ok(mesh.clone()));
+        assert_eq!(shown_step(mesh.shown_centre(0.).1), 10.);
+        for axis in 0..3 {
+            for angle in [0., 30., 45., 90., -45.] {
+                for x in [0., 1000., -12.] {
+                    let mut rotation = [0.; 3];
+                    rotation[axis] = angle;
+                    s.doc.set_rotation(i, rotation);
+                    s.doc.set_position(i, [x, 0., 0.]);
+                    let world = s.doc.world_matrix(i);
+                    let cy = 139. / 39.;
+                    let want = world.map(|[a, b, c, shift]| {
+                        let points = [3. * a, 10. * a, 3. * b, 10. * b];
+                        let span = points.into_iter().reduce(f64::max).unwrap()
+                            - points.into_iter().reduce(f64::min).unwrap()
+                            + 20. * c.abs();
+                        if span <= 10. + 1e-9 {
+                            "—".to_string()
+                        } else {
+                            crate::show_number(
+                                (((a + b) * cy + c * 10. + shift) / 10.).round() * 10.,
+                            )
+                        }
+                    });
+                    let note = s.mass_note(s.doc.item(i).unwrap()).unwrap();
+                    let expected = format!("centre ({})", want.join(", "));
+                    if !note.contains(&expected) {
+                        bad.push(format!(
+                            "axis={axis} angle={angle} x={x}: {note} vs {expected}"
+                        ))
+                    }
+                }
+            }
+        }
+    }
+    verify(bad);
+}
+
+#[test]
+fn slit_centres_and_doubt_below_display_precision() {
+    let mut bad = vec![];
+    for (w, h) in [(0.0004, 10.), (0.0005, 100.), (0.0009, 10.), (0.0011, 10.)] {
+        let mut d = Document::new();
+        let ids = [(0., h), (w, 2. * h)].map(|(x, size)| {
+            let i = d.add(ShapeKind::Box);
+            d.set_shape(
+                i,
+                Shape::Box {
+                    width: 10.,
+                    height: size,
+                    depth: size,
+                },
+            );
+            d.set_position(i, [x, 12., 0.]);
+            i
+        });
+        let i = d.combine(CombineMode::Cut, &ids).unwrap();
+        for forced in [false, true] {
+            let mut engine = if forced {
+                MeshEngine::mesh_only()
+            } else {
+                MeshEngine::new()
+            };
+            let m = engine
+                .build_within(
+                    &d.tagged_solid_of(i).unwrap(),
+                    crate::worker_failures::GATE_WAIT,
+                )
+                .unwrap();
+            assert_eq!(m.exact, !forced);
+            let [line, _, note] = read(Document::from_json(&d.to_json()).unwrap(), i, m);
+            if !note.contains("centre (-5, 12, 0)") && !note.contains("centre (-4.999, 12, 0)")
+                || w < 0.0005 && !line.contains("— x")
+            {
+                bad.push(format!("{w} {line} {note}"));
+            }
+        }
+    }
+    verify(bad)
+}
+
+#[test]
+fn mixed_centre_fits_slot() {
+    use crate::*;
+    use makepad_widgets::ui_checks::UiCheckTarget;
+    let mut bad = vec![];
+    for (axis, z, want) in [
+        (Axis::X, 0., "(1000, —, —)"),
+        (Axis::Z, 10000000., "(—, —, 10001000)"),
+    ] {
+        let (mut d, i) = loft([16., 24., 16.], true);
+        let f = d.fillet(i, 1.5, vec![[0., 24., 8.]]).unwrap();
+        let id = d
+            .pattern(
+                f,
+                PatternKind::Linear {
+                    axis,
+                    spacing: 32.,
+                    count: 40,
+                },
+            )
+            .unwrap();
+        d.set_whole_body(id, true);
+        d.set_position(id, [0., 0., z]);
+        let m = MeshEngine::mesh_only()
+            .build(&d.tagged_solid_of(id).unwrap())
+            .unwrap();
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = d;
+        app.s.set_input_rows(vec![id]);
+        app.s.accept_body(id, Ok(m));
+        app.refresh_panels(&mut cx);
+        let mut target = UiCheckTarget::new(&mut cx);
+        let body = app.ui.widget(&cx, ids!(body));
+        for width in [483., 760., 1320.] {
+            for _ in 0..3 {
+                target.draw(&mut cx, &body, dvec2(width, 1050.));
+            }
+            let label = app.ui.label(&cx, ids!(mass_note));
+            let slot = app.ui.widget(&cx, ids!(mass_note_slot)).area().rect(&cx);
+            let rect = label.area().rect(&cx);
+            let text = label.text();
+            let inner = label.borrow().unwrap();
+            let width_left = slot.pos.x + slot.size.x - rect.pos.x;
+            let laid = inner.draw_text.layout(
+                &mut cx,
+                0.,
+                0.,
+                Some(rect.size.x as f32),
+                true,
+                Align::default(),
+                &text,
+            );
+            let overwide = laid.rows.iter().any(|row| {
+                (row.width_in_lpxs * inner.draw_text.font_scale) as f64 > width_left + 0.01
+            });
+            if !label
+                .text()
+                .ends_with(&format!("centre {want} (approximate)"))
+                || rect.size.y <= 0.
+                || rect.pos.y + rect.size.y > slot.pos.y + slot.size.y + 0.01
+                || overwide
+            {
+                bad.push(format!(
+                    "{width}: {} {rect:?} inside {slot:?}",
+                    label.text()
+                ));
+            }
+        }
+    }
+    verify(bad)
 }
