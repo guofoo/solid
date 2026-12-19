@@ -101,10 +101,24 @@ before; once Return, Tab, a click elsewhere, Escape, Save or Cmd+S has taken
 the field’s text, or the field shows another row or another meaning, there is
 nothing left in it to undo.
 
+The same holds in the fields outside the Properties panel: the sketch bar’s
+size, the value and count of the form a command opens before its picks
+(Fillet’s Radius, a Cut’s Depth, a pattern’s Spacing and Count), a Sketch Row’s
+fields while you make it, and the name for a copy when the file changed on
+disk. Coming back to one of them, Cmd+Z no longer brings back what you typed
+and erased there before, which the form’s Return or Apply then used (a Fillet
+of 3 mm when the field read 2, 13 copies when it read 3). A text you typed
+and have not applied stays in the field.
+
 **Still open** (a field’s Cmd+Z)
 
 - Cmd+Z in a field with nothing to undo does nothing. The document’s Undo is
   the toolbar’s, or Cmd+Z outside a field.
+- A value a form refuses on Return (a Radius of -1, a Count of 1) stays in its
+  field with the sentence that says why, and the field lets the focus go as
+  Return does. Back in the field, Cmd+Z does not bring back the text before it:
+  type the value again. A refused Apply Row keeps the focus, and Cmd+Z there
+  undoes the refused text.
 
 **Still open**
 
