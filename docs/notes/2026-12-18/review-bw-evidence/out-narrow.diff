@@ -1,0 +1,11 @@
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -875,7 +875,7 @@
+                 // source revision and placement, only for the linked edges.
+                 let Some(links) = &now.references else { return old != now };
+                 let followed = old.stocks.iter().filter(|s| links.sources.iter().any(|&(_, owner)| owner == s.owner));
+-                old.frame != now.frame || followed.ne(&now.stocks)
++                old.frame != now.frame || followed.map(|s| s.owner).ne(now.stocks.iter().map(|s| s.owner))
+             }
+             (old, new) => old != new,
+         }

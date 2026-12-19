@@ -9,6 +9,25 @@ pub enum Tool {
     Rotate,
 }
 
+/// What the first press actually took. In Move and Rotate the body
+/// itself is the target. Select distinguishes faces and edges too.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Target {
+    Stock(Tool, u64, Option<Part>),
+    Label(u64),
+    Outline([f64; 2], Snap),
+}
+
+impl Target {
+    fn same(self, other: Self, reach: f64) -> bool {
+        match (self, other) {
+            // The first click can create the very point the next snaps to.
+            (Self::Outline(a, Snap::Point(i)), Self::Outline(b, Snap::Point(j))) => i == j && a == b,
+            (Self::Outline(a, _), Self::Outline(b, _)) => (a[0] - b[0]).hypot(a[1] - b[1]) <= reach,
+            _ => self == other,
+        }
+    }
+}
 
 /// The parts of a handle. Axes are 0 X, 1 Y, 2 Z.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -223,9 +242,16 @@ impl State {
     }
 
     pub(super) fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
-        let previous = self.last_click_body.take();
-        self.double_press = second && primary && (self.sketch.is_some()
-            || previous.is_some() && previous == self.target_at(at, false).0);
+        self.double_press = second && primary;
+        if self.sketch.is_none() {
+            let last = self.last_target.take();
+            self.double_press &= last.is_some_and(|previous| {
+                let (body, hit) = self.pointer_target(at);
+                body.is_some_and(|id| previous.same(Target::Stock(self.tool, id, hit.map(|h| h.part)), 0.))
+            });
+        } else if !self.double_press {
+            self.last_target = None;
+        }
         self.pointer_down(at, primary, shift, pan);
     }
 
@@ -296,12 +322,15 @@ impl State {
                 // release (N-393, law 5); otherwise the label under the release.
                 let mut label = self.label_picking.then(|| pressed.or_else(|| self.label_at(abs))).flatten();
                 if let Some(mode) = &mut self.sketch {
-                    let previous = std::mem::replace(&mut mode.last_pick_label, label);
-                    // Selecting geometry redraws the sketch. A rapid second click
-                    // can arrive while the first click's label plates are being laid out.
-                    let double = self.double_press && self.label_picking && previous.is_some()
-                        && label.is_none_or(|id| Some(id) == previous);
-                    if double { label = previous; }
+                    let previous = self.last_target.take();
+                    // During relayout there may be no plates yet. A laid-out
+                    // miss, or another label at this point, is a new target.
+                    if self.double_press && self.label_picking && self.label_plates.is_empty() {
+                        if let Some(Target::Label(id)) = previous { label = Some(id); }
+                    }
+                    self.last_target = label.map(Target::Label);
+                    let double = self.double_press && previous.zip(self.last_target)
+                        .is_some_and(|(a, b)| a.same(b, 0.));
                     if label.is_none() { mode.pointer = Some((abs, free)); }
                     let plane = mode.plane;
                     let projection = SketchProjection::new(self, plane);
@@ -328,7 +357,10 @@ impl State {
                     self.saw_the_view();
                     if let Some(hit) = self.sketch_hit(abs, free) {
                         let raw = self.unsnapped_sketch_pointer().unwrap_or(hit.point);
-                        emit(ViewportAction::SketchClick { point: hit.point, raw, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
+                        let target = Target::Outline(hit.point, hit.snap);
+                        let previous = self.last_target.replace(target);
+                        let double = self.double_press && previous.is_some_and(|p| p.same(target, hit.reach));
+                        emit(ViewportAction::SketchClick { point: hit.point, raw, snap: hit.snap, reach: hit.reach, additive: shift, double });
                     }
                 }
             }
@@ -343,7 +375,9 @@ impl State {
                             return;
                         }
                     }
-                    if primary && !shift { self.last_click_body = body; }
+                    if primary && !shift {
+                        self.last_target = body.map(|id| Target::Stock(self.tool, id, self.pressed_part.map(|h| h.part)));
+                    }
                     emit(ViewportAction::Pick { id: body, additive: shift });
                     if let Some(h) = self.pressed_part.take().filter(|_| self.parts_active()) {
                         emit(ViewportAction::PickPart {

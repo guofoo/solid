@@ -1,0 +1,28 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/cuts/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.51s
+     Running tests/copykept.rs (target/release/build/solid-model/11ad29fce0625056/out/copykept-11ad29fce0625056)
+
+running 1 test
+test records::older_builds_return_the_mark_inside_the_name_intact ... FAILED
+
+failures:
+
+---- records::older_builds_return_the_mark_inside_the_name_intact stdout ----
+
+thread 'records::older_builds_return_the_mark_inside_the_name_intact' (277113359) panicked at crates/model/tests/copykept.rs:132:9:
+6 of 8 cells say otherwise:
+Rails (owner removed) East, pick: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails East (removed) wall (owner removed)"), typed "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall"
+Rails (owner removed) East, notice: Some("Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails East (removed) wall (owner removed) is gone. The saved pick needs a replacement."), typed "Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall is gone. The saved pick needs a replacement."
+Rails (owner removed) East, edge: Some("1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails East (removed) wall (owner removed). How far Edge break runs on round the edges tangent to it is not known while Edge break fails"), typed "1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails"
+(owner removed), pick: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of (removed) wall (owner removed)"), typed "edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall"
+(owner removed), notice: Some("Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (removed) wall (owner removed) is gone. The saved pick needs a replacement."), typed "Edge break: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall is gone. The saved pick needs a replacement."
+(owner removed), edge: Some("1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (removed) wall (owner removed). How far Edge break runs on round the edges tangent to it is not known while Edge break fails"), typed "1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall. How far Edge break runs on round the edges tangent to it is not known while Edge break fails"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    records::older_builds_return_the_mark_inside_the_name_intact
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.27s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`

@@ -1,0 +1,7 @@
+913 quit; distinct pids 907
+not confirmed set()
+remaining pids set()
+mainSolid remaining set()
+fourthSolid remaining set()
+Counter({'r5': 184, 'base': 100, 'live': 89, 'fourthnew': 88, 'mainnew': 88, 'now': 56, 'check': 51, 'control': 36, 'clear': 18, 'fourthclear': 18, 'plain': 18, 'mainclear': 18, 'precision': 16, 'prior': 14, 'again': 12, 'also': 12, 'rows': 8, 'renamebase': 6, 'mainstatic': 6, 'static': 6, 'fourthstatic': 6, 'rename': 6, 'renumber': 4, 'shift': 4, 'freebase': 4, 'shiftbase': 4, 'free': 4, 'renumberbase': 4, 'focus': 3, 'r5sizeMore': 1, 'burst5': 1, 'burst3': 1, 'reject': 1, 'gapT': 1, 'r5twoBlur': 1, 'r5valueCross': 1, 'size': 1, 'r5sizeEnter': 1, 'burst4': 1, 'hand': 1, 'burst1': 1, 'burst8': 1, 'r5twoSave': 1, 'burst10': 1, 'gapP': 1, 'burst7': 1, 'picks': 1, 'burst11': 1, 'r5newCircle': 1, 'burst2': 1, 'standing': 1, 'r5stale': 1, 'burst0': 1, 'burst12': 1, 'burst9': 1, 'burst6': 1, 'r5sizecross': 1, 'r5sizeHold': 1, 'r5twoBad': 1})
+Counter({'fields': 7676, 'saves': 946}) no final save [] verify []

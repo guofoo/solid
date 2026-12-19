@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -233,7 +233,7 @@
+ 
+     /// What a worker reported (a worker that stopped, a moved centreline): it follows the
+     /// receipt and the health, and never takes their place, until the next receipt or report.
+-    pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) {
++    pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) { self.entry_end = None;
+         match self.edit_status.as_mut() {
+             Some(edit) => {
+                 // A later report takes the place of an earlier one.

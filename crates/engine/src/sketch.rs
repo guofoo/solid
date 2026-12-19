@@ -387,6 +387,54 @@ fn boundary(outline: &Outline) -> Vec<Boundary> {
     }
 }
 
+impl Outline {
+    /// Compare two non-circular boundaries in the first sketch's coordinates.
+    /// A closed drawing can start at any vertex and go either way. An arc's
+    /// halfway point distinguishes the two sweeps without relying on where
+    /// the user happened to click its through point.
+    pub(crate) fn same_trace(
+        &self,
+        other: &Outline,
+        map: impl Fn(P2) -> P2,
+        close: impl Fn(f64, f64) -> bool,
+    ) -> bool {
+        let a = boundary(self);
+        let b = boundary(other);
+        let n = a.len();
+        if n == 0 || n != b.len() {
+            return false;
+        }
+        let ends = |edge: &Boundary| match edge {
+            Boundary::Line(p, q) => [*p, *q],
+            Boundary::Round(arc) => arc.endpoints,
+        };
+        let same = |p: P2, q: P2| {
+            let q = map(q);
+            close(p[0], q[0]) && close(p[1], q[1])
+        };
+        let middle = |arc: &Arc| arc.at(arc.start + arc.sweep / 2.);
+        let start = ends(&a[0])[0];
+        let Some(k) = b.iter().position(|e| same(start, ends(e)[0])) else {
+            return false;
+        };
+        [false, true].into_iter().any(|backwards| {
+            a.iter().enumerate().all(|(i, left)| {
+                let right = &b[if backwards {
+                    (k + n - i - 1) % n
+                } else {
+                    (k + i) % n
+                }];
+                same(ends(left)[0], ends(right)[usize::from(backwards)])
+                    && match (left, right) {
+                        (Boundary::Line(..), Boundary::Line(..)) => true,
+                        (Boundary::Round(x), Boundary::Round(y)) => same(middle(x), middle(y)),
+                        _ => false,
+                    }
+            })
+        })
+    }
+}
+
 impl crate::SweepPath {
     // Use intersections of successive tangents. The first and last chords then follow the
     // drawn arc tangents exactly, including at a tangent line/arc join. The deviation from

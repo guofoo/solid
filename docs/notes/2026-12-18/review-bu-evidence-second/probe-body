@@ -1,0 +1,53 @@
+fn tetra(k:f64)->TriMesh{
+ let mut m=TriMesh::new();
+ m.vertices=vec![dvec3(0.,0.,0.),dvec3(0.,0.,k),dvec3(k,0.,0.),dvec3(0.,k,0.)];
+ m.triangles=vec![[0,2,1],[0,1,3],[1,2,3],[0,3,2]];m
+}
+fn main(){
+ for k in [0.01,1.,100.,1000.,4000.]{
+ let reach=k*5e-9;
+ let mut stock=tetra(20.*k);
+ for v in &mut stock.vertices{*v=*v-dvec3(3.*k,3.*k,3.*k);}
+ for t in ["ok","missing","slit-in","slit-out","rim","threeway","reorder","T","T-gap","T-short","fin","duplicate","reversed","two-posts","open-third","external-reverse","flat-extra","tiny-hole","tiny-side","tiny-seam","tiny-seam-out"] {
+ let mut m=tetra(k);
+ match t{
+ "missing"=>{m.triangles.pop();},
+ "slit-in"|"slit-out"|"rim"=>{let gap=reach*match t{"slit-in"=>0.99,"slit-out"=>1.01,_=>4.};
+ m.vertices.push(dvec3(0.,gap,0.));m.triangles[0][0]=4;},
+ "threeway"|"reorder"=>{m.vertices.push(dvec3(-0.8*reach,0.,0.));m.vertices.push(dvec3(0.8*reach,0.,0.));m.triangles[1][0]=4;m.triangles[3][0]=5;
+ if t=="reorder"{m.vertices.swap(0,4);m.triangles[0][0]=4;m.triangles[1][0]=0;}},
+ "T"|"T-gap"|"T-short"=>{m.vertices.push(dvec3(0.,if t=="T-gap"{1.1*reach}else{0.},if t=="T-short"{0.2*reach}else{0.5*k}));m.triangles[0]=[0,2,4];m.triangles.push([4,2,1]);},
+ "fin"=>{m.vertices.push(dvec3(-k,0.,0.));m.triangles.push([0,1,4]);},
+ "duplicate"=>m.triangles.push(m.triangles[0]),
+ "reversed"=>m.triangles[0].swap(1,2),
+ "two-posts"|"open-third"=>{m.vertices.extend([dvec3(-k,0.,0.),dvec3(0.,-k,0.)]);m.triangles.extend([[0,4,1],[0,1,5],[1,4,5],[0,5,4]]);
+ if t=="open-third"{m.vertices.extend([dvec3(-k,2.*k,0.),dvec3(-2.*k,k,0.)]);m.triangles.extend([[0,6,1],[0,1,7],[1,6,7]]);}},
+ "external-reverse"|"flat-extra"=>{let n=tetra(k*0.5);m.vertices.extend(n.vertices.iter().map(|p|*p+dvec3(2.*k,0.,0.)));
+ if t=="flat-extra"{m.triangles.extend([[4,5,6],[6,5,4]]);}else{for [a,b,c] in n.triangles{m.triangles.push([a+4,c+4,b+4]);}}},
+ "tiny-hole"=>{m.vertices.push(dvec3(0.5*k,0.,reach*0.9));m.triangles[0]=[0,4,1];m.triangles.push([4,2,1]);},
+ "tiny-side"|"tiny-seam"|"tiny-seam-out"=>{m.vertices[2].x=reach*0.25;
+ if t!="tiny-side"{m.vertices.push(dvec3(0.,0.,k+reach*if t=="tiny-seam"{0.8}else{1.2}));m.triangles[0][2]=4;}},
+ _=>{}
+ }
+ println!("{} {} {} {} {}",k,t,old_closed(&m),closed(&m),check_volume(&stock,&m).is_ok());
+ }}
+ for (v,e,span) in [(0.0005,0.,None),(500.,200.,None),(5.,4.,None),(-5.,4.,Some(11.)),(5.,4.,Some(10.)),(5.,4.,Some(10.00001)),(0.00049999,0.,None)]{
+ let a=solid_engine::Bounded{value:v,error:e};
+ println!("value {v} {e} {span:?} step {} -> {:?}",solid_engine::shown_step(e),a.readable(span));
+ }
+ let f="docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid";
+ let doc=solid_model::Document::from_json(&std::fs::read_to_string(f).unwrap()).unwrap();
+ use solid_engine::Engine;
+ let mesh=solid_engine::MeshEngine::mesh_only().build(&doc.tagged_solid_of(3).unwrap()).unwrap();
+ let mut m=TriMesh::new();
+ for (_,tri) in mesh.face_triangles(){let i=m.vertices.len() as u32;for [x,y,z] in tri{m.vertices.push(dvec3(x,y,z));}m.triangles.push([i,i+1,i+2]);}
+ extern "C" {fn clock()->i64;}
+ for kind in ["paired","one missing"]{
+ if kind=="one missing"{m.triangles.pop();}
+ for (version,run) in [("old",old_closed as fn(&TriMesh)->bool),("new",closed)]{
+ let result=run(&m);
+ let mut counts=vec![];
+ for _ in 0..5{let start=unsafe{clock()};black_box(run(black_box(&m)));counts.push(unsafe{clock()}-start);}
+ counts.sort();println!("cost {} {} {} {} {} {:?}",kind,version,m.vertices.len(),m.triangles.len(),result,counts);
+ }}
+}

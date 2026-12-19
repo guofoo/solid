@@ -1,0 +1,7 @@
+570 quit; distinct pids 570
+not confirmed set()
+remaining pids set()
+mainSolid remaining set()
+fourthSolid remaining set()
+Counter({'bn': 175, 'six': 144, 'current': 57, 'base': 55, 'old': 30, 'plain': 27, 'prior': 27, 'again': 27, 'real': 12, 'bindold': 4, 'bindbase': 4, 'bind': 4, 'earlycheck': 2, 'inspect': 1, 'verified': 1})
+Counter({'fields': 6135, 'saves': 585}) no final save [] verify []

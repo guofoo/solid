@@ -1,0 +1,116 @@
+Fri Dec 18 18:32:55 PST 2026
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.60s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 53 tests
+test fields::tests::a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open ... ok
+test fields::tests::dimensions_from_geometry::a_clicked_length_stores_what_it_shows_and_the_sketch_is_solved_to_it ... ok
+test fields::tests::a_receipt_says_a_size_as_its_field_shows_it ... ok
+test fields::tests::a_depth_typed_for_a_cut_names_the_end_that_is_set ... ok
+test fields::tests::dimensions_from_geometry::a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit ... ok
+test fields::tests::a_picked_paths_corners_are_written_as_lengths_are ... ok
+test fields::tests::dimensions_from_geometry::every_kind_of_clicked_dimension_takes_the_value_as_written ... ok
+test fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before ... ok
+test fields::tests::leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history ... ok
+test fields::tests::numbers_show_without_trailing_zeros ... ok
+test fields::tests::dimensions_from_geometry::a_dimension_on_what_the_sketch_already_fixes_is_refused_as_before_and_nothing_moves ... ok
+test fields::tests::dimensions_from_geometry::a_distance_the_part_already_fixes_is_refused_without_moving_the_point ... ok
+test fields::tests::every_length_and_angle_field_shows_the_stored_number ... ok
+test fields::tests::panels::flat_hole_panel_refresh ... ok
+test fields::tests::panels::edge_distances_panel_refresh ... ok
+test fields::tests::panels::flat_hole_worker_reply ... ok
+test fields::tests::panels::edge_distances_worker_reply ... ok
+test fields::tests::panels::picked_sketch_point ... ok
+test fields::tests::panels::placement_and_attached_placement ... ok
+test fields::tests::property_edits_report_the_name_or_value_and_its_units ... ok
+test fields::tests::return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view ... ok
+test fields::tests::panels::radial_hole_before_the_guide ... ok
+test fields::tests::panels::radial_hole_when_the_guide_arrives ... ok
+test fields::tests::panels::section_offset ... ok
+test fields::tests::size::a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision ... ok
+test fields::tests::size::by_hand_width_from_the_origin ... ok
+test fields::tests::size::retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge ... ok
+test fields::tests::size::a_size_can_grow_left_from_a_fixed_right_corner_and_cannot_grow_through_two_fixes ... ok
+test fields::tests::size::fourteen_overlaps_keep_the_ordered_points_curves_and_holds ... ok
+test fields::tests::size::tools::poses::construction::equal_radius_is_not_a_copy ... ok
+test fields::tests::size::tools::poses::crossing_a_fixed_axis_is_allowed ... ok
+test fields::tests::size::tools::poses::construction::construction_stays_where_drawn ... ok
+test fields::tests::size::tools::poses::offset_diameters ... ok
+test fields::tests::size::tools::poses::rounded_corners_use_the_former_solve ... ok
+test fields::tests::size::tools::poses::size_with_a_length_driver_keeps_the_offset ... ok
+test fields::tests::size::tools::poses::rounded_fillet_keeps_the_sharp_corner_on_extension ... ok
+test fields::tests::size::tools::dimension_backed_tool_edits ... ok
+test fields::tests::size::tools::poses::the_rim_window_is_editing_the_checked_cylinder_before_its_first_click ... ok
+test fields::tests::size::tools::poses::tangent_round_follows_a_diameter_on_either_rim ... ok
+test fields::tests::size::tools::slot_holds_still_refuse_a_shift_a_broken_tangency_and_a_driven_width ... ok
+test fields::tests::size::tools::poses::topology_keeps_the_recipe ... ok
+test fields::tests::size::tools::poses::a_straight_offset_follows_either_tangent_rim ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test visit::tests::face_fields::selecting_a_face_replaces_each_properties_row_for_delete_and_field_return ... ok
+test fields::tests::size::typed_values_by_hold ... ok
+test visit::tests::face_fields::the_end_fields_face_belongs_to_its_visit_by_every_exit ... ok
+test fields::tests::size::tools::poses::straight_offset_both_ways ... ok
+test fields::tests::size::while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains has been running for over 60 seconds
+test fields::tests::size::while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 1407 filtered out; finished in 121.04s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+Fri Dec 18 18:34:59 PST 2026
+exit 0 seconds 124

@@ -1,0 +1,55 @@
+legacy/gone ['Chamfer 1 (failed)'] 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+legacy/panel ['Chamfer 1'] 40 x 34 x 20 mm, volume 8000 mm3 None
+legacy/start ['Chamfer 1'] 40 x 34 x 20 mm, volume 7995 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 edge (Line 2 / end)
+linear/gone ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+linear/standing ['Chamfer 1'] 60 x 20 x 40 mm, volume 47540.28 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall
+linear-fillet/gone ['Fillet 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 (removed) wall. How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails
+linear-fillet/pick ['Linear Pattern 1 (6 of 6 cut)'] 60 x 20 x 40 mm, volume 47849.204 mm3 Selected: 1 edge, 12.566 mm in all
+linear-fillet/standing ['Fillet 1'] 60 x 20 x 40 mm, volume 47546.899 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall
+mirror/gone ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1 (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+mirror/standing ['Chamfer 1'] 60 x 20 x 40 mm, volume 47691.077 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1 wall
+mirror-fillet/gone ['Fillet 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1 (removed) wall. How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails
+mirror-fillet/pick ['Mirror 1 (4 of 4 cut)'] 60 x 20 x 40 mm, volume 47849.204 mm3 Selected: 1 edge, 12.566 mm in all
+mirror-fillet/standing ['Fillet 1'] 60 x 20 x 40 mm, volume 47697.695 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1 wall
+DIFF more-twomir/afterouter None 60 x 20 x 40 mm, volume 47698.407 mm3
+rename/gone ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+rename/panel ['Chamfer 1'] 60 x 20 x 40 mm, volume 47547.611 mm3 6 of 6 holes cut.
+rename/renamed ['Chamfer 1'] 60 x 20 x 40 mm, volume 47540.28 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs wall
+rename/start ['Chamfer 1'] 60 x 20 x 40 mm, volume 47540.28 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall
+DIFF side-count/gone None 60 x 20 x 40 mm, volume 47698.407 mm3
+side-count/gone ['Chamfer 1 (failed)'] None 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+side-count/start ['Chamfer 1'] 60 x 20 x 40 mm, volume 47540.28 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall
+side-double/first ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47547.611 mm3 6 of 6 holes cut.
+side-double/gone ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed), the copy of Mirror 1 (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+side-double/panel ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47547.611 mm3 6 of 6 holes cut.
+side-double/refusal ['Chamfer 1'] 60 x 20 x 40 mm, volume 47547.611 mm3 6 of 6 holes cut.
+side-double/renamed ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47547.611 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs, the copy of Mirror 1 (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+side-double/start ['Chamfer 1'] 60 x 20 x 40 mm, volume 47087.891 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 wall
+side-rev/first ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47698.407 mm3 4 of 4 holes cut.
+side-rev/gone ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Locating lugs (removed), copy 2 of Linear Pattern 1 (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+side-rev/panel ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47698.407 mm3 4 of 4 holes cut.
+side-rev/pick ['Linear Pattern 1 (8 of 12 cut)'] 60 x 20 x 40 mm, volume 47849.204 mm3 Selected: 1 edge, 12.566 mm in all
+side-rev/refusal ['Chamfer 1'] 60 x 20 x 40 mm, volume 47698.407 mm3 4 of 4 holes cut.
+side-rev/renamed ['Chamfer 1 (failed)'] 60 x 20 x 40 mm, volume 47698.407 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Locating lugs, copy 2 of Linear Pattern 1 (removed) wall. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+side-rev/start ['Chamfer 1'] 60 x 20 x 40 mm, volume 47389.484 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1, copy 2 of Linear Pattern 1 wall
+side-rows/gone ['Chamfer 1 (failed)'] 40 x 22 x 20 mm, volume 8000 mm3 1 edge picked: Extrude 1, the copy in row 3, column 2 of Linear Pattern 1 edge (Line 2 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails
+side-rows/start ['Chamfer 1'] 40 x 34 x 20 mm, volume 11995 mm3 1 edge picked: Extrude 1, the copy in row 3, column 2 of Linear Pattern 1 edge (Line 2 / end)
+Changed more-duplicate/gone more-duplicate/redo [0, 1]
+Changed more-duplicate/gone more-duplicate-back/back [0, 1]
+Changed more-fail/gone more-fail/redo [0, 1, 5]
+Changed more-fail/gone more-fail-back/back [0, 1, 5]
+Changed more-rename-late/gone more-rename-late/redo [0, 1, 3, 4]
+Changed more-rename-late/gone more-rename-late-back/back [0, 1, 3, 4]
+Changed more-reuse/gone more-reuse/redo [1]
+Changed more-reuse/gone more-reuse-back/back [1]
+Changed parent-more-duplicate/gone parent-more-duplicate/redo [0, 1]
+Changed parent-more-duplicate/gone parent-more-duplicate-back/back [0, 1]
+Changed parent-more-fail/gone parent-more-fail/redo [0, 1, 5]
+Changed parent-more-fail/gone parent-more-fail-back/back [0, 1, 5]
+Changed parent-more-rename-late/gone parent-more-rename-late/redo [0, 1, 3, 4]
+Changed parent-more-rename-late/gone parent-more-rename-late-back/back [0, 1, 3, 4]
+Changed parent-more-reuse/gone parent-more-reuse/redo [1]
+Changed parent-more-reuse/gone parent-more-reuse-back/back [1]
+Changed side-count/gone side-count/redo [1, 5]
+Changed side-count/gone side-count-back/back [1, 5]
+windows 283 1083 paired 293

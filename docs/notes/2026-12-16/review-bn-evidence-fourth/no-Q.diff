@@ -1,0 +1,13 @@
+diff --git a/app/src/sketch_ui.rs b/app/src/sketch_ui.rs
+index 36138e56..dc4e14d3 100644
+--- a/app/src/sketch_ui.rs
++++ b/app/src/sketch_ui.rs
+@@ -234,7 +234,7 @@ impl App {
+                 e.choosing_reference = false;
+                 e.drawing.choose(tool);
+                 // Q takes Pick. An open ask's label is already its pick.
+-                if tool != SketchTool::Pick || self.ask.is_none() { e.picked.clear(); }
++                e.picked.clear();
+                 e.drawing.status()
+             }
+             SketchCommand::Sections(command) => self.s.start_sections(command),

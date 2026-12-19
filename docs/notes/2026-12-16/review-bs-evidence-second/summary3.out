@@ -1,0 +1,33 @@
+start, end, folders 173 173 173
+unmatched Counter() Counter()
+builds Counter({'/Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release': 108, '/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/target/release': 41, '/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release': 17, '/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release': 7})
+app quit markers 173
+app pid markers 173
+snapshots 954
+stair- byte identical 4
+step0 byte identical 1
+bs- byte identical 21
+base.txt windows 12 errors 1 volume 10 diam 0
+changes.txt windows 18 errors 0 volume 18 diam 0
+cost.txt windows 14 errors 1 volume 12 diam 0
+cross.txt windows 4 errors 0 volume 4 diam 0
+diam.txt windows 6 errors 0 volume 5 diam 6
+e.txt windows 27 errors 0 volume 0 diam 0
+features.txt windows 9 errors 0 volume 9 diam 0
+guide.txt windows 6 errors 0 volume 5 diam 0
+guidebar.txt windows 3 errors 0 volume 0 diam 0
+main-retry.txt windows 2 errors 0 volume 1 diam 0
+main-save.txt windows 1 errors 0 volume 0 diam 0
+main-side.txt windows 2 errors 0 volume 2 diam 0
+measured.txt windows 10 errors 0 volume 8 diam 0
+more.txt windows 17 errors 0 volume 0 diam 0
+previous.txt windows 1 errors 0 volume 1 diam 0
+replays.txt windows 21 errors 0 volume 0 diam 0
+retry.txt windows 4 errors 0 volume 4 diam 2
+small.txt windows 1 errors 0 volume 0 diam 0
+stair.txt windows 6 errors 0 volume 0 diam 0
+stairbar.txt windows 3 errors 0 volume 0 diam 0
+stairmin.txt windows 1 errors 0 volume 0 diam 0
+visible.txt windows 1 errors 0 volume 1 diam 0
+warning.txt windows 2 errors 1 volume 0 diam 0
+wide.txt windows 2 errors 0 volume 0 diam 0

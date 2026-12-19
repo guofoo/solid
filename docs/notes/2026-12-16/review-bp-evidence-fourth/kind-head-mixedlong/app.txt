@@ -1,0 +1,65 @@
+[makepad-remote] pid=33599 app=solid socket=/tmp/makepad-501/makepad-remote-33599.sock
+[solid-engine] mesh volume=2000.000 triangles=12 time_ms=0.135 process_cpu_ms=0.4
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.3
+  names.entities: calls=1 cpu_ms=1.1 items=0
+  read.entities: calls=1 cpu_ms=0.3 items=0
+  step.extrude: calls=1 cpu_ms=3.6 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.3 items=6
+  read.display: calls=1 cpu_ms=0.3 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.2 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] kernel started live=2 retired=0
+[solid-engine] kernel started live=3 retired=0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.1 items=6
+  read.display: calls=1 cpu_ms=0.1 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.1 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=2000.000 triangles=12 time_ms=2.609 process_cpu_ms=5.2
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=2000.000 triangles=12 time_ms=0.024 process_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=0.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.3 items=6
+  read.display: calls=1 cpu_ms=0.6 items=0
+  step.extrude: calls=1 cpu_ms=2.5 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.2 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=2000.000 triangles=12 time_ms=4.687 process_cpu_ms=5.6
+[solid-engine] mesh volume=2000.000 triangles=12 time_ms=0.082 process_cpu_ms=0.1
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=2000.000 triangles=12 time_ms=0.151 process_cpu_ms=0.1
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

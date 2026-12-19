@@ -1,0 +1,11 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -773,7 +773,7 @@
+                 // Return separates the first press from the one that
+                 // entered the sender, even when Makepad counted both
+                 // as a double click. Further taps keep their count.
+-                let mut fingers = if mouse_queued() { cx.fingers.clone() } else { CxFingers::default() };
++                let mut fingers = cx.fingers.clone();
+                 fingers.first_mouse_button = Some((e.button, e.window_id));
+                 (Event::MouseDown(e.clone()), true, Some(Box::new(fingers)))
+             }

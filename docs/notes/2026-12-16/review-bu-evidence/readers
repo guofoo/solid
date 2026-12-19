@@ -1,0 +1,187 @@
+app/src/combine.rs:1032:        assert!(mesh.exact && (mesh.volume - 50774.977578).abs() < 0.0005);
+app/src/combine.rs:1070:        assert!((mesh.volume - 22303.540).abs() < 0.001);
+app/src/delete_question/tests.rs:171:                return app.s.bodies[&root].mesh.volume;
+app/src/dimensions.rs:661:                    Some(format!("{} at ({}, {})", sk.point_name(p), show_number(u), show_number(v)))
+app/src/dimensions.rs:667:                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm",show_number(2.*r)) }
+app/src/dimensions.rs:668:                        else { format!("radius {} mm", show_number(r)) }
+app/src/dimensions.rs:672:                        format!("{} mm{overall}", show_number(length(sub(point(&g, b), point(&g, a)))))
+app/src/dimensions.rs:743:    let position = format!("{name} at ({}, {})", show_number(at[0]), show_number(at[1]));
+app/src/dimensions.rs:878:            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), show_number(radius));
+app/src/dimensions.rs:880:        format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
+app/src/dimensions/display.rs:113:            (anchor, show_number(v), guides::linear([a, b], anchor))
+app/src/dimensions/display.rs:121:                (anchor, show_number(v), guides::linear([a, b], anchor))
+app/src/dimensions/display.rs:126:                (anchor, format!("Ø{}", show_number(v)), guides::diameter(center, anchor, v))
+app/src/dimensions/display.rs:137:                (anchor, format!("R{}", show_number(v)), guides::radial(ctr, anchor, radius(self.geometry, c).unwrap()))
+app/src/dimensions/display.rs:151:                (anchor, format!("Ø{}", show_number(v)), guides::diameter(centre, anchor, 2. * length(direction)))
+app/src/dimensions/display.rs:162:                (anchor, format!("{}°", show_number(v)), guide)
+app/src/dimensions/display.rs:218:    display.area = mesh.as_ref().ok().map(|mesh| mesh.area);
+app/src/dimensions/tests.rs:338:        assert!((mesh.volume - expected).abs() < 3., "{}", mesh.volume);
+app/src/dimensions/tests.rs:965:        assert_eq!(msg, format!("Corner rounded at {} mm. Change Value to resize it", show_number(want)));
+app/src/dimensions/tests.rs:966:        assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))]);
+app/src/dimensions/tests.rs:1399:        assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))], "{msg}");
+app/src/dimensions/tests.rs:1688:    assert_eq!(state.bodies[&root].mesh.volume, mesh.volume);
+app/src/edge_edit.rs:563:            format!("{}, {} mm", self.part_words(&hit).unwrap_or_else(|_| "an edge".into()), crate::fields::show_number(info.length))
+app/src/edge_edit/tests.rs:96:    mesh.volume
+app/src/edge_edit/tests/promises.rs:416:        let cell = format!("{cell}, a click on edge {e} ({} mm, {})", show_number(self.length(e)), if before.contains(&e) { "lit" } else { "unlit" });
+app/src/edge_edit/tests/promises.rs:435:            format!("{words}, {} mm", show_number(self.length(x)))
+app/src/edge_edit/tests/promises.rs:454:        if !hint.starts_with("Edge ") || !hint.contains(&format!(", {} mm.", show_number(length))) {
+app/src/edge_edit/tests/promises.rs:455:            self.faults.push(format!("{cell}: the hint says {hint:?} after a click on the {} mm edge", show_number(length)));
+app/src/edge_edit/tests/promises.rs:458:            if !hint.contains(&format!(", {} mm.", show_number(by_hand))) { self.faults.push(format!("{cell}: the hint says {hint:?}, the piece is {by_hand} mm by hand")); }
+app/src/edge_edit/tests/promises.rs:467:        if !lit.iter().any(|&x| hint.contains(&format!(", {} mm.", show_number(self.block.mesh.edge_info[x as usize].length)))) {
+app/src/edge_edit/tests/promises.rs:484:        let words = format!("{}, {} mm in all", edges(n), show_within(total, None));
+app/src/edge_edit/tests/split.rs:148:        Ok(mesh) => mesh.volume,
+app/src/edge_edit/tests/split.rs:402:                let len = format!(", {} mm.", show_number(length(names)));
+app/src/edit_gate/tests.rs:521:            app.s.bodies.get(&EXTRUDE).filter(|b| b.current).map(|b| b.mesh.volume)
+app/src/edit_gate/tests.rs:803:    assert!((body.mesh.volume - (100. * 10. * 3. + disc)).abs() < 1e-4, "volume {}", body.mesh.volume);
+app/src/edit_gate/tests.rs:895:    let volume = app.s.bodies.get(&EXTRUDE).filter(|b| b.current).map_or(f64::NAN, |b| b.mesh.volume);
+app/src/edit_gate/tests.rs:1024:    let cut = app.s.bodies.get(&CUT_2).filter(|b| b.current).map(|b| b.mesh.volume);
+app/src/export/step.rs:457:    assert!((control_mesh.volume - shown.volume).abs() < 1e-8);
+app/src/export/step.rs:474:    let grams = crate::show_number(shown.volume * item.density / 1000.);
+app/src/features.rs:685:        let before = s.bodies[&stepped].mesh.volume;
+app/src/features.rs:710:        let before = s.bodies[&reflected].mesh.volume;
+app/src/features.rs:1170:        assert_eq!(s.bodies[&result].mesh.volume, volume);
+app/src/features.rs:1214:    assert!(mesh.exact && (mesh.volume - expected).abs() < 1e-5);
+app/src/features.rs:1235:    assert!((4000_f64.powi(3)-mesh.volume-10.).abs()<0.001);
+app/src/features/revolve_cut_tests.rs:32:    mesh.volume
+app/src/fields.rs:6:pub(crate) fn show_number(v: f64) -> String {
+app/src/fields.rs:74:pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
+app/src/fields.rs:75:    show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
+app/src/fields/tests.rs:5:    assert_eq!(show_number(40.0), "40");
+app/src/fields/tests.rs:6:    assert_eq!(show_number(12.5), "12.5");
+app/src/fields/tests.rs:7:    assert_eq!(show_number(0.125), "0.125");
+app/src/fields/tests.rs:8:    assert_eq!(show_number(-0.0001), "0");
+app/src/fields/tests.rs:9:    assert_eq!(show_number(1.0004), "1");
+app/src/fields/tests.rs:10:    assert_eq!(show_number(-3.25), "-3.25");
+app/src/fields/tests.rs:21:    let shown = show_number(stored);
+app/src/fields/tests.rs:55:    let shown = show_number(22.54321);
+app/src/finish.rs:182:    let magnitude = mesh.min.into_iter().chain(mesh.max).map(f32::abs).fold(1., f32::max);
+app/src/finish.rs:691:                    reach.edges, show_number(reach.length))
+app/src/finish.rs:720:            let scale = body.mesh.min.into_iter().chain(body.mesh.max).map(f32::abs).fold(1., f32::max);
+app/src/finish.rs:722:            if (0..3).any(|i| at.point[i] < f64::from(body.mesh.min[i]) - tolerance ||
+app/src/finish.rs:723:                              at.point[i] > f64::from(body.mesh.max[i]) + tolerance) { return None; }
+app/src/finish/face_sketch.rs:304:                    assert!(built.volume > mesh.volume);
+app/src/finish/reach_table.rs:201:        self.app.s.bodies.get(&id).filter(|b| b.current).map(|b| (b.mesh.exact, b.mesh.volume))
+app/src/finish/tests.rs:334:        assert!((mesh.volume - (24000. - 90. * std::f64::consts::PI)).abs() < 1.);
+app/src/finish/tests.rs:466:    close(mesh.volume, bracket_volume);
+app/src/finish/tests.rs:474:    close(mesh.volume, rounded(5.));
+app/src/finish/tests.rs:495:    close(mesh.volume, rounded(5.) - 20. * 10. * 4.);
+app/src/finish/tests.rs:511:    assert!((s.bodies[&shell].mesh.volume - (24000. - 36. * 18. * 26.)).abs() < 140.);
+app/src/finish/tests.rs:539:        assert_eq!(MeshEngine::new().build(&saved).unwrap().volume,mesh.volume);
+app/src/finish/tests.rs:1079:        if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
+app/src/finish/tests.rs:1767:    assert_eq!(recovered.volume, mesh.volume);
+app/src/finish/tests.rs:2209:    assert!(mesh.exact && (mesh.volume - hand).abs() < 1e-3, "{row}: {} against {hand}", mesh.volume);
+app/src/history/tests.rs:333:        show_number(uv[0])
+app/src/history/tests.rs:337:        show_number(uv[1])
+app/src/history/tests.rs:669:    assert!((cut_mesh.volume - (24000. - 40. * std::f64::consts::PI)).abs() < 1e-4);
+app/src/history/tests.rs:674:    assert!((final_mesh.volume - (24000. - 85. * std::f64::consts::PI)).abs() < 1e-4);
+app/src/history/tests.rs:729:        assert!((mesh.volume - expected).abs() < 1e-5, "{mode:?}: {}", mesh.volume);
+app/src/mass_properties.rs:55:                show_number(width)
+app/src/mass_properties.rs:62:        let volume = show_number(self.volume.shown());
+app/src/mass_properties.rs:76:        let area = show_within(self.area.value, Some(self.area.error));
+app/src/mass_properties.rs:80:        let [x, y, z] = apply(world, self.centre.0).map(|c| show_within(c, Some(self.centre.1)));
+app/src/mass_properties.rs:98:            return Some(format!("{} uses its own density, {} g/cm³", result.name, show_number(result.density)));
+app/src/mass_properties.rs:102:            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, show_number(i.density))).collect();
+app/src/mass_properties.rs:104:            result.name, base.name, show_number(base.density), others.join("; ")))
+app/src/mass_properties.rs:134:        Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_within(value, error)))
+app/src/mass_properties.rs:595:    assert_eq!(s.body_mass(&item).unwrap(), format!("Mass {} g", show_within(grams, exact.volume_error().map(|e| e / 1000. * 7.85))));
+app/src/mass_properties.rs:606:    assert!(measure.contains(&format!("about {} mm3", show_within(volume.value, Some(volume.error)))), "{measure}");
+app/src/mass_properties.rs:609:    assert_eq!(mass, format!("Mass about {} g", show_within(grams, Some(volume.error / 1000. * density))), "beside {measure}");
+app/src/mass_properties.rs:616:    assert!(note.starts_with(&format!("about {} mm2, centre (", show_within(area.value, Some(area.error)))), "{note}");
+app/src/mass_properties.rs:653:    assert!((mesh.volume - truth).abs() > 50., "the facets alone are about 80 mm3 short");
+app/src/mass_properties.rs:745:        let error = mesh.volume_error().unwrap();
+app/src/mass_properties.rs:746:        let off = (mesh.volume - truth).abs();
+app/src/mass_properties.rs:788:        let bears = (volume.value - truth).abs().min((mesh.volume - truth).abs()).max(1e-9);
+app/src/mass_properties/about.rs:174:    let [l, h] = m.exact_bounds.unwrap();
+app/src/measurement.rs:291:                    show_number(edge.length)
+app/src/measurement/geometry.rs:33:            show_number(*diameter),
+app/src/measurement/geometry.rs:55:            let label = format!("{} mm", show_number(length(sub(points[1], points[0]))));
+app/src/measurement/geometry.rs:64:    let value = format!("{prefix}{}", show_number(mm));
+app/src/measurement/geometry.rs:91:                        show_number(gap)
+app/src/measurement/geometry.rs:96:                        show_number(gap)
+app/src/measurement/geometry.rs:105:        status.push_str(&format!(". Face angle {}°", show_number(degrees)));
+app/src/measurement/geometry.rs:114:                show_number(gap)
+app/src/measurement/geometry.rs:124:                show_number(angle)
+app/src/measurement/tests/machined_part.rs:59:                && text.ends_with(&format!(": {} mm", show_number(want))),
+app/src/measurement/tests/machined_part.rs:72:        assert_eq!(label.text, format!("{} mm", show_number(want)));
+app/src/measurement/tests/machined_part.rs:184:            assert_eq!(label.text, format!("{} mm", show_number(expected)), "{description}");
+app/src/measurement/tests/machined_part.rs:218:        format!("Selected: 1 edge, {} mm in all", show_number(std::f64::consts::PI * 8.))
+app/src/measurement/tests/machined_part.rs:224:        .contains(&format!("1 face, {} mm2 in all", show_number(std::f64::consts::PI * 12.))));
+app/src/measurement/tests/machined_part.rs:258:    assert!(status.contains(&format!("{} mm", show_number(perimeter / 2.))), "{status}, {perimeter}");
+app/src/parts.rs:116:                (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
+app/src/parts.rs:122:                        .map_or_else(|| show_number(face.area), |a| crate::show_within(a.value, Some(a.error))),
+app/src/parts.rs:123:                    _ => show_number(face.area),
+app/src/parts.rs:218:                let figure = crate::show_within(total, error);
+app/src/patterns.rs:118:        let min = mesh.min.map(f64::from);
+app/src/patterns.rs:119:        let max = mesh.max.map(f64::from);
+app/src/patterns.rs:207:                "{name}: {count} of {source} along the cylinder axis, {} mm apart", show_number(spacing)
+app/src/patterns.rs:210:                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
+app/src/patterns.rs:213:                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+app/src/patterns.rs:866:                if slot > 0 && matches!(show_number(angle).as_str(), "0" | "360") {
+app/src/patterns/tests.rs:163:    assert_eq!(s.bodies[&id].mesh.min[0], 116.375);
+app/src/patterns/tests.rs:164:    assert_eq!(s.bodies[&id].mesh.max[0], 159.625);
+app/src/patterns/tests.rs:185:    assert!(s.bodies[&id].mesh.volume > 40. * 20. * 30.);
+app/src/patterns/tests.rs:744:    assert!((s.bodies[&id].mesh.volume - mesh.volume).abs() < 0.001);
+app/src/patterns/tests.rs:805:        assert!((mesh.volume - engine.build(&opened.solid_of(stock).unwrap()).unwrap().volume).abs() < 1e-6);
+app/src/patterns/tests.rs:845:        assert_eq!(preview.mesh.min, expected.min);
+app/src/patterns/tests.rs:846:        assert_eq!(preview.mesh.max, expected.max);
+app/src/patterns/tests.rs:847:        assert_eq!(preview.mesh.volume, expected.volume);
+app/src/patterns/tests.rs:855:    assert_eq!(s.bodies[&row].mesh.volume, expected.volume);
+app/src/patterns/tests.rs:916:    assert!(s.bodies[&row].mesh.volume < good);
+app/src/patterns/tests.rs:922:    assert_eq!(s.bodies[&row].mesh.volume, good);
+app/src/patterns/tests.rs:930:    assert_eq!(s.bodies[&row].mesh.volume, good, "only the seed bore survives");
+app/src/patterns/tests.rs:936:    assert_eq!(s.bodies[&row].mesh.volume, good, "undo restores the same failed state and preview");
+app/src/patterns/tests.rs:1046:        assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
+app/src/patterns/tests.rs:1071:                "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
+app/src/patterns/tests.rs:1760:    assert!((mesh.volume - hand).abs() < 1e-3, "{} against {hand}", mesh.volume);
+app/src/patterns/tests.rs:1802:        let before = s.bodies[&last].mesh.volume;
+app/src/patterns/tests.rs:1918:    let volume = s.bodies[&row].mesh.volume;
+app/src/patterns/tests/circular_axis/reference_kinds.rs:136:    assert!((mesh.volume - 42229.9156).abs() < 0.001, "{}", mesh.volume);
+app/src/patterns/tests/circular_axis/reference_kinds.rs:162:        assert!((mesh.volume - figure).abs() < 1e-3, "outer {outer}: {} for {figure}", mesh.volume);
+app/src/picks.rs:168:        self.status(cx, &format!("Move {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
+app/src/picks.rs:174:        self.status(cx, &format!("Rotate {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
+app/src/planes.rs:137:                let ranges = [body.mesh.min, body.mesh.max];
+app/src/refresh/tests/approx1.rs:40:        Some(b) => format!("{} {}{:.3}", if b.current { "current" } else { "kept" }, if b.mesh.exact { "exact " } else { "approximate " }, b.mesh.volume),
+app/src/refresh/tests/field_numbers.rs:71:                    let three = crate::fields::show_number(value);
+app/src/refresh/tests/health_table.rs:561:        if app.s.bodies.get(&root).is_some_and(|b| (b.mesh.volume - own.volume).abs() > 1e-9 * own.volume.abs().max(1.)) {
+app/src/refresh/tests/health_table.rs:978:    assert!(body.current && body.mesh.exact && (body.mesh.volume - by_hand).abs() < 0.01,
+app/src/refresh/tests/health_table.rs:979:        "{} by hand {by_hand}; {:?}", body.mesh.volume, app.s.failure_text(chamfer));
+app/src/refresh/tests/health_table.rs:1064:    assert!((app.s.bodies[&extrude].mesh.volume - 11700.).abs() < 1e-3, "{}", app.s.bodies[&extrude].mesh.volume);
+app/src/refresh/tests/health_table.rs:1075:    assert!(body.current && (body.mesh.volume - 18000.).abs() < 1e-3, "{}", body.mesh.volume);
+app/src/refresh/tests/health_table.rs:1126:    assert!((app.s.bodies[&x].mesh.volume - 3600.).abs() < 1e-3, "{}", app.s.bodies[&x].mesh.volume);
+app/src/refresh/tests/health_table.rs:1133:    assert!(body.current && (body.mesh.volume - 1980.).abs() < 1e-3, "{}", body.mesh.volume);
+app/src/refresh/tests/health_table.rs:1170:    assert!((app.s.bodies[&x].mesh.volume - 1620.).abs() < 1e-3, "{}", app.s.bodies[&x].mesh.volume);
+app/src/refresh/tests/health_table.rs:1179:    assert!(body.current && (body.mesh.volume - 3600.).abs() < 1e-3, "{}", body.mesh.volume);
+app/src/refresh/tests/seed_off.rs:286:        body.mesh.volume
+app/src/refresh/tests/seed_off.rs:509:        assert!(body.current && body.mesh.exact && (body.mesh.volume - 64000.).abs() < 1e-6, "{tool:?}: {}", body.mesh.volume);
+app/src/refresh/tests/sketch_area.rs:186:                assert!((app.s.bodies[&body].mesh.volume - 3600.).abs() < 1e-4);
+app/src/refresh/tests/sketch_area.rs:205:                        assert!(built.current && built.mesh.exact && (built.mesh.volume / 3. - f64::from(area)).abs() < 1e-4,
+app/src/refresh/tests/sketch_area.rs:206:                            "{case:?} {change:?} volume {} for area {area}", built.mesh.volume);
+app/src/replies.rs:39:        min: mesh.min,
+app/src/replies.rs:40:        max: mesh.max,
+app/src/sections/draft_tests.rs:119:    assert!(mesh.exact && (mesh.volume-v).abs()<1e-4);
+app/src/sections/draft_tests.rs:121:    assert!(s.measure(s.doc.item(id).unwrap()).contains(&format!("volume {} mm3",show_number(v))));
+app/src/sections/tests.rs:562:    assert!(mesh.exact && (mesh.volume - volume).abs() < 1e-4);
+app/src/sketch_tools/close_tests.rs:165:        let text = crate::fields::show_number(l);
+app/src/sketch_tools/close_tests.rs:179:            d.typed(&crate::fields::show_number(l))
+app/src/sketch_tools/close_tests.rs:381:    mesh.volume
+app/src/sketch_tools/close_tests.rs:415:                let note = format!("The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::show_number(segments[j].length));
+app/src/sketch_tools/close_tests.rs:689:            assert_eq!(d.typed(&crate::fields::show_number(l)), Effect::Preview);
+app/src/sketch_tools/demo_tests.rs:114:            format!("2 closed outlines, area {} mm2", crate::show_number(area))
+app/src/sketch_tools/path.rs:262:        Some(format!("Joined at ({}, {}). Segment {} mm at {}", crate::show_number(at[0]), crate::show_number(at[1]),
+app/src/sketch_tools/path.rs:263:            crate::show_number(delta[0].hypot(delta[1])), relations::degrees_words(delta[1].atan2(delta[0]).to_degrees())))
+app/src/sketch_tools/relations.rs:276:    crate::fields::show_number(v) == "0"
+app/src/sketch_tools/relations.rs:281:    let shown = crate::fields::show_number(v);
+app/src/sketch_tools/relations.rs:314:        else { format!("{} mm off {name}", crate::fields::show_number(across)) };
+app/src/sketch_tools/relations.rs:318:            if ["0", "90", "-90", "180", "-180"].contains(&crate::fields::show_number(angle).as_str()) {
+app/src/sketch_tools/tangent.rs:118:            crate::fields::show_number(radius),
+app/src/sketch_tools/tangent_tests.rs:66:        let mm = crate::fields::show_number(r.abs());
+app/src/sketch_tools/tangent_tests.rs:129:        println!("Return {by_return}, volume {}, hand {hand}", mesh.volume);
+app/src/sketch_tools/tangent_tests.rs:130:        assert!((mesh.volume - hand).abs() < 1e-6);
+app/src/sketch_tools/tangent_tests/joints.rs:47:    println!("L{length} R{radius} volume {}, hand {hand}", mesh.volume);
+app/src/sketch_tools/tangent_tests/joints.rs:48:    assert!((mesh.volume - hand).abs() < 1e-6);
+app/src/state/tests.rs:173:        let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
+app/src/tests.rs:126:    let center_x = (mesh.min[0] + mesh.max[0]) * 0.5;
+app/src/tests/new_features.rs:135:    let before = mesh.volume;
+app/src/tests/new_features.rs:137:    let after = app.s.bodies[&root(&app)].mesh.volume;
+app/src/tests/new_features.rs:176:    let before = app.s.bodies[&root(&app)].mesh.volume;
+app/src/tests/new_features.rs:182:    let removed = before - app.s.bodies[&root(&app)].mesh.volume;

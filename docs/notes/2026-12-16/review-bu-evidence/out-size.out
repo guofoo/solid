@@ -1,0 +1,141 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/crates/engine)
+warning: unused variable: `sketch_miss`
+   --> crates/engine/src/digits.rs:282:30
+    |
+282 |     pub fn shown_size(&self, sketch_miss: f64) -> [Bounded; 3] {
+    |                              ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_sketch_miss`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `facets`
+   --> crates/engine/src/digits.rs:284:13
+    |
+284 |         let facets = self.facets.unwrap_or_default();
+    |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_facets`
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/crates/model)
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 2 suggestions)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.48s
+     Running unittests src/main.rs (target/release/build/solid/a997794e00d9c73f/out/solid-a997794e00d9c73f)
+
+running 1 test
+CASE F1Stock about 30 x 40 x 15 mm, about 10906.667 mm3 | Mass about 10.907 g | about 3359.012 mm2, centre (0, 23.936, 0) (approximate)
+CASE F1Fillet about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE F1Chamfer about 30 x 40 x 14.913 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE F1Shell about 30 x 40 x 15 mm, about 5012.095 mm3 | Mass about 5.012 g | about 5191.431 mm2, centre (0, 21.864, 0) (approximate)
+CASE F1Hole about 30 x 40 x 15 mm, about 10120 mm3 | Mass about 10.12 g | about 3950 mm2, centre (0, 24.2, 0) (approximate)
+CASE F1Cut about 30 x 40 x 15 mm, about 10266.667 mm3 | Mass about 10.267 g | about 3967.012 mm2, centre (0, 24.182, 0) (approximate)
+CASE F1Pattern about 110 x 40 x 15 mm, about 32720 mm3 | Mass about 32.72 g | about 10077.035 mm2, centre (40, 23.936, 0) (approximate)
+CASE F1Mirror about 70 x 40 x 15 mm, about 21813.333 mm3 | Mass about 21.813 g | about 6718.023 mm2, centre (20, 23.936, 0) (approximate)
+CASE F1Pair about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE F1Trio about 30 x 40 x 15 mm, about 10100 mm3 | Mass about 10.1 g | about 4000 mm2, centre (0, 24, 0) (approximate)
+CASE F1Side about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE F1Bottom about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3400 mm2, centre (0, 24, 0) (approximate)
+CASE F1Square about 16 x 40 x 8 mm, about 5100 mm3 | Mass about 5.1 g | about 2200 mm2, centre (0, 20, 0) (approximate)
+CASE F2Stock about 60 x 80 x 30 mm, about 87253.333 mm3 | Mass about 87.253 g | about 13436.046 mm2, centre (0, 47.873, 0) (approximate)
+CASE F2Fillet about 60 x 80 x 30 mm, about 87000 mm3 | Mass about 87 g | about 13000 mm2, centre (0, 48, 0) (approximate)
+CASE F2Chamfer about 60 x 80 x 29.826 mm, about 87000 mm3 | Mass about 87 g | about 13000 mm2, centre (0, 48, 0) (approximate)
+CASE F2Shell about 60 x 80 x 30 mm, about 40096.758 mm3 | Mass about 40.097 g | about 20765.723 mm2, centre (0, 43.729, 0) (approximate)
+CASE F2Hole about 60 x 80 x 30 mm, about 81000 mm3 | Mass about 81 g | about 15790 mm2, centre (0, 48.5, 0) (approximate)
+CASE F2Cut about 60 x 80 x 30 mm, about 82133.333 mm3 | Mass about 82.133 g | about 15868.046 mm2, centre (0, 48.364, 0) (approximate)
+CASE F2Pattern about 220 x 80 x 30 mm, about 261760 mm3 | Mass about 261.76 g | about 40308.139 mm2, centre (80, 47.873, 0) (approximate)
+CASE F2Mirror about 140 x 80 x 30 mm, about 174506.667 mm3 | Mass about 174.507 g | about 26872.093 mm2, centre (40, 47.873, 0) (approximate)
+CASE F2Pair about 60 x 80 x 30 mm, about 87000 mm3 | Mass about 87 g | about 10000 mm2, centre (0, 50, 0) (approximate)
+CASE F2Trio about 60 x 80 x 30 mm, about 81000 mm3 | Mass about 81 g | about 20000 mm2, centre (0, 50, 0) (approximate)
+CASE R1Stock about 30 x 40 x 30 mm, about 17130 mm3 | Mass about 17.13 g | about 3840 mm2, centre (0, 23.9, 0) (approximate)
+CASE R1Fillet about 30 x 40 x 30 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+CASE R1Chamfer about 29.655 x 40 x 29.655 mm, about 17000 mm3 | Mass about 17 g | about 4000 mm2, centre (0, 24, 0) (approximate)
+CASE R1Shell about 30 x 40 x 30 mm, about 6000 mm3 | Mass about 6 g | about 6000 mm2, centre (0, 0, 0) (approximate)
+CASE R1Hole about 30 x 40 x 30 mm, about 16350 mm3 | Mass about 16.35 g | about 4430 mm2, centre (0, 24.1, 0) (approximate)
+CASE R1Cut about 30 x 40 x 30 mm, about 16490 mm3 | Mass about 16.49 g | about 4450 mm2, centre (0, 24.1, 0) (approximate)
+CASE R1Pattern about 110 x 40 x 30 mm, about 51400 mm3 | Mass about 51.4 g | about 11500 mm2, centre (40, 23.9, 0) (approximate)
+CASE R1Mirror about 70 x 40 x 30 mm, about 34260 mm3 | Mass about 34.26 g | about 7700 mm2, centre (20, 23.9, 0) (approximate)
+CASE R1Pair about 29.655 x 40 x 29.655 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+CASE R1Trio about 29.655 x 40 x 29.655 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+CASE R2Stock about 59.98 x 80 x 59.99 mm, about 137000 mm3 | Mass about 137 g | about 15400 mm2, centre (0, 48, 0) (approximate)
+CASE R2Fillet about 59.98 x 80 x 59.99 mm, about 140000 mm3 | Mass about 140 g | about 20000 mm2, centre (0, 0, 0) (approximate)
+CASE R2Chamfer about 59.292 x 80 x 59.295 mm, about 137000 mm3 | Mass about 137 g | about 20000 mm2, centre (0, 50, 0) (approximate)
+CASE R2Shell about 59.98 x 80 x 59.99 mm, volume unavailable |  | about 30000 mm2 (approximate)
+CASE R2Hole about 59.98 x 80 x 59.99 mm, about 131000 mm3 | Mass about 131 g | about 17700 mm2, centre (0, 48, 0) (approximate)
+CASE R2Cut about 59.98 x 80 x 59.99 mm, about 132000 mm3 | Mass about 132 g | about 17800 mm2, centre (0, 48, 0) (approximate)
+CASE R2Pattern about 219.98 x 80 x 59.99 mm, about 411000 mm3 | Mass about 411 g | about 46100 mm2, centre (80, 48, 0) (approximate)
+CASE R2Mirror about 139.961 x 80 x 59.99 mm, about 274000 mm3 | Mass about 274 g | about 30700 mm2, centre (40, 48, 0) (approximate)
+CASE R2Pair about 59.288 x 80 x 59.291 mm, about 140000 mm3 | Mass about 140 g | about 10000 mm2, centre (0, 0, 0) (approximate)
+CASE R2Trio about 59.288 x 80 x 59.291 mm, about 130000 mm3 | Mass about 130 g | about 20000 mm2, centre (0, 0, 0) (approximate)
+
+thread 'mass_properties::about::interpolated_lofts_and_exact_twins' (264471471) panicked at app/src/mass_properties/about.rs:312:5:
+29 bad cells
+F1Chamfer Z 14.913 vs 14.90487289185042 step 0.001
+F2Chamfer Z 29.826 vs 29.80974578370084 step 0.001
+R1Chamfer X 29.655 vs 29.589666883886707 step 0.001
+R1Chamfer Z 29.655 vs 29.589666883886707 step 0.001
+R1Pair X 29.655 vs 29.589666883886704 step 0.001
+R1Pair Z 29.655 vs 29.5896668838867 step 0.001
+R1Trio X 29.655 vs 29.589666883886704 step 0.001
+R1Trio Z 29.655 vs 29.5896668838867 step 0.001
+R2Stock bare size
+R2Stock X 59.98 vs 60 step 0.001
+R2Stock Z 59.99 vs 60 step 0.001
+R2Fillet X 59.98 vs 60 step 0.001
+R2Fillet Z 59.99 vs 60.00000000000003 step 0.001
+R2Chamfer X 59.292 vs 59.179333767773414 step 0.001
+R2Chamfer Z 59.295 vs 59.179333767773414 step 0.001
+R2Shell X 59.98 vs 60 step 0.001
+R2Shell Z 59.99 vs 60.000000000000014 step 0.001
+R2Hole X 59.98 vs 60 step 0.001
+R2Hole Z 59.99 vs 60 step 0.001
+R2Cut X 59.98 vs 60 step 0.001
+R2Cut Z 59.99 vs 60 step 0.001
+R2Pattern X 219.98 vs 220.00000000000003 step 0.001
+R2Pattern Z 59.99 vs 60.000000000000036 step 0.001
+R2Mirror X 139.961 vs 140 step 0.001
+R2Mirror Z 59.99 vs 60.00000000000001 step 0.001
+R2Pair X 59.288 vs 59.17933376777341 step 0.001
+R2Pair Z 59.291 vs 59.1793337677734 step 0.001
+R2Trio X 59.288 vs 59.17933376777341 step 0.001
+R2Trio Z 59.291 vs 59.1793337677734 step 0.001
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mass_properties::about::interpolated_lofts_and_exact_twins ... FAILED
+
+failures:
+
+failures:
+    mass_properties::about::interpolated_lofts_and_exact_twins
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 36.80s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,14 @@
+diff --git a/app/src/save_hand.rs b/app/src/save_hand.rs
+index bbecbaa0..079e9e93 100644
+--- a/app/src/save_hand.rs
++++ b/app/src/save_hand.rs
+@@ -381,3 +381,9 @@ impl App {
+         }
+     }
+ }
++
++impl App {
++    fn sixth_sender(&mut self, cx: &mut Cx, key: LiveId, id: ItemId, field: Field, shown: &str, exit: &FieldExit) -> bool {
++        self.enter_field(cx, key, id, field, shown, exit, dimensions::ask::WorkerExit::Independent)
++    }
++}

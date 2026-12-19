@@ -1,0 +1,32 @@
+r5-blur {'step': 'ask', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '20', 'sel': '0..2', 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+r5-blur {'step': 'typed', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '24', 'sel': '2..2', 'size': '24', 'valueSel': '2..2', 'sizeSel': None}
+r5-blur {'step': 'empty', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+r5-blur {'step': 'reselect', 'bar': 'Diameter 1 = 24 mm', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-blur {'step': 'digit', 'bar': 'Diameter 1 = 24 mm', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-blur saved Saved <file> [[('diameter', 24.0)]]
+r5-ret {'step': 'ask', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '20', 'sel': '0..2', 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+r5-ret {'step': 'typed', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '24', 'sel': '2..2', 'size': '24', 'valueSel': '2..2', 'sizeSel': None}
+r5-ret {'step': 'ReturnKey', 'bar': 'Diameter 1 = 24 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-ret {'step': 'empty', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+r5-ret {'step': 'reselect', 'bar': 'Diameter 1 = 24 mm', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-ret {'step': 'digit', 'bar': 'Diameter 1 = 24 mm', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-ret saved Saved <file> [[('diameter', 24.0)]]
+r5-save {'step': 'ask', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '20', 'sel': '0..2', 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+r5-save {'step': 'typed', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '24', 'sel': '2..2', 'size': '24', 'valueSel': '2..2', 'sizeSel': None}
+r5-save first Diameter 1 = 24 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Saved <file> [[('diameter', 24.0)]]
+r5-save {'step': 'empty', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+r5-save {'step': 'reselect', 'bar': 'Diameter 1 = 24 mm', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-save {'step': 'digit', 'bar': 'Diameter 1 = 24 mm', 'pick': 'Diameter 1 = 24 mm', 'focus': 'viewport', 'value': '24', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-save saved Saved <file> [[('diameter', 24.0)]]
+r5-bigret {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+r5-bigret {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14', 'valueSel': '2..2', 'sizeSel': None}
+r5-bigret {'step': 'ReturnKey', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14 mm', 'focus': 'viewport', 'value': '14', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-bigret {'step': 'done', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14 mm', 'focus': 'viewport', 'value': '14', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-bigret {'step': 'later', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14 mm', 'focus': 'viewport', 'value': '14', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-bigret saved Saved <file> [[('length', 14.0)]]
+r5-bigtab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+r5-bigtab {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14', 'valueSel': '2..2', 'sizeSel': None}
+r5-bigtab {'step': 'Tab', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14 mm', 'focus': 'viewport', 'value': '14', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-bigtab {'step': 'done', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14 mm', 'focus': 'viewport', 'value': '14', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-bigtab {'step': 'later', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14 mm', 'focus': 'viewport', 'value': '14', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+r5-bigtab saved Saved <file> [[('length', 14.0)]]

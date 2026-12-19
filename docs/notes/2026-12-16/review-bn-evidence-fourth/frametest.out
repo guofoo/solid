@@ -1,0 +1,3 @@
+1797426033 05:00:33 framed cargo test --release --offline -p solid -- ask_ends::wait::bn_framed_ --nocapture
+1797426058 05:00:58 framed status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1471 filtered out; finished in 14.25s']
+framed restored clean

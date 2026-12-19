@@ -1,0 +1,228 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/bytemuck)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax/attr)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax_api/phase)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax_api/macro_impl)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/micro_serde/derive)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/stack_budget)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/regex)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script/derive)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax_api/macro)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/ttf-parser)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax_api)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/core_util)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/live_id)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/micro_serde)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/cpu_budget)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/key_code)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/math)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/shader)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/html)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/simd-adler32)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/fast_inflate)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/bitflags)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/unicode/unicode-script)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/smallvec)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/byteorder)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/rustybuzz)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/fxhash)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-remote-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/remote_core)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/sdfer)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax/session)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax/lex)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/gpu_trace)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/shared_bytes)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/font_core)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/lock_free)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/a11y)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax/base)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/civil_time)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/hal)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-network-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/network_api)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/strict_json)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/relax/backend)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/base64)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/git_oid)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/filesystem_watcher)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/network)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_exact)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/zune/zune-jpeg)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/gif/weezl)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/jobs)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/toml_parser)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/mp4_index)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/byteorder-lite)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/webp)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script/compute)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/video)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/remote)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/gif)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/live_reload_core)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/prof_stream)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script/std)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script/census)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/studio)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/tsdf)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/tween)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/alloc_guard)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/futures)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/image_decode)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/derive_widget_impl)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/svg)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/derive_widget)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/draw)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/app_icons)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/vendor/csg_brep)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/crates/worker)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/families/data)
+   Compiling solid-sketch-solver v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/vendor/csg_constrain)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/app)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/crates/viewport)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/seventh/crates/model)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 37s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 1 test
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 214 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 321 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-89046-0/cell.solid
+[bar-longest] 322 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-89046-10/cell.solid
+[bar-longest] 323 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-89046-105/cell.solid
+test dimensions::ask_ends::wait::press::input::window_events has been running for over 60 seconds
+RED Key Value 12 click=false: during was Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [] }, expected Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+RED Key Value 12 click=false: queued was 1, expected 0
+RED Key Value 12 click=false: screen was Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Distance 1 kept at 42.059482 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 42.059482)] }, expected Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+RED Key Value 12 click=false: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }], expected [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+RED Key Value 12 click=true: during was Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — click not taken, please click again.", ends: [] }, expected Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — click and typing not taken, please try again.", ends: [] }
+RED Key Value 12 click=true: queued was 1, expected 0
+RED Key Value 12 click=true: screen was Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Your click while the sketch was solving was not taken. Distance 1 kept at 42.059482 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 42.059482)] }, expected Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+RED Key Value 12 click=true: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }], expected [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+RED Key Value 44 click=false: during was Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [] }, expected Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+RED Key Value 44 click=false: queued was 1, expected 0
+RED Key Value 44 click=false: screen was Seen { screen: [Reading { value: None, size: "", focus: "view", picks: [], bar: "Dimension cancelled", ends: [Answered] }], disk: [(4, 44.0)] }, expected Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+RED Key Value 44 click=false: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: None }], expected [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((2, 2)) }]
+RED Key Value 44 click=true: during was Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — click not taken, please click again.", ends: [] }, expected Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — click and typing not taken, please try again.", ends: [] }
+RED Key Value 44 click=true: queued was 1, expected 0
+RED Key Value 44 click=true: screen was Seen { screen: [Reading { value: None, size: "", focus: "view", picks: [], bar: "Your click while the sketch was solving was not taken. Dimension cancelled", ends: [Answered] }], disk: [(4, 44.0)] }, expected Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+RED Key Value 44 click=true: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: None }], expected [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((2, 2)) }]
+RED Key Size 12 click=false: during was Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [] }, expected Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+RED Key Size 12 click=false: queued was 1, expected 0
+RED Key Size 12 click=false: screen was Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Distance 1 kept at 42.059482 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 42.059482)] }, expected Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+RED Key Size 12 click=false: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }], expected [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) }]
+RED Key Size 12 click=true: during was Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — click not taken, please click again.", ends: [] }, expected Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — click and typing not taken, please try again.", ends: [] }
+RED Key Size 12 click=true: queued was 1, expected 0
+RED Key Size 12 click=true: screen was Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Your click while the sketch was solving was not taken. Distance 1 kept at 42.059482 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 42.059482)] }, expected Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+RED Key Size 12 click=true: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }], expected [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) }]
+RED Key Size 44 click=false: during was Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [] }, expected Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+RED Key Size 44 click=false: queued was 1, expected 0
+RED Key Size 44 click=false: screen was Seen { screen: [Reading { value: None, size: "", focus: "view", picks: [], bar: "Dimension cancelled", ends: [Answered] }], disk: [(4, 44.0)] }, expected Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+RED Key Size 44 click=false: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: None }], expected [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }]
+RED Key Size 44 click=true: during was Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — click not taken, please click again.", ends: [] }, expected Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — click and typing not taken, please try again.", ends: [] }
+RED Key Size 44 click=true: queued was 1, expected 0
+RED Key Size 44 click=true: screen was Seen { screen: [Reading { value: None, size: "", focus: "view", picks: [], bar: "Your click while the sketch was solving was not taken. Dimension cancelled", ends: [Answered] }], disk: [(4, 44.0)] }, expected Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+RED Key Size 44 click=true: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: None }], expected [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }]
+RED Key Canvas 12 click=false: during was Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [] }, expected Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+RED Key Canvas 12 click=false: queued was 1, expected 0
+RED Key Canvas 12 click=false: screen was Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Distance 1 kept at 42.059482 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 42.059482)] }, expected Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+RED Key Canvas 12 click=false: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }], expected [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+RED Key Canvas 12 click=true: during was Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — click not taken, please click again.", ends: [] }, expected Reading { value: Some("12"), size: "12", focus: "view", picks: [Label(4)], bar: "Solving sketch — click and typing not taken, please try again.", ends: [] }
+RED Key Canvas 12 click=true: queued was 1, expected 0
+RED Key Canvas 12 click=true: screen was Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Your click while the sketch was solving was not taken. Distance 1 kept at 42.059482 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Kept] }], disk: [(4, 42.059482)] }, expected Seen { screen: [Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 42.059482)] }
+RED Key Canvas 12 click=true: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }], expected [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+RED Key Canvas 44 click=false: during was Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch", ends: [] }, expected Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — typing not taken, please type again.", ends: [] }
+RED Key Canvas 44 click=false: queued was 1, expected 0
+RED Key Canvas 44 click=false: screen was Seen { screen: [Reading { value: None, size: "", focus: "view", picks: [], bar: "Dimension cancelled", ends: [Answered] }], disk: [(4, 44.0)] }, expected Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+RED Key Canvas 44 click=false: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: None }], expected [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((2, 2)) }]
+RED Key Canvas 44 click=true: during was Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — click not taken, please click again.", ends: [] }, expected Reading { value: Some("44"), size: "44", focus: "view", picks: [Label(4)], bar: "Solving sketch — click and typing not taken, please try again.", ends: [] }
+RED Key Canvas 44 click=true: queued was 1, expected 0
+RED Key Canvas 44 click=true: screen was Seen { screen: [Reading { value: None, size: "", focus: "view", picks: [], bar: "Your click while the sketch was solving was not taken. Dimension cancelled", ends: [Answered] }], disk: [(4, 44.0)] }, expected Seen { screen: [Reading { value: Some("44"), size: "", focus: "view", picks: [Label(4)], bar: "Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+RED Key Canvas 44 click=true: carets was [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: None }], expected [Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((2, 2)) }]
+CELLS events: 228 made, 12 red
+
+thread 'dimensions::ask_ends::wait::press::input::window_events' (289005435) panicked at app/src/dimensions/ask_ends.rs:100:5:
+events: 12 of 228 cells red
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::ask_ends::wait::press::input::window_events ... FAILED
+
+failures:
+
+failures:
+    dimensions::ask_ends::wait::press::input::window_events
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 62.58s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,42 @@
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/head/crates/viewport)
+warning: unused variable: `other`
+  --> crates/viewport/src/view/drag.rs:22:19
+   |
+22 |     fn same(self, other: Self, reach: f64) -> bool {
+   |                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_other`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `reach`
+  --> crates/viewport/src/view/drag.rs:22:32
+   |
+22 |     fn same(self, other: Self, reach: f64) -> bool {
+   |                                ^^^^^ help: if this is intentional, prefix it with an underscore: `_reach`
+
+warning: `solid-viewport` (lib) generated 2 warnings (run `cargo fix --lib -p solid-viewport` to apply 2 suggestions)
+warning: `solid-viewport` (lib test) generated 2 warnings (2 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.19s
+     Running unittests src/lib.rs (target/release/build/solid-viewport/92b662f5acc0239d/out/solid_viewport-92b662f5acc0239d)
+
+running 2 tests
+T sketch 10, 4 red
+
+thread 'view::sketch::tests::two_presses_on_one_label_or_outline' (251294403) panicked at crates/viewport/src/view/sketch/tests.rs:1009:5:
+[(false, "moved", Some(true)), (false, "key", Some(true)), (true, "moved", Some(true)), (true, "key", Some(true))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test view::sketch::tests::two_presses_on_one_label_or_outline ... FAILED
+T inspect 5, 3 red
+
+thread 'view::parts::tests::two_presses_inspect_only_the_same_face' (251294402) panicked at crates/viewport/src/view/parts/tests.rs:814:5:
+["face", "body", "key"]
+test view::parts::tests::two_presses_inspect_only_the_same_face ... FAILED
+
+failures:
+
+failures:
+    view::parts::tests::two_presses_inspect_only_the_same_face
+    view::sketch::tests::two_presses_on_one_label_or_outline
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 140 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-viewport --lib`

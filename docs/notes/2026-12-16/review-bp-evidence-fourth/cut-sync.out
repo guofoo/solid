@@ -1,0 +1,24 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/cuts/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.68s
+     Running tests/copykept.rs (target/release/build/solid-model/11ad29fce0625056/out/copykept-11ad29fce0625056)
+
+running 1 test
+test records::a_loss_replaces_stale_records_in_memory_even_before_save ... FAILED
+
+failures:
+
+---- records::a_loss_replaces_stale_records_in_memory_even_before_save stdout ----
+
+thread 'records::a_loss_replaces_stale_records_in_memory_even_before_save' (277112763) panicked at crates/model/tests/copykept/records.rs:266:9:
+assertion `left == right` failed: Sketch repeats
+  left: [2, 3]
+ right: [3]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    records::a_loss_replaces_stale_records_in_memory_even_before_save
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`

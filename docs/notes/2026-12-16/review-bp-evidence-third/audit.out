@@ -1,0 +1,24 @@
+start 283 ends 283 mismatch set()
+missing remote quit []
+head/controls 153
+regular resaves equal 80
+legacy [True, True, True] 10 x 10 x 20 mm, volume 2000 mm3 10 x 10 x 20 mm, volume 2000 mm3 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)
+rename [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall
+side-double [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed), the copy of Mirror 1 (removed) wall
+side-rev [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Locating lugs (removed), copy 2 of Linear Pattern 1 (removed) wall
+solidpick [True, True, True] 60 x 20 x 40 mm, volume 48000 mm3 60 x 20 x 40 mm, volume 48000 mm3 60 x 20 x 40 mm, volume 48000 mm3 1 edge picked: edge at Box 1, copy 3 of Locating lugs (removed) top / Hole 1 (removed) at Point 4, copy 3 of Locating lugs (removed) wall
+entire [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of (owner removed) (removed) wall
+collision [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall
+mirror [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1 (removed) wall
+linear [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 (removed) wall
+linear-fillet [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 (removed) wall
+mirror-fillet [True, True, True] 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 60 x 20 x 40 mm, volume 47849.204 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, the copy of Mirror 1 (removed) wall
+side-count [True, True, True] None 60 x 20 x 40 mm, volume 47698.407 mm3 60 x 20 x 40 mm, volume 47698.407 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall
+side-rows [True, True, True] 40 x 22 x 20 mm, volume 8000 mm3 40 x 22 x 20 mm, volume 8000 mm3 40 x 22 x 20 mm, volume 8000 mm3 1 edge picked: Extrude 1, the copy in row 3, column 2 of Linear Pattern 1 edge (Line 2 / end)
+legacy same returns True both warn True
+rename same returns True both warn True
+collision same returns True both warn True
+entire same returns True both warn True
+side-double same returns True both warn True
+side-rev same returns True both warn True
+solidpick same returns True both warn True

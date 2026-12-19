@@ -1,0 +1,23 @@
+docs/notes/2026-12-05/review-r-work/parts/count-1.solid-refused	NO	This Solid document is damaged: item 3 has an invalid pattern count (must be from 2 to 200).
+docs/notes/2026-12-05/review-r-work/parts/spacing-0.solid-refused	NO	This Solid document is damaged: item 3 has an invalid pattern spacing (must be finite and nonzero).
+docs/notes/2026-12-05/review-r-work/parts/whole-turn-720x3.solid-refused	NO	This Solid document is damaged: item 3 has an invalid pattern angle (must be greater than 0 and at most 360 degrees).
+docs/notes/2026-12-05/review-t-replay-work/parts/explicit-split.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay-work/parts/loss-actual-saved.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay-work/parts/oblique-point-related.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay-work/parts/release-window-saved.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay-work/parts/round-gap-saved.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay-work/parts/version43-refused.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay2-work/parts/authored-repicked.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay2-work/parts/joint-input.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay2-work/parts/repick-two.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay2-work/parts/replace-2-before.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay2-work/parts/replace-8-before.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-t-replay2-work/parts/zero-input.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-u-replay-work/parts/v43.solid-fillet2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-y-replay-work/parts/v43-joint.copy.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-y-replay-work/parts/v43-joint.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-05/review-y-work/parts/shared-w-tangent.solid-trim2	NO	This version of Solid does not read file version 43. Update Solid to open it.
+docs/notes/2026-12-06/review-ab-work/parts-v2/Rface-on.solid.damaged	NO	This Solid document is damaged: item 9 needs a valid name for its picked plane or axis.
+docs/notes/2026-12-06/review-ab-work/parts-v2/Rface-seedsup.solid.damaged	NO	This Solid document is damaged: item 9 needs a valid name for its picked plane or axis.
+docs/notes/2026-12-06/review-ab-work/parts-v2/Rplane-on.solid.damaged	NO	This Solid document is damaged: item 9 needs a valid name for its picked plane or axis.
+docs/notes/2026-12-06/review-ab-work/parts-v2/Rplane-seedsup.solid.damaged	NO	This Solid document is damaged: item 9 needs a valid name for its picked plane or axis.

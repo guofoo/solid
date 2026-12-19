@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -375,7 +375,7 @@
+                 parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+             }
+         }
+-        if let Some(end) = self.entry_end {
++        if let Some(end) = self.entry_end.filter(|_| self.s.file.is_none()) {
+             text = join_status(&[&text, end.words()]);
+             if let Some(parts) = &mut pieces {
+                 parts.after.push(end.words().into());

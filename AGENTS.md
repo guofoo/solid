@@ -17,14 +17,16 @@ Set by the owner on 2026-11-30.
   does not do routine development or routine testing. It keeps the work going without waiting
   for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
   Only a critical decision waits for the owner (decision N-045).
-- **At most five engineers at once** (owner, 2026-12-03, decision N-096): engineers,
-  reviewers and by-hand testers together, with a release check counting as one. Seven to
-  nine at once on this machine's 18 cores made every job two to three times slower. What
-  is waiting waits for a place; nothing running is stopped to make one.
-- **The workers are a mix of Codex agents and Claude subagents** (owner, 2026-12-11,
-  decision N-186, which lifts N-124's stop on Codex and replaces N-184's every worker on
-  Fable 5.2): about half of each within the cap, reached as places come free. No worker
-  runs on Fable 5.2.
+- **Eight workers at once, of three kinds** (owner, 2026-12-18, decision N-438: "use this
+  ratio for the subagent/workers - 2 opus 5.5, 3 codex astra 6.3 and 3 agy neon models"):
+  at most **two Claude subagents on Opus 5.5**, **three Codex agents on `gpt-6.3-astra`**
+  and **three agy agents on Gemini Neon**, engineers, reviewers and by-hand testers
+  together. The architect reads the three numbers as places at once, eight in all; that
+  replaces the five of N-096 (owner, 2026-12-03) and N-404's "every worker is a Codex
+  agent". A whole run the architect starts (a trial merge's tests and demos, a release
+  check) is no agent and still takes a share of the machine. What is waiting waits for a
+  place of its kind; nothing running is stopped to make one. The main session stays the
+  architect.
 - **Each worker's share of the machine is four threads** (decision N-195, 2026-12-12): every
   cargo command a worker runs, the demo and volume scripts included, has
   `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` in its environment. The cap counts
@@ -34,15 +36,17 @@ Set by the owner on 2026-11-30.
 - **How a Codex agent is run** (decisions N-037, N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
   2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,
-  runs the demo scripts and commits on its own branch.
-- **Claude subagents** run Opus 5.5 at high effort or above (decision N-186), and do the
-  same work in the same way. An agent cannot change its model: one started on another
-  model is not resumed, and a fresh agent takes its branch, briefed from its brief, its
-  commits and a note of where it stopped. A review is given to an agent of the other kind than the one that wrote the code
-  where that is possible, and otherwise to an engineer of the same kind who wrote none of
-  it and starts without its author's context.
-- **Codex model**: `gpt-6.3-astra` at high effort or above (owner, 2026-12-11, decision
-  N-186; it replaces `gpt-6.2-sol` and `gpt-6.2-astra`).
+  runs the demo scripts and commits on its own branch. Model: `gpt-6.3-astra` (owner,
+  2026-12-11, decision N-186).
+- **How an agy agent is run** (decision N-438). With the `agy` CLI in print mode
+  (`agy -p`), model `gemini-4-neon-high` or above, in `--mode auto`, each in its own git
+  worktree, as a task the architect can stop. Not with `--dangerously-skip-permissions`
+  and not with `--remote-agent` unless the owner says so. It does what a Codex agent does.
+- **How a Claude subagent is run.** With the architect's Agent tool, on Opus 5.5 at high
+  effort or above, in its own git worktree.
+- **A review is given to an agent who wrote none of the code** and starts without its
+  author's context: a session of its own, never the engineer's resumed, and of another
+  kind than the engineer's where a place of another kind is free.
 - **The kernel is reviewed by the architect.** A change under `vendor/csg_brep` or
   `vendor/csg_brep_model` comes as commits of its own, and the architect reads it, has the
   kernel's tests run and compares the table of volumes (`tools/gate/volumes.txt`) on `main`
@@ -62,8 +66,8 @@ Set by the owner on 2026-11-30.
   one side of it, with a description of the other side.
 - **A repair is reviewed before it merges, and no new feature starts until a review comes
   back clean** (owner, 2026-12-03, decision N-101). A branch that repairs a reviewer's or a
-  tester's finding is read and run, on the branch, by an engineer who did not write it
-  (of the other kind where a place allows), before the architect merges it. What that
+  tester's finding is read and run, on the branch, by an engineer who did not write it,
+  before the architect merges it. What that
   reviewer finds goes back to the same engineer on the same branch. A review is clean
   when it confirms no loss of work and no wrong part or number. Until one is, the batch
   is repairs only. When several branches are ready at once,

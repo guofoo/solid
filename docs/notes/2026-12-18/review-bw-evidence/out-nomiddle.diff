@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -532,7 +532,7 @@
+             // note. A slash in a face description is not a path.
+             let saved = self.s.path.as_deref().and_then(|p| p.to_str()).filter(|p| reply.contains(p))
+                 .or_else(|| reply.strip_prefix("Saved ")?.strip_suffix('.'));
+-            if let Some((path, name)) = saved.and_then(|p| Some((p, p.rsplit_once('/')?.1))) {
++            if let Some((path, name)) = saved.and_then(|p| Some((p, p.rsplit_once('/')?.1))).filter(|_| false) {
+                 let compact = editor_entry::short_name(path, 1 + name.chars().count());
+                 short = reply.replace(path, &compact);
+                 if !fits(&with_end(&short)) {

@@ -1,0 +1,7 @@
+START recovery1 pid 24750 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE recovery1 ask part Checking support edges for Sketch 3. Esc cancels
+STATE recovery1 cancel part Edit Sketch cancelled
+STATE recovery1 warning part Could not write the recovery copy. File exists (os error 17). You can still save your document. Edit Sketch cancelled
+SAVED {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT recovery1 pid 24750 exit 0 gone True

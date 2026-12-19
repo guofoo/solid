@@ -1,0 +1,27 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Front axle mounting plate on the right hand side of the bracket supporting the upper bearings and the cover of the main housing under the outer casing of the truck",
+      "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0},
+      "position": [100.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Circular Pattern 1",
+      "pattern": {"source": 1, "type": "circular", "axis": "y", "center": [0.0, 0.0, 0.0], "angle": 359.9999996, "count": 3},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

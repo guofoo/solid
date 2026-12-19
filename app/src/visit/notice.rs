@@ -29,7 +29,10 @@ impl App {
     pub(crate) fn input_scope<R>(&mut self, cx: &mut Cx, action: impl FnOnce(&mut Self, &mut Cx) -> R) -> R {
         if self.in_input { return action(self, cx); }
         self.in_input = true;
+        let mode = self.click_mode();
         let result = action(self, cx);
+        self.settle_entry(cx);
+        if mode != self.click_mode() { self.change_click_mode(cx); }
         self.in_input = false;
         self.visit_notice = None;
         result

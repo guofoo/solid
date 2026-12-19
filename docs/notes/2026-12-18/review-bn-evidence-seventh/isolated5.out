@@ -1,0 +1,4 @@
+1797644788 17:46:28 private75 cargo test --release --offline -p solid -- ask_ends::wait::press::input::bn_seven --nocapture
+1797644805 17:46:45 private75 status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1500 filtered out; finished in 0.89s']
+private75 []
+private75 restored clean

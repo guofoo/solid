@@ -1,0 +1,13 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.16s
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/e60df2d8786097b2/out/sketch_file_roundtrip-e60df2d8786097b2)
+
+running 6 tests
+test a_same_version_save_and_an_undone_edit_keep_the_original_spelling ... ok
+test a_hand_edited_dimension_repairs_once_and_reports_the_movement ... ok
+test a_typed_revolve_profile_with_a_diameter_and_a_point_ring_stays_put ... ok
+test a_face_rebuild_and_an_unrelated_sketch_edit_leave_the_free_ear_where_it_was ... ok
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 3.91s
+

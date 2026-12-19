@@ -1,0 +1,11 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -814,7 +814,7 @@
+     // down and up, and the draw then moves captures to the new areas.
+     pub(super) fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
+         if matches!(event, Event::MouseDown(_) | Event::MouseMove(_) | Event::MouseUp(_) |
+-            Event::Draw(_) | Event::WindowLostFocus(_))
++            Event::WindowLostFocus(_))
+         {
+             if let Some(mut fingers) = self.deferred_input.mouse.take() {
+                 std::mem::swap(&mut cx.fingers, &mut fingers);

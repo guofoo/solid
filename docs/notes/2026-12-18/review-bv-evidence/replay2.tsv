@@ -1,0 +1,6 @@
+PROMPT	close-back	field=12.34567	saved_pos=[12.34567, 5.0, 0.0]	
+PROMPT	close-undo	field=12.345679	saved_pos=[12.3456789, 5.0, 0.0]	
+PROMPT	dismissed-back	field=12.34567	saved_pos=[12.34567, 5.0, 0.0]	after_cancel=12.34567 status='Position X 12.34567 mm'
+PROMPT	dismissed-undo	field=12.345679	saved_pos=[12.3456789, 5.0, 0.0]	after_cancel=12.345679 status='Close cancelled'
+PROMPT	conflict-back	field=12.34567	saved_pos=[12.34567, 5.0, 0.0]	Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay2
+PROMPT	conflict-undo	field=12.345679	saved_pos=[12.3456789, 5.0, 0.0]	Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay2

@@ -1,0 +1,11 @@
+--- a/app/src/inspect_view.rs
++++ b/app/src/inspect_view.rs
+@@ -122,7 +122,7 @@
+                 self.offset = read_value(text, Quantity::Length)
+                     .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?;
+                 // The receipt says the number as the field shows it (review AS, 6).
+-                format!("Section Offset {} mm", crate::fields::field_number(self.offset))
++                format!("Section Offset {} mm", crate::fields::show_number(self.offset))
+             }
+         })
+     }

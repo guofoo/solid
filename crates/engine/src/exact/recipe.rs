@@ -1,3 +1,5 @@
+mod loft;
+
 use crate::mesh_engine::check_cancelled;
 use crate::approximation::unsupported as explain;
 use crate::{BoolMode, BuildError, Plane3, Solid, P3};
@@ -397,7 +399,7 @@ pub(super) fn lower(
             let start = crate::sections::along(path.frame.position, u, v, path.start);
             let end = crate::sections::along(path.frame.position, u, v, *to);
             let n = profile.frame.axes().2;
-            let height = normal_span(crate::display::sub(end, start), n)?;
+            let height = sweep_span(crate::display::sub(end, start), n)?;
             let offset = crate::display::dot(crate::display::sub(start, profile.frame.position), n);
             let at = std::array::from_fn(|i| profile.frame.position[i] + offset * n[i]);
             let base = child(
@@ -412,81 +414,27 @@ pub(super) fn lower(
             placed(graph, base, at, profile.frame.rotation, [1.; 3])
         }
         Solid::Loft { ref sections } => {
-            let [a, b] = sections.as_slice() else {
-                return Err(explain("an exact loft needs two sections"));
-            };
-            if a.frame.plane != b.frame.plane
-                || a.frame.rotation != b.frame.rotation
-                || a.profile.outlines.len() != 1
-            {
-                return Err(explain("the exact loft needs aligned sections with one outline"));
-            }
-            crate::validate_loft_sections(sections)?;
-            let height = normal_span(
-                crate::display::sub(b.frame.position, a.frame.position),
-                a.frame.axes().2,
-            )?;
-            if a.profile != b.profile {
-                // Each section as the kernel takes it, and which curve of the section's own
-                // outline each of its curves stands for (a circle is its one curve).
-                let section_sketch = |profile: &crate::Profile| {
-                    match profile.outlines.as_slice() {
-                        [crate::Outline::Circle { .. }] => Ok((profile.sketch_cancellable(stop)?, vec![Some(0)])),
-                        [outline] => {
-                            let (rect, sides) = loft_rectangle(outline).ok_or_else(|| explain("these loft sections need triangles"))?;
-                            Ok((g::Sketch::new(vec![rect.shape()?]), sides))
-                        }
-                        _ => Err(unsupported()),
-                    }
-                };
-                if matches!(a.profile.outlines[0], crate::Outline::Circle {..})
-                    != matches!(b.profile.outlines.first(), Some(crate::Outline::Circle {..})) {
-                    return Err(explain("a loft between a round and a straight-sided section uses triangles"));
+            let (first, height, join) = loft::prepare(sections)?;
+            let frame = first.frame;
+            let plane = frame.plane;
+            let base = match join {
+                loft::Join::Prism => child(
+                    graph,
+                    &Solid::Extrude {
+                        profile: first.profile.clone(),
+                        plane,
+                        height,
+                        both: false,
+                    },
+                )?,
+                loft::Join::Skin { sections, sides, turn } => {
+                    if let Some(item) = owner { origins.loft_sides.insert(item, sides); }
+                    let skin = node(graph, Op::Loft { sections, plane: plane.kernel() }, &[])?;
+                    let rotate = crate::plane_axes(plane).2.map(|x| x * turn);
+                    placed(graph, skin, [0.; 3], rotate, plane.kernel_frame_scale())?
                 }
-                if !valid(height.abs()) { return Err(unsupported()); }
-                let plane = a.frame.plane;
-                let (first, sides) = section_sketch(&a.profile)?;
-                // The facade names a side by its curve of the first section as handed to it
-                // here; the names translate that index by this list (N-334).
-                if let Some(item) = owner { origins.loft_sides.insert(item, sides); }
-                let sections = vec![
-                    g::LoftSection {
-                        sketch: first,
-                        at: 0.,
-                        frame: None,
-                    },
-                    g::LoftSection {
-                        sketch: section_sketch(&b.profile)?.0,
-                        at: height,
-                        frame: None,
-                    },
-                ];
-                let loft = node(
-                    graph,
-                    Op::Loft {
-                        sections,
-                        plane: plane.kernel(),
-                    },
-                    &[],
-                )?;
-                return placed(
-                    graph,
-                    loft,
-                    a.frame.position,
-                    a.frame.rotation,
-                    plane.kernel_frame_scale(),
-                );
-            }
-            let base = child(
-                graph,
-                &Solid::Extrude {
-                    profile: a.profile.clone(),
-                    plane: a.frame.plane,
-                    height,
-                    both: false,
-                },
-            )?;
-            placed(graph, base, a.frame.position, a.frame.rotation, [1.; 3])
+            };
+            placed(graph, base, frame.position, frame.rotation, [1.; 3])
         }
         Solid::Revolve {
             ref profile,
@@ -1020,7 +968,7 @@ fn unplaced(mut solid: &Solid) -> &Solid {
     solid
 }
 
-fn normal_span(delta: P3, normal: P3) -> Result<f64, BuildError> {
+fn sweep_span(delta: P3, normal: P3) -> Result<f64, BuildError> {
     let span = crate::display::dot(delta, normal);
     if span.abs() < 1e-8 || (0..3).any(|i| (delta[i] - span * normal[i]).abs() > 1e-10) {
         return Err(explain("the path between sections is not perpendicular to the sketch"));

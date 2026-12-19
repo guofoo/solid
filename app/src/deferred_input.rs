@@ -490,7 +490,7 @@ impl App {
                         return;
                     }
                 }
-                let actions = cx.capture_actions(|cx| self.dispatch_on_window(cx, &event));
+                let actions = cx.capture_actions(|cx| self.dispatch_window_event(cx, &event));
                 if !actions.is_empty() {
                     self.apply_actions(cx, &actions);
                 } else if !drawing && matches!(&event, Event::A11yAction(action) if matches!(action.action,

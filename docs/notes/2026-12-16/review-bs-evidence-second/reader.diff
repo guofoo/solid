@@ -1,0 +1,8 @@
+--- a/crates/viewport/src/view/drag.rs
++++ b/crates/viewport/src/view/drag.rs
+@@ -663,3 +663,5 @@
+         assert!(matches!(actions.as_slice(), [ViewportAction::RotateBy { axis: 0, degrees: 90.0 }, ViewportAction::DragEnd]));
+     }
+ }
++
++fn reviewer_extra(taps: u32) -> bool { taps == 2 }

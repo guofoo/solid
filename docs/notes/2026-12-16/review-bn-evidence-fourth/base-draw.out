@@ -1,0 +1,37 @@
+base-Lineret {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Lineret {'step': 'typed', 'bar': 'Segment 12 mm, horizontal, 1 corner. The typed size is used; empty the Size field to place the point on Circle 12, at (-20, -19)', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '12'}
+base-Lineret {'step': 'made', 'bar': 'Segment 3 mm, horizontal, 2 corners. The point goes on Circle 12, at (-20, -19); hold Alt to place it free', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Lineret {'step': 'after', 'bar': 'Kept as an open path. An outline must be closed to extrude', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Lineret saved Saved <file> [[('length', 12.0)]]
+base-Lineret created [{'id': 65, 'number': 2, 'type': 'line', 'a': 66, 'b': 67, 'drawing': True}] [{'id': 66, 'at': [-35.0, -19.0]}, {'id': 67, 'at': [-23.0, -19.0]}] [{'id': 2, 'type': 'horizontal', 'curve': 65}, {'id': 3, 'number': 1, 'type': 'length', 'curve': 65, 'value': 12.0}]
+base-Lineclick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Lineclick {'step': 'typed', 'bar': 'Segment 12 mm, horizontal, 1 corner. The typed size is used; empty the Size field to place the point on Circle 12, at (-20, -19)', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '12'}
+base-Lineclick {'step': 'made', 'bar': '2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Lineclick {'step': 'after', 'bar': 'Kept as an open path. An outline must be closed to extrude', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Lineclick saved Saved <file> [[('length', 12.0)]]
+base-Lineclick created [{'id': 65, 'number': 2, 'type': 'line', 'a': 66, 'b': 67, 'drawing': True}] [{'id': 66, 'at': [-35.0, -19.0]}, {'id': 67, 'at': [-23.0, -19.0]}] [{'id': 2, 'type': 'horizontal', 'curve': 65}, {'id': 3, 'number': 1, 'type': 'length', 'curve': 65, 'value': 12.0}]
+base-Circleret {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Circleret {'step': 'typed', 'bar': 'Circle diameter 12 mm', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '12'}
+base-Circleret {'step': 'made', 'bar': 'Outline added: 1 diameter dimension', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Circleret {'step': 'after', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Circleret saved Saved <file> [[('diameter', 12.0)]]
+base-Circleret created [{'id': 65, 'number': 64, 'type': 'circle', 'center': 66, 'radius': 6.0}] [{'id': 66, 'at': [-35.0, -19.0]}] [{'id': 2, 'number': 1, 'type': 'diameter', 'curve': 65, 'value': 12.0}]
+base-Circleclick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Circleclick {'step': 'typed', 'bar': 'Circle diameter 12 mm', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '12'}
+base-Circleclick {'step': 'made', 'bar': 'Outline added: 1 diameter dimension', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Circleclick {'step': 'after', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Circleclick saved Saved <file> [[('diameter', 12.0)]]
+base-Circleclick created [{'id': 65, 'number': 64, 'type': 'circle', 'center': 66, 'radius': 6.0}] [{'id': 66, 'at': [-35.0, -19.0]}] [{'id': 2, 'number': 1, 'type': 'diameter', 'curve': 65, 'value': 12.0}]
+base-Rectangleret {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Rectangleret {'step': 'typed', 'bar': 'Rectangle 12 x 7 mm. The typed size is used; empty the Size field to place the point on Circle 21, at (-20, -11)', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '4..4', 'size': '12 7'}
+base-Rectangleret {'step': 'made', 'bar': 'Outline added: 2 horizontal, 2 vertical', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Rectangleret {'step': 'after', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Rectangleret saved Saved <file> [[('length', 12.0), ('length', 7.0)]]
+base-Rectangleret created [{'id': 65, 'number': 2, 'type': 'line', 'a': 66, 'b': 67}, {'id': 66, 'number': 3, 'type': 'line', 'a': 67, 'b': 68}, {'id': 67, 'number': 4, 'type': 'line', 'a': 68, 'b': 69}, {'id': 68, 'number': 5, 'type': 'line', 'a': 69, 'b': 66}] [{'id': 66, 'at': [-35.0, -19.0]}, {'id': 67, 'at': [-23.0, -19.0]}, {'id': 68, 'at': [-23.0, -12.0]}, {'id': 69, 'at': [-35.0, -12.0]}] [{'id': 2, 'type': 'horizontal', 'curve': 65}, {'id': 3, 'type': 'vertical', 'curve': 66}, {'id': 4, 'type': 'horizontal', 'curve': 67}, {'id': 5, 'type': 'vertical', 'curve': 68}, {'id': 6, 'number': 1, 'type': 'length', 'curve': 65, 'value': 12.0}, {'id': 7, 'number': 2, 'type': 'length', 'curve': 66, 'value': 7.0}]
+base-Rectangleclick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Rectangleclick {'step': 'typed', 'bar': 'Rectangle 12 x 7 mm. The typed size is used; empty the Size field to place the point on Circle 21, at (-20, -11)', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '4..4', 'size': '12 7'}
+base-Rectangleclick {'step': 'made', 'bar': 'Outline added: 2 horizontal, 2 vertical', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Rectangleclick {'step': 'after', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+base-Rectangleclick saved Saved <file> [[('length', 12.0), ('length', 7.0)]]
+base-Rectangleclick created [{'id': 65, 'number': 2, 'type': 'line', 'a': 66, 'b': 67}, {'id': 66, 'number': 3, 'type': 'line', 'a': 67, 'b': 68}, {'id': 67, 'number': 4, 'type': 'line', 'a': 68, 'b': 69}, {'id': 68, 'number': 5, 'type': 'line', 'a': 69, 'b': 66}] [{'id': 66, 'at': [-35.0, -19.0]}, {'id': 67, 'at': [-23.0, -19.0]}, {'id': 68, 'at': [-23.0, -12.0]}, {'id': 69, 'at': [-35.0, -12.0]}] [{'id': 2, 'type': 'horizontal', 'curve': 65}, {'id': 3, 'type': 'vertical', 'curve': 66}, {'id': 4, 'type': 'horizontal', 'curve': 67}, {'id': 5, 'type': 'vertical', 'curve': 68}, {'id': 6, 'number': 1, 'type': 'length', 'curve': 65, 'value': 12.0}, {'id': 7, 'number': 2, 'type': 'length', 'curve': 66, 'value': 7.0}]

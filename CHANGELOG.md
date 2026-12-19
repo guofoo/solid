@@ -238,14 +238,35 @@ whatever another button does.
 - Section, and the Mirror, Plane and Delete questions, still bring a bar of their
   own under the toolbars and move the view down by its rows, as before.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343, N-348, N-360)
+**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403, N-414, N-429, N-452)
 
-When a sketch follows edges of the part and you open Edit Sketch right after opening the
-file or changing the part, the sketch is checked against the part first. The toolbar's hint
-says “Checking support edges” and Properties says “updating...” in place of figures. An input
-that would change the sketch during the check is refused whole, with “Checking support edges:
-the sketch can be changed when they are checked”, and the same input after the check does what
-it does when you wait. This holds in these cases, on the reviewers' part:
+Press Edit Sketch as soon as you open a file or change a part. If the sketch needs its
+edges checked, you stay in the part and the bar names the sketch. You can still turn the
+part, zoom or save. Pressing Edit Sketch again asks just once. Escape cancels. Selecting
+something else, changing the part, switching tools or opening another file ends the
+request. Edit points on a Hole waits the same way.
+
+The bar says which sketch is waiting until the wait ends. Start another tool and
+the bar tells you what to do with it and why Edit Sketch was cancelled. Escape
+closes a menu first, then puts back any text you were changing. Each takes one
+press. With neither in the way, Escape cancels Edit Sketch. If you're saving,
+the save goes ahead. The bar says “Edit Sketch cancelled” beside the save result
+or a message about the build, until your next action. In a narrow window a long
+path shortens in the middle so you can still read the file name and the cancellation.
+
+The sketch opens when its answer is ready and you've finished what you were doing.
+If a feature failed and the part was rebuilt without it, the sketch checks the
+edges of that rebuilt part, even if you cancelled Edit Sketch and asked again
+after the rebuild. A click you started in the part belongs to the part.
+The first click after entering or leaving a sketch always starts fresh. If the
+rows move under the pointer, a second click on another row selects it once.
+Double-click the same row or name to edit it. On the reviewers' part the first distance is 22.5 mm, the diameter across the
+centreline is 75 mm and releasing the reference leaves a solid of 3600 mm³.
+
+Inside a sketch an Undo or Redo can still start another check. While that check runs,
+the toolbar says “Checking support edges” and Properties says “updating...” in place of
+figures. An input that would change the sketch is refused with “Checking support edges:
+the sketch can be changed when they are checked”. The following checks cover that wait.
 
 - A pick that a relation is waiting for. Horizontal waiting, Line 7 clicked during the check
   and Line 10 after it makes Line 10 alone horizontal, as waiting does (an earlier build of
@@ -280,12 +301,31 @@ so Edit Sketch on it changes nothing and says “Roll forward to change Sketch 3
 edges are checked when it is built”. On v0.34.5 a distance added there took the file's place
 for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
 
-This way of waiting, which refuses input while the check runs, is being replaced: the next
-design opens the sketch for editing only once the check has answered (decision N-373). Until
-then the gaps below stay as they are.
-
 **Still open in Edit Sketch while the part's edges are being checked**
 
+- If a feature anywhere in the file has failed and was left out, the first Edit Sketch
+  on a sketch that follows edges checks those edges once more than it needs to, also
+  when the failed feature is on another body. The bar says “Checking support edges”
+  for a moment and the sketch then opens as usual. It happens once per sketch after
+  opening the file, and once more after a later failure. What is saved is right.
+- In a narrow window, when a save to another path fails while Edit Sketch is being
+  cancelled, the bar says that it could not save and where, but the reason can be cut
+  short (“Permission…”). A failed Save of the open file keeps its reason at every
+  width. (Seen with a made reply; Save As itself was not pressed.)
+- In a narrow window, when a sketch's own notice is all the bar has to say beside
+  “Edit Sketch cancelled”, the notice is cut short and the bar does not add “The rest
+  is in Properties”. The whole notice is in Properties.
+- A long name or path shortened in its middle can be cut inside an emoji or an
+  accented letter.
+- After a Fillet on one named edge or a Shell fails and the part is rebuilt
+  without it, Release Reference can say “The edit changed more than this sketch,
+  and was not made”. Nothing changes and the reference stays. Changing the part's
+  size first lets you release the reference.
+
+- If the worker checking the edges stops, Edit Sketch can keep waiting in the part.
+  Escape cancels the request. There is no Retry button.
+- Once inside, Undo and Redo still make a sketch that follows edges wait, even if you
+  changed only the sketch. While it waits, inputs that would change it are still refused.
 - A click or a key that is refused during the check can change which later click counts as
   a double click. With Dimension in hand, a dimension's Value box can open on a single click
   after the check, or need one click more than usual. Nothing is written until you type into
@@ -293,8 +333,6 @@ then the gaps below stay as they are.
 - Text put into a field by an accessibility "set value" (or the remote control's `ui type`)
   just after Undo, while Undo still has the focus, can be replaced by the old value when the
   check answers. Typing at the keyboard keeps it; read the field back before you press Return.
-- Every Undo and Redo in a sketch that follows the part's edges makes it wait for the check
-  again, also when only the sketch was edited.
 - A text written into a second field by the remote control's `ui type` while a value is in
   hand shows until the panel is refreshed; the value in hand stays and is taken after the
   check. A click or Tab into that field does not do it.
@@ -314,6 +352,38 @@ then the gaps below stay as they are.
 - Edit Sketch also waits after a change that comes later in the tree than the sketch (a Hole
   added after it, a depth changed on the Extrude made from it). The wait ends with that
   check; nothing is lost or refused for good.
+
+**Loft between sketches on different grids** (`loftflip1`, decision N-363)
+
+Two parallel sketches can now make the same exact Loft when one grid is turned, faces
+the other way or starts off to one side. This includes a sketch on Top and a Plane
+above Top, and a Plane made from the back of a part. Two circles of diameter 16 and
+30 mm, 40 mm apart, give 17132.152 mm³. A Plane or a new sketch can use either cap.
+A sketch saved as fixed stays fixed.
+
+- An exact Loft can join two circles, two rectangles with parallel sides, or identical
+  outlines directly in line. A new pair starts at the lower coordinate along the main
+  axis perpendicular to the sketches. A saved Loft keeps its section order.
+- Three or more sections, a circle to a rectangle, rectangles whose sides are not
+  parallel (a quarter turn is exact; 45 degrees is not), and slots or D shapes of
+  different sizes or shifted out of line still give approximate bodies. Properties
+  says why.
+
+**Still open** (Loft between sketches)
+
+- When two sketches are picked for a new Loft before the app has checked what each of
+  them stands on (right after a file opens, or right after a change upstream), the
+  order of the two sections can come out the other way round than for the same picks
+  a moment later. The body and its volume are the same; which cap is the first
+  section's, and so the names of the sides, follow the order (`loftorder1`, N-398).
+- A finish on a body that is still approximate (a Loft from a circle to a rectangle,
+  or of three sections) can show a volume with more digits than it holds: a Shell on
+  an approximate Loft read "about 5738.99 mm³" where the exact build of the same shape
+  gives 5012.094. And a Chamfer on an approximate body is cut with the same setback
+  on both faces, where on an exact body the setback follows the angle between them,
+  so one saved Chamfer is two slightly different shapes by whether its body is exact
+  (10891.782 against 10888.945 mm³ on a tapered block). As before this change
+  (`aboutdigits1`, N-400).
 
 **A Loft's sides have names** (`loftnames1`, decisions N-315, N-319, N-349)
 
@@ -408,8 +478,8 @@ two flat end faces are its section caps, as before.
   AL's `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³ without a word;
   once its edge is picked again, the same move says "no longer ends at the side of Loft 1
   along Line 4".
-- A Loft whose sections are picked in another order names its sides from the other first
-  section: a reference to one of its sides is then said to be gone.
+- Changing a stored Loft's first section changes the side names. A reference to a side
+  of the old first section is then said to be gone.
 - A pick on a Loft's side saved by v0.34.4 or before was kept as a point, and it stays a
   point until picked again: when the Loft moves, a Fillet held by its point can land on
   another edge (in a 10 × 10 × 20 Loft moved 10 mm, the filleted body's centre goes from

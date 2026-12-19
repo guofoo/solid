@@ -1,0 +1,36 @@
+START rim-toolbar pid 58029 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected centreline. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM toolbar 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rim-toolbar pid 58029 exit 0 gone True
+START rim-row pid 58075 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected centreline. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM row 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rim-row pid 58075 exit 0 gone True
+START rim-name pid 58115 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected centreline. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM name 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rim-name pid 58115 exit 0 gone True
+START rim-sketch pid 58158 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected centreline. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM sketch 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rim-sketch pid 58158 exit 0 gone True
+START rim-feature pid 58202 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected centreline. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM feature 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rim-feature pid 58202 exit 0 gone True
+START rim-points pid 58244 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Point added: 1 coincident FIELDS: [('name', 'Sketch 1')]
+RIM points 10 {'id': 10, 'at': [0.0, 1.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rim-points pid 58244 exit 0 gone True

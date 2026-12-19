@@ -1,0 +1,8 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.31s
+     Running unittests src/lib.rs (target/release/build/solid-model/91002dedc662bc0e/out/solid_model-91002dedc662bc0e)
+
+running 1 test
+test document::a_way_not_yet_written::a_row_taken_out_by_a_way_not_yet_written_keeps_its_copys_words ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.06s
+

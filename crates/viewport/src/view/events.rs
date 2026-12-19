@@ -142,7 +142,7 @@ impl Widget for SolidViewport {
         let heard = if let Event::MouseDown(m) = event { Some(self.state.count_press(m.time, m.abs)) } else { None };
         if matches!(event, Event::KeyDown(_) | Event::A11yAction(_) | Event::Scroll(_))
             || matches!(event, Event::MouseDown(m) if !self.area.rect(cx).contains(m.abs)) {
-            self.state.last_click_body = None;
+            self.state.last_target = None;
         }
         let uid = self.uid;
         match event.hits(cx, self.area) {

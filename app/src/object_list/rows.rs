@@ -38,8 +38,9 @@ impl ObjectListRef {
         inner.view.redraw(cx);
     }
 
-    pub fn name_double_clicked(&self, id: u64) -> bool {
-        self.borrow_mut().is_some_and(|mut list| list.double_pressed.take() == Some(id))
+    pub fn name_press_count(&self, id: u64) -> u32 {
+        self.borrow_mut().and_then(|mut list| list.name_press.take())
+            .filter(|&(row, _)| row == id).map_or(1, |(_, count)| count)
     }
 
     /// The item shown in row `index`.

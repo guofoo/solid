@@ -279,6 +279,17 @@ fn draft(app: &mut App, act_kind: Act, refuse: bool) {
     }
 }
 
+// The worker helper drains the mailbox directly. Give the window the
+// dispatch boundary too, after any Save and the full queue of held input.
+fn answered(cx: &mut Cx, app: &mut App) {
+    settle(cx, app);
+    crate::tests::wait_for_file(cx, app);
+    if app.s.entry.is_some() {
+        use makepad_widgets::{AppMain, Event};
+        app.handle_event(cx, &Event::Signal);
+    }
+}
+
 fn compare(case: Case, act_kind: Act, refuse: bool, source: &str, other: ItemId) {
     let run = |here: bool| {
         let (mut cx, mut app, id) = open();
@@ -306,8 +317,7 @@ fn compare(case: Case, act_kind: Act, refuse: bool, source: &str, other: ItemId)
         if !here {
             assert_eq!(status(&cx, &app), "Solving sketch", "{label}");
         }
-        settle(&mut cx, &mut app);
-        crate::tests::wait_for_file(&mut cx, &mut app);
+        answered(&mut cx, &mut app);
         let words = status(&cx, &app).replace(&*path.to_string_lossy(), "<file>");
         assert_eq!(
             closework::WINDOW_COMMITS.get(),

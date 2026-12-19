@@ -1,0 +1,211 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.14s
+     Running unittests src/main.rs (target/release/build/solid/b000f5b085c8ef3a/out/solid-b000f5b085c8ef3a)
+
+running 1 test
+reply kinds [Model(Display), Model(Nested), Model(History), File("Save"), File("Open"), File("Import"), Rebuild("Rebuild"), Rebuild("RebuildSelected"), Writer("status"), Writer("field_answer"), Writer("cue_status"), Writer("replace_receipt"), Writer("hole_status_ready"), Writer("receipt"), Writer("build_status"), Writer("show_edit_status"), Writer("compose_status"), Writer("show_status"), Writer("show_status_keeping")]
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 76 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels. The display worker stopped
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Document Model(Display) before false
+  left: "New document. The display worker stopped"
+ right: "New document. The display worker stopped. Edit Sketch cancelled. The document changed"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+BAR RED Document Model(Display) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Document Model(Nested) before false
+  left: "New document. The nested worker stopped"
+ right: "New document. The nested worker stopped. Edit Sketch cancelled. The document changed"
+BAR RED Document Model(Nested) before false
+[bar-longest] 143 chars, 1 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge. A 20 mm fillet needs 20 mm
+[bar-longest] 184 chars, 2 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1
+[bar-longest] 193 chars, 2 lines at 1320: New document. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1. Edit Sketch cancelled. The document changed
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Document Rebuild("Rebuild") before false
+  left: "New document. The display worker stopped"
+ right: "New document. The display worker stopped. Edit Sketch cancelled. The document changed"
+BAR RED Document Rebuild("Rebuild") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Document Rebuild("RebuildSelected") before false
+  left: "New document. The display worker stopped"
+ right: "New document. The display worker stopped. Edit Sketch cancelled. The document changed"
+BAR RED Document Rebuild("RebuildSelected") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Document Writer("build_status") before false
+  left: "New document. The display worker stopped"
+ right: "New document. The display worker stopped. Edit Sketch cancelled. The document changed"
+BAR RED Document Writer("build_status") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Edited Model(Display) before false
+  left: "Renamed to Base. The display worker stopped"
+ right: "Renamed to Base. The display worker stopped. Edit Sketch cancelled. The part was edited"
+BAR RED Edited Model(Display) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Edited Model(Nested) before false
+  left: "Renamed to Base. The nested worker stopped"
+ right: "Renamed to Base. The nested worker stopped. Edit Sketch cancelled. The part was edited"
+BAR RED Edited Model(Nested) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Edited Rebuild("Rebuild") before false
+  left: "Renamed to Base. The display worker stopped"
+ right: "Renamed to Base. The display worker stopped. Edit Sketch cancelled. The part was edited"
+BAR RED Edited Rebuild("Rebuild") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Edited Rebuild("RebuildSelected") before false
+  left: "Renamed to Base. The display worker stopped"
+ right: "Renamed to Base. The display worker stopped. Edit Sketch cancelled. The part was edited"
+BAR RED Edited Rebuild("RebuildSelected") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Edited Writer("build_status") before false
+  left: "Renamed to Base. The display worker stopped"
+ right: "Renamed to Base. The display worker stopped. Edit Sketch cancelled. The part was edited"
+BAR RED Edited Writer("build_status") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Tool Model(Display) before false
+  left: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped"
+ right: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped. Edit Sketch cancelled. Another tool is active"
+BAR RED Tool Model(Display) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Tool Model(Nested) before false
+  left: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The nested worker stopped"
+ right: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The nested worker stopped. Edit Sketch cancelled. Another tool is active"
+BAR RED Tool Model(Nested) before false
+[bar-longest] 263 chars, 2 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Tool Rebuild("Rebuild") before false
+  left: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped"
+ right: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped. Edit Sketch cancelled. Another tool is active"
+BAR RED Tool Rebuild("Rebuild") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Tool Rebuild("RebuildSelected") before false
+  left: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped"
+ right: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped. Edit Sketch cancelled. Another tool is active"
+BAR RED Tool Rebuild("RebuildSelected") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Tool Writer("build_status") before false
+  left: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped"
+ right: "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The display worker stopped. Edit Sketch cancelled. Another tool is active"
+BAR RED Tool Writer("build_status") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Selection Model(Display) before false
+  left: "Selected Box 1. The display worker stopped"
+ right: "Selected Box 1. The display worker stopped. Edit Sketch cancelled. The selection changed"
+BAR RED Selection Model(Display) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Selection Model(Nested) before false
+  left: "Selected Box 1. The nested worker stopped"
+ right: "Selected Box 1. The nested worker stopped. Edit Sketch cancelled. The selection changed"
+BAR RED Selection Model(Nested) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Selection Rebuild("Rebuild") before false
+  left: "Selected Box 1. The display worker stopped"
+ right: "Selected Box 1. The display worker stopped. Edit Sketch cancelled. The selection changed"
+BAR RED Selection Rebuild("Rebuild") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Selection Rebuild("RebuildSelected") before false
+  left: "Selected Box 1. The display worker stopped"
+ right: "Selected Box 1. The display worker stopped. Edit Sketch cancelled. The selection changed"
+BAR RED Selection Rebuild("RebuildSelected") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Selection Writer("build_status") before false
+  left: "Selected Sketch 1. The display worker stopped"
+ right: "Selected Sketch 1. The display worker stopped. Edit Sketch cancelled. The selection changed"
+BAR RED Selection Writer("build_status") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Escape Model(Display) before false
+  left: "The display worker stopped"
+ right: "The display worker stopped. Edit Sketch cancelled"
+BAR RED Escape Model(Display) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Escape Model(Nested) before false
+  left: "The nested worker stopped"
+ right: "The nested worker stopped. Edit Sketch cancelled"
+BAR RED Escape Model(Nested) before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Escape Rebuild("Rebuild") before false
+  left: "The display worker stopped"
+ right: "The display worker stopped. Edit Sketch cancelled"
+BAR RED Escape Rebuild("Rebuild") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Escape Rebuild("RebuildSelected") before false
+  left: "The display worker stopped"
+ right: "The display worker stopped. Edit Sketch cancelled"
+BAR RED Escape Rebuild("RebuildSelected") before false
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:234:5:
+assertion `left == right` failed: Escape Writer("build_status") before false
+  left: "The display worker stopped"
+ right: "The display worker stopped. Edit Sketch cancelled"
+BAR RED Escape Writer("build_status") before false
+E replies 190, 25 red
+
+thread 'editor_entry::tests::endings::every_end_with_every_bar_reply' (264950166) panicked at app/src/editor_entry/tests/endings.rs:257:5:
+[(Document, Model(Display), false), (Document, Model(Nested), false), (Document, Rebuild("Rebuild"), false), (Document, Rebuild("RebuildSelected"), false), (Document, Writer("build_status"), false), (Edited, Model(Display), false), (Edited, Model(Nested), false), (Edited, Rebuild("Rebuild"), false), (Edited, Rebuild("RebuildSelected"), false), (Edited, Writer("build_status"), false), (Tool, Model(Display), false), (Tool, Model(Nested), false), (Tool, Rebuild("Rebuild"), false), (Tool, Rebuild("RebuildSelected"), false), (Tool, Writer("build_status"), false), (Selection, Model(Display), false), (Selection, Model(Nested), false), (Selection, Rebuild("Rebuild"), false), (Selection, Rebuild("RebuildSelected"), false), (Selection, Writer("build_status"), false), (Escape, Model(Display), false), (Escape, Model(Nested), false), (Escape, Rebuild("Rebuild"), false), (Escape, Rebuild("RebuildSelected"), false), (Escape, Writer("build_status"), false)]
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... FAILED
+
+failures:
+
+failures:
+    editor_entry::tests::endings::every_end_with_every_bar_reply
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1451 filtered out; finished in 22.37s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,967 @@
+app/src/export/seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+app/src/export/seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+app/src/export/seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/builds-as-tag/f1c-extruded-on-the-tag.solid	2	Extrude 1	ERR	Two sides of the outline overlap.	false
+crates/model/tests/fixtures/review-missing-line.solid	3	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	8	Union 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	9	Hole 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	10	Hole 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	12	Extrude 4	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	13	Cut 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	14	Fillet 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+crates/model/tests/refgone/old-after.solid	3	Chamfer 1	ERR	Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/C-on.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-on.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-on.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-on.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-on.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-on.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/C-on.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/L-on.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-on.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-on.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-on.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-on.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-on.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/L-on.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/M-on.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-on.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-on.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-on.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-on.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-on.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/M-on.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	31	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+crates/model/tests/seed_off/review_ab/none.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/none.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/none.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/none.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/none.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+crates/model/tests/seed_off/review_ab/none.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+crates/model/tests/seed_off/review_ab/none.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+crates/model/tests/step_seams/lever-firstround.solid	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__crates__model__tests__fixtures__review-missing-line.solid.after	3	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__crates__model__tests__fixtures__review-missing-line.solid.before	3	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.after	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.after	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.after	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.after	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.after	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.after	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.before	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.before	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.before	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.before	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.before	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-delete-only.solid.before	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.after	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.after	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.after	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.after	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.after	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.after	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.before	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.before	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.before	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.before	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.before	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-03__by-hand-8__parts__plate-repair.solid.before	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__lever-built.solid.after	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__lever-built.solid.before	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.after	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.after	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.after	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.after	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.after	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.after	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.before	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.before	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.before	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.before	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.before	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-delonly-rib-unmarked.solid.before	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.after	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.after	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.after	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.after	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.after	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.after	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.before	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.before	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.before	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.before	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.before	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate-repaired.solid.before	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.after	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.after	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.after	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.after	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.after	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.after	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.before	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.before	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.before	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.before	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.before	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__plate.solid.before	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__rs-lever-built.solid.after	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__rs-lever-built.solid.before	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.after	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.after	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.after	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.after	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.after	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.after	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.before	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.before	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.before	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.before	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.before	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/exact1-probes/tight-out/private__tmp__claude-501__s__283008210176__scratchpad__exact1__copy__docs__notes__2026-12-04__by-hand-9__parts__up.solid.before	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	8	Hole 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	13	Cut 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	16	Cut 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid-delete4	24	Cut 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	8	Hole 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	13	Cut 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	16	Cut 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-after.solid.open.solid-delete4	24	Cut 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	8	Hole 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	13	Cut 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	16	Cut 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E1-redo.solid-delete4	24	Cut 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	6	Extrude 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	7	Union 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	8	Hole 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	9	Mirror 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	10	Mirror 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	12	Extrude 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	13	Cut 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	15	Extrude 4	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	16	Cut 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	17	Chamfer 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	18	Hole 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	23	Extrude 5	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid-delete4	24	Cut 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	6	Extrude 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	7	Union 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	8	Hole 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	9	Mirror 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	10	Mirror 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	12	Extrude 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	13	Cut 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	15	Extrude 4	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	16	Cut 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	17	Chamfer 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	18	Hole 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	23	Extrude 5	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-after.solid.open.solid-delete4	24	Cut 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	6	Extrude 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	7	Union 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	8	Hole 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	9	Mirror 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	10	Mirror 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	12	Extrude 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	13	Cut 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	15	Extrude 4	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	16	Cut 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	17	Chamfer 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	18	Hole 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	23	Extrude 5	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E3-redo.solid-delete4	24	Cut 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	8	Hole 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	13	Cut 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	16	Cut 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid-delete4	24	Cut 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	8	Hole 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	13	Cut 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	16	Cut 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/E5-after.solid.open.solid-delete4	24	Cut 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid.open.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid.open.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid.open.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid.open.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid.open.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-after.solid.open.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-redo.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/P1-redo.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-redo.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-redo.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-redo.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P1-redo.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid-delete4	12	Cut 1	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid-delete4	13	Fillet 1	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid.open.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid.open.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid.open.solid-delete4	12	Cut 1	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-after.solid.open.solid-delete4	13	Fillet 1	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-redo.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/P2-redo.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-redo.solid-delete4	12	Cut 1	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/P2-redo.solid-delete4	13	Fillet 1	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	6	Extrude 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	7	Union 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	8	Hole 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	9	Mirror 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	10	Mirror 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	12	Extrude 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	13	Cut 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	15	Extrude 4	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	16	Cut 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	17	Chamfer 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	18	Hole 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	23	Extrude 5	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/e3.solid-delete4	24	Cut 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid.open.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid.open.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid.open.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid.open.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid.open.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1-saved.solid.open.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/m1.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m1.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m2.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/m2.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m2.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m2.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m2.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m2.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m3.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/m3.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m3.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m3.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m3.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/m3.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/plate-delonly-rib-unmarked.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/plate-delonly-rib-unmarked.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/plate-delonly-rib-unmarked.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/plate-delonly-rib-unmarked.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/plate-delonly-rib-unmarked.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/plate-delonly-rib-unmarked.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2scratchpad.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2scratchpad.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2scratchpad.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2scratchpad.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2scratchpad.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2scratchpad.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2target.solid-delete4	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2target.solid-delete4	9	Hole 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2target.solid-delete4	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2target.solid-delete4	12	Cut 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2target.solid-delete4	13	Fillet 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S2target.solid-delete4	14	Chamfer 1	ERR	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	8	Hole 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	13	Cut 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	16	Cut 2	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S4scratchpad.solid-delete4	24	Cut 3	ERR	Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	6	Extrude 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	7	Union 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	8	Hole 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	9	Mirror 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	10	Mirror 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	12	Extrude 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	13	Cut 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	15	Extrude 4	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	16	Cut 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	17	Chamfer 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	18	Hole 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	23	Extrude 5	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5scratchpad.solid-delete4	24	Cut 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	6	Extrude 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	7	Union 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	8	Hole 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	9	Mirror 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	10	Mirror 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	12	Extrude 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	13	Cut 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	15	Extrude 4	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	16	Cut 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	17	Chamfer 1	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	18	Hole 2	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	23	Extrude 5	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-aa-work/parts/s5-S5target.solid-delete4	24	Cut 3	ERR	Sketch 2: the inner face of Shell 1 (removed) is gone. Pick a flat face.	false
+docs/notes/2026-12-05/review-r-replay5-work/parts/nest-mir-fail.solid-holes6	2	Feature 2	ERR	The triangle model could not verify the 15 mm fillet.	false
+docs/notes/2026-12-05/review-r-replay5-work/parts/nest-mir-fail.solid-holes6	3	Feature 3	ERR	The triangle model could not verify the 15 mm fillet.	false
+docs/notes/2026-12-05/review-r-replay5-work/parts/nest-pat-fail.solid-holes6	2	Feature 2	ERR	The triangle model could not verify the 15 mm fillet.	true
+docs/notes/2026-12-05/review-r-replay5-work/parts/nest-pat-fail.solid-holes6	3	Feature 3	ERR	The triangle model could not verify the 15 mm fillet.	false
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--10.1.solid	2	Hole 1	ERR	The face is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--10.1.solid	3	Row 3	ERR	Hole 1: The face is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-2.1.solid	2	Hole 1	ERR	The face is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-2.1.solid	3	Row 3	ERR	Hole 1: The face is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-r-work/parts/legacy-plate1-2.1.solid	2	Hole 1	ERR	The face is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-r-work/parts/legacy-plate1-2.1.solid	3	Row 3	ERR	Hole 1: The face is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/designer-resized-branch.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 2 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	8	Union 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	9	Hole 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	10	Hole 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	12	Extrude 4	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	13	Cut 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-6.solid-fillet2	14	Fillet 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	8	Union 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	9	Hole 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	10	Hole 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	12	Extrude 4	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	13	Cut 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-7.solid-fillet2	14	Fillet 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	8	Union 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	9	Hole 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	10	Hole 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	12	Extrude 4	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	13	Cut 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-across-1e-8.solid-fillet2	14	Fillet 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	8	Union 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	9	Hole 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	10	Hole 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	12	Extrude 4	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	13	Cut 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-7.solid-fillet2	14	Fillet 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	8	Union 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	9	Hole 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	10	Hole 2	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	12	Extrude 4	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	13	Cut 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/hair-along-1e-8.solid-fillet2	14	Fillet 1	ERR	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/rf-lever-built.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/rf-lever-firstround.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/rf-lever-firstround2.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-replay-work/parts/rf-lever-v44.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 2 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/hand/b-bytes-built/doc.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/hand/branch/lever.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 2 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/hand/main-newnames/doc.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 2 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/hand/main-orignames/doc.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/hand/main-resave/doc.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/hand/main/lever.solid-fillet2	14	Fillet 1	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-u-work/probes/branch-saved-original-sizes.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/probes/branch-saved-resized.solid-fillet2	14	Fillet 1	ERR	The wall of Extrude 3 is 2 mm high beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-05/review-u-work/probes/main-saved-resized.solid-fillet2	14	Fillet 1	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-05/review-w-work/parts/concentric.solid	3	Feature 3	ERR	The hole axis no longer meets the body.	false
+docs/notes/2026-12-05/review-w-work/parts/opposed-1e-5.solid	3	Feature 3	ERR	The hole axis no longer meets the body.	false
+docs/notes/2026-12-05/review-w-work/parts/opposed-3e-5.solid	3	Feature 3	ERR	The hole axis no longer meets the body.	false
+docs/notes/2026-12-05/review-z-work/gui/s5/lever.solid-exact2	14	Fillet 1	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	12	Extrude 4	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	13	Cut 1	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	14	Fillet 1	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid	15	Chamfer 1	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	7	Rib 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	9	Hole 1	ERR	Rib is open at its first end: the line does not reach the part.	true
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	11	Extrude 3	ERR	Sketch 5: Extrude 1 edge (Line 3 / top) is gone.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	12	Cut 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	13	Fillet 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid	14	Chamfer 1	ERR	Rib is open at its first end: the line does not reach the part.	false
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	12	Extrude 4	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	13	Cut 1	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	14	Fillet 1	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid	15	Chamfer 1	ERR	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.	false
+docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	2	Fillet 1	ERR	The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	3	Hole 1	ERR	The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/by-hand-11/parts/twofail.solid	5	Fillet 2	ERR	The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/review-ab-work/parts-p4/why.solid	4	Hole 1	ERR	Hole 1: the top of Plate has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-p4/why.solid	5	Linear Pattern 1	ERR	Hole 1: the top of Plate has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-p4/why.solid	6	Mirror 1	ERR	Hole 1: the top of Plate has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	9	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	10	Mirror 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	8	Hole 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	12	Extrude 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	13	Cut 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	15	Extrude 4	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	16	Cut 2	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	17	Chamfer 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	23	Extrude 5	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	24	Cut 3	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	31	Mirror 1	ERR	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	12	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	13	Cut 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	15	Extrude 4	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	16	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	17	Chamfer 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 1.	false
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	23	Extrude 5	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	true
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	24	Cut 3	ERR	Sketch 5: the side of Extrude 1 along Line 3 is gone.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	9	Hole 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	11	Extrude 3	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	12	Cut 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	13	Fillet 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	14	Chamfer 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	21	Chamfer 2	ERR	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	23	Hole 2	ERR	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	25	Extrude 6	ERR	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	26	Cut 2	ERR	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid	27	Fillet 1 copy	ERR	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	9	Hole 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	11	Extrude 3	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	12	Cut 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	13	Fillet 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	14	Chamfer 1	ERR	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	false
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	16	Fillet 2	ERR	The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm.	false
+docs/notes/2026-12-06/review-af-2-parts/channel-head-stair-touching.solid	8	Hole 1	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 2.	false
+docs/notes/2026-12-06/review-af-2-parts/channel-head-stair-touching.solid	10	Extrude 3	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 2.	false
+docs/notes/2026-12-06/review-af-2-parts/channel-head-stair-touching.solid	11	Cut 2	ERR	Sketch 3: could not verify the side of Extrude 1 along Line 2.	false
+docs/notes/2026-12-06/review-ag-parts/h1-left-cut-away.solid	8	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ag-parts/h3-end-cut-shorter.solid	8	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ag-parts/r1a-left-line-redrawn.solid	8	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ag-parts/r1b-redrawn-then-left-cut-away.solid	8	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ag-parts/r2-1-notch-redrawn-wider.solid	9	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid	9	Chamfer 1	ERR	Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	2	Extrude 1	ERR	This draft closes or crosses an outline before the full height. Use a smaller angle or height.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	5	Extrude 2	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	6	Union 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	7	Mirror 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	9	Hole 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	11	Extrude 3	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	12	Cut 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	13	Fillet 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid	14	Chamfer 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid	2	Fillet 1	ERR	The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	true
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid	4	Fillet 2	ERR	The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid	6	Fillet 3	ERR	The face of Box 3 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid	8	Fillet 4	ERR	The face of Box 4 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid	10	Fillet 5	ERR	The face of Box 5 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.	false
+docs/notes/2026-12-06/review-ai-parts/lone-draft60.solid	2	Extrude 1	ERR	This draft closes or crosses an outline before the full height. Use a smaller angle or height.	true
+docs/notes/2026-12-07/review-af-8-parts/w-f4d-head.solid	2	Extrude 1	ERR	Sketch 1 has no closed outline	false
+docs/notes/2026-12-07/review-ag-5-parts/tc1-middle-left-circle-deleted.solid	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-11/by-hand-13-parts/s7-threefail.solid.unchecked	10	Fillet 1	ERR	The face of Extrude 2 is 8 mm wide beside this edge. A 20 mm fillet needs 20 mm.	false
+docs/notes/2026-12-11/by-hand-13-parts/s7-threefail.solid.unchecked	11	Fillet 2	ERR	The face of Extrude 1 is 20 mm wide beside this edge. A 25 mm fillet needs 25 mm.	false
+docs/notes/2026-12-11/review-al-evidence/chamfer-mirror-failed.solid.unchecked	7	Chamfer 1	ERR	The face of Extrude 1 is 20 mm wide beside this edge. A 30 mm chamfer needs 30 mm.	false
+docs/notes/2026-12-11/review-al-evidence/rim-two.solid.unchecked	8	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-2-parts/pair-separate.solid.unchecked	6	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-2-parts/prefix-lost.solid.unchecked	6	Fillet 1	ERR	Fillet 1: the edge edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-3-parts/array-skip.solid.unchecked	7	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-3-parts/clear-miss.solid.unchecked	6	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-3-parts/mirror-skip.solid.unchecked	7	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-3-parts/nested-off.solid.unchecked	7	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-3-parts/old-after.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-4-evidence/parts/empty.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-4-evidence/parts/equal-c.solid.unchecked	6	Chamfer 1	ERR	Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-4-evidence/parts/equal.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-4-evidence/parts/quotation.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: edge at "Head" / wall (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-4-evidence/parts/self-off.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-4-evidence/parts/suffix.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: the edge between Box and Hole (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-5-evidence/parts/blank-chamfer.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-5-evidence/parts/blank-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-5-evidence/parts/mark-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-5-evidence/parts/spmark-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-6-evidence/invisible-chamfer.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-6-evidence/invisible-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-12/review-al-6-evidence/split.solid.unchecked	5	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 2 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-12/review-al-6-evidence/split.solid.unchecked	6	Chamfer 1	ERR	Fillet 1: Extrude 1 edge (Line 2 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/by-hand-15-parts/a-split.solid.unchecked	4	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / top) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/by-hand-15-parts/s9-lostplus4.solid.unchecked	4	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-7-evidence/parts/aftermark-chamfer.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-al-7-evidence/parts/aftermark-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-al-7-evidence/parts/fresh-free.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-7-evidence/parts/fresh-mixed.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-7-evidence/parts/realmark-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: Old wall (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-7-evidence/parts/tag-saved-mixed.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-al-7-evidence/parts/two-lost.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/coverall.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/coverboth.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/firstthird.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/fresh-mixed.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-al-8-evidence/parts/ord6.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/sametwo.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/secondfourth.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/sign-chamfer.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: − 12 mm (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/sign-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: − 12 mm (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/tag-switch.solid.unchecked	9	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 3 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/together.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/trail-chamfer.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: Ø10 ± (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/trail-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: Ø10 ± (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/two-lost.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-al-8-evidence/parts/twoedge.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/unit-chamfer.solid.unchecked	3	Chamfer 1	ERR	Chamfer 1: 45 ° (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-8-evidence/parts/unit-fillet.solid.unchecked	3	Fillet 1	ERR	Fillet 1: 45 ° (owner removed) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-9-evidence/new-mix.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-al-9-evidence/new-mixrear.solid.unchecked	6	Fillet 1	ERR	Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-13/review-al-9-evidence/sametwo.solid.unchecked	6	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.	true
+docs/notes/2026-12-13/review-aq-3-evidence/neck-8000.solid.unchecked	2	Extrude 1	ERR	Two sides of the outline overlap.	false
+docs/notes/2026-12-13/review-aq-3-evidence/neckb.solid.unchecked	2	Extrude 1	ERR	Two sides of the outline overlap.	false
+docs/notes/2026-12-13/review-aq-4-evidence/parts/old-make-gap-make-gap.solid.unchecked	2	Extrude 1	ERR	The hole only touches the plate's edge, which would leave a wall of no thickness. Move it in, or let it cross the edge	false
+docs/notes/2026-12-13/review-aq-4-evidence/parts/old-make-gap-save-saved.solid.unchecked	2	Extrude 1	ERR	The hole only touches the plate's edge, which would leave a wall of no thickness. Move it in, or let it cross the edge	true
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	2	Extrude 1	ERR	Sketch 1 has no closed outline	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	5	Extrude 2	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	6	Union 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	7	Mirror 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	9	Hole 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	11	Extrude 3	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	12	Cut 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	13	Fillet 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/marked.solid.unchecked	14	Chamfer 1	ERR	Plane 1: could not verify the end of Extrude 1.	false
+docs/notes/2026-12-14/barfit2-stage1-evidence/parts/nested.solid.unchecked	2	Extrude 1	ERR	Sketch 1 has no closed outline	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/F.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/FFF.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/FFF.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/FFF.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P3F.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P3FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P3FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P6F.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P6FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P6FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/c1.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/f6-order1.solid.unchecked	3	Fillet 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm fillets need 71 mm.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/face3.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/face3.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/face3.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/lost.solid.unchecked	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Line 1 / end) is gone.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/matched1.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/matched3.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/matched3.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/matched3.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/stack.solid.unchecked	5	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/stack.solid.unchecked	7	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/stack.solid.unchecked	9	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threefull.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threefull.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threefull.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threemixed.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threemixed.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threemixed.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threeunder.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threeunder.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/barfit4-stage1-evidence/parts/threeunder.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/by-hand-16-parts/c1-before.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	true
+docs/notes/2026-12-14/by-hand-16-parts/c1-s1.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	true
+docs/notes/2026-12-14/by-hand-16-parts/c1.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	true
+docs/notes/2026-12-14/by-hand-16-parts/f55.solid.unchecked	9	Fillet 2	ERR	The face of Extrude 2 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.	false
+docs/notes/2026-12-14/by-hand-16-parts/f6-cham1.solid.unchecked	5	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	false
+docs/notes/2026-12-14/by-hand-16-parts/f6-order1.solid.unchecked	3	Fillet 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm fillets need 71 mm.	true
+docs/notes/2026-12-14/by-hand-16-parts/f6-order2.solid.unchecked	4	Fillet 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm fillets need 71 mm.	false
+docs/notes/2026-12-14/by-hand-16-parts/f6.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	true
+docs/notes/2026-12-14/by-hand-16-parts/s9.solid.unchecked	4	Fillet 1	ERR	Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. The saved pick needs a replacement.	false
+docs/notes/2026-12-14/review-bd-evidence/head-reopen.solid.unchecked	3	Chamfer 1	ERR	The face of Extrude 1 is 5 mm wide beside this edge. A 7 mm chamfer needs 7 mm.	false
+docs/notes/2026-12-14/review-be-evidence/edit-other-sketch-before.solid.unchecked	5	Extrude 1	ERR	Sketch 3: the side of Loft 1 along Line 2 is gone. Pick a flat face.	false
+docs/notes/2026-12-14/review-be-evidence/edit-other-sketch.solid.unchecked	5	Extrude 1	ERR	Sketch 3: the side of Loft 1 along Line 2 is gone. Pick a flat face.	false
+docs/notes/2026-12-14/review-be-evidence/fourth/gridSwitch-part.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: Loft 1, the copy in row 2, column 2 of Linear Pattern 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-14/review-bj-evidence/stack.solid.unchecked	5	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/review-bj-evidence/stack.solid.unchecked	7	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-14/review-bj-evidence/stack.solid.unchecked	9	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/F.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FFF.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FFF.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FFF.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FFFh21-23-25.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FFFh21-23-25.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FFFh21-23-25.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/Fh21.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P12FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P12FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P3F.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P3FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P3FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6F.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6FC.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6FC.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6FCh7.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6FCh7.solid.unchecked	23	Chamfer 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/badbody.solid.unchecked	41	Extrude 1	ERR	Cannot build this sketch because two outlines overlap.	false
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/c1.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/c1h6.solid.unchecked	6	Chamfer 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/f55.solid.unchecked	9	Fillet 2	ERR	The face of Extrude 2 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.	false
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/f6-order1.solid.unchecked	3	Fillet 1	ERR	The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm fillets need 71 mm.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/face3.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/face3.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/face3.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/lost.solid.unchecked	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Line 1 / end) is gone.	false
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/losth7.solid.unchecked	7	Extrude 3	ERR	Sketch 3: Extrude 1 edge (Line 1 / end) is gone.	false
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/matched1.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/matched3.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/matched3.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/matched3.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/rounded.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	false
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/stack.solid.unchecked	5	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/stack.solid.unchecked	7	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/stack.solid.unchecked	9	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threefull.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threefull.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threefull.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threemixed.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threemixed.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threemixed.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threeunder.solid.unchecked	21	Fillet 2	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threeunder.solid.unchecked	23	Fillet 3	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/threeunder.solid.unchecked	25	Fillet 4	ERR	The edge is no longer at the stored point. Pick it again.	true
+docs/notes/2026-12-15/review-bp-evidence/legacy-back/part.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	false
+docs/notes/2026-12-15/review-bp-evidence/legacy-back/second.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-15/review-bp-evidence/legacy/part.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-15/review-bp-evidence/legacy/saved.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	true
+docs/notes/2026-12-15/review-bp-evidence/rename/saved.solid.unchecked	5	Chamfer 1	ERR	Chamfer 1: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.	false

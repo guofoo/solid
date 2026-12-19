@@ -1,0 +1,8 @@
+--- a/app/src/object_list.rs
++++ b/app/src/object_list.rs
+@@ -194,3 +194,5 @@
+         self.borrow_mut().unwrap().name_press = Some((id, 2));
+     }
+ }
++
++fn stray(taps: u32) -> bool { taps == 2 }

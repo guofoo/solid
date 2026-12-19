@@ -1,0 +1,103 @@
+START test-fillet-before pid 89259 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-fillet-before {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-fillet-before ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-fillet-before pid 89259 exit 0 gone True
+START test-fillet-during pid 89408 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-fillet-during {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-fillet-during ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-fillet-during pid 89408 exit 0 gone True
+START test-fillet-after pid 89550 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+stock part BAR: Selected Fillet 1. The triangle model could not verify the 200 mm fillet. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Fillet 1'), ('param0', '200'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Fillet 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-fillet-after {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-fillet-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-fillet-after pid 89550 exit 0 gone True
+START test-named-after pid 89687 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+stock part BAR: Selected Fillet 1. The face of Extrude 1 is 20 mm wide beside this edge, Extrude 1 edge (Line 2 / end). A 200 mm fillet needs 200 mm. Type a smaller radius. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Fillet 1'), ('param0', '200'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Fillet 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The face of Extrude 1 is 20 mm wide beside this edge, Extrude 1 edge (Line 2 / end). A 200 mm fillet needs 200 mm. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: The edit changed more than this sketch, and was not made. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-named-after {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} [[5, 5, 8], [6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0} equal sketch True
+BUILT test-named-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-named-after pid 89687 exit 0 gone True
+START test-shell-after pid 89855 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+stock part BAR: Selected Shell 1. A 200 mm wall fills the body along a 100.000 mm span. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Shell 1'), ('param0', '200'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Shell 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked part BAR: Checking support edges for Sketch 3. Esc cancels. Shell 1 failed. A 200 mm wall fills the body along a 100.000 mm span. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: The edit changed more than this sketch, and was not made. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-shell-after {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} [[5, 5, 8], [6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0} equal sketch True
+BUILT test-shell-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-shell-after pid 89855 exit 0 gone True
+START test-named-during pid 90059 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-named-during {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-named-during ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-named-during pid 90059 exit 0 gone True
+START test-shell-during pid 90240 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-shell-during {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-shell-during ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-shell-during pid 90240 exit 0 gone True
+START test-chamfer-after pid 90405 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+stock part BAR: Selected Chamfer 1. The triangle model could not verify the 200 mm chamfer. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Chamfer 1'), ('param0', '200'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Chamfer 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked part BAR: Checking support edges for Sketch 3. Esc cancels. Chamfer 1 failed. The triangle model could not verify the 200 mm chamfer. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-chamfer-after {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-chamfer-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-chamfer-after pid 90405 exit 0 gone True
+START test-hole-after pid 90579 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+stock part BAR: Selected Hole 1. The hole axis no longer meets the body. Press Use Pick, then click the new flat face. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Hole 1'), ('param0', '3'), ('param1', 'Through All'), ('param4', 'Simple'), ('param5', 'custom'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Hole 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked part BAR: Checking support edges for Sketch 3. Esc cancels. Hole 1 failed. The hole axis no longer meets the body. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RECOVERY test-hole-after {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} equal sketch False
+BUILT test-hole-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT test-hole-after pid 90579 exit 0 gone True

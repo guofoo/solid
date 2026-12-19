@@ -1,0 +1,45 @@
+failures:
+
+failures:
+    mass_properties::about::digits::picked_face_and_selection_total
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1437 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+positive 101
+failures:
+
+failures:
+    mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1437 filtered out; finished in 0.60s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+centre 101
+failures:
+
+failures:
+    shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+pair 101
+failures:
+
+failures:
+    shell::seams::seams_have_the_same_reach_at_every_scale
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+reach 101
+failures:
+
+failures:
+    refresh::tests::bar_answers::refused_shell_names_the_body_in_properties_on_every_selection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1437 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+bar 101

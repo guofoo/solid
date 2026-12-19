@@ -1,0 +1,29 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/cuts/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.99s
+     Running tests/copykept.rs (target/release/build/solid-model/72e31da3b88840cb/out/copykept-72e31da3b88840cb)
+
+running 1 test
+test records_outlive_two_losses_and_overrule_the_saved_sentence ... FAILED
+
+failures:
+
+---- records_outlive_two_losses_and_overrule_the_saved_sentence stdout ----
+
+thread 'records_outlive_two_losses_and_overrule_the_saved_sentence' (262257589) panicked at crates/model/tests/copykept.rs:132:9:
+7 of 12 cells say otherwise:
+first loss, shown: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails East (removed) wall (owner removed)"), typed "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall"
+rename, shown: Some("edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails East (removed) wall (owner removed)"), typed "edge at Box 1 top / Ports at Point 4, copy 3 of Rails (owner removed) East (removed) wall"
+second loss, shown: Some("edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails East (removed) wall (owner removed)"), typed "edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall"
+changed sentence, shown: Some("earlier sentence (owner removed)"), typed "edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall"
+changed sentence, notice: Some("Chamfer 1: earlier sentence (owner removed) is gone. The saved pick needs a replacement."), typed "Chamfer 1: edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall is gone. The saved pick needs a replacement."
+reopened, shown: Some("earlier sentence (owner removed)"), typed "edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall"
+reopened, notice: Some("Chamfer 1: earlier sentence (owner removed) is gone. The saved pick needs a replacement."), typed "Chamfer 1: edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall is gone. The saved pick needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    records_outlive_two_losses_and_overrule_the_saved_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`

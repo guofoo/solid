@@ -1,0 +1,13 @@
+diff --git a/app/src/deferred_input.rs b/app/src/deferred_input.rs
+index 9b72d24b..40fd9bc4 100644
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -777,7 +777,7 @@ impl App {
+                 let bar = self.ui.widget(cx, path);
+                 if !bar.area().rect(cx).contains(point) { continue; }
+                 bar.find_widgets_from_point(cx, point, &mut |w| {
+-                    if w.area() == area { target = DeferredFocus::Control(w.clone()); }
++                    if w.area() == area {  }
+                 });
+             }
+         }

@@ -1,0 +1,23 @@
+diff --git a/app/src/finish/support.rs b/app/src/finish/support.rs
+index c03a7401..9542c11a 100644
+--- a/app/src/finish/support.rs
++++ b/app/src/finish/support.rs
+@@ -44,13 +44,13 @@ impl Obstacle {
+             Row(name) => format!("You clicked the {name} row. {prompt}"),
+             Heading(name) => format!("{name} is a heading. {prompt}"),
+             Sketch(name) => format!("{name} is a sketch. {prompt}"),
+-            Hidden(name) => format!("{name} is hidden. Show {name}, then press Sketch on Face and click a flat face."),
+-            Rolled(name) => format!("{name} is rolled back. Roll forward, then press Sketch on Face and click a flat face."),
++            Hidden(name) => format!("{name} is hidden. Show {name}, then click a flat face."),
++            Rolled(name) => format!("{name} is rolled back. Roll forward, then click a flat face."),
+             Failed(reason) => format!("The selected body could not be built: {reason}"),
+             Rebuilding => "Wait for the selected body to rebuild, then try the command again".into(),
+-            RebuildingSupport => "The selected body was rebuilding. Click a flat face when it is ready.".into(),
+-            BuildingPlane(name) => format!("{name} was still being built. Click its row again when it is ready."),
+-            LostPlane(name) => format!("{name} lost its reference. Press Escape, select {name} and press Use Pick."),
++            RebuildingSupport => "Wait for the selected body to rebuild, then try the command again".into(),
++            BuildingPlane(name) => "Wait for the plane, or repair its face with Use Pick".into(),
++            LostPlane(name) => "Wait for the plane, or repair its face with Use Pick".into(),
+             UnavailablePlane(name) => format!("{name} is unavailable. Click another plane or a flat face."),
+             Changed => "The body changed. Pick a flat face again.".into(),
+             Lost => "The face is no longer selected. Click a flat face.".into(),

@@ -1,0 +1,1 @@
+python3 "$SECOND/window.py" b:a:{bar-2-shell-1-1,twin-0.05-fil,twin-1-cut,twin-1-hole,twin-1-second,twin-1-union,twin-2-far,twin-2-lin,twin-2-shell-1-1,twinR-1-circ,twinR-1-filhole,twinR-1-mirmove,twinR-1-turned,twinR-0.05-big}

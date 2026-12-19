@@ -3,7 +3,7 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-15, 17:39): v0.1 to v0.34 are done and tagged, with repair releases through
+**Status (2026-12-15, 23:10): v0.1 to v0.34 are done and tagged, with repair releases through
 v0.34.5 (2026-12-14). The architect's grade of v0.34.5 is 84 of 100 (90 passes; 88 on
 v0.34.4), given after the sixteenth by-hand session: every piece held and about forty
 volumes were right, and it found a typed size that is not reached and not said. No new
@@ -17,19 +17,22 @@ N-373, N-378, the names of a Loft's sides with the words for a pick on a copy, c
 its sixth read, N-380, N-384, typed Corners on an outline with copies or a fillet,
 held to what nothing free has to move for, clean at its third read, N-386, N-388, and
 the toolbars that wrap, clean at their third read with three claims of the changelog
-cut to what was measured, N-390, N-392; in review: Dimension asking for its value, the
-eight laws built, N-357, N-389, N-391; built and back with its engineer: what Sketch on
-Face says of a pick it cannot use and a closing that points at a hidden part's row,
-N-372, with the rule for a number shown narrowed, N-387; being built: an Edit Sketch
-that opens only on a checked answer, the first of two stages that replace the gate,
-N-382, every sentence about a pattern's copy, `copysay1`, and a Loft that is exact
-however each section's sketch was made, N-363; ruled and waiting: a refused creation
-that keeps its tool and its picks, `retry1`, N-372, and Section's list in a sketch,
-`sectionpick1`, N-390). Next: the repairs to a sketch's close, which waited
+cut to what was measured, N-390, N-392, and a Loft that is exact however each
+section's sketch was made, clean at its first read, N-363, N-400, N-406; read and back
+with an engineer, each not clean: Dimension asking for its value, in its third round,
+N-357, N-393, N-405, what Sketch on Face says of a pick it cannot use, with one rule
+for every field's number, N-372, N-396, an Edit Sketch that opens only on a checked
+answer, the first of two stages that replace the gate, N-382, N-403, and every
+sentence about a pattern's copy, `copysay1`, N-397; ruled and waiting: a refused
+creation that keeps its tool and its picks, `retry1`, N-372, Section's list in a
+sketch, `sectionpick1`, N-390, the bar's late answer, `lateanswer1`, N-394, a finish
+on the original of a repeat removed alone, `removealone1`, N-397, the order of a new
+Loft's sections, `loftorder1`, N-398, and the digits of an approximate body's finish,
+`aboutdigits1`, N-400). Next: the repairs to a sketch's close, which waited
 for the port (N-293), the three updates to the architecture below (N-103), then v0.35. Since
 2026-12-15 the long test runs and the demo scripts go to the owner's devhub nodes (N-374, N-384).
-Assemblies, drawings and the other platforms are under Later and not started. The workers
-are a mix of Codex agents and Claude subagents on Opus 5.5 (N-186).**
+Assemblies, drawings and the other platforms are under Later and not started. Every worker
+is a Codex agent (owner, 2026-12-15, N-404).**
 
 ## How this roadmap works
 

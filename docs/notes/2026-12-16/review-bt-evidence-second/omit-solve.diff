@@ -1,0 +1,11 @@
+--- a/app/src/panel_text.rs
++++ b/app/src/panel_text.rs
+@@ -170,7 +170,7 @@
+ 
+     pub(crate) fn already_solved(&self, owner: ItemId, field: Field, text: &str) -> bool {
+         self.panel_text.solved.as_ref().is_some_and(|last| {
+-            last.document == self.doc.identity() && last.revision == self.doc.revision()
++            false && last.document == self.doc.identity() && last.revision == self.doc.revision()
+                 && last.owner == owner && last.field == field
+                 && Target::parse(text).as_ref() == Some(&last.target)
+         })
