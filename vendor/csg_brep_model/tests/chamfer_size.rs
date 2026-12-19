@@ -468,3 +468,142 @@ fn box_three_edge_corner_and_mixed_angle_two_edge_corners() {
         Ok(())
     });
 }
+
+#[test]
+fn bumped_sweep_table_refuses_every_bump_and_keeps_plain_sweep_exact() {
+    run(|| {
+        // Review BY (F1, decision N-465): 20 x 20 square swept along a straight 128 mm path
+        // with 129 path points and a raised-cosine scale bump.
+        // Without a bump the long corner edge is 90° and removes 0.5 * 2^2 * 128 = 256.000 mm³
+        // with both rails at 2.000000 mm along the whole 128 mm length.
+        // Every bump (including those centred on a 17-sample station where slope = 0) must be
+        // refused in plain words via knot-span sampling.
+        let mut k = new_kernel();
+        let n = 129usize;
+        let path: Vec<[f64; 3]> = (0..n).map(|i| [0.0, i as f64, 0.0]).collect();
+        let sk = Sketch::new(vec![Shape::Polygon {
+            points: vec![[-10.0, -10.0], [10.0, -10.0], [10.0, 10.0], [-10.0, 10.0]],
+            fillet: 0.0,
+        }]);
+        let cases: &[(f64, usize, usize, bool)] = &[
+            (0.0, 64, 3, true),
+            (0.01, 64, 3, false),
+            (0.04, 64, 3, false),
+            (0.1, 64, 3, false),
+            (0.04, 64, 6, false),
+            (0.04, 68, 3, false),
+        ];
+
+        for &(peak, centre, half, expect_exact) in cases {
+            let scale: Vec<f64> = (0..n)
+                .map(|i| {
+                    let d = (i as f64 - centre as f64).abs() / (half as f64 + 1.0);
+                    if d < 1.0 {
+                        1.0 + peak * 0.5 * (1.0 + (std::f64::consts::PI * d).cos())
+                    } else {
+                        1.0
+                    }
+                })
+                .collect();
+            let mut b = ops::sweep(&mut k, &sk, &path, if peak == 0.0 { &[] } else { &scale })?;
+            let (v0, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let long_edge = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| e.length > 100.0)
+                .expect("long sweep corner edge")
+                .id;
+
+            let ivl = b.edge(long_edge)?.interval;
+            let orig_curve = edge::curve(&b, long_edge)?.unwrap().clone();
+            let before_edges: std::collections::HashSet<EdgeId> =
+                brep::p1::edges(&b, None)?.into_iter().collect();
+
+            if expect_exact {
+                ops::chamfer(&mut k, &mut b, &[long_edge], 2.0)?;
+                let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+                let dv = v0 - v1;
+                assert!((dv - 256.0).abs() < 1e-6, "plain sweep dV = {dv:.9}, want 256.0");
+
+                let orig_pts: Vec<[f64; 3]> = (0..=2000)
+                    .map(|i| {
+                        let t = ivl.min() + (ivl.max() - ivl.min()) * i as f64 / 2000.0;
+                        let p = orig_curve.evaluate_point(&k, t).unwrap();
+                        [p.x, p.y, p.z]
+                    })
+                    .collect();
+
+                let mut long_rails = 0usize;
+                for eid in brep::p1::edges(&b, None)? {
+                    if before_edges.contains(&eid) {
+                        continue;
+                    }
+                    let e_ivl = b.edge(eid)?.interval;
+                    let crv = edge::curve(&b, eid)?.unwrap().clone();
+                    let p_start = crv.evaluate_point(&k, e_ivl.min())?;
+                    let p_end = crv.evaluate_point(&k, e_ivl.max())?;
+                    if len3(sub3([p_end.x, p_end.y, p_end.z], [p_start.x, p_start.y, p_start.z])) < 100.0 {
+                        continue;
+                    }
+                    long_rails += 1;
+                    for i in 0..=2000 {
+                        let t = e_ivl.min() + (e_ivl.max() - e_ivl.min()) * i as f64 / 2000.0;
+                        let p = crv.evaluate_point(&k, t)?;
+                        if p.y < 2.5 || p.y > 125.5 {
+                            continue;
+                        }
+                        let j = ((p.y / 128.0) * 2000.0).round().clamp(0.0, 2000.0) as usize;
+                        let mut d = f64::INFINITY;
+                        for jj in j.saturating_sub(40)..=(j + 40).min(2000) {
+                            d = d.min(len3(sub3([p.x, p.y, p.z], orig_pts[jj])));
+                        }
+                        assert!(
+                            (d - 2.0).abs() < 1e-6,
+                            "plain sweep rail distance = {d:.9} at y={:.2}, want 2.0",
+                            p.y
+                        );
+                    }
+                }
+                assert_eq!(long_rails, 2, "plain sweep must produce two long chamfer rails");
+            } else {
+                let err = ops::chamfer(&mut k, &mut b, &[long_edge], 2.0).expect_err(&format!(
+                    "bump peak={peak} centre={centre} half={half} must refuse"
+                ));
+                assert!(
+                    err.to_string().contains(VARYING_REFUSAL),
+                    "bump peak={peak} centre={centre} half={half}: err = {err}"
+                );
+            }
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn real_convex_to_concave_loft_edge_is_refused() {
+    run(|| {
+        // Loft a convex 4-gon (vertex at (12, 0), interior angle < 180°) to a concave dart
+        // (same vertex pushed inward to (-4, 0), interior angle > 180°): the vertical edge
+        // through that vertex turns from an outside corner to an inside corner along its length.
+        let mut k = new_kernel();
+        let f0 = Frame { origin: [0.0, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, 1.0] };
+        let f1 = Frame { origin: [0.0, 20.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, 1.0] };
+        let sk0 = Sketch::new(vec![Shape::Polygon {
+            points: vec![[12.0, 0.0], [0.0, 15.0], [-15.0, 0.0], [0.0, -15.0]],
+            fillet: 0.0,
+        }]);
+        let sk1 = Sketch::new(vec![Shape::Polygon {
+            points: vec![[-4.0, 0.0], [0.0, 15.0], [-15.0, 0.0], [0.0, -15.0]],
+            fillet: 0.0,
+        }]);
+        let mut b = ops::loft(&mut k, &[(sk0, f0), (sk1, f1)], 1)?;
+        let flipping = query::edges(&k, &mut b)?
+            .into_iter()
+            .find(|e| (e.mid[0] - 4.0).abs() < 1e-4 && e.mid[2].abs() < 1e-4 && (e.mid[1] - 10.0).abs() < 1e-4)
+            .expect("convex-to-concave loft edge")
+            .id;
+        let err = ops::chamfer(&mut k, &mut b, &[flipping], 2.0)
+            .expect_err("convex-to-concave loft edge must refuse");
+        assert!(err.to_string().contains(VARYING_REFUSAL), "err = {err}");
+        Ok(())
+    });
+}

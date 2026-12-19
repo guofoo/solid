@@ -940,3 +940,40 @@ fn crossing(k: &mut Kernel, b: &Body, open: &[FaceId], out: &mut Body, t: f64) -
     }
     Ok(None)
 }
+
+#[cfg(test)]
+mod chamfer_verdict_tests {
+    use super::*;
+    use std::f64::consts::FRAC_PI_2;
+
+    #[test]
+    fn mixed_convexity_with_identical_angle_is_refused() {
+        let samples = [(FRAC_PI_2, Some(true)), (FRAC_PI_2, Some(false))];
+        let err = chamfer_radius_from_samples(&samples, 2.0)
+            .expect_err("flipping from convex to concave must be refused even at equal bevel angle");
+        assert!(err.to_string().contains(CHAMFER_VARYING_REFUSAL), "err = {err}");
+
+        // With identical convexity at the same angle, it is accepted at exact Size.
+        let ok = chamfer_radius_from_samples(&[(FRAC_PI_2, Some(true)), (FRAC_PI_2, Some(true))], 2.0)
+            .expect("constant convex right angle");
+        assert_eq!(ok, 2.0);
+    }
+
+    #[test]
+    fn constant_non_right_angles_scale_by_tan_half_and_spread_above_tol_is_refused() {
+        let a60 = 60.0_f64.to_radians();
+        let r60 = chamfer_radius_from_samples(&[(a60, Some(true)), (a60, Some(true))], 2.0).unwrap();
+        assert!((r60 - 2.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+
+        let a120 = 120.0_f64.to_radians();
+        let r120 = chamfer_radius_from_samples(&[(a120, Some(false)), (a120, Some(false))], 2.0).unwrap();
+        assert!((r120 - 2.0 * 3.0_f64.sqrt()).abs() < 1e-12);
+
+        let err = chamfer_radius_from_samples(
+            &[(FRAC_PI_2, Some(true)), (FRAC_PI_2 + 2.0 * CHAMFER_ANGLE_SPREAD_TOL, Some(true))],
+            2.0,
+        )
+        .expect_err("spread above tolerance must be refused");
+        assert!(err.to_string().contains(CHAMFER_VARYING_REFUSAL), "err = {err}");
+    }
+}
