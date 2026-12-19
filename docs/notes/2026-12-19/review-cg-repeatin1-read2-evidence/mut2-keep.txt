@@ -1,0 +1,22 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/second-mutant/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.69s
+     Running tests/repeattoggle1.rs (target/release/build/solid-model/fb97a6df23fb4108/out/repeattoggle1-fb97a6df23fb4108)
+
+running 1 test
+test mirror_keep_original_e2_e3_e4_and_copy_safety ... FAILED
+
+failures:
+
+---- mirror_keep_original_e2_e3_e4_and_copy_safety stdout ----
+
+thread 'mirror_keep_original_e2_e3_e4_and_copy_safety' (306096224) panicked at crates/model/tests/repeattoggle1.rs:824:21:
+e3/Boss/w=false/RepeatedOnly/Fillet: keep=false insert must match keep=true then untick
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mirror_keep_original_e2_e3_e4_and_copy_safety
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p solid-model --test repeattoggle1`

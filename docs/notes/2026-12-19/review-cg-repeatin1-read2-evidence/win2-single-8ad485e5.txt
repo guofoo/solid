@@ -1,0 +1,31 @@
+START single 56101 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-single.solid.unchecked
+before
+#192 static_text "188 x 100 x 10 mm, volume 187657.566 mm3" 1083,544 217x38
+['  #186 check_box "Suppressed" off focusable 1080,477 100x28 [focus,toggle]']
+handled: #186 check_box "Suppressed" on focusable 1080,527 100x28 [focus,toggle]
+
+paused
+['  #184 check_box "Whole body" on focusable 1080,381 99x28 [focus,toggle]', '  #186 check_box "Suppressed" off focusable 1080,413 100x28 [focus,toggle]']
+handled: #184 check_box "Whole body" off focusable 1080,450 99x28 [focus,toggle]
+
+unticked
+['  #186 check_box "Suppressed" on focusable 1080,527 100x28 [focus,toggle]']
+handled: #186 check_box "Suppressed" off focusable 1080,477 100x28 [focus,toggle]
+
+resume
+#1e2 static_text "Hole 1 enabled. Hole 2 lost its face and failed. Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement" 11,872 913x19
+#266 button "Hole 2 (failed)" focusable 70,326 154x23 [focus,press]
+#192 static_text "100 x 100 x 10 mm, volume 99685.841 mm3" 1083,544 217x38
+floor
+#1e2 static_text "Selected Hole 2. Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face" 11,872 913x19
+#2b4 button "Hole 2 (failed)" focusable 70,326 154x23 [focus,press]
+#192 static_text "100 x 100 x 10 mm, volume 99371.681 mm3" 1083,626 217x38
+#19c static_text "Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face" 1083,736 217x71
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-single.solid.unchecked. Hole 2 lost its face and failed. Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement. Showing Linear Pattern 1" 11,853 1298x38
+#2b4 button "Hole 2 (failed)" focusable 70,326 154x23 [focus,press]
+#192 static_text "100 x 100 x 10 mm, volume 99371.681 mm3" 1083,626 217x38
+#19c static_text "Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face" 1083,736 217x71
+QUIT 56101 {"ok":1}
+
+GONE 56101 0
