@@ -1,0 +1,76 @@
+took out item1
+== item1 Sat Dec 19 01:12:14 PST 2026
+test a_tie_at_45_degrees_turns_counter_clockwise ... ok
+test a_seam_point_beside_a_corner_is_no_corner ... ok
+test the_reviewers_case_on_the_front_plane ... ok
+test the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step ... ok
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... ok
+test three_sections_join_pair_by_pair ... ok
+test a_steep_twist_stays_within_the_chord_over_the_whole_side ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test a_pick_inside_a_twisted_face_is_not_carried ... ok
+test finishes_saved_on_a_side_edge_of_the_old_joining_build_on_the_edge_from_the_same_corner ... FAILED
+thread 'finishes_saved_on_a_side_edge_of_the_old_joining_build_on_the_edge_from_the_same_corner' (299853737) panicked at crates/engine/tests/loft_saved_finishes.rs:130:87:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: test failed, to rerun pass `-p solid-engine --test loft_saved_finishes`
+took out item2
+== item2 Sat Dec 19 01:12:23 PST 2026
+test a_tie_at_45_degrees_turns_counter_clockwise ... ok
+test a_seam_point_beside_a_corner_is_no_corner ... ok
+test the_reviewers_case_on_the_front_plane ... ok
+test the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step ... FAILED
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... ok
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+test three_sections_join_pair_by_pair ... ok
+test a_steep_twist_stays_within_the_chord_over_the_whole_side ... ok
+thread 'the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step' (299856009) panicked at crates/engine/tests/loft_joining.rs:330:9:
+tiny: shown 3386.924361 +- 0.015462, hand 3386.666667
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`
+took out item3
+== item3 Sat Dec 19 01:12:32 PST 2026
+test a_tie_at_45_degrees_turns_counter_clockwise ... ok
+test a_seam_point_beside_a_corner_is_no_corner ... FAILED
+test the_reviewers_case_on_the_front_plane ... ok
+test the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step ... FAILED
+test a_steep_twist_stays_within_the_chord_over_the_whole_side ... FAILED
+test three_sections_join_pair_by_pair ... ok
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... ok
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+thread 'a_seam_point_beside_a_corner_is_no_corner' (299857706) panicked at crates/engine/tests/loft_joining.rs:255:13:
+square 30 to the same turned 44.999999 deg, off centre [0.0, 0.0]: volume 20285.205298133, corner to corner 20303.300951459
+thread 'the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step' (299857716) panicked at crates/engine/tests/loft_joining.rs:330:9:
+tiny: shown 3386.666666 +- 0.000000, hand 3386.666667
+thread 'a_steep_twist_stays_within_the_chord_over_the_whole_side' (299857708) panicked at crates/engine/tests/loft_joining.rs:304:9:
+square 30 turned 44 over 0.1: volume 81.508577, ruled 81.580194
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`
+took out item4
+== item4 Sat Dec 19 01:12:37 PST 2026
+test a_seam_point_beside_a_corner_is_no_corner ... FAILED
+test a_tie_at_45_degrees_turns_counter_clockwise ... ok
+test the_reviewers_case_on_the_front_plane ... ok
+test the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step ... ok
+test three_sections_join_pair_by_pair ... ok
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... ok
+test a_steep_twist_stays_within_the_chord_over_the_whole_side ... ok
+thread 'a_seam_point_beside_a_corner_is_no_corner' (299860938) panicked at crates/engine/tests/loft_joining.rs:90:5:
+square 30 to the same turned 44.999999 deg, off centre [0.0, 0.0]: volume 22954.951209, corner to corner 20303.300951, more than 71.543 apart
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`
+took out item5
+== item5 Sat Dec 19 01:12:47 PST 2026
+test a_steep_twist_stays_within_the_chord_over_the_whole_side ... FAILED
+test a_tie_at_45_degrees_turns_counter_clockwise ... ok
+test the_reviewers_case_on_the_front_plane ... ok
+test the_thin_loft_and_the_hole_in_a_slightly_turned_side_are_written_in_their_step ... ok
+test three_sections_join_pair_by_pair ... ok
+test a_seam_point_beside_a_corner_is_no_corner ... ok
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... ok
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+thread 'a_steep_twist_stays_within_the_chord_over_the_whole_side' (299863303) panicked at crates/engine/tests/loft_joining.rs:302:9:
+square 30 turned 44 over 1: the side stands 0.025583 mm off the ruled surface, more than 0.02
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`

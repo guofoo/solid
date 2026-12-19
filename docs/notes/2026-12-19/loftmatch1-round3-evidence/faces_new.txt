@@ -1,0 +1,22 @@
+Box (Shape) | exact | faces 6 | named 6 | names: back, bottom, front, left, right, top | without: none
+Cylinder (Shape) | exact | faces 3 | named 3 | names: bottom, top, wall | without: none
+Cone (Shape) | exact | faces 3 | named 3 | names: bottom, top, wall | without: none
+Sphere (Shape) | exact | faces 1 | named 1 | names: wall | without: none
+Torus (Shape) | exact | faces 1 | named 1 | names: wall | without: none
+Extrude, a rectangle | exact | faces 6 | named 6 | names: bottom, side (curve 1), side (curve 2), side (curve 3), side (curve 4), top | without: none
+Extrude, a circle | exact | faces 3 | named 3 | names: bottom, side (curve 1), top | without: none
+Extrude with a 5 degree draft, a rectangle | triangles | faces 6 | named 0 | names: none | without: plane (0.00, 0.00, -1.00) at (3.333, -1.667, 0.000); plane (0.00, 0.00, 1.00) at (3.188, -1.521, 5.000); plane (0.00, -1.00, 0.09) at (3.188, -4.854, 1.667); plane (1.00, 0.00, 0.09) at (9.854, 1.521, 1.667); plane (0.00, 1.00, 0.09) at (-3.188, 4.854, 1.667); plane (-1.00, 0.00, 0.09) at (-9.854, -1.521, 1.667)
+Revolve 360, a rectangle off the axis | exact | faces 4 | named 4 | names: side (curve 1), side (curve 2), side (curve 3), side (curve 4) | without: none
+Revolve 270, a rectangle off the axis | exact | faces 6 | named 6 | names: end, side (curve 1), side (curve 2), side (curve 3), side (curve 4), start | without: none
+Sweep, a circle, straight path | exact | faces 3 | named 3 | names: bottom, side (curve 1), top | without: none
+Sweep, a rectangle (four curves), straight path | exact | faces 6 | named 6 | names: bottom, side (curve 1), side (curve 2), side (curve 3), side (curve 4), top | without: none
+Sweep, a circle, bent path | triangles | faces 3 | named 0 | names: none | without: curved at (6.667, -1.049, -1.701); plane (-1.00, 0.00, 0.00) at (0.000, 0.058, 0.664); plane (0.00, 1.00, 0.00) at (29.942, 10.000, 0.664)
+Sweep, a rectangle (four curves), bent path | triangles | faces 8 | named 0 | names: none | without: plane (0.00, -1.00, 0.00) at (6.667, -1.000, -0.667); plane (0.00, 0.00, -1.00) at (6.667, 0.333, -2.000); plane (0.00, 1.00, 0.00) at (6.667, 1.000, 0.667); plane (0.00, 0.00, 1.00) at (6.667, -0.333, 2.000); curved at (30.626, 7.153, -0.667); curved at (24.819, 2.398, 0.667); plane (-1.00, 0.00, 0.00) at (0.000, -0.333, -0.667); plane (0.00, 1.00, 0.00) at (30.333, 10.000, -0.667)
+Loft of two equal squares | exact | faces 6 | named 6 | names: section cap x2, side (curve 1), side (curve 2), side (curve 3), side (curve 4) | without: none
+Loft of two squares, 20 and 10 | exact | faces 6 | named 6 | names: section cap x2, side (curve 1), side (curve 2), side (curve 3), side (curve 4) | without: none
+Loft of two circles, r 8 and r 4 | exact | faces 3 | named 3 | names: section cap x2, side (curve 1) | without: none
+Loft of a long rectangle 100 x 4 to a square 2 x 2 | exact | faces 6 | named 6 | names: section cap x2, side (curve 1), side (curve 2), side (curve 3), side (curve 4) | without: none
+Loft of a square 2 x 2 to a long rectangle 100 x 4 | exact | faces 6 | named 6 | names: section cap x2, side (curve 1), side (curve 2), side (curve 3), side (curve 4) | without: none
+Loft of three squares, 20, 14 and 10 | triangles | faces 10 | named 0 | names: none | without: plane (0.99, 0.00, 0.15) at (9.000, 5.667, 6.667); plane (0.00, 0.99, 0.15) at (-2.333, 9.000, 6.667); plane (-0.99, 0.00, 0.15) at (-9.000, -2.333, 6.667); plane (0.00, -0.99, 0.15) at (2.333, -9.000, 6.667); plane (1.00, 0.00, 0.10) at (6.333, 4.000, 26.667); plane (0.00, 1.00, 0.10) at (-1.667, 6.333, 26.667); plane (-1.00, 0.00, 0.10) at (-6.333, -1.667, 26.667); plane (0.00, -1.00, 0.10) at (1.667, -6.333, 26.667); plane (0.00, 0.00, -1.00) at (-3.333, 0.000, 0.000); plane (0.00, 0.00, 1.00) at (-1.667, 0.000, 40.000)
+Loft of a square (four curves) and a circle (one) | triangles | faces 3 | named 0 | names: none | without: curved at (9.616, 9.246, 1.333); plane (0.00, 0.00, -1.00) at (-0.000, 3.333, 0.000); plane (0.00, 0.00, 1.00) at (-1.992, -0.174, 20.000)
+Loft of a square (four curves) and a triangle (three) | triangles | faces 5 | named 0 | names: none | without: curved at (-9.852, -0.050, 0.741); plane (0.00, -0.97, 0.24) at (3.168, -9.815, 0.741); plane (-0.88, 0.48, 0.01) at (-0.812, 4.526, 19.259); plane (0.00, 0.00, -1.00) at (0.656, 1.640, 0.000); plane (0.00, 0.00, 1.00) at (-0.792, -1.734, 20.000)
