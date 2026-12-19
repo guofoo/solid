@@ -184,12 +184,18 @@ struct PanelValue {
     binding: Binding,
     given: String,
     edited: std::cell::Cell<bool>,
+    // An offered Size is already user input, even if its digits match
+    // the display. Returning to it by Undo restores that same offer.
+    offered: std::cell::Cell<Option<(f64, Quantity)>>,
 }
 
 impl PanelValue {
     fn change(&self, before: &str, after: &str, inserted: bool) {
         if !inserted && before == after { return; }
-        self.edited.set(inserted || after != self.given);
+        self.edited.set(match self.offered.get() {
+            Some((stored, unit)) => read_value(after, unit).ok() != Some(stored),
+            None => inserted || after != self.given,
+        });
     }
 }
 
@@ -206,10 +212,11 @@ impl PanelText {
         self.texts.get(&key).is_some_and(|value| value.edited.get())
     }
 
-    /// Size supplied this draft before the ask opened. Carry it into
-    /// Value as a change of text, without inventing an insertion in Value.
-    pub(crate) fn adopt_size(&self, key: LiveId, draft: &str) {
-        if let Some(value) = self.texts.get(&key) { value.change(&value.given, draft, false); }
+    pub(crate) fn adopt_size(&self, key: LiveId, draft: &str, stored: f64, unit: Quantity) {
+        if let Some(value) = self.texts.get(&key) {
+            value.offered.set(Some((stored, unit)));
+            value.change("", draft, true);
+        }
     }
 
     pub(crate) fn touch(&self, key: LiveId) {
@@ -247,6 +254,15 @@ impl PanelText {
 }
 
 impl App {
+    // Both controls report operations to the same record. A mirror
+    // set by ask_exit is not an operation on either control.
+    fn panel_inputs(&self) -> impl Iterator<Item = (LiveId, &PanelValue)> {
+        let records = &self.s.panel_text.texts;
+        let size = self.ask_field().and_then(|(_, key)| records.get(&key))
+            .map(|record| (live_id!(sketch_size), record));
+        records.iter().map(|(&key, value)| (key, value)).chain(size)
+    }
+
     /// A Changed action alone establishes a write when the text differs.
     /// Only the operation can tell why the given text came back (N-437).
     pub(crate) fn note_panel_changes(&self, cx: &Cx, actions: &Actions) {
@@ -254,7 +270,7 @@ impl App {
             let Some(TextInputAction::Changed(text)) = action.action.downcast_ref::<TextInputAction>() else { continue };
             for (&key, value) in &self.s.panel_text.texts {
                 if self.ui.text_input(cx, &[key]).widget_uid() == action.widget_uid {
-                    if *text != value.given { value.edited.set(true); }
+                    if value.offered.get().is_none() && *text != value.given { value.edited.set(true); }
                     break;
                 }
             }
@@ -268,7 +284,7 @@ impl App {
         if matches!(event, Event::TextInput(_) | Event::TextRangeReplace(_)
             | Event::TextCut(_) | Event::KeyDown(_)) && cx.key_focus_takes_text()
         {
-            for (&key, value) in &self.s.panel_text.texts {
+            for (key, value) in self.panel_inputs() {
                 let input = self.ui.text_input(cx, &[key]);
                 if !cx.has_key_focus(input.area()) { continue; }
                 let before = input.text();
@@ -303,7 +319,7 @@ impl App {
         drop(field);
         if result == ActionResult::Handled {
             if let (Some(value), ActionArg::Text(text) | ActionArg::Replace(_, _, text)) =
-                (self.s.panel_text.texts.get(&key), &request.arg)
+                (self.panel_inputs().find(|(id, _)| *id == key).map(|(_, record)| record), &request.arg)
             {
                 value.change(&before, &input.text(), !text.is_empty());
             }
@@ -316,7 +332,7 @@ impl App {
         let Event::A11yAction(request) = event else { return false };
         if !matches!(request.action, A::SET_VALUE | A::REPLACE_TEXT) { return false; }
         let uid = cx.a11y.action_owner(request.node).uid();
-        for &key in self.s.panel_text.texts.keys() {
+        for (key, _) in self.panel_inputs() {
             if self.ui.text_input(cx, &[key]).widget_uid().0 != uid { continue; }
             let result = self.apply_panel_request(cx, key, request);
             cx.a11y.record_action(request.req, result);
@@ -343,7 +359,7 @@ impl App {
             self.s
                 .panel_text
                 .texts
-                .insert(path[0], PanelValue { binding, given: value.into(), edited: Default::default() });
+                .insert(path[0], PanelValue { binding, given: value.into(), edited: Default::default(), offered: Default::default() });
         } else {
             self.s.panel_text.texts.remove(&path[0]);
         }
@@ -371,7 +387,10 @@ impl App {
     /// The exit now owns the edit. A later keystroke, even on the
     /// same binding while the first one solves, starts a fresh edit.
     pub(crate) fn end_panel_input(&self, key: LiveId) {
-        if let Some(value) = self.s.panel_text.texts.get(&key) { value.edited.set(false); }
+        if let Some(value) = self.s.panel_text.texts.get(&key) {
+            value.edited.set(false);
+            value.offered.set(None);
+        }
     }
 
     pub(crate) fn start_field_edit(

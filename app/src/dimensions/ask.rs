@@ -201,7 +201,7 @@ impl App {
     pub(crate) fn ask(&self) -> Option<Ask> { self.ask }
 
     /// The Value field of the open ask, as Properties shows it.
-    fn ask_field(&self) -> Option<(Ask, LiveId)> {
+    pub(crate) fn ask_field(&self) -> Option<(Ask, LiveId)> {
         let ask = self.ask()?;
         if self.s.props_item != Some(ask.sketch) { return None; }
         let key = self.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(ask.label))?.0;
@@ -320,7 +320,8 @@ impl App {
         } else {
             // This is an edit of the rendered Value, never its stored baseline.
             if let Some((_, key)) = self.ask_field() {
-                self.s.panel_text.adopt_size(key, &draft);
+                let unit = if matches!(c, Constraint::Angle(..)) { Quantity::Angle } else { Quantity::Length };
+                self.s.panel_text.adopt_size(key, &draft, v, unit);
                 self.ui.text_input(cx, &[key]).set_text(cx, &draft);
             }
             format!("{name}. Size has “{draft}”. Press Return to use it, or Escape to keep {stored}")
@@ -484,7 +485,6 @@ impl App {
                 self.end_panel_input(key);
                 value.set_text(cx, shown);
             } else {
-                self.s.panel_text.touch(key);
                 value.set_text(cx, &text);
             }
         }
