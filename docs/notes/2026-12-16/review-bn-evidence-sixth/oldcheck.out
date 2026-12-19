@@ -1,0 +1,78 @@
+old-ordinary-0-line3-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'edited', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'after', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'ended', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-True {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-True saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+old-ordinary-0-line3-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'received', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'early', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'edited', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'after', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'ended', 'bar': 'Kept as an open path. An outline must be closed to extrude', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-False {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3-False saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+old-ordinary-0-line3ok-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'edited', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'after', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'ended', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-True {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-True saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+old-ordinary-0-line3ok-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'received', 'bar': 'Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'early', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'edited', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'after', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'ended', 'bar': 'Kept as an open path. An outline must be closed to extrude', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-False {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-0-line3ok-False saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+old-ordinary-1-line3-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'edited', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'after', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'ended', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-True {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-True saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+old-ordinary-1-line3-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'received', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'early', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'edited', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'after', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'ended', 'bar': 'Kept as an open path. An outline must be closed to extrude', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-False {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3-False saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+old-ordinary-1-line3ok-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'edited', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'after', 'bar': 'No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'ended', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-True {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-True saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+old-ordinary-1-line3ok-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'single', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'received', 'bar': 'Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'early', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'edited', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'after', 'bar': '3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'ended', 'bar': 'Kept as an open path. An outline must be closed to extrude', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-False {'step': 'next', 'bar': 'Fit to view', 'pick': None, 'focus': 'view_fit', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+old-ordinary-1-line3ok-False saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]

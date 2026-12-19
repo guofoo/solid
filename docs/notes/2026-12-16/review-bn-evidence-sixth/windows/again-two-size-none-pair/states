@@ -1,0 +1,31 @@
+{"step": "initial", "bar": "Pick: click an outline to edit it", "pick": null, "focus": "viewport", "value": null, "sel": null, "size": "", "sizeSel": null}
+{"step": "fixed", "bar": "Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", "pick": "Distance 1 = 42.059 mm", "focus": "Value", "value": "42.059482", "sel": "0..9", "size": "", "valueSel": "0..9", "sizeSel": null}
+{"step": "typed", "bar": "Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", "pick": "Distance 1 = 42.059 mm", "focus": "sketch_size", "value": "12", "sel": "2..2", "size": "12", "valueSel": "0..1", "sizeSel": "2..2"}
+{"step": "beforeTab", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "12", "sel": null, "size": "12", "valueSel": "0..1", "sizeSel": null}
+{"step": "seen", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "13", "sel": null, "size": "13", "valueSel": "0..1", "sizeSel": null}
+{"step": "solve2", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "13", "sel": null, "size": "13", "valueSel": "0..1", "sizeSel": null}
+{"step": "typed2", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "13", "sel": null, "size": "13", "valueSel": "0..1", "sizeSel": null}
+{"step": "finished", "bar": "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", "pick": "Distance 1 = 42.059 mm", "focus": "sketch_size", "value": "40", "sel": "2..2", "size": "40", "valueSel": "0..1", "sizeSel": "2..2"}
+{"step": "saved", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "40", "sel": null, "size": "", "valueSel": "0..1", "sizeSel": null}
+{"step": "saved-after", "bar": "Distance 1 = 40 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/sixth/windows/again-two-size-none-pair/part.solid", "pick": "Distance 1 = 40 mm", "focus": "viewport", "value": "40", "sel": null, "size": "", "valueSel": "0..1", "sizeSel": null}

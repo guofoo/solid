@@ -1,0 +1,237 @@
+seven-sent-value-button-other-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-button-other-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-button-other-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-button-other-44 Solving sketch
+seven-sent-value-button-other-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-value-button-other-44 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-value-button-other-44 firstwrite [[44.0, 2.0]]
+seven-sent-value-button-other-44 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Diameter 1 = 16 mm', 'focus': 'viewport', 'value': '16', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-value-button-other-44 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 44.0), ('diameter', 16.0)]]
+seven-sent-value-button-other-12 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-button-other-12 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-button-other-12 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-button-other-12 Solving sketch
+seven-sent-value-button-other-12 during part.solid - Solid 12  viewport None Solving sketch
+seven-sent-value-button-other-12 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-value-button-other-12 firstwrite [[42.059482, 2.0]]
+seven-sent-value-button-other-12 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Diameter 1 = 2 mm', 'focus': 'viewport', 'value': '16', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-value-button-other-12 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 42.059482), ('diameter', 16.0)]]
+seven-sent-value-cmd-other-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-cmd-other-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-cmd-other-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-cmd-other-44 Solving sketch
+seven-sent-value-cmd-other-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-value-cmd-other-44 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-value-cmd-other-44 firstwrite [[44.0, 2.0]]
+seven-sent-value-cmd-other-44 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-value-cmd-other-44 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 44.0), ('diameter', 16.0)]]
+seven-sent-value-cmd-other-12 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-cmd-other-12 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-cmd-other-12 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-cmd-other-12 Solving sketch
+seven-sent-value-cmd-other-12 during part.solid - Solid 12  viewport None Solving sketch
+seven-sent-value-cmd-other-12 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-value-cmd-other-12 firstwrite [[42.059482, 2.0]]
+seven-sent-value-cmd-other-12 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Diameter 1 = 2 mm', 'focus': 'viewport', 'value': '16', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-value-cmd-other-12 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 42.059482), ('diameter', 16.0)]]
+seven-sent-value-return-other-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-return-other-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-return-other-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-return-other-44 Solving sketch
+seven-sent-value-return-other-44 during part.solid - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+seven-sent-value-return-other-44 reply part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-sent-value-return-other-44 firstwrite [[42.059482, 2.0]]
+seven-sent-value-return-other-44 end part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-sent-value-return-other-44 saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+seven-sent-value-return-other-12 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-return-other-12 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-return-other-12 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-return-other-12 Solving sketch
+seven-sent-value-return-other-12 during part.solid - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-sent-value-return-other-12 reply part.solid - Solid 12 12 Value 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-sent-value-return-other-12 firstwrite [[42.059482, 2.0]]
+seven-sent-value-return-other-12 end part.solid - Solid 12 12 Value 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-sent-value-return-other-12 saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-sent-value-button-replace-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-button-replace-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-button-replace-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-button-replace-44 Solving sketch
+REPL seven-sent-value-button-replace-44 {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":10,"since
+seven-sent-value-button-replace-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-value-button-replace-44 reply part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+seven-sent-value-button-replace-44 firstwrite [[44.0, 2.0]]
+seven-sent-value-button-replace-44 end part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '345', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-value-button-replace-44 saved Distance 1 = 345 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 345.0), ('diameter', 2.0)]]
+seven-sent-value-cmd-replace-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-cmd-replace-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-cmd-replace-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-cmd-replace-44 Solving sketch
+REPL seven-sent-value-cmd-replace-44 {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":9,"since"
+seven-sent-value-cmd-replace-44 during part.solid * - Solid 44  viewport None Solving sketch
+seven-sent-value-cmd-replace-44 reply part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+seven-sent-value-cmd-replace-44 firstwrite [[44.0, 2.0]]
+seven-sent-value-cmd-replace-44 end part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '345', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-value-cmd-replace-44 saved Distance 1 = 345 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 345.0), ('diameter', 2.0)]]
+seven-sent-value-return-replace-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-return-replace-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-return-replace-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-return-replace-44 Solving sketch
+REPL seven-sent-value-return-replace-44 {"err":"Solving sketch — typing not taken, please type again."}
+
+seven-sent-value-return-replace-44 during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-sent-value-return-replace-44 reply part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-value-return-replace-44 firstwrite [[42.059482, 2.0]]
+seven-sent-value-return-replace-44 end part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-value-return-replace-44 saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+seven-sent-value-button-undo-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-button-undo-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-button-undo-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-button-undo-44 Solving sketch
+seven-sent-value-button-undo-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-value-button-undo-44 reply part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-value-button-undo-44 firstwrite [[44.0, 2.0]]
+seven-sent-value-button-undo-44 end part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-value-button-undo-44 saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-sent-value-cmd-undo-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-cmd-undo-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-cmd-undo-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-cmd-undo-44 Solving sketch
+seven-sent-value-cmd-undo-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-value-cmd-undo-44 reply part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-value-cmd-undo-44 firstwrite [[44.0, 2.0]]
+seven-sent-value-cmd-undo-44 end part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-value-cmd-undo-44 saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-sent-value-return-undo-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-value-return-undo-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-value-return-undo-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT seven-sent-value-return-undo-44 Solving sketch
+seven-sent-value-return-undo-44 during part.solid - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-sent-value-return-undo-44 reply part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-value-return-undo-44 firstwrite [[42.059482, 2.0]]
+seven-sent-value-return-undo-44 end part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-value-return-undo-44 saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+seven-sent-size-button-other-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-button-other-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-button-other-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-button-other-44 Solving sketch
+seven-sent-size-button-other-44 during part.solid * - Solid 44  viewport None Solving sketch
+seven-sent-size-button-other-44 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-size-button-other-44 firstwrite [[44.0, 2.0]]
+seven-sent-size-button-other-44 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Diameter 1 = 16 mm', 'focus': 'viewport', 'value': '16', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-size-button-other-44 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 44.0), ('diameter', 16.0)]]
+seven-sent-size-button-other-12 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-button-other-12 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-button-other-12 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-button-other-12 Solving sketch
+seven-sent-size-button-other-12 during part.solid - Solid 12  viewport None Solving sketch
+seven-sent-size-button-other-12 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-size-button-other-12 firstwrite [[42.059482, 2.0]]
+seven-sent-size-button-other-12 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Diameter 1 = 2 mm', 'focus': 'viewport', 'value': '16', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-size-button-other-12 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 42.059482), ('diameter', 16.0)]]
+seven-sent-size-cmd-other-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-cmd-other-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-cmd-other-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-cmd-other-44 Solving sketch
+seven-sent-size-cmd-other-44 during part.solid * - Solid 44  viewport None Solving sketch
+seven-sent-size-cmd-other-44 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-size-cmd-other-44 firstwrite [[44.0, 2.0]]
+seven-sent-size-cmd-other-44 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-size-cmd-other-44 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 44.0), ('diameter', 16.0)]]
+seven-sent-size-cmd-other-12 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-cmd-other-12 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-cmd-other-12 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-cmd-other-12 Solving sketch
+seven-sent-size-cmd-other-12 during part.solid - Solid 12  viewport None Solving sketch
+seven-sent-size-cmd-other-12 reply part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+seven-sent-size-cmd-other-12 firstwrite [[42.059482, 2.0]]
+seven-sent-size-cmd-other-12 end part.solid - Solid 16 16 Value 2..2 Diameter 1 = 2 mm. Type its value and press Return, or Escape to keep 2. Sketch 1 has 596 degrees 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Diameter 1 = 2 mm', 'focus': 'viewport', 'value': '16', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-size-cmd-other-12 saved Diameter 1 = 16 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 42.059482), ('diameter', 16.0)]]
+seven-sent-size-return-other-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-return-other-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-return-other-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-return-other-44 Solving sketch
+seven-sent-size-return-other-44 during part.solid * - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+seven-sent-size-return-other-44 reply part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-sent-size-return-other-44 firstwrite [[42.059482, 2.0]]
+seven-sent-size-return-other-44 end part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+seven-sent-size-return-other-44 saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+seven-sent-size-return-other-12 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-return-other-12 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-return-other-12 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-return-other-12 Solving sketch
+seven-sent-size-return-other-12 during part.solid - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-sent-size-return-other-12 reply part.solid - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-sent-size-return-other-12 firstwrite [[42.059482, 2.0]]
+seven-sent-size-return-other-12 end part.solid - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..1', 'sizeSel': None}
+seven-sent-size-return-other-12 saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-sent-size-button-replace-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-button-replace-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-button-replace-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-button-replace-44 Solving sketch
+REPL seven-sent-size-button-replace-44 {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":11,"since
+seven-sent-size-button-replace-44 during part.solid - Solid 44  viewport None Saving ...
+seven-sent-size-button-replace-44 reply part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+seven-sent-size-button-replace-44 firstwrite [[44.0, 2.0]]
+seven-sent-size-button-replace-44 end part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '345', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-size-button-replace-44 saved Distance 1 = 345 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 345.0), ('diameter', 2.0)]]
+seven-sent-size-cmd-replace-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-cmd-replace-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-cmd-replace-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-cmd-replace-44 Solving sketch
+REPL seven-sent-size-cmd-replace-44 {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":11,"since
+seven-sent-size-cmd-replace-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-size-cmd-replace-44 reply part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+seven-sent-size-cmd-replace-44 firstwrite [[44.0, 2.0]]
+seven-sent-size-cmd-replace-44 end part.solid - Solid 345  Value 3..3 Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Sa
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '345', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-sent-size-cmd-replace-44 saved Distance 1 = 345 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 345.0), ('diameter', 2.0)]]
+seven-sent-size-return-replace-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-return-replace-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-return-replace-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-return-replace-44 Solving sketch
+REPL seven-sent-size-return-replace-44 {"err":"Solving sketch — typing not taken, please type again."}
+
+seven-sent-size-return-replace-44 during part.solid - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-sent-size-return-replace-44 reply part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-size-return-replace-44 firstwrite [[42.059482, 2.0]]
+seven-sent-size-return-replace-44 end part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-size-return-replace-44 saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+seven-sent-size-button-undo-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-button-undo-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-button-undo-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-button-undo-44 Solving sketch
+seven-sent-size-button-undo-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-size-button-undo-44 reply part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-size-button-undo-44 firstwrite [[44.0, 2.0]]
+seven-sent-size-button-undo-44 end part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-size-button-undo-44 saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-sent-size-cmd-undo-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-cmd-undo-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-cmd-undo-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-cmd-undo-44 Solving sketch
+seven-sent-size-cmd-undo-44 during part.solid - Solid 44  viewport None Solving sketch
+seven-sent-size-cmd-undo-44 reply part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-size-cmd-undo-44 firstwrite [[44.0, 2.0]]
+seven-sent-size-cmd-undo-44 end part.solid * - Solid 42.059482  viewport None Undo edit to Sketch 1. Selected Sketch 1
+seven-sent-size-cmd-undo-44 saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-sent-size-return-undo-44 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-sent-size-return-undo-44 open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-sent-size-return-undo-44 {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT seven-sent-size-return-undo-44 Solving sketch
+seven-sent-size-return-undo-44 during part.solid - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-sent-size-return-undo-44 reply part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-size-return-undo-44 firstwrite [[42.059482, 2.0]]
+seven-sent-size-return-undo-44 end part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 596 de
+seven-sent-size-return-undo-44 saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]

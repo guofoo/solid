@@ -1,0 +1,112 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.00s
+     Running unittests src/main.rs (target/release/build/solid/104280468580da4a/out/solid-104280468580da4a)
+
+running 6 tests
+[bar-longest] 27 chars, 1 lines at 1320: Selected Circular Pattern 1
+[bar-longest] 120 chars, 1 lines at 1320: Position X 12.34567 mm. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-field-operations-92627-1/case.solid
+[bar-longest] 241 chars, 2 lines at 1320: PWWWWWWWWWWWWWWW1234: 3 of BWWWWWWWWWWWWWWW4321 about Y through the world origin, over 360 degrees (stops short). Copies turn in place about the middle of BWWWWWWWWWWWWWWW4321. Move the body off the axis, or move the centre in the properties
+sequence append-remove 0 faults
+[bar-longest] 250 chars, 2 lines at 1320: PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about Y through the world origin, over 360 degrees (stops short). Copies turn in place about the middle of BWWWWWWWWWWWWW…WW4321. Move the body off the axis, or move the centre in the properties
+sequence undo 0 faults
+BT Angle 12 cells 0 faults
+sequence last digit 0 faults
+FITTED world PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about Y through the world origin, over 360 degrees (stops short)
+FITTED centred PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about Y through the world origin, over 360 degrees (stops short). Copies turn in place about the middle of…
+FITTED picked PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about the picked axis, over 360 degrees (stops short)
+FITTED world edit Angle 360 degrees (stops short)
+FITTED picked edit Angle 360 degrees (stops short)
+FITTED repeat Circular Pattern 1: 2 copies of BWWWWWWWWWWWWW…WW4321 (stops short). Tick Whole body to copy the part. 2 of 3 holes cut. Copy 3 is 0.000000175 mm from copy 1, closer than two bores can be told apart: it…
+FITTED world PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about Y through the world origin, over 360 degrees (full circle)
+FITTED centred PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about Y through the world origin, over 360 degrees (full circle). Copies turn in place about the middle of…
+FITTED picked PWWWWWWWWWWWWW…WW1234: 3 of BWWWWWWWWWWWWW…WW4321 about the picked axis, over 360 degrees (full circle)
+FITTED world edit Angle 360 degrees (full circle)
+FITTED picked edit Angle 360 degrees (full circle)
+FITTED repeat Circular Pattern 1: 1 copy of BWWWWWWWWWWWWW…WW4321 (full circle). Tick Whole body to copy the part. 2 of 2 holes cut
+FITTED size Angle 360 degrees (partial turn)
+FITTED size Angle 360 degrees (full turn)
+FITTED size Draft 0 degrees (positive draft)
+FITTED size Draft 0 degrees (negative draft)
+FITTED size Draft 0 degrees (no draft)
+FITTED size Top radius 0 mm (pointed)
+FITTED size Radius 10 mm (pointed)
+FITTED size Top radius 0 mm (flat top)
+FITTED size Radius 10 mm (flat top)
+FITTED size Top radius 10 mm (narrows)
+FITTED size Top radius 10 mm (cylindrical)
+FITTED size Top radius 10 mm (widens)
+FITTED size Radius 10 mm (cylindrical)
+FITTED size Radius 10 mm (widens)
+FITTED size Radius 10 mm (narrows)
+construction 540 cells 0 faults
+test refresh::tests::bar_answers::numbers::every_construction_word_survives_the_bar ... ok
+sequence cut-paste 0 faults
+test refresh::tests::field_numbers::intent::operations::handover::changed_without_the_event ... ok
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+sequence identical 0 faults
+BT X 12 cells 0 faults
+sequence redo 0 faults
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+sequence same-empty-delete 0 faults
+test tests::sources::one_place_hands_events_to_the_widgets ... ok
+sequence same-empty-paste 0 faults
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+sequence same-empty-remote 0 faults
+sequence composition-cancel 0 faults
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/copy/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+BT Length 12 cells 0 faults
+sequence range-remove 0 faults
+sequence sync-remove 0 faults
+sequence sync-insert 0 faults
+sequences 65 cells 0 faults
+test refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text ... ok
+BT Diameter 12 cells 0 faults
+test refresh::tests::field_numbers::intent::operations::bt_empty_operations ... ok
+test refresh::tests::field_numbers::intent::operations::handover::question_focus_and_save ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1449 filtered out; finished in 1.58s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/a74c1db9beed704e/out/sketch_latency-a74c1db9beed704e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/b2c7c95c8ad4ee8a/out/sketch_parity-b2c7c95c8ad4ee8a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/aa236a95030dd50b/out/step_exchange-aa236a95030dd50b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

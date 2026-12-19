@@ -1,0 +1,8 @@
+1797644677 17:44:37 private74 cargo test --release --offline -p solid -- ask_ends::wait::press::input::bn_seven --nocapture
+1797644690 17:44:50 private74 status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1500 filtered out; finished in 0.72s']
+private74 []
+private74 restored clean
+1797644692 17:44:52 direct2 cargo test --release --offline -p solid -- ask_ends::wait::press::input::window_events --nocapture
+1797644782 17:46:22 direct2 status 101 red 36 by key {'click=false': 18, 'click=true': 18} by state {'44': 18, '12': 18} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 75.06s']
+direct2 ['CELLS events: 228 made, 36 red']
+direct2 restored clean

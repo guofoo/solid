@@ -1,0 +1,36 @@
+build 0 4 cargo build --release --offline -p solid -p solid-remote-client
+retest 0 17 bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/retest.sh
+geometry 0 5 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/geometry
+exact 0 22 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/window.py h:a:Plate h:a:Nano h:a:Narrow h:a:Half h:a:TinyV h:a:Just h:a:SmallMass h:a:Equals h:a:Less h:a:Little b:a:Plate b:a:Nano b:a:Narrow b:a:Half b:a:TinyV b:a:Just b:a:SmallMass b:a:Equals b:a:Less b:a:Little h:m:Twist h:m:Untwist h:m:TwistFar h:m:TwistNegative h:m:FarSmall b:m:Twist b:m:Untwist b:m:TwistFar b:m:TwistNegative b:m:FarSmall h:a:Twist h:a:FarSmall
+extra 0 19 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/checkbar.py
+widths 0 23 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/again.py
+morebars 0 19 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/status.py
+new-shells 0 14 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/scan
+prior-shells 0 15 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/scan
+main-shells 0 15 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+new-local 0 41 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/scan
+prior-local 0 40 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/scan
+side 0 52 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/side.py
+new-thin 0 10 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/scan
+main-local 0 39 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+prior-thin 0 8 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/scan
+main-thin 0 8 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/oldscan-base
+matrix 0 728 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/replay.py
+exhibits 0 75 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/exhibits.py
+flux 0 3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/wallmesh
+sample 0 51 bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/sample.sh
+initial 1 907 bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/initial.sh
+edgecases 0 12 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/extraedges.py
+bars 1 904 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/bar.py
+model 0 6894 cargo test --release --offline -p solid-model --no-fail-fast
+engine 0 340 cargo test --release --offline -p solid-engine --no-fail-fast
+modules 0 8137 cargo test --release --offline -p solid -- mass_properties:: measurement:: finish:: features:: patterns:: refresh:: health:: parts:: fields:: selection::
+guards 0 49 cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+volumes 0 110 tools/gate/volumes.sh
+demos 0 618 tools/gate/demos.sh demos/v0.10.sh demos/v0.11.sh demos/v0.14.sh demos/v0.16.sh demos/v0.17.sh demos/v0.18.sh demos/v0.19.sh demos/v0.20.sh demos/v0.21.sh demos/v0.23.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.33.sh demos/v0.34.sh demos/v0.4.sh demos/v0.6.sh demos/v0.7.sh demos/v0.8.sh demos/v0.9.sh
+corpus 0 40 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r2/scan
+out-positive 101 202 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::picked_face_and_selection_total --nocapture
+out-centre 101 7 cargo test --release --offline -p solid --bin solid -- --exact mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis --nocapture
+out-pair 101 16 cargo test --release --offline -p solid-engine --lib -- --exact shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam --nocapture
+out-reach 101 3 cargo test --release --offline -p solid-engine --lib -- --exact shell::seams::seams_have_the_same_reach_at_every_scale --nocapture
+out-bar 101 8 cargo test --release --offline -p solid --bin solid -- --exact refresh::tests::bar_answers::refused_shell_names_the_body_in_properties_on_every_selection --nocapture

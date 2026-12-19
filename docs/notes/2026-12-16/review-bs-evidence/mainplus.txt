@@ -1,0 +1,16 @@
+START mainplus-labelplain pid 81065 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+pre inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+tap0 inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+FOCUSED []
+tap1 inside BAR: Length 1 = 12 mm FIELDS: [('name', 'Sketch 3'), ('param0', '12')]
+FOCUSED [('153', 'body.1.property_scroll.props.param0_row.param0', '12', 'focusable,focused,editable')]
+QUIT mainplus-labelplain pid 81065 exit 0 gone True
+START mainplus-labelchange pid 81267 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+pre inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+tap0 inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+FOCUSED []
+tap1 inside BAR: Selected Line 2. Press Delete to remove it FIELDS: [('name', 'Sketch 3'), ('param0', '-27.5'), ('param1', '0'), ('param2', '100'), ('param3', '12')]
+FOCUSED []
+QUIT mainplus-labelchange pid 81267 exit 0 gone True

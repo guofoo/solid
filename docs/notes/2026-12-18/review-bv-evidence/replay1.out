@@ -1,0 +1,79 @@
+SAVE start 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/case.solid
+replay1-angle start {'name': 'Circular Pattern 1', 'param0': 'Y', 'param1': '0', 'param2': '0', 'param3': '0', 'param4': '360', 'param5': '3', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'} Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/case.solid | Properties | Name | Circular Pattern (stops short) | Axis | Centre X | Centre Y | Centre Z | Angle | Count | 260 x 10 x 40 mm, volume 48000 mm3 | Mass 48 g | area 13600 mm2, centre (0, 0, 0) | Part 1 position (mm) | X | Y | Z | Rotation (degrees) | X | Y | Z | Density (g/cm³) | Colour
+SAVE leftBack-ReturnKey 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/case.solid
+DOOR	angle	leftBack	ReturnKey	shown=360	value=359.9999996	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/cas'	['260 x 10 x 40 mm, volume 48000 mm3']
+SAVE leftBack-Tab 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/case.solid
+DOOR	angle	leftBack	Tab	shown=360	value=359.9999996	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/cas'	['260 x 10 x 40 mm, volume 48000 mm3']
+SAVE leftBack-click 696 37b774271519649b Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/case.solid
+DOOR	angle	leftBack	click	shown=360	value=359.9999996	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-angle/cas'	['260 x 10 x 40 mm, volume 48000 mm3']
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/bv.py", line 108, in batch
+    fn(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/replay1.py", line 100, in run
+    b = door_case(w, which, key, mode, leave, start, shown)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/replay1.py", line 70, in door_case
+    got = w.read(key)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/bv.py", line 47, in read
+    f = self.field(k)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/bv.py", line 44, in field
+    return next(n for n in self.fields() if n['path'].endswith('.' + k))
+StopIteration
+SAVE start 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+replay1-length start {'sketch_size': '', 'name': 'Sketch 1', 'param0': '19.987654'} Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid | Properties | Name | Fully constrained | Length 1 = 19.987654 mm | Front (XY) | Value | 1 closed outline, area 419.494 mm2
+SAVE leftBack-ReturnKey 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	leftBack	ReturnKey	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE leftBack-Tab 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	leftBack	Tab	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE leftBack-click 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	leftBack	click	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE leftBack-Save 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	leftBack	Save	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE rightDel-ReturnKey 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	rightDel	ReturnKey	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE rightDel-Tab 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	rightDel	Tab	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE rightDel-click 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	rightDel	click	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE rightDel-Save 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	rightDel	Save	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE remoteEmpty-ReturnKey 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	remoteEmpty	ReturnKey	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE remoteEmpty-Tab 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	remoteEmpty	Tab	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE remoteEmpty-click 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	remoteEmpty	click	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE remoteEmpty-Save 1491 31cc5e9673dd5f00 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	remoteEmpty	Save	shown=19.987654	value=19.987654322	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/ca'	['1 closed outline, area 419.494 mm2']
+SAVE sameTyped-ReturnKey 1503 de7e030f8a1f6cfe Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid
+DOOR	length	sameTyped	ReturnKey	shown=19.987654	value=19.987654	same_bytes=False	'Length 1 = 19.987654 mm. Sketch 1 is fully constrained'	['1 closed outline, area 419.494 mm2']
+replay1-length control {'sketch_size': '', 'name': 'Sketch 1', 'param0': '19.987654'} Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-length/case.solid | Properties | Name | Fully constrained | Length 1 = 19.987654 mm | Front (XY) | Value | 1 closed outline, area 419.494 mm2
+SAVE start 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+replay1-diameter start {'sketch_size': '', 'name': 'Sketch 1', 'param0': '2.123457'} Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid | Properties | Name | Under-constrained: 128 degrees of freedom | Diameter 1 = 2.123457 mm | Front (XY) | Value | 64 closed outlines, area 201.462 mm2
+SAVE leftBack-ReturnKey 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	leftBack	ReturnKey	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE leftBack-Tab 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	leftBack	Tab	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE leftBack-click 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	leftBack	click	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE leftBack-Save 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	leftBack	Save	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE rightDel-ReturnKey 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	rightDel	ReturnKey	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE rightDel-Tab 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	rightDel	Tab	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE rightDel-click 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	rightDel	click	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE rightDel-Save 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	rightDel	Save	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE remoteEmpty-ReturnKey 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	remoteEmpty	ReturnKey	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE remoteEmpty-Tab 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	remoteEmpty	Tab	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE remoteEmpty-click 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	remoteEmpty	click	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE remoteEmpty-Save 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	remoteEmpty	Save	shown=2.123457	value=2.123456789	same_bytes=True	'Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/'	['64 closed outlines, area 201.462 mm2']
+SAVE sameTyped-ReturnKey 13486 5988538e908c9aae Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid
+DOOR	diameter	sameTyped	ReturnKey	shown=2.123457	value=2.123457	same_bytes=False	'Diameter 1 = 2.123457 mm. Sketch 1 has 128 degrees of freedom left. Point 1 can still move'	['64 closed outlines, area 201.462 mm2']
+replay1-diameter control {'sketch_size': '', 'name': 'Sketch 1', 'param0': '2.123457'} Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay1-diameter/case.solid | Properties | Name | Under-constrained: 128 degrees of freedom | Diameter 1 = 2.123457 mm | Front (XY) | Value | 64 closed outlines, area 201.462 mm2
+cases 3 errors [('run', ('angle',))]

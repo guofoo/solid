@@ -1,0 +1,7 @@
+SAVE start 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-queued-second-backspace/case.solid
+QUEUED	second-backspace	first=2.12345	bar_after_return='Diameter 1 = 2.12345 mm. Sketch 1 has 128 degrees of freedom'	field_before_save=2.1234	final_field=2.1234	file=2.1234	status='Diameter 1 = 2.1234 mm. Sketch 1 has 128 degrees of freedom left. Point 1 can st'
+SAVE start 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-queued-empty-op/case.solid
+QUEUED	empty-op	first=2.12345	bar_after_return='Diameter 1 = 2.12345 mm. Sketch 1 has 128 degrees of freedom'	field_before_save=2.12345	final_field=2.12345	file=2.12345	status='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4'
+SAVE start 13492 de6bd40b1def6be1 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-queued-typed-undone/case.solid
+QUEUED	typed-undone	first=2.12345	bar_after_return='Diameter 1 = 2.12345 mm. Sketch 1 has 128 degrees of freedom'	field_before_save=2.12345	final_field=2.12345	file=2.12345	status='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4'
+cases 3 errors []

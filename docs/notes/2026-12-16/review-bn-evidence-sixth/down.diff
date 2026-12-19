@@ -1,0 +1,11 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -58,7 +58,7 @@
+         let waiting = self.waiting_for_ask();
+         let mut filtered = None;
+         match event {
+-            Event::MouseDown(e) if waiting => {
++            Event::MouseDown(e) if false => {
+                 self.presses.cancelled.remove(e.button);
+                 self.presses.refused |= e.button;
+                 self.refuse_press(cx);

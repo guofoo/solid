@@ -1,0 +1,5 @@
+receipts restored 5
+digits restored 1
+floor restored 1
+directions restored 1
+section restored 1

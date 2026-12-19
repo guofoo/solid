@@ -1,0 +1,11 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -762,7 +762,7 @@
+     // after the answer. A release whose down already reached the widgets
+     // stays with that press (its actions still wait in the usual queue).
+     pub(super) fn hold_ask_pointer(&mut self, cx: &Cx, event: &Event) -> bool {
+-        if !self.input_is_held() { return false; }
++        if self.waiting_for_ask() || !self.input_is_held() { return false; }
+         let queue = &self.deferred_input.queue;
+         // A down can have run and started another solve on blur. A
+         // move past its queued up must not turn that click into a drag.

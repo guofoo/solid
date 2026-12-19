@@ -1,0 +1,15 @@
+focus-before {'step': 'typed', 'bar': 'Dimension: click another line, a point, a support edge or empty space for length.', 'pick': 'Line 1, 10 mm', 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '18'}
+focus-before {'step': 'before', 'bar': 'Dimension: click another line, a point, a support edge or empty space for length.', 'pick': 'Line 1, 10 mm', 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '18'}
+focus-before {'step': 'placed', 'bar': 'Length 1 = 10 mm. Size has “18”. Press Return to use it, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '18', 'sel': '0..2', 'size': '18'}
+focus-before saved Length 1 = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Saved <file> [[('length', 18.0)]]
+focus-button {'step': 'typed', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '18'}
+focus-button during [[]]
+focus-button {'step': 'before', 'bar': 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/focus-button/part.solid', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '18'}
+focus-button {'step': 'line', 'bar': 'Dimension: click another line, a point, a support edge or empty space for length.', 'pick': 'Line 1, 10 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': '18'}
+focus-button {'step': 'placed', 'bar': 'Length 1 = 10 mm. Size has “18”. Press Return to use it, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '18', 'sel': '0..2', 'size': '18'}
+focus-button saved Length 1 = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Saved <file> [[('length', 18.0)]]
+focus-none {'step': 'typed', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '18'}
+focus-none {'step': 'before', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '18'}
+focus-none {'step': 'line', 'bar': 'Dimension: click another line, a point, a support edge or empty space for length.', 'pick': 'Line 1, 10 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': '18'}
+focus-none {'step': 'placed', 'bar': 'Length 1 = 10 mm. Size has “18”. Press Return to use it, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '18', 'sel': '0..2', 'size': '18'}
+focus-none saved Length 1 = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Saved <file> [[('length', 18.0)]]

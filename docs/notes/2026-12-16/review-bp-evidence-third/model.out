@@ -1,0 +1,92 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.01s
+     Running tests/copykept.rs (target/release/build/solid-model/a7afccae22f82ba1/out/copykept-a7afccae22f82ba1)
+
+running 6 tests
+test only_the_removal_primitive_shortens_the_live_item_list ... ok
+test records_outlive_two_losses_and_overrule_the_saved_sentence ... ok
+test review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left ... ok
+test a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further ... ok
+test an_unrecorded_repeat_leaves_only_the_whole_earlier_sentence ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.90s
+
+     Running tests/copysay.rs (target/release/build/solid-model/7112a789572fa145/out/copysay-7112a789572fa145)
+
+running 1 test
+test a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.98s
+
+     Running tests/copywords.rs (target/release/build/solid-model/69d4b6ca98f4e0c1/out/copywords-69d4b6ca98f4e0c1)
+
+running 4 tests
+test a_sketch_point_is_called_by_its_id_in_every_sentence ... ok
+test two_sketch_holes_on_a_loft_side_have_no_fifth_rim ... ok
+test an_old_file_with_copy_5_of_hole_1_reads_by_its_point_and_saves_as_it_was ... ok
+test a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route has been running for over 60 seconds
+test a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.09s
+
+     Running tests/loft_grids.rs (target/release/build/solid-model/cd6a0401b4b0ccac/out/loft_grids-cd6a0401b4b0ccac)
+
+running 3 tests
+test old_points_finish_their_own_rim_and_a_fixed_sketch_stays_fixed ... ok
+test stored_reversed_pairs_keep_their_first_section_and_sides ... ok
+test two_sections_on_every_pair_of_sketch_grids has been running for over 60 seconds
+test two_sections_on_every_pair_of_sketch_grids ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1095.32s
+
+     Running tests/refgone.rs (target/release/build/solid-model/7a43cd2dedcc182b/out/refgone-7a43cd2dedcc182b)
+
+running 32 tests
+test a_piece_told_only_by_an_end_that_was_redrawn_has_changed_its_ends ... ok
+test a_cross_hole_rim_is_not_a_whole_rim ... ok
+test a_piece_cut_away_with_its_end_face_is_refused_and_the_fillet_does_not_move_to_the_other ... ok
+test a_rows_name_starts_no_sentence_and_is_said_as_written ... ok
+test a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges ... ok
+test ag4_end_on_a_fillet_face_then_the_fillet_deleted ... ok
+test ag4_rim_cut_by_a_pattern_copy_of_its_own_boss ... ok
+test ag4_rim_of_a_boss_on_a_web ... ok
+test a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag ... ok
+test ag5_two_circles_one_deleted ... ok
+test an_edge_picked_again_says_nothing ... ok
+test an_end_clipped_by_a_cut_before_the_fillet_is_refused_in_the_new_words ... ok
+test an_end_two_faces_made_with_one_still_made_is_of_the_first_kind ... ok
+test a_closed_rim_between_a_plane_and_a_torus_is_refused ... ok
+test bracket_a_point_on_the_end_of_the_projected_corner_goes_with_the_end ... ok
+test bracket_length_1_to_60_rounds_the_whole_corner_the_gussets_left ... ok
+test case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words ... ok
+test an_edge_found_past_where_it_was_picked_says_so_on_its_row ... ok
+test case_3_then_the_rim_moved_the_arc_and_the_slot_follow_it ... ok
+test curves_4_and_5_redrawn_fail_the_window_and_fillet_1_as_case_1 ... ok
+test a_reference_is_found_from_the_file_as_from_memory ... ok
+test delete_union_1_only_on_the_link_fails_only_what_the_bar_names_or_what_cannot_be_built ... ok
+test link_redraw_broken_fails_the_window_and_fillet_1 ... ok
+test stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges ... ok
+test the_block_has_two_pieces_and_each_named_piece_is_filleted_where_it_was_picked ... ok
+test case_3_a_fillet_on_the_rim_rounds_the_whole_rim ... ok
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+test the_records_of_picks_found_as_one_edge_are_one_record_said_once ... ok
+test two_picks_that_now_find_one_edge_round_it_once ... ok
+test h1_the_sketchs_door_keeps_the_rim_as_it_is_now ... ok
+test case_3_the_rim_that_became_whole_is_found_and_the_slot_is_cut_by_the_hand_figure ... ok
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says has been running for over 60 seconds
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 448.71s
+
+     Running tests/round_part_dimensions.rs (target/release/build/solid-model/bd82101dd50e7a38/out/round_part_dimensions-bd82101dd50e7a38)
+
+running 6 tests
+test the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was ... ok
+test the_inside_clearance_to_a_fillet_arc_survives_a_new_radius ... ok
+test a_dimension_to_a_removed_copy_keeps_the_picked_rim ... ok
+test the_named_rim_of_a_mirrored_hole_keeps_its_own_location ... ok
+test an_older_version_cannot_read_the_new_relation ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.14s
+

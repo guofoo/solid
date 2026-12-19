@@ -1,0 +1,63 @@
+failures:
+
+failures:
+    mass_properties::about::review_bq_saved_files
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 1.77s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+volume 101 f590f7043e74ff3891c11118a3f52d44157c5fd4d7b53682917444e1f36c41d3
+failures:
+
+failures:
+    mass_properties::about::review_bq_saved_files
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 1.90s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+area 101 f590f7043e74ff3891c11118a3f52d44157c5fd4d7b53682917444e1f36c41d3
+failures:
+
+failures:
+    mass_properties::about::interpolated_lofts_and_exact_twins
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 36.80s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+size 101 f590f7043e74ff3891c11118a3f52d44157c5fd4d7b53682917444e1f36c41d3
+failures:
+
+failures:
+    mass_properties::about::carried_by_each_operation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 13.72s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+repeat 101 bc945dbefe534697917d5cc81f1a58fa5823786098d151bba8c475686568fb3a
+failures:
+
+failures:
+    mass_properties::about::carried_by_each_operation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 13.23s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+mirror 101 bc945dbefe534697917d5cc81f1a58fa5823786098d151bba8c475686568fb3a
+failures:
+
+failures:
+    mass_properties::about::review_bq_saved_files
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 1.08s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+closure 101 51f7c549da86cdecc26397acddd47a8970b0ae378a7363d0050fc7f34cc220c5
+failures:
+
+failures:
+    every_body_of_triangles_is_written_to_digits_its_bound_holds
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 132.44s
+
+error: test failed, to rerun pass `-p solid-engine --test facet_table`
+box 101 35fd79c9552f4611ee38703638ae492246849b850407e46d589418c0697cb8ba

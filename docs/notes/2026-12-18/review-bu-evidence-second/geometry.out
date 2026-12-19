@@ -1,0 +1,116 @@
+0.01 ok true true true
+0.01 missing false false false
+0.01 slit-in true true true
+0.01 slit-out true false false
+0.01 rim true false false
+0.01 threeway true true true
+0.01 reorder true false false
+0.01 T false true true
+0.01 T-gap false false false
+0.01 T-short false true true
+0.01 fin false false false
+0.01 duplicate false false false
+0.01 reversed false false false
+0.01 two-posts true true true
+0.01 open-third false false false
+0.01 external-reverse true true true
+0.01 flat-extra true true true
+0.01 tiny-hole false true true
+0.01 tiny-side false true true
+0.01 tiny-seam false true true
+0.01 tiny-seam-out false false false
+1 ok true true true
+1 missing false false false
+1 slit-in true true true
+1 slit-out false false false
+1 rim false false false
+1 threeway false true true
+1 reorder false false false
+1 T false true true
+1 T-gap false false false
+1 T-short false true true
+1 fin false false false
+1 duplicate false false false
+1 reversed false false false
+1 two-posts true true true
+1 open-third false false false
+1 external-reverse true true true
+1 flat-extra true true true
+1 tiny-hole false true true
+1 tiny-side false true true
+1 tiny-seam false true true
+1 tiny-seam-out false false false
+100 ok true true true
+100 missing false false false
+100 slit-in false true true
+100 slit-out false false false
+100 rim false false false
+100 threeway false true true
+100 reorder false false false
+100 T false true true
+100 T-gap false false false
+100 T-short false true true
+100 fin false false false
+100 duplicate false false false
+100 reversed false false false
+100 two-posts true true true
+100 open-third false false false
+100 external-reverse true true true
+100 flat-extra true true true
+100 tiny-hole false true true
+100 tiny-side true true true
+100 tiny-seam false true true
+100 tiny-seam-out false false false
+1000 ok true true true
+1000 missing false false false
+1000 slit-in false true true
+1000 slit-out false false false
+1000 rim false false false
+1000 threeway false true true
+1000 reorder false false false
+1000 T false true true
+1000 T-gap false false false
+1000 T-short false true true
+1000 fin false false false
+1000 duplicate false false false
+1000 reversed false false false
+1000 two-posts true true true
+1000 open-third false false false
+1000 external-reverse true true true
+1000 flat-extra true true true
+1000 tiny-hole false true true
+1000 tiny-side true true true
+1000 tiny-seam false true true
+1000 tiny-seam-out false false false
+4000 ok true true true
+4000 missing false false false
+4000 slit-in false true true
+4000 slit-out false false false
+4000 rim false false false
+4000 threeway false true true
+4000 reorder false false false
+4000 T false true true
+4000 T-gap false false false
+4000 T-short false true true
+4000 fin false false false
+4000 duplicate false false false
+4000 reversed false false false
+4000 two-posts true true true
+4000 open-third false false false
+4000 external-reverse true true true
+4000 flat-extra true true true
+4000 tiny-hole false true true
+4000 tiny-side true true true
+4000 tiny-seam false true true
+4000 tiny-seam-out false false false
+value 0.0005 0 None step 0.001 -> Some(0.0005)
+value 500 200 None step 1000 -> Some(1000.0)
+value 5 4 None step 10 -> Some(10.0)
+value -5 4 Some(11.0) step 10 -> Some(-10.0)
+value 5 4 Some(10.0) step 10 -> None
+value 5 4 Some(10.00001) step 10 -> Some(10.0)
+value 0.00049999 0 None step 0.001 -> None
+cost paired old 695592 231864 true [47062, 48951, 49166, 49730, 51981]
+cost paired new 695592 231864 true [34470, 34615, 35730, 37369, 38863]
+cost one missing old 695592 231863 false [29821, 31955, 37436, 37703, 48530]
+cost one missing new 695592 231863 false [42843, 43349, 43484, 43548, 44255]

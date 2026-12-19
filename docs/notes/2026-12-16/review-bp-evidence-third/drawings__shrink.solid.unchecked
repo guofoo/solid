@@ -1,0 +1,38 @@
+{
+  "format": "solid-document",
+  "version": 13,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 4.0, "height": 10.0, "depth": 60.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Ports",
+      "hole": {"source": 1, "diameter": 10.0, "depth": null, "at": {"point": [6.0, 5.0, 0.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 5.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":1,"role":"top"},{"item":2,"role":"wall","parents":[{"item":3,"role":"instance 1","arity":0}]}],"description":"edge at Box 1 top / Hole 1, copy 2 of Locating lugs (removed) wall","curve_labels":[null,null],"removed_owners":[[3,"Locating lugs"]],"removed_repeats":[[3,"Locating lugs","linear_row"]]}],
+      "chamfer": {"source": 2, "size": 1.0, "edges": [[17.0, 10.0, 0.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

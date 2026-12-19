@@ -161,6 +161,9 @@ impl SolidViewport {
     /// Replaces world-anchored labels. Later entries appear on top.
     pub fn set_labels(&mut self, cx: &mut Cx, labels: Vec<SceneLabel>) {
         self.state.relation_predecessors.clear();
+        if let Some(drag::Target::Label(id)) = self.state.last_target {
+            if !labels.iter().any(|label| label.id == id) { self.state.last_target = None; }
+        }
         self.state.labels = labels;
         self.state.label_plates.clear();
         self.area.redraw(cx);

@@ -1,0 +1,55 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 14.12s
+     Running unittests src/main.rs (target/release/build/solid/a90f96128f82fbaf/out/solid-a90f96128f82fbaf)
+
+running 1 test
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 17 chars, 1 lines at 1320: Position X 100 mm
+[bar-longest] 75 chars, 1 lines at 1320: Pick the body or feature to copy. Press Return or Apply to choose its axis.
+[bar-longest] 111 chars, 1 lines at 1320: Picked: Box 1. Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.
+[bar-longest] 139 chars, 1 lines at 1320: Circular Pattern of Box 1: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z
+[bar-longest] 160 chars, 2 lines at 1320: Enter a sweep of at most 360 degrees with distinct copy angles. Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.
+sweep: 10 cells, 4 faults
+
+thread 'refresh::tests::bar_answers::support::sweep_words_identify_the_built_arrangement' (265420270) panicked at app/src/refresh/tests/bar_answers/support.rs:833:5:
+edit=false 359.9999996: Circular Pattern 1: 3 of Box 1 about Y through the world origin, over 360 degrees |  | Circular Pattern | 360 | 260 x 10 x 40 mm, volume 48000 mm3
+edit=false 360: Circular Pattern 1: 3 of Box 1 about Y through the world origin, over 360 degrees |  | Circular Pattern | 360 | 212.321 x 10 x 245.167 mm, volume 72000 mm3
+edit=true 359.9999996: Angle 360 degrees |  | Circular Pattern | 360 | 260 x 10 x 40 mm, volume 48000 mm3
+edit=true 360: Angle 360 degrees |  | Circular Pattern | 360 | 212.321 x 10 x 245.167 mm, volume 72000 mm3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::bar_answers::support::sweep_words_identify_the_built_arrangement ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::bar_answers::support::sweep_words_identify_the_built_arrangement
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1445 filtered out; finished in 8.83s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,16 @@
+--- a/crates/viewport/src/view/drag.rs
++++ b/crates/viewport/src/view/drag.rs
+@@ -20,12 +20,7 @@
+ 
+ impl Target {
+     fn same(self, other: Self, reach: f64) -> bool {
+-        match (self, other) {
+-            // The first click can create the very point the next snaps to.
+-            (Self::Outline(a, Snap::Point(i)), Self::Outline(b, Snap::Point(j))) => i == j && a == b,
+-            (Self::Outline(a, _), Self::Outline(b, _)) => (a[0] - b[0]).hypot(a[1] - b[1]) <= reach,
+-            _ => self == other,
+-        }
++        true
+     }
+ }
+ 

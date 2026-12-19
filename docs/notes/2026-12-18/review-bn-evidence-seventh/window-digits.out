@@ -1,0 +1,52 @@
+seven-six-canvas-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-six-canvas-True {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-canvas-True canvas part.solid * - Solid 42.059482  viewport None Orbited view
+seven-six-canvas-True typed part.solid * - Solid 12 12 Value 2..2 Orbited view
+seven-six-canvas-True during part.solid * - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-six-canvas-True answer part.solid * - Solid 12 12 Value 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-six-canvas-True circle part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-canvas-True end part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-canvas-True saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-six-canvas-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-six-canvas-False {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-canvas-False canvas part.solid * - Solid 42.059482  viewport None Orbited view
+seven-six-canvas-False typed part.solid * - Solid 12 12 Value 2..2 Orbited view
+seven-six-canvas-False during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-six-canvas-False answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-six-canvas-False circle part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-canvas-False end part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-canvas-False saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-six-size-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-six-size-True {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-size-True {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-six-size-True during part.solid * - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-six-size-True answer part.solid * - Solid 12 12 sketch_size 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-six-size-True circle part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-size-True end part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-size-True saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-six-size-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-six-size-False {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-size-False {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+seven-six-size-False during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-six-size-False answer part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-six-size-False circle part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-size-False end part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-size-False saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-six-value-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-six-value-True {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-value-True {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-value-True {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-six-value-True during part.solid * - Solid 12 12 viewport None Solving sketch — click and typing not taken, please try again.
+seven-six-value-True answer part.solid * - Solid 12 12 Value 0..2 Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. 
+seven-six-value-True circle part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-value-True end part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-value-True saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-six-value-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-six-value-False {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-value-False {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-six-value-False {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-six-value-False during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-six-value-False answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-six-value-False circle part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-value-False end part.solid * - Solid 2  Value 0..1 Distance 1 stays 42.059482 mm. Diameter 1 = 2 mm. Type its value and press Return, or Escape to ke
+seven-six-value-False saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]

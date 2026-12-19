@@ -1,0 +1,26 @@
+--- a/app/src/editor_entry/tests.rs
++++ b/app/src/editor_entry/tests.rs
+@@ -627,3 +627,23 @@
+ fn a_recovered_projection_opens_at_the_built_point() {
+     cell(Toolbar, Solved, Recovery);
+ }
++
++#[test]
++fn bs3_unchanged_stock() {
++    let guide = GUIDE.replace(r#""next_id": 8"#,r#""next_id": 9"#);
++    let (parts, end) = guide.rsplit_once(']').unwrap();
++    let source = format!("{parts}, {}]{end}",r#"{"id": 8, "name": "Box 1", "position": [15, 3, 1], "rotation": [0.0, 0.0, 0.0], "color": [204, 176, 136], "visible": true, "shape": {"type": "box", "width": 5.0, "height": 5.0, "depth": 5.0}}"#);
++    let (mut cx, mut app) = widget_tree_without_a_window();
++    app.s.doc = Document::from_json(&source).unwrap();
++    app.s.worker = Some(display_worker());
++    app.s.gate = Some(AnswerGate::holding_all());
++    app.document_changed(&mut cx);
++    settle(&mut app,&mut cx);
++    row(&mut app,&mut cx,6,1);
++    settle(&mut app,&mut cx);
++    let before=app.s.nested_builds.revision;
++    request(&mut app,&mut cx,Toolbar,6,7);
++    settle(&mut app,&mut cx);
++    assert_eq!(app.s.editor.as_ref().map(|e|e.id),Some(6));
++    assert_eq!(app.s.nested_builds.revision-before,0,"extra nested jobs");
++}

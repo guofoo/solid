@@ -1,0 +1,43 @@
+START disk-fast1 pid 69950 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE fast1 request part Checking support edges for Sketch 3. Esc cancels
+STATE fast1 after part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/disk-fast1/part.solid
+STATE fast1 final part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/disk-fast1/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+SAVED fast1 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT disk-fast1 pid 69950 exit 0 gone True
+START disk-fast2 pid 70171 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE fast2 request part Checking support edges for Sketch 3. Esc cancels
+STATE fast2 after part Edit Sketch cancelled
+STATE fast2 final part Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+SAVED fast2 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT disk-fast2 pid 70171 exit 0 gone True
+START disk-fast3 pid 70387 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE fast3 request part Checking support edges for Sketch 3. Esc cancels
+STATE fast3 after part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/disk-fast3/part.solid
+STATE fast3 final part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/disk-fast3/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+SAVED fast3 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT disk-fast3 pid 70387 exit 0 gone True
+START disk-fast4 pid 70587 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE fast4 request part Checking support edges for Sketch 3. Esc cancels
+STATE fast4 after part Edit Sketch cancelled
+STATE fast4 final part Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+SAVED fast4 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT disk-fast4 pid 70587 exit 0 gone True
+START disk-slow pid 70805 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE slow request part Checking support edges for Sketch 3. Esc cancels
+STATE slow completed part Checking support edges for Sketch 3. Esc cancels. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/disk-slow/part.solid
+STATE slow after part Edit Sketch cancelled
+STATE slow final part Edit Sketch cancelled. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+SAVED slow {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT disk-slow pid 70805 exit 0 gone True
+START disk-noesc pid 71144 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE noesc request part Checking support edges for Sketch 3. Esc cancels
+STATE noesc after part Checking support edges for Sketch 3. Esc cancels. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/disk-noesc/part.solid
+STATE noesc final inside Pick: click an outline to edit it
+SAVED noesc {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT disk-noesc pid 71144 exit 0 gone True

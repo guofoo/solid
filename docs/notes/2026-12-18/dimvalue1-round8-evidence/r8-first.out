@@ -1,0 +1,93 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 31.66s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 10 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 214 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+test dimensions::ask_ends::wait::an_ended_ask_owns_only_its_receipt ... ok
+[bar-longest] 320 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-0/cell.solid
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+[bar-longest] 321 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-11/cell.solid
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+test dimensions::ask_ends::wait::press::input::senders::exits_without_a_new_ask_edit ... ok
+test dimensions::ask_ends::wait::press::input::senders::held_digit_across_answer ... ok
+CELLS BN seven Save: 8 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::bn_seven_save ... ok
+[bar-longest] 376 chars, 3 lines at 1320: Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-87/cell.solid
+[bar-longest] 377 chars, 3 lines at 1320: Your click while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-101/cell.solid
+[bar-longest] 381 chars, 3 lines at 1320: What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-115/cell.solid
+[bar-longest] 389 chars, 3 lines at 1320: Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-117/cell.solid
+CELLS replies.rs: 140 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::replies ... ok
+test tests::sources::senders::every_dimension_sender_is_in_the_wait_table ... ok
+test tests::sources::senders::only_the_worker_start_sets_pending_ask ... ok
+CELLS deferred_input.rs: 140 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::held ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits has been running for over 60 seconds
+test dimensions::ask_ends::wait::press::input::senders::saves has been running for over 60 seconds
+[bar-longest] 390 chars, 3 lines at 1320: Your click and typing while the sketch was solving were not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-2117-1014/cell.solid
+CELLS save_hand.rs: 420 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::saves ... ok
+CELLS commands.rs: 560 made, 0 red
+test dimensions::ask_ends::wait::press::input::senders::field_exits ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 107.12s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

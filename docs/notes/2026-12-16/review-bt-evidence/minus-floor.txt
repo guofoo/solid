@@ -1,0 +1,66 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.83s
+     Running unittests src/main.rs (target/release/build/solid/c75644eeb8268f7a/out/solid-c75644eeb8268f7a)
+
+running 2 tests
+
+thread 'fields::tests::numbers_show_without_trailing_zeros' (252151979) panicked at app/src/fields/tests.rs:20:9:
+assertion `left == right` failed
+  left: "-0"
+ right: "0"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test fields::tests::numbers_show_without_trailing_zeros ... FAILED
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+0.3in: 7.62 Width 7.62 mm
+0.7 in: 17.78 Depth 17.78 mm
+0.1+0.2: 0.3 Height 0.3 mm
+[bar-longest] 17 chars, 1 lines at 1320: Width 8.466667 mm
+1in/3: 8.466667 Width 8.466667 mm
+[bar-longest] 27 chars, 1 lines at 1320: Rotation X 57.29578 degrees
+1rad: 57.29578 Rotation X 57.29578 degrees
+12.3456789: 12.345679 Position X 12.345679 mm
+0.000001: 0.000001 Position X 0.000001 mm
+0.0000009: 0.000001 Position X 0.000001 mm
+
+thread 'refresh::tests::bar_answers::numbers::conversions_beside_the_receipt' (252151980) panicked at app/src/refresh/tests/bar_answers/numbers.rs:82:5:
+1 of 8: [
+    "0.0000009: 0.000001, 0.000001, Position X 0.000001 mm, expected 0",
+]
+test refresh::tests::bar_answers::numbers::conversions_beside_the_receipt ... FAILED
+
+failures:
+
+failures:
+    fields::tests::numbers_show_without_trailing_zeros
+    refresh::tests::bar_answers::numbers::conversions_beside_the_receipt
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1439 filtered out; finished in 2.25s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,31 @@
+sources 723 unique 185 engineer 84 overlap 42
+vol-head 1797444751 exit=0 seconds=87
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/solidpick/part.solid [(6, [(2, false, Some((true, "48000.0000000"))), (6, true, Some((true, "48000.0000000")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 86.92s
+
+vol-main 1797444842 exit=0 seconds=91
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/solidpick/part.solid [(6, [(2, false, Some((true, "48000.0000000"))), (6, true, Some((true, "48000.0000000")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.96s
+
+vol-tag 1797444951 exit=0 seconds=109
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/solidpick/part.solid [(6, [(2, false, Some((true, "48000.0000000"))), (6, true, Some((true, "48000.0000000")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 105.58s
+
+trial 269 84 old same 84 refused 1
+main 269 84 old same 84 refused 0
+tag 269 84 old same 84 refused 0
+DIFFERENCE bad-Plane-head/part.solid ['REFUSED This Solid document is damaged: item 1 needs a name for each of its plane faces.', '[(6, [(5, true, None), (6, true, None)])]', '[(6, [(5, true, None), (6, true, None)])]']
+DIFFERENCE bad-Sketch-head/part.solid ['[(5, [(5, false, Some((true, "48.0000000")))])]', '[(5, [(4, true, None), (5, true, None)])]', '[(5, [(4, true, None), (5, true, None)])]']
+DIFFERENCE hit-head-bogus-in.solid ['[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, false, Some((true, "47841.8731698")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]']
+hit-head-bogus-in.solid ['[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, false, Some((true, "47841.8731698")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]']
+hit-head-ok-in.solid ['[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]']
+hit-head-absent-in.solid ['[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]', '[(5, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (5, true, Some((true, "47849.2035526")))])]']
+more-triple/saved.solid ['[(7, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (7, true, Some((true, "47849.2035526")))])]', '[(7, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (7, true, Some((true, "47849.2035526")))])]', '[(7, [(2, false, Some((true, "48000.0000000"))), (3, false, Some((true, "47849.2035526"))), (7, true, Some((true, "47849.2035526")))])]']
+drawings/rim-after.solid ['[(2, [(1, false, Some((true, "48000.0000000"))), (2, false, Some((true, "47214.6018366")))])]', '[(2, [(1, false, Some((true, "48000.0000000"))), (2, false, Some((true, "47214.6018366")))])]', '[(2, [(1, false, Some((true, "48000.0000000"))), (2, false, Some((true, "47214.6018366")))])]']
+drawings/end-after.solid ['[(6, [(2, false, Some((true, "80000.0000000"))), (3, false, Some((true, "3141.5926536"))), (5, false, Some((true, "79214.6018366"))), (6, true, Some((true, "79214.6018366")))])]', '[(6, [(2, false, Some((true, "80000.0000000"))), (3, false, Some((true, "3141.5926536"))), (5, false, Some((true, "79214.6018366"))), (6, true, Some((true, "79214.6018366")))])]', '[(6, [(2, false, Some((true, "80000.0000000"))), (3, false, Some((true, "3141.5926536"))), (5, false, Some((true, "79214.6018366"))), (6, true, Some((true, "79214.6018366")))])]']

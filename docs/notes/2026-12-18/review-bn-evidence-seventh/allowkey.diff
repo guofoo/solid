@@ -1,0 +1,11 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -185,7 +185,7 @@
+             Event::KeyDown(key) if waiting && (key.is_repeat || modifier(key.key_code)) => {
+                 return Err(())
+             }
+-            Event::KeyDown(_) if waiting => {
++            Event::KeyDown(k) if waiting && k.key_code != KeyCode::Escape => {
+                 self.refuse_input(cx, Typing);
+                 return Err(());
+             }

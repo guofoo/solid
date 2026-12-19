@@ -1,0 +1,7 @@
+{"step": "initial", "bar": "Pick: click an outline to edit it", "pick": null, "focus": "viewport", "value": null, "sel": null, "size": "", "sizeSel": null}
+{"step": "open", "bar": "Distance 1 = 42.059 mm", "pick": "Distance 1 = 42.059 mm", "focus": "Value", "value": "42.059482", "sel": "0..9", "size": "", "valueSel": "0..9", "sizeSel": null}
+{"step": "typed", "bar": "Distance 1 = 42.059 mm", "pick": "Distance 1 = 42.059 mm", "focus": "Value", "value": "44", "sel": "2..2", "size": "", "valueSel": "2..2", "sizeSel": null}
+{"step": "during", "bar": "Solving sketch", "pick": "Distance 1 = 42.059 mm", "focus": "viewport", "value": "44", "sel": null, "size": "", "valueSel": null, "sizeSel": null}
+{"step": "reply", "bar": "Diameter 1 = 2 mm", "pick": "Diameter 1 = 2 mm", "focus": "Value", "value": "2", "sel": "0..1", "size": "16", "valueSel": "0..1", "sizeSel": null}
+{"step": "end", "bar": "Diameter 1 = 2 mm", "pick": "Diameter 1 = 2 mm", "focus": "Value", "value": "2", "sel": "0..1", "size": "16", "valueSel": "0..1", "sizeSel": null}
+{"step": "saved", "bar": "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/base-independent-value-save/part.solid", "pick": "Diameter 1 = 2 mm", "focus": "viewport", "value": "2", "sel": null, "size": "16", "valueSel": "0..1", "sizeSel": null}

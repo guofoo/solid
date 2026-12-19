@@ -1,0 +1,44 @@
+START mainpair-key pid 78143 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Move: drag an arrow, or drag the body over the ground. Alt turns snapping off FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+three inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT mainpair-key pid 78143 exit 0 gone True
+START mainpair-undoBetween pid 78319 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Undo edit to Extrude 1. Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT mainpair-undoBetween pid 78319 exit 0 gone True
+START mainpair-rename pid 78480 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+READBACK Sketch 3 Renamed
+between part BAR: Renamed to Renamed FIELDS: [('name', 'Renamed'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two part BAR: Renamed to Renamed. Renamed: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Renamed'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: Renamed to Renamed. Renamed: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Renamed'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT mainpair-rename pid 78480 exit 0 gone True
+START mainpair-rebuildBetween pid 78657 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Rebuilding Part 2 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT mainpair-rebuildBetween pid 78657 exit 0 gone True
+START mainpair-shiftFirst pid 78841 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected 2 objects: Extrude 1, Sketch 3 FIELDS: []
+between part BAR: Selected 2 objects: Extrude 1, Sketch 3 FIELDS: []
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT mainpair-shiftFirst pid 78841 exit 0 gone True
+START mainpair-shiftLast pid 79026 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+READBACK 20 22
+one part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+between part BAR: Selected Sketch 3 FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+two inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT mainpair-shiftLast pid 79026 exit 0 gone True

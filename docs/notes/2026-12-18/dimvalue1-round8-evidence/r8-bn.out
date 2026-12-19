@@ -1,0 +1,81 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+error[E0283]: type annotations needed
+   --> app/src/dimensions/ask_ends/wait/press/input/senders.rs:40:29
+    |
+ 40 | ...                   check(&mut faults,"wait",w.bar(),WAIT_BOTH.into());
+    |                       ^^^^^                    ------- type must be known at this point
+    |                       |
+    |                       cannot infer type of the type parameter `U` declared on the function `check`
+    |
+    = note: multiple `impl`s satisfying `std::string::String: PartialEq<_>` found in the following crates: `alloc`, `std`:
+            - impl PartialEq for std::string::String;
+            - impl PartialEq<ByteStr> for std::string::String;
+            - impl PartialEq<ByteString> for std::string::String;
+            - impl PartialEq<std::path::Path> for std::string::String;
+            - impl PartialEq<std::path::PathBuf> for std::string::String;
+            - impl PartialEq<str> for std::string::String;
+note: required by a bound in `product::check`
+   --> app/src/dimensions/ask_ends/product.rs:129:42
+    |
+129 | pub(super) fn check<T: std::fmt::Debug + PartialEq<U>, U: std::fmt::Debug>(
+    |                                          ^^^^^^^^^^^^ required by this bound in `check`
+help: consider specifying the generic arguments
+    |
+ 40 |                             check::<std::string::String, U>(&mut faults,"wait",w.bar(),WAIT_BOTH.into());
+    |                                  ++++++++++++++++++++++++++
+
+error[E0283]: type annotations needed
+  --> app/src/dimensions/ask_ends/wait/press/input/senders.rs:40:29
+   |
+40 | ...                   check(&mut faults,"wait",w.bar(),WAIT_BOTH.into());
+   |                       ^^^^^                                      ---- type must be known at this point
+   |                       |
+   |                       cannot infer type of the type parameter `U` declared on the function `check`
+   |
+   = note: multiple `impl`s satisfying `_: std::convert::From<&str>` found in the following crates: `makepad_zune_core`, `makepad_zune_jpeg`, `makepad_zune_png`, `makepad_zune_qoi`:
+           - impl std::convert::From<&'static str> for DecodeErrors;
+           - impl std::convert::From<&'static str> for PngDecodeErrors;
+           - impl std::convert::From<&'static str> for QoiErrors;
+           - impl std::convert::From<&'static str> for ZByteIoError;
+   = note: required for `&str` to implement `Into<_>`
+help: consider specifying the generic arguments
+   |
+40 |                             check::<std::string::String, U>(&mut faults,"wait",w.bar(),WAIT_BOTH.into());
+   |                                  ++++++++++++++++++++++++++
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+For more information about this error, try `rustc --explain E0283`.
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates)
+error: could not compile `solid` (bin "solid" test) due to 2 previous errors; 4 warnings emitted

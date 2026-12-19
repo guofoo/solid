@@ -1,0 +1,36 @@
+diff --git a/app/src/dimensions/ask.rs b/app/src/dimensions/ask.rs
+index af77bf17..2502710d 100644
+--- a/app/src/dimensions/ask.rs
++++ b/app/src/dimensions/ask.rs
+@@ -94,7 +94,7 @@ thread_local! {
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub(crate) enum Waiting {
+     Answer(Ask, Source),
+-    Said,
++    Said(Ask),
+ }
+ 
+ /// What a click elsewhere took from the ask, said at the head of the click's own answer.
+@@ -382,7 +382,7 @@ impl App {
+             FieldExit::Return(_) => Some(Waiting::Answer(ask, source)),
+             FieldExit::Blur(_) => {
+                 self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
+-                Some(Waiting::Said)
++                Some(Waiting::Said(ask))
+             }
+             FieldExit::Escape => None,
+         }
+@@ -402,9 +402,10 @@ impl App {
+                     self.retry_ask(cx, source, text);
+                 }
+             }
+-            // The click already ended the ask. Properties has refreshed
+-            // from the document. Only the receipt belongs to this reply.
+-            Waiting::Said => self.ask_said = Some(Said::new(message)),
++            Waiting::Said(ask) => {
++                self.ask_said = Some(Said::new(message));
++                self.show_stored(cx, ask);
++            }
+         }
+     }
+ 

@@ -1,0 +1,750 @@
+TASK guide:toolbar
+START k-guide-toolbar pid 10396 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED k-guide-toolbar changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME k-guide-toolbar changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-guide-toolbar pid 10396 exit 0 gone True
+TASKDONE guide:toolbar
+failed []
+TASK guide:toolbar
+TASKFAIL guide:toolbar AssertionError: /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/k-guide-toolbar
+TASK diam:toolbar
+START k-diam-toolbar pid 11899 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+pick0 inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+pick1 inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+pick2 inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+SAVED k-diam-toolbar changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[5, 5, 5], [6, 7, 5]] [{'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0}] 8
+VOLUME k-diam-toolbar changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-diam-toolbar pid 11899 exit 0 gone True
+TASKDONE diam:toolbar
+TASK stair:toolbar
+START k-stair-toolbar pid 12612 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+file-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+file-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+file-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+file-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-toolbar file [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}] [[1, 1]] [] 9
+READBACK 300 302
+changed-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+changed-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+changed-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-toolbar changed [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}] [[1, 1]] [] 9
+QUIT k-stair-toolbar pid 12612 exit 0 gone True
+TASKDONE stair:toolbar
+TASK guide:row
+START k-guide-row pid 47540 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED k-guide-row changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME k-guide-row changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-guide-row pid 47540 exit 0 gone True
+TASKDONE guide:row
+TASK diam:row
+START k-diam-row pid 48283 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+pick0 inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+pick1 inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+pick2 inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+SAVED k-diam-row changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[5, 5, 5], [6, 7, 5]] [{'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0}] 8
+VOLUME k-diam-row changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-diam-row pid 48283 exit 0 gone True
+TASKDONE diam:row
+TASK stair:row
+START k-stair-row pid 48786 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+file-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+file-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+file-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+file-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-row file [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}] [[1, 1]] [] 9
+READBACK 300 302
+changed-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+changed-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+changed-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-row changed [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}] [[1, 1]] [] 9
+QUIT k-stair-row pid 48786 exit 0 gone True
+TASKDONE stair:row
+TASK guide:name
+START k-guide-name pid 85478 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED k-guide-name changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME k-guide-name changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-guide-name pid 85478 exit 0 gone True
+TASKDONE guide:name
+TASK diam:name
+START k-diam-name pid 86067 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+pick0 inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+pick1 inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+pick2 inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+SAVED k-diam-name changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[5, 5, 5], [6, 7, 5]] [{'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0}] 8
+VOLUME k-diam-name changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-diam-name pid 86067 exit 0 gone True
+TASKDONE diam:name
+TASK stair:name
+START k-stair-name pid 86627 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+file-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+file-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+file-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+file-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-name file [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}] [[1, 1]] [] 9
+READBACK 300 302
+changed-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+changed-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+changed-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-name changed [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}] [[1, 1]] [] 9
+QUIT k-stair-name pid 86627 exit 0 gone True
+TASKDONE stair:name
+TASK guide:sketch
+START k-guide-sketch pid 19395 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED k-guide-sketch changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME k-guide-sketch changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-guide-sketch pid 19395 exit 0 gone True
+TASKDONE guide:sketch
+TASK diam:sketch
+START k-diam-sketch pid 19764 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+pick0 inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+pick1 inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+pick2 inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+SAVED k-diam-sketch changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[5, 5, 5], [6, 7, 5]] [{'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0}] 8
+VOLUME k-diam-sketch changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-diam-sketch pid 19764 exit 0 gone True
+TASKDONE diam:sketch
+TASK stair:sketch
+START k-stair-sketch pid 20037 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+file-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+file-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+file-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+file-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-sketch file [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}] [[1, 1]] [] 9
+READBACK 300 302
+changed-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+changed-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+changed-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-sketch changed [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}] [[1, 1]] [] 9
+QUIT k-stair-sketch pid 20037 exit 0 gone True
+TASKDONE stair:sketch
+TASK guide:feature
+START k-guide-feature pid 51550 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED k-guide-feature changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME k-guide-feature changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-guide-feature pid 51550 exit 0 gone True
+TASKDONE guide:feature
+TASK diam:feature
+START k-diam-feature pid 51816 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+pick0 inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+pick1 inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+pick2 inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+SAVED k-diam-feature changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[5, 5, 5], [6, 7, 5]] [{'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0}] 8
+VOLUME k-diam-feature changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT k-diam-feature pid 51816 exit 0 gone True
+TASKDONE diam:feature
+TASK stair:feature
+START k-stair-feature pid 52076 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+file-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+file-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+file-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+file-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-feature file [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}] [[1, 1]] [] 9
+READBACK 300 302
+changed-asked part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+POSE ['1 closed outline, area 200 mm2'] ['Replace Reference', 'Release Reference']
+changed-picked inside BAR: Point on: Point 5, Line 1 FIELDS: [('name', 'Sketch 4')]
+changed-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 4')]
+SAVED k-stair-feature changed [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}] [[1, 1]] [] 9
+QUIT k-stair-feature pid 52076 exit 0 gone True
+TASKDONE stair:feature
+TASK guide:points
+START k-guide-points pid 78421 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED k-guide-points changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME k-guide-points changed []
+QUIT k-guide-points pid 78421 exit 0 gone True
+TASKDONE guide:points
+TASK diam:points
+START k-diam-points pid 78715 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+pick0 inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+pick1 inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+pick2 inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 7 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+SAVED k-diam-points changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[5, 5, 5], [6, 7, 5]] [{'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0}] 8
+VOLUME k-diam-points changed ['100 x 40 x 22 mm, volume 85252.677 mm3']
+QUIT k-diam-points pid 78715 exit 0 gone True
+TASKDONE diam:points
+TASK stair:points
+START k-stair-points pid 78943 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+file-asked inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+file-open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+POSE ['0 closed outlines, area 0 mm2'] ['Replace Reference', 'Release Reference']
+file-picked inside BAR: Distance Point 1 to Line 1 = 15 mm FIELDS: [('name', 'Sketch 3'), ('param0', '15')]
+file-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 3')]
+SAVED k-stair-points file [{'id': 1, 'at': [-125.0, 45.00000000000001]}, {'id': 2, 'at': [125.0, 45.00000000000001]}] [[1, 3], [2, 5], [3, 7]] [] 3
+READBACK 300 302
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '30'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+POSE ['0 closed outlines, area 0 mm2'] ['Replace Reference', 'Release Reference']
+changed-picked inside BAR: Distance Point 1 to Line 1 = 15 mm FIELDS: [('name', 'Sketch 3'), ('param0', '15')]
+changed-release inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 3')]
+SAVED k-stair-points changed [{'id': 1, 'at': [-126.0, 45.00000000000001]}, {'id': 2, 'at': [126.0, 45.00000000000001]}] [[1, 3], [2, 5], [3, 7]] [] 3
+QUIT k-stair-points pid 78943 exit 0 gone True
+TASKDONE stair:points
+TASK double:760-double
+START double-760-double pid 86077 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 556
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Cut 2 | Sketch 4 is fully constrained FIELDS: [('name', 'Cut 2'), ('param0', 'Through All'), ('param1', 'Automatic'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+SAVE double-760-double source equals True same bytes True point [30.0, 100.0] field ['Cut 2', 'Through All', 'Automatic'] mode False
+QUIT double-760-double pid 86077 exit 0 gone True
+TASKDONE double:760-double
+TASK double:760-doubleat1
+START double-760-doubleat1 pid 4425 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 545
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Sketch 3 | Sketch 4 is fully constrained FIELDS: [('name', 'Sketch 3'), ('pos_x', '30'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE double-760-doubleat1 source equals True same bytes True point [30.0, 100.0] field ['Sketch 3', '30', '0'] mode False
+QUIT double-760-doubleat1 pid 4425 exit 0 gone True
+TASKDONE double:760-doubleat1
+TASK double:1000-double
+START double-1000-double pid 31856 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 522
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Cut 2 | Sketch 4 is fully constrained FIELDS: [('name', 'Cut 2'), ('param0', 'Through All'), ('param1', 'Automatic'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+SAVE double-1000-double source equals True same bytes True point [30.0, 100.0] field ['Cut 2', 'Through All', 'Automatic'] mode False
+QUIT double-1000-double pid 31856 exit 0 gone True
+TASKDONE double:1000-double
+TASK double:1000-doubleat1
+START double-1000-doubleat1 pid 60118 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 511
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Sketch 3 | Sketch 4 is fully constrained FIELDS: [('name', 'Sketch 3'), ('pos_x', '30'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE double-1000-doubleat1 source equals True same bytes True point [30.0, 100.0] field ['Sketch 3', '30', '0'] mode False
+QUIT double-1000-doubleat1 pid 60118 exit 0 gone True
+TASKDONE double:1000-doubleat1
+TASK save:stair
+START stair pid 84867 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+start part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+final part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/stair/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE stair Saving ... Edit Sketch cancelled Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/stair/part.solid. Edit Sketch cancelled {'sketch': 1, 'height': 300.0, 'both': True, 'draft': 0.0}
+QUIT stair pid 84867 exit 0 gone True
+TASKDONE save:stair
+TASK save:guide
+START guide pid 98247 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+start part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/guide/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+final part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/guide/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE guide Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/guide/part.solid. Edit Sketch cancelled Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/guide/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT guide pid 98247 exit 0 gone True
+TASKDONE save:guide
+TASK again:escape-release
+START again-escape-release pid 98602 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+first part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+intervening part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+settled part BAR: Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+EXPECTED LINE ['Length 2 = 100 mm (reference)'] ['1 closed outline, area 1200 mm2']
+point inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+line inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+edit inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RETRY again-escape-release {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+built part BAR: Selected Extrude 3. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '3'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT again-escape-release pid 98602 exit 0 gone True
+TASKDONE again:escape-release
+TASK again:select-diam
+START again-select-diam pid 98925 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+first part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+intervening part BAR: Selected Sketch 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+settled part BAR: Selected Sketch 1. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+EXPECTED LINE ['Length 2 = 100 mm (reference)'] ['1 closed outline, area 1200 mm2']
+point inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+axis inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+edit inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+RETRY again-select-diam {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} {'id': 2, 'at': [22.5, -6.000000000000002]} [[5, 5, 8], [6, 7, 8]] {'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+built part BAR: Selected Extrude 3. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '3'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT again-select-diam pid 98925 exit 0 gone True
+TASKDONE again:select-diam
+TASK again:escape-diam
+START again-escape-diam pid 99305 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+first part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+intervening part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+settled part BAR: Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+EXPECTED LINE ['Length 2 = 100 mm (reference)'] ['1 closed outline, area 1200 mm2']
+point inside BAR: Dimension: click another point, a line or a support edge FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+axis inside BAR: Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as. FIELDS: [('name', 'Sketch 3')]
+edit inside BAR: Diameter 1 = Ø75 mm. Sketch 3 has 5 degrees of freedom left. Point 1 can still move FIELDS: [('name', 'Sketch 3'), ('param0', '75'), ('param1', 'Diameter')]
+RETRY again-escape-diam {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} {'id': 2, 'at': [22.5, -6.000000000000002]} [[5, 5, 8], [6, 7, 8]] {'id': 8, 'number': 1, 'type': 'diameter_to_line', 'point': 2, 'curve': 7, 'value': 75.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+built part BAR: Selected Extrude 3. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '3'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT again-escape-diam pid 99305 exit 0 gone True
+TASKDONE again:escape-diam
+TASK again:select-release
+START again-select-release pid 99701 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+first part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+intervening part BAR: Selected Sketch 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+settled part BAR: Selected Sketch 1. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+EXPECTED LINE ['Length 2 = 100 mm (reference)'] ['1 closed outline, area 1200 mm2']
+point inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+line inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+edit inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+RETRY again-select-release {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0} {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+built part BAR: Selected Extrude 3. Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '3'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+QUIT again-select-release pid 99701 exit 0 gone True
+TASKDONE again:select-release
+TASK path:483-181-stair
+START rrrrrrrrrrrrrrstep0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 99919 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/rrrrrrrrrrrrrrstep0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+LONGPATH 483 181 False BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/rrrrrrrrrrrrrrstep0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled height 300.0 same True inside False
+QUIT rrrrrrrrrrrrrrstep0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 99919 exit 0 gone True
+TASKDONE path:483-181-stair
+TASK path:483-181-guide
+START rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 8019 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+ask part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+LONGPATH 483 181 True BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled height 22.0 same False inside False
+QUIT rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 8019 exit 0 gone True
+TASKDONE path:483-181-guide
+TASK path:483-204-stair
+START rrrrrrrrrrrrrrstep0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement pid 8168 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+LONGPATH 483 204 False BAR: Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled height 300.0 same True inside False
+QUIT rrrrrrrrrrrrrrstep0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement pid 8168 exit 0 gone True
+TASKDONE path:483-204-stair
+TASK path:483-204-guide
+START rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement pid 31894 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+ask part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference… Edit Sketch cancelled FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+LONGPATH 483 204 True BAR: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference… Edit Sketch cancelled height 22.0 same False inside False
+QUIT rrrrrrrrrrrrrrnext0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement pid 31894 exit 0 gone True
+TASKDONE path:483-204-guide
+TASK box:x
+START visible-box pid 32342 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+first-selected part BAR: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+BOXOPEN first Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 e
+second-selected part BAR: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+second inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+BOXOPEN second Pick: click an outline to edit it
+release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+BOX {'id': 2, 'at': [22.5, -6.000000000000002]} [[6, 7, 5]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0} ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT visible-box pid 32342 exit 0 gone True
+TASKDONE box:x
+TASK failsave:483-deep
+START failsave-483-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 32712 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 174
+QUIT failsave-483-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 32712 exit 0 gone True
+TASKFAIL failsave:483-deep PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-483-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ask.json'
+TASK failsave:600-deep
+START failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 64531 width 600 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 174
+QUIT failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 64531 exit 0 gone True
+TASKFAIL failsave:600-deep PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ask.json'
+TASK failsave:760-deep
+START failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 99011 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 174
+QUIT failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 99011 exit 0 gone True
+TASKFAIL failsave:760-deep PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ask.json'
+TASK failsave:1000-deep
+START failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 52542 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 175
+QUIT failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 52542 exit 0 gone True
+TASKFAIL failsave:1000-deep PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ask.json'
+TASK failsave:1320-deep
+START failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 92774 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 175
+START jobs-fails-new pid 1495 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+pressed part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The face of Box 1 is 5 mm wide beside this edge, Box 1 edge (front / right). Two 200 mm fillets need 400 mm. Showing Box 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN fails new before (nested, root) (1, 1) at press (2, 1) once open (2, 1) first bar: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The
+    BW root rev=1 ids=[5, 9, 7] plane=[]
+    BW nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+    BW nested rev=2 ids=[6] plane=[(6, [5, 9])]
+QUIT jobs-fails-new pid 1495 exit 0 gone True
+START jobs-fails-old pid 7095 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN fails old before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BS root rev=1 ids=[5, 9, 7] plane=[]
+    BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-fails-old pid 7095 exit 0 gone True
+START jobs-holds-new pid 12715 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN holds new before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BW root rev=1 ids=[5, 9, 7] plane=[]
+    BW nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-holds-new pid 12715 exit 0 gone True
+START jobs-holds-old pid 28999 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN holds old before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BS root rev=1 ids=[5, 9, 7] plane=[]
+    BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-holds-old pid 28999 exit 0 gone True
+START jobs-plain-new pid 45570 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN plain new before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BW root rev=1 ids=[5, 7] plane=[]
+    BW nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-plain-new pid 45570 exit 0 gone True
+START jobs-plain-old pid 47584 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+QUIT failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 92774 exit 0 gone True
+TASKFAIL failsave:1320-deep PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ask.json'
+TASK failsave:483-flat
+START failsave-483 pid 47642 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 90
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN plain old before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BS root rev=1 ids=[5, 7] plane=[]
+    BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-plain-old pid 47584 exit 0 gone True
+START jobs-boxfile-new pid 52070 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN boxfile new before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BW root rev=1 ids=[5, 7, 8] plane=[]
+    BW nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-boxfile-new pid 52070 exit 0 gone True
+START jobs-boxfile-old pid 56368 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+pressed inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN boxfile old before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Pick: click an outline to edit it
+    BS root rev=1 ids=[5, 7, 8] plane=[]
+    BS nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+QUIT jobs-boxfile-old pid 56368 exit 0 gone True
+START jobs-stairbox-new pid 60681 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+QUIT failsave-483 pid 47642 exit 0 gone True
+TASKFAIL failsave:483-flat PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-483/ask.json'
+TASK oddname:483-long
+START oddname-long-483 pid 13931 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 199
+pressed part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+JOBWIN stairbox new before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Checking support edges for Sketch 4. Esc cancels
+    BW root rev=1 ids=[11, 12] plane=[]
+    BW nested rev=1 ids=[2, 3, 4, 5, 7, 8, 9, 10] plane=[]
+QUIT jobs-stairbox-new pid 60681 exit 0 gone True
+START jobs-stairbox-old pid 41830 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/old/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s…/Factory_mezzanine_east_handrail_assembly_third_flight_drawing_2026_December_revised_after_site_measurement_v2.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ODDNAME 483 199 'Factory_mezzanine_east_handrail_assembly_third_flight_drawing_2026_December_revised_after_site_measurement_v2.solid' BAR: Saved /private/tmp/claude-501/s…/Factory_mezzanine_east_handrail_assembly_third_flight_drawing_2026_December_revised_after_site_measurement_v2.solid. Edit Sketch cancelled same True inside False
+QUIT oddname-long-483 pid 13931 exit 0 gone True
+TASKDONE oddname:483-long
+TASK oddname:483-multi
+START oddname-multi-483 pid 88223 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 176
+pressed part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+JOBWIN stairbox old before (nested, root) (1, 1) at press (1, 1) once open (1, 1) first bar: Checking support edges for Sketch 4. Esc cancels
+    BS root rev=1 ids=[11, 12] plane=[]
+    BS nested rev=1 ids=[2, 3, 4, 5, 7, 8, 9, 10] plane=[]
+QUIT jobs-stairbox-old pid 41830 exit 0 gone True
+JOBFAIL fails:new
+START jobs-fails-new-again pid 9236 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/tracebin
+pressed part BAR: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The face of Box 1 is 5 mm wide beside this edge, Box 1 edge (front / right). Two 200 mm fillets need 400 mm. Showing Box 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN fails new before (nested, root) (1, 1) at press (2, 1) once open (2, 1) first bar: Checking support edges for Sketch 3. Esc cancels. Fillet 1 failed. The
+    BW root rev=1 ids=[5, 9, 7] plane=[]
+    BW nested rev=1 ids=[2, 4, 6] plane=[(6, [5])]
+    BW nested rev=2 ids=[6] plane=[(6, [5, 9])]
+pressed2 inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+JOBWIN2 fails new second opening before (2, 1) at press (2, 1) first bar: Pick: click an outline to edit it
+QUIT jobs-fails-new-again pid 9236 exit 0 gone True
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s…/Treppengeländer_Ostseite_Zwischengeschoss_dritter_Lauf_überarbeitet_階段手すり東側中二階第三階段改訂版.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ODDNAME 483 176 'Treppengeländer_Ostseite_Zwischengeschoss_dritter_Lauf_überarbeitet_階段手すり東側中二階第三階段改訂版.solid' BAR: Saved /private/tmp/claude-501/s…/Treppengeländer_Ostseite_Zwischengeschoss_dritter_Lauf_überarbeitet_階段手すり東側中二階第三階段改訂版.solid. Edit Sketch cancelled same True inside False
+QUIT oddname-multi-483 pid 88223 exit 0 gone True
+TASKDONE oddname:483-multi
+TASK oddname:483-multidir
+START oddname-multidir-483-Treppengeländer Ostseite Zwischengeschoss dritter Lauf überarbeitet 階段手すり東側中二階第三階段改訂版 Größe pid 29463 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 190
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ODDNAME 483 190 'part.solid' BAR: Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled same True inside False
+QUIT oddname-multidir-483-Treppengeländer Ostseite Zwischengeschoss dritter Lauf überarbeitet 階段手すり東側中二階第三階段改訂版 Größe pid 29463 exit 0 gone True
+TASKDONE oddname:483-multidir
+TASK oddname:760-long
+START oddname-long-760 pid 54483 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 199
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/oddname-long-760/Factory_mezzanine_east_handrail_assembly_third_flight_drawing_2026_December_revised_after_site_measurement_v2.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ODDNAME 760 199 'Factory_mezzanine_east_handrail_assembly_third_flight_drawing_2026_December_revised_after_site_measurement_v2.solid' BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/oddname-long-760/Factory_mezzanine_east_handrail_assembly_third_flight_drawing_2026_December_revised_after_site_measurement_v2.solid. Edit Sketch cancelled same True inside False
+QUIT oddname-long-760 pid 54483 exit 0 gone True
+TASKDONE oddname:760-long
+TASK oddname:760-multi
+START oddname-multi-760 pid 75920 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 176
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/oddname-multi-760/Treppengeländer_Ostseite_Zwischengeschoss_dritter_Lauf_überarbeitet_階段手すり東側中二階第三階段改訂版.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ODDNAME 760 176 'Treppengeländer_Ostseite_Zwischengeschoss_dritter_Lauf_überarbeitet_階段手すり東側中二階第三階段改訂版.solid' BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/oddname-multi-760/Treppengeländer_Ostseite_Zwischengeschoss_dritter_Lauf_überarbeitet_階段手すり東側中二階第三階段改訂版.solid. Edit Sketch cancelled same True inside False
+QUIT oddname-multi-760 pid 75920 exit 0 gone True
+TASKDONE oddname:760-multi
+TASK oddname:760-multidir
+START oddname-multidir-760-Treppengeländer Ostseite Zwischengeschoss dritter Lauf überarbeitet 階段手すり東側中二階第三階段改訂版 Größe pid 98172 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 190
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/oddname-multidir-760-Treppengeländer Ostseite Zwischengeschoss dritter Lauf überarbeitet 階段手すり東側中二階第三階段改訂版 Größe/part.solid. Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ODDNAME 760 190 'part.solid' BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/oddname-multidir-760-Treppengeländer Ostseite Zwischengeschoss dritter Lauf überarbeitet 階段手すり東側中二階第三階段改訂版 Größe/part.solid. Edit Sketch cancelled same True inside False
+QUIT oddname-multidir-760-Treppengeländer Ostseite Zwischengeschoss dritter Lauf überarbeitet 階段手すり東側中二階第三階段改訂版 Größe pid 98172 exit 0 gone True
+TASKDONE oddname:760-multidir
+failed ['guide:toolbar', 'failsave:483-deep', 'failsave:600-deep', 'failsave:760-deep', 'failsave:1000-deep', 'failsave:1320-deep', 'failsave:483-flat']
+TASK failsave:483-deep
+START failsave-483-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 19646 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 177
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Could not save "/private/tmp/claude-501/s…/part.solid". Permission denied (os error 13). Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+FAILSAVE 483 177 BAR: Could not save "/private/tmp/claude-501/s…/part.solid". Permission denied (os error 13). Edit Sketch cancelled same file True inside False
+QUIT failsave-483-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 19646 exit 0 gone True
+TASKDONE failsave:483-deep
+TASK failsave:600-deep
+START failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 35372 width 600 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 177
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+FAILSAVE 600 177 BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled same file True inside False
+QUIT failsave-600-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 35372 exit 0 gone True
+TASKDONE failsave:600-deep
+TASK failsave:760-deep
+START failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 51997 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 177
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+FAILSAVE 760 177 BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled same file True inside False
+QUIT failsave-760-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 51997 exit 0 gone True
+TASKDONE failsave:760-deep
+TASK failsave:1000-deep
+START failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 67063 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 178
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+FAILSAVE 1000 178 BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled same file True inside False
+QUIT failsave-1000-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 67063 exit 0 gone True
+TASKDONE failsave:1000-deep
+TASK failsave:1320-deep
+START failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 74650 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 178
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+FAILSAVE 1320 178 BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled same file True inside False
+QUIT failsave-1320-Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 74650 exit 0 gone True
+TASKDONE failsave:1320-deep
+TASK failsave:483-flat
+START failsave-483 pid 83623 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release pathlen 93
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+instant part BAR: Saving ... Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-483/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+FAILSAVE 483 93 BAR: Could not save "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/w/failsave-483/ro/part.solid". Permission denied (os error 13). Edit Sketch cancelled same file True inside False
+QUIT failsave-483 pid 83623 exit 0 gone True
+TASKDONE failsave:483-flat
+TASK held:press
+START held-press pid 92031 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+answered-held part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+QUIT held-press pid 92031 exit 0 gone True
+TASKFAIL held:press AssertionError: waited 900 s for opening after release
+TASK held:drag
+START held-drag pid 78031 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+answered-held part BAR: Checking support edges for Sketch 4. Esc cancels. Orbited view FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+HELD drag inside while held False bar held: Checking support edges for Sketch 4. Esc cancels. Orbited view after release: Pick: click an outline to edit it same bytes True
+QUIT held-drag pid 78031 exit 0 gone True
+TASKDONE held:drag
+TASK held:key
+START held-key pid 5145 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+answered-held part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+HELD key inside while held False bar held: Checking support edges for Sketch 4. Esc cancels after release: Pick: click an outline to edit it same bytes True
+QUIT held-key pid 5145 exit 0 gone True
+TASKDONE held:key
+TASK ended:x
+START ended pid 28378 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+scrolled part BAR: Checking support edges for Sketch 4. Esc cancels. Zoomed view FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+escaped part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+later part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+ENDED scroll answered: Checking support edges for Sketch 4. Esc cancels. Zoomed view | after Escape: Edit Sketch cancelled | inside later False | bar later: Edit Sketch cancelled
+QUIT ended pid 28378 exit 0 gone True
+TASKDONE ended:x
+TASK facefail:none
+START facefail-none pid 54112 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+loaded part BAR: Opened part.solid. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: []
+box part BAR: Selected Box 1. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '60'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+READBACK 60 70
+changed part BAR: Depth 70 mm FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+again part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEROWS ['Point on: Point 6, Line 1'] ['Replace Reference', 'Release Reference']
+picked inside BAR: Point on: Point 6, Line 1 FIELDS: [('name', 'Sketch 1')]
+released inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 1')]
+FACESAVED facefail-none depth {'type': 'box', 'width': 80.0, 'height': 10.0, 'depth': 70.0} points [{'id': 1, 'at': [-40.0, 35.0]}, {'id': 2, 'at': [40.0, 35.0]}] part_curves [[1, 1]]
+QUIT facefail-none pid 54112 exit 0 gone True
+TASKDONE facefail:none
+TASK facefail:escape
+START facefail-escape pid 54256 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+loaded part BAR: Opened part.solid. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: []
+box part BAR: Selected Box 1. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '60'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+READBACK 60 70
+changed part BAR: Depth 70 mm FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+asked part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+ended part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+recovered part BAR: Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1. Edit Sketch cancelled FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+again inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEROWS ['Point on: Point 6, Line 1'] ['Replace Reference', 'Release Reference']
+picked inside BAR: Point on: Point 6, Line 1 FIELDS: [('name', 'Sketch 1')]
+released inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 1')]
+FACESAVED facefail-escape depth {'type': 'box', 'width': 80.0, 'height': 10.0, 'depth': 70.0} points [{'id': 1, 'at': [-40.0, 35.0]}, {'id': 2, 'at': [40.0, 35.0]}] part_curves [[1, 1]]
+QUIT facefail-escape pid 54256 exit 0 gone True
+TASKDONE facefail:escape
+TASK facefail:select
+START facefail-select pid 66904 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+loaded part BAR: Opened part.solid. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: []
+box part BAR: Selected Box 1. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '60'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+READBACK 60 70
+changed part BAR: Depth 70 mm FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+asked part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+ended part BAR: Selected Box 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+recovered part BAR: Selected Box 1. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+again inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEROWS ['Point on: Point 6, Line 1'] ['Replace Reference', 'Release Reference']
+picked inside BAR: Point on: Point 6, Line 1 FIELDS: [('name', 'Sketch 1')]
+released inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 1')]
+FACESAVED facefail-select depth {'type': 'box', 'width': 80.0, 'height': 10.0, 'depth': 70.0} points [{'id': 1, 'at': [-40.0, 35.0]}, {'id': 2, 'at': [40.0, 35.0]}] part_curves [[1, 1]]
+QUIT facefail-select pid 66904 exit 0 gone True
+TASKDONE facefail:select
+TASK facefail:escape@/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+START facefail-escape-main pid 80578 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+loaded part BAR: Opened part.solid. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: []
+box part BAR: Selected Box 1. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '60'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+READBACK 60 70
+changed part BAR: Depth 70 mm FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+asked inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEFAIL facefail-escape-main opened at once (no wait): Pick: click an outline to edit it
+ended part BAR: Sketch 1: 2 paths, no closed outline | Sketch 1 has 5 degrees of freedom left. Point 3 can still move FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+recovered part BAR: Sketch 1: 2 paths, no closed outline. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 | Sketch 1 has 5 degrees of freedom left. Point 3 can still move FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+again inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEROWS ['Point on: Point 6, Line 1'] ['Replace Reference', 'Release Reference']
+picked inside BAR: Point on: Point 6, Line 1 FIELDS: [('name', 'Sketch 1')]
+released inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 1')]
+FACESAVED facefail-escape-main depth {'type': 'box', 'width': 80.0, 'height': 10.0, 'depth': 70.0} points [{'id': 1, 'at': [-40.0, 35.0]}, {'id': 2, 'at': [40.0, 35.0]}] part_curves [[1, 1]]
+QUIT facefail-escape-main pid 80578 exit 0 gone True
+TASKDONE facefail:escape@/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+TASK facefail:select@/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+START facefail-select-main pid 92746 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+loaded part BAR: Opened part.solid. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: []
+box part BAR: Selected Box 1. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '60'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+READBACK 60 70
+changed part BAR: Depth 70 mm FIELDS: [('name', 'Box 1'), ('param0', '80'), ('param1', '10'), ('param2', '70'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+asked inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEFAIL facefail-select-main opened at once (no wait): Pick: click an outline to edit it
+ended part BAR: Sketch 1: 2 paths, no closed outline | Sketch 1 has 5 degrees of freedom left. Point 3 can still move FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+recovered part BAR: Sketch 1: 2 paths, no closed outline. Fillet 1 failed. The face of Box 1 is 10 mm wide beside this edge, Box 1 edge (front / top). A 20 mm fillet needs 20 mm. Showing Box 1 | Sketch 1 has 5 degrees of freedom left. Point 3 can still move FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+again inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+FACEROWS ['Point on: Point 6, Line 1'] ['Replace Reference', 'Release Reference']
+picked inside BAR: Point on: Point 6, Line 1 FIELDS: [('name', 'Sketch 1')]
+released inside BAR: Released the relation to the part. FIELDS: [('name', 'Sketch 1')]
+FACESAVED facefail-select-main depth {'type': 'box', 'width': 80.0, 'height': 10.0, 'depth': 70.0} points [{'id': 1, 'at': [-40.0, 35.0]}, {'id': 2, 'at': [40.0, 35.0]}] part_curves [[1, 1]]
+QUIT facefail-select-main pid 92746 exit 0 gone True
+TASKDONE facefail:select@/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+failed ['held:press']
+TASK held:press
+START held2-press pid 4694 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+answered-held part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+released part BAR: Selected the side of Extrude 1 along Line 2. Edit Sketch cancelled. The selection changed FIELDS: [('name', 'Extrude 1'), ('param0', '300'), ('param1', '0'), ('param2', 'Mid Plane'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+HELD press inside while held False bar held: Checking support edges for Sketch 4. Esc cancels after release: Selected the side of Extrude 1 along Line 2. Edit Sketch can same bytes True
+QUIT held2-press pid 4694 exit 0 gone True
+TASKDONE held:press
+failed []

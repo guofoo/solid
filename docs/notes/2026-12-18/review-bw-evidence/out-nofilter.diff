@@ -1,0 +1,11 @@
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -874,7 +874,7 @@
+                 // candidates. Compare in owner order, including omissions,
+                 // source revision and placement, only for the linked edges.
+                 let Some(links) = &now.references else { return old != now };
+-                let followed = old.stocks.iter().filter(|s| links.sources.iter().any(|&(_, owner)| owner == s.owner));
++                let followed = old.stocks.iter();
+                 old.frame != now.frame || followed.ne(&now.stocks)
+             }
+             (old, new) => old != new,

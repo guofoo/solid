@@ -1,0 +1,52 @@
+1797431650 build cargo build --release --offline -p solid -p solid-remote-client
+1797431651 app cargo test --release --offline -p solid -- patterns:: dimensions:: finish:: combine::tests:: history:: edge_edit:: tests::sources::copy_words:: refresh::tests::health_table::
+1797431689 extra python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/extra.py legacy rename
+1797431719 nested python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/side.py double rev count rows
+1797431790 key python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/key.py unknown name id noowner dupe short long empty string badtext absent wrong unrelated
+1797431823 names python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/confirm.py 0
+1797431842 edgehead python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/edges.py head movedok movedbad movedplain live stray ambiguous legacyname
+1797431862 touch python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/touch.py head
+1797431911 whole python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/solidpick.py 0
+1797431926 finishes python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/replay.py linear mirror linear-fillet mirror-fillet
+1797431982 more python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/morewin.py 0 triple twomir original original-inner again reuse branch rename-late fail duplicate old oldgrid
+1797432276 keyagain python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/keyagain.py unknown name id noowner dupe short long empty wrong unrelated string badtext absent
+1797432408 fallback python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/fallback.py head
+1797440854 mainbuild cargo build --release --offline -p solid -p solid-remote-client
+1797441150 tagbuild cargo build --release --offline -p solid -p solid-remote-client
+1797441422 model cargo test --release --offline -p solid-model --test copykept --test copysay --test copywords --test round_part_dimensions --test refgone --test loft_grids --no-fail-fast
+1797441516 touchmain python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/touch.py main
+1797441529 touchtag python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/touch.py tag
+1797441541 edgemain python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/edges.py main bad movedok movedbad movedplain live stray ambiguous legacyname
+1797441590 older python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/oldreader.py main tag
+1797441650 extraparent- python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/extra.py parent-legacy parent-rename
+1797441673 nestedparent- python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/side.py parent-double parent-rev parent-count parent-rows
+1797441771 namesparent- python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/confirm.py 1
+1797441834 wholeparent- python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/solidpick.py 1
+1797441840 roundback python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/roundback.py
+1797441847 finishesparent- python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/replay.py parent-linear parent-mirror parent-linear-fillet parent-mirror-fillet
+1797441904 moremain python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/morewin.py 1 triple twomir original original-inner again reuse branch rename-late fail duplicate old oldgrid
+1797442166 fallbackold python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/fallback.py main tag
+1797443066 engine cargo test --release --offline -p solid-engine --no-fail-fast
+1797443509 guards cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+1797443586 files cargo test --release --offline -p solid-model --no-fail-fast -- every_tracked_part_round_trips round_trip roundtrip file::
+1797443613 demos tools/gate/demos.sh demos/v0.2.sh demos/v0.4.sh demos/v0.6.sh demos/v0.7.sh demos/v0.9.sh demos/v0.11.sh demos/v0.12.sh demos/v0.14.sh demos/v0.16.sh demos/v0.17.sh demos/v0.18.sh demos/v0.19.sh demos/v0.20.sh demos/v0.22.sh demos/v0.24.sh demos/v0.25.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.32.sh demos/v0.33.sh demos/v0.34.sh
+1797444349 cut-kind cargo test --release --offline -p solid-model --test copykept records_outlive
+1797444508 cut-second cargo test --release --offline -p solid-model --test copykept records_outlive
+1797444521 cut-use cargo test --release --offline -p solid-model --test copykept records_outlive
+1797444534 cut-read cargo test --release --offline -p solid-model --test copykept records_outlive
+1797444544 cut-write cargo test --release --offline -p solid-model --test copykept records_outlive
+1797444553 probe1 cargo test --release --offline -p solid-model --test bp_probe review_bp_extra -- --nocapture --test-threads=1
+1797444565 nick-head cargo test --release --offline -p solid-engine --lib -- a_through_nick_in_a_sphere --nocapture
+1797444571 nick-main cargo test --release --offline -p solid-engine --lib -- a_through_nick_in_a_sphere --nocapture
+1797444574 straywin python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/straywin.py head main
+1797444596 lib-head cargo test --release --offline -p solid-engine --lib
+1797444602 lib-main cargo test --release --offline -p solid-engine --lib
+1797444607 fileextra cargo test --release --offline -p solid-model --test sketch_file_roundtrip -- --skip every_tracked_part_round_trips
+1797444612 probe2 cargo test --release --offline -p solid-model --test bp_probe review_bp_extra -- --nocapture --test-threads=1
+1797444624 readmore python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/readmore.py head main tag
+1797444631 finalwin python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/finalwin.py
+1797444654 rimline python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/rimline.py head main tag
+1797444664 vol-head cargo test --release --offline -p solid-model --test bp_parts -- --nocapture
+1797444751 vol-main cargo test --release --offline -p solid-model --test bp_parts -- --nocapture
+1797444842 vol-tag cargo test --release --offline -p solid-model --test bp_parts -- --nocapture
+1797444951 direct cargo test --release --offline -p solid-model --lib -- a_row_taken_out copy_kept

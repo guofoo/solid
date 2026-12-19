@@ -1,0 +1,6 @@
+. "$FIRST/review-run.sh"
+review_run "extra$1" python3 -uB "$REVIEW/extra.py" "${1}legacy" "${1}rename"
+review_run "nested$1" python3 -uB "$REVIEW/side.py" "${1}double" "${1}rev" "${1}count" "${1}rows"
+review_run "names$1" python3 -uB "$REVIEW/confirm.py" "$2"
+review_run "whole$1" python3 -uB "$REVIEW/solidpick.py" "$2"
+review_run "finishes$1" python3 -uB "$REVIEW/replay.py" "${1}linear" "${1}mirror" "${1}linear-fillet" "${1}mirror-fillet"

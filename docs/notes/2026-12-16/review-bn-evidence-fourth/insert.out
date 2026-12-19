@@ -1,0 +1,112 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/fourth/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.39s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 3 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN multiple Size held=false Seen { screen: [Reading { value: Some("44"), size: "12", focus: "Finish", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN multiple Size held=true Seen { screen: [Reading { value: Some("44"), size: "12", focus: "Finish", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+[bar-longest] 214 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN multiple Value held=false Seen { screen: [Reading { value: Some("44"), size: "12", focus: "Finish", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+BN insert Size all=true held=false Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN multiple Value held=true Seen { screen: [Reading { value: Some("44"), size: "12", focus: "Finish", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }], disk: [(4, 44.0)] }
+test dimensions::ask_ends::wait::bn_four_multiple ... ok
+BN row Size draw=false held=false Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] } Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN insert Size all=true held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Size all=true equal=true
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN row Size draw=false held=true Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] } Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN row Size draw=false equal=true
+BN insert Size all=false held=false Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN insert Size all=false held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Size all=false equal=true
+BN row Size draw=true held=false Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] } Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN insert Value all=true held=false Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN row Size draw=true held=true Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] } Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN row Size draw=true equal=false
+BN insert Value all=true held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Value all=true equal=true
+BN row Value draw=false held=false Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] } Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN insert Value all=false held=false Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+BN insert Value all=false held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Value all=false equal=true
+test dimensions::ask_ends::wait::bn_four_insertion ... ok
+BN row Value draw=false held=true Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] } Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN row Value draw=false equal=true
+BN row Value draw=true held=false Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] } Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN row Value draw=true held=true Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] } Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN row Value draw=true equal=false
+test dimensions::ask_ends::wait::bn_four_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1471 filtered out; finished in 18.29s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f8f0c06d163f1ea6/out/sketch_latency-f8f0c06d163f1ea6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e3308e909603f5a/out/sketch_parity-4e3308e909603f5a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/011fb28bf935fb50/out/step_exchange-011fb28bf935fb50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

@@ -1,0 +1,11 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -182,7 +182,7 @@
+                 _ => {}
+             },
+             Event::KeyUp(_) if waiting => return Err(()),
+-            Event::KeyDown(key) if waiting && (key.is_repeat || modifier(key.key_code)) => {
++            Event::KeyDown(key) if waiting && (modifier(key.key_code)) => {
+                 return Err(())
+             }
+             Event::KeyDown(_) if waiting => {

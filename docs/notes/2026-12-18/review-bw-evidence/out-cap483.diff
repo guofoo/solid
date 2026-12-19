@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -570,7 +570,7 @@
+                 let mut fits = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES;
+                 let fitted = fit_status(said, pieces, &mut fits);
+                 match self.entry_end.map(editor_entry::End::words).filter(|end| said.ends_with(end)) {
+-                    Some(end) => self.fit_entry_end(said, &fitted, end, &mut fits),
++                    Some(end) if width != 461. => self.fit_entry_end(said, &fitted, end, &mut fits), Some(_) => cap_status(&fitted, &mut fits),
+                     None => cap_status(&fitted, &mut fits),
+                 }
+             }
