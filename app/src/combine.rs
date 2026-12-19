@@ -261,7 +261,8 @@ impl State {
         let mut inputs = self.doc.inputs_of(id);
         // A sketch's face or plane and a plane's faces are supports: a failure under one is
         // waited for, not the sketch's or the plane's own (review I, finding 7; Law V (a), (c)).
-        for support in self.doc.evaluated_support_ids(id).into_iter().filter_map(|s| self.doc.item(s)) {
+        let rolled = self.rolled_rows();
+        for support in self.doc.evaluated_support_ids(id, &rolled).into_iter().filter_map(|s| self.doc.item(s)) {
             if !inputs.iter().any(|i| i.id == support.id) { inputs.push(support); }
         }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
@@ -271,11 +272,34 @@ impl State {
     pub(super) fn failed_input(&self, id: ItemId) -> Option<&Item> {
         if let Some(row) = self.history.row(id) { return self.doc.item(row.waiting_for?); }
         if self.failures.is_empty() { return None; }
+        let item = self.doc.item(id)?;
+        // Law V (h) (N-524): what a sketch or reference plane waits for is answered in one
+        // place, the model's, from the installed histories (their rows and left-out sets).
+        if matches!(item.kind, Kind::Sketch(_)) || item.reference_plane().is_some() {
+            let rolled = self.rolled_rows();
+            let cause = self.doc.failed_support_in(
+                id,
+                &rolled,
+                |k| self.history.row(k),
+                |k| self.history.is_omitted(k),
+                |k| self.failures.contains_key(&k),
+            )?;
+            return self.doc.item(cause).filter(|c| self.failures.contains_key(&c.id));
+        }
         let mut input = self.evaluated_inputs(id).into_iter().find(|i| self.failures.contains_key(&i.id))?;
-        while let Some(next) = self.evaluated_inputs(input.id).into_iter().find(|i| self.failures.contains_key(&i.id)) {
+        loop {
+            if let Some(row) = self.history.row(input.id) {
+                return self.doc.item(row.waiting_for.unwrap_or(input.id))
+                    .filter(|c| self.failures.contains_key(&c.id));
+            }
+            if matches!(input.kind, Kind::Sketch(_)) || input.reference_plane().is_some() {
+                return Some(self.failed_input(input.id).unwrap_or(input));
+            }
+            let Some(next) = self.evaluated_inputs(input.id).into_iter().find(|i| self.failures.contains_key(&i.id)) else {
+                return Some(input);
+            };
             input = next;
         }
-        Some(input)
     }
 
     /// An input of this feature, at any depth, is still being built in this round. The nested

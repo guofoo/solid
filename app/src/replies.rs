@@ -174,12 +174,13 @@ impl App {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
                 #[cfg(all(test, feature = "testtime"))]
                 crate::tests::delivered(&self.s, "history", Some(answer.root), true);
+                let rolled = self.s.rolled_rows();
                 restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
                     .any(|i| i.reference_plane().is_some()
                         || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target))
                         || (self.s.doc.parent_of(i.id).is_none()
                             && self.s.doc.has_projected_part_references(i.id)
-                            && self.s.doc.evaluated_support_ids(i.id).iter().any(|s| answer.history.rows.contains_key(s))));
+                            && self.s.doc.evaluated_support_ids(i.id, &rolled).iter().any(|s| answer.history.rows.contains_key(s))));
                 self.s.install_history(answer);
                 scene_changed = true;
             }
