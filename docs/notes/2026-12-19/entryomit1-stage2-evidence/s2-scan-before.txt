@@ -1,0 +1,14 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.00s
+     Running tests/stage2_probe.rs (target/release/build/solid-model/21eb2a7b77d6b7a1/out/stage2_probe-21eb2a7b77d6b7a1)
+
+running 1 test
+Scanning 1345 tracked .solid files -> /private/tmp/claude-501/s/283008210176/scratchpad/agy/entryomit1/scan-before.tsv
+test measure_1_v_scan_tracked has been running for over 60 seconds
+[brep] the faces' names: tessellating face 2: 3 of 468 boundary edges did not survive triangulation; the entities are listed without them
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet does not fit: a face beside the selected edges is 0.000599 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+SCAN_SUMMARY	files=1345	rows=5175	built=4939	failed=42	failed_passed=138	waiting=48	timeouts=8	parse_errs=0
+test measure_1_v_scan_tracked ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 609.51s
+

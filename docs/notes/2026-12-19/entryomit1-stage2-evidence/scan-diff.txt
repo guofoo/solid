@@ -1,0 +1,77 @@
+--- /private/tmp/claude-501/s/283008210176/scratchpad/agy/entryomit1/scan-before.tsv	2026-12-18 20:50:47
++++ /private/tmp/claude-501/s/283008210176/scratchpad/agy/entryomit1/scan-after.tsv	2026-12-18 21:14:10
+@@ -1287,12 +1287,10 @@
+ docs/notes/2026-12-02/by-hand-5/channel-v1.solid	11	11	Cut 2	built	-	false	74448.791571	
+ docs/notes/2026-12-02/by-hand-5/channel.solid	11	2	Extrude 1	built	-	false	207558.849918	
+ docs/notes/2026-12-02/by-hand-5/channel.solid	11	4	Extrude 2	built	-	false	26801.840126	
+-docs/notes/2026-12-02/by-hand-5/channel.solid	11	5	Cut 1	built	-	false	196846.506217	
+-docs/notes/2026-12-02/by-hand-5/channel.solid	11	7	Sketch 3	failed	-	false	-	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+-docs/notes/2026-12-02/by-hand-5/channel.solid	11	8	Hole 1	failed_passed	-	true	196846.506217	Hole 1: its sketch Sketch 3 failed. Select Sketch 3 to see why
+-docs/notes/2026-12-02/by-hand-5/channel.solid	11	9	Sketch 4	failed	-	false	-	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+-docs/notes/2026-12-02/by-hand-5/channel.solid	11	10	Extrude 3	waiting	9	false	-	Extrude 3 waits for Sketch 4, which failed: Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+-docs/notes/2026-12-02/by-hand-5/channel.solid	11	11	Cut 2	waiting	9	true	196846.506217	Cut 2 waits for Sketch 4, which failed: Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
++docs/notes/2026-12-02/by-hand-5/channel.solid	11	5	Cut 1	built	-	false	196838.113860	
++docs/notes/2026-12-02/by-hand-5/channel.solid	11	8	Hole 1	built	-	false	195820.237840	
++docs/notes/2026-12-02/by-hand-5/channel.solid	11	10	Extrude 3	built	-	false	2000.000000	
++docs/notes/2026-12-02/by-hand-5/channel.solid	11	11	Cut 2	built	-	false	195020.237840	
+ docs/notes/2026-12-02/by-hand-5/cover-fresh-hole-timeout.solid	15	2	Extrude 1	built	-	false	53780.247719	
+ docs/notes/2026-12-02/by-hand-5/cover-fresh-hole-timeout.solid	15	4	Extrude 2	built	-	false	2759.893783	
+ docs/notes/2026-12-02/by-hand-5/cover-fresh-hole-timeout.solid	15	5	Union 1	built	-	false	56540.141502	
+@@ -1400,7 +1398,14 @@
+ docs/notes/2026-12-02/by-hand-5/enclosure.solid	31	31	Cut 4	built	-	false	77379.357421	
+ docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid	13	13	Hole 1	timeout	-	-	-	30s
+ docs/notes/2026-12-02/by-hand-5/knob-probe.solid	13	13	Hole 1	timeout	-	-	-	30s
+-docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	13	Hole 1	timeout	-	-	-	30s
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	2	Revolve 1	built	-	false	25564.710219	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	3	Fillet 1	built	-	false	25152.503500	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	5	Extrude 1	built	-	false	380.085230	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	6	Cut 1	built	-	false	24772.418270	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	8	Extrude 2	built	-	false	508.938010	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	9	Cut 2	built	-	false	24544.405580	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	10	Circular Pattern 1	built	-	false	22051.346119	
++docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	13	Hole 1	built	-	false	21954.234546	
+ docs/notes/2026-12-02/by-hand-5/knob.solid	13	13	Hole 1	timeout	-	-	-	30s
+ docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	15	2	Extrude 1	built	-	false	262580.197198	
+ docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	15	3	Fillet 1	built	-	false	262773.338852	
+@@ -3171,32 +3176,32 @@
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x0.solid	4	4	Feature 4	built	-	false	1065.917275	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	4	3	Feature 3	built	-	false	125000.000000	
+-docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	4	4	Feature 4	built	-	false	1757.417765	
++docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	4	4	Feature 4	built	-	false	1761.182396	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x12.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x12.solid	4	3	Feature 3	built	-	false	125000.000000	
+-docs/notes/2026-12-05/review-w-work/parts/torus-plane-x12.solid	4	4	Feature 4	built	-	false	1970.482646	
++docs/notes/2026-12-05/review-w-work/parts/torus-plane-x12.solid	4	4	Feature 4	built	-	false	1974.728086	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	4	3	Feature 3	built	-	false	125000.000000	
+-docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	4	4	Feature 4	built	-	false	2126.428077	
++docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	4	4	Feature 4	built	-	false	2131.832444	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.solid	4	3	Feature 3	built	-	false	125000.000000	
+-docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.solid	4	4	Feature 4	built	-	false	2106.979843	
++docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.solid	4	4	Feature 4	built	-	false	2111.940470	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x3.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x3.solid	4	3	Feature 3	built	-	false	125000.000000	
+-docs/notes/2026-12-05/review-w-work/parts/torus-plane-x3.solid	4	4	Feature 4	built	-	false	1234.459601	
++docs/notes/2026-12-05/review-w-work/parts/torus-plane-x3.solid	4	4	Feature 4	built	-	false	1237.479035	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x9.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-plane-x9.solid	4	3	Feature 3	built	-	false	125000.000000	
+-docs/notes/2026-12-05/review-w-work/parts/torus-plane-x9.solid	4	4	Feature 4	built	-	false	1648.626095	
++docs/notes/2026-12-05/review-w-work/parts/torus-plane-x9.solid	4	4	Feature 4	built	-	false	1652.276922	
+ docs/notes/2026-12-05/review-w-work/parts/torus-revolved-arcs.solid	2	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-side-inner.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-side-inner.solid	4	3	Feature 3	built	-	false	62.831853	
+-docs/notes/2026-12-05/review-w-work/parts/torus-side-inner.solid	4	4	Feature 4	built	-	false	2108.970145	
++docs/notes/2026-12-05/review-w-work/parts/torus-side-inner.solid	4	4	Feature 4	built	-	false	2114.357677	
+ docs/notes/2026-12-05/review-w-work/parts/torus-side-outer.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-side-outer.solid	4	3	Feature 3	built	-	false	62.831853	
+-docs/notes/2026-12-05/review-w-work/parts/torus-side-outer.solid	4	4	Feature 4	built	-	false	2107.880411	
++docs/notes/2026-12-05/review-w-work/parts/torus-side-outer.solid	4	4	Feature 4	built	-	false	2113.250487	
+ docs/notes/2026-12-05/review-w-work/parts/torus-side-seam.solid	4	2	Feature 2	built	-	false	2131.834551	
+ docs/notes/2026-12-05/review-w-work/parts/torus-side-seam.solid	4	3	Feature 3	built	-	false	62.831853	
+-docs/notes/2026-12-05/review-w-work/parts/torus-side-seam.solid	4	4	Feature 4	built	-	false	2108.176486	
++docs/notes/2026-12-05/review-w-work/parts/torus-side-seam.solid	4	4	Feature 4	built	-	false	2113.537288	
+ docs/notes/2026-12-05/review-w-work/parts/translate-case-1000.solid	3	1	Feature 1	built	-	false	24000.000000	
+ docs/notes/2026-12-05/review-w-work/parts/translate-case-1000.solid	3	2	Feature 2	built	-	false	1696.460033	
+ docs/notes/2026-12-05/review-w-work/parts/translate-case-1000.solid	3	3	Feature 3	built	-	false	23434.513322	
