@@ -362,9 +362,22 @@ impl Exact {
         if !named_faces.is_empty() {
             mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
         }
-        mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
+        mesh.fitted = crate::digits::fitted_trims(
+            &properties.edges,
+            &properties.faces,
+            &properties.cylinders,
+            &properties.non_plane_flat_faces,
+            &properties.non_plane_flat_trim_gaps,
+            [lo, hi],
+        );
         for face in properties.faces {
-            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
+            mesh.face_boundaries.push(crate::FaceBoundary {
+                centroid: face.at,
+                edges: 0,
+                kernel_plane: face.normal.is_some() && !properties.non_plane_flat_faces.contains(&face.id),
+                curved_trims: Vec::new(),
+                straight_trims: Vec::new(),
+            });
             mesh.quadric.push(matches!(face.kind, "cone" | "sphere") || properties.cylinders.contains_key(&face.id));
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
