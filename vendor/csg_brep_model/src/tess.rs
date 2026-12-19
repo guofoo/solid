@@ -765,6 +765,7 @@ pub(crate) struct ChamferOldFace {
     pub uv_domain: Extent2d,
     pub outward: bool,
     pub plane: Option<(Point3, Vec3)>,
+    pub p_int: Point3,
     pub bbox_min: [f64; 3],
     pub bbox_max: [f64; 3],
 }
@@ -1099,6 +1100,10 @@ pub(crate) fn snapshot_chamfer_faces(
         } else {
             None
         };
+        let p_int = match face_internal_point(k, b, f) {
+            Ok(p) => p,
+            Err(_) => surface.evaluate_point(k, uv_domain.mid())?,
+        };
         let bb = face_bounding_box(k, b, f, false)?;
         let (lo, hi) = (bb.min(), bb.max());
         let idx = faces.len();
@@ -1107,6 +1112,7 @@ pub(crate) fn snapshot_chamfer_faces(
             uv_domain,
             outward,
             plane,
+            p_int,
             bbox_min: [lo.x, lo.y, lo.z],
             bbox_max: [hi.x, hi.y, hi.z],
         });
@@ -1150,22 +1156,28 @@ fn face_sample_and_normal(
     Ok(Some((p_int, n * (1.0 / nl))))
 }
 
+fn point_in_box(p: Point3, lo: [f64; 3], hi: [f64; 3], tol: f64) -> bool {
+    p.x >= lo[0] - tol
+        && p.x <= hi[0] + tol
+        && p.y >= lo[1] - tol
+        && p.y <= hi[1] + tol
+        && p.z >= lo[2] - tol
+        && p.z <= hi[2] + tol
+}
+
 fn matches_old_face(
     k: &Kernel,
     old: &ChamferOldFace,
     p_int: Point3,
     n_after: Vec3,
-    pad: f64,
+    after_min: [f64; 3],
+    after_max: [f64; 3],
 ) -> Result<bool, BrepError> {
     const MATCH_DIST: f64 = 1e-5;
     const MATCH_COS: f64 = 0.99999; // ~0.25 degrees; survives blend unchanged (<1e-10), never matches a bevel
 
-    if p_int.x < old.bbox_min[0] - pad
-        || p_int.x > old.bbox_max[0] + pad
-        || p_int.y < old.bbox_min[1] - pad
-        || p_int.y > old.bbox_max[1] + pad
-        || p_int.z < old.bbox_min[2] - pad
-        || p_int.z > old.bbox_max[2] + pad
+    if !point_in_box(p_int, old.bbox_min, old.bbox_max, MATCH_DIST)
+        && !point_in_box(old.p_int, after_min, after_max, MATCH_DIST)
     {
         return Ok(false);
     }
@@ -1317,14 +1329,17 @@ pub(crate) fn measure_chamfer_rails(
         .collect();
 
     // Classify every post-blend face geometrically against the pre-blend faces.
-    let pad = size * 2.0 + 1e-2;
     let after_faces = brep::p1::faces(b, None)?;
     let mut matched_old: HashMap<FaceId, Vec<usize>> = HashMap::with_capacity(after_faces.len());
     for f in after_faces {
         let mut hits = Vec::new();
         if let Some((p_int, n_after)) = face_sample_and_normal(k, b, f)? {
+            let bb = face_bounding_box(k, b, f, false)?;
+            let (lo, hi) = (bb.min(), bb.max());
+            let after_min = [lo.x, lo.y, lo.z];
+            let after_max = [hi.x, hi.y, hi.z];
             for (idx, old) in snap.faces.iter().enumerate() {
-                if matches_old_face(k, old, p_int, n_after, pad)? {
+                if matches_old_face(k, old, p_int, n_after, after_min, after_max)? {
                     hits.push(idx);
                 }
             }

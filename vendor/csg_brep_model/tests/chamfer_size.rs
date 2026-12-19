@@ -919,3 +919,285 @@ fn untargeted_edges_are_refused_in_plain_words() {
         Ok(())
     });
 }
+
+#[test]
+fn continued_bevels_stay_exact_with_rails_at_size_and_hand_volume() {
+    run(|| {
+        // Decision N-501 (item 3): removing the padded AABB in `matches_old_face` and using
+        // symmetric unpadded-box containment (`p_after in old_box` or `old.p_int in after_box`,
+        // tolerance `MATCH_DIST`) keeps every continued bevel exact while still matching growing
+        // concave end faces. Every row asserts exact build, hand volume, and both rails at Size.
+        let notched_block = |k: &mut makepad_csg_brep::kernel::Kernel,
+                             w_tot: f64,
+                             w_notch: f64,
+                             l1: f64|
+         -> Result<Body, BrepError> {
+            let mut blk = ops::make_box(k, [w_tot, 20.0, 20.0])?;
+            ops::place(k, &mut blk, [w_tot * 0.5, 10.0, 10.0], [0.0; 3])?;
+            let mut cut = ops::make_box(k, [w_notch, 12.0, 12.0])?;
+            ops::place(k, &mut cut, [l1 + w_notch * 0.5, 0.0, 20.0], [0.0; 3])?;
+            ops::boolean(k, BoolMode::Difference, blk, cut)
+        };
+
+        let pick_edges = |k: &makepad_csg_brep::kernel::Kernel,
+                          b: &mut Body,
+                          pred: &dyn Fn([f64; 3]) -> bool|
+         -> Result<Vec<EdgeId>, BrepError> {
+            Ok(query::edges(k, b)?
+                .into_iter()
+                .filter(|e| pred(e.mid))
+                .map(|e| e.id)
+                .collect())
+        };
+
+        // Measure both rails of a bevel along the top-front line `(y = 0, z = 20)` inside x in [x0, x1].
+        let assert_top_front_rails = |k: &makepad_csg_brep::kernel::Kernel,
+                                      b: &mut Body,
+                                      x0: f64,
+                                      x1: f64,
+                                      size: f64,
+                                      label: &str|
+         -> Result<(), BrepError> {
+            let mut saw_top = false;
+            let mut saw_front = false;
+            for e in query::edges(k, b)? {
+                if e.mid[0] < x0 - 1e-4 || e.mid[0] > x1 + 1e-4 {
+                    continue;
+                }
+                if (e.mid[2] - 20.0).abs() < 1e-6 && (e.mid[1] - size).abs() < 1e-6 {
+                    assert!((e.start[1] - size).abs() < 1e-6 && (e.end[1] - size).abs() < 1e-6, "{label} top rail");
+                    saw_top = true;
+                }
+                if e.mid[1].abs() < 1e-6 && (20.0 - e.mid[2] - size).abs() < 1e-6 {
+                    assert!((20.0 - e.start[2] - size).abs() < 1e-6 && (20.0 - e.end[2] - size).abs() < 1e-6, "{label} front rail");
+                    saw_front = true;
+                }
+            }
+            assert!(saw_top, "{label}: top rail at y={size}, z=20 missing in [{x0}, {x1}]");
+            assert!(saw_front, "{label}: front rail at y=0, z={} missing in [{x0}, {x1}]", 20.0 - size);
+            Ok(())
+        };
+
+        // (a) Ten notched-block rows (same Size and different Sizes; long and short pieces)
+        // plus (b)(2) narrow notch (w = 0.5 < Size = 2).
+        let notch_rows: &[(&str, f64, f64, f64, f64, f64, f64)] = &[
+            ("notch_w6_long_same_2_2", 40.0, 6.0, 17.0, 17.0, 2.0, 2.0),
+            ("notch_w6_long_diff_2_3", 40.0, 6.0, 17.0, 17.0, 2.0, 3.0),
+            ("notch_w2_long_same_2_2", 40.0, 2.0, 19.0, 19.0, 2.0, 2.0),
+            ("notch_w2_long_diff_2_3", 40.0, 2.0, 19.0, 19.0, 2.0, 3.0),
+            ("notch_w2_short2_same_2_2", 25.0, 2.0, 19.0, 4.0, 2.0, 2.0),
+            ("notch_w2_short2_diff_2_3", 25.0, 2.0, 19.0, 4.0, 2.0, 3.0),
+            ("notch_w2_short2_diff_2_1", 25.0, 2.0, 19.0, 4.0, 2.0, 1.0),
+            ("notch_w1_short_same_2_2", 12.0, 1.0, 5.5, 5.5, 2.0, 2.0),
+            ("notch_w1_short_diff_2_3", 12.0, 1.0, 5.5, 5.5, 2.0, 3.0),
+            ("notch_w1_short_diff_2_1", 12.0, 1.0, 5.5, 5.5, 2.0, 1.0),
+            ("notch_narrow_w0.5_long_s2", 20.0, 0.5, 9.75, 9.75, 2.0, 2.0),
+            ("notch_narrow_w0.5_short_s2", 10.0, 0.5, 4.75, 4.75, 2.0, 2.0),
+        ];
+        for &(name, w_tot, w_notch, l1, l2, s1, s2) in notch_rows {
+            let mut k = new_kernel();
+            let mut b = notched_block(&mut k, w_tot, w_notch, l1)?;
+            let e1 = pick_edges(&k, &mut b, &|m| {
+                m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5 && m[0] < l1
+            })?;
+            assert_eq!(e1.len(), 1, "{name} e1");
+            ops::chamfer(&mut k, &mut b, &e1, s1)?;
+            let e2 = pick_edges(&k, &mut b, &|m| {
+                m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5 && m[0] > l1 + w_notch
+            })?;
+            assert_eq!(e2.len(), 1, "{name} e2");
+            ops::chamfer(&mut k, &mut b, &e2, s2)?;
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let hand_v = w_tot * 400.0 - w_notch * 36.0 - 0.5 * s1 * s1 * l1 - 0.5 * s2 * s2 * l2;
+            assert!((vol - hand_v).abs() < 1e-6, "{name}: vol={vol:.9}, hand={hand_v:.9}");
+            assert_top_front_rails(&k, &mut b, 0.0, l1, s1, name)?;
+            assert_top_front_rails(&k, &mut b, l1 + w_notch, w_tot, s2, name)?;
+        }
+
+        // (b)(1) Edge split at a vertex with no notch: blend propagates across the smooth vertex
+        // in feature 1, building one bevel face spanning [0, 20].
+        {
+            let mut k = new_kernel();
+            let sk = Sketch::new(vec![Shape::Polygon {
+                points: vec![[0.0, 0.0], [10.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]],
+                fillet: 0.0,
+            }]);
+            let frame = Frame { origin: [0.0; 3], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+            let mut b = ops::extrude(&mut k, &sk, &frame, [0.0, 0.0, 1.0], 20.0)?;
+            let e1 = pick_edges(&k, &mut b, &|m| {
+                m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5 && (m[0] - 5.0).abs() < 1e-4
+            })?;
+            assert_eq!(e1.len(), 1);
+            ops::chamfer(&mut k, &mut b, &e1, 2.0)?;
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            assert!((vol - 7960.0).abs() < 1e-6, "split no-notch vol={vol:.9}");
+            assert_top_front_rails(&k, &mut b, 0.0, 20.0, 2.0, "split_no_notch")?;
+        }
+
+        // (b)(3) Three collinear pieces chamfered in three features, Size = 2.
+        {
+            let mut k = new_kernel();
+            let mut b = ops::make_box(&mut k, [20.0, 20.0, 20.0])?;
+            ops::place(&mut k, &mut b, [10.0, 10.0, 10.0], [0.0; 3])?;
+            for cx in [6.5, 13.5] {
+                let mut cut = ops::make_box(&mut k, [1.0, 12.0, 12.0])?;
+                ops::place(&mut k, &mut cut, [cx, 0.0, 20.0], [0.0; 3])?;
+                b = ops::boolean(&mut k, BoolMode::Difference, b, cut)?;
+            }
+            for (x0, x1) in [(0.0, 6.0), (7.0, 13.0), (14.0, 20.0)] {
+                let e = pick_edges(&k, &mut b, &|m| {
+                    m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5 && m[0] > x0 && m[0] < x1
+                })?;
+                assert_eq!(e.len(), 1);
+                ops::chamfer(&mut k, &mut b, &e, 2.0)?;
+            }
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            assert!((vol - 7892.0).abs() < 1e-6, "three_collinear vol={vol:.9}");
+            for (x0, x1) in [(0.0, 6.0), (7.0, 13.0), (14.0, 20.0)] {
+                assert_top_front_rails(&k, &mut b, x0, x1, 2.0, "three_collinear")?;
+            }
+        }
+
+        // (b)(4) Second Chamfer on orthogonal edge at the same corner, trimming the first bevel.
+        for &(name, s1, s2, hand_v) in &[
+            ("corner_ortho_2_2", 2.0, 2.0, 8000.0 - 80.0 + 8.0 / 3.0),
+            ("corner_ortho_2_3", 2.0, 3.0, 8000.0 - 40.0 - 90.0 + 14.0 / 3.0),
+        ] {
+            let mut k = new_kernel();
+            let mut b = ops::make_box(&mut k, [20.0, 20.0, 20.0])?;
+            ops::place(&mut k, &mut b, [10.0, 10.0, 10.0], [0.0; 3])?;
+            let e1 = pick_edges(&k, &mut b, &|m| m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5)?;
+            ops::chamfer(&mut k, &mut b, &e1, s1)?;
+            let e2 = pick_edges(&k, &mut b, &|m| (m[0] - 20.0).abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5)?;
+            ops::chamfer(&mut k, &mut b, &e2, s2)?;
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            assert!((vol - hand_v).abs() < 1e-6, "{name}: vol={vol:.9}, hand={hand_v:.9}");
+            // Verify both rails of the second (top-right, x=20, z=20) bevel stand at s2.
+            let mut saw_top = false;
+            let mut saw_right = false;
+            for e in query::edges(&k, &mut b)? {
+                if (e.mid[2] - 20.0).abs() < 1e-6 && (20.0 - e.mid[0] - s2).abs() < 1e-6 {
+                    saw_top = true;
+                }
+                if (e.mid[0] - 20.0).abs() < 1e-6 && (20.0 - e.mid[2] - s2).abs() < 1e-6 {
+                    saw_right = true;
+                }
+            }
+            assert!(saw_top && saw_right, "{name}: missing rails at s2={s2}");
+        }
+
+        // (b)(5) Two halves of a circular rim as two features (slotted R=10 s=2 and R=3 s=1.5)
+        // plus adjacent 90° quadrants on R=5 s=2.
+        {
+            let a_circle_outside = |r: f64, a: f64| -> f64 {
+                r * r * (std::f64::consts::PI - 2.0 * (a / r).asin()) - 2.0 * a * (r * r - a * a).sqrt()
+            };
+            for &(name, rad, size) in &[
+                ("circular_rim_R10_halves_s2", 10.0_f64, 2.0_f64),
+                ("circular_rim_R3_halves_s1.5", 3.0_f64, 1.5_f64),
+            ] {
+                let mut k = new_kernel();
+                let mut cyl = ops::make_cylinder(&mut k, rad, 20.0)?;
+                ops::place(&mut k, &mut cyl, [0.0, 0.0, 10.0], [90.0, 0.0, 0.0])?;
+                let mut slot = ops::make_box(&mut k, [2.0 * rad + 4.0, 1.0, 12.0])?;
+                ops::place(&mut k, &mut slot, [0.0, 0.0, 20.0], [0.0; 3])?;
+                let mut b = ops::boolean(&mut k, BoolMode::Difference, cyl, slot)?;
+                let e1 = pick_edges(&k, &mut b, &|m| (m[2] - 20.0).abs() < 1e-5 && m[1] > 1.0)?;
+                ops::chamfer(&mut k, &mut b, &e1, size)?;
+                let e2 = pick_edges(&k, &mut b, &|m| (m[2] - 20.0).abs() < 1e-5 && m[1] < -1.0)?;
+                ops::chamfer(&mut k, &mut b, &e2, size)?;
+                let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+                // Exact Simpson integral of removed bevel volume outside |y| <= 0.5
+                let n_int = 1000usize;
+                let h_step = size / n_int as f64;
+                let mut rem = 0.0;
+                for i in 0..=n_int {
+                    let dz = i as f64 * h_step;
+                    let r_in = rad - dz;
+                    let area = a_circle_outside(rad, 0.5) - a_circle_outside(r_in, 0.5);
+                    let w = if i == 0 || i == n_int { 1.0 } else if i % 2 == 1 { 4.0 } else { 2.0 };
+                    rem += w * area;
+                }
+                rem *= h_step / 3.0;
+                let slot_vol = 6.0 * (std::f64::consts::PI * rad * rad - a_circle_outside(rad, 0.5));
+                let hand_v = 20.0 * std::f64::consts::PI * rad * rad - slot_vol - rem;
+                assert!((vol - hand_v).abs() < 1e-3, "{name}: vol={vol:.6}, hand={hand_v:.6}");
+                // Both halves' top-plane rails (r = rad - size, z = 20) and wall rails (r = rad, z = 20 - size)
+                let (mut top_cnt, mut wall_cnt) = (0usize, 0usize);
+                for e in query::edges(&k, &mut b)? {
+                    let r = e.mid[0].hypot(e.mid[1]);
+                    if (e.mid[2] - 20.0).abs() < 1e-6 && (r - (rad - size)).abs() < 1e-6 {
+                        top_cnt += 1;
+                    }
+                    if (e.mid[2] - (20.0 - size)).abs() < 1e-6 && (r - rad).abs() < 1e-6 {
+                        wall_cnt += 1;
+                    }
+                }
+                assert_eq!(top_cnt, 2, "{name}: expected 2 top circular rails at r={}", rad - size);
+                assert_eq!(wall_cnt, 2, "{name}: expected 2 wall circular rails at z={}", 20.0 - size);
+            }
+        }
+
+        // (b)(6) Concave edge continued (inside of an L broken by a central web), where end faces grow.
+        for &(name, w_web) in &[
+            ("concave_L_web_w2_s2", 2.0_f64),
+            ("concave_L_web_w1_s2", 1.0_f64),
+        ] {
+            let mut k = new_kernel();
+            let sk = Sketch::new(vec![Shape::Polygon {
+                points: vec![[0.0, 0.0], [12.0, 0.0], [12.0, -8.0], [-8.0, -8.0], [-8.0, 12.0], [0.0, 12.0]],
+                fillet: 0.0,
+            }]);
+            let frame = Frame { origin: [0.0; 3], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+            let l_body = ops::extrude(&mut k, &sk, &frame, [0.0, 0.0, 1.0], 12.0)?;
+            let mut web = ops::make_box(&mut k, [4.0, 4.0, w_web])?;
+            ops::place(&mut k, &mut web, [2.0, 2.0, 6.0], [0.0; 3])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Union, l_body, web)?;
+            let l_each = 6.0 - 0.5 * w_web;
+            let e1 = pick_edges(&k, &mut b, &|m| m[0].abs() < 1e-5 && m[1].abs() < 1e-5 && m[2] < l_each)?;
+            ops::chamfer(&mut k, &mut b, &e1, 2.0)?;
+            let e2 = pick_edges(&k, &mut b, &|m| m[0].abs() < 1e-5 && m[1].abs() < 1e-5 && m[2] > 12.0 - l_each)?;
+            ops::chamfer(&mut k, &mut b, &e2, 2.0)?;
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let hand_v = 256.0 * 12.0 + 16.0 * w_web + 2.0 * (2.0 * l_each);
+            assert!((vol - hand_v).abs() < 1e-6, "{name}: vol={vol:.9}, hand={hand_v:.9}");
+            let (mut x_rails, mut y_rails) = (0usize, 0usize);
+            for e in query::edges(&k, &mut b)? {
+                if (e.mid[0] - 2.0).abs() < 1e-6 && e.mid[1].abs() < 1e-6 {
+                    x_rails += 1;
+                }
+                if e.mid[0].abs() < 1e-6 && (e.mid[1] - 2.0).abs() < 1e-6 {
+                    y_rails += 1;
+                }
+            }
+            assert_eq!(x_rails, 2, "{name}: expected 2 x=2 concave rails");
+            assert_eq!(y_rails, 2, "{name}: expected 2 y=2 concave rails");
+        }
+
+        // (b)(7) Chamfer beside a Fillet on the neighbouring collinear piece.
+        for &(name, w_tot, w_notch, l1, l2) in &[
+            ("chamfer_beside_fillet_w1_s2", 12.0, 1.0, 5.5, 5.5),
+            ("chamfer_beside_fillet_w2_s2", 25.0, 2.0, 19.0, 4.0),
+        ] {
+            let mut k = new_kernel();
+            let mut b = notched_block(&mut k, w_tot, w_notch, l1)?;
+            let e1 = pick_edges(&k, &mut b, &|m| {
+                m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5 && m[0] < l1
+            })?;
+            ops::fillet(&mut k, &mut b, &e1, 2.0)?;
+            let e2 = pick_edges(&k, &mut b, &|m| {
+                m[1].abs() < 1e-5 && (m[2] - 20.0).abs() < 1e-5 && m[0] > l1 + w_notch
+            })?;
+            ops::chamfer(&mut k, &mut b, &e2, 2.0)?;
+            let (vol, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let hand_v = w_tot * 400.0
+                - w_notch * 36.0
+                - (4.0 - std::f64::consts::PI) * l1
+                - 2.0 * l2;
+            assert!((vol - hand_v).abs() < 1e-5, "{name}: vol={vol:.9}, hand={hand_v:.9}");
+            assert_top_front_rails(&k, &mut b, l1 + w_notch, w_tot, 2.0, name)?;
+        }
+
+        Ok(())
+    });
+}
