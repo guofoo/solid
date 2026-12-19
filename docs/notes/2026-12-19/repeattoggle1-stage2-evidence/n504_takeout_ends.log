@@ -1,0 +1,22 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyF/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyF/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.35s
+     Running tests/repeatin1.rs (target/release/build/solid-model/df374aa6f7cec5dd/out/repeatin1-df374aa6f7cec5dd)
+
+running 1 test
+
+thread 'split_edge_ends_qualified_on_insert' (305142398) panicked at crates/model/tests/repeatin1.rs:135:9:
+split/left/Linear1D/whole=true after: row 6 failed: Some("Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test split_edge_ends_qualified_on_insert ... FAILED
+
+failures:
+
+failures:
+    split_edge_ends_qualified_on_insert
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p solid-model --test repeatin1`

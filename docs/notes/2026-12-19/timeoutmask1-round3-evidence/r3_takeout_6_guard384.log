@@ -1,0 +1,31 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+warning: unused variable: `e`
+   --> crates/engine/src/mesh_engine.rs:392:17
+    |
+392 |             Err(e) if resolve_timed_out || (timed_out && !stop()) => {
+    |                 ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib test) generated 1 warning (run `cargo fix --lib -p solid-engine --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.96s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+test mesh_engine::tests::build_named_cancelled_preview_and_final_build_stay_cancelled_after_timeout ... FAILED
+
+failures:
+
+---- mesh_engine::tests::build_named_cancelled_preview_and_final_build_stay_cancelled_after_timeout stdout ----
+
+thread 'mesh_engine::tests::build_named_cancelled_preview_and_final_build_stay_cancelled_after_timeout' (304299738) panicked at crates/engine/src/mesh_engine.rs:1717:9:
+build_named final_build poll=2: expected Cancelled, got Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::build_named_cancelled_preview_and_final_build_stay_cancelled_after_timeout
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.23s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

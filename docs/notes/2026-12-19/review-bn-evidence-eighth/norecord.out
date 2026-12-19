@@ -1,0 +1,53 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/eighth/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.98s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 1 test
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 133 chars, 1 lines at 1320: Length 1 = 0 mm. Type its value and press Return, or Escape to keep 0. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+[bar-longest] 151 chars, 1 lines at 1320: Length 1 stays 0 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+[bar-longest] 250 chars, 2 lines at 1320: Length 1 stays 0 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 7 degrees of freedom left. Point 1 can still move. Kept 0. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-94759-0/cell.solid
+untouched AtOnce 0.000000001 Some(Return) saved Some(1e-9)
+
+thread 'dimensions::ask_ends::untouched_ask_preserves_the_stored_digits_on_disk' (305638885) panicked at app/src/dimensions/ask_ends.rs:691:17:
+assertion `left == right` failed
+  left: 2
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::ask_ends::untouched_ask_preserves_the_stored_digits_on_disk ... FAILED
+
+failures:
+
+failures:
+    dimensions::ask_ends::untouched_ask_preserves_the_stored_digits_on_disk
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1581 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p solid --bin solid`

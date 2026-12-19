@@ -1,0 +1,148 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/eighth/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.98s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 1 test
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 160 chars, 2 lines at 1320: Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Length Some(Return) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / Length 2 = 10.123457 mm. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Length Some(Tab) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / Length 2 = 10.123457 mm. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Length Some(Click) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / No outline selected
+BN8-DISK AtOnce Length Some(Save) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-4/cell.solid
+BN8-DISK AtOnce Length Some(Shortcut) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-5/cell.solid
+BN8-DISK AtOnce Length Some(Command) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Length None [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius / Length 2 kept at 10.123457 mm. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE AtOnce Length paste=false [(1, 20.00000037), (2, 10.123457)] Length 2 = 10.123457 mm. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE AtOnce Length paste=true [(1, 20.00000037), (2, 10.123457)] Length 2 = 10.123457 mm. Sketch 1 has 13 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Angle Some(Return) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 = 36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Angle Some(Tab) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 = 36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Angle Some(Click) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / No outline selected
+BN8-DISK AtOnce Angle Some(Save) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-13/cell.solid
+BN8-DISK AtOnce Angle Some(Shortcut) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-14/cell.solid
+BN8-DISK AtOnce Angle Some(Command) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Angle None [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 kept at 36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE AtOnce Angle paste=false [(1, 20.00000037), (2, 36.869898)] Angle 1 = 36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE AtOnce Angle paste=true [(1, 20.00000037), (2, 36.869898)] Angle 1 = 36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Negative Some(Return) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 = -36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Negative Some(Tab) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 = -36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Negative Some(Click) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / No outline selected
+BN8-DISK AtOnce Negative Some(Save) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-22/cell.solid
+BN8-DISK AtOnce Negative Some(Shortcut) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-23/cell.solid
+BN8-DISK AtOnce Negative Some(Command) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Negative None [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius / Angle 1 kept at -36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE AtOnce Negative paste=false [(1, 20.00000037), (2, -36.869898)] Angle 1 = -36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE AtOnce Negative paste=true [(1, 20.00000037), (2, -36.869898)] Angle 1 = -36.869898°. Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK AtOnce Radius Some(Return) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / Radius 1 = 10 mm. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK AtOnce Radius Some(Tab) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / Radius 1 = 10 mm. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK AtOnce Radius Some(Click) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / No outline selected
+BN8-DISK AtOnce Radius Some(Save) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-31/cell.solid
+BN8-DISK AtOnce Radius Some(Shortcut) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-32/cell.solid
+BN8-DISK AtOnce Radius Some(Command) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK AtOnce Radius None [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre / Radius 1 kept at 10 mm. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre
+BN8-TYPE AtOnce Radius paste=false [(1, 20.00000037), (2, 10.0)] Radius 1 = 10 mm. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre
+BN8-TYPE AtOnce Radius paste=true [(1, 20.00000037), (2, 10.0)] Radius 1 = 10 mm. Sketch 1 has 18 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK AtOnce Diameter Some(Return) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / Diameter 1 = 20.555556 mm. Sketch 1 has 13 degrees of freedom left. Point 1 can still move
+BN8-DISK AtOnce Diameter Some(Tab) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / Diameter 1 = 20.555556 mm. Sketch 1 has 13 degrees of freedom left. Point 1 can still move
+BN8-DISK AtOnce Diameter Some(Click) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / No outline selected
+BN8-DISK AtOnce Diameter Some(Save) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-40/cell.solid
+BN8-DISK AtOnce Diameter Some(Shortcut) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-41/cell.solid
+BN8-DISK AtOnce Diameter Some(Command) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move
+BN8-DISK AtOnce Diameter None [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 13 degrees of freedom left. Point 1 can still move / Diameter 1 kept at 20.555556 mm. Sketch 1 has 13 degrees of freedom left. Point 1 can still move
+BN8-TYPE AtOnce Diameter paste=false [(1, 20.00000037), (2, 20.555556)] Diameter 1 = 20.555556 mm. Sketch 1 has 13 degrees of freedom left. Point 1 can still move
+BN8-TYPE AtOnce Diameter paste=true [(1, 20.00000037), (2, 20.555556)] Diameter 1 = 20.555556 mm. Sketch 1 has 13 degrees of freedom left. Point 1 can still move
+[bar-longest] 161 chars, 2 lines at 1320: Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Length Some(Return) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / Length 2 = 10.123457 mm. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Length Some(Tab) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / Length 2 = 10.123457 mm. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Length Some(Click) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / No outline selected
+BN8-DISK Worker Length Some(Save) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-49/cell.solid
+BN8-DISK Worker Length Some(Shortcut) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-50/cell.solid
+BN8-DISK Worker Length Some(Command) [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Length None [(1, 20.00000037), (2, 10.12345678)] Length 2 = 10.123457 mm. Type its value and press Return, or Escape to keep 10.123457. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius / Length 2 kept at 10.123457 mm. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE Worker Length paste=false [(1, 20.00000037), (2, 10.123457)] Length 2 = 10.123457 mm. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE Worker Length paste=true [(1, 20.00000037), (2, 10.123457)] Length 2 = 10.123457 mm. Sketch 1 has 193 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Angle Some(Return) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 = 36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Angle Some(Tab) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 = 36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Angle Some(Click) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / No outline selected
+BN8-DISK Worker Angle Some(Save) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-58/cell.solid
+BN8-DISK Worker Angle Some(Shortcut) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-59/cell.solid
+BN8-DISK Worker Angle Some(Command) [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Angle None [(1, 20.00000037), (2, 36.869897645)] Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 kept at 36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE Worker Angle paste=false [(1, 20.00000037), (2, 36.869898)] Angle 1 = 36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE Worker Angle paste=true [(1, 20.00000037), (2, 36.869898)] Angle 1 = 36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Negative Some(Return) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 = -36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Negative Some(Tab) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 = -36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Negative Some(Click) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / No outline selected
+BN8-DISK Worker Negative Some(Save) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-67/cell.solid
+BN8-DISK Worker Negative Some(Shortcut) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-68/cell.solid
+BN8-DISK Worker Negative Some(Command) [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Negative None [(1, 20.00000037), (2, -36.869897645)] Angle 1 = -36.869898°. Type its value and press Return, or Escape to keep -36.869898. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius / Angle 1 kept at -36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE Worker Negative paste=false [(1, 20.00000037), (2, -36.869898)] Angle 1 = -36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-TYPE Worker Negative paste=true [(1, 20.00000037), (2, -36.869898)] Angle 1 = -36.869898°. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+BN8-DISK Worker Radius Some(Return) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / Radius 1 = 10 mm. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK Worker Radius Some(Tab) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / Radius 1 = 10 mm. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK Worker Radius Some(Click) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / No outline selected
+BN8-DISK Worker Radius Some(Save) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-76/cell.solid
+BN8-DISK Worker Radius Some(Shortcut) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-77/cell.solid
+BN8-DISK Worker Radius Some(Command) [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre
+BN8-DISK Worker Radius None [(1, 20.00000037), (2, 10.000000268)] Radius 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre / Radius 1 kept at 10 mm. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre
+BN8-TYPE Worker Radius paste=false [(1, 20.00000037), (2, 10.0)] Radius 1 = 10 mm. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre
+BN8-TYPE Worker Radius paste=true [(1, 20.00000037), (2, 10.0)] Radius 1 = 10 mm. Sketch 1 has 195 degrees of freedom left. Arc 1 still has a free centre
+[bar-longest] 163 chars, 2 lines at 1320: Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+BN8-DISK Worker Diameter Some(Return) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / Diameter 1 = 20.555556 mm. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+BN8-DISK Worker Diameter Some(Tab) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / Diameter 1 = 20.555556 mm. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+BN8-DISK Worker Diameter Some(Click) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / No outline selected
+BN8-DISK Worker Diameter Some(Save) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-85/cell.solid
+BN8-DISK Worker Diameter Some(Shortcut) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-ask-table-95166-86/cell.solid
+BN8-DISK Worker Diameter Some(Command) [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+BN8-DISK Worker Diameter None [(1, 20.00000037), (2, 20.55555555)] Diameter 1 = 20.555556 mm. Type its value and press Return, or Escape to keep 20.555556. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius / Diameter 1 kept at 20.555556 mm. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+BN8-TYPE Worker Diameter paste=false [(1, 20.00000037), (2, 20.555556)] Diameter 1 = 20.555556 mm. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+BN8-TYPE Worker Diameter paste=true [(1, 20.00000037), (2, 20.555556)] Diameter 1 = 20.555556 mm. Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius
+test dimensions::ask_ends::bn8_numbers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1582 filtered out; finished in 6.05s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f8f0c06d163f1ea6/out/sketch_latency-f8f0c06d163f1ea6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e3308e909603f5a/out/sketch_parity-4e3308e909603f5a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/011fb28bf935fb50/out/step_exchange-011fb28bf935fb50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

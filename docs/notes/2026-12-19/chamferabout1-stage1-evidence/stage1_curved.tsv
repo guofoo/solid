@@ -1,0 +1,84 @@
+group	cell	size	true_vol	true_method	exact_status	exact_vol	exact_err_vs_true	exact_reason	mesh_raw_vol	mesh_corr_vol	mesh_err	mesh_step	written	miss	in_est	in_half_step	nm_edges
+cyl_flat	cyl_h-15_s1	1	3613.479063	closed-form	approx	3612.477375	NA	the exact finish could not be verified. Try a smaller size	3598.943982	3612.477375	0.812004	10	about 3610	-1.001688	false	true	0
+cyl_flat	cyl_h-15_s2	2	3575.331987	closed-form	approx	3575.199416	NA	The exact kernel reports that chamfer: the result is not a closed solid.	3561.877663	3575.199416	0.799305	10	about 3580	-0.132571	true	true	0
+cyl_flat	cyl_h-15_s4	4	3429.516928	closed-form	approx	3434.055501	NA	The exact kernel reports that the 4 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).	3421.627616	3434.055501	0.745673	10	about 3430	+4.538573	false	true	0
+cyl_flat	cyl_h-15_s6	6	3201.926220	closed-form	approx	3219.329298	NA	The exact kernel reports that the 6 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).	3205.124678	3219.329298	14.204620	100	about 3200	+17.403078	false	true	0
+cyl_flat	cyl_h-15_s8	8	2907.051113	closed-form	approx	2938.674639	NA	The exact kernel reports that the 8 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).	2925.653737	2938.674639	13.020902	100	about 2900	+31.623526	false	true	0
+cyl_flat	cyl_h-10_s1	1	9809.727599	closed-form	approx	9814.924991	NA	the exact finish could not be verified. Try a smaller size	9788.831548	9814.924991	26.093443	100	about 9800	+5.197393	true	true	0
+cyl_flat	cyl_h-10_s2	2	9758.456636	closed-form	approx	9763.194906	NA	the exact finish could not be verified. Try a smaller size	9738.336821	9763.194906	24.858085	100	about 9800	+4.738270	true	true	0
+cyl_flat	cyl_h-10_s4	4	9556.974673	closed-form	approx	9568.271020	NA	the exact finish could not be verified. Try a smaller size	9544.596654	9568.271020	23.674367	100	about 9600	+11.296347	true	true	0
+cyl_flat	cyl_h-10_s6	6	9230.488240	closed-form	approx	9260.775094	NA	The exact kernel reports that the 6 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).	9238.284446	9260.775094	22.490648	100	about 9300	+30.286854	false	false	0
+cyl_flat	cyl_h-10_s8	8	8789.418970	closed-form	approx	8853.177461	NA	The exact kernel reports that the 8 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).	8831.870531	8853.177461	21.306930	100	about 8900	+63.758491	false	false	0
+cyl_flat	cyl_h-5_s1	1	17197.475279	closed-form	exact	17181.254876	-16.220403	none	17171.819184	17197.634846	1.548940	10	about 17200	+0.159567	true	true	0
+cyl_flat	cyl_h-5_s2	2	17139.209668	closed-form	exact	17058.120931	-81.088737	none	17117.555576	17143.232873	1.540638	10	about 17140	+4.023204	false	true	0
+cyl_flat	cyl_h-5_s4	4	16906.424612	closed-form	approx	16932.056790	NA	the exact finish could not be verified. Try a smaller size	16907.264960	16932.056790	1.487510	10	about 16930	+25.632179	false	false	0
+cyl_flat	cyl_h-5_s6	6	16521.106657	closed-form	approx	16594.658723	NA	the exact finish could not be verified. Try a smaller size	16570.751882	16594.658723	1.434411	10	about 16590	+73.552067	false	false	0
+cyl_flat	cyl_h-5_s8	8	15988.803140	closed-form	approx	16140.990616	NA	The exact kernel reports that the 8 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure).	16117.966491	16140.990616	1.381448	10	about 16140	+152.187476	false	false	0
+cyl_flat	cyl_h0_s1	1	25112.582915	closed-form	exact	25110.939562	-1.643353	none	25080.872947	25111.529253	1.887920	10	about 25110	-1.053662	true	true	0
+cyl_flat	cyl_h0_s2	2	25051.541829	closed-form	exact	25037.059506	-14.482323	none	25021.035225	25060.097929	39.062705	100	about 25100	+8.556101	true	true	0
+cyl_flat	cyl_h0_s4	4	24804.224946	closed-form	exact	24660.492526	-143.732420	none	24789.563753	24827.442739	37.878987	100	about 24800	+23.217793	true	true	0
+cyl_flat	cyl_h0_s6	6	24387.654386	closed-form	exact	23757.871843	-629.782543	none	24418.827216	24455.522484	36.695268	100	about 24500	+67.868098	false	false	0
+cyl_flat	cyl_h0_s8	8	23801.949272	closed-form	approx	23954.599976	NA	the exact finish could not be verified. Try a smaller size	23919.088426	23954.599976	35.511550	100	about 24000	+152.650704	false	false	0
+cyl_flat	cyl_h5_s1	1	33028.960188	closed-form	approx	33027.746740	NA	the exact kernel could not verify this shape	32991.934375	33027.746740	2.149120	10	about 33030	-1.213448	true	true	0
+cyl_flat	cyl_h5_s2	2	32968.946191	closed-form	approx	32968.802044	NA	the exact kernel could not verify this shape	32933.656390	32968.802044	2.108740	10	about 32970	-0.144148	true	true	0
+cyl_flat	cyl_h5_s4	4	32722.212731	closed-form	approx	32742.996054	NA	the exact kernel could not verify this shape	32708.746768	32742.996054	2.054958	10	about 32740	+20.783324	false	false	0
+cyl_flat	cyl_h5_s6	6	32299.245301	closed-form	approx	32381.434238	NA	the exact kernel could not verify this shape	32348.029083	32381.434238	2.004310	10	about 32380	+82.188937	false	false	0
+cyl_flat	cyl_h5_s8	8	31694.235587	closed-form	exact	31329.514583	-364.721005	none	31860.433600	31893.042035	1.956506	10	about 31890	+198.806448	false	false	0
+cyl_flat	cyl_h10_s1	1	40420.794983	closed-form	exact	40432.306218	+11.511235	none	40378.268229	40419.547571	2.525303	10	about 40420	-1.247412	true	true	0
+cyl_flat	cyl_h10_s2	2	40366.027248	closed-form	exact	40411.613215	+45.585967	none	40325.147196	40365.762515	2.436920	10	about 40370	-0.264733	true	true	0
+cyl_flat	cyl_h10_s4	4	40136.648477	closed-form	exact	40310.526337	+173.877860	none	40120.028433	40159.764828	2.384184	10	about 40160	+23.116350	false	false	0
+cyl_flat	cyl_h10_s6	6	39734.863094	closed-form	approx	39830.168186	NA	the exact kernel could not verify this shape	39791.234703	39830.168186	2.336009	10	about 39830	+95.305092	false	false	0
+cyl_flat	cyl_h10_s8	8	39148.381431	closed-form	approx	39385.029023	NA	the exact kernel could not verify this shape	39346.509656	39385.029023	2.311162	10	about 39390	+236.647592	false	false	0
+cyl_flat	cyl_h15_s1	1	46625.223613	closed-form	approx	46627.284552	NA	the exact kernel could not verify this shape	46576.206688	46627.284552	5.852341	100	about 46600	+2.060939	true	true	0
+cyl_flat	cyl_h15_s2	2	46581.831379	closed-form	exact	46630.242221	+48.410841	none	46536.432895	47352.417209	815.984314	10000	about 50000	+770.585829	true	true	0
+cyl_flat	cyl_h15_s4	4	46394.171108	closed-form	exact	46597.770966	+203.599858	none	46384.537500	47089.177601	704.640101	10000	about 50000	+695.006492	true	true	0
+cyl_flat	cyl_h15_s6	6	46053.631975	closed-form	exact	46527.152824	+473.520850	none	46142.013496	46773.916089	631.902594	10000	about 50000	+720.284114	false	true	0
+cyl_flat	cyl_h15_s8	8	45540.638278	closed-form	exact	46391.660973	+851.022695	none	45814.093255	46395.866732	581.773477	10000	about 50000	+855.228454	false	true	0
+cone_flat	frustum_x0_s1	1	14639.934404	simpson400(err<2.3e-10)	exact	14637.565992	-2.368412	none	14621.612393	14639.752308	1.222455	10	about 14640	-0.182096	true	true	0
+cone_flat	frustum_x0_s2	2	14576.701021	simpson400(err<2.3e-10)	exact	14554.717626	-21.983395	none	14561.000753	14583.974204	22.973452	100	about 14600	+7.273183	true	true	0
+cone_flat	frustum_x0_s4	4	14320.107881	simpson400(err<2.3e-10)	exact	14064.556181	-255.551700	none	14330.137249	14351.507733	21.370485	100	about 14400	+31.399852	false	false	0
+cone_flat	frustum_x0_s6	6	13889.024260	simpson400(err<2.3e-10)	approx	13987.542791	NA	The exact kernel reports that the 6 mm chamfer cannot end at (0.000, 20.000, 10.000), where the selected edge ends.	13967.001505	13987.542791	20.541287	100	about 14000	+98.518531	false	false	0
+sphere_cut	sphere_h-5_s1	1	10545.154638	closed-form	approx	10544.497149	NA	a ball inside a combination is built from triangles	10511.056133	10544.497149	3.328061	10	about 10540	-0.657489	true	false	0
+sphere_cut	sphere_h-5_s2	2	10377.069276	closed-form	approx	10388.276612	NA	a ball inside a combination is built from triangles	10354.929603	10388.276612	5.694380	100	about 10400	+11.207336	false	true	0
+sphere_cut	sphere_h-5_s4	4	9744.074303	closed-form	approx	9816.989709	NA	a ball inside a combination is built from triangles	9783.518384	9816.989709	33.471325	100	about 9800	+72.915407	false	false	0
+sphere_cut	sphere_h-5_s6	6	8780.860324	closed-form	approx	8970.163959	NA	a ball inside a combination is built from triangles	8939.160360	8970.163959	31.003599	100	about 9000	+189.303635	false	false	0
+sphere_cut	sphere_h0_s1	1	16692.904796	closed-form	approx	16689.572706	NA	a ball inside a combination is built from triangles	16640.612970	16689.572706	4.111255	10	about 16690	-3.332090	true	true	0
+sphere_cut	sphere_h0_s2	2	16508.855205	closed-form	approx	16517.775882	NA	a ball inside a combination is built from triangles	16460.822399	16517.775882	56.953483	1000	about 17000	+8.920677	true	true	0
+sphere_cut	sphere_h0_s4	4	15796.573330	closed-form	approx	15846.142769	NA	a ball inside a combination is built from triangles	15796.233409	15846.142769	49.909360	100	about 15800	+49.569439	true	true	0
+sphere_cut	sphere_h0_s6	6	14672.405139	closed-form	approx	14841.067276	NA	a ball inside a combination is built from triangles	14797.730766	14841.067276	43.336510	100	about 14800	+168.662137	false	false	0
+sphere_cut	sphere_h5_s1	1	22848.465876	closed-form	approx	22846.059832	NA	a ball inside a combination is built from triangles	22779.993867	22846.059832	8.314646	100	about 22800	-2.406044	true	true	0
+sphere_cut	sphere_h5_s2	2	22671.634468	closed-form	approx	22670.067333	NA	a ball inside a combination is built from triangles	22608.968996	22670.067333	4.254594	10	about 22670	-1.567135	true	true	0
+sphere_cut	sphere_h5_s4	4	21970.120089	closed-form	approx	22028.431885	NA	a ball inside a combination is built from triangles	21972.521971	22028.431885	4.263307	10	about 22030	+58.311796	false	false	0
+sphere_cut	sphere_h5_s6	6	20827.049755	closed-form	approx	21068.031537	NA	a ball inside a combination is built from triangles	21003.681934	21068.031537	64.349603	1000	about 21000	+240.981782	false	true	0
+torus_cut	torus_outer_s1	1	12544.638071	simpson400(err<3.8e-9)	approx	12539.950032	NA	a torus inside a combination is built from triangles	12467.698985	12539.950032	10.927673	100	about 12500	-4.688038	true	true	0
+torus_cut	torus_outer_s2	2	12279.647487	simpson400(err<3.8e-9)	approx	12310.123124	NA	a torus inside a combination is built from triangles	12218.910495	12310.123124	91.212630	1000	about 12000	+30.475637	true	true	0
+torus_cut	torus_outer_s4	4	11249.368717	simpson400(err<3.8e-9)	approx	11410.001384	NA	a torus inside a combination is built from triangles	11329.118098	11410.001384	80.883286	1000	about 11000	+160.632667	false	true	0
+torus_cut	torus_outer_s6	6	9661.175508	simpson400(err<3.8e-9)	approx	10105.793723	NA	a torus inside a combination is built from triangles	10036.017504	10105.793723	69.776220	1000	about 10000	+444.618216	false	true	0
+torus_cut	torus_inner_s1	1	12593.596534	simpson400(err<3.8e-9)	approx	12622.583428	NA	a torus inside a combination is built from triangles	12514.465812	12622.583428	108.367389	1000	about 13000	+28.986894	true	true	0
+torus_cut	torus_inner_s2	2	12468.226006	simpson400(err<3.8e-9)	approx	12500.803531	NA	a torus inside a combination is built from triangles	12396.140712	12500.803531	105.442934	1000	about 13000	+32.577525	true	false	0
+torus_cut	torus_inner_s4	4	11923.464434	simpson400(err<3.8e-9)	approx	12026.065535	NA	a torus inside a combination is built from triangles	11925.475838	12026.065535	102.902865	1000	about 12000	+102.601101	true	true	0
+sweep_cap	sweep_cap_outer_s1	1	18839.515298	closed-form	approx	18862.940140	NA	this sweep needs a straight path for an exact build	18847.567825	18862.940140	1.546143	10	about 18860	+23.424842	false	false	0
+sweep_cap	sweep_cap_outer_s2	2	18809.239294	closed-form	approx	18832.493495	NA	this sweep needs a straight path for an exact build	18817.785752	18832.493495	1.501645	10	about 18830	+23.254200	false	false	0
+sweep_cap	sweep_cap_outer_s4	4	18687.157121	closed-form	approx	18716.380186	NA	this sweep needs a straight path for an exact build	18701.981225	18716.380186	1.483119	10	about 18720	+29.223065	false	false	0
+sweep_cap	sweep_cap_outer_s6	6	18481.914523	closed-form	approx	18526.426841	NA	this sweep needs a straight path for an exact build	18512.874417	18526.426841	1.432326	10	about 18530	+44.512318	false	false	0
+sweep_cap	sweep_cap_inner_s1	1	18839.643411	closed-form	approx	18863.184526	NA	this sweep needs a straight path for an exact build	18847.509447	18863.184526	1.536218	10	about 18860	+23.541115	false	false	0
+sweep_cap	sweep_cap_inner_s2	2	18810.288888	closed-form	approx	18832.137086	NA	this sweep needs a straight path for an exact build	18816.385562	18832.137086	1.531631	10	about 18830	+21.848198	false	false	0
+sweep_cap	sweep_cap_inner_s4	4	18695.943134	closed-form	approx	18703.379747	NA	this sweep needs a straight path for an exact build	18687.197574	18703.379747	1.505792	10	about 18700	+7.436613	false	true	0
+sweep_cap	sweep_cap_inner_s6	6	18512.850847	closed-form	approx	18478.034808	NA	this sweep needs a straight path for an exact build	18461.560294	18478.034808	1.488252	10	about 18480	-34.816039	false	false	0
+loft_side	loft_cs_top_s1	1	8553.627592	simpson200(err<4.0e-8)	approx	8564.021596	NA	a loft between a round and a straight-sided section uses triangles	8546.844689	8564.021596	33.247233	100	about 8600	+10.394004	true	true	0
+loft_side	loft_cs_top_s2	2	8523.678055	simpson200(err<4.0e-8)	approx	8530.358446	NA	a loft between a round and a straight-sided section uses triangles	8513.611187	8530.358446	32.583237	100	about 8500	+6.680391	true	true	0
+loft_side	loft_cs_top_s4	4	8403.813803	simpson200(err<4.0e-8)	approx	8397.732624	NA	a loft between a round and a straight-sided section uses triangles	8381.063502	8397.732624	31.628548	100	about 8400	-6.081179	true	true	0
+ctrl_box	ctrl_box_s1	1	7990.000000	closed-form	exact	7990.000000	+0.000000	none	7990.000000	7990.000000	0.000000	0.001	about 7990	+0.000000	true	true	0
+ctrl_box	ctrl_box_s2	2	7960.000000	closed-form	exact	7960.000000	+0.000000	none	7960.000000	7960.000000	0.000000	0.001	about 7960	+0.000000	true	true	0
+ctrl_box	ctrl_box_s4	4	7840.000000	closed-form	exact	7840.000000	+0.000000	none	7840.000000	7840.000000	0.000000	0.001	about 7840	+0.000000	true	true	0
+ctrl_prism	ctrl_prism_60_s2	2	6893.562214	closed-form	exact	6824.280182	-69.282032	none	6893.562214	6893.562214	0.000000	0.001	about 6893.562	+0.000000	true	true	0
+ctrl_prism	ctrl_prism_60_s4	4	6789.639166	closed-form	exact	6512.511036	-277.128129	none	6789.639166	6789.639166	0.000000	0.001	about 6789.639	+0.000000	true	true	0
+ctrl_prism	ctrl_prism_120_s2	2	6893.562214	closed-form	exact	6916.656225	+23.094011	none	6893.562214	6893.562214	0.000000	0.001	about 6893.562	-0.000000	true	true	0
+ctrl_prism	ctrl_prism_120_s4	4	6789.639166	closed-form	exact	6882.015209	+92.376043	none	6789.639166	6789.639166	0.000000	0.001	about 6789.639	-0.000000	true	true	0
+ctrl_prism	ctrl_prism_149_s2	2	4099.703076	closed-form	exact	4118.720159	+19.017082	none	4099.703076	4542.330161	442.627085	1000	about 5000	+442.627085	true	false	0
+ctrl_prism	ctrl_prism_149_s4	4	4037.898507	closed-form	exact	4113.966837	+76.068330	none	4037.898507	4403.790021	365.891514	1000	about 4000	+365.891514	true	true	0
+ctrl_prism	ctrl_prism_150_s2	2	3980.000000	closed-form	exact	3998.564065	+18.564065	none	FAILED	NA	NA	NA	failed(The edge is no longer at the stored point. Pick it again.)	NA	NA	NA	NA
+ctrl_prism	ctrl_prism_150_s4	4	3920.000000	closed-form	exact	3994.256258	+74.256258	none	FAILED	NA	NA	NA	failed(The edge is no longer at the stored point. Pick it again.)	NA	NA	NA	NA
+ctrl_cyl_rim	ctrl_cyl_rim_s1	1	50203.697802	closed-form	exact	50203.697802	+0.000000	none	50140.153124	50196.768264	56.615140	1000	about 50000	-6.929538	true	true	0
+ctrl_cyl_rim	ctrl_cyl_rim_s2	2	50022.532626	closed-form	exact	50022.532626	+0.000000	none	49959.550222	50024.994742	65.444520	1000	about 50000	+2.462116	true	true	0
+ctrl_cyl_rim	ctrl_cyl_rim_s4	4	49327.193452	closed-form	exact	49327.193452	+0.000000	none	49266.070288	49325.175795	59.105507	1000	about 49000	-2.017657	true	true	0

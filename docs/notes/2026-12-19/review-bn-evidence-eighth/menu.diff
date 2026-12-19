@@ -1,0 +1,99 @@
+--- a/app/src/dimensions/ask_ends/wait/press/input/senders.rs
++++ b/app/src/dimensions/ask_ends/wait/press/input/senders.rs
+@@ -395,3 +395,96 @@
+ fn replies() {
+     sender_table("replies.rs")
+ }
++
++#[test]
++fn bn8_menu(){
++    let m = fixed(200);
++    let mut red = vec![];
++    for field in fields() {
++        for route in ["menu"] {
++            for second in [false, true] {
++                catch(
++                    format!("{field:?} {route:?} second={second}"),
++                    &mut red,
++                    || {
++                        let mut faults = vec![];
++                        let mut run = |during| {
++                            let mut w = two_labels(&m);
++                            // A harness draw has no host to publish the Size node.
++                            let window = w
++                                .app
++                                .ui
++                                .window(&w.cx, ids!(main_window))
++                                .window_id()
++                                .unwrap();
++                            let input = w.app.ui.text_input(&w.cx, ids!(sketch_size));
++                            let size = input.widget_uid();
++                            let tree = &mut w.cx.a11y;
++                            tree.set_consumers(a11y_tree::consumer::HOST);
++                            tree.begin_frame();
++                            let root = tree.begin_node(size.0, None);
++                            tree.begin_window(window);
++                            tree.end_window();
++                            tree.end_node(
++                                root,
++                                a11y_tree::Node {
++                                    actions: Act::SET_VALUE,
++                                    ..Default::default()
++                                },
++                                input.area(),
++                            );
++                            tree.finish_frame(Area::Empty, |_| None, |_| None, |_| None, |_, _| {});
++                            ask::ENDS.with(|e| e.borrow_mut().clear());
++                            edit(&mut w, field, "44");
++                            assert_eq!(w.value_text().as_deref(), Some("44"));
++                            assert_eq!(w.size_text(), "44");
++                            w.withhold = true;
++                            assert!(w.app.command(&mut w.cx, crate::Command::Save));
++                            assert!(w.app.dimension_edit.is_some());
++                            if during {
++                                w.press_label(5, false);
++                                w.press_label(5, true);
++                                assert!(
++                                    w.cx.a11y.node_window(NodeId::widget(size.0)).is_some(),
++                                    "Size needs a live node"
++                                );
++                                w.event(Event::A11yAction(ActionRequest {
++                                    req: 1,
++                                    node: NodeId::widget(size.0),
++                                    action: Act::SET_VALUE,
++                                    arg: ActionArg::Text("16".into()),
++                                }));
++                                if second {
++                                    follow(&mut w, Shortcut);
++                                }
++                                check(&mut faults, "wait", w.bar(), WAIT_BOTH.to_string());
++                            }
++                            release(&mut w);
++                            let first = std::fs::read(&w.path).unwrap();
++                            check(
++                                &mut faults,
++                                "first file",
++                                saved(&w),
++                                vec![(4, 44.), (5, 2.)],
++                            );
++                            check(&mut faults, "second ask", w.app.ask().is_some(), false);
++                            let trial = finish(&mut w, false);
++                            check(&mut faults, "first write kept", first == trial.1, true);
++                            trial
++                        };
++                        let control = run(false);
++                        let waited = run(true);
++                        faults.extend(compare(
++                            control,
++                            waited,
++                            Some(KEYS),
++                            vec![(4, 44.), (5, 2.)],
++                        ));
++                        faults
++                    },
++                )
++            }
++        }
++    }
++    report("BN8 menu", 4, red);
++}

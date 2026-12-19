@@ -1,0 +1,56 @@
+read 577 577
+all 577 files 572 bytes changed 0 failed 8 8 oracles 391
+{'state_changed': 0, 'why_changed': 0, 'stored_changed': 0, 'described_changed': 0, 'resolved_changed': 0, 'stock_faces_changed': 0, 'stock_edges_changed': 0, 'faces_changed': 48, 'edges_changed': 35, 'text_changed': 341, 'exact_changed': 0, 'in_est_lost': 0, 'half_lost': 3, 'full_lost': 0, 'counts_changed': 48}
+main_half Counter({False: 204, True: 187, None: 186})
+ii_half Counter({True: 383, None: 186, False: 8})
+main_full Counter({True: 256, None: 186, False: 135})
+ii_full Counter({True: 391, None: 186})
+main_in_est Counter({False: 248, None: 186, True: 143})
+ii_in_est Counter({True: 391, None: 186})
+later 424 files 424 bytes changed 0 failed 8 8 oracles 260
+{'state_changed': 0, 'why_changed': 0, 'stored_changed': 0, 'described_changed': 0, 'resolved_changed': 0, 'stock_faces_changed': 0, 'stock_edges_changed': 0, 'faces_changed': 48, 'edges_changed': 35, 'text_changed': 305, 'exact_changed': 0, 'in_est_lost': 0, 'half_lost': 3, 'full_lost': 0, 'counts_changed': 48}
+main_half Counter({False: 170, None: 164, True: 90})
+ii_half Counter({True: 254, None: 164, False: 6})
+main_full Counter({None: 164, True: 148, False: 112})
+ii_full Counter({True: 260, None: 164})
+main_in_est Counter({False: 203, None: 164, True: 57})
+ii_in_est Counter({True: 260, None: 164})
+stock 40 files 40 bytes changed 0 failed 0 0 oracles 40
+{'state_changed': 0, 'why_changed': 0, 'stored_changed': 0, 'described_changed': 0, 'resolved_changed': 0, 'stock_faces_changed': 0, 'stock_edges_changed': 0, 'faces_changed': 0, 'edges_changed': 0, 'text_changed': 34, 'exact_changed': 0, 'in_est_lost': 0, 'half_lost': 0, 'full_lost': 0, 'counts_changed': 0}
+main_half Counter({False: 34, True: 6})
+ii_half Counter({True: 38, False: 2})
+main_full Counter({False: 23, True: 17})
+ii_full Counter({True: 40})
+main_in_est Counter({False: 40})
+ii_in_est Counter({True: 40})
+tracked 9 files 4 bytes changed 0 failed 0 0 oracles 7
+{'state_changed': 0, 'why_changed': 0, 'stored_changed': 0, 'described_changed': 0, 'resolved_changed': 0, 'stock_faces_changed': 0, 'stock_edges_changed': 0, 'faces_changed': 0, 'edges_changed': 0, 'text_changed': 2, 'exact_changed': 0, 'in_est_lost': 0, 'half_lost': 0, 'full_lost': 0, 'counts_changed': 0}
+main_half Counter({True: 7, None: 2})
+ii_half Counter({True: 7, None: 2})
+main_full Counter({True: 7, None: 2})
+ii_full Counter({True: 7, None: 2})
+main_in_est Counter({False: 5, None: 2, True: 2})
+ii_in_est Counter({True: 7, None: 2})
+line 104 files 104 bytes changed 0 failed 0 0 oracles 84
+{'state_changed': 0, 'why_changed': 0, 'stored_changed': 0, 'described_changed': 0, 'resolved_changed': 0, 'stock_faces_changed': 0, 'stock_edges_changed': 0, 'faces_changed': 0, 'edges_changed': 0, 'text_changed': 0, 'exact_changed': 0, 'in_est_lost': 0, 'half_lost': 0, 'full_lost': 0, 'counts_changed': 0}
+main_half Counter({True: 84, None: 20})
+ii_half Counter({True: 84, None: 20})
+main_full Counter({True: 84, None: 20})
+ii_full Counter({True: 84, None: 20})
+main_in_est Counter({True: 84, None: 20})
+ii_in_est Counter({True: 84, None: 20})
+state_changed Counter()
+why_changed Counter()
+resolved_changed Counter()
+counts_changed Counter({'shell': 24, 'end_fillet': 12, 'end_chamfer': 6, 'wall_chamfer': 4, 'wall_fillet': 2})
+90_R5_square shell 9.020431153325744 ('built', '', '188', '22', 'about 9 mm3', '1', '9.05712327918492', '0.1879665317410036', 'face Some(4)') ('built', '', '141', '22', 'about 9 mm3', '1', '9.044632252313306', '0.19152305462849056', 'face Some(4)')
+90_R5_round end_fillet  ('built', '', '4', '3', 'about 38.6 mm3', '0.1', '38.622633505824744', '0.01653507647069792', 'edge Some(0)') ('built', '', '5', '5', 'about 38.5 mm3', '0.1', '38.549554961703976', '0.015301031455000138', 'edge Some(0)')
+90_R5_round shell 7.084629519840178 ('built', '', '26', '5', 'about 7 mm3', '1', '7.1004415189329135', '0.12293041894175895', 'face Some(1)') ('built', '', '22', '11', 'about 7 mm3', '1', '7.09098131462352', '0.12831134051492055', 'face Some(1)')
+90_R5_in shell 6.839293577248143 ('built', '', '145', '45', 'about 7 mm3', '1', '6.8565708147531685', '0.10045684302475769', 'face Some(4)') ('built', '', '143', '46', 'about 7 mm3', '1', '6.848959012773039', '0.10388914205131207', 'face Some(4)')
+half_lost Counter({'pattern': 2, 'shell': 1})
+90_R5_square pattern 49.05056967343126 ('built', '', '10', '16', 'about 49.1 mm3', '0.1', '49.141509808001125', '0.0076227817284945844', 'face Some(4)') ('built', '', '10', '16', 'about 49 mm3', '0.1', '49.049455497642306', '0.007470599855507103', 'face Some(4)')
+LAL_R5_square pattern 111.55056967343128 ('built', '', '14', '16', 'about 111.6 mm3', '0.1', '111.6406436551292', '0.007512349482132518', 'face Some(8)') ('built', '', '14', '16', 'about 111.5 mm3', '0.1', '111.54967179110187', '0.0074981795156693325', 'face Some(8)')
+S_R30_tube shell 4554.099143528893 ('built', '', '5945', '1188', 'about 5000 mm3', '1000', '4553.506578543734', '50.188418379848116', 'face Some(2)') ('built', '', '5906', '1190', 'about 4500 mm3', '100', '4549.253112924055', '46.44392611303428', 'face Some(2)')
+full_lost Counter()
+in_est_lost Counter()
+line differing 0

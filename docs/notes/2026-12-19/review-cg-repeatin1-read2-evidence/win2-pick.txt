@@ -1,0 +1,19 @@
+START sidepick 38716 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/side-hole.solid.unchecked
+stock
+#192 static_text "200 x 100 x 10 mm, volume 182700 mm3" 1083,208 217x38
+right
+#192 static_text "200 x 100 x 10 mm, volume 182700 mm3" 1083,208 217x38
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/side.png","w":0,"sz":[1320,900],"capture_ms":3.011,"encode_ms":14.238,"capture_kind":"pixels","frame":18,"patch":0}
+
+{"ok":1,"f":20}
+
+picked
+#192 static_text "100 x 100 x 10 mm, volume 100000 mm3" 1083,483 217x38
+hole
+#1e2 static_text "Created Hole 1" 11,872 913x19
+['  #a1 button "Hole" focusable 483,83 33x34 [focus,press]', '  #1e2 static_text "Created Hole 1" 11,872 913x19', '    #2db button "Hole 1" focusable 70,566 154x23 [focus,press]', '  #136 text_field ="Hole 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]', '  #153 text_field ="5" focusable,editable 1154,256 156x22 [focus,set_value,set_text_selection,replace_text]', '  #158 text_field ="Through All" focusable,editable 1154,288 125x22 [focus,set_value,set_text_selection,replace_text]', '  #15d text_field ="-5" focusable,editable 1154,320 125x22 [focus,set_value,set_text_selection,replace_text]', '  #162 text_field ="30" focusable,editable 1154,352 156x22 [focus,set_value,set_text_selection,replace_text]']
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/side-hole.solid.unchecked" 11,872 913x19
+QUIT 38716 {"ok":1}
+
+GONE 38716 0

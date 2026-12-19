@@ -1,0 +1,110 @@
+trial-made-2-pick-equal {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-pick-equal {'step': 'typed', 'bar': 'Selected Line 1. Press Delete to remove it', 'pick': 'Line 1, 17 mm', 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '17', 'sizeSel': '2..2'}
+trial-made-2-pick-equal open part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-pick-equal checked part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-pick-equal answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-equal end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-equal saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-2-pick-none {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-pick-none open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-pick-none checked part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-pick-none answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-none end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-none saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-2-pick-changed {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-pick-changed {'step': 'typed', 'bar': 'Selected Line 1. Press Delete to remove it', 'pick': 'Line 1, 17 mm', 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '19', 'sizeSel': '2..2'}
+trial-made-2-pick-changed open part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-pick-changed checked part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-pick-changed answer part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-changed end part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-changed saved Saved <file> [[('diameter', 2.000000268), ('length', 19.0)]]
+trial-made-2-pick-over {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-pick-over open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-pick-over {'step': 'typed', 'bar': 'Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of freedom left. Point 39 can still move', 'pick': 'Length 1 = 17 mm', 'focus': 'Value', 'value': '17', 'sel': '2..2', 'size': '17', 'valueSel': '2..2', 'sizeSel': None}
+trial-made-2-pick-over checked part.solid * - Solid 17 17 Value 2..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-pick-over answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-pick-over end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 17 mm', 'focus': 'viewport', 'value': '17', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+trial-made-2-pick-over saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-2-tool-equal {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-tool-equal {'step': 'typed', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '17', 'sizeSel': '2..2'}
+trial-made-2-tool-equal open part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-tool-equal checked part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-tool-equal answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-equal end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-equal saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-2-tool-none {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-tool-none open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-tool-none checked part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-tool-none answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-none end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-none saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-2-tool-changed {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-tool-changed {'step': 'typed', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '19', 'sizeSel': '2..2'}
+trial-made-2-tool-changed open part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-tool-changed checked part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 2 degr
+trial-made-2-tool-changed answer part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-changed end part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-changed saved Saved <file> [[('diameter', 2.000000268), ('length', 19.0)]]
+trial-made-2-tool-over {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-2-tool-over open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-tool-over {'step': 'typed', 'bar': 'Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of freedom left. Point 39 can still move', 'pick': 'Length 1 = 17 mm', 'focus': 'Value', 'value': '17', 'sel': '2..2', 'size': '17', 'valueSel': '2..2', 'sizeSel': None}
+trial-made-2-tool-over checked part.solid * - Solid 17 17 Value 2..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 2 degrees of
+trial-made-2-tool-over answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-over end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-made-2-tool-over saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-200-pick-equal {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-pick-equal {'step': 'typed', 'bar': 'Selected Line 1. Press Delete to remove it', 'pick': 'Line 1, 17 mm', 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '17', 'sizeSel': '2..2'}
+trial-made-200-pick-equal open part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-pick-equal checked part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-pick-equal answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-equal end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-equal saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-200-pick-none {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-pick-none open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-pick-none checked part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-pick-none answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-none end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-none saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-200-pick-changed {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-pick-changed {'step': 'typed', 'bar': 'Selected Line 1. Press Delete to remove it', 'pick': 'Line 1, 17 mm', 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '19', 'sizeSel': '2..2'}
+trial-made-200-pick-changed open part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-pick-changed checked part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-pick-changed answer part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-changed end part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-changed saved Saved <file> [[('diameter', 2.000000268), ('length', 19.0)]]
+trial-made-200-pick-over {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-pick-over open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-pick-over {'step': 'typed', 'bar': 'Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 17 mm', 'focus': 'Value', 'value': '17', 'sel': '2..2', 'size': '17', 'valueSel': '2..2', 'sizeSel': None}
+trial-made-200-pick-over checked part.solid * - Solid 17 17 Value 2..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-pick-over answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-over end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-pick-over saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-200-tool-equal {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-tool-equal {'step': 'typed', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '17', 'sizeSel': '2..2'}
+trial-made-200-tool-equal open part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-tool-equal checked part.solid * - Solid 17 17 Value 0..2 Length 1 = 17 mm. Size has “17”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-tool-equal answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-equal end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-equal saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-200-tool-none {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-tool-none open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-tool-none checked part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-tool-none answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-none end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-none saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]
+trial-made-200-tool-changed {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-tool-changed {'step': 'typed', 'bar': 'Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '19', 'sizeSel': '2..2'}
+trial-made-200-tool-changed open part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-tool-changed checked part.solid * - Solid 19 19 Value 0..2 Length 1 = 17 mm. Size has “19”. Press Return to use it, or Escape to keep 17. Sketch 1 has 596 de
+trial-made-200-tool-changed answer part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-changed end part.solid * - Solid 19  viewport None Length 1 = 19 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 19 mm', 'focus': 'viewport', 'value': '19', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+trial-made-200-tool-changed saved Saved <file> [[('diameter', 2.000000268), ('length', 19.0)]]
+trial-made-200-tool-over {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-made-200-tool-over open part.solid * - Solid 17  Value 0..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-tool-over {'step': 'typed', 'bar': 'Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 17 mm', 'focus': 'Value', 'value': '17', 'sel': '2..2', 'size': '17', 'valueSel': '2..2', 'sizeSel': None}
+trial-made-200-tool-over checked part.solid * - Solid 17 17 Value 2..2 Length 1 = 17 mm. Type its value and press Return, or Escape to keep 17. Sketch 1 has 596 degrees 
+trial-made-200-tool-over answer part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-over end part.solid * - Solid 17  viewport None Length 1 = 17 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+trial-made-200-tool-over saved Saved <file> [[('diameter', 2.000000268), ('length', 17.0)]]

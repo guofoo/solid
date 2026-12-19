@@ -1,0 +1,67 @@
+== T1a_projection_inline_main takeout-T1a_projection_inline_main-model.log exit=0 08:01:05-08:01:18
+   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.20s
+== T1a_projection_inline_main takeout-T1a_projection_inline_main-app.log exit=0 08:01:18-08:01:53
+   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 25.98s
+   test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+   test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+   test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+== T1a_projection_inline_main restored
+== T1b_projection_author takeout-T1b_projection_author-model.log exit=101 08:01:53-08:02:05
+   test built_walk_up_stock_that_removes_edge_still_says_is_gone ... FAILED
+   thread 'built_walk_up_stock_that_removes_edge_still_says_is_gone' (305225817) panicked at crates/model/tests/projection_history.rs:732:34: | Sketch 1 must report lost edge
+   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.53s
+== T1b_projection_author takeout-T1b_projection_author-app.log exit=101 08:02:05-08:02:38
+   test editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once ... FAILED
+   test editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait ... FAILED
+   thread 'editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once' (305229234) panicked at app/src/editor_entry/tests/law_v.rs:666:9: | assertion `left == right` failed: Transitive_free: history with omission must ask once
+   thread 'editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait' (305229232) panicked at app/src/editor_entry/tests/law_v.rs:628:17: | assertion `left == right` failed: NonPassingIntersectWalkUp: row=Sketch 1
+   test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 26.12s
+== T1b_projection_author restored
+== T2_history_walk takeout-T2_history_walk-model.log exit=101 08:02:38-08:02:48
+   test non_passing_walk_up_failure_makes_sketch_wait_not_is_gone ... FAILED
+   test walk_up_failing_fillet_omitted_in_follower_history ... FAILED
+   test all_routes_follow_stock_with_omissions ... FAILED
+   thread 'non_passing_walk_up_failure_makes_sketch_wait_not_is_gone' (305236240) panicked at crates/model/tests/projection_history.rs:685:9: | assertion `left == right` failed: with_modifier_above=false: expected waiting_for=Some(5), got None (Sketch 1: Box 1 edge (front / right) is gone.)
+   thread 'walk_up_failing_fillet_omitted_in_follower_history' (305236241) panicked at crates/model/tests/projection_history.rs:231:9: | width=40: Part 2 history must omit failing Fillet 1 on followed stock
+   thread 'all_routes_follow_stock_with_omissions' (305236238) panicked at crates/model/tests/projection_history.rs:635:21: | FollowedEdgeWalkUp on=true used=true: sketch row failed in history: Some("Sketch 1: Box 1 edge (front / right) is gone.")
+   test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+== T2_history_walk takeout-T2_history_walk-app.log exit=101 08:02:48-08:03:25
+   test editor_entry::tests::jobs::walkup_entry_follows_recovered_stock ... FAILED
+   test editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest ... FAILED
+   test editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once ... FAILED
+   test editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait ... FAILED
+   thread 'editor_entry::tests::jobs::walkup_entry_follows_recovered_stock' (305238613) panicked at app/src/editor_entry/tests/jobs.rs:168:5: | Sketch 1 must not fail in history: Some("Sketch 1: Box 1 edge (front / right) is gone.")
+   thread 'editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest' (305238615) panicked at app/src/editor_entry/tests/law_v.rs:225:13: | WalkUp used=true NestedRawThenDisplayThenHistory: false failure at rest: Some(BuildError { message: "Sketch 1: Box 1 edge (front / right) is gone.", hole_failure: None, feature: None, kind: LostCurve, beside: None, lost: None })
+   thread 'editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once' (305238616) panicked at app/src/editor_entry/tests/law_v.rs:666:9: | assertion `left == right` failed: Transitive_free: history with omission must ask once
+   thread 'editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait' (305238614) panicked at app/src/editor_entry/tests/law_v.rs:633:17: | TransitiveWalkUp on=true: unexpected failure: Some(BuildError { message: "Sketch 2 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.", hole_failure: None, feature: Some(ErrorFeature { label: "Sketch 2", detail_start: None }), kind: General, beside: None, lost: None })
+   test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 23.69s
+== T2_history_walk restored
+== T3_failed_support takeout-T3_failed_support-model.log exit=101 08:03:25-08:03:40
+   test non_passing_walk_up_failure_makes_sketch_wait_not_is_gone ... FAILED
+   thread 'non_passing_walk_up_failure_makes_sketch_wait_not_is_gone' (305242451) panicked at crates/model/tests/projection_history.rs:685:9: | assertion `left == right` failed: with_modifier_above=false: expected waiting_for=Some(5), got None (Sketch 1: Box 1 edge (front / right) is gone.)
+   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.48s
+== T3_failed_support takeout-T3_failed_support-app.log exit=0 08:03:40-08:04:20
+   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 24.90s
+   test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+   test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+   test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+== T3_failed_support restored
+== T4_replies_f takeout-T4_replies_f-app.log exit=101 08:04:20-08:05:02
+   test editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest ... FAILED
+   thread 'editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest' (305258405) panicked at app/src/editor_entry/tests/law_v.rs:225:13: | WalkUp used=true DisplayThenHistoryThenNestedRaw: false failure at rest: Some(BuildError { message: "Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.", hole_failure: None, feature: Some(ErrorFeature { label: "Sketch 1", detail_start: None }), kind: General, beside: None, lost: None })
+   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 26.34s
+== T4_replies_f restored
+== T5_combine_support_ids takeout-T5_combine_support_ids-app.log exit=101 08:05:02-08:05:42
+   test editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait ... FAILED
+   thread 'editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait' (305281853) panicked at app/src/editor_entry/tests/law_v.rs:627:17: | assertion `left == right` failed: NonPassingIntersectWalkUp: wrong failed_input None
+   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 24.68s
+== T5_combine_support_ids restored
+== T6_restored_support_g takeout-T6_restored_support_g-app.log exit=101 08:05:42-08:06:03
+   test editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once ... FAILED
+   test editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait ... FAILED
+   test editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest ... FAILED
+   thread 'editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once' (305311151) panicked at app/src/editor_entry/tests/law_v.rs:666:9: | assertion `left == right` failed: WalkUp_free: history with omission must ask once
+   thread 'editor_entry::tests::law_v::law_v_free_sketch_all_routes_and_non_passing_wait' (305311149) panicked at app/src/editor_entry/tests/law_v.rs:633:17: | ModifierSource on=true: unexpected failure: Some(BuildError { message: "Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (right / top). A 200 mm fillet needs 200 mm.", hole_failure: None, feature: Some(ErrorFeature { label: "Sketch 1", detail_start: None }), kind: General, beside: None, lost: None })
+   thread 'editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest' (305311150) panicked at app/src/editor_entry/tests/law_v.rs:225:13: | WalkUp used=false NestedRawThenDisplayThenHistory: false failure at rest: Some(BuildError { message: "Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.", hole_failure: None, feature: Some(ErrorFeature { label: "Sketch 1", detail_start: None }), kind: General, beside: None, lost: None })
+   test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 1492 filtered out; finished in 3.08s
+== T6_restored_support_g restored

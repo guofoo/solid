@@ -1,0 +1,27 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.67s
+     Running tests/copykept.rs (target/release/build/solid-model/a7afccae22f82ba1/out/copykept-a7afccae22f82ba1)
+
+running 1 test
+
+thread 'records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk' (304517355) panicked at crates/model/tests/copykept.rs:132:9:
+8 of 24 cells say otherwise:
+Y=50 removed, stored: Some("the bottom of Box 1, the copy of Mirror 1 (removed)"), typed "the top of Box 1, the copy of Mirror 1"
+Y=50 removed, file: Some("the bottom of Box 1, the copy of Mirror 1 (removed)"), typed "the top of Box 1, the copy of Mirror 1"
+Y=50 redo, stored: Some("the bottom of Box 1, the copy of Mirror 1 (removed)"), typed "the top of Box 1, the copy of Mirror 1"
+Y=50 redo, file: Some("the bottom of Box 1, the copy of Mirror 1 (removed)"), typed "the top of Box 1, the copy of Mirror 1"
+Y=-50 removed, stored: Some("the top of Box 1, the copy of Mirror 1 (removed)"), typed "the bottom of Box 1, the copy of Mirror 1"
+Y=-50 removed, file: Some("the top of Box 1, the copy of Mirror 1 (removed)"), typed "the bottom of Box 1, the copy of Mirror 1"
+Y=-50 redo, stored: Some("the top of Box 1, the copy of Mirror 1 (removed)"), typed "the bottom of Box 1, the copy of Mirror 1"
+Y=-50 redo, file: Some("the top of Box 1, the copy of Mirror 1 (removed)"), typed "the bottom of Box 1, the copy of Mirror 1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk ... FAILED
+
+failures:
+
+failures:
+    records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.15s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`

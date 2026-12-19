@@ -1,0 +1,206 @@
+placing	case	op	hand_faces	hand_edges	arithmetic	main_faces	main_edges	trial_faces	trial_edges	classification	saved
+ii	90_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	188	22	141	22	wrong to wrong	saved/90_R5_square_shell.json
+ii	90_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R5_round_end_fillet.json
+ii	90_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	26	5	22	11	wrong to wrong	saved/90_R5_round_shell.json
+ii	90_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	145	45	143	46	wrong to wrong	saved/90_R5_in_shell.json
+ii	90_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R5_tube_end_fillet.json
+ii	90_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	45	16	37	20	wrong to wrong	saved/90_R5_tube_shell.json
+ii	180_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R5_round_end_fillet.json
+ii	180_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R5_tube_end_fillet.json
+ii	LAL_R5_square	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_square_wall_chamfer.json
+ii	LAL_R5_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	388	20	382	20	wrong to wrong	saved/LAL_R5_square_shell.json
+ii	LAL_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	168	3	166	3	wrong to wrong	saved/LAL_R5_round_shell.json
+ii	LAL_R5_in	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_in_wall_chamfer.json
+ii	LAL_R5_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	301	20	401	20	wrong to wrong	saved/LAL_R5_in_shell.json
+ii	LAL_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	212	51	214	51	wrong to wrong	saved/LAL_R5_tube_shell.json
+ii	S_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	360	24	293	22	wrong to wrong	saved/S_R5_square_shell.json
+ii	S_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R5_round_end_fillet.json
+ii	S_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	16	8	12	8	wrong to wrong	saved/S_R5_round_shell.json
+ii	S_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	470	23	444	24	wrong to wrong	saved/S_R5_in_shell.json
+ii	S_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R5_tube_end_fillet.json
+ii	S_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	27	25	21	28	wrong to wrong	saved/S_R5_tube_shell.json
+ii	closed_R5_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	70	199	77	220	wrong to wrong	saved/closed_R5_in_wall_chamfer.json
+ii	90_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1134	28	1038	26	wrong to wrong	saved/90_R30_square_shell.json
+ii	90_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/90_R30_round_end_fillet.json
+ii	90_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R30_round_end_chamfer.json
+ii	90_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	6283	26	6253	5	wrong to wrong	saved/90_R30_round_shell.json
+ii	90_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1089	30	1183	26	wrong to wrong	saved/90_R30_in_shell.json
+ii	90_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/90_R30_tube_end_fillet.json
+ii	90_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R30_tube_end_chamfer.json
+ii	90_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	9996	112	9823	66	wrong to wrong	saved/90_R30_tube_shell.json
+ii	180_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/180_R30_round_end_fillet.json
+ii	180_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R30_round_end_chamfer.json
+ii	180_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/180_R30_tube_end_fillet.json
+ii	180_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R30_tube_end_chamfer.json
+ii	LAL_R30_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1568	28	1648	28	wrong to wrong	saved/LAL_R30_square_shell.json
+ii	LAL_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	8834	20	8951	20	wrong to wrong	saved/LAL_R30_round_shell.json
+ii	LAL_R30_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1138	26	1454	26	wrong to wrong	saved/LAL_R30_in_shell.json
+ii	LAL_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	8992	86	9119	86	wrong to wrong	saved/LAL_R30_tube_shell.json
+ii	S_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1800	941	2060	1115	wrong to wrong	saved/S_R30_square_shell.json
+ii	S_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/S_R30_round_end_fillet.json
+ii	S_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R30_round_end_chamfer.json
+ii	S_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	5619	691	5595	707	wrong to wrong	saved/S_R30_round_shell.json
+ii	S_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1296	29	1118	29	wrong to wrong	saved/S_R30_in_shell.json
+ii	S_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/S_R30_tube_end_fillet.json
+ii	S_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R30_tube_end_chamfer.json
+ii	S_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	5945	1188	5906	1190	wrong to wrong	saved/S_R30_tube_shell.json
+ii	closed_R30_square	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	68	131	92	179	wrong to wrong	saved/closed_R30_square_wall_fillet.json
+ii	closed_R30_in	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	58	111	92	179	wrong to wrong	saved/closed_R30_in_wall_fillet.json
+ii	closed_R30_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	67	190	69	196	wrong to wrong	saved/closed_R30_in_wall_chamfer.json
+ii-a	90_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	188	22	181	22	wrong to wrong	saved/90_R5_square_shell.json
+ii-a	90_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	26	5	25	7	wrong to wrong	saved/90_R5_round_shell.json
+ii-a	90_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	145	45	143	22	wrong to wrong	saved/90_R5_in_shell.json
+ii-a	90_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	45	16	41	16	wrong to wrong	saved/90_R5_tube_shell.json
+ii-a	LAL_R5_square	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_square_wall_chamfer.json
+ii-a	LAL_R5_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	388	20	390	20	wrong to wrong	saved/LAL_R5_square_shell.json
+ii-a	LAL_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	168	3	170	3	wrong to wrong	saved/LAL_R5_round_shell.json
+ii-a	LAL_R5_in	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_in_wall_chamfer.json
+ii-a	LAL_R5_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	301	20	353	20	wrong to wrong	saved/LAL_R5_in_shell.json
+ii-a	LAL_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	212	51	218	51	wrong to wrong	saved/LAL_R5_tube_shell.json
+ii-a	S_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	360	24	273	23	wrong to wrong	saved/S_R5_square_shell.json
+ii-a	S_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	16	8	15	5	wrong to wrong	saved/S_R5_round_shell.json
+ii-a	S_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	470	23	508	25	wrong to wrong	saved/S_R5_in_shell.json
+ii-a	S_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	27	25	23	22	wrong to wrong	saved/S_R5_tube_shell.json
+ii-a	closed_R5_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	70	199	77	220	wrong to wrong	saved/closed_R5_in_wall_chamfer.json
+ii-a	90_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1134	28	958	28	wrong to wrong	saved/90_R30_square_shell.json
+ii-a	90_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	6283	26	6287	26	wrong to wrong	saved/90_R30_round_shell.json
+ii-a	90_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1089	30	1295	30	wrong to wrong	saved/90_R30_in_shell.json
+ii-a	90_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	9996	112	9902	121	wrong to wrong	saved/90_R30_tube_shell.json
+ii-a	LAL_R30_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1568	28	1468	28	wrong to wrong	saved/LAL_R30_square_shell.json
+ii-a	LAL_R30_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1138	26	1244	26	wrong to wrong	saved/LAL_R30_in_shell.json
+ii-a	LAL_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	8992	86	8996	86	wrong to wrong	saved/LAL_R30_tube_shell.json
+ii-a	S_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1800	941	1795	937	wrong to wrong	saved/S_R30_square_shell.json
+ii-a	S_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	5619	691	5551	675	wrong to wrong	saved/S_R30_round_shell.json
+ii-a	S_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1296	29	1119	29	wrong to wrong	saved/S_R30_in_shell.json
+ii-a	S_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	5945	1188	5871	1172	wrong to wrong	saved/S_R30_tube_shell.json
+ii-a	closed_R30_square	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	68	131	92	179	wrong to wrong	saved/closed_R30_square_wall_fillet.json
+ii-a	closed_R30_in	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	58	111	92	179	wrong to wrong	saved/closed_R30_in_wall_fillet.json
+ii-a	closed_R30_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	67	190	69	196	wrong to wrong	saved/closed_R30_in_wall_chamfer.json
+ii-b	90_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	188	22	224	22	wrong to wrong	saved/90_R5_square_shell.json
+ii-b	90_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R5_round_end_fillet.json
+ii-b	90_R5_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R5_round_end_chamfer.json
+ii-b	90_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	26	5	18	5	wrong to wrong	saved/90_R5_round_shell.json
+ii-b	90_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	145	45	90	21	wrong to wrong	saved/90_R5_in_shell.json
+ii-b	90_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R5_tube_end_fillet.json
+ii-b	90_R5_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R5_tube_end_chamfer.json
+ii-b	90_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	45	16	35	21	wrong to wrong	saved/90_R5_tube_shell.json
+ii-b	180_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R5_round_end_fillet.json
+ii-b	180_R5_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R5_round_end_chamfer.json
+ii-b	180_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R5_tube_end_fillet.json
+ii-b	180_R5_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R5_tube_end_chamfer.json
+ii-b	LAL_R5_square	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_square_wall_chamfer.json
+ii-b	LAL_R5_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	388	20	564	22	wrong to wrong	saved/LAL_R5_square_shell.json
+ii-b	LAL_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	168	3	165	3	wrong to wrong	saved/LAL_R5_round_shell.json
+ii-b	LAL_R5_in	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_in_wall_chamfer.json
+ii-b	LAL_R5_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	301	20	507	20	wrong to wrong	saved/LAL_R5_in_shell.json
+ii-b	LAL_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	212	51	209	51	wrong to wrong	saved/LAL_R5_tube_shell.json
+ii-b	S_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	360	24	433	24	wrong to wrong	saved/S_R5_square_shell.json
+ii-b	S_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R5_round_end_fillet.json
+ii-b	S_R5_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R5_round_end_chamfer.json
+ii-b	S_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	16	8	13	7	wrong to wrong	saved/S_R5_round_shell.json
+ii-b	S_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	470	23	402	25	wrong to wrong	saved/S_R5_in_shell.json
+ii-b	S_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R5_tube_end_fillet.json
+ii-b	S_R5_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R5_tube_end_chamfer.json
+ii-b	S_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	27	25	22	29	wrong to wrong	saved/S_R5_tube_shell.json
+ii-b	closed_R5_square	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	77	220	53	148	wrong to wrong	saved/closed_R5_square_wall_chamfer.json
+ii-b	closed_R5_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	70	199	45	124	wrong to wrong	saved/closed_R5_in_wall_chamfer.json
+ii-b	90_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1134	28	1482	32	wrong to wrong	saved/90_R30_square_shell.json
+ii-b	90_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/90_R30_round_end_fillet.json
+ii-b	90_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R30_round_end_chamfer.json
+ii-b	90_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	6283	26	6349	9	wrong to wrong	saved/90_R30_round_shell.json
+ii-b	90_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1089	30	1502	30	wrong to wrong	saved/90_R30_in_shell.json
+ii-b	90_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/90_R30_tube_end_fillet.json
+ii-b	90_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R30_tube_end_chamfer.json
+ii-b	90_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	9996	112	9908	35	wrong to wrong	saved/90_R30_tube_shell.json
+ii-b	180_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/180_R30_round_end_fillet.json
+ii-b	180_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R30_round_end_chamfer.json
+ii-b	180_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/180_R30_tube_end_fillet.json
+ii-b	180_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R30_tube_end_chamfer.json
+ii-b	LAL_R30_square	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	13	15	12	15	right to wrong	saved/LAL_R30_square_wall_chamfer.json
+ii-b	LAL_R30_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1568	28	1358	28	wrong to wrong	saved/LAL_R30_square_shell.json
+ii-b	LAL_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	8834	20	8951	20	wrong to wrong	saved/LAL_R30_round_shell.json
+ii-b	LAL_R30_in	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	13	15	12	15	right to wrong	saved/LAL_R30_in_wall_chamfer.json
+ii-b	LAL_R30_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1138	26	1148	28	wrong to wrong	saved/LAL_R30_in_shell.json
+ii-b	LAL_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	8992	86	9096	86	wrong to wrong	saved/LAL_R30_tube_shell.json
+ii-b	S_R30_square	wall_chamfer	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	18	right to wrong	saved/S_R30_square_wall_chamfer.json
+ii-b	S_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1800	941	1929	1115	wrong to wrong	saved/S_R30_square_shell.json
+ii-b	S_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/S_R30_round_end_fillet.json
+ii-b	S_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R30_round_end_chamfer.json
+ii-b	S_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	5619	691	5493	737	wrong to wrong	saved/S_R30_round_shell.json
+ii-b	S_R30_in	wall_chamfer	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	18	right to wrong	saved/S_R30_in_wall_chamfer.json
+ii-b	S_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1296	29	1262	31	wrong to wrong	saved/S_R30_in_shell.json
+ii-b	S_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/S_R30_tube_end_fillet.json
+ii-b	S_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R30_tube_end_chamfer.json
+ii-b	S_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	5945	1188	5806	1225	wrong to wrong	saved/S_R30_tube_shell.json
+ii-b	closed_R30_square	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	68	131	84	163	wrong to wrong	saved/closed_R30_square_wall_fillet.json
+ii-b	closed_R30_square	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	69	196	65	184	wrong to wrong	saved/closed_R30_square_wall_chamfer.json
+ii-b	closed_R30_in	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	58	111	92	179	wrong to wrong	saved/closed_R30_in_wall_fillet.json
+ii-b	closed_R30_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	67	190	73	208	wrong to wrong	saved/closed_R30_in_wall_chamfer.json
+ii-c	90_R5_square	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	17	right to wrong	saved/90_R5_square_wall_fillet.json
+ii-c	90_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	188	22	166	22	wrong to wrong	saved/90_R5_square_shell.json
+ii-c	90_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R5_round_end_fillet.json
+ii-c	90_R5_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R5_round_end_chamfer.json
+ii-c	90_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	26	5	18	5	wrong to wrong	saved/90_R5_round_shell.json
+ii-c	90_R5_in	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	17	right to wrong	saved/90_R5_in_wall_fillet.json
+ii-c	90_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	145	45	188	21	wrong to wrong	saved/90_R5_in_shell.json
+ii-c	90_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R5_tube_end_fillet.json
+ii-c	90_R5_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R5_tube_end_chamfer.json
+ii-c	90_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	45	16	30	21	wrong to wrong	saved/90_R5_tube_shell.json
+ii-c	180_R5_square	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	17	right to wrong	saved/180_R5_square_wall_fillet.json
+ii-c	180_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R5_round_end_fillet.json
+ii-c	180_R5_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R5_round_end_chamfer.json
+ii-c	180_R5_in	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	17	right to wrong	saved/180_R5_in_wall_fillet.json
+ii-c	180_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R5_tube_end_fillet.json
+ii-c	180_R5_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R5_tube_end_chamfer.json
+ii-c	LAL_R5_square	wall_fillet	11	15	2 horizontal + 6 side patches + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	11	15	13	21	right to wrong	saved/LAL_R5_square_wall_fillet.json
+ii-c	LAL_R5_square	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_square_wall_chamfer.json
+ii-c	LAL_R5_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	388	20	432	20	wrong to wrong	saved/LAL_R5_square_shell.json
+ii-c	LAL_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	168	3	171	3	wrong to wrong	saved/LAL_R5_round_shell.json
+ii-c	LAL_R5_in	wall_fillet	11	15	2 horizontal + 6 side patches + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	11	15	13	21	right to wrong	saved/LAL_R5_in_wall_fillet.json
+ii-c	LAL_R5_in	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	12	15	13	15	wrong to right	saved/LAL_R5_in_wall_chamfer.json
+ii-c	LAL_R5_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	301	20	348	20	wrong to wrong	saved/LAL_R5_in_shell.json
+ii-c	LAL_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	212	51	215	51	wrong to wrong	saved/LAL_R5_tube_shell.json
+ii-c	S_R5_square	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	17	right to wrong	saved/S_R5_square_wall_fillet.json
+ii-c	S_R5_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	360	24	455	23	wrong to wrong	saved/S_R5_square_shell.json
+ii-c	S_R5_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R5_round_end_fillet.json
+ii-c	S_R5_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R5_round_end_chamfer.json
+ii-c	S_R5_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	16	8	10	5	wrong to wrong	saved/S_R5_round_shell.json
+ii-c	S_R5_in	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	7	15	8	17	right to wrong	saved/S_R5_in_wall_fillet.json
+ii-c	S_R5_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	470	23	189	21	wrong to wrong	saved/S_R5_in_shell.json
+ii-c	S_R5_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R5_tube_end_fillet.json
+ii-c	S_R5_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R5_tube_end_chamfer.json
+ii-c	S_R5_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	27	25	24	24	wrong to wrong	saved/S_R5_tube_shell.json
+ii-c	closed_R5_square	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	77	220	53	148	wrong to wrong	saved/closed_R5_square_wall_chamfer.json
+ii-c	closed_R5_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	70	199	45	124	wrong to wrong	saved/closed_R5_in_wall_chamfer.json
+ii-c	90_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1134	28	945	31	wrong to wrong	saved/90_R30_square_shell.json
+ii-c	90_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/90_R30_round_end_fillet.json
+ii-c	90_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/90_R30_round_end_chamfer.json
+ii-c	90_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	6283	26	6027	9	wrong to wrong	saved/90_R30_round_shell.json
+ii-c	90_R30_in	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	6	9	7	12	wrong to wrong	saved/90_R30_in_wall_fillet.json
+ii-c	90_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1089	30	973	30	wrong to wrong	saved/90_R30_in_shell.json
+ii-c	90_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/90_R30_tube_end_fillet.json
+ii-c	90_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/90_R30_tube_end_chamfer.json
+ii-c	90_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	9996	112	9460	53	wrong to wrong	saved/90_R30_tube_shell.json
+ii-c	180_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/180_R30_round_end_fillet.json
+ii-c	180_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/180_R30_round_end_chamfer.json
+ii-c	180_R30_in	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	6	9	7	12	wrong to wrong	saved/180_R30_in_wall_fillet.json
+ii-c	180_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/180_R30_tube_end_fillet.json
+ii-c	180_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/180_R30_tube_end_chamfer.json
+ii-c	LAL_R30_square	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1568	28	782	28	wrong to wrong	saved/LAL_R30_square_shell.json
+ii-c	LAL_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	8834	20	8789	20	wrong to wrong	saved/LAL_R30_round_shell.json
+ii-c	LAL_R30_in	wall_fillet	11	15	2 horizontal + 6 side patches + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	10	9	12	13	wrong to wrong	saved/LAL_R30_in_wall_fillet.json
+ii-c	LAL_R30_in	wall_chamfer	13	15	2 horizontal + 6 side patches + 2 ends + 3 finish patches, 12 chains - 1 + 2 rails + 2 ends	13	15	12	15	right to wrong	saved/LAL_R30_in_wall_chamfer.json
+ii-c	LAL_R30_in	shell	19	24	2 x (2 horizontal + 6 side patches + floor) + lip, 2 x (4 rails + 8 rim edges)	1138	26	1179	28	wrong to wrong	saved/LAL_R30_in_shell.json
+ii-c	LAL_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	8992	86	8951	86	wrong to wrong	saved/LAL_R30_tube_shell.json
+ii-c	S_R30_square	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1800	941	1931	1114	wrong to wrong	saved/S_R30_square_shell.json
+ii-c	S_R30_round	end_fillet	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	3	1	4	3	wrong to right	saved/S_R30_round_end_fillet.json
+ii-c	S_R30_round	end_chamfer	4	3	wall + 2 ends + finish, 2 rim circles - 1 + 2	4	3	5	5	right to wrong	saved/S_R30_round_end_chamfer.json
+ii-c	S_R30_round	shell	5	4	2 walls + 2 floors + 1 lip, 2 walls x 2 circles	5619	691	5668	737	wrong to wrong	saved/S_R30_round_shell.json
+ii-c	S_R30_in	wall_fillet	7	15	4 walls + 2 ends + finish, 12 - 1 + 2 rails + 2 ends	6	9	7	12	wrong to wrong	saved/S_R30_in_wall_fillet.json
+ii-c	S_R30_in	shell	11	24	2 x (4 walls + floor) + lip, 2 x (4 rails + 8 rim edges)	1296	29	1037	31	wrong to wrong	saved/S_R30_in_shell.json
+ii-c	S_R30_tube	end_fillet	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	4	3	5	5	wrong to right	saved/S_R30_tube_end_fillet.json
+ii-c	S_R30_tube	end_chamfer	5	5	2 walls + 2 ends + finish, 4 rim circles - 1 + 2	5	5	6	7	right to wrong	saved/S_R30_tube_end_chamfer.json
+ii-c	S_R30_tube	shell	8	8	2 original walls + 2 cavity walls + 2 floors + 2 annular lips, 4 walls x 2 circles	5945	1188	5977	1231	wrong to wrong	saved/S_R30_tube_shell.json
+ii-c	closed_R30_square	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	68	131	92	179	wrong to wrong	saved/closed_R30_square_wall_fillet.json
+ii-c	closed_R30_in	wall_fillet	5	5	4 walls + finish, 4 loops - 1 + 2	58	111	92	179	wrong to wrong	saved/closed_R30_in_wall_fillet.json
+ii-c	closed_R30_in	wall_chamfer	5	5	4 walls + finish, 4 loops - 1 + 2	67	190	69	196	wrong to wrong	saved/closed_R30_in_wall_chamfer.json
