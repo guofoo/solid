@@ -483,11 +483,36 @@ the pattern or mirror directly, and still asks when a later row depends on a cop
 only what is on copies. A part saved broken by an earlier build after removing a repeat
 alone builds again when opened, and Undo and Redo restore both states cleanly.
 
+**Inserting a pattern or mirror before existing features keeps them on the original** (`repeatin1`, decisions N-464, N-466, N-472)
+
+Adding a Linear Pattern, a Circular Pattern or a Mirror (with Keep original on) in front of
+features already built on a boss, pocket, hole, rib or body no longer breaks those later
+features. In the same Undo step as the insert, Solid records that each existing pick on the
+repeated geometry belongs to the original, so a Fillet, Chamfer, Hole, sketch on a face or
+projected edge, Shell, Extrude Up to Face, or reference Plane stays on the original face or
+edge and builds to the right volume — including when every instance of the pattern or mirror
+merges into one face or one overlapping blind-hole floor. Undo restores the document as it
+was before the insert, Redo brings it back, and removing the pattern or mirror alone leaves
+the earlier features intact on the original.
+
+In a chain of two repeats (such as a Mirror of a Pattern or a Pattern of a Mirror),
+switching off the inner repeat no longer breaks a feature built on the original either:
+Solid checks whether the built body actually carries marks from each repeat before keeping
+its instance tag.
+
 **Still open** (features on the original)
 
-- Inserting a pattern or a mirror before a feature already made on its original still breaks
-  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
-  pick, which is not matched while the repeat is present).
+- A file already saved with rows broken by an earlier build's pattern or mirror insert keeps
+  those failed rows when opened: Solid does not guess whether an unmarked pick in an old
+  file was made on the original or on a copy.
+- Toggling Whole body or Keep original on a pattern or mirror that is already in the tree
+  does not rewrite later picks: toggling Whole body off-to-on or on-to-off breaks later rows
+  on the rest of the body (14 of 24 measured boss cells), turning Keep original off breaks
+  rows on the removed original (7 of 10), and turning Keep original back on after inserting
+  with it off breaks rows on the original (7 of 10).
+- Where a pattern merges only a subset of its copies into one face (for example 2 of 4 in a
+  grid) or parallel blind holes overlap without merging into one loop, a pick placed on that
+  face before the pattern is still refused rather than landing on a copy.
 - A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
   switched off, with its saved-pick notice.
 
