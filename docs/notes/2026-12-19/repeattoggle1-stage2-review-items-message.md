@@ -32,7 +32,7 @@ the reviewer did not take out: a case in which it matters, or a
 sentence saying no document reaches it.
 
 The reviewer's probe is copied into your report folder as
-`review-cg-cgprobe.rs` (its split-edge case is near line 631); it is
+`review-cg-cgprobe.rs` (search it for `split edge`); it is
 the reviewer's own code, for reading.
 
 ## 2. The changelog's words
