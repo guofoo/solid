@@ -1,0 +1,19 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/sixth/control/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.98s
+     Running tests/bp_turn.rs (target/release/build/solid-model/a45b09c3da2ecef0/out/bp_turn-a45b09c3da2ecef0)
+
+running 1 test
+POSE twice normal=[0.0, 1.0, -2.4492935982947064e-16] stored=[0.0, -1.0, 1.2246467991473532e-16] y=-30
+BUILT twice second [(1, false, None, Some((true, 24000.0))), (2, false, None, Some((true, 48000.0))), (4, false, None, Some((true, 502.65482457454186))), (5, false, None, Some((true, 48502.65482457003)))]
+DESCRIPTION twice second "the top of Box 1, the copy of Mirror 1" expected "the top of Box 1, the copy of Mirror 1"
+BUILT twice removed [(1, false, None, Some((true, 24000.0))), (3, true, None, None), (4, true, Some(3), None), (5, true, None, Some((true, 24000.0)))]
+DESCRIPTION twice removed "the top of Box 1, the copy of Mirror 1" expected "the top of Box 1, the copy of Mirror 1"
+POSE twicebottom normal=[0.0, -1.0, 1.2246467991473532e-16] stored=[0.0, 1.0, -2.4492935982947064e-16] y=30
+BUILT twicebottom second [(1, false, None, Some((true, 24000.0))), (2, false, None, Some((true, 48000.0))), (4, false, None, Some((true, 502.65482457595215))), (5, false, None, Some((true, 48502.65482457002)))]
+DESCRIPTION twicebottom second "the bottom of Box 1, the copy of Mirror 1" expected "the bottom of Box 1, the copy of Mirror 1"
+BUILT twicebottom removed [(1, false, None, Some((true, 24000.0))), (3, true, None, None), (4, true, Some(3), None), (5, true, None, Some((true, 24000.0)))]
+DESCRIPTION twicebottom removed "the bottom of Box 1, the copy of Mirror 1" expected "the bottom of Box 1, the copy of Mirror 1"
+test after_two_turns_keep_the_side_seen_at_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

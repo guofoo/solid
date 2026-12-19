@@ -1,0 +1,47 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/eed457b2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.81s
+     Running tests/named_files.rs (target/release/build/solid-model/0cd517347874031c/out/named_files-0cd517347874031c)
+
+running 4 tests
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.59s
+
+     Running tests/removealone1.rs (target/release/build/solid-model/c9edfd4ca620a33a/out/removealone1-c9edfd4ca620a33a)
+
+running 5 tests
+test documents_saved_broken_by_main_build_cleanly_when_opened_here ... ok
+test controls_copy_unqualified_and_recessed_shell ... ok
+test added_pick_kinds_survive_removing_repeat_alone ... ok
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... ok
+test neighbours_suppress_with_unrelated_and_chained_repeats ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.99s
+
+     Running tests/repeatin1.rs (target/release/build/solid-model/342ea27e2a35e07c/out/repeatin1-342ea27e2a35e07c)
+
+running 4 tests
+test drafted_extrude_t5_has_origin_reports_could_not_verify ... ok
+test nested_72_cells_finding1_and_unsafe_controls ... ok
+test merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs ... ok
+test insert_repeat_writes_instance_zero_and_matches_engine_with_hand_volumes has been running for over 60 seconds
+test insert_repeat_writes_instance_zero_and_matches_engine_with_hand_volumes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.81s
+
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/a2eee1f3c1d698d5/out/sketch_file_roundtrip-a2eee1f3c1d698d5)
+
+running 7 tests
+test a_same_version_save_and_an_undone_edit_keep_the_original_spelling ... ok
+test a_hand_edited_dimension_repairs_once_and_reports_the_movement ... ok
+test a_typed_revolve_profile_with_a_diameter_and_a_point_ring_stays_put ... ok
+test a_face_rebuild_and_an_unrelated_sketch_edit_leave_the_free_ear_where_it_was ... ok
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.93s
+

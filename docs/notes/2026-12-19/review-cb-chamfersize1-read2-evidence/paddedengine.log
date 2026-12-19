@@ -1,0 +1,12 @@
+
+running 1 test
+test cb_b3 ... b3 x3 true 7916 None
+b3 x3 true 7916 None
+b3 x10 false 7904 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+b3 x10 false 7904 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+b3 x17 false 7892.000000000001 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+b3 x17 false 7892.000000000001 Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.21s
+

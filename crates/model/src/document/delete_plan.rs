@@ -120,6 +120,9 @@ impl DeletePlan {
 fn named_items(name: &solid_engine::PickName, makers: Option<(&solid_engine::Makers, bool)>, gone: Option<&dyn Fn(ItemId) -> bool>)
     -> Vec<(Reference, ItemId)> {
     fn walk(face: &solid_engine::SurfaceName, kind: Reference, out: &mut Vec<(Reference, ItemId)>) {
+        // An explicit `instance 0` marks the original only while its repeat is there (N-448):
+        // removing the repeat leaves the original intact, so `instance 0` does not hold the repeat.
+        if face.is_original_instance() { return; }
         out.push((kind, face.item));
         for parent in &face.parents { walk(parent, kind, out); }
     }

@@ -619,9 +619,58 @@ two flat end faces are its section caps, as before.
 - The source check is a tripwire. It catches spellings such as “copy: {n}” and
   “row: {n}”. It can miss a word and number joined in pieces, a constant, a helper
   that supplies the word, an ordinal or a plural. The tests check what the notices say.
-- **Still open on `main` too** — Removing a pattern or mirror alone can break a finish,
-  a sketch on a face, a Hole or a Shell on the *original*, even though the original
-  is still there. The notice may say “the end of Extrude 1 is gone”.
+
+**Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
+
+Removing or suppressing a Linear Pattern, a Circular Pattern or a Mirror no longer breaks a
+feature built on the original (rather than on a copy): a Chamfer, a Fillet, a sketch on a
+face and its projected edges, a Hole (flat, positioned from two edges, or on a cylinder),
+a Shell, an Extrude Up to Face, a reference Plane, or a second pattern or mirror on the
+original stays on the same face or edge and builds to the original's volume. Removing the
+outer repeat of a chained repeat (such as a Mirror of a Pattern) keeps features on the
+inner repeat's original and copies intact.
+
+Delete no longer asks whether to remove rows whose only picks are on the original; it takes
+the pattern or mirror directly, and still asks when a later row depends on a copy, naming
+only what is on copies. A part saved broken by an earlier build after removing a repeat
+alone builds again when opened, and Undo and Redo restore both states cleanly.
+
+**Still open** (features on the original)
+
+- Inserting a pattern or a mirror before a feature already made on its original still breaks
+  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
+  pick, which is not matched while the repeat is present).
+- A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
+  switched off, with its saved-pick notice.
+
+**A tapered straight-sided Loft's flat walls are exact planes** (`shellexact1`, decision N-446)
+
+A Shell on a tapered straight-sided Loft wrote its volume one to four units low in the
+third decimal place and its area high: the double-size flat Loft shelled to 4 mm with the
+top open wrote 40096.756 mm³ and 20765.723 mm² against 40096.758 and 20765.723 by hand
+(40096.7575 and 20765.7228), because the Loft kept its flat side walls as bilinear splines
+whose inner Shell corner trims bowed up to 3.1 × 10⁻⁶ mm off the straight edges. A Cut,
+Chamfer or Fillet across such a wall had the same drift. The Loft now puts every flat face
+onto its exact plane (on a copy, keeping the Loft intact if any face does not go), so the
+double-size Shell writes 40096.758 mm³ and 20765.723 mm², its Cut across a wall writes
+82053.333 mm³ and 14212.99 mm², and the Shell draws with 28 triangles instead of 7,264
+(12 instead of 5,236 for the Loft alone). The displayed-digits check also no longer treats
+a flat face as exact unless the kernel holds it as a plane: any non-plane flat face still
+seen by a later operation counts its area and the measured gap between its UV trim curves
+and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
+
+**Still open** (`shellexact1`)
+
+- A Shell of a tapered rectangular Loft with only the bottom face open, or both top and
+  bottom open, is still refused by the exact offsetter ("the exact kernel could not offset
+  the shell walls inward by 4 mm") and falls back to triangles.
+- A flat face kept as a non-plane surface by some other operation (not a Loft) is held
+  honest by coarsening its displayed digits rather than promoted onto a plane.
+- The gap between such a face's trim curves and its edges is measured at samples along
+  the edge. A trim that strays between two samples can be counted smaller than it is:
+  three trims built by hand in review were counted at 5 × 10⁻⁶ mm where the gap is
+  9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
+  N-491).
 
 ## v0.34.5: repairs (2026-12-14)
 

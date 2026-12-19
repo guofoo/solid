@@ -1,0 +1,206 @@
+recipe	allowance_ms	engine_answer	truth	verdict
+chamfer_varying_angle_tee_r1.5	0.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	16.600	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	33.200	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	49.800	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	66.400	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	83.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	99.600	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	116.200	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	132.800	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	149.400	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=19277.073837)	timeout
+chamfer_varying_angle_tee_r1.5	166.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	182.600	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	199.200	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	215.800	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	232.400	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	249.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	265.600	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	282.200	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	298.800	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	315.400	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	332.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	348.600	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	365.200	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	381.800	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	398.400	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	415.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	431.600	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	448.200	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	464.800	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	481.400	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	498.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	514.600	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	531.200	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	547.800	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	564.400	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	581.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	597.600	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	614.200	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	630.800	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	647.400	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r1.5	664.000	Ok(exact, vol=19277.073837)	Ok(exact, vol=19277.073837)	truth
+chamfer_varying_angle_tee_r6	0.000	Err(refusal=None, gave_up=true, msg="Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	timeout
+chamfer_varying_angle_tee_r6	19.125	Err(refusal=None, gave_up=true, msg="Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	timeout
+chamfer_varying_angle_tee_r6	38.250	Err(refusal=None, gave_up=true, msg="Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	timeout
+chamfer_varying_angle_tee_r6	57.375	Err(refusal=None, gave_up=true, msg="Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	timeout
+chamfer_varying_angle_tee_r6	76.500	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	95.625	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	114.750	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	133.875	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	153.000	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	172.125	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	191.250	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	210.375	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	229.500	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	248.625	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	267.750	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	286.875	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	306.000	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	325.125	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	344.250	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	363.375	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	382.500	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	401.625	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	420.750	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	439.875	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	459.000	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	478.125	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	497.250	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	516.375	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	535.500	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	554.625	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	573.750	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	592.875	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	612.000	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	631.125	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	650.250	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	669.375	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	688.500	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	707.625	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	726.750	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	745.875	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+chamfer_varying_angle_tee_r6	765.000	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	Err(refusal=Some(FinishWidth), gave_up=false, msg="The face is 2 mm wide beside this edge. A 6 mm chamfer needs 6 mm.")	truth
+long_shell_filleted_box	0.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	5.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	11.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	16.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	22.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	27.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	33.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	38.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	44.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	49.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	55.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	60.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	66.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	71.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	77.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	82.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	88.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	93.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	99.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	104.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	110.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	115.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	121.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	126.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	132.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	137.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	143.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	148.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	154.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	159.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	165.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	170.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	176.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	181.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	187.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	192.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	198.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	203.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	209.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	214.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_shell_filleted_box	220.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=7974.182795)	timeout
+long_fillet_many_edges	0.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	132.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	265.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	397.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	530.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	662.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	795.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	927.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1060.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1192.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1325.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1457.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1590.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1722.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1855.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	1987.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	2120.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=28487.952712)	timeout
+long_fillet_many_edges	2252.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	2385.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	2517.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	2650.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	2782.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	2915.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3047.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3180.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3312.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3445.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3577.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3710.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3842.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	3975.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4107.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4240.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4372.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4505.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4637.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4770.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	4902.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	5035.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	5167.500	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_fillet_many_edges	5300.000	Ok(exact, vol=28487.952712)	Ok(exact, vol=28487.952712)	truth
+long_pattern_of_holes	0.000	Err(refusal=None, gave_up=true, msg="Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.")	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	23.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	47.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	71.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	95.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	118.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	142.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	166.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	190.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	213.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	237.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	261.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	285.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	308.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	332.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	356.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	380.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	403.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	427.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	451.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	475.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	498.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	522.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	546.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	570.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	593.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	617.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	641.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	665.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	688.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	712.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	736.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	760.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	783.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	807.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	831.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	855.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	878.750	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	902.500	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	926.250	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout
+long_pattern_of_holes	950.000	Ok(approx, reason=Some("the exact build timed out"), given_up=Some("out of CPU time"))	Ok(exact, vol=54772.566612)	timeout

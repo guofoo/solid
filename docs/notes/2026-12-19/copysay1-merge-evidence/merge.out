@@ -1,0 +1,9 @@
+Auto-merging CHANGELOG.md
+Auto-merging app/src/combine.rs
+Auto-merging app/src/patterns.rs
+CONFLICT (content): Merge conflict in app/src/patterns.rs
+Auto-merging app/src/patterns/tests.rs
+CONFLICT (content): Merge conflict in app/src/patterns/tests.rs
+Auto-merging crates/engine/tests/exact.rs
+Auto-merging crates/model/src/document/sketch/references.rs
+Automatic merge failed; fix conflicts and then commit the result.

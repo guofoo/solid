@@ -1,0 +1,226 @@
+=== 2b. Check ALL non-PlaneDirect mismatches in toggle_rule.tsv ===
+PlaneDirect-only fresh_wmesh comparison diffs: 252
+ALL OTHER delta diffs across 3704 rows: 80
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Fillet Linear1D 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Fillet Linear1D 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Fillet Linear2D 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Fillet Linear2D 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Fillet Circular 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Fillet Circular 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Fillet Mirror 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Fillet Mirror 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Chamfer Linear1D 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Chamfer Linear1D 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Chamfer Linear2D 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Chamfer Linear2D 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Chamfer Circular 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Chamfer Circular 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly Chamfer Mirror 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly Chamfer Mirror 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly HoleFace Linear1D 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly HoleFace Linear1D 
+  eng_non_pd whole_on_to_off HoleInLinear RepeatedOnly HoleFace Linear2D 
+  eng_non_pd whole_off_on_off HoleInLinear RepeatedOnly HoleFace Linear2D 
+
+=== 2c. Compare StrictRe vs DeltaRe by toggle ===
+  keep_off_on_off_w0  : n=151 before= 70 | StrictRe ok= 70 fresh=151 | DeltaRe ok= 70 fresh= 70
+  keep_off_on_off_w1  : n=171 before= 16 | StrictRe ok= 16 fresh=171 | DeltaRe ok= 16 fresh= 16
+  keep_off_to_on_w0   : n=151 before= 70 | StrictRe ok= 70 fresh= 70 | DeltaRe ok=151 fresh=151
+  keep_off_to_on_w1   : n=171 before= 16 | StrictRe ok= 16 fresh= 16 | DeltaRe ok=171 fresh=171
+  keep_on_off_on_w0   : n=151 before=151 | StrictRe ok= 70 fresh= 70 | DeltaRe ok=151 fresh=151
+  keep_on_off_on_w1   : n=171 before=171 | StrictRe ok= 16 fresh= 16 | DeltaRe ok=171 fresh=171
+  keep_on_to_off_w0   : n=151 before=151 | StrictRe ok= 70 fresh=151 | DeltaRe ok= 70 fresh= 70
+  keep_on_to_off_w1   : n=171 before=171 | StrictRe ok= 16 fresh=171 | DeltaRe ok= 16 fresh= 16
+  whole_off_on_off    : n=604 before=604 | StrictRe ok=604 fresh=604 | DeltaRe ok=604 fresh=604
+  whole_off_to_on     : n=604 before=604 | StrictRe ok=604 fresh=604 | DeltaRe ok=604 fresh=604
+  whole_on_off_on     : n=604 before=604 | StrictRe ok=604 fresh=604 | DeltaRe ok=604 fresh=604
+  whole_on_to_off     : n=604 before=604 | StrictRe ok=604 fresh=604 | DeltaRe ok=604 fresh=604
+
+=== 3. toggle_made_after.tsv ===
+total=460, copy_moved_to_orig=0
+  ('BetweenCopyPlate', 'keep_off_to_on_w0', 'DeltaRe', 'true', 'copy'): 2
+  ('BetweenCopyPlate', 'keep_off_to_on_w0', 'StrictRe', 'true', 'copy'): 2
+  ('BetweenCopyPlate', 'keep_on_to_off_w1', 'DeltaRe', 'true', 'copy'): 2
+  ('BetweenCopyPlate', 'keep_on_to_off_w1', 'StrictRe', 'true', 'copy'): 2
+  ('BetweenCopyPlate', 'whole_on_to_off', 'DeltaRe', 'false', 'failed'): 8
+  ('BetweenCopyPlate', 'whole_on_to_off', 'StrictRe', 'false', 'failed'): 8
+  ('BetweenOrigPlate', 'keep_on_to_off_w0', 'DeltaRe', 'false', 'failed'): 2
+  ('BetweenOrigPlate', 'keep_on_to_off_w0', 'StrictRe', 'false', 'failed'): 2
+  ('BetweenOrigPlate', 'keep_on_to_off_w1', 'DeltaRe', 'false', 'failed'): 2
+  ('BetweenOrigPlate', 'keep_on_to_off_w1', 'StrictRe', 'false', 'failed'): 2
+  ('BetweenOrigPlate', 'whole_off_to_on', 'DeltaRe', 'true', 'original'): 8
+  ('BetweenOrigPlate', 'whole_off_to_on', 'StrictRe', 'true', 'original'): 8
+  ('BetweenOrigPlate', 'whole_on_to_off', 'DeltaRe', 'true', 'original'): 8
+  ('BetweenOrigPlate', 'whole_on_to_off', 'StrictRe', 'true', 'original'): 8
+  ('Copy', 'keep_off_to_on_w0', 'DeltaRe', 'false', 'failed'): 1
+  ('Copy', 'keep_off_to_on_w0', 'DeltaRe', 'true', 'copy'): 5
+  ('Copy', 'keep_off_to_on_w0', 'StrictRe', 'false', 'failed'): 1
+  ('Copy', 'keep_off_to_on_w0', 'StrictRe', 'true', 'copy'): 5
+  ('Copy', 'keep_off_to_on_w1', 'DeltaRe', 'false', 'failed'): 1
+  ('Copy', 'keep_off_to_on_w1', 'DeltaRe', 'true', 'copy'): 4
+  ('Copy', 'keep_off_to_on_w1', 'DeltaRe', 'true', 'other'): 1
+  ('Copy', 'keep_off_to_on_w1', 'StrictRe', 'false', 'failed'): 1
+  ('Copy', 'keep_off_to_on_w1', 'StrictRe', 'true', 'copy'): 4
+  ('Copy', 'keep_off_to_on_w1', 'StrictRe', 'true', 'other'): 1
+  ('Copy', 'keep_on_to_off_w0', 'DeltaRe', 'false', 'failed'): 1
+  ('Copy', 'keep_on_to_off_w0', 'DeltaRe', 'true', 'copy'): 5
+  ('Copy', 'keep_on_to_off_w0', 'StrictRe', 'false', 'failed'): 1
+  ('Copy', 'keep_on_to_off_w0', 'StrictRe', 'true', 'copy'): 5
+  ('Copy', 'keep_on_to_off_w1', 'DeltaRe', 'false', 'failed'): 1
+  ('Copy', 'keep_on_to_off_w1', 'DeltaRe', 'true', 'copy'): 4
+  ('Copy', 'keep_on_to_off_w1', 'DeltaRe', 'true', 'other'): 1
+  ('Copy', 'keep_on_to_off_w1', 'StrictRe', 'false', 'failed'): 1
+  ('Copy', 'keep_on_to_off_w1', 'StrictRe', 'true', 'copy'): 4
+  ('Copy', 'keep_on_to_off_w1', 'StrictRe', 'true', 'other'): 1
+  ('Copy', 'whole_off_to_on', 'DeltaRe', 'true', 'copy'): 24
+  ('Copy', 'whole_off_to_on', 'StrictRe', 'true', 'copy'): 24
+  ('Copy', 'whole_on_to_off', 'DeltaRe', 'true', 'copy'): 24
+  ('Copy', 'whole_on_to_off', 'StrictRe', 'true', 'copy'): 24
+  ('Original', 'keep_on_to_off_w0', 'DeltaRe', 'false', 'failed'): 6
+  ('Original', 'keep_on_to_off_w0', 'StrictRe', 'false', 'failed'): 6
+  ('Original', 'keep_on_to_off_w1', 'DeltaRe', 'false', 'failed'): 6
+  ('Original', 'keep_on_to_off_w1', 'StrictRe', 'false', 'failed'): 6
+  ('Original', 'whole_off_to_on', 'DeltaRe', 'true', 'original'): 24
+  ('Original', 'whole_off_to_on', 'StrictRe', 'true', 'original'): 24
+  ('Original', 'whole_on_to_off', 'DeltaRe', 'true', 'original'): 24
+  ('Original', 'whole_on_to_off', 'StrictRe', 'true', 'original'): 24
+  ('RestOfBody', 'keep_off_to_on_w0', 'DeltaRe', 'true', 'plate'): 6
+  ('RestOfBody', 'keep_off_to_on_w0', 'StrictRe', 'true', 'plate'): 6
+  ('RestOfBody', 'keep_on_to_off_w0', 'DeltaRe', 'true', 'plate'): 6
+  ('RestOfBody', 'keep_on_to_off_w0', 'StrictRe', 'true', 'plate'): 6
+  ('RestOfBody', 'keep_on_to_off_w1', 'DeltaRe', 'false', 'failed'): 6
+  ('RestOfBody', 'keep_on_to_off_w1', 'StrictRe', 'false', 'failed'): 6
+  ('RestOfBody', 'whole_off_to_on', 'DeltaRe', 'true', 'plate'): 24
+  ('RestOfBody', 'whole_off_to_on', 'StrictRe', 'true', 'plate'): 24
+  ('RestOfBody', 'whole_on_to_off', 'DeltaRe', 'true', 'plate'): 24
+  ('RestOfBody', 'whole_on_to_off', 'StrictRe', 'true', 'plate'): 24
+
+=== 4. toggle_keep_off.tsv ===
+  Boss      w=false disjoint_xz0   MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:top[4:outline 2] | koff=4:top[4:outline 2,6:instance 1] | err=The hole entry is outside its named face.
+  Boss      w=false disjoint_xz0   MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=4:side#c2|4:top[4:outline 2] | koff=4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1] | err=
+  Boss      w=false disjoint_xz0   RestOfBodyFace inst1=false dist=n/a_unrepeated surv=true  stays=n/a   | pre=2:top[2:outline 1] | koff=2:top[2:outline 1] | err=
+  Boss      w=false cutting_yz_m17 MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:top[4:outline 2] | koff=4:top[4:outline 2,6:instance 1] | err=Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+  Boss      w=false cutting_yz_m17 MirroredEdge   inst1=true  dist=true           surv=false stays=false | pre=4:side#c2|4:top[4:outline 2] | koff=4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1] | err=Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+  Boss      w=false cutting_yz_m17 RestOfBodyFace inst1=false dist=n/a_unrepeated surv=true  stays=n/a   | pre=2:top[2:outline 1] | koff=2:top[2:outline 1] | err=
+  Boss      w=true  disjoint_yz60  MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:top[4:outline 2] | koff=4:top[4:outline 2,6:instance 1] | err=The hole entry is outside its named face.
+  Boss      w=true  disjoint_yz60  MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=4:side#c2|4:top[4:outline 2] | koff=4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1] | err=
+  Boss      w=true  cutting_yz_m17 MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:top[4:outline 2] | koff=4:top[4:outline 2,6:instance 1] | err=Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+  Boss      w=true  cutting_yz_m17 MirroredEdge   inst1=true  dist=true           surv=false stays=false | pre=4:side#c2|4:top[4:outline 2] | koff=4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1] | err=Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+  Pocket    w=false disjoint_xz0   MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:top[4:outline 2] | koff=4:top[4:outline 2,6:instance 1] | err=The hole entry is outside its named face.
+  Pocket    w=false disjoint_xz0   MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=4:side#c2|4:top[4:outline 2] | koff=4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1] | err=
+  Pocket    w=false disjoint_xz0   RestOfBodyFace inst1=false dist=n/a_unrepeated surv=true  stays=n/a   | pre=2:top[2:outline 1] | koff=2:top[2:outline 1] | err=
+  Pocket    w=true  disjoint_yz60  MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:top[4:outline 2] | koff=4:top[4:outline 2,6:instance 1] | err=The hole entry is outside its named face.
+  Pocket    w=true  disjoint_yz60  MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=4:side#c2|4:top[4:outline 2] | koff=4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1] | err=
+  Hole      w=false disjoint_xz0   MirroredFace   inst1=true  dist=true           surv=true  stays=true  | pre=3:floor | koff=3:floor[4:instance 1] | err=
+  Hole      w=false disjoint_xz0   MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=3:floor|3:wall | koff=3:floor[4:instance 1]|3:wall[4:instance 1] | err=
+  Hole      w=false disjoint_xz0   RestOfBodyFace inst1=false dist=n/a_unrepeated surv=true  stays=n/a   | pre=2:top[2:outline 1] | koff=2:top[2:outline 1] | err=
+  Hole      w=true  disjoint_yz60  MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=3:floor | koff=3:floor[4:instance 1] | err=The hole entry is outside its named face.
+  Hole      w=true  disjoint_yz60  MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=3:floor|3:wall | koff=3:floor[4:instance 1]|3:wall[4:instance 1] | err=
+  Rib       w=false disjoint_xz0   MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:side#c2 | koff=4:side#c2[5:instance 1] | err=The hole entry is outside its named face.
+  Rib       w=false disjoint_xz0   MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=4:side#c2|4:top | koff=4:side#c2[5:instance 1]|4:top[5:instance 1] | err=
+  Rib       w=false disjoint_xz0   RestOfBodyFace inst1=false dist=n/a_unrepeated surv=true  stays=n/a   | pre=2:top[2:outline 1] | koff=2:top[2:outline 1] | err=
+  Rib       w=true  disjoint_yz60  MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=4:side#c2 | koff=4:side#c2[5:instance 1] | err=The hole entry is outside its named face.
+  Rib       w=true  disjoint_yz60  MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=4:side#c2|4:top | koff=4:side#c2[5:instance 1]|4:top[5:instance 1] | err=
+  WholeBody w=true  disjoint_xz0   MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=2:top[2:outline 1] | koff=2:top[2:outline 1,3:instance 1] | err=The hole entry is outside its named face.
+  WholeBody w=true  disjoint_xz0   MirroredEdge   inst1=true  dist=true           surv=true  stays=true  | pre=2:side#c2|2:top[2:outline 1] | koff=2:side#c2[3:instance 1]|2:top[2:outline 1,3:instance 1] | err=
+  WholeBody w=true  cutting_yz_m17 MirroredFace   inst1=true  dist=true           surv=false stays=false | pre=2:top[2:outline 1] | koff=2:top[2:outline 1,3:instance 1] | err=Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+  WholeBody w=true  cutting_yz_m17 MirroredEdge   inst1=true  dist=true           surv=false stays=false | pre=2:side#c2|2:top[2:outline 1] | koff=2:side#c2[3:instance 1]|2:top[2:outline 1,3:instance 1] | err=Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+
+=== 6. toggle_nested_merged.tsv ===
+  ('half_merged', 'keep_on_off_on', 'true', 'true', 'false', 'true', 'true'): 2
+  ('half_merged', 'keep_on_to_off', 'true', 'false', 'false', 'false', 'false'): 2
+  ('half_merged', 'whole_off_to_on', 'true', 'true', 'true', 'true', 'true'): 1
+  ('half_merged', 'whole_on_to_off', 'true', 'true', 'true', 'true', 'true'): 1
+  ('merged42', 'keep_on_off_on', 'true', 'true', 'true', 'true', 'true'): 21
+  ('merged42', 'keep_on_to_off', 'true', 'false', 'false', 'false', 'false'): 21
+  ('merged42', 'whole_off_to_on', 'true', 'false', 'true', 'true', 'true'): 2
+  ('merged42', 'whole_off_to_on', 'true', 'true', 'true', 'true', 'true'): 12
+  ('merged42', 'whole_on_to_off', 'true', 'false', 'true', 'true', 'true'): 2
+  ('merged42', 'whole_on_to_off', 'true', 'true', 'true', 'true', 'true'): 12
+  ('nested', 'inner_keep_on_off_on', 'true', 'true', 'false', 'true', 'true'): 2
+  ('nested', 'inner_keep_on_off_on', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'inner_keep_on_off_on_tableC', 'true', 'true', 'false', 'true', 'true'): 2
+  ('nested', 'inner_keep_on_off_on_tableC', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'inner_keep_on_to_off', 'true', 'false', 'false', 'false', 'false'): 2
+  ('nested', 'inner_keep_on_to_off', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'inner_keep_on_to_off_tableC', 'true', 'false', 'false', 'false', 'false'): 2
+  ('nested', 'inner_keep_on_to_off_tableC', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'inner_whole_off_to_on', 'true', 'false', 'false', 'false', 'false'): 10
+  ('nested', 'inner_whole_on_to_off', 'true', 'false', 'true', 'true', 'true'): 1
+  ('nested', 'inner_whole_on_to_off', 'true', 'true', 'true', 'true', 'true'): 8
+  ('nested', 'outer_keep_on_off_on', 'true', 'true', 'false', 'true', 'true'): 2
+  ('nested', 'outer_keep_on_off_on', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'outer_keep_on_off_on_tableC', 'true', 'true', 'false', 'true', 'true'): 2
+  ('nested', 'outer_keep_on_off_on_tableC', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'outer_keep_on_to_off', 'true', 'false', 'false', 'false', 'false'): 2
+  ('nested', 'outer_keep_on_to_off', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'outer_keep_on_to_off_tableC', 'true', 'false', 'false', 'false', 'false'): 2
+  ('nested', 'outer_keep_on_to_off_tableC', 'true', 'true', 'true', 'true', 'true'): 3
+  ('nested', 'outer_whole_off_to_on', 'true', 'false', 'true', 'true', 'true'): 2
+  ('nested', 'outer_whole_off_to_on', 'true', 'true', 'true', 'true', 'true'): 8
+  ('nested', 'outer_whole_on_to_off', 'true', 'false', 'true', 'true', 'true'): 2
+  ('nested', 'outer_whole_on_to_off', 'true', 'true', 'true', 'true', 'true'): 8
+  ('overlapping_hole', 'whole_off_on_off', 'true', 'true', 'true', 'true', 'true'): 1
+  ('overlapping_hole', 'whole_off_to_on', 'true', 'false', 'false', 'false', 'false'): 1
+Nested/merged cells where delta!=true or raw!=delta or strict!=delta:
+  nested           mirror_of_pattern/wide=true  a_orig            inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+  nested           mirror_of_pattern/wide=true  b_inner_copy      inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+  nested           mirror_of_pattern/wide=true  c_outer_copy      inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 
+  nested           mirror_of_pattern/wide=true  d_both_copy       inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 
+  nested           mirror_of_pattern/wide=true  r_plate           inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+  nested           mirror_of_pattern/wide=true  r_plate           outer_whole_off_to_on        raw=false strict=true  delta=true  place=true  | derr=
+  nested           mirror_of_pattern/wide=true  r_plate           outer_whole_on_to_off        raw=false strict=true  delta=true  place=true  | derr=
+  nested           mirror_of_pattern/wide=true  a_orig            outer_keep_on_to_off         raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+  nested           mirror_of_pattern/wide=true  b_inner_copy      outer_keep_on_to_off         raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pi
+  nested           mirror_of_pattern/wide=true  a_orig            outer_keep_on_off_on         raw=true  strict=false delta=true  place=true  | derr=
+  nested           mirror_of_pattern/wide=true  b_inner_copy      outer_keep_on_off_on         raw=true  strict=false delta=true  place=true  | derr=
+  nested           mirror_of_pattern/wide=false a_orig            outer_keep_on_to_off_tableC  raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+  nested           mirror_of_pattern/wide=false b_inner_copy      outer_keep_on_to_off_tableC  raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pi
+  nested           mirror_of_pattern/wide=false a_orig            outer_keep_on_off_on_tableC  raw=true  strict=false delta=true  place=true  | derr=
+  nested           mirror_of_pattern/wide=false b_inner_copy      outer_keep_on_off_on_tableC  raw=true  strict=false delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=true  a_orig            inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+  nested           pattern_of_mirror/wide=true  b_inner_copy      inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+  nested           pattern_of_mirror/wide=true  c_outer_copy      inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extru
+  nested           pattern_of_mirror/wide=true  d_both_copy       inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extru
+  nested           pattern_of_mirror/wide=true  r_plate           inner_whole_off_to_on        raw=false strict=false delta=false place=false | derr=Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+  nested           pattern_of_mirror/wide=true  r_plate           outer_whole_off_to_on        raw=false strict=true  delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=true  r_plate           inner_whole_on_to_off        raw=false strict=true  delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=true  r_plate           outer_whole_on_to_off        raw=false strict=true  delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=true  a_orig            inner_keep_on_to_off         raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+  nested           pattern_of_mirror/wide=true  c_outer_copy      inner_keep_on_to_off         raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pi
+  nested           pattern_of_mirror/wide=true  a_orig            inner_keep_on_off_on         raw=true  strict=false delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=true  c_outer_copy      inner_keep_on_off_on         raw=true  strict=false delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=false a_orig            inner_keep_on_to_off_tableC  raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+  nested           pattern_of_mirror/wide=false c_outer_copy      inner_keep_on_to_off_tableC  raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pi
+  nested           pattern_of_mirror/wide=false a_orig            inner_keep_on_off_on_tableC  raw=true  strict=false delta=true  place=true  | derr=
+  nested           pattern_of_mirror/wide=false c_outer_copy      inner_keep_on_off_on_tableC  raw=true  strict=false delta=true  place=true  | derr=
+  merged42         boss_mirror_cut_feat         Chamfer           keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_feat         Fillet            keep_on_to_off               raw=false strict=false delta=false place=false | derr=Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_feat         HoleFace          keep_on_to_off               raw=false strict=false delta=false place=false | derr=Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_feat         SketchFaceExtrude keep_on_to_off               raw=false strict=false delta=false place=false | derr=Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3,
+  merged42         boss_mirror_cut_feat         ShellOpen         keep_on_to_off               raw=false strict=false delta=false place=false | derr=Shell 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_feat         UpToFace          keep_on_to_off               raw=false strict=false delta=false place=false | derr=Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again
+  merged42         boss_mirror_cut_feat         PlaneAboveFinish  whole_off_to_on              raw=false strict=true  delta=true  place=true  | derr=
+  merged42         boss_mirror_cut_feat         PlaneAboveFinish  keep_on_to_off               raw=false strict=false delta=false place=false | derr=Plane 1: the end of Extrude 2 is gone. Pick a flat face. || Plane 1: the end of Extrude 2 
+  merged42         boss_mirror_cut_whole        Chamfer           keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_whole        Fillet            keep_on_to_off               raw=false strict=false delta=false place=false | derr=Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_whole        HoleFace          keep_on_to_off               raw=false strict=false delta=false place=false | derr=Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_whole        SketchFaceExtrude keep_on_to_off               raw=false strict=false delta=false place=false | derr=Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3,
+  merged42         boss_mirror_cut_whole        ShellOpen         keep_on_to_off               raw=false strict=false delta=false place=false | derr=Shell 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+  merged42         boss_mirror_cut_whole        UpToFace          keep_on_to_off               raw=false strict=false delta=false place=false | derr=Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again
+  merged42         boss_mirror_cut_whole        PlaneAboveFinish  whole_on_to_off              raw=false strict=true  delta=true  place=true  | derr=
+  merged42         boss_mirror_cut_whole        PlaneAboveFinish  keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement. || P
+  merged42         boss_touching_lin_feat       PlaneAboveFinish  whole_off_to_on              raw=false strict=true  delta=true  place=true  | derr=
+  merged42         boss_touching_lin_whole      PlaneAboveFinish  whole_on_to_off              raw=false strict=true  delta=true  place=true  | derr=
+  merged42         whole_mirror_cut             Chamfer           keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+  merged42         whole_mirror_cut             Fillet            keep_on_to_off               raw=false strict=false delta=false place=false | derr=Fillet 1: Extrude 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+  merged42         whole_mirror_cut             HoleFace          keep_on_to_off               raw=false strict=false delta=false place=false | derr=Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+  merged42         whole_mirror_cut             SketchFaceExtrude keep_on_to_off               raw=false strict=false delta=false place=false | derr=Sketch 2: the end of Extrude 1 is gone. Pick a flat face. || Extrude 2 waits for Sketch 2,
+  merged42         whole_mirror_cut             ShellOpen         keep_on_to_off               raw=false strict=false delta=false place=false | derr=Shell 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+  merged42         whole_mirror_cut             UpToFace          keep_on_to_off               raw=false strict=false delta=false place=false | derr=Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again
+  merged42         whole_mirror_cut             PlaneAboveFinish  keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. || P
+  half_merged      orig_far_wfalse              Chamfer           keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+  half_merged      orig_far_wfalse              Chamfer           keep_on_off_on               raw=true  strict=false delta=true  place=true  | derr=
+  half_merged      orig_far_wtrue               Chamfer           keep_on_to_off               raw=false strict=false delta=false place=false | derr=Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+  half_merged      orig_far_wtrue               Chamfer           keep_on_off_on               raw=true  strict=false delta=true  place=true  | derr=
+  overlapping_hole overlapping_hole_linear_s6   HoleFace          whole_off_to_on              raw=false strict=false delta=false place=false | derr=The hole entry is outside its named face.

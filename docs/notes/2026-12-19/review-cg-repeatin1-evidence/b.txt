@@ -1,0 +1,38 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/mutant/crates/engine)
+warning: unused variable: `base`
+   --> crates/engine/src/edge_match.rs:159:45
+    |
+159 |     pub(crate) fn is_merged_original(&self, base: &SurfaceName, repeat: u64) -> bool {
+    |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_base`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `repeat`
+   --> crates/engine/src/edge_match.rs:159:65
+    |
+159 |     pub(crate) fn is_merged_original(&self, base: &SurfaceName, repeat: u64) -> bool {
+    |                                                                 ^^^^^^ help: if this is intentional, prefix it with an underscore: `_repeat`
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/mutant/crates/model)
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.71s
+     Running tests/repeatin1.rs (target/release/build/solid-model/342ea27e2a35e07c/out/repeatin1-342ea27e2a35e07c)
+
+running 1 test
+test merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs ... FAILED
+
+failures:
+
+---- merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs stdout ----
+
+thread 'merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs' (302233973) panicked at crates/model/tests/repeatin1.rs:135:9:
+merged/boss_mirror_cut_feat/Chamfer after: row 6 failed: Some("Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p solid-model --test repeatin1`

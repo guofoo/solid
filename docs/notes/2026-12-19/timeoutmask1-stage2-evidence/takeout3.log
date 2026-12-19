@@ -1,0 +1,19 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.80s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+
+thread 'mesh_engine::tests::superseded_graph_construction_stays_cancelled_after_exact_timeout' (300120969) panicked at crates/engine/src/mesh_engine.rs:1442:13:
+unnamed limit=5: expected Cancelled, got Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mesh_engine::tests::superseded_graph_construction_stays_cancelled_after_exact_timeout ... FAILED
+
+failures:
+
+failures:
+    mesh_engine::tests::superseded_graph_construction_stays_cancelled_after_exact_timeout
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

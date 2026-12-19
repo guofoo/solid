@@ -1,0 +1,16 @@
+mouse refused Enter X, Y or Line for the row direction Q False
+Z X
+R Q
+applied Created 2 linked sketch curves
+back 3
+Z 2
+applied again Updated the sketch row.
+saved [{'kind': 'row', 'count': [2, 1], 'spacing': [10.0, 10.0], 'direction': 'x', 'seeds': [6], 'copies': [[7]], 'guides': [], 'relations': [16, 17, 18]}]
+act refused Enter X, Y or Line for the row direction Q False
+Z X
+R Q
+applied Created 2 linked sketch curves
+back 3
+Z 2
+applied again Updated the sketch row.
+saved [{'kind': 'row', 'count': [2, 1], 'spacing': [10.0, 10.0], 'direction': 'x', 'seeds': [6], 'copies': [[7]], 'guides': [], 'relations': [16, 17, 18]}]

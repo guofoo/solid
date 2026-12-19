@@ -1,0 +1,16 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.07s
+     Running tests/timeoutmask1_heavy_sweep.rs (target/release/build/solid-model/ea2d4ee9fd6fc669/out/timeoutmask1_heavy_sweep-ea2d4ee9fd6fc669)
+
+running 1 test
+HEAVY_SWEEP	long_boolean_two_cylinders	cpu=327.328ms	first(T/TO/O)=5/36/0	last(T/TO/O)=5/36/0	truth=Ok(exact, vol=8899.957573)
+test stage2_heavy_sweep has been running for over 60 seconds
+HEAVY_SWEEP	tools/gate/parts/cover-6x4.solid	cpu=5723.481ms	first(T/TO/O)=1/40/0	last(T/TO/O)=1/40/0	truth=Ok(exact, vol=90936.681206)
+HEAVY_SWEEP	tools/gate/parts/knob2.solid	cpu=9626.271ms	first(T/TO/O)=0/41/0	last(T/TO/O)=1/40/0	truth=Ok(exact, vol=22036.265482)
+HEAVY_SWEEP	crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	cpu=17273.577ms	first(T/TO/O)=0/41/0	last(T/TO/O)=0/41/0	truth=Ok(exact, vol=21954.234546)
+HEAVY_TOTAL	truth=13	timeout=315	other=0
+test stage2_heavy_sweep ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 425.07s
+

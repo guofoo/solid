@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/rowtab.py", line 5, in <module>
+    w.press('Sketch Row');w.quiet();k='copy_direction';w.clickfield('copy_spacing');w.key('Tab');assert focus(w,k);w.replace(k,'Q')
+AssertionError

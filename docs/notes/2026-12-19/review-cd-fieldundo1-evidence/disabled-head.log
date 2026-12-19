@@ -1,0 +1,14 @@
+focus pos_x True focusable,focused,disabled,editable
+pos_x 5 55 5 55 Renamed to Support Support
+focus pos_y True focusable,focused,disabled,editable
+pos_y 0 55 0 55 Renamed to Support Support
+focus pos_z True focusable,focused,disabled,editable
+pos_z 0 55 0 55 Renamed to Support Support
+focus rot_x True focusable,focused,disabled,editable
+rot_x 0 55 0 55 Renamed to Support Support
+focus rot_y True focusable,focused,disabled,editable
+rot_y 0 55 0 55 Renamed to Support Support
+focus rot_z True focusable,focused,disabled,editable
+rot_z 0 55 0 55 Renamed to Support Support
+Support [5.0, 0.0, 0.0] [0.0, -0.0, 0.0]
+undo Undo edit to Support. Selected Sketch 3

@@ -159,13 +159,28 @@ pub(crate) fn fitted_trims(
     edges: &[makepad_csg_graph::BrepEntity],
     faces: &[makepad_csg_graph::BrepEntity],
     cylinders: &std::collections::HashMap<u32, (P3, P3, f64)>,
+    non_plane_flat_faces: &std::collections::HashSet<u32>,
+    non_plane_flat_trim_gaps: &std::collections::HashMap<(u32, u32), Option<f64>>,
     [lo, hi]: [P3; 2],
 ) -> Fitted {
     use crate::display::{dot, sub};
     let middle = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.);
-    let planes: std::collections::HashMap<u32, (P3, P3)> = faces.iter().filter_map(|f| Some((f.id, (f.at, f.normal?)))).collect();
-    let miss = |face: u32, points: &[P3]| -> f64 {
-        if let Some(&(centre, axis, radius)) = cylinders.get(&face) {
+    let planes: std::collections::HashMap<u32, (P3, P3)> = faces
+        .iter()
+        .filter(|f| !non_plane_flat_faces.contains(&f.id))
+        .filter_map(|f| Some((f.id, (f.at, f.normal?))))
+        .collect();
+    let trim_gap = |edge_id: u32, face_id: u32| -> f64 {
+        non_plane_flat_trim_gaps
+            .get(&(edge_id, face_id))
+            .copied()
+            .flatten()
+            .unwrap_or(ASSUMED_FIT)
+    };
+    let miss = |edge_id: u32, face: u32, points: &[P3]| -> f64 {
+        if non_plane_flat_faces.contains(&face) {
+            trim_gap(edge_id, face)
+        } else if let Some(&(centre, axis, radius)) = cylinders.get(&face) {
             points.iter().map(|p| {
                 let d = sub(*p, centre);
                 let along = dot(d, axis);
@@ -187,8 +202,25 @@ pub(crate) fn fitted_trims(
         "circle" => e.radius.is_none_or(|r| !(r.abs() < 50. * e.size.abs())),
         _ => true,
     };
-    for e in edges.iter().filter(|e| fitted_edge(e)) {
-        let strip = e.size.abs() * e.faces.iter().map(|&f| miss(f, &e.points)).sum::<f64>();
+    for e in edges {
+        let curved = fitted_edge(e);
+        let touches_non_plane_flat = e.faces.iter().any(|f| non_plane_flat_faces.contains(f));
+        if !curved && !touches_non_plane_flat {
+            continue;
+        }
+        let strip = e.size.abs()
+            * e.faces
+                .iter()
+                .map(|&f| {
+                    if curved {
+                        miss(e.id, f, &e.points)
+                    } else if non_plane_flat_faces.contains(&f) {
+                        trim_gap(e.id, f)
+                    } else {
+                        0.
+                    }
+                })
+                .sum::<f64>();
         // The kernel integrates z n_z about the box's middle (vendor/csg_brep, face/p2.rs): a
         // strip along this edge counts by how far it stands above or below that middle.
         let reach = e.points.iter().map(|p| (p[2] - middle[2]).abs()).fold(0., f64::max);
@@ -207,8 +239,9 @@ impl Mesh {
         (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt()
     }
 
-    /// The area of the faces the integral cannot take exactly: every face but a flat one with
-    /// straight edges. All of it when the faces are not known.
+    /// The area of the faces the integral cannot take exactly: every face that the kernel does
+    /// not hold as a `Plane` with straight edges only (N-446). All of it when the faces are not
+    /// known.
     fn integrated_area(&self) -> f64 {
         if self.face_info.is_empty() || self.face_boundaries.len() != self.face_info.len() {
             return self.area.abs();
@@ -216,7 +249,11 @@ impl Mesh {
         self.face_info
             .iter()
             .zip(&self.face_boundaries)
-            .filter(|(face, boundary)| face.normal.is_none() || !boundary.curved_trims.is_empty())
+            .filter(|(face, boundary)| {
+                face.normal.is_none()
+                    || !boundary.kernel_plane
+                    || !boundary.curved_trims.is_empty()
+            })
             .map(|(face, _)| face.area.abs())
             .sum()
     }
