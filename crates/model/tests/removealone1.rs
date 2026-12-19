@@ -1139,7 +1139,9 @@ fn controls_copy_unqualified_and_recessed_shell() {
         }
     }
 
-    // Control 2: Unqualified pick under a PRESENT repeat still fails (symmetric guarantee).
+    // Control 2: Unqualified pick under a PRESENT repeat still fails (symmetric guarantee; e.g.
+    // an older file saved with an unqualified pick under a repeat — `wrap_body` itself now writes
+    // `instance 0` per N-472 R(a), so restore the pre-repeat unqualified pick to test open/build).
     for (orig, rep, feat) in [
         (Original::Boss, RepeatSpec::Linear1D, Feature::Chamfer),
         (Original::WholeBody, RepeatSpec::Mirror, Feature::Hole),
@@ -1148,7 +1150,16 @@ fn controls_copy_unqualified_and_recessed_shell() {
         let mut doc = Document::new();
         let g = make_original(&mut doc, &mut engine, orig);
         let built = add_feature(&mut doc, &mut engine, g.orig_id, orig, feat, g.edge_pt, g.face_pt, g.face_normal);
+        let saved_unqual: Vec<(ItemId, Vec<Option<solid_engine::PickName>>)> = doc
+            .items()
+            .iter()
+            .filter(|i| !i.pick_names.is_empty())
+            .map(|i| (i.id, i.pick_names.clone()))
+            .collect();
         doc.wrap_body(g.orig_id, |d| Some(add_repeat(d, g.orig_id, orig, rep))).unwrap();
+        for (id, picks) in saved_unqual {
+            doc.set_pick_names(id, picks);
+        }
         let hb = doc.build_history(built.root, &mut engine, &|| false).unwrap();
         assert!(
             hb.rows.values().any(|r| r.reason().is_some_and(|m| m.contains("is gone"))),
