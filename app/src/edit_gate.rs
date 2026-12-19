@@ -208,6 +208,15 @@ impl App {
     /// change a sketch whose support is unchecked. True when refused.
     pub(crate) fn refuse_unchecked_edit(&mut self, cx: &mut Cx, input: Input) -> bool {
         let Some(words) = self.s.edit_refusal(input) else { return false };
+        // The gate refuses the text of the field the input would have taken: a refused draft
+        // keeps its visit (law U (e)).
+        use crate::panel_text::{Answer, COPY_FIELDS, SIZE_FIELD};
+        let fields = match input {
+            Input::TypedSize | Input::Picks => SIZE_FIELD,
+            Input::Command(SketchCommand::ApplyPattern(_)) => COPY_FIELDS,
+            _ => &[],
+        };
+        self.answer_fields(cx, fields, Answer::Refused);
         self.status(cx, &words);
         true
     }

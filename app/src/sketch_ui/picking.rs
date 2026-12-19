@@ -309,6 +309,10 @@ impl App {
             PickCommand::Relation(relation) => self.s.constrain_picked(relation),
         };
         let edited = self.s.doc.revision() != revision;
+        // A command that reads the size answers for it: made, or refused with why (law U (e)).
+        if matches!(command, PickCommand::Fillet | PickCommand::Copy(_)) && command.pattern().is_none() {
+            self.answer_fields(cx, SIZE, if edited { Answer::Took } else { Answer::Refused });
+        }
         let e = self.s.editor.as_mut().unwrap();
         if !edited || command.immediate() {
             if command.pattern().is_none() { e.pending_copy = None; }

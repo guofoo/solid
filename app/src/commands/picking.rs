@@ -1,6 +1,7 @@
 //! Collect feature operands before handing the existing command worker a request.
 use super::*;
 use crate::finish::Obstacle;
+use crate::panel_text::{Answer, PICK_FORM_FIELDS as FORM_FIELDS};
 use patterns::{PatternStart, PatternTool};
 use solid_viewport::Part;
 
@@ -514,8 +515,10 @@ impl App {
         }
         let Some(pick) = self.s.feature_pick.take() else { return false; };
         if self.s.inputs().rows().is_empty() && self.s.inputs().parts().is_empty() && pick.revision == self.s.doc.revision() {
-            // Nothing picked yet: the tool asks once for its first pick and stays open.
+            // Nothing picked yet: the tool asks once for its first pick and stays open; the
+            // form has not taken its text (law U (e)).
             self.s.feature_pick = Some(pick);
+            self.answer_fields(cx, FORM_FIELDS, Answer::Refused);
             self.status(cx, &pick.tool.next_pick_words(&self.s));
             return true;
         }
@@ -540,8 +543,10 @@ impl App {
         let message = self.start_picked_feature(pick.tool, &value, &count, axis_click);
         if self.s.pending_feature_name().is_none() && !self.s.pattern_waiting() {
             self.s.feature_pick = Some(pick);
+            self.answer_fields(cx, FORM_FIELDS, Answer::Refused);
             self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));
         } else {
+            self.answer_fields(cx, FORM_FIELDS, Answer::Took);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             self.status(cx, &message);
         }

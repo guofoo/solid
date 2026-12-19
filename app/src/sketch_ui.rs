@@ -1,6 +1,7 @@
 //! The window adapter for the sketch tools. A pointer move remeshes only the rubber band.
 use super::*;
 pub(crate) mod picking;
+use crate::panel_text::{Answer, SIZE_FIELD as SIZE};
 use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
@@ -240,6 +241,11 @@ impl App {
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
         if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) && self.s.doc.revision() == revision {
+            // A Fillet or a copy that read a size and made nothing refused it (law U (e)).
+            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_))
+                && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty() {
+                self.answer_fields(cx, SIZE, Answer::Refused);
+            }
             if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) {
                 self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 self.refresh_sketches(cx);
@@ -249,6 +255,7 @@ impl App {
             return;
         }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+        self.answer_fields(cx, SIZE, Answer::Took);
         if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
@@ -858,6 +865,8 @@ impl App {
             e.drawing.set_field("");
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
+        // Text it cannot read makes nothing and says why: the draft keeps its visit (law U (e)).
+        self.answer_fields(cx, SIZE, if cleared { Answer::Took } else { Answer::Refused });
         self.drawing_effect(cx, effect);
     }
 

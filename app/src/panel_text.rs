@@ -45,6 +45,12 @@ pub(crate) const UNHELD: [LiveId; 15] = [
     live_id!(rot_x), live_id!(rot_y), live_id!(rot_z),
 ];
 
+/// The fields of `UNHELD` by form, for the forms' answers (`answer_fields`).
+pub(crate) const SIZE_FIELD: &[LiveId] = &[live_id!(sketch_size)];
+pub(crate) const PICK_FORM_FIELDS: &[LiveId] = &[live_id!(feature_pick_value), live_id!(feature_pick_count)];
+pub(crate) const COPY_FIELDS: &[LiveId] = &[live_id!(copy_count), live_id!(copy_spacing), live_id!(copy_direction),
+    live_id!(copy_second_count), live_id!(copy_second_spacing)];
+
 const ROW_0: LiveId = live_id!(param0);
 const BOTH: LiveId = live_id!(both_sides);
 const REVERSE: LiveId = live_id!(reverse_direction);
@@ -150,6 +156,30 @@ pub(crate) struct PanelText {
     solved: Option<SolvedOutline>,
     /// Law U: the field of `texts` whose visit the door has opened (`open_panel_visit`).
     visit: std::cell::Cell<Option<LiveId>>,
+    /// Law U (e) for the fields of `UNHELD` (N-457, fieldundo1 round 4): each field whose text a
+    /// form's exit refused, with the text it refused. The field keeps its visit, wherever the
+    /// focus went, until an exit takes the text (`answer_fields`), the app gives the field
+    /// another text (a form that closes and opens again, `publish_panel_text`) or another
+    /// binding: the door holds the visit only while the field still reads the refused text.
+    refused: std::cell::RefCell<HashMap<LiveId, String>>,
+}
+
+/// What a form's exit did with the text of its fields (law U (b), (e)). Every exit of a form
+/// whose fields the panel's texts may not hold answers with one of these (`answer_fields`):
+/// `tests::sources` holds that each function reading such a field's text either answers or
+/// is named there as one that applies nothing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Answer {
+    /// The form used the text: the visit ends (law U (b)).
+    Took,
+    /// The form refused the text and said why: the refused draft is the same visit and keeps
+    /// its history, wherever the focus went (law U (e)).
+    Refused,
+    /// The form found nothing to change: it has taken the text and the visit ends (law U (b),
+    /// ruled 2026-12-19).
+    Unchanged,
+    /// The form closed: a draft it refused goes with it, and the visit ends.
+    Closed,
 }
 
 /// Law U: a field's Undo and Redo reach only what was typed in the present visit of the
@@ -342,15 +372,20 @@ impl App {
             return;
         }
         // Law U (g): a field the texts do not hold begins its visit with an empty history too,
-        // and a text waiting in its form stays. No refusal hands such a field the focus back:
-        // a refused Apply leaves the focus in it (the same visit), a refused Return lets it go
-        // as Return does and refuses with a sentence alone, so there is no exception here.
+        // and a text waiting in its form stays. A refused Return lets the focus go as every
+        // Return does, a press on a form's button takes it: a refused draft keeps its visit by
+        // what its form answered (`answer_fields`), not by where the focus went.
         for key in UNHELD {
             let input = self.ui.text_input(cx, &[key]);
             if !cx.has_key_focus(input.area()) { continue; }
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
-                break_history(cx, &input);
+                // Law U (e): a draft its form refused, still in the field, is the same visit.
+                let refused = text.refused.borrow().get(&key).is_some_and(|draft| *draft == input.text());
+                if !refused {
+                    text.refused.borrow_mut().remove(&key);
+                    break_history(cx, &input);
+                }
             }
             return;
         }
@@ -424,6 +459,34 @@ impl App {
         }
         if rebound || input.text() != value {
             input.set_text(cx, value);
+            self.s.panel_text.refused.borrow_mut().remove(&path[0]);
+        }
+    }
+
+    /// A form's exit answers for the text of its fields (law U (b), (e)). A refusal keeps each
+    /// field's visit: a field of the texts holds its draft as edited; another is remembered
+    /// with the text it refused, for the door. A take, an exit that found nothing to change, or
+    /// the form closing ends the visit: the field's history is emptied and nothing typed before can come back.
+    pub(crate) fn answer_fields(&self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
+        let text = &self.s.panel_text;
+        for &key in keys {
+            let input = self.ui.text_input(cx, &[key]);
+            match answer {
+                Answer::Refused => {
+                    if !text.texts.contains_key(&key) { text.refused.borrow_mut().insert(key, input.text()); }
+                }
+                Answer::Took | Answer::Closed => {
+                    // A field of the texts is ended by its own commit (`end_panel_input`).
+                    if !text.texts.contains_key(&key) {
+                        text.refused.borrow_mut().remove(&key);
+                        break_history(cx, &input);
+                    }
+                }
+                Answer::Unchanged => {
+                    text.refused.borrow_mut().remove(&key);
+                    self.end_panel_input(cx, key);
+                }
+            }
         }
     }
 

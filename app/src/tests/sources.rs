@@ -503,6 +503,89 @@ fn every_text_field_is_published_or_in_the_door_list() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Law U (e) and (b) in the fields of `panel_text::UNHELD` (N-457, fieldundo1 round 4): a form's exit
+/// answers for its fields' text through `answer_fields` (took, refused, nothing to change), so
+/// that a refused draft keeps its visit wherever the focus went. A new refusing exit must not be
+/// forgettable: every function of the app's code that reads the text of one of these fields
+/// (`.text()` or `.returned(` beside the field's id) answers in its body, or is named below with
+/// what it does instead. A new reader fails here until it answers or is named.
+#[test]
+fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
+    const NAMED: &[(&str, &str)] = &[
+        ("feature_pick_actions", "routes Return and the buttons to apply_feature_pick_with_axis, which answers"),
+        ("second_direction", "a reading for pattern_fields_answer, whose caller apply_pattern_fields answers"),
+        ("pattern_fields_answer", "returns the answer that apply_pattern_fields gives"),
+        ("sketch_pattern_actions", "routes Apply and Return to apply_pattern_fields; the gate answers its own refusal"),
+        ("open_sketch_copy", "a copy with a size: sketch_command answers for it when it makes nothing"),
+        ("key_input", "the gate asks whether a size is typed; refuse_unchecked_edit answers"),
+        ("sketch_key", "Return from anywhere hands the size to size_returned, which answers"),
+        ("size_action", "routes the field's Return to size_returned, apply_sketch_picks or sketch_command, which answer"),
+        ("drawing_cue", "the cue shows what the size makes next; it applies nothing"),
+        ("viewport_actions", "a click on the drawing reads the size as its Return, through the drawing"),
+        ("open_copy_directions", "the Direction menu reads the field to mark the shown choice"),
+        ("sketch_omission", "Save asks whether the bar holds a size"),
+        ("enter_form", "Save gives a form back its last applied texts (set_text empties the history)"),
+        ("sync_pattern_fields", "gives the row's fields the pattern's settings"),
+        ("complete_sketch_pick", "asks whether Offset waits for a distance"),
+    ];
+    let unheld = ["sketch_size", "feature_pick_value", "feature_pick_count", "conflict_name", "copy_count",
+        "copy_spacing", "copy_direction", "copy_second_count", "copy_second_spacing"];
+    // The door's list is these and the placement of an attached sketch, which no form applies
+    // (disabled): a field added to the list is added here too.
+    let placement = ["pos_x", "pos_y", "pos_z", "rot_x", "rot_y", "rot_z"];
+    let mut listed: Vec<_> = unheld.iter().chain(&placement).map(|f| makepad_widgets::LiveId::from_str(f)).collect();
+    let mut door: Vec<_> = crate::panel_text::UNHELD.to_vec();
+    listed.sort();
+    door.sort();
+    assert_eq!(listed, door, "the fields read here are the door's list but the placement");
+    let mut readers = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let relative = path.strip_prefix(root()).unwrap().to_string_lossy().into_owned();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if relative.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let mut compact = code.split_whitespace().collect::<Vec<_>>().join(" ");
+        // A test module written in the file is left out.
+        while let Some(at) = compact.find("#[cfg(test)] mod ") {
+            let Some(open) = compact[at..].find(['{', ';']).map(|i| at + i) else { break };
+            let mut end = open + 1;
+            if compact[open..].starts_with('{') {
+                let mut depth = 0;
+                for (i, c) in compact[open..].char_indices() {
+                    if c == '{' { depth += 1; }
+                    if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+                }
+            }
+            compact.replace_range(at..end, "");
+        }
+        // Each function's body, from its `fn` to the brace that closes it.
+        for (at, _) in compact.match_indices("fn ") {
+            if at > 0 && compact[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') { continue; }
+            let rest = &compact[at + 3..];
+            let fname: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            let Some(open) = rest.find('{') else { continue };
+            if rest[..open].contains(';') { continue; }
+            let mut depth = 0;
+            let mut end = rest.len();
+            for (i, c) in rest[open..].char_indices() {
+                if c == '{' { depth += 1; }
+                if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+            }
+            let body = &rest[open..end];
+            let names_field = unheld.iter().any(|f| body.contains(&format!("ids!({f})")) || body.contains(&format!("live_id!({f})")));
+            let reads = body.contains(".text()") || body.contains(".returned(");
+            // A function within another is read with it; the outer one is judged.
+            if names_field && reads && !body.contains("answer_fields(") {
+                readers.push((relative.clone(), fname));
+            }
+        }
+    }
+    let unknown: Vec<_> = readers.iter().filter(|(_, f)| !NAMED.iter().any(|(n, _)| n == f)).collect();
+    assert!(unknown.is_empty(), "these read the text of a field outside the panel and neither answer through answer_fields nor are named: {unknown:?}");
+    let stale: Vec<_> = NAMED.iter().filter(|(n, _)| !readers.iter().any(|(_, f)| f == n)).collect();
+    assert!(stale.is_empty(), "named here but no longer a reader that does not answer: {stale:?}");
+}
+
 /// N-382. One private maker, called on creation, by the checked transition
 /// and by the single fixture constructor. A second literal anywhere fails.
 #[test]
