@@ -991,6 +991,8 @@ impl DeferredInput {
         self.queue.iter().any(|item| matches!(item, After::Close(_) | After::RemoteQuit))
     }
 
+    pub(crate) fn backlog(&self) -> usize { self.queue.len() }
+
     pub(crate) fn queued_inputs(&self) -> usize {
         self.queue.iter().filter(|item| matches!(item,
             After::Event(_) | After::TextAction(..) | After::Focus(_)

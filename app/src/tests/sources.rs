@@ -337,3 +337,5 @@ fn the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input() {
         assert!(filter.contains(&format!("Event::{kind}(")), "unclassified solve input {kind}");
     }
 }
+
+pub(crate) mod senders;

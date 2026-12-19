@@ -578,3 +578,5 @@ fn close_and_quit_wait_for_the_answer() {
         }
     }
 }
+
+mod senders;

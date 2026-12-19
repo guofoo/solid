@@ -72,7 +72,7 @@ fn row(w: &mut Win) {
     let at = name_area(w).rect(&w.cx).center();
     w.touch(at, false);
 }
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 struct Reading {
     value: Option<String>,
     size: String,
@@ -156,7 +156,7 @@ fn want(
         ends,
     }
 }
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 struct Seen {
     screen: Vec<Reading>,
     disk: Vec<(u32, f64)>,
@@ -168,7 +168,7 @@ fn expected(r: Reading, disk: Vec<(u32, f64)>) -> Seen {
     }
 }
 type Range = (usize, usize);
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 struct Carets {
     // Distinguish focus on unnamed panel backgrounds as well.
     focus_rect: Option<(DVec2, DVec2)>,
@@ -189,6 +189,7 @@ fn carets(w: &Win) -> Carets {
         value: w.value_key().map(selection),
     }
 }
+#[derive(Clone)]
 struct Trial(Seen, Vec<u8>, Vec<Carets>);
 
 const WAIT: &str = "Solving sketch — click not taken, please click again.";
