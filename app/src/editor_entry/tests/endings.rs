@@ -108,6 +108,11 @@ fn deliver(app: &mut App, cx: &mut Cx, reply: Reply, action: &str, live: bool, w
                     app.field_answer(cx, "The body changed. Pick a flat face again.");
                     "The body changed. Pick a flat face again."
                 }
+                "hidden_row_answer" => {
+                    let (id, heading) = app.s.doc.roots().into_iter().find_map(|row| app.s.hidden_part(row.id)).unwrap();
+                    app.hidden_row_answer(cx, id, &heading);
+                    "Show Mount to select its rows"
+                }
                 "cue_status" => {
                     app.cue_status(cx, "Orbited view".into(), None);
                     "Orbited view"
@@ -192,6 +197,12 @@ fn cell(reason: End, reply: Reply, before: bool, fit: Option<&mut Fit>) {
         reentry::hold(&mut app, &mut cx, true);
         request(&mut app, &mut cx, Toolbar, 2, 1);
         (cx, app)
+    } else if matches!(reply, Reply::Writer("hidden_row_answer")) {
+        let mut doc = Document::from_json(GUIDE).unwrap();
+        let id = doc.add(ShapeKind::Box);
+        assert!(doc.rename_part(id, "Mount"));
+        doc.set_visible(id, false);
+        pending_with(doc)
     } else {
         pending()
     };
@@ -257,7 +268,8 @@ fn every_end_with_every_bar_reply() {
         }
     }
     eprintln!("E replies {count}, {} red", faults.len());
-    assert_eq!(count, 190);
+    assert_eq!(kinds.len(), 20);
+    assert_eq!(count, End::ALL.len() * kinds.len() * 2);
     assert!(faults.is_empty(), "{faults:?}");
 }
 
@@ -285,7 +297,7 @@ impl Fit {
     fn check(&mut self, app: &App, cx: &mut Cx, reply: &str, end: &str) {
         let parts = crate::refresh::tests::status_pieces(app);
         let file = reply.starts_with("Saved ");
-        let row = ["Box 1", "Sketch 1", "Base", "Hole 1", "Fillet 1"].into_iter().find(|name| reply.contains(name));
+        let row = ["Box 1", "Sketch 1", "Base", "Hole 1", "Fillet 1", "Mount"].into_iter().find(|name| reply.contains(name));
         let (old, variants) = if file {
             (reply, [60, 159, 181, 204, 260].map(saved).to_vec())
         } else if let Some(name) = row {
@@ -339,7 +351,9 @@ fn every_end_as_shown() {
         }
     }
     eprintln!("E fit {} from {count}, {} red", fit.count, fit.red.len());
-    assert_eq!((count, fit.count), (190, 1495));
+    assert_eq!(count, End::ALL.len() * replies().len() * 2);
+    // Original fits plus seven variants before the end and two heading lengths after each end.
+    assert_eq!(fit.count, 1495 + (7 + 2 * End::ALL.len()) * WIDTHS.len());
     assert!(fit.red.is_empty(), "{}", fit.red.join("\n"));
 }
 
