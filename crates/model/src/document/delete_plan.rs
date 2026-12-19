@@ -626,7 +626,12 @@ impl Document {
             let slot = work.items.iter_mut().find(|i| i.id == item.id).unwrap();
             slot.kind = item.kind;
         }
-        work.take_rows_out(super::Removal::Delete(&gone));
+        work.remember_removed_names(&gone);
+        work.items.retain_mut(|item| {
+            if gone.contains(&item.id) { return false; }
+            if let Kind::Combine { inputs, .. } = &mut item.kind { inputs.retain(|id| !gone.contains(id)); }
+            true
+        });
         work.structure_changed();
         // What stays keeps its place in the world: a row that was inside a part and now stands on
         // its own takes the pose it had.

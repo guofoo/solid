@@ -1103,13 +1103,13 @@ fn controls_copy_unqualified_and_recessed_shell() {
 
     // Control 1: Pick on a COPY still asks in Delete and still fails with exact sentence on removal.
     let copy_cases: &[(Original, RepeatSpec, Feature, &str, &str)] = &[
-        (Original::Boss, RepeatSpec::Linear1D, Feature::Chamfer, "Chamfer 1", "Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement."),
-        (Original::Boss, RepeatSpec::Linear2D, Feature::Hole, "Hole 1", "Hole 1: the end of Extrude 2, the copy in row 2, column 2 of Linear Pattern 1 (removed) is gone. The saved pick needs a replacement."),
-        (Original::Boss, RepeatSpec::Mirror, Feature::UpToFace, "Cut 1", "Up to Face: the end of Extrude 2, the copy of Mirror 1 (removed) is gone. Pick a flat face and set End to Up to Face again."),
-        (Original::Pocket, RepeatSpec::Circular, Feature::Fillet, "Fillet 1", "Fillet 1: edge at Extrude 1 end / Extrude 2, copy 2 of Circular Pattern 1 (removed) Line 2 is gone. The saved pick needs a replacement."),
-        (Original::Hole, RepeatSpec::Linear1D, Feature::SketchExtrude, "Sketch 2", "Sketch 2: the floor of Hole 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face."),
-        (Original::WholeBody, RepeatSpec::Mirror, Feature::Shell, "Shell 1", "Shell 1: the end of Extrude 1, the copy of Mirror 1 (removed) is gone. The saved pick needs a replacement."),
-        (Original::WholeBody, RepeatSpec::Circular, Feature::Plane, "Plane 1", "Plane 1: the end of Extrude 1, copy 2 of Circular Pattern 1 (removed) is gone. Pick a flat face."),
+        (Original::Boss, RepeatSpec::Linear1D, Feature::Chamfer, "Chamfer 1", "Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."),
+        (Original::Boss, RepeatSpec::Linear2D, Feature::Hole, "Hole 1", "Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."),
+        (Original::Boss, RepeatSpec::Mirror, Feature::UpToFace, "Cut 1", "Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."),
+        (Original::Pocket, RepeatSpec::Circular, Feature::Fillet, "Fillet 1", "Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."),
+        (Original::Hole, RepeatSpec::Linear1D, Feature::SketchExtrude, "Sketch 2", "Sketch 2: the floor of Hole 1 is gone. Pick a flat face."),
+        (Original::WholeBody, RepeatSpec::Mirror, Feature::Shell, "Shell 1", "Shell 1: the end of Extrude 1 is gone. The saved pick needs a replacement."),
+        (Original::WholeBody, RepeatSpec::Circular, Feature::Plane, "Plane 1", "Plane 1: the end of Extrude 1 is gone. Pick a flat face."),
     ];
     for &(orig, rep, feat, expected_dep, expected_err) in copy_cases {
         let ctx = format!("ctrl_copy/{orig:?}/{rep:?}/{feat:?}");

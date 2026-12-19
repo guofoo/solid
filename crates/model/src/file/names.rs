@@ -1,23 +1,8 @@
 //! File version 13. Persist document IDs and generating roles, never kernel indices.
 use super::{quoted, Kind, Value};
-use solid_engine::{PickName, RepeatKind, RepeatName, SurfaceName};
-use std::collections::{HashMap, HashSet};
+use solid_engine::{PickName, SurfaceName};
 
 pub(super) const SINCE: u64 = 13;
-
-// File spellings are independent of enum discriminants. Read and write
-// use the same closed list, including the unnumbered fallback. Adding a
-// repeat kind still requires a new document version (N-418).
-fn repeat_key(kind: RepeatKind) -> &'static str {
-    match kind {
-        RepeatKind::Uncounted => "uncounted",
-        RepeatKind::Mirror => "mirror",
-        RepeatKind::LinearRow => "linear_row",
-        RepeatKind::LinearGrid => "linear_grid",
-        RepeatKind::Circular => "circular",
-        RepeatKind::SketchPoints => "sketch_points",
-    }
-}
 
 fn fields(f: &SurfaceName) -> String {
     let mut out = format!(r#""item":{},"role":{}"#, f.item, quoted(&f.role));
@@ -62,12 +47,6 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
                     format!(r#","removed_owners":[{}]"#,pairs.join(","))
                 };
-                let repeats = if n.removed_repeats.is_empty() { String::new() } else {
-                    let entries = n.removed_repeats.iter().map(|(id, repeat)| {
-                        format!("[{id},{},{}]", quoted(&repeat.label), quoted(repeat_key(repeat.kind)))
-                    }).collect::<Vec<_>>();
-                    format!(r#","removed_repeats":[{}]"#, entries.join(","))
-                };
                 let centre = if n.is_centred() { r#","centred":true"# } else { "" };
                 let distance=n.edge_distance().map(|v|format!(r#","edge_distance":{v:?}"#)).unwrap_or_default();
                 let anchor = n.anchor().map(|p|format!(r#","anchor":{p:?}"#)).unwrap_or_default();
@@ -100,7 +79,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{repeats}{distance}{centre}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{distance}{centre}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -144,61 +123,6 @@ fn read_surface(v: &Value) -> Option<SurfaceName> {
         face.parents.extend(pending.into_iter().map(|(p, _)| p));
     }
     Some(face)
-}
-
-/// N-421. Read the optional words only once the picks, including their
-/// ends, and the live rows are known. No error here can discard a pick.
-pub(super) fn read_removed_repeats(
-    entry: &Value,
-    item: &mut super::Item,
-    live: &HashMap<u64, usize>,
-    notes: &mut Vec<String>,
-) {
-    if item.pick_names.is_empty() { return; }
-    let Some(raw) = entry.get("pick_names").and_then(Value::as_arr) else { return };
-    let mut omitted = false;
-    for (value, pick) in raw.iter().zip(&mut item.pick_names) {
-        let Some(pick) = pick else { continue };
-        let Some(records) = value.get("removed_repeats") else { continue };
-        let Some(entries) = records.as_arr() else {
-            omitted = true;
-            continue;
-        };
-        let slots: HashSet<_> = crate::document::repeat_slots(pick).collect();
-        let mut seen = HashSet::new();
-        for entry in entries {
-            // Even a bare ID or a list of the wrong length counts (N-435).
-            let fields = entry.as_arr();
-            let Some(id) = fields.and_then(|list| list.first()).unwrap_or(entry).as_u64() else {
-                omitted = true;
-                continue;
-            };
-            // Neither entry can speak for a repeated id, in either order.
-            if !seen.insert(id) {
-                pick.removed_repeats.remove(&id);
-                omitted = true;
-                continue;
-            }
-            let Some([_, label, key]) = fields else {
-                omitted = true;
-                continue;
-            };
-            let kind = RepeatKind::ALL.into_iter().find(|&k| Some(repeat_key(k)) == key.as_str());
-            let (Some(label), Some(kind)) = (label.as_str(), kind) else {
-                omitted = true;
-                continue;
-            };
-            if live.contains_key(&id) || !slots.contains(&id)
-                || pick.removed_owners.get(&id).map(String::as_str) != Some(label) {
-                omitted = true;
-                continue;
-            }
-            pick.removed_repeats.insert(id, RepeatName { label: label.to_owned(), kind });
-        }
-    }
-    if omitted {
-        notes.push(format!("{} has a removed repeat record that could not be used. Save will leave it out", item.name));
-    }
 }
 
 pub(super) fn read(
@@ -364,7 +288,8 @@ pub(super) fn read(
 
 /// Earlier version-13 extrusions named a cap without identifying its island.
 /// The single-outline case has one possible owner; ambiguous old picks retain their point.
-pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &HashMap<u64, usize>, notes: &mut Vec<String>) {
+pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::collections::HashMap<u64, usize>, notes: &mut Vec<String>) {
+    use std::collections::HashMap;
     let owners: HashMap<_, _> = items.iter().filter_map(|item| {
         let Kind::Extrude { sketch, .. } = item.kind else { return None };
         let Kind::Sketch(sketch) = &items[*indices.get(&sketch)?].kind else { return None };

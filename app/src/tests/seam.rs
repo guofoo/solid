@@ -61,7 +61,7 @@ fn forbidden(path: &str, field: &str, next: &str, line: &str) -> bool {
     match field {
         "face_of" | "edge_of" => !DRAWING_MEMBERSHIP.iter().any(|&(file, _)| path == file),
         "face_info" | "edge_info" | "face_names" | "edge_names" | "captured" | "named_root"
-        | "role" | "parents" | "curve_labels" | "removed_owners" | "removed_repeats" => true,
+        | "role" | "parents" | "curve_labels" | "removed_owners" => true,
         "faces" | "ends" => !next.starts_with('('),
         "description" => {
             let method = next.strip_prefix('.').map(|suffix| identifier(suffix).0);
@@ -254,7 +254,7 @@ fn the_guard_distinguishes_lookup_and_parsing_from_drawing_and_display_text() {
     let path = "app/src/picks.rs";
     for code in [
         "mesh.face_info[face]", "mesh . edge_names .get(edge)", "body.mesh\n    .named_root",
-        "name.removed_repeats.get(&id)", "name.faces[0].parents", "surface.role.strip_prefix(\"instance \")",
+        "name.faces[0].parents", "surface.role.strip_prefix(\"instance \")",
         "name.description\n    .split_once(\" of \")", "mesh.captured.clone()",
     ] {
         assert!(!violations(path, code).is_empty(), "{code}");

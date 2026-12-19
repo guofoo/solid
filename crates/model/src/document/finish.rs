@@ -300,7 +300,8 @@ impl Document {
         }).collect();
         let shown = self.shown_names();
         self.record();
-        self.take_rows_out(super::Removal::Splice { row: id, source });
+        self.remember_removed_names(&[id].into_iter().collect());
+        self.items.retain(|item| item.id != source);
         if let Some((id, pose)) = released_sketch {
             let sketch = self.items.iter_mut().find(|i| i.id == id).expect("a rib or a sketch hole owns its sketch");
             (sketch.position, sketch.rotation) = pose;

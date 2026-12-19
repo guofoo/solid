@@ -296,10 +296,6 @@ impl Document {
     }
 
     fn round_edge_description(&self, name: &PickName) -> String {
-        // Only a recorded copy needs the full edge in place of the live rim.
-        if !name.removed_repeats.is_empty() {
-            return self.pick_description(name);
-        }
         for face in &name.faces {
             let Some(item) = self.item(face.item) else { continue };
             let label = || face.copy_label(&item.name, |id| self.repeat_name(id));

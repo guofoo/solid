@@ -1,6 +1,5 @@
-//! When a repeat leaves, its name and kind keep the live words current.
-//! The description stays as it was picked or read from an earlier file (N-512).
-//! A missing repeat without a record leaves its copy out of the displayed words.
+//! The file keeps the picked words. Live descriptions can still name an absent
+//! owner, but a copy belongs only to a repeat still in the document (N-532).
 //!
 //! The table: the closed list of ways a repeat leaves with such a pick staying ([`Way`]), by every
 //! kind of row that holds a saved pick ([`Holder`]), by two repeats (a grid of 2 by 2 and a kept
@@ -186,10 +185,10 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the grid");
-        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)",
+        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1 edge (Line 2 / end)",
             "Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)", &before, Way::RemoveFeature);
     }
-    // Finding 2: a repeat renamed since the pick is called by its name at the removal.
+    // Finding 2: a renamed repeat vanishes from the live words when removed.
     {
         let cell = "review BP finding 2, renamed row";
         let mut d = Document::from_json(RENAME).unwrap();
@@ -198,7 +197,7 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the row");
-        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall",
+        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4 wall",
             PICKED_RIM, &before, Way::RemoveFeature);
     }
     // An earlier writer left the old number in the file. The rows that
@@ -286,7 +285,7 @@ fn a_missing_kind_does_not_hide_the_remaining_rows() {
     let old = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 wall";
     let before = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall";
     let renamed = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs wall";
-    let lost = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall";
+    let lost = "edge at Box 1 top / Hole 1 at Point 4 wall";
     for stage in ["opened", "renamed", "removed", "undo", "redo", "reopened"] {
         match stage {
             "opened" => (),
@@ -398,13 +397,14 @@ fn words(repeat: Repeat, edge: bool, label: &str) -> String {
     if edge { format!("Extrude 1, {} edge (Line 2 / end)", repeat.copy(label)) } else { format!("the end of Extrude 1, {}", repeat.copy(label)) }
 }
 
-fn removed_words(repeat: Repeat, holder: Holder, label: &str, way: Way) -> String {
-    let label = format!("{label} (removed)");
+fn removed_words(holder: Holder, way: Way) -> String {
     if way == Way::DeletePart {
         // The Extrude and its sketch left too. No sketch plane remains for the cap.
-        format!("the top of Extrude 1 (removed), {}", repeat.copy(&label))
+        "the top of Extrude 1 (removed)".into()
+    } else if holder.edge() {
+        "Extrude 1 edge (Line 2 / end)".into()
     } else {
-        words(repeat, holder.edge(), &label)
+        "the end of Extrude 1".into()
     }
 }
 
@@ -520,7 +520,7 @@ fn a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder() {
                         gone_with += 1;
                         continue;
                     }
-                    let gone = removed_words(repeat, holder, label, way);
+                    let gone = removed_words(holder, way);
                     after_leaving(&mut t, &cell, &mut d, holder_id, &now, &gone, &picked_words(repeat, holder, saved), &before, way);
                 }
             }
@@ -547,7 +547,7 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 d.rename_row(row, "Stops").unwrap();
                 leave(&mut d, way, row).unwrap();
                 d.end_group();
-                let gone = removed_words(Repeat::Grid, holder, "Stops", way);
+                let gone = removed_words(holder, way);
                 t.eq(&cell, "saved on removal", stored(&d, id), &picked_words(Repeat::Grid, holder, saved));
                 t.eq(&cell, "Properties", shown(&d, id), &gone);
                 t.eq(&cell, "notice", Some(notices(&d)), &failure(holder, &gone, way == Way::DeletePart));
@@ -563,37 +563,6 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
     t.end((3 * 9 + 2) * 3 * 6);
 }
 
-// Tripwire for a command bypassing Removal. The content tests above and the
-// direct primitive test in document.rs cover what happens inside it.
-// This scan misses retain through an alias, Vec::truncate(&mut self.items, 0)
-// and replacement of the vector (self.items = Vec::new()).
-#[test]
-fn only_the_removal_primitive_shortens_the_live_item_list() {
-    use std::{fs, path::Path};
-    fn inspect(path: &Path, sites: &mut Vec<String>) {
-        if path.is_dir() {
-            for entry in fs::read_dir(path).unwrap() { inspect(&entry.unwrap().path(), sites); }
-        } else if path.extension().is_some_and(|ext| ext == "rs") {
-            let source = fs::read_to_string(path).unwrap();
-            let compact: String = source.split_whitespace().collect();
-            for op in ["retain", "remove", "swap_remove", "truncate", "pop", "clear", "drain", "split_off", "splice"] {
-                for _ in compact.match_indices(&format!(".items.{op}")) {
-                    sites.push(format!("{} {op}", path.file_name().unwrap().to_string_lossy()));
-                }
-            }
-        }
-    }
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let mut sites = vec![];
-    inspect(&src.join("document.rs"), &mut sites);
-    inspect(&src.join("document"), &mut sites);
-    sites.sort();
-    // swap_remove extracts one completed sketch from a disposable worker copy.
-    assert_eq!(sites, ["document.rs retain", "document.rs swap_remove"]);
-}
-
-/// A saved sentence may disagree with the records (for instance after a
-/// later rename). Make it disagree even after the last row is gone.
 #[test]
 fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     let mut t = Table { cells: 0, faults: vec![] };
@@ -601,15 +570,15 @@ fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     d.rename_row(1, "Rails East").unwrap();
     d.rename_row(4, "Rails (owner removed) East").unwrap();
     assert!(d.release(4));
-    let one = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
+    let one = "edge at Box 1 top / Hole 1 at Point 4 wall";
     t.eq("first loss", "saved", stored(&d, 5), PICKED_RIM);
     t.eq("first loss", "shown", shown(&d, 5), one);
     d.rename_row(3, "Ports").unwrap();
-    let live = "edge at Box 1 top / Ports at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
+    let live = "edge at Box 1 top / Ports at Point 4 wall";
     t.eq("rename", "shown", shown(&d, 5), live);
     t.eq("rename", "saved", stored(&d, 5), PICKED_RIM);
     assert!(d.release(3));
-    let two = "edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
+    let two = "edge at Box 1 top / Ports (removed) wall";
     t.eq("second loss", "saved", stored(&d, 5), PICKED_RIM);
     t.eq("second loss", "shown", shown(&d, 5), two);
     let mut names = d.item(5).unwrap().pick_names.clone();

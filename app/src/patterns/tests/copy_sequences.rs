@@ -22,8 +22,6 @@ struct Row {
     id: ItemId,
     name: String,
     left: bool,
-    forgotten: bool,
-    kind: &'static str,
     phrase: &'static str,
 }
 
@@ -47,10 +45,10 @@ struct Ledger {
 impl Ledger {
     fn hole(&self) -> String {
         let mut hole = self.rows[1].label();
-        if !self.rows[1].forgotten {
+        if !self.rows[1].left {
             hole.push_str(" at Point 4");
         }
-        for row in self.rows[2..].iter().filter(|row| !row.forgotten) {
+        for row in self.rows[2..].iter().filter(|row| !row.left) {
             hole.push_str(&format!(", {} {}", row.phrase, row.label()));
         }
         hole
@@ -58,26 +56,14 @@ impl Ledger {
 
     fn edge(&self) -> String {
         let mut top = self.rows[0].label();
-        if self.whole && !self.rows[2].forgotten {
+        if self.whole && !self.rows[2].left {
             top.push_str(&format!(", copy 3 of {}", self.rows[2].label()));
         }
         format!("edge at {top} top / {} wall", self.hole())
     }
 
-    // An older writer keeps the owners but loses every departed kind.
-    // A subsequent removal here can supply a new record of its own.
-    fn after_older_save(&self) -> Self {
-        let mut book = self.clone();
-        for row in &mut book.rows[1..] {
-            row.forgotten = row.left;
-        }
-        book
-    }
-
     fn rim(&self) -> String {
-        if self.rows[1..].iter().any(|r| r.left && !r.forgotten) {
-            self.edge()
-        } else if self.rows[1].left {
+        if self.rows[1].left {
             format!("the round rim at {}", self.edge())
         } else {
             format!("the rim of {}", self.hole())
@@ -89,44 +75,37 @@ impl Ledger {
     fn stored(&self, holder: Holder, slot: usize) -> &str {
         match (holder, slot) {
             (Holder::Dimension(_, _), 0) => {
-                assert!(self.whole);
-                "the top of Box 1, copy 3 of Linear Pattern 1"
+                if self.whole {
+                    "the top of Box 1, copy 3 of Linear Pattern 1"
+                } else {
+                    "the top of Box 1"
+                }
             }
             _ => &self.at_pick,
         }
     }
 
     fn support(&self) -> String {
-        assert!(self.whole && self.rows[2].left);
-        if self.rows[2].forgotten {
-            return format!("the top of {}", self.rows[0].label());
+        let mut face = format!("the top of {}", self.rows[0].label());
+        if self.whole && !self.rows[2].left {
+            face.push_str(&format!(", copy 3 of {}", self.rows[2].label()));
         }
-        format!(
-            "the top of {}, copy 3 of {}",
-            self.rows[0].label(),
-            self.rows[2].label()
-        )
+        face
     }
 
     fn failed(&self) -> bool {
         self.rows.iter().any(|r| r.left)
     }
 
-    fn records(&self, repeats: bool, dimension: bool) -> String {
+    fn records(&self, dimension: bool) -> String {
         // All names in this table have the same escaping in Rust debug and JSON.
         let records = |support: bool| {
             let records: Vec<_> = self
                 .rows
                 .iter()
                 .enumerate()
-                .filter(|(i, r)| r.left && (!repeats || *i != 0) && (!support || *i == 0 || (self.whole && *i == 2)))
-                .map(|(_, r)| {
-                    if repeats {
-                        format!("[{},{:?},{:?}]", r.id, r.name, r.kind)
-                    } else {
-                        format!("[{},{:?}]", r.id, r.name)
-                    }
-                })
+                .filter(|(i, r)| r.left && (!support || *i == 0 || (self.whole && *i == 2)))
+                .map(|(_, r)| format!("[{},{:?}]", r.id, r.name))
                 .collect();
             (!records.is_empty()).then(|| format!("[{}]", records.join(",")))
         };
@@ -167,20 +146,18 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
     let mut root = d
         .hole_at_sketch_points(stock, sketch, HoleSpec::default(), 4., None)
         .unwrap();
-    let row = |id, name: &str, kind, phrase| Row {
+    let row = |id, name: &str, phrase| Row {
         id,
         name: name.into(),
-        kind,
         phrase,
         left: false,
-        forgotten: false,
     };
-    let mut rows = vec![row(stock, "Box 1", "", ""), row(root, "Hole 1", "sketch_points", "")];
+    let mut rows = vec![row(stock, "Box 1", ""), row(root, "Hole 1", "")];
     assert_eq!(d.item(root).unwrap().kind.repeat_kind(), RepeatKind::SketchPoints);
     let (mut x, mut z) = (-10., 0.);
     let mut mirrors = 0;
     for &kind in kinds {
-        let (name, key, phrase) = match kind {
+        let (name, phrase) = match kind {
             RepeatKind::LinearRow => {
                 let spacing = if whole { 70. } else { 8. };
                 root = d
@@ -197,7 +174,7 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
                     assert!(d.set_whole_body(root, true));
                 }
                 z += 2. * spacing;
-                ("Linear Pattern 1", "linear_row", "copy 3 of")
+                ("Linear Pattern 1", "copy 3 of")
             }
             RepeatKind::LinearGrid => {
                 root = d
@@ -217,18 +194,18 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
                     .unwrap();
                 x += 18.;
                 z += 8.;
-                ("Linear Pattern 1", "linear_grid", "the copy in row 2, column 2 of")
+                ("Linear Pattern 1", "the copy in row 2, column 2 of")
             }
             RepeatKind::Mirror => {
                 mirrors += 1;
                 if mirrors == 1 {
                     root = d.mirror_with_mode(root, Plane3::Yz, 0., true, false).unwrap();
                     x = -x;
-                    ("Mirror 1", "mirror", "the copy of")
+                    ("Mirror 1", "the copy of")
                 } else {
                     root = d.mirror_with_mode(root, Plane3::Xy, -4., true, false).unwrap();
                     z = -8. - z;
-                    ("Mirror 2", "mirror", "the copy of")
+                    ("Mirror 2", "the copy of")
                 }
             }
             RepeatKind::Circular => {
@@ -244,12 +221,12 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
                     )
                     .unwrap();
                 x = -x;
-                ("Circular Pattern 1", "circular", "copy 2 of")
+                ("Circular Pattern 1", "copy 2 of")
             }
             RepeatKind::Uncounted | RepeatKind::SketchPoints => unreachable!(),
         };
         assert_eq!(d.item(root).unwrap().kind.repeat_kind(), kind);
-        rows.push(row(root, name, key, phrase));
+        rows.push(row(root, name, phrase));
     }
     let mut engine = MeshEngine::new();
     let body = engine.build(&d.tagged_solid_of(root).unwrap()).unwrap();
@@ -383,22 +360,18 @@ impl Table {
     ) {
         let file = d.to_json();
         files.check(d, &file, holder, book, at, engine);
-        // Compare the entire arrays of every pick on the drawing,
-        // including the absence of a key before a loss.
-        for (key, repeats) in [("removed_owners", false), ("removed_repeats", true)] {
-            let found = file
-                .split(&format!("\"{key}\":"))
-                .skip(1)
-                .map(|s| s.split_inclusive("]]").next().unwrap())
-                .collect::<Vec<_>>()
-                .join("|");
-            self.compare(
-                at,
-                key,
-                &found,
-                &book.records(repeats, matches!(holder, Holder::Dimension(..))),
-            );
-        }
+        let found = file
+            .split("\"removed_owners\":")
+            .skip(1)
+            .map(|s| s.split_inclusive("]]").next().unwrap())
+            .collect::<Vec<_>>()
+            .join("|");
+        self.compare(
+            at,
+            "removed owners",
+            &found,
+            &book.records(matches!(holder, Holder::Dimension(..))),
+        );
         let (id, slot) = match holder {
             Holder::Dimension(id, label) => {
                 let rim = book.rim();
@@ -603,7 +576,7 @@ impl Files {
         for item in d.items() {
             for (slot, name) in item.pick_names.iter().enumerate() {
                 let Some(pick) = name else { continue };
-                if pick.removed_repeats.is_empty() {
+                if pick.removed_owners.is_empty() {
                     continue;
                 }
                 self.described += 1;
@@ -627,37 +600,10 @@ impl Files {
         self.written
             .compare(at, "second save", &std::fs::read_to_string(&path).unwrap(), file);
 
-        let records = book.records(true, matches!(holder, Holder::Dimension(..)));
-        if records.is_empty() {
-            return;
+        if book.failed() {
+            self.returns += 1;
+            read_return(&mut self.returned, &back, holder, book, at, engine);
         }
-        self.returns += 1;
-        let mut old = bytes;
-        for array in records.split('|') {
-            old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
-        }
-        assert!(!old.contains("\"removed_repeats\""));
-        let returned = Document::from_json(&old).unwrap();
-        self.returned.compare(at, "older Save", &returned.to_json(), &old);
-        let older = book.after_older_save();
-        for item in d.items() {
-            for (slot, name) in item.pick_names.iter().enumerate() {
-                let Some(pick) = name else { continue };
-                if pick.removed_repeats.is_empty() {
-                    continue;
-                }
-                let after = returned.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
-                self.returned
-                    .compare(at, "returned description", &after.description, book.stored(holder, slot));
-                let expected = match (holder, slot) {
-                    (Holder::Dimension(_, _), 0) => older.support(),
-                    _ => older.edge(),
-                };
-                self.returned
-                    .compare(at, "shown on return", &returned.pick_description(after), &expected);
-            }
-        }
-        read_return(&mut self.returned, &returned, holder, &older, at, engine);
     }
 
     fn finish(&self) {
@@ -734,22 +680,16 @@ fn an_older_save_drops_only_the_departed_kinds_through_a_rename_and_another_loss
                 row.name = label.into();
                 row.left = true;
                 assert!(d.release(row.id));
-                let mut old = d.to_json();
-                for array in book.records(true, dimension).split('|') {
-                    old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
-                }
-                assert!(!old.contains("\"removed_repeats\""));
-                let mut back = Document::from_json(&old).unwrap();
-                let mut older = book.after_older_save();
+                let mut back = Document::from_json(&d.to_json()).unwrap();
                 let id = book.rows[2].id;
                 back.rename_row(id, "New row name").unwrap();
-                older.rows[2].name = "New row name".into();
-                read_return(&mut t, &back, holder, &older, "rename", &mut engine);
+                book.rows[2].name = "New row name".into();
+                read_return(&mut t, &back, holder, &book, "rename", &mut engine);
                 assert!(back.release(id));
-                older.rows[2].left = true;
-                read_return(&mut t, &back, holder, &older, "later loss", &mut engine);
+                book.rows[2].left = true;
+                read_return(&mut t, &back, holder, &book, "later loss", &mut engine);
                 let twice = Document::from_json(&back.to_json()).unwrap();
-                read_return(&mut t, &twice, holder, &older, "reopened", &mut engine);
+                read_return(&mut t, &twice, holder, &book, "reopened", &mut engine);
             }
         }
     }
@@ -817,14 +757,11 @@ fn an_original_and_a_copy_on_the_same_finish_keep_separate_records() {
     let path = dir.join("pair.solid");
     for (index, target) in [mirror, row].into_iter().enumerate() {
         assert!(d.release(target));
-        let linear = if index == 0 {
-            "Linear Pattern 1"
+        let want = if index == 0 {
+            "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall"
         } else {
-            "Linear Pattern 1 (removed)"
+            "edge at Box 1 top / Hole 1 at Point 4 wall"
         };
-        let first = format!("edge at Box 1 top / Hole 1 at Point 4, copy 3 of {linear} wall");
-        let second =
-            format!("edge at Box 1 top / Hole 1 at Point 4, copy 3 of {linear}, the copy of Mirror 1 (removed) wall");
         d.save(&path).unwrap();
         let before = d.to_json();
         d = Document::open(&path).unwrap();
@@ -833,11 +770,11 @@ fn an_original_and_a_copy_on_the_same_finish_keep_separate_records() {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
         let picks = &d.item(id).unwrap().pick_names;
         assert_eq!(picks.len(), 2);
-        for (slot, want) in [first, second].into_iter().enumerate() {
-            let pick = picks[slot].as_ref().unwrap();
+        for pick in picks {
+            let pick = pick.as_ref().unwrap();
             assert_eq!(d.pick_description(pick), want);
-            assert_eq!(pick.removed_repeats.contains_key(&mirror), slot == 1);
-            assert_eq!(pick.removed_repeats.contains_key(&row), index == 1);
+            assert!(pick.removed_owners.contains_key(&mirror));
+            assert_eq!(pick.removed_owners.contains_key(&row), index == 1);
         }
     }
 }
@@ -849,19 +786,12 @@ fn a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save() {
     let dir = crate::tests::temp_place::TempPlace::new("mirror-side");
     let path = dir.join("support.solid");
     let mut t = Table::default();
-    for (y, side, first, removed, returned) in [
-        (
-            50.,
-            1.,
-            "the top of Box 1, the copy of Mirror 1",
-            "the top of Box 1, the copy of Mirror 1 (removed)",
-            "the top of Box 1",
-        ),
+    for (y, side, first, returned) in [
+        (50., 1., "the top of Box 1, the copy of Mirror 1", "the top of Box 1"),
         (
             -50.,
             -1.,
             "the bottom of Box 1, the copy of Mirror 1",
-            "the bottom of Box 1, the copy of Mirror 1 (removed)",
             "the bottom of Box 1",
         ),
     ] {
@@ -887,9 +817,9 @@ fn a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save() {
         .unwrap();
         for (stage, text, heading) in [
             ("picked", first, first),
-            ("removed", first, removed),
+            ("removed", first, returned),
             ("undo", first, first),
-            ("redo", first, removed),
+            ("redo", first, returned),
             ("returned", first, returned),
         ] {
             let d = &mut state.doc;
@@ -897,12 +827,7 @@ fn a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save() {
                 "removed" => assert!(d.release(mirror)),
                 "undo" => assert!(d.undo()),
                 "redo" => assert!(d.redo()),
-                "returned" => {
-                    let key = r#","removed_repeats":[[2,"Mirror 1","mirror"]]"#;
-                    let bytes = std::fs::read_to_string(&path).unwrap();
-                    assert_eq!(bytes.matches(key).count(), 1);
-                    *d = Document::from_json(&bytes.replace(key, "")).unwrap();
-                }
+                "returned" => *d = Document::open(&path).unwrap(),
                 _ => (),
             }
             let at = format!("Y={y} {stage}");

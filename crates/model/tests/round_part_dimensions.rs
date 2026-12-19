@@ -237,7 +237,7 @@ fn a_dimension_to_a_removed_copy_keeps_the_picked_rim() {
         } else { "Linear Pattern 1" };
         let before = doc.to_json();
         let live = format!("the rim of Hole 1, copy 2 of {label}");
-        let kept = format!("edge at Box 1 top / Hole 1, copy 2 of {label} (removed) wall");
+        let kept = "the rim of Hole 1";
         for stage in ["standing", "removed", "undo", "redo", "reopened"] {
             match stage {
                 "standing" => (),
@@ -251,7 +251,7 @@ fn a_dimension_to_a_removed_copy_keeps_the_picked_rim() {
             let text = doc.sketch_constraint_name(sketch, id).unwrap();
             let why = query(&doc, sketch, &mut engine).sketch_error.as_ref().map(|e| e.message.clone()).unwrap_or_default();
             cells += 2;
-            let want = if standing { &live } else { &kept };
+            let want = if standing { &live } else { kept };
             let expected = format!("Distance Point 1 to the centre of {want} = 9 mm");
             let notice = if standing { String::new() } else { format!("Sketch 1: {kept} is gone.") };
             if text != expected { faults.push(format!("{state}, {stage}: {text:?}, expected {expected:?}")); }

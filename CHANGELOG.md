@@ -583,12 +583,15 @@ two flat end faces are its section caps, as before.
   with it, and a Save writes them again as they are until the face is picked again. The
   window makes its words from the document and says the row and column where it shows a
   pick's words; a Hole on such a copy's end face, saved by v0.34.4, shows none.
+- A pattern or a mirror deleted alone, when a Fillet or Chamfer had its edge on one of its
+  copies: the notice that the pick is gone says the edge without the pattern ("edge at
+  Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if it had been on the original.
 - The block cut by a conical Loft (100 × 40 × 20, the Loft from radius 6 to 4.5 across it)
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**Every sentence about a copy names it as its pick does** (`copysay1`)
+**Hole notices name copies as the selection does** (`copysay1`)
 
 - A Hole row's notices name each copy as the selection names it: a copy along a row or
   around a circle by its number ("Copy 2"), a copy in two directions by its row and column, a
@@ -607,42 +610,6 @@ two flat end faces are its section caps, as before.
   copy turned 120°"). A drill inside a nested
   repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
   Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
-- When a picked copy disappears, the notice and the picked-edge line put
-  “(removed)” beside each missing name. Remove a mirror, rename the pattern
-  inside it “Locating lugs”, then remove the pattern. The Chamfer now says
-  “Hole 1 at Point 4, copy 3 of Locating lugs (removed), the copy of Mirror 1
-  (removed) wall is gone.” A name like “Rails (owner removed) East” stays intact.
-  If you remove the Hole from a pattern of the whole part, the copy still
-  follows a change to the pattern’s name.
-- Remove a 2 × 2 grid from a v0.34.5 file and the pick says “the copy in row 2,
-  column 2 of Linear Pattern 1 (removed)”, even if the file called it “copy 202”.
-  A dimension to a copied bore also names the missing copy. Undo brings the
-  row back. Redo, Save and reopen keep the names. Older versions open the
-  file but warn that saving it will drop the new information about removed copies.
-- The file keeps the description made when you picked the edge or face.
-  Removing a row leaves that sentence alone. Solid uses a separate record
-  to show the missing copy’s place and “(removed)”.
-- An older version can show the original sentence, even after renames or
-  turns. Saving there drops the record. Back here, Solid uses the rows it
-  can still name. “The top of Box 1, the copy of Mirror 1 (removed)”
-  becomes “the top of Box 1”. The sketch still needs a replacement face.
-- If a file has an unusable record about a removed copy, Solid tells you on
-  opening and leaves that record out on Save. The pick and its other records
-  stay. A Chamfer that lost its picked edge still fails, even if a different
-  edge now passes through the same point.
-- **Still open** — On a mirrored copy, a sketch heading can say “top”
-  while the failure detail says “bottom”, or the other way round. The
-  detail names the side before it was mirrored. After you close and
-  reopen the file, the heading can also switch to the opposite side.
-- **Still open** — If someone edits the file by hand and gives a removed
-  repeat a valid kind it never had, Solid trusts that record and can name
-  the wrong copy.
-- **Still open on `main` too** — If the older fields that identify the pick
-  itself are damaged, Solid can still fall back to the stored point or plane.
-  The opening message says so. A different edge can pass through that point.
-- The source check is a tripwire. It catches spellings such as “copy: {n}” and
-  “row: {n}”. It can miss a word and number joined in pieces, a constant, a helper
-  that supplies the word, an ordinal or a plural. The tests check what the notices say.
 
 **Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
 

@@ -411,7 +411,6 @@ impl Document {
     pub fn edge_words(&self, name: Option<&PickName>, point: P3) -> String {
         match name {
             None => format!("the edge through {}, {}, {}", point[0], point[1], point[2]),
-            Some(n) if !n.removed_repeats.is_empty() => self.pick_description(n),
             Some(n) if self.pick_words_now(n).is_some() => n.description.clone(),
             Some(n) => self.saved_pick(n).words(),
         }
@@ -489,7 +488,6 @@ impl Document {
                 }
                 let mut one = PickName::new(vec![face.clone()], String::new());
                 one.removed_owners = end.name.removed_owners.clone();
-                one.removed_repeats = end.name.removed_repeats.clone();
                 // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
                 // no name to give: the face is said along a curve no longer in its sketch, as
                 // the face's curve and the sketch say (N-223).

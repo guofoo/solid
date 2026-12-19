@@ -1,6 +1,6 @@
 //! copysay1, piece (2): a pattern or a mirror removed alone (Delete's "only" answer) leaves the
 //! finish whose pick was on one of its copies failing, and the notice and Properties name that
-//! pick as it was named while the repeat stood, with the repeat said to be removed. The table: a
+//! pick from the surviving rows. The stored description still names the copy. The table: a
 //! Linear Pattern and a Mirror, each repeating as a feature a Hole at a sketch's points 1 and 4
 //! (2 and 3 made and deleted first) on a plate 100 x 100 x 20, by a Fillet and a Chamfer on the
 //! rim of the copy's bore at point 4, by the readings (the row's notice, the words Properties is
@@ -67,10 +67,7 @@ fn a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood() {
             // The repeat removed alone.
             d.delete_rows(&[row], &HashSet::new()).unwrap();
             assert!(d.item(row).is_none() && d.item(f).is_some(), "{cell}: the repeat alone is removed");
-            let removed = match repeat {
-                "Linear Pattern" => "edge at Extrude 1 end / Hole 1 at Point 4, copy 2 of Linear Pattern 1 (removed) wall",
-                _ => "edge at Extrude 1 end / Hole 1 at Point 4, the copy of Mirror 1 (removed) wall",
-            };
+            let removed = "edge at Extrude 1 end / Hole 1 at Point 4 wall";
             let back = Document::from_json(&d.to_json()).unwrap();
             for (doc, again) in [(&d, ""), (&back, ", read back")] {
                 let notice = reasons(doc, f).join(" | ");

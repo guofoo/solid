@@ -15,9 +15,6 @@ pub struct PickName {
     pub faces: Vec<SurfaceName>,
     pub description: String,
     pub removed_owners: std::collections::BTreeMap<u64, String>,
-    /// Non-original instances need the repeat's kind as well as its last
-    /// name. Older documents can have a removed owner without this record.
-    pub removed_repeats: std::collections::BTreeMap<u64, crate::RepeatName>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
     /// A shared generator formerly saved by point. Keep that fallback if its trims change.
@@ -159,12 +156,6 @@ impl SurfaceName {
 }
 
 impl PickName {
-    /// Does the pick name a non-original instance, including a point of a
-    /// Hole or an instance at an end of the edge?
-    pub fn on_copy(&self) -> bool {
-        self.faces.iter().chain(self.ends.iter().flatten()).any(|face| !face.slots().is_empty())
-    }
-
     /// An older file may already have ends on an edge. Only the exact input
     /// distinguishes a split shared generator from an ordinary end-qualified edge.
     pub fn may_need_split_marker(&self) -> bool {
@@ -177,7 +168,6 @@ impl PickName {
             faces,
             description,
             removed_owners: Default::default(),
-            removed_repeats: Default::default(),
             ends: vec![],
             split_junction: false,
             piece_beside: None,

@@ -38,13 +38,6 @@ use solid_engine::{placement_matrix, BoolMode, FacePick, Plane3, Solid};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-/// Repeats named by a pick, including a border or either end of an edge.
-/// SurfaceName::slots walks the parents and leaves out originals.
-pub(crate) fn repeat_slots(pick: &solid_engine::PickName) -> impl Iterator<Item = ItemId> + '_ {
-    pick.faces.iter().chain(pick.ends.iter().flatten())
-        .flat_map(|face| face.slots()).map(|(id, _)| id)
-}
-
 /// Names an item for as long as its document lives. Never reused within a document.
 pub type ItemId = u64;
 
@@ -713,8 +706,8 @@ impl Document {
     /// ([`Document::saved_pick`]): its visible text, or that it was saved with none, and the
     /// mark "(owner removed)" once where an owner is gone (N-223, N-238, N-254).
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        pick.words(|face, curve| self.face_words(pick, face, curve, face_up, None))
-            .unwrap_or_else(|| self.saved_pick(pick).words())
+        let face = |face: &solid_engine::SurfaceName, saved_curve: Option<&str>| self.face_words(pick, face, saved_curve, face_up, None);
+        pick.words(face).unwrap_or_else(|| self.saved_pick(pick).words())
     }
 
     /// What a saved pick holds that words made now cannot give, as two facts (review AL's
@@ -743,7 +736,7 @@ impl Document {
     /// (an owner gone and recorded nowhere): then only the text stored with the pick is known,
     /// and it is of no known form (N-223).
     pub(crate) fn pick_words_now(&self, pick: &solid_engine::PickName) -> Option<String> {
-        pick.words(|face, curve| self.face_words(pick, face, curve, None, None))
+        pick.words(|face, saved_curve| self.face_words(pick, face, saved_curve, None, None))
     }
 
     /// One face's words for a pick's description. A face along a sketch curve its sketch no
@@ -752,11 +745,6 @@ impl Document {
     /// curve and the sketch, never from words (N-223).
     pub(crate) fn face_words(&self, pick: &solid_engine::PickName, face: &solid_engine::SurfaceName, saved_curve: Option<&str>,
         face_up: Option<f64>, absent: Option<&str>) -> Option<solid_engine::FaceWords> {
-        let repeat = |id| {
-            if let Some(live) = self.repeat_name(id) { return Some(live); }
-            let old = pick.removed_repeats.get(&id)?;
-            Some(solid_engine::RepeatName { label: format!("{} (removed)", old.label), kind: old.kind })
-        };
         let owner = self.item(face.item);
         let label = match owner {
             Some(item) => item.name.clone(),
@@ -789,7 +777,7 @@ impl Document {
             let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
             Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
         });
-        Some(solid_engine::FaceWords::new(face, &label, curve, up, repeat))
+        Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| self.repeat_name(repeat)))
     }
 
     /// A repeat's name and its kind (`Kind::repeat_kind`), from which the words for its
@@ -802,54 +790,14 @@ impl Document {
         pick.description = self.pick_description(pick);
     }
 
-    /// Every removal is a splice (the placed child takes the feature's slot)
-    /// or a deletion of a set of rows. Staged commands call this on their own
-    /// document. Undo and Redo exchange complete states, including these words.
-    fn take_rows_out(&mut self, how: Removal<'_>) {
-        let one;
-        let removed = match how {
-            Removal::Splice { row, .. } => {
-                one = HashSet::from([row]);
-                &one
-            }
-            Removal::Delete(rows) => rows,
-        };
-        self.remember_removed_names(removed);
-        self.items.retain_mut(|item| match how {
-            Removal::Splice { source, .. } => item.id != source,
-            Removal::Delete(rows) => {
-                if rows.contains(&item.id) { return false; }
-                if let Kind::Combine { inputs, .. } = &mut item.kind {
-                    inputs.retain(|id| !rows.contains(id));
-                }
-                true
-            }
-        });
-    }
-
-    /// Remember the rows that leave, including a second loss on the same pick.
-    /// The description belongs to the original pick. Only the live wording
-    /// uses these records to name a removed copy (N-512).
     fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
-        let rows: HashMap<_, _> = removed.iter()
-            .filter_map(|&id| self.repeat_name(id).map(|row| (id, row))).collect();
-        for item in &mut self.items {
-            if removed.contains(&item.id) { continue; }
-            for pick in item.pick_names.iter_mut().flatten() {
-                let slots: HashSet<_> = repeat_slots(pick).collect();
-                let mut faces: Vec<_> = pick.faces.iter().chain(pick.ends.iter().flatten()).collect();
-                while let Some(face) = faces.pop() {
-                    faces.extend(&face.parents);
-                    let id = face.item;
-                    let Some(row) = rows.get(&id) else { continue };
-                    pick.removed_owners.insert(id, row.label.clone());
-                    if slots.contains(&id) {
-                        pick.removed_repeats.insert(id, row.clone());
-                    } else {
-                        // A fresh owner entry supersedes even a stale pair.
-                        pick.removed_repeats.remove(&id);
-                    }
-                }
+        let labels: HashMap<_,_> = self.items.iter().filter(|i|removed.contains(&i.id))
+            .map(|i|(i.id,i.name.clone())).collect();
+        for name in self.items.iter_mut().flat_map(|i|i.pick_names.iter_mut().flatten()) {
+            let mut faces: Vec<_> = name.faces.iter().chain(name.ends.iter().flatten()).collect();
+            while let Some(f) = faces.pop() {
+                if let Some(label) = labels.get(&f.item) { name.removed_owners.insert(f.item,label.clone()); }
+                faces.extend(&f.parents);
             }
         }
     }
@@ -1295,7 +1243,16 @@ impl Document {
             return Vec::new();
         }
         self.record();
-        self.take_rows_out(Removal::Delete(&removed));
+        self.remember_removed_names(&removed);
+        self.items.retain_mut(|item| {
+            if removed.contains(&item.id) {
+                return false;
+            }
+            if let Kind::Combine { inputs, .. } = &mut item.kind {
+                inputs.retain(|id| !removed.contains(id));
+            }
+            true
+        });
         self.structure_changed();
         ids.iter().copied().filter(|id| removed.remove(id)).collect()
     }
@@ -2081,44 +2038,4 @@ fn transform_bounds(position: [f64; 3], rotation: [f64; 3], [min, max]: [[f64; 3
 pub enum RowName {
     Heading(ItemId),
     Item(ItemId),
-}
-
-/// The two ways a command can shorten the item list. In a splice the
-/// caller replaces the row with its placed source immediately afterwards.
-#[derive(Clone, Copy)]
-enum Removal<'a> {
-    Splice { row: ItemId, source: ItemId },
-    Delete(&'a HashSet<ItemId>),
-}
-
-/// Exercise the common primitive directly, outside any existing command.
-#[cfg(test)]
-mod a_way_not_yet_written {
-    use super::*;
-    use solid_engine::{Engine, MeshEngine, Outline, Plane};
-
-    #[test]
-    fn a_row_taken_out_by_a_way_not_yet_written_keeps_its_copys_words() {
-        let mut d = Document::new();
-        let s = d.add_sketch_placed(Plane::Xy, [0.; 3], [0.; 3]).unwrap();
-        d.try_sketch_add(s, Outline::Rect { center: [0.; 2], size: [10., 10.] }).unwrap();
-        let stock = d.extrude(s, 20.).unwrap();
-        let row = d.pattern(stock, PatternKind::Linear { axis: Axis::X, spacing: 30., count: 2 }).unwrap();
-        let m = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
-        let mut pick = m.edge_name(m.edge_at([35., 0., 20.]).expect("the copy's edge") as usize).expect("a named edge");
-        pick.description = "words saved long ago".into();
-        let chamfer = d.chamfer(row, 0.5, vec![[35., 0., 20.]]).unwrap();
-        d.set_pick_names(chamfer, vec![Some(pick)]);
-        d.rename_row(row, "Locating lugs").unwrap();
-        d.record();
-        d.take_rows_out(Removal::Delete(&HashSet::from([row])));
-        for item in &mut d.items {
-            for input in item.input_ids_mut() { if *input == row { *input = stock; } }
-        }
-        d.structure_changed();
-        assert!(d.item(row).is_none());
-        let kept = d.item(chamfer).unwrap().pick_names[0].as_ref().unwrap();
-        assert_eq!(kept.description, "words saved long ago");
-        assert_eq!(d.pick_description(kept), "Extrude 1, copy 2 of Locating lugs (removed) edge (Line 2 / end)");
-    }
 }
