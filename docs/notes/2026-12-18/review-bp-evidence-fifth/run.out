@@ -1,0 +1,36 @@
+build 1797637986 exit=0 seconds=1
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.88s
+app 1797649131 exit=0 seconds=11145
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+model 1797649150 exit=0 seconds=19
+test records::bad_entries_leave_the_named_pick_and_every_body_alone ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.61s
+
+files 1797649211 exit=0 seconds=61
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+guards 1797649270 exit=0 seconds=59
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+demos 1797650298 exit=0 seconds=1028
+PASS v0.31
+PASS v0.32
+PASS v0.33
+PASS v0.34
+demos: 24 passed, 0 did not

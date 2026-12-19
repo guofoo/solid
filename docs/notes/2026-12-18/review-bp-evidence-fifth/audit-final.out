@@ -1,0 +1,62 @@
+windows 150 pids 150
+prior-main-edge /new edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True True
+prior-main-edge -back/back edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True True
+prior-main-edge -older/old edge at Base plate top / Ports at Point 4 wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True False
+prior-main-edge -returned/read edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True True
+prior-main-edge -backmain/read edge at Base plate top / Ports at Point 4 wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True False
+note Opened part.solid. 1 unrecognised field (removed_repeats). Save will not keep it. Chamfer 1 failed. Chamfer 1: edge at Base plate top / Port
+prior-main-inner /new edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed) wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True True
+prior-main-inner -back/back edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed) wall None True True True
+prior-main-inner -older/old edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True False
+prior-main-inner -returned/read edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed) wall None True True True
+prior-main-inner -backmain/read edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True False
+note Opened part.solid. 1 unrecognised field (removed_repeats). Save will not keep it. Chamfer 1 failed. Chamfer 1: edge at Base plate top / Hole
+prior-tag-edge /new edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True True
+prior-tag-edge -back/back edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True True
+prior-tag-edge -older/old edge at Base plate top / Ports, copy 5 of Ports wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True False
+prior-tag-edge -returned/read edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True True
+prior-tag-edge -backmain/read edge at Base plate top / Ports at Point 4 wall 60 x 20 x 40 mm, volume 47849.204 mm3 True True False
+note Opened part.solid. 1 unrecognised field (removed_repeats). Save will not keep it. Chamfer 1 failed. Chamfer 1: edge at Base plate top / Port
+prior-tag-inner /new edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed) wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True True
+prior-tag-inner -back/back edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed) wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True True
+prior-tag-inner -older/old edge at Base plate top / Hole 1, copy 5 of Hole 1, copy 3 of Live rails wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True False
+prior-tag-inner -returned/read edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails, the copy of Mirror 1 (removed) wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True True
+prior-tag-inner -backmain/read edge at Base plate top / Hole 1 at Point 4, copy 3 of Live rails wall 60 x 20 x 40 mm, volume 47547.611 mm3 True True False
+note Opened part.solid. 1 unrecognised field (removed_repeats). Save will not keep it. Chamfer 1 failed. Chamfer 1: edge at Base plate top / Hole
+grid-bare-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-decimal-head [[3, 'Locating lugs', 'sketch_points']] True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-double-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-float-head [[3, 'Locating lugs', 'sketch_points']] True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-huge-head [[3, 'Locating lugs', 'sketch_points']] True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-list-head [[3, 'Locating lugs', 'sketch_points']] True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-mixedlong-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-mixedshort-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-negative-head [[3, 'Locating lugs', 'sketch_points']] True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-nested-head [[5, 'Mirror 1', 'mirror']] True 60 x 20 x 40 mm, volume 47547.611 mm3 1 edge picked: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall True
+grid-other-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-reverse-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-shortbad-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-single-head [[3, 'Locating lugs', 'sketch_points']] False 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-string-head [[3, 'Locating lugs', 'sketch_points']] True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the hole of Locating lugs (removed) at Point 201 edge (Line 2 / end) True
+grid-triple-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+grid-uncounted-head [[3, 'Locating lugs', 'uncounted']] False 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, a copy of Locating lugs (removed) edge (Line 2 / end) True
+grid-wrongdup-head None True 10 x 10 x 20 mm, volume 2000 mm3 1 edge picked: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) True
+recovery edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+key edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+Undo edge at Base plate top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall
+Redo edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+overwrite edge at Base plate top / Sockets at Point 4, copy 3 of Locating lugs (removed) wall
+pair-0 [[[4, 'Locating lugs', 'linear_row'], [5, 'Mirror 1', 'mirror']], None]
+pair-1 [[[5, 'Mirror 1', 'mirror']], [[4, 'Locating lugs', 'linear_row']]]
+stale edge True
+stale inner True
+grid-mixedlong-head/open Opened part.solid. Chamfer 1 has a removed repeat record that could not be used. Save will leave it out. Chamfer 1 failed. Chamfer 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement. Showing Extrude 1
+grid-mixedlong-head-back/open Opened part.solid. Chamfer 1 failed. Chamfer 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement. Showing Extrude 1
+made-handoff-main-home/fixed Selected Sketch 1. Sketch 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+below-handoff-tag-home/fixed Selected Sketch 1. Sketch 1: the top of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+rim/edit Sketch 1: edge at Plate top / Ports, copy 2 of Locating lugs (removed) wall is gone. Click the lost curve, then press Release Reference to keep it as a sketch curve, Shift-click a new edge and press Replace Reference, or press Delete to remove it
+rim ['Distance Point 1 to the centre of edge at Plate top / Ports, copy 2 of Locating lugs (removed) wall = 9 mm']
+rim-main ['Distance Point 1 to the centre of the rim of Ports = 9 mm']
+rim-tag ['Distance Point 1 to the centre of the rim of Ports = 9 mm']
+rim-back-main ['Distance Point 1 to the centre of edge at Plate top / Ports, copy 2 of Locating lugs (removed) wall = 9 mm']
+rim-back-tag ['Distance Point 1 to the centre of edge at Plate top / Ports, copy 2 of Locating lugs (removed) wall = 9 mm']

@@ -1,0 +1,13 @@
+1797637985 build cargo build --release --offline -p solid -p solid-remote-client
+1797637986 app cargo test --release --offline -p solid -- patterns:: dimensions:: finish:: combine::tests:: history:: edge_edit:: tests::sources::copy_words:: refresh::tests::health_table:: file_commands:: working_files::
+1797649131 model cargo test --release --offline -p solid-model --test copykept
+1797649150 files cargo test --release --offline -p solid-model --no-fail-fast -- every_tracked_part_round_trips round_trip roundtrip file::
+1797649211 guards cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+1797649270 demos tools/gate/demos.sh demos/v0.2.sh demos/v0.4.sh demos/v0.6.sh demos/v0.7.sh demos/v0.9.sh demos/v0.11.sh demos/v0.12.sh demos/v0.14.sh demos/v0.16.sh demos/v0.17.sh demos/v0.18.sh demos/v0.19.sh demos/v0.20.sh demos/v0.22.sh demos/v0.24.sh demos/v0.25.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.32.sh demos/v0.33.sh demos/v0.34.sh
+1797650308 without-id cargo test --release --offline -p solid-model --test copykept -- --nocapture
+1797650504 without-save cargo test --release --offline -p solid-model --test copykept -- --nocapture
+1797650533 cpu-before cargo test --release --offline -p solid-model --test bp_cost -- --nocapture
+1797650747 cpu-after cargo test --release --offline -p solid-model --test bp_cost -- --nocapture
+1797650782 routes cargo test --release --offline -p solid --bin solid -- bp_review_ --nocapture --test-threads=1
+1797650907 reader-only cargo test --release --offline -p solid-model --test copykept -- --nocapture
+1797650930 repaired cargo test --release --offline -p solid-model --test copykept -- --nocapture
