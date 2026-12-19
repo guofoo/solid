@@ -1,0 +1,16 @@
+n510-baseline 1608 0
+n510-legacy 1608 0
+n510-opened 1608 0
+n510-new 1608 781
+n510-law_corpus 257 0
+n510-law_extra 1 0
+ci-main 240 0
+ci-trial 240 228
+ci-tracked 25 0
+ci-win-main 13 0
+ci-win-trial 13 13
+ci-stock 3 0
+replay-trial 240 228
+replay-states 1119 1124
+2374 Counter({'equal': 2374}) Counter({1: 1883, 2: 491})
+removed 70
