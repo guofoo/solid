@@ -403,6 +403,7 @@ impl Document {
                 }
             });
         }
+        staged.qualify_picks_for_inserted_repeat(body, wrapper);
         let indices = staged
             .items
             .iter()
@@ -423,5 +424,158 @@ impl Document {
         staged.check_duplicate_copies(&[]).ok()?;
         self.adopt_staged(staged);
         Some(wrapper)
+    }
+
+    /// Give the newly inserted repeat's `instance 0` to every saved pick of every later row
+    /// that sees `wrapper` (decision N-472 R(a)). Runs inside `wrap_body`'s staged group so
+    /// the whole insert stays one Undo step and builds no geometry.
+    fn qualify_picks_for_inserted_repeat(&mut self, body: ItemId, wrapper: ItemId) {
+        let Some(wrapper_item) = self.item(wrapper) else {
+            return;
+        };
+        if wrapper_item.suppressed {
+            return;
+        }
+        let whole_body = match wrapper_item.kind {
+            Kind::Pattern { whole_body, .. } => whole_body,
+            Kind::Mirror { whole_body, keep: true, .. } => whole_body,
+            _ => return,
+        };
+        let repeated = self.repeated_items_for_insert(body, whole_body);
+        if repeated.is_empty() {
+            return;
+        }
+        let mut above = HashSet::new();
+        let mut cur = self.parent_of(wrapper);
+        while let Some(id) = cur {
+            if !above.insert(id) {
+                break;
+            }
+            cur = self.parent_of(id);
+        }
+        let sees = |t: ItemId| t == wrapper || above.contains(&t);
+
+        let ids: Vec<ItemId> = self.items.iter().map(|i| i.id).collect();
+        for id in ids {
+            let slots_to_qualify: Vec<usize> = {
+                let Some(item) = self.item(id) else {
+                    continue;
+                };
+                if item.pick_names.is_empty() {
+                    continue;
+                }
+                if above.contains(&id) {
+                    (0..item.pick_names.len()).collect()
+                } else {
+                    match &item.kind {
+                        Kind::Sketch(sk) => {
+                            let support = sk
+                                .attachment
+                                .as_ref()
+                                .map(|a| a.target)
+                                .or_else(|| sk.fixed_stock.map(|(s, _)| s));
+                            let mut slots = Vec::new();
+                            if support.is_some_and(&sees) {
+                                slots.push(0);
+                            }
+                            for (idx, &(curve_id, _)) in sk.part_curves.iter().enumerate() {
+                                let target = sk
+                                    .projected_sources
+                                    .get(&curve_id)
+                                    .copied()
+                                    .flatten()
+                                    .or(support);
+                                if target.is_some_and(&sees) {
+                                    slots.push(idx + 1);
+                                }
+                            }
+                            slots
+                        }
+                        Kind::Plane(plane) => plane
+                            .support
+                            .faces()
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(slot, face)| sees(face.target).then_some(slot))
+                            .collect(),
+                        _ => Vec::new(),
+                    }
+                }
+            };
+            if slots_to_qualify.is_empty() {
+                continue;
+            }
+            let needs_change = self.item(id).is_some_and(|item| {
+                slots_to_qualify.iter().any(|&slot| {
+                    item.pick_names
+                        .get(slot)
+                        .and_then(Option::as_ref)
+                        .is_some_and(|pick| {
+                            let mut probe = pick.clone();
+                            probe.qualify_for_inserted_repeat(wrapper, &repeated)
+                        })
+                })
+            });
+            if needs_change {
+                self.change(id, |item| {
+                    for &slot in &slots_to_qualify {
+                        if let Some(Some(pick)) = item.pick_names.get_mut(slot) {
+                            pick.qualify_for_inserted_repeat(wrapper, &repeated);
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    fn repeated_items_for_insert(&self, body: ItemId, whole_body: bool) -> HashSet<ItemId> {
+        fn collect_body_subtree(doc: &Document, id: ItemId, out: &mut HashSet<ItemId>) {
+            let Some(item) = doc.item(id) else {
+                return;
+            };
+            if !item.is_body() || !out.insert(id) {
+                return;
+            }
+            for inp in doc.inputs_of(id) {
+                collect_body_subtree(doc, inp.id, out);
+            }
+        }
+        let mut out = HashSet::new();
+        if whole_body {
+            collect_body_subtree(self, body, &mut out);
+            return out;
+        }
+        let mut cur = body;
+        loop {
+            let Some(item) = self.item(cur) else {
+                return out;
+            };
+            if item.suppressed {
+                return out;
+            }
+            if item.kind.whole_body() == Some(false) {
+                let Some(inp) = self.inputs_of(cur).first().map(|i| i.id) else {
+                    return out;
+                };
+                cur = inp;
+                continue;
+            }
+            match &item.kind {
+                Kind::Combine {
+                    mode: CombineMode::Union | CombineMode::Cut,
+                    inputs,
+                    ..
+                } => {
+                    for &tool in inputs.iter().skip(1) {
+                        collect_body_subtree(self, tool, &mut out);
+                    }
+                }
+                Kind::Hole { .. } | Kind::Rib { .. } => {
+                    out.insert(item.id);
+                }
+                _ => {}
+            }
+            return out;
+        }
     }
 }
