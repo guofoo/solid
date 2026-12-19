@@ -137,22 +137,29 @@ fn walkup_entry_follows_recovered_stock() {
     let c_ref = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
     doc.sketch_add(sk, Outline::Rect { center: [15., 0.], size: [10., 10.] }).unwrap();
     let g0 = doc.sketch_geometry(sk).unwrap();
+    let sk_ref = features::sketch(&doc, sk).unwrap();
     let p_br = g0
         .points
         .iter()
         .find(|(pid, p)| {
-            !features::sketch(&doc, sk).unwrap().is_part_point(*pid)
+            !sk_ref.is_part_point(*pid)
                 && (p[0] - 20.).abs() < 1e-3
                 && (p[1] + 5.).abs() < 1e-3
         })
         .unwrap()
         .0;
+    let rect_curves: Vec<u32> = g0
+        .curves
+        .iter()
+        .filter(|(cid, _)| !sk_ref.is_part_curve(*cid) && sk_ref.datum_axis(*cid).is_none())
+        .map(|(cid, _)| *cid)
+        .collect();
     doc.sketch_constrain(sk, Constraint::PointOn(p_br, c_ref)).unwrap();
-    doc.sketch_constrain(sk, Constraint::Length(1, 10.)).unwrap();
-    doc.sketch_constrain(sk, Constraint::Length(2, 10.)).unwrap();
+    doc.sketch_constrain(sk, Constraint::Length(rect_curves[0], 10.)).unwrap();
+    doc.sketch_constrain(sk, Constraint::Length(rect_curves[1], 10.)).unwrap();
     let ext = doc.extrude(sk, 3.).unwrap();
     doc.set_shape(b, Shape::Box { width: 60., height: 20., depth: 30. });
-    let fillet = doc.fillet(b, 200., vec![[30., 10., 0.]]).unwrap();
+    let fillet = doc.fillet(b, 200., vec![]).unwrap();
     let doc = Document::from_json(&doc.to_json()).unwrap();
 
     let (mut cx, mut app) = reentry::start(doc);
@@ -193,11 +200,13 @@ fn walkup_entry_follows_recovered_stock() {
 
     app.s.editor.as_mut().unwrap().picked = vec![dimensions::Pick::Curve(c_ref)];
     button(&mut app, &mut cx, ids!(release_edge));
+    let receipt = app.status_text();
     let saved = Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
+    assert!(!features::sketch(&saved, sk).unwrap().is_part_curve(c_ref), "release failed: {receipt}");
     let saved_br = dimensions::lookup(&saved.sketch_geometry(sk).unwrap().points, p_br).unwrap();
     assert!(
         (saved_br[0] - 30.).abs() < 1e-3,
-        "saved p_br after Release Reference must be 30 (not 20), got {saved_br:?}"
+        "saved p_br after Release Reference must be 30 (not 20), got {saved_br:?} (receipt: {receipt})"
     );
     button(&mut app, &mut cx, ids!(finish_sketch));
     settle(&mut app, &mut cx);

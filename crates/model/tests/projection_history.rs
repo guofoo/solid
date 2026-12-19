@@ -175,19 +175,24 @@ fn walkup_doc(width: f64) -> (Document, ItemId, ItemId, ItemId, ItemId) {
     )
     .unwrap();
     let g0 = doc.sketch_geometry(sk).unwrap();
-    let is_part_pt = |id| match &doc.item(sk).unwrap().kind {
-        solid_model::Kind::Sketch(s) => s.is_part_point(id),
-        _ => false,
+    let solid_model::Kind::Sketch(sk_ref) = &doc.item(sk).unwrap().kind else {
+        unreachable!()
     };
     let p_br = g0
         .points
         .iter()
-        .find(|(id, p)| !is_part_pt(*id) && (p[0] - 20.).abs() < 1e-3 && (p[1] + 5.).abs() < 1e-3)
+        .find(|(id, p)| !sk_ref.is_part_point(*id) && (p[0] - 20.).abs() < 1e-3 && (p[1] + 5.).abs() < 1e-3)
         .unwrap()
         .0;
+    let rect_curves: Vec<u32> = g0
+        .curves
+        .iter()
+        .filter(|(cid, _)| !sk_ref.is_part_curve(*cid) && sk_ref.datum_axis(*cid).is_none())
+        .map(|(cid, _)| *cid)
+        .collect();
     doc.sketch_constrain(sk, Constraint::PointOn(p_br, c_ref)).unwrap();
-    doc.sketch_constrain(sk, Constraint::Length(1, 10.)).unwrap();
-    doc.sketch_constrain(sk, Constraint::Length(2, 10.)).unwrap();
+    doc.sketch_constrain(sk, Constraint::Length(rect_curves[0], 10.)).unwrap();
+    doc.sketch_constrain(sk, Constraint::Length(rect_curves[1], 10.)).unwrap();
     let ext = doc.extrude(sk, 3.).unwrap();
     if (width - 40.).abs() > 1e-9 {
         doc.set_shape(
