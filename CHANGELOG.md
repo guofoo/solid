@@ -597,10 +597,12 @@ two flat end faces are its section caps, as before.
   A dimension to a copied bore also names the missing copy. Undo brings the
   row back. Redo, Save and reopen keep the names. Older versions open the
   file but warn that saving it will drop the new information about removed copies.
-- Save keeps the description stored with the pick. If you save the file
-  in an older version, it drops the record of a removed copy. When you
-  come back, Solid describes the pick as that version does, using the rows
-  it can still name. “The top of Box 1, the copy of Mirror 1 (removed)”
+- The file keeps the description made when you picked the edge or face.
+  Removing a row leaves that sentence alone. Solid uses a separate record
+  to show the missing copy’s place and “(removed)”.
+- An older version can show the original sentence, even after renames or
+  turns. Saving there drops the record. Back here, Solid uses the rows it
+  can still name. “The top of Box 1, the copy of Mirror 1 (removed)”
   becomes “the top of Box 1”. The sketch still needs a replacement face.
 - If a file has an unusable record about a removed copy, Solid tells you on
   opening and leaves that record out on Save. The pick and its other records
@@ -608,8 +610,8 @@ two flat end faces are its section caps, as before.
   edge now passes through the same point.
 - **Still open** — On a mirrored copy, a sketch heading can say “top”
   while the failure detail says “bottom”, or the other way round. The
-  heading names the side you picked. The failure detail names the side
-  before it was mirrored.
+  detail names the side before it was mirrored. After you close and
+  reopen the file, the heading can also switch to the opposite side.
 - **Still open** — If someone edits the file by hand and gives a removed
   repeat a valid kind it never had, Solid trusts that record and can name
   the wrong copy.

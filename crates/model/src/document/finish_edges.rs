@@ -493,7 +493,7 @@ impl Document {
                 // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
                 // no name to give: the face is said along a curve no longer in its sketch, as
                 // the face's curve and the sketch say (N-223).
-                one.words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch"), None))
+                one.words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch")))
                     .unwrap_or_else(|| "a face that is no longer made".to_owned())
             }).collect();
             at.dedup();

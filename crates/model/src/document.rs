@@ -713,16 +713,8 @@ impl Document {
     /// ([`Document::saved_pick`]): its visible text, or that it was saved with none, and the
     /// mark "(owner removed)" once where an owner is gone (N-223, N-238, N-254).
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        self.words_from_rows(pick, face_up, None).unwrap_or_else(|| self.saved_pick(pick).words())
-    }
-
-    fn words_from_rows(
-        &self,
-        pick: &solid_engine::PickName,
-        face_up: Option<f64>,
-        leaving: Option<&HashSet<ItemId>>,
-    ) -> Option<String> {
-        pick.words(|face, curve| self.face_words(pick, face, curve, face_up, None, leaving))
+        pick.words(|face, curve| self.face_words(pick, face, curve, face_up, None))
+            .unwrap_or_else(|| self.saved_pick(pick).words())
     }
 
     /// What a saved pick holds that words made now cannot give, as two facts (review AL's
@@ -751,7 +743,7 @@ impl Document {
     /// (an owner gone and recorded nowhere): then only the text stored with the pick is known,
     /// and it is of no known form (N-223).
     pub(crate) fn pick_words_now(&self, pick: &solid_engine::PickName) -> Option<String> {
-        self.words_from_rows(pick, None, None)
+        pick.words(|face, curve| self.face_words(pick, face, curve, None, None))
     }
 
     /// One face's words for a pick's description. A face along a sketch curve its sketch no
@@ -759,18 +751,13 @@ impl Document {
     /// by the label saved with the pick or the stand-in "Curve N": decided from the face's
     /// curve and the sketch, never from words (N-223).
     pub(crate) fn face_words(&self, pick: &solid_engine::PickName, face: &solid_engine::SurfaceName, saved_curve: Option<&str>,
-        face_up: Option<f64>, absent: Option<&str>, leaving: Option<&HashSet<ItemId>>) -> Option<solid_engine::FaceWords> {
-        // During a splice the row is still in the vector. Describe the same
-        // pick as just after the splice, without consulting an Undo snapshot.
-        let here = |id| !leaving.is_some_and(|rows| rows.contains(&id));
+        face_up: Option<f64>, absent: Option<&str>) -> Option<solid_engine::FaceWords> {
         let repeat = |id| {
-            if here(id) {
-                if let Some(live) = self.repeat_name(id) { return Some(live); }
-            }
+            if let Some(live) = self.repeat_name(id) { return Some(live); }
             let old = pick.removed_repeats.get(&id)?;
             Some(solid_engine::RepeatName { label: format!("{} (removed)", old.label), kind: old.kind })
         };
-        let owner = self.item(face.item).filter(|_| here(face.item));
+        let owner = self.item(face.item);
         let label = match owner {
             Some(item) => item.name.clone(),
             None => format!("{} (removed)", pick.removed_owners.get(&face.item)?),
@@ -840,55 +827,29 @@ impl Document {
         });
     }
 
-    /// A mirror can turn the generating face's bottom into the picked top.
-    /// Use the attached sketch's plane as in its heading. A reference plane
-    /// keeps each support normal in the generating item's coordinates.
-    fn support_face_up(&self, item: &Item, slot: usize, pick: &solid_engine::PickName) -> Option<f64> {
-        match &item.kind {
-            Kind::Sketch(sketch) if slot == 0 && sketch.attachment.is_some() => {
-                Some(solid_engine::placed_plane_axes(self.world_matrix(item.id), sketch.plane).2[1])
-            }
-            Kind::Plane(plane) => {
-                let normal = plane.support.faces().get(slot)?.grid.normal;
-                let owner = self.item(pick.faces.first()?.item)?;
-                let [x, y, z, _] = self.world_matrix(owner.id)[1];
-                Some(x * normal[0] + y * normal[1] + z * normal[2])
-            }
-            _ => None,
-        }
-    }
-
-    /// Each loss adds to the same pick, including a loss after another
-    /// owner has gone (N-410). Keep the last sentence for earlier readers.
+    /// Remember the rows that leave, including a second loss on the same pick.
+    /// The description belongs to the original pick. Only the live wording
+    /// uses these records to name a removed copy (N-512).
     fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
-        for at in 0..self.items.len() {
-            if removed.contains(&self.items[at].id) { continue; }
-            for slot in 0..self.items[at].pick_names.len() {
-                let Some(pick) = &self.items[at].pick_names[slot] else { continue };
-                let mut faces: Vec<_> = pick.faces.iter().chain(pick.ends.iter().flatten()).collect();
+        let rows: HashMap<_, _> = removed.iter()
+            .filter_map(|&id| self.repeat_name(id).map(|row| (id, row))).collect();
+        for item in &mut self.items {
+            if removed.contains(&item.id) { continue; }
+            for pick in item.pick_names.iter_mut().flatten() {
                 let slots: HashSet<_> = repeat_slots(pick).collect();
-                let mut changed = None;
+                let mut faces: Vec<_> = pick.faces.iter().chain(pick.ends.iter().flatten()).collect();
                 while let Some(face) = faces.pop() {
                     faces.extend(&face.parents);
                     let id = face.item;
-                    if !removed.contains(&id) { continue; }
-                    let Some(row) = self.repeat_name(id) else { continue };
-                    let name = changed.get_or_insert_with(|| pick.clone());
-                    name.removed_owners.insert(id, row.label.clone());
+                    let Some(row) = rows.get(&id) else { continue };
+                    pick.removed_owners.insert(id, row.label.clone());
                     if slots.contains(&id) {
-                        name.removed_repeats.insert(id, row);
+                        pick.removed_repeats.insert(id, row.clone());
                     } else {
                         // A fresh owner entry supersedes even a stale pair.
-                        name.removed_repeats.remove(&id);
+                        pick.removed_repeats.remove(&id);
                     }
                 }
-                let Some(mut name) = changed else { continue };
-                if !slots.is_empty() {
-                    let up = self.support_face_up(&self.items[at], slot, &name);
-                    let words = self.words_from_rows(&name, up, Some(removed));
-                    if let Some(words) = words { name.description = words; }
-                }
-                self.items[at].pick_names[slot] = Some(name);
             }
         }
     }
