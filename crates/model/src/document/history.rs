@@ -427,15 +427,12 @@ impl Document {
     }
 
     /// Give the newly inserted repeat's `instance 0` to every saved pick of every later row
-    /// that sees `wrapper` (decisions N-472 R(a), N-502 R(e3)). Runs inside `wrap_body`'s
-    /// staged group so the whole insert stays one Undo step and builds no geometry.
+    /// that sees `wrapper` (decisions N-472 R(a), N-502 R(e3), N-525 R(f1)). Runs inside
+    /// `wrap_body`'s staged group so the whole insert stays one Undo step and builds no geometry.
     fn qualify_picks_for_inserted_repeat(&mut self, body: ItemId, wrapper: ItemId) {
         let Some(wrapper_item) = self.item(wrapper) else {
             return;
         };
-        if wrapper_item.suppressed {
-            return;
-        }
         let Some(whole_body) = wrapper_item.kind.whole_body() else {
             return;
         };
@@ -606,9 +603,6 @@ impl Document {
             let Some(item) = self.item(cur) else {
                 return out;
             };
-            if item.suppressed {
-                return out;
-            }
             if item.kind.whole_body() == Some(false) {
                 let Some(inp) = self.inputs_of(cur).first().map(|i| i.id) else {
                     return out;
