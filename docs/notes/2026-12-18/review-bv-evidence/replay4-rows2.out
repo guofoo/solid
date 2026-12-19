@@ -1,0 +1,16 @@
+SAVE start dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-back-then-row/case.solid
+SAVE after dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-back-then-row/case.solid
+ROWS	branch	back-then-row	fields=2.123457 box2=2.123457	status='Selected Box 2'	file=[('Box 1', [2.123456789, 3.987654321]), ('Box 2', [2.123456711, 93.987654321])]	same=True
+SAVE start dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-edit-then-row/case.solid
+SAVE after dirty_before=True 635 c41ee026d3bd9bf5 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-edit-then-row/case.solid
+ROWS	branch	edit-then-row	fields=2.12345 box2=2.123457	status='Selected Box 2'	file=[('Box 1', [2.12345, 3.987654321]), ('Box 2', [2.123456711, 93.987654321])]	same=False
+SAVE start dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-tab-and-back/case.solid
+SAVE after dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-tab-and-back/case.solid
+ROWS	branch	tab-and-back	fields=2.123457	status='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus'	file=[('Box 1', [2.123456789, 3.987654321]), ('Box 2', [2.123456711, 93.987654321])]	same=True
+SAVE start dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-two-fields/case.solid
+SAVE after dirty_before=True 635 c41ee026d3bd9bf5 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-two-fields/case.solid
+ROWS	branch	two-fields	fields=2.12345 y=3.987654	status='Position X 2.12345 mm'	file=[('Box 1', [2.12345, 3.987654321]), ('Box 2', [2.123456711, 93.987654321])]	same=False
+SAVE start dirty_before=False 639 ea9200ee9c316ea8 Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-edit-tab-back-undo/case.solid
+SAVE after dirty_before=True 636 2092a786d229093f Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bv/w/replay4-rows-edit-tab-back-undo/case.solid
+ROWS	branch	edit-tab-back-undo	fields=2.123457	status='Position X 2.123457 mm'	file=[('Box 1', [2.123457, 3.987654321]), ('Box 2', [2.123456711, 93.987654321])]	same=False
+cases 5 errors []

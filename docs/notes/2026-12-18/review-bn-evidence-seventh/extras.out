@@ -1,0 +1,166 @@
+seven-next-unsupported {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-unsupported {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-unsupported {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-unsupported {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-unsupported during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-unsupported answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+UNSUPPORTED {"err":"#73: unsupported"}
+
+seven-next-unsupported next part.solid * - Solid 12 12 Value 0..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-next-unsupported end part.solid * - Solid 12 12 Value 0..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-unsupported saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-next-shift {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-shift {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-shift {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-shift {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-shift during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-shift answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-shift next part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-shift end part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-shift saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-next-focus {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-focus {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-focus {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-focus {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-focus during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-focus answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+FOCUS {"result":"fallback","trees":[{"window":"1:0","root":"47","focus":"153","updates":15,"since":45,"nodes":[{"id":"153","role":"text_fi
+seven-next-focus next part.solid * - Solid 12 12 Value 0..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-next-focus end part.solid * - Solid 12 12 Value 0..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-focus saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-next-up {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-up {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-up {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-up {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-up during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-up answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-up next part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-up end part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-up saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-next-escape {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-escape {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-escape {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-escape {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-escape during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-escape answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-escape next part.solid * - Solid 42.059482  viewport None Distance 1 kept at 42.059482 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still chan
+seven-next-escape end part.solid * - Solid 42.059482  viewport None Distance 1 kept at 42.059482 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still chan
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-escape saved Saved <file> [[('distance', 42.059482)]]
+seven-next-fit {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-fit {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-fit {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-fit {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-fit during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-fit answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-fit next part.solid * - Solid 42.059482  view_fit None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-next-fit end part.solid * - Solid 42.059482  view_fit None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-fit saved Saved <file> [[('distance', 42.059482)]]
+seven-next-resize {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-resize {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-resize {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-resize {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-resize during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-resize answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-resize next part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-next-resize end part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-resize saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-next-scroll {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-next-scroll {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-scroll {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-next-scroll {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-next-scroll during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-next-scroll answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SCROLL {"err":"#73: unsupported"}
+
+seven-next-scroll next part.solid * - Solid 12 12 Value 0..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-next-scroll end part.solid * - Solid 12 12 Value 0..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-next-scroll saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482)]]
+seven-blur-curve {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-curve ask part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-blur-curve {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-blur-curve during part.solid - Solid 12  viewport None Solving sketch — typing not taken, please type again.
+seven-blur-curve answer part.solid - Solid None  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-curve end part.solid - Solid None  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-curve saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-blur-tool {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-tool ask part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-blur-tool {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-blur-tool during part.solid - Solid 12  sketch_line None Solving sketch — typing not taken, please type again.
+seven-blur-tool answer part.solid - Solid None  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-tool end part.solid - Solid None  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-tool saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-blur-row {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-row ask part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-blur-row {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-blur-row during part.solid - Solid 12  name None Solving sketch — typing not taken, please type again.
+seven-blur-row answer part.solid - Solid 42.059482  name None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-row end part.solid - Solid 42.059482  name None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-row saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-blur-blank {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-blank ask part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-blur-blank {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-blur-blank during part.solid - Solid 12  viewport None Solving sketch — typing not taken, please type again.
+seven-blur-blank answer part.solid - Solid None  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-blank end part.solid - Solid None  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-blank saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-blur-other {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-other ask part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-blur-other {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-blur-other during part.solid - Solid 12  viewport None Solving sketch — typing not taken, please type again.
+seven-blur-other answer part.solid - Solid 2  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-other end part.solid - Solid 2  viewport None What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-blur-other saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-blur-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-blur-save ask part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-blur-save {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+seven-blur-save during part.solid - Solid 12  viewport None Solving sketch
+seven-blur-save answer part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+SAVEANSWER seven-blur-save Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/seven-blur-save/part.solid
+seven-blur-save clicksaved [[42.059482, 2.0]]
+seven-blur-save end part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-blur-save saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-backlog-line-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-backlog-line-True {'step': 'typed', 'bar': 'Segment 12 mm, horizontal, 1 corner', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '12', 'sizeSel': '2..2'}
+seven-backlog-line-True beforetab part.solid - Solid 13 13 Value 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-backlog-line-True early part.solid - Solid 13 13 viewport None Solving sketch — typing not taken, please type again.
+seven-backlog-line-True after part.solid - Solid 13 13 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+ORDINARY seven-backlog-line-True What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+seven-backlog-line-True end part.solid - Solid 13 13 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '13', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-backlog-line-True saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-backlog-line-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-backlog-line-False {'step': 'typed', 'bar': 'Segment 12 mm, horizontal, 1 corner', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '12', 'sizeSel': '2..2'}
+seven-backlog-line-False beforetab part.solid - Solid 13 13 Value 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-backlog-line-False early part.solid - Solid 13 13 viewport None Solving sketch — typing not taken, please type again.
+seven-backlog-line-False after part.solid - Solid 13 13 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+ORDINARY seven-backlog-line-False What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+seven-backlog-line-False end part.solid - Solid 13 13 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '13', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-backlog-line-False saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+seven-backlog-value-True {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-backlog-value-True {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+seven-backlog-value-True beforetab part.solid - Solid 12  viewport None Solving sketch
+seven-backlog-value-True early part.solid - Solid 12  viewport None Solving sketch
+seven-backlog-value-True after part.solid - Solid 40 40 Value 2..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+ORDINARY seven-backlog-value-True Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+seven-backlog-value-True end part.solid - Solid 40 40 Value 2..2 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '40', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-backlog-value-True saved Distance 1 = 40 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 40.0), ('diameter', 2.0)]]
+seven-backlog-value-False {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-backlog-value-False {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+seven-backlog-value-False beforetab part.solid - Solid 13 13 Value 2..2 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+seven-backlog-value-False early part.solid - Solid 13 13 viewport None Solving sketch — typing not taken, please type again.
+seven-backlog-value-False after part.solid - Solid 13 13 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+ORDINARY seven-backlog-value-False What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+seven-backlog-value-False end part.solid - Solid 13 13 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '13', 'sel': None, 'size': '', 'valueSel': '0..2', 'sizeSel': None}
+seven-backlog-value-False saved Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 13 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Kept 42.059482. Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]

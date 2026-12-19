@@ -1,0 +1,18 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -186,6 +186,7 @@
+                 return Err(())
+             }
+             Event::KeyDown(_) if waiting => {
++                self.bn_keep_key(event);
+                 self.refuse_input(cx, Typing);
+                 return Err(());
+             }
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -997,3 +997,5 @@
+         )).count()
+     }
+ }
++
++impl App { pub(crate) fn bn_keep_key(&mut self,event:&Event) { if let Event::KeyDown(k)=event { self.hold_input(After::Event(Event::KeyDown(k.clone()))); } } }

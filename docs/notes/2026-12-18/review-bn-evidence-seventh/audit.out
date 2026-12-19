@@ -1,0 +1,7 @@
+448 quit; distinct pids 448
+not confirmed set()
+remaining pids set()
+mainSolid remaining set()
+fourthSolid remaining set()
+Counter({'head': 206, 'seven': 160, 'base': 60, 'old': 22})
+Counter({'fields': 4332, 'saves': 549}) no final save ['seven-boundary-size-quit', 'seven-boundary-value-quit'] verify []

@@ -1,0 +1,108 @@
+== T1 start Fri Dec 18 16:27:45 PST 2026
+== T1 exit 101 seconds 271 filters field_numbers::intent::operations::bt_empty_operations
+WRONG Angle left-back Return held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle left-back Tab held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle left-back Click held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle left-back Save held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+BT Angle 12 cells 12 faults
+WRONG X left-back Return held="0" write=false bytes unchanged=false volume=None
+WRONG X left-back Tab held="0" write=false bytes unchanged=false volume=None
+WRONG X left-back Click held="0" write=false bytes unchanged=false volume=None
+WRONG X left-back Save held="0" write=false bytes unchanged=false volume=None
+BT X 12 cells 12 faults
+WRONG Length left-back Return held="19.987654" write=false bytes unchanged=false volume=None
+WRONG Length left-back Tab held="19.987654" write=false bytes unchanged=false volume=None
+WRONG Length left-back Click held="19.987654" write=false bytes unchanged=false volume=None
+WRONG Length left-back Save held="19.987654" write=false bytes unchanged=false volume=None
+BT Length 12 cells 12 faults
+WRONG Diameter left-back Return held="2.123457" write=false bytes unchanged=false volume=None
+WRONG Diameter left-back Tab held="2.123457" write=false bytes unchanged=false volume=None
+WRONG Diameter left-back Click held="2.123457" write=false bytes unchanged=false volume=None
+WRONG Diameter left-back Save held="2.123457" write=false bytes unchanged=false volume=None
+BT Diameter 12 cells 12 faults
+thread 'refresh::tests::field_numbers::intent::operations::bt_empty_operations' (285239016) panicked at app/src/refresh/tests/field_numbers/intent/operations.rs:479:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 1.04s
+== T2 start Fri Dec 18 16:32:16 PST 2026
+== T2 exit 101 seconds 12 filters field_numbers::intent::operations::changes_back_to_the_given_text
+sequence append-remove 0 faults
+WRONG Angle undo Return held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle undo Tab held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle undo Click held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+WRONG Angle undo Save held="360" write=false bytes unchanged=false volume=Some(71999.99999999997)
+sequence undo 4 faults
+sequence last digit 0 faults
+sequence cut-paste 0 faults
+sequence identical 0 faults
+sequence redo 4 faults
+sequence same-empty-delete 0 faults
+sequence same-empty-paste 0 faults
+sequence same-empty-remote 0 faults
+sequence composition-cancel 0 faults
+sequence range-remove 0 faults
+sequence sync-remove 0 faults
+sequence sync-insert 0 faults
+sequences 65 cells 8 faults
+thread 'refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text' (285246854) panicked at app/src/refresh/tests/field_numbers/intent/operations.rs:584:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 2.98s
+== T3 start Fri Dec 18 16:32:29 PST 2026
+== T3 exit 101 seconds 11 filters bar_answers::numbers::every_construction_word_survives_the_bar
+CUT 150 483 world PWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW…
+CUT 150 483 centred PWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW…
+CUT 150 483 picked PWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW…
+CUT 150 483 repeat Circular Pattern 1: 2 copies of…
+CUT 150 483 world PWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW…
+CUT 150 483 centred PWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW…
+CUT 150 483 picked PWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW…
+CUT 150 483 repeat Circular Pattern 1: 1 copy of…
+construction 540 cells 92 faults
+thread 'refresh::tests::bar_answers::numbers::every_construction_word_survives_the_bar' (285255326) panicked at app/src/refresh/tests/bar_answers/numbers.rs:188:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 0.35s
+== T4 start Fri Dec 18 16:32:40 PST 2026
+== T4 exit 101 seconds 29 filters field_numbers::intent::operations::handover:: tests::sources::one_place_hands_events_to_the_widgets
+thread 'tests::sources::one_place_hands_events_to_the_widgets' (285262138) panicked at app/src/tests/sources.rs:351:5:
+thread 'refresh::tests::field_numbers::intent::operations::handover::question_focus_and_save' (285262137) panicked at app/src/refresh/tests/field_numbers/intent/operations/handover.rs:185:5:
+assertion `left == right` failed: wrong files after the question
+wrong file for Close Undo KeyModifiers { shift: false, control: false, alt: false, logo: false }
+wrong file for Close Redo KeyModifiers { shift: false, control: false, alt: false, logo: false }
+wrong file for Elsewhere Undo KeyModifiers { shift: false, control: false, alt: false, logo: false }
+wrong file for Elsewhere Redo KeyModifiers { shift: false, control: false, alt: false, logo: false }
+wrong file for SaveAnyway Undo KeyModifiers { shift: false, control: false, alt: false, logo: false }
+wrong file for SaveAnyway Redo KeyModifiers { shift: false, control: false, alt: false, logo: false }
+156 handovers, 6 wrong files
+thread 'refresh::tests::field_numbers::intent::operations::handover::operations_at_each_handover' (285262136) panicked at app/src/refresh/tests/field_numbers/intent/operations/handover.rs:269:5:
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 1451 filtered out; finished in 16.47s
+== T5 start Fri Dec 18 16:33:10 PST 2026
+== T5 exit 101 seconds 13 filters field_numbers::intent::operations::handover::changed_without_the_event
+thread 'refresh::tests::field_numbers::intent::operations::handover::changed_without_the_event' (285285795) panicked at app/src/refresh/tests/field_numbers/intent/operations/handover.rs:304:5:
+assertion `left == right` failed: wrong files from Changed alone
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 0.45s
+== base start Fri Dec 18 16:33:23 PST 2026
+== base exit 0 seconds 13 filters field_numbers::intent::operations::bt_empty_operations field_numbers::intent::operations::changes_back_to_the_given_text bar_answers::numbers::every_construction_word_survives_the_bar field_numbers::intent::operations::handover::question_focus_and_save field_numbers::intent::operations::handover::changed_without_the_event tests::sources::one_place_hands_events_to_the_widgets
+sequence append-remove 0 faults
+sequence undo 0 faults
+BT Angle 12 cells 0 faults
+sequence last digit 0 faults
+construction 540 cells 0 faults
+sequence cut-paste 0 faults
+sequence identical 0 faults
+BT X 12 cells 0 faults
+sequence redo 0 faults
+sequence same-empty-delete 0 faults
+sequence same-empty-paste 0 faults
+sequence same-empty-remote 0 faults
+sequence composition-cancel 0 faults
+BT Length 12 cells 0 faults
+sequence range-remove 0 faults
+sequence sync-remove 0 faults
+sequence sync-insert 0 faults
+sequences 65 cells 0 faults
+BT Diameter 12 cells 0 faults
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1449 filtered out; finished in 1.58s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+app/src/panel_text.rs pristine
+app/src/main.rs pristine
+app/src/patterns.rs pristine
+app/src/actions.rs pristine
+== done Fri Dec 18 16:33:36 PST 2026

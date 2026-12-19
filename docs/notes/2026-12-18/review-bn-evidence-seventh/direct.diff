@@ -1,0 +1,10 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -186,6 +186,7 @@
+                 return Err(())
+             }
+             Event::KeyDown(_) if waiting => {
++                if let Event::KeyDown(k)=event { self.hold_input(deferred_input::After::Event(Event::KeyDown(k.clone()))); }
+                 self.refuse_input(cx, Typing);
+                 return Err(());
+             }

@@ -1,0 +1,11 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -202,7 +202,7 @@
+                 cx.refuse_injected_input(Typing.message(true));
+                 return Err(());
+             }
+-            Event::A11yAction(request) if waiting => {
++            Event::A11yAction(request) if waiting && request.action != a11y_tree::Actions::REPLACE_TEXT => {
+                 use a11y_tree::Actions as A;
+                 let kind = match request.action {
+                     A::SCROLL | A::SCROLL_INTO_VIEW => return Ok(None),

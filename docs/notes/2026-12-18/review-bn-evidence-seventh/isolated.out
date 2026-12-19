@@ -1,0 +1,32 @@
+1797643856 17:30:56 allowkey cargo test --release --offline -p solid -- ask_ends::wait::press::input::window_events --nocapture
+1797644198 17:36:38 allowkey status 101 red 12 by key {'click=false': 6, 'click=true': 6} by state {'44': 6, '12': 6} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 62.58s']
+allowkey ['CELLS events: 228 made, 12 red']
+allowkey restored clean
+1797644201 17:36:41 allowtext cargo test --release --offline -p solid -- ask_ends::wait::press::input::window_events --nocapture
+1797644286 17:38:06 allowtext status 101 red 36 by key {'click=false': 18, 'click=true': 18} by state {'12': 18, '44': 18} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 71.87s']
+allowtext ['CELLS events: 228 made, 36 red']
+allowtext restored clean
+1797644290 17:38:10 allowreplace_text cargo test --release --offline -p solid -- ask_ends::wait::press::input::accessibility_actions --nocapture
+1797644357 17:39:17 allowreplace_text status 101 red 12 by key {'click=false': 6, 'click=true': 6} by state {'12': 6, '44': 6} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 55.54s']
+allowreplace_text ['CELLS accessibility: 192 made, 12 red']
+allowreplace_text restored clean
+1797644360 17:39:20 allowpress cargo test --release --offline -p solid -- ask_ends::wait::press::input::accessibility_actions --nocapture
+1797644424 17:40:24 allowpress status 101 red 12 by key {'click=false': 6, 'click=true': 6} by state {'12': 6, '44': 6} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 54.22s']
+allowpress ['CELLS accessibility: 192 made, 12 red']
+allowpress restored clean
+1797644428 17:40:28 repeat cargo test --release --offline -p solid -- ask_ends::wait::press::input::held_return_repeats --nocapture
+1797644439 17:40:39 repeat status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 0.21s']
+repeat []
+repeat restored clean
+1797644441 17:40:41 direct cargo test --release --offline -p solid -- tests::sources::the_ask_filter_precedes --nocapture
+1797644452 17:40:52 direct status 101 red 0 by key {} by state {} ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 0.00s']
+direct []
+direct restored clean
+1797644454 17:40:54 indirect cargo test --release --offline -p solid -- tests::sources::the_ask_filter_precedes ask_ends::wait::press::input::window_events --nocapture
+1797644534 17:42:14 indirect status 101 red 36 by key {'click=true': 18, 'click=false': 18} by state {'12': 18, '44': 18} ['test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1498 filtered out; finished in 67.67s']
+indirect ['CELLS events: 228 made, 36 red']
+indirect restored clean
+1797644536 17:42:16 private71 cargo test --release --offline -p solid -- ask_ends::wait::press::input::bn_seven --nocapture
+1797644556 17:42:36 private71 status 101 red 0 by key {} by state {} ['test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 1500 filtered out; finished in 3.00s']
+private71 []
+private71 restored clean

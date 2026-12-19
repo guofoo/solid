@@ -1,0 +1,60 @@
+base-independent-value-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+base-independent-value-save open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059 mm
+base-independent-value-save {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+SENT base-independent-value-save Solving sketch
+ACT base-independent-value-save {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":10,
+base-independent-value-save during part.solid - Solid 44  viewport None Solving sketch
+base-independent-value-save reply part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-value-save firstwrite [[44.0, 2.0]]
+base-independent-value-save end part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-value-save saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+base-independent-value-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+base-independent-value-cmd open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059 mm
+base-independent-value-cmd {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+SENT base-independent-value-cmd Solving sketch
+ACT base-independent-value-cmd {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":10,
+base-independent-value-cmd during part.solid - Solid 44  viewport None Solving sketch
+base-independent-value-cmd reply part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-value-cmd firstwrite [[44.0, 2.0]]
+base-independent-value-cmd end part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-value-cmd saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+base-independent-value-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+base-independent-value-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059 mm
+base-independent-value-return {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+SENT base-independent-value-return Solving sketch
+ACT base-independent-value-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"105","updates":10,
+base-independent-value-return during part.solid - Solid 44  viewport None Solving sketch
+base-independent-value-return reply part.solid * - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-value-return firstwrite [[42.059482, 2.0]]
+base-independent-value-return end part.solid * - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-value-return saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+base-independent-size-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+base-independent-size-save open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059 mm
+base-independent-size-save {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '44', 'valueSel': '0..9', 'sizeSel': '2..2'}
+SENT base-independent-size-save Saving ...
+ACT base-independent-size-save {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":12,
+base-independent-size-save during part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-save reply part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-save firstwrite [[42.059482, 2.0]]
+base-independent-size-save end part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-save saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+base-independent-size-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+base-independent-size-cmd open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059 mm
+base-independent-size-cmd {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '44', 'valueSel': '0..9', 'sizeSel': '2..2'}
+SENT base-independent-size-cmd Saving ...
+ACT base-independent-size-cmd {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":12,
+base-independent-size-cmd during part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-cmd reply part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-cmd firstwrite [[42.059482, 2.0]]
+base-independent-size-cmd end part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-cmd saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+base-independent-size-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+base-independent-size-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059 mm
+base-independent-size-return {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '44', 'valueSel': '0..9', 'sizeSel': '2..2'}
+SENT base-independent-size-return Click the first point before entering a size
+ACT base-independent-size-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":12,
+base-independent-size-return during part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-return reply part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-return firstwrite [[42.059482, 2.0]]
+base-independent-size-return end part.solid - Solid 2 16 Value 0..1 Diameter 1 = 2 mm
+base-independent-size-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]

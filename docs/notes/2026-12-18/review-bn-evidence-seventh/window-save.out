@@ -1,0 +1,165 @@
+seven-writecheck-value-44-early {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-value-44-early {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-44-early {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-44-early {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+Cmd-S seven-writecheck-value-44-early {"ok":1}
+
+seven-writecheck-value-44-early during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-writecheck-value-44-early answer part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-writecheck-value-44-early afterkey [[]]
+DISK seven-writecheck-value-44-early True
+CLOSE {"ok":1}
+
+seven-writecheck-value-44-early prompt part.solid * - Solid 44   None Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+seven-writecheck-value-44-early cancelled part.solid * - Solid 44  viewport None Close cancelled
+seven-writecheck-value-44-early end part.solid * - Solid 44  viewport None Close cancelled
+seven-writecheck-value-44-early saved Saved <file> [[('distance', 44.0)]]
+seven-writecheck-value-44-late {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-value-44-late {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-44-late {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-44-late {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+Cmd-S seven-writecheck-value-44-late {"ok":1}
+
+seven-writecheck-value-44-late during part.solid - Solid 44  viewport None Saving ...
+seven-writecheck-value-44-late answer part.solid - Solid 44  viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/sev
+seven-writecheck-value-44-late afterkey [[44.0]]
+DISK seven-writecheck-value-44-late False
+seven-writecheck-value-44-late end part.solid - Solid 44  viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/sev
+seven-writecheck-value-44-late saved Saved <file> [[('distance', 44.0)]]
+seven-writecheck-value-12-early {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-value-12-early {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-12-early {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-12-early {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+Cmd-S seven-writecheck-value-12-early {"ok":1}
+
+seven-writecheck-value-12-early during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-writecheck-value-12-early answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-writecheck-value-12-early afterkey [[]]
+DISK seven-writecheck-value-12-early True
+CLOSE {"ok":1}
+
+seven-writecheck-value-12-early prompt part.solid * - Solid 42.059482   None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-value-12-early cancelled part.solid * - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-value-12-early end part.solid * - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-value-12-early saved Saved <file> [[('distance', 42.059482)]]
+seven-writecheck-value-12-late {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-value-12-late {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-12-late {'step': 'active', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-value-12-late {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '2..2', 'sizeSel': None}
+Cmd-S seven-writecheck-value-12-late {"ok":1}
+
+seven-writecheck-value-12-late during part.solid * - Solid 12  viewport None Solving sketch
+seven-writecheck-value-12-late answer part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-value-12-late afterkey [[42.059482]]
+DISK seven-writecheck-value-12-late False
+seven-writecheck-value-12-late end part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-value-12-late saved Saved <file> [[('distance', 42.059482)]]
+seven-writecheck-size-44-early {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-size-44-early {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-size-44-early {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+Cmd-S seven-writecheck-size-44-early {"ok":1}
+
+seven-writecheck-size-44-early during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-writecheck-size-44-early answer part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-writecheck-size-44-early afterkey [[]]
+DISK seven-writecheck-size-44-early True
+CLOSE {"ok":1}
+
+seven-writecheck-size-44-early prompt part.solid * - Solid 44   None Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+seven-writecheck-size-44-early cancelled part.solid * - Solid 44  viewport None Close cancelled
+seven-writecheck-size-44-early end part.solid * - Solid 44  viewport None Close cancelled
+seven-writecheck-size-44-early saved Saved <file> [[('distance', 44.0)]]
+seven-writecheck-size-44-late {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-size-44-late {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-size-44-late {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+Cmd-S seven-writecheck-size-44-late {"ok":1}
+
+seven-writecheck-size-44-late during part.solid - Solid 44  viewport None Saving ...
+seven-writecheck-size-44-late answer part.solid - Solid 44  viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/sev
+seven-writecheck-size-44-late afterkey [[44.0]]
+DISK seven-writecheck-size-44-late False
+seven-writecheck-size-44-late end part.solid - Solid 44  viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/sev
+seven-writecheck-size-44-late saved Saved <file> [[('distance', 44.0)]]
+seven-writecheck-size-12-early {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-size-12-early {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-size-12-early {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+Cmd-S seven-writecheck-size-12-early {"ok":1}
+
+seven-writecheck-size-12-early during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-writecheck-size-12-early answer part.solid * - Solid 12 12 sketch_size 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-writecheck-size-12-early afterkey [[]]
+DISK seven-writecheck-size-12-early True
+CLOSE {"ok":1}
+
+seven-writecheck-size-12-early prompt part.solid * - Solid 42.059482   None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-size-12-early cancelled part.solid * - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-size-12-early end part.solid * - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-size-12-early saved Saved <file> [[('distance', 42.059482)]]
+seven-writecheck-size-12-late {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-size-12-late {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-size-12-late {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'sketch_size', 'value': '12', 'sel': '2..2', 'size': '12', 'valueSel': '0..1', 'sizeSel': '2..2'}
+Cmd-S seven-writecheck-size-12-late {"ok":1}
+
+seven-writecheck-size-12-late during part.solid * - Solid 12  viewport None Solving sketch
+seven-writecheck-size-12-late answer part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-size-12-late afterkey [[42.059482]]
+DISK seven-writecheck-size-12-late False
+seven-writecheck-size-12-late end part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-size-12-late saved Saved <file> [[('distance', 42.059482)]]
+seven-writecheck-canvas-44-early {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-canvas-44-early {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-canvas-44-early canvas part.solid * - Solid 42.059482  viewport None Orbited view
+seven-writecheck-canvas-44-early typed part.solid * - Solid 44 44 Value 2..2 Orbited view
+Cmd-S seven-writecheck-canvas-44-early {"ok":1}
+
+seven-writecheck-canvas-44-early during part.solid * - Solid 44 44 viewport None Solving sketch — typing not taken, please type again.
+seven-writecheck-canvas-44-early answer part.solid * - Solid 44  viewport None What you typed while the sketch was solving was not taken. Distance 1 = 44 mm. Sketch 1 has 597 de
+seven-writecheck-canvas-44-early afterkey [[]]
+DISK seven-writecheck-canvas-44-early True
+CLOSE {"ok":1}
+
+seven-writecheck-canvas-44-early prompt part.solid * - Solid 44   None Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+seven-writecheck-canvas-44-early cancelled part.solid * - Solid 44  viewport None Close cancelled
+seven-writecheck-canvas-44-early end part.solid * - Solid 44  viewport None Close cancelled
+seven-writecheck-canvas-44-early saved Saved <file> [[('distance', 44.0)]]
+seven-writecheck-canvas-44-late {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-canvas-44-late {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-canvas-44-late canvas part.solid * - Solid 42.059482  viewport None Orbited view
+seven-writecheck-canvas-44-late typed part.solid * - Solid 44 44 Value 2..2 Orbited view
+Cmd-S seven-writecheck-canvas-44-late {"ok":1}
+
+seven-writecheck-canvas-44-late during part.solid - Solid 44  viewport None Saving ...
+seven-writecheck-canvas-44-late answer part.solid - Solid 44  viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/sev
+seven-writecheck-canvas-44-late afterkey [[44.0]]
+DISK seven-writecheck-canvas-44-late False
+seven-writecheck-canvas-44-late end part.solid - Solid 44  viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/seventh/windows/sev
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Distance 1 = 44 mm', 'focus': 'viewport', 'value': '44', 'sel': None, 'size': '', 'valueSel': None, 'sizeSel': None}
+seven-writecheck-canvas-44-late saved Saved <file> [[('distance', 44.0)]]
+seven-writecheck-canvas-12-early {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-canvas-12-early {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-canvas-12-early canvas part.solid * - Solid 42.059482  viewport None Orbited view
+seven-writecheck-canvas-12-early typed part.solid * - Solid 12 12 Value 2..2 Orbited view
+Cmd-S seven-writecheck-canvas-12-early {"ok":1}
+
+seven-writecheck-canvas-12-early during part.solid * - Solid 12 12 viewport None Solving sketch — typing not taken, please type again.
+seven-writecheck-canvas-12-early answer part.solid * - Solid 12 12 Value 0..2 What you typed while the sketch was solving was not taken. Distance 1 stays 42.059482 mm. Refused:
+seven-writecheck-canvas-12-early afterkey [[]]
+DISK seven-writecheck-canvas-12-early True
+CLOSE {"ok":1}
+
+seven-writecheck-canvas-12-early prompt part.solid * - Solid 42.059482   None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-canvas-12-early cancelled part.solid * - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-canvas-12-early end part.solid * - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-canvas-12-early saved Saved <file> [[('distance', 42.059482)]]
+seven-writecheck-canvas-12-late {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+seven-writecheck-canvas-12-late {'step': 'fixed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': '', 'valueSel': '0..9', 'sizeSel': None}
+seven-writecheck-canvas-12-late canvas part.solid * - Solid 42.059482  viewport None Orbited view
+seven-writecheck-canvas-12-late typed part.solid * - Solid 12 12 Value 2..2 Orbited view
+Cmd-S seven-writecheck-canvas-12-late {"ok":1}
+
+seven-writecheck-canvas-12-late during part.solid * - Solid 12  viewport None Solving sketch
+seven-writecheck-canvas-12-late answer part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-canvas-12-late afterkey [[42.059482]]
+DISK seven-writecheck-canvas-12-late False
+seven-writecheck-canvas-12-late end part.solid - Solid 42.059482  viewport None Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: 
+seven-writecheck-canvas-12-late saved Saved <file> [[('distance', 42.059482)]]
