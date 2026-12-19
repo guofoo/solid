@@ -208,7 +208,9 @@ fn pick_words(tool: FeaturePicker) -> &'static str {
         FeaturePicker::Finish(Finish::Fillet) => "Fillet: click the edges. Return takes every edge of Part 2",
         FeaturePicker::Finish(Finish::Chamfer) => "Chamfer: click the edges. Return takes every edge of Part 2",
         FeaturePicker::Finish(Finish::Shell) => "Pick flat faces to leave open on one body. Press Return or Apply.",
-        FeaturePicker::Finish(Finish::SketchOnFace) => "Click a flat face or a plane to start a sketch on it.",
+        FeaturePicker::Finish(Finish::SketchOnFace) => {
+            "Sketch 3 is a sketch. Click a flat face or a plane to start a sketch on it."
+        }
         FeaturePicker::Hole => "Click a flat or cylindrical face to drill there, or pick a sketch with points",
         FeaturePicker::Rib => "Pick the part for the rib. Press Return or Apply.",
         FeaturePicker::Cut => "Press Return or Apply to cut the part, or pick the part if several could be cut.",
@@ -274,6 +276,9 @@ fn waiting_words_last_exactly_as_long_as_the_request() {
             app.input_scope(&mut cx, |app, cx| app.begin_feature_pick(cx, tool));
         }
         check(format!("{cmd:?}"), &app, ended(pick_words(tool)), false);
+        if tool == FeaturePicker::Finish(Finish::SketchOnFace) {
+            endings::check_tool_reply(&app, &mut cx, pick_words(tool));
+        }
     }
     assert_eq!(pickers.len(), 14);
     let ends = End::ALL.iter().map(|end| match end {
@@ -500,4 +505,62 @@ fn bs_escape_while_save_owns_status() {
     assert_eq!(released, pressed);
     assert_eq!(saved, format!("Saved {}. Edit Sketch cancelled", path.display()));
     assert!(late.ends_with("Edit Sketch cancelled"));
+}
+
+// The toolbar enumerates pickers, not the answers a picker can give. A separate
+// selection would already have ended the request. Cross the shared writer's
+// whole vocabulary (including deferred answers) with the same tool transition.
+#[test]
+fn support_replies_keep_the_tool_ending() {
+    use crate::finish::Obstacle::*;
+    let cases = [
+        (Empty, "No face here. Click a flat face or a plane to start a sketch on it."),
+        (Several, "More than one item is selected. Click one flat face or one plane."),
+        (
+            Curved { name: Some("the wall of Cylinder 1".into()), origin: String::new() },
+            "The wall of Cylinder 1 is curved. Click a flat face or a plane to start a sketch on it.",
+        ),
+        (
+            Curved { name: None, origin: "of Cone 1".into() },
+            "That face of Cone 1 is curved. Click a flat face or a plane to start a sketch on it.",
+        ),
+        (Edge("an edge of Box 1".into()), "You picked an edge of Box 1. Click inside a flat face."),
+        (Row("Box 1".into()), "You clicked the Box 1 row. Click a flat face or a plane to start a sketch on it."),
+        (Heading("Part 1".into()), "Part 1 is a heading. Click a flat face or a plane to start a sketch on it."),
+        (Sketch("Sketch 3".into()), "Sketch 3 is a sketch. Click a flat face or a plane to start a sketch on it."),
+        (Hidden("Part 1".into()), "Part 1 is hidden. Show Part 1, then press Sketch on Face and click a flat face."),
+        (
+            Rolled("Fillet 1".into()),
+            "Fillet 1 is rolled back. Roll forward, then press Sketch on Face and click a flat face.",
+        ),
+        (Failed("Overlapping outlines".into()), "The selected body could not be built: Overlapping outlines"),
+        (
+            FailedSupport("Overlapping outlines.".into()),
+            "The selected body could not be built: Overlapping outlines. Click a flat face or a plane to start a sketch on it.",
+        ),
+        (Rebuilding, "Wait for the selected body to rebuild, then try the command again"),
+        (RebuildingSupport, "The selected body was rebuilding. Click a flat face when it is ready."),
+        (BuildingPlane("Plane 1".into()), "Plane 1 was still being built. Click its row again when it is ready."),
+        (LostPlane("Plane 1".into()), "Plane 1 lost its reference. Press Escape, select Plane 1 and press Use Pick."),
+        (UnavailablePlane("Plane 1".into()), "Plane 1 is unavailable. Click another plane or a flat face."),
+        (Changed, "The body changed. Pick a flat face again."),
+        (Lost, "The face is no longer selected. Click a flat face."),
+        (Replaced, "The displayed part changed while it was being rebuilt. Pick it again"),
+        (DuringSolve, "The displayed part changed while solving the sketch. Pick it again"),
+        (Unavailable("Box 1".into()), "Box 1 is not displayed separately. Click a face on the displayed part."),
+    ];
+    // As in endings::replies, a new variant needs a case even when the
+    // set of commands in the toolbar stays the same.
+    let source = include_str!("../../finish/support.rs");
+    let variants = source.split_once("enum Obstacle {").unwrap().1.split_once("\n}").unwrap().0;
+    let distinct: std::collections::HashSet<_> = cases.iter().map(|(why, _)| std::mem::discriminant(why)).collect();
+    assert_eq!(distinct.len(), variants.lines().filter(|s| !s.trim().is_empty()).count());
+    eprintln!("{} support replies from {} obstacles", cases.len(), distinct.len());
+    for (reason, reply) in cases {
+        let (mut cx, mut app) = pending();
+        assert!(app.s.entry.is_some());
+        app.input_scope(&mut cx, |app, cx| app.start_support_picker_for_test(cx, reason));
+        assert!(app.s.picking_sketch_support() && app.s.entry.is_none(), "{reply}");
+        endings::check_tool_reply(&app, &mut cx, reply);
+    }
 }

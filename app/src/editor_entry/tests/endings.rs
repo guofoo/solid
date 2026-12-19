@@ -295,7 +295,6 @@ fn saved(n: usize) -> String {
 
 impl Fit {
     fn check(&mut self, app: &App, cx: &mut Cx, reply: &str, end: &str) {
-        let parts = crate::refresh::tests::status_pieces(app);
         let file = reply.starts_with("Saved ");
         let row = ["Box 1", "Sketch 1", "Base", "Hole 1", "Fillet 1", "Mount"].into_iter().find(|name| reply.contains(name));
         let (old, variants) = if file {
@@ -305,9 +304,9 @@ impl Fit {
         } else {
             ("", vec![String::new()])
         };
+        let parts = crate::refresh::tests::status_pieces(app);
         for variant in variants {
             let new = reply.replace(old, &variant);
-            let said = joined(&new, end);
             let mut pieces = parts.clone();
             if let Some(p) = &mut pieces {
                 p.receipt = p.receipt.replace(old, &variant);
@@ -317,25 +316,43 @@ impl Fit {
                 for a in &mut p.after {
                     *a = a.replace(old, &variant);
                 }
-                assert_eq!(p.joined(p.rows.len()), said);
             }
-            for window in WIDTHS {
-                // The status label gets the shared line less both sides and margin.
-                let width = f64::from(window - 22);
-                let shown = app.bar_shows(cx, &said, pieces.as_ref(), width);
-                let first = new.split_whitespace().next().unwrap_or("");
-                let whole = shown.matches(end).count() == 1;
-                let begins = shown.starts_with(first);
-                let filename = !file || shown.contains("/part.solid");
-                let name = !shown.contains("Roooo") || shown.contains("Tail");
-                let lines = app.bar_lines(cx, &shown, width);
-                if !whole || !begins || !filename || !name || lines > 3 {
-                    self.red.push(format!("{window} {} {end:?} got {shown:?}", variant.len()));
-                }
-                self.count += 1;
-            }
+            self.check_widths(app, cx, &new, end, pieces.as_ref());
         }
     }
+
+    fn check_widths(&mut self, app: &App, cx: &mut Cx, reply: &str, end: &str, pieces: Option<&crate::refresh::StatusPieces>) {
+        let said = joined(reply, end);
+        if let Some(p) = pieces {
+            assert_eq!(p.joined(p.rows.len()), said);
+        }
+        let file = reply.starts_with("Saved ");
+        for window in WIDTHS {
+            // The status label gets the shared line less both sides and margin.
+            let width = f64::from(window - 22);
+            let shown = app.bar_shows(cx, &said, pieces, width);
+            let first = reply.split_whitespace().next().unwrap_or("");
+            let whole = shown.matches(end).count() == 1;
+            let begins = shown.starts_with(first);
+            let filename = !file || shown.contains("/part.solid");
+            let name = !shown.contains("Roooo") || shown.contains("Tail");
+            let lines = app.bar_lines(cx, &shown, width);
+            if !whole || !begins || !filename || !name || lines > 3 {
+                self.red.push(format!("{window} {} {end:?} got {shown:?}", reply.len()));
+            }
+            self.count += 1;
+        }
+    }
+}
+
+// Use the actual picker reply, without substituting a path or a row name.
+pub(super) fn check_tool_reply(app: &App, cx: &mut Cx, reply: &str) {
+    let end = "Edit Sketch cancelled. Another tool is active";
+    assert_eq!(app.status_text(), joined(reply, end));
+    let mut fit = Fit::default();
+    fit.check_widths(app, cx, reply, end, crate::refresh::tests::status_pieces(app).as_ref());
+    assert_eq!(fit.count, WIDTHS.len());
+    assert!(fit.red.is_empty(), "{reply}: {}", fit.red.join("\n"));
 }
 
 #[test]
