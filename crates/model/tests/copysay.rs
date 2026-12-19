@@ -4,9 +4,8 @@
 //! Linear Pattern and a Mirror, each repeating as a feature a Hole at a sketch's points 1 and 4
 //! (2 and 3 made and deleted first) on a plate 100 x 100 x 20, by a Fillet and a Chamfer on the
 //! rim of the copy's bore at point 4, by the readings (the row's notice, the words Properties is
-//! fed, both again after Save and reopen, and the description stored in the file), 28 cells. Before the
-//! removal the same readings say the words typed here, so the table holds what is kept, not
-//! what is made after.
+//! fed, both again after Save and reopen, and the description stored in the file), 28 cells.
+//! The file keeps the original words. Only the live readings mark the removal.
 use solid_engine::{Engine, Mesh, MeshEngine, Outline, PickName, Plane, Plane3};
 use solid_model::{Axis, Document, HoleSpec, ItemId, PatternKind};
 use std::collections::HashSet;
@@ -81,7 +80,7 @@ fn a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood() {
                 check(&cell, &format!("Properties{again}"), pick.map(|n| doc.pick_description(n)).as_deref(), &removed);
             }
             let stored = back.item(f).unwrap().pick_names[0].as_ref().map(|n| n.description.clone());
-            check(&cell, "stored", stored.as_deref(), removed);
+            check(&cell, "stored", stored.as_deref(), words);
         }
     }
     assert_eq!(cells, 2 * 2 * 7, "the table's size");

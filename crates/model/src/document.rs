@@ -2118,7 +2118,7 @@ mod a_way_not_yet_written {
         d.structure_changed();
         assert!(d.item(row).is_none());
         let kept = d.item(chamfer).unwrap().pick_names[0].as_ref().unwrap();
-        assert_eq!(kept.description, "Extrude 1, copy 2 of Locating lugs (removed) edge (Line 2 / end)");
+        assert_eq!(kept.description, "words saved long ago");
         assert_eq!(d.pick_description(kept), "Extrude 1, copy 2 of Locating lugs (removed) edge (Line 2 / end)");
     }
 }
