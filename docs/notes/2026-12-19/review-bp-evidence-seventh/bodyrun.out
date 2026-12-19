@@ -1,0 +1,16 @@
+bodies-main 1797697797 exit=0 seconds=35
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/sketch-turned-main-cold/cold.solid [(1, [(1, false, None, Some((true, "24000.0000000")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.04s
+
+END bodies-main
+restored [PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/control/crates/model/tests/bp_compare.rs')]
+bodies-trial 1797697828 exit=0 seconds=31
+VOLUME /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/sketch-turned-main-cold/cold.solid [(1, [(1, false, None, Some((true, "24000.0000000")))])]
+test compare_opened_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.63s
+
+END bodies-trial
+restored [PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model/tests/bp_compare.rs')]

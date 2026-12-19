@@ -1,0 +1,43 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.80s
+     Running tests/copykept.rs (target/release/build/solid-model/b5a682a31aec136d/out/copykept-b5a682a31aec136d)
+
+running 17 tests
+test only_the_removal_primitive_shortens_the_live_item_list ... ok
+test records::a_bad_kind_cannot_move_a_chamfer_to_the_other_bore ... ok
+test records::a_live_slot_has_no_removed_repeat_but_an_edge_end_can_have_one ... ok
+test records::a_loss_replaces_stale_records_in_memory_even_before_save ... ok
+test records::a_plane_keeps_the_side_of_its_mirrored_support ... ok
+test records::a_returned_piece_names_the_border_without_the_lost_kind ... ok
+test a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further ... ok
+test records::a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return ... ok
+test records::a_stale_pair_cannot_detach_the_sketch_or_lose_the_plane ... ok
+test records::an_untouched_file_keeps_its_original_description_and_bytes ... ok
+test records::an_older_save_keeps_the_literal_name_only_in_the_stored_sentence ... ok
+test a_missing_kind_does_not_hide_the_remaining_rows ... ok
+test records_outlive_two_losses_and_overrule_the_saved_sentence ... ok
+test records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk ... ok
+test review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left ... ok
+test records::bad_entries_leave_the_named_pick_and_every_body_alone ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.22s
+
+     Running tests/copysay.rs (target/release/build/solid-model/ae0f29fd0a798380/out/copysay-ae0f29fd0a798380)
+
+running 1 test
+test a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.73s
+
+     Running tests/removealone1.rs (target/release/build/solid-model/6355c276fe70c0c6/out/removealone1-6355c276fe70c0c6)
+
+running 5 tests
+test documents_saved_broken_by_main_build_cleanly_when_opened_here ... ok
+test controls_copy_unqualified_and_recessed_shell ... ok
+test added_pick_kinds_survive_removing_repeat_alone ... ok
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... ok
+test neighbours_suppress_with_unrelated_and_chained_repeats ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.36s
+

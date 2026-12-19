@@ -1,0 +1,66 @@
+trial-independent-value-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-independent-value-save open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-independent-value-save {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT trial-independent-value-save Solving sketch
+ACT trial-independent-value-save {"err":"Solving sketch — typing not taken, please type again."}
+
+trial-independent-value-save during part.solid - Solid 44  viewport None Solving sketch — click and typing not taken, please try again.
+trial-independent-value-save reply part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-value-save firstwrite [[44.0, 2.0]]
+trial-independent-value-save end part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-value-save saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+trial-independent-value-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-independent-value-cmd open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-independent-value-cmd {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT trial-independent-value-cmd Solving sketch
+ACT trial-independent-value-cmd {"err":"Solving sketch — typing not taken, please type again."}
+
+trial-independent-value-cmd during part.solid - Solid 44  viewport None Solving sketch — click and typing not taken, please try again.
+trial-independent-value-cmd reply part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-value-cmd firstwrite [[44.0, 2.0]]
+trial-independent-value-cmd end part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-value-cmd saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+trial-independent-value-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-independent-value-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-independent-value-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '2..2', 'sizeSel': None}
+SENT trial-independent-value-return Solving sketch
+ACT trial-independent-value-return {"err":"Solving sketch — typing not taken, please type again."}
+
+trial-independent-value-return during part.solid - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+trial-independent-value-return reply part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-value-return firstwrite [[42.059482, 2.0]]
+trial-independent-value-return end part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-value-return saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+trial-independent-size-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-independent-size-save open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-independent-size-save {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT trial-independent-size-save Solving sketch
+ACT trial-independent-size-save {"err":"Solving sketch — typing not taken, please type again."}
+
+trial-independent-size-save during part.solid - Solid 44  viewport None Solving sketch — click and typing not taken, please try again.
+trial-independent-size-save reply part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-size-save firstwrite [[44.0, 2.0]]
+trial-independent-size-save end part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-size-save saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+trial-independent-size-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-independent-size-cmd open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-independent-size-cmd {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT trial-independent-size-cmd Solving sketch
+ACT trial-independent-size-cmd {"err":"Solving sketch — typing not taken, please type again."}
+
+trial-independent-size-cmd during part.solid - Solid 44  viewport None Solving sketch — click and typing not taken, please try again.
+trial-independent-size-cmd reply part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-size-cmd firstwrite [[44.0, 2.0]]
+trial-independent-size-cmd end part.solid - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-size-cmd saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
+trial-independent-size-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-independent-size-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-independent-size-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '44', 'sel': '2..2', 'size': '44', 'valueSel': '0..1', 'sizeSel': '2..2'}
+SENT trial-independent-size-return Solving sketch
+ACT trial-independent-size-return {"err":"Solving sketch — typing not taken, please type again."}
+
+trial-independent-size-return during part.solid - Solid 44 44 viewport None Solving sketch — click and typing not taken, please try again.
+trial-independent-size-return reply part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-size-return firstwrite [[42.059482, 2.0]]
+trial-independent-size-return end part.solid * - Solid 44  viewport None Your click and typing while the sketch was solving were not taken. Distance 1 = 44 mm. Sketch 1 ha
+trial-independent-size-return saved Saved <file> [[('distance', 44.0), ('diameter', 2.0)]]
