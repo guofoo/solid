@@ -1152,4 +1152,340 @@ mod tests {
         engine.build(&at(40.0)).unwrap();
         assert_eq!(engine.evaluator.built, 1, "only the placement: the cut was kept");
     }
+
+    #[test]
+    fn late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances() {
+        use std::f64::consts::PI;
+
+        let hang = Duration::from_secs(
+            include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap(),
+        );
+        let torus = Solid::Torus { radius: 50., tube: 15. };
+        let torus_vol = 2.0 * PI * PI * 50.0 * 15.0 * 15.0;
+        let chamfer_25 = Solid::Chamfer {
+            solid: Box::new(Solid::Box { size: [40., 20., 30.] }),
+            size: 25.,
+            edges: vec![[20., 10., 0.]],
+        };
+        let counterbore_bad = Solid::Hole {
+            solid: Box::new(Solid::Box { size: [40., 20., 30.] }),
+            at: crate::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] },
+            shape: crate::HoleShape::Counterbore { diameter: 6., depth: 4. },
+            diameter: 8.,
+            depth: Some(10.),
+        };
+        let loft_round_rect = Solid::Loft {
+            sections: vec![
+                crate::ProfileSection {
+                    frame: crate::SketchFrame { plane: crate::Plane::Xz, position: [0.; 3], rotation: [0.; 3] },
+                    profile: crate::Profile {
+                        outlines: vec![crate::Outline::Circle { center: [0., 0.], radius: 10. }],
+                    },
+                },
+                crate::ProfileSection {
+                    frame: crate::SketchFrame { plane: crate::Plane::Xz, position: [0., 20., 0.], rotation: [0.; 3] },
+                    profile: crate::Profile {
+                        outlines: vec![crate::Outline::Rect { center: [0., 0.], size: [16., 16.] }],
+                    },
+                },
+            ],
+        };
+
+        // 1. Torus exact body and volume kept when returning late at BOTH allowances
+        //    (first allowance = TimedOut, last allowance = Stuck).
+        let allowances = [
+            ("first", FIRST_ALLOWANCE, Approximation::TimedOut),
+            ("last", LAST_ALLOWANCE, Approximation::Stuck),
+        ];
+        for (label, allowance, cause) in &allowances {
+            let mut engine = MeshEngine::new();
+            let warm = engine.build_within(&torus, hang).unwrap();
+            assert!(warm.exact);
+            assert!((warm.volume - torus_vol).abs() < 1e-3);
+            let expired = BuildBudget {
+                clock: WorkTime::new(*allowance),
+                cause: std::cell::OnceCell::from(cause.clone()),
+            };
+            assert!(expired.expired());
+            let late = engine.exact_until(&torus, &|| false, &expired, false).unwrap();
+            let Refinement::Ready(mesh) = late else {
+                panic!("torus at {label} allowance discarded finished exact body");
+            };
+            assert!(mesh.exact);
+            assert!((mesh.volume - torus_vol).abs() < 1e-3, "{label}: {}", mesh.volume);
+            assert!(engine.retired_wait.is_none(), "{label}: worker must not retire on Ready");
+        }
+
+        // 1b. Repeated named Hole: when its finished exact body returns after either
+        //     allowance, T(a) keeps the body and keeps the exact worker alive so the
+        //     follow-up spends cache CPU rather than rebuilding from scratch (counted
+        //     in engine WorkTime CPU, not wall clock; N-078).
+        let hole_stock = Solid::Box { size: [40., 20., 30.] };
+        let hole_seed = Solid::Hole {
+            solid: Box::new(hole_stock),
+            at: crate::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] },
+            shape: crate::HoleShape::Straight,
+            diameter: 6.,
+            depth: Some(10.),
+        };
+        let repeated_hole = crate::Repeat {
+            operation: crate::RepeatOperation::Pattern {
+                step: crate::PatternStep::Linear([15., 0., 0.]),
+                count: 2,
+            },
+            position: [0.; 3],
+            rotation: [0.; 3],
+            whole_body: false,
+            seed: Some(6),
+        }
+        .solid_for(hole_seed.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7))
+        .unwrap();
+        let repeated_hole_vol = 40. * 20. * 30. - 2. * PI * 9. * 10.;
+        for (label, allowance, cause) in &allowances {
+            let mut engine = MeshEngine::new();
+            let base_clock = WorkTime::new(hang);
+            let warm = base_clock.run(|| engine.build_within(&repeated_hole, hang)).unwrap();
+            let base_cpu = base_clock.spent();
+            assert!(warm.exact);
+            assert!((warm.volume - repeated_hole_vol).abs() < 1e-3);
+            let mut prepared = repeated_hole.clone();
+            let mut bindings = crate::bindings::Bindings::default();
+            let budget_prep = BuildBudget::new(hang);
+            let mut resolve_exact = |s: &Solid, input: crate::bindings::ResolveInput<'_>| {
+                if let crate::bindings::ResolveInput::DrillLines(axes, out) = input {
+                    let worker = engine.exact.as_ref().unwrap();
+                    *out.borrow_mut() = worker.drill_lines(s, axes.to_vec(), &|| false)?;
+                    return Ok(None);
+                }
+                match engine.exact_until(s, &|| false, &budget_prep, false)? {
+                    Refinement::Ready(m) => Ok(Some(m)),
+                    _ => Ok(None),
+                }
+            };
+            bindings.prepare(&mut prepared, &[], &|| false, &mut resolve_exact).unwrap();
+            let expired = BuildBudget {
+                clock: WorkTime::new(*allowance),
+                cause: std::cell::OnceCell::from(cause.clone()),
+            };
+            assert!(expired.expired());
+            let mut cmd_engine = MeshEngine::for_command();
+            let late = cmd_engine.exact_until(&prepared, &|| false, &expired, false).unwrap();
+            let Refinement::Ready(mesh) = late else {
+                panic!("repeated named Hole at {label} allowance discarded finished exact body");
+            };
+            assert!(mesh.exact);
+            assert!((mesh.volume - repeated_hole_vol).abs() < 1e-3, "{label}: {}", mesh.volume);
+            assert!(cmd_engine.retired_wait.is_none(), "{label}: repeated named Hole retired worker");
+            let reuse_clock = BuildBudget::new(hang);
+            let reused = cmd_engine.exact_until(&prepared, &|| false, &reuse_clock, false).unwrap();
+            assert!(matches!(reused, Refinement::Ready(m) if m.exact));
+            assert!(
+                reuse_clock.clock.spent() < base_cpu / 10,
+                "{label}: kept repeated Hole CPU ({:?}) should stay well below fresh build ({:?})",
+                reuse_clock.clock.spent(),
+                base_cpu
+            );
+            drop(warm);
+        }
+
+        // 2. Fresh uncached builds scanned across each recipe's own CPU:
+        //    every recipe must observe at least one late truth (budget.expired() == true)
+        //    with its exact body or exact own sentence, and no step may produce a third outcome.
+        let hole_off_body = Solid::Hole {
+            solid: Box::new(Solid::Box { size: [40., 20., 30.] }),
+            at: crate::FacePick { point: [100., 10., 0.], normal: [0., 1., 0.] },
+            shape: crate::HoleShape::Straight,
+            diameter: 6.,
+            depth: Some(10.),
+        };
+        enum Expected {
+            ExactBody { volume: f64 },
+            Refusal { kind: crate::FeatureRefusal, message: &'static str },
+            UnsupportedReason { message_part: &'static str },
+            InputError { message_part: &'static str },
+        }
+        let table: [(&str, Solid, Expected); 5] = [
+            ("torus_50_15", torus, Expected::ExactBody { volume: torus_vol }),
+            (
+                "chamfer_width_box_25mm",
+                chamfer_25,
+                Expected::Refusal {
+                    kind: crate::FeatureRefusal::FinishWidth,
+                    message: "The face is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm.",
+                },
+            ),
+            (
+                "hole_counterbore_inverted",
+                counterbore_bad,
+                Expected::Refusal {
+                    kind: crate::FeatureRefusal::RecessDiameter,
+                    message: "The recess diameter must be larger than the drill diameter.",
+                },
+            ),
+            (
+                "loft_circle_to_rect",
+                loft_round_rect,
+                Expected::UnsupportedReason { message_part: "round and a straight-sided" },
+            ),
+            (
+                "hole_off_body",
+                hole_off_body,
+                Expected::InputError { message_part: "no longer meets" },
+            ),
+        ];
+
+        for (name, solid, expected) in &table {
+            // Measure fresh CPU without a deadline in the way.
+            let mut base_engine = MeshEngine::new();
+            let base_clock = BuildBudget::new(hang);
+            let _ = base_engine.exact_until(solid, &|| false, &base_clock, false);
+            let base_cpu = base_clock.clock.spent();
+
+            let mut saw_late_truth = false;
+            for step in 0..=32u32 {
+                let allow = base_cpu.mul_f64(f64::from(step) / 32.0);
+                let mut engine = MeshEngine::new();
+                let budget = BuildBudget::new(allow);
+                let answer = engine.exact_until(solid, &|| false, &budget, false);
+                let expired = budget.expired();
+                match (expected, answer) {
+                    (Expected::ExactBody { volume }, Ok(Refinement::Ready(mesh))) => {
+                        assert!(mesh.exact, "{name}: body must be exact");
+                        assert!((mesh.volume - volume).abs() < 1e-3, "{name}: vol={}", mesh.volume);
+                        assert!(engine.retired_wait.is_none(), "{name}: worker retired on Ready");
+                        if expired {
+                            saw_late_truth = true;
+                        }
+                    }
+                    (Expected::Refusal { kind, message }, Err(err)) => {
+                        assert_eq!(err.feature_refusal(), Some(*kind), "{name}: {err}");
+                        assert_eq!(err.message, *message, "{name}: wrong refusal words");
+                        assert!(!err.gave_up_for_time(), "{name}: refusal marked gave_up_for_time");
+                        assert!(engine.retired_wait.is_none(), "{name}: worker retired on Refusal");
+                        if expired {
+                            saw_late_truth = true;
+                        }
+                    }
+                    (Expected::UnsupportedReason { message_part }, Ok(Refinement::Unsupported(Some(why)))) => {
+                        assert!(why.given_up().is_none(), "{name}: unsupported marked given_up");
+                        assert!(
+                            why.reason().contains(message_part),
+                            "{name}: expected {message_part:?} in {:?}",
+                            why.reason()
+                        );
+                        assert!(engine.retired_wait.is_none(), "{name}: worker retired on Unsupported");
+                        if expired {
+                            saw_late_truth = true;
+                        }
+                    }
+                    (Expected::InputError { message_part }, Ok(Refinement::Unsupported(Some(why)))) => {
+                        assert!(why.given_up().is_none(), "{name}: input error marked given_up");
+                        assert!(engine.retired_wait.is_none(), "{name}: worker retired on InputError");
+                        let preview_err = engine.build_preview(solid, &|| false).unwrap_err();
+                        let reported = approximation::finish_error(preview_err, Some(&why));
+                        assert!(
+                            reported.message.contains(message_part),
+                            "{name}: expected {message_part:?} in {:?}",
+                            reported.message
+                        );
+                        assert!(!reported.gave_up_for_time(), "{name}: input error marked gave_up_for_time");
+                        if expired {
+                            saw_late_truth = true;
+                        }
+                    }
+                    (_, Ok(Refinement::TimedOut)) => {
+                        assert!(expired, "{name}: TimedOut before budget expired");
+                    }
+                    (_, other) => {
+                        panic!(
+                            "{name} step {step}/32 (allow={allow:?}, expired={expired}): unexpected answer {:?}",
+                            other.map(|r| match r {
+                                Refinement::Ready(m) => format!("Ready(vol={:.3})", m.volume),
+                                Refinement::Unsupported(w) => format!("Unsupported({:?})", w.as_ref().map(|a| a.reason())),
+                                Refinement::TimedOut => "TimedOut".to_string(),
+                            })
+                        );
+                    }
+                }
+            }
+            assert!(
+                saw_late_truth,
+                "{name}: never observed a late truth after budget expired (base_cpu={base_cpu:?})"
+            );
+        }
+    }
+
+    #[test]
+    fn superseded_graph_construction_stays_cancelled_after_exact_timeout() {
+        use std::cell::Cell;
+        use std::sync::atomic::AtomicBool;
+
+        // 1. Unnamed cached boolean (the recipe of superseded_graph_construction_stops_inside_a_cached_boolean,
+        //    crates/engine/tests/finish.rs) under a timed-out exact stage (line 556).
+        let block = Solid::Box { size: [10., 10., 10.] };
+        let solid = Solid::Boolean {
+            mode: BoolMode::Union,
+            a: Box::new(block.clone()),
+            tools: vec![block; 8],
+        };
+        let mut engine = MeshEngine::new();
+        engine.build(&solid).unwrap();
+        for limit in [1, 5] {
+            engine.retired_wait = Some(Arc::new(AtomicBool::new(true)));
+            let polls = Cell::new(0);
+            let err = engine
+                .build_cancellable(&solid, &|| {
+                    polls.set(polls.get() + 1);
+                    polls.get() == limit
+                })
+                .unwrap_err();
+            assert!(
+                matches!(err.kind, crate::BuildErrorKind::Cancelled),
+                "unnamed limit={limit}: expected Cancelled, got {err}"
+            );
+            assert!(!err.gave_up_for_time());
+            assert_eq!(polls.get(), limit, "unnamed limit={limit}: extra stop poll after cancellation");
+        }
+
+        // 2. Named body after an exact timeout in build_named (line 378: build_preview cancelled
+        //    when final_build returns Ok(None) with timed_out=true).
+        let stock = Solid::Box { size: [40., 20., 30.] };
+        let hole = Solid::Hole {
+            solid: Box::new(stock),
+            at: crate::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] },
+            shape: crate::HoleShape::Straight,
+            diameter: 6.,
+            depth: Some(10.),
+        };
+        let named = Solid::Boolean {
+            mode: BoolMode::Union,
+            a: Box::new(hole.tagged(crate::NodeTag::new(1, "Hole 1"))),
+            tools: vec![Solid::Box { size: [10., 10., 10.] }; 6],
+        };
+        // First pass: find the poll count inside build_preview after exact_until timed out.
+        let mut probe = MeshEngine::new();
+        probe.retired_wait = Some(Arc::new(AtomicBool::new(true)));
+        let total_polls = Cell::new(0);
+        let _ = probe.build_cancellable(&named, &|| {
+            total_polls.set(total_polls.get() + 1);
+            false
+        });
+        assert!(total_polls.get() >= 4, "expected multiple stop polls inside build_named preview: {}", total_polls.get());
+        let target = total_polls.get() - 1;
+        let mut fresh = MeshEngine::new();
+        fresh.retired_wait = Some(Arc::new(AtomicBool::new(true)));
+        let polls = Cell::new(0);
+        let err = fresh
+            .build_cancellable(&named, &|| {
+                polls.set(polls.get() + 1);
+                polls.get() == target
+            })
+            .unwrap_err();
+        assert!(
+            matches!(err.kind, crate::BuildErrorKind::Cancelled),
+            "named target={target}: expected Cancelled, got {err}"
+        );
+        assert!(!err.gave_up_for_time());
+        assert_eq!(polls.get(), target, "named target={target}: extra stop poll after cancellation");
+    }
 }
