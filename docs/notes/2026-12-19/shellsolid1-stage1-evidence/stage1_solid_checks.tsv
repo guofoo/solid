@@ -1,0 +1,25 @@
+table	category	n	V1	V2	V3	V4	V5
+1085	right including five exact fallbacks	1085	0	4	0	0	0
+class	all	13509	3439	2395	2522	2195	2198
+class	solid	144	144	144	144	144	144
+class	hollow in part	4338	3120	2059	2212	1867	1870
+class	off under 0.5%	433	83	107	166	184	184
+class	right	8594	92	85	0	0	0
+class	thin	1527	1527	305	183	75	78
+class	stepRight	10077	1000	229	0	0	0
+class	flat	1867	1792	1788	1861	1867	1867
+class	rawMiss	3137	2695	2067	2034	2011	2014
+old	all	393	201	69	339	339	339
+old	right	33	6	0	0	0	0
+old	lost	195	195	51	195	195	195
+old	tilted	144	0	15	144	144	144
+old	thin	132	132	9	132	132	132
+1085	all	1080	0	4	0	0	0
+1085	right	1080	0	4	0	0	0
+1085	stepRight	1080	0	4	0	0	0
+reach	all	111	3	0	0	0	0
+reach	hollow in part	2	2	0	0	0	0
+reach	right	109	1	0	0	0	0
+reach	thin	3	3	0	0	0	0
+reach	stepRight	111	3	0	0	0	0
+reach	rawMiss	3	3	0	0	0	0
