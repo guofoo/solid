@@ -508,7 +508,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         app.document_changed(&mut cx);
         let field = app.ui.text_input(&cx, ids!(name));
         field.set_key_focus(&mut cx);
-        field.set_text(&mut cx, "Base section");
+        app.type_into_field(&field, &mut cx, "Base section");
         // Deliver the worker reply with the two inputs selected and the old field still bound.
         app.s.pick_input_row(Some(b), true, false);
         assert_eq!(app.s.start_sections(command), format!("Building {command:?}"));

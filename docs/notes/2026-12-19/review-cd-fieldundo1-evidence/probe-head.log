@@ -1,0 +1,437 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/tree/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 39.62s
+     Running unittests src/main.rs (target/release/build/solid/a856f96345b0d8cd/out/solid-a856f96345b0d8cd)
+
+running 6 tests
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 106 chars, 1 lines at 1320: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD apply RowCount focus=false shown=3 edited=false after=3 status=Created 2 linked sketch curves
+CD prompt 47 saved 47
+CD prompt after 1 undo 2.123456789
+CD apply saved points (15.000, 10.000) (25.000, 10.000) (35.000, 10.000)
+test refresh::tests::field_numbers::intent::operations::visits::cd_prompt ... ok
+CD attach shown=20 focus=true back=10 undo=10 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD apply RowSpacing focus=false shown=12 edited=false after=12 status=Created 1 linked sketch curve
+CD costs reset [2, 4, 2, 0, 4, 0]
+CD apply saved points (15.000, 10.000) (27.000, 10.000)
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD apply RowDirection focus=false shown=Y edited=false after=Y status=Created 1 linked sketch curve
+CD apply saved points (15.000, 10.000) (15.000, 20.000)
+CD costs name [3000, 8000, 3000, 3000, 12000, 0]
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+CD costs press [1, 0, 1, 1, 0, 0]
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD costs drag [1000, 0, 1000, 1000, 0, 0]
+CD apply RowSecondCount focus=false shown=3 edited=false after=3 status=Created 5 linked sketch curves
+CD apply saved points (15.000, 10.000) (15.000, 20.000) (15.000, 30.000) (25.000, 10.000) (25.000, 20.000) (25.000, 30.000)
+CD costs reset [3, 4, 3, 1, 4, 9]
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD apply RowSecondSpacing focus=false shown=12 edited=false after=12 status=Created 3 linked sketch curves
+CD apply saved points (15.000, 10.000) (15.000, 22.000) (25.000, 10.000) (25.000, 22.000)
+test refresh::tests::field_numbers::intent::operations::visits::unheld::cd_apply ... ok
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+test refresh::tests::field_numbers::intent::operations::visits::cd_placement ... ok
+CD costs grid [3000, 8000, 3000, 3000, 12000, 27000]
+{"reason":"makepad-error-log","message":{"message":"can't move cursor because layout was invalidated by earlier event","level":"warning","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/mp/makepad/widgets/core/src/text_input.rs","byte_start":0,"byte_end":0,"line_start":3500,"line_end":3500,"column_start":20,"column_end":24,"is_primary":true,"text":[]}],"children":[]}}
+CD costs press [1, 0, 1, 1, 0, 0]
+CD mismatch FilletRadius 0 old "2" now "71" Z "71" R "71"
+CD check FilletRadius feature_pick_value quiet=true keys=false dirty=false canundo=false file=false
+CD costs drag [1000, 0, 1000, 1000, 0, 0]
+test refresh::tests::field_numbers::intent::operations::visits::unheld::cd_cost ... ok
+CD mismatch PatternCount 0 old "3" now "71" Z "71" R "71"
+CD check PatternCount feature_pick_count quiet=true keys=false dirty=false canundo=false file=false
+CD mismatch Box 1 Name 0 old "Box 1" now "71" Z "71" R "71"
+CD check Box 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+[bar-longest] 118 chars, 1 lines at 1320: Line: click the corners. Return closes the outline. The point goes on the Origin, at (0, 0); hold Alt to place it free
+CD mismatch SketchSize 0 old "" now "71" Z "71" R "71"
+CD check SketchSize sketch_size quiet=true keys=false dirty=true canundo=true file=false
+CD mismatch Box 1 Width 0 old "60" now "71" Z "71" R "71"
+CD check Box 1 Width param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch ConflictName 0 old "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-80097-22/copy.solid" now "71" Z "71" R "71"
+CD check ConflictName conflict_name quiet=true keys=false dirty=true canundo=true file=false
+CD mismatch Box 1 Height 0 old "10" now "71" Z "71" R "71"
+CD check Box 1 Height param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch RowCount 0 old "2" now "71" Z "71" R "71"
+CD check RowCount copy_count quiet=true keys=false dirty=true canundo=true file=false
+CD mismatch RowSpacing 0 old "10" now "71" Z "71" R "71"
+CD check RowSpacing copy_spacing quiet=true keys=false dirty=true canundo=true file=false
+CD mismatch Box 1 Depth 0 old "40" now "71" Z "71" R "71"
+CD check Box 1 Depth param2 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch RowDirection 0 old "X" now "71" Z "71" R "71"
+CD check RowDirection copy_direction quiet=true keys=false dirty=true canundo=true file=false
+CD mismatch Box 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Box 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch RowSecondCount 0 old "2" now "71" Z "71" R "71"
+CD check RowSecondCount copy_second_count quiet=true keys=false dirty=true canundo=true file=false
+CD mismatch Box 1 Position X 0 old "100" now "71" Z "71" R "71"
+CD check Box 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch RowSecondSpacing 0 old "10" now "71" Z "71" R "71"
+CD check RowSecondSpacing copy_second_spacing quiet=true keys=false dirty=true canundo=true file=false
+test refresh::tests::field_numbers::intent::operations::visits::unheld::cd_forms ... ok
+CD mismatch Box 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Box 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Box 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Box 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Box 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Box 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Box 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Box 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Box 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Box 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Name 0 old "Circular Pattern 1" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Axis 0 old "Y" now "71" Z "Y" R "Y"
+CD check Circular Pattern 1 Axis param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Centre X 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Centre X param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Centre Y 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Centre Y param2 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Centre Z 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Centre Z param3 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Angle 0 old "360" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Angle param4 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Count 0 old "3" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Count param5 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Circular Pattern 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Circular Pattern 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Name 0 old "Sketch 1" now "71" Z "71" R "71"
+CD check Sketch 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Sketch 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Sketch 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Sketch 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Sketch 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Sketch 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sketch 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Sketch 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Name 0 old "Extrude 1" now "71" Z "71" R "71"
+CD check Extrude 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Depth 0 old "100" now "71" Z "71" R "71"
+CD check Extrude 1 Depth param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Draft 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Draft param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 End 0 old "Mid Plane" now "71" Z "Mid Plane" R "Mid Plane"
+CD check Extrude 1 End param2 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Extrude 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Extrude 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Extrude 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Plane 1 Name 0 old "Plane 1" now "71" Z "71" R "71"
+CD check Plane 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Plane 1 From 0 old "Picked face" now "71" Z "Picked face" R "Picked face"
+CD check Plane 1 From param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Plane 1 Distance 0 old "-10" now "71" Z "71" R "71"
+CD check Plane 1 Distance param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Name 0 old "Union 1" now "71" Z "71" R "71"
+CD check Union 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 End 0 old "Blind" now "71" Z "Blind" R "Blind"
+CD check Union 1 End param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Depth 0 old "6" now "71" Z "71" R "71"
+CD check Union 1 Depth param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Union 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Union 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Union 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Union 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Union 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Union 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Union 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Union 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Name 0 old "Mirror 1" now "71" Z "71" R "71"
+CD check Mirror 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Plane 0 old "Right" now "71" Z "Right" R "Right"
+CD check Mirror 1 Plane param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Offset 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Offset param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Mirror 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Mirror 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Mirror 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Name 0 old "Hole 1" now "71" Z "71" R "71"
+CD check Hole 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Diameter 0 old "6.6" now "71" Z "71" R "71"
+CD check Hole 1 Diameter param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Depth 0 old "Through All" now "71" Z "71" R "71"
+CD check Hole 1 Depth param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Points 0 old "4" now "71" Z "4" R "4"
+CD check Hole 1 Points param2 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Sketch 0 old "Sketch 3" now "71" Z "Sketch 3" R "Sketch 3"
+CD check Hole 1 Sketch param3 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Kind 0 old "Simple" now "71" Z "Simple" R "Simple"
+CD check Hole 1 Kind param4 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Size 0 old "custom" now "71" Z "custom" R "custom"
+CD check Hole 1 Size param5 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Hole 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Hole 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Hole 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Hole 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Hole 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Hole 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Hole 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Hole 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Name 0 old "Fillet 1" now "71" Z "71" R "71"
+CD check Fillet 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Radius 0 old "3" now "71" Z "71" R "71"
+CD check Fillet 1 Radius param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Fillet 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Fillet 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Fillet 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Fillet 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Fillet 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Fillet 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Fillet 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Fillet 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Name 0 old "Chamfer 1" now "71" Z "71" R "71"
+CD check Chamfer 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Size 0 old "1" now "71" Z "71" R "71"
+CD check Chamfer 1 Size param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Chamfer 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Chamfer 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Chamfer 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Chamfer 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Chamfer 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Chamfer 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Chamfer 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Chamfer 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Name 0 old "Revolve 1" now "71" Z "71" R "71"
+CD check Revolve 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Angle 0 old "360" now "71" Z "71" R "71"
+CD check Revolve 1 Angle param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Axis 0 old "Horizontal axis" now "71" Z "Horizontal axis" R "Horizontal axis"
+CD check Revolve 1 Axis param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Revolve 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Revolve 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Revolve 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Revolve 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Revolve 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Revolve 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Revolve 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Revolve 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Name 0 old "Shell 1" now "71" Z "71" R "71"
+CD check Shell 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Thickness 0 old "3" now "71" Z "71" R "71"
+CD check Shell 1 Thickness param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Shell 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Position X 0 old "0" now "71" Z "71" R "71"
+CD check Shell 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Position Y 0 old "0" now "71" Z "71" R "71"
+CD check Shell 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Shell 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Shell 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Shell 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Shell 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Shell 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Name 0 old "Cylinder 1" now "71" Z "71" R "71"
+CD check Cylinder 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Radius 0 old "15" now "71" Z "71" R "71"
+CD check Cylinder 1 Radius param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Height 0 old "40" now "71" Z "71" R "71"
+CD check Cylinder 1 Height param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Cylinder 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Position X 0 old "55" now "71" Z "71" R "71"
+CD check Cylinder 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Position Y 0 old "20" now "71" Z "71" R "71"
+CD check Cylinder 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Cylinder 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Cylinder 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Cylinder 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cylinder 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Cylinder 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Name 0 old "Cone 1" now "71" Z "71" R "71"
+CD check Cone 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Radius 0 old "15" now "71" Z "71" R "71"
+CD check Cone 1 Radius param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Top radius 0 old "0" now "71" Z "71" R "71"
+CD check Cone 1 Top radius param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Height 0 old "40" now "71" Z "71" R "71"
+CD check Cone 1 Height param2 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Cone 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Position X 0 old "105" now "71" Z "71" R "71"
+CD check Cone 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Position Y 0 old "20" now "71" Z "71" R "71"
+CD check Cone 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Cone 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Cone 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Cone 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Cone 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Cone 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Name 0 old "Sphere 1" now "71" Z "71" R "71"
+CD check Sphere 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Radius 0 old "20" now "71" Z "71" R "71"
+CD check Sphere 1 Radius param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Sphere 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Position X 0 old "160" now "71" Z "71" R "71"
+CD check Sphere 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Position Y 0 old "20" now "71" Z "71" R "71"
+CD check Sphere 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Sphere 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Sphere 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Sphere 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Sphere 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Sphere 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Name 0 old "Torus 1" now "71" Z "71" R "71"
+CD check Torus 1 Name name quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Radius 0 old "20" now "71" Z "71" R "71"
+CD check Torus 1 Radius param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Tube radius 0 old "6" now "71" Z "6" R "6"
+CD check Torus 1 Tube radius param1 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Density 0 old "1" now "71" Z "71" R "71"
+CD check Torus 1 Density density quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Position X 0 old "226" now "71" Z "71" R "71"
+CD check Torus 1 Position X pos_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Position Y 0 old "6" now "71" Z "71" R "71"
+CD check Torus 1 Position Y pos_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Position Z 0 old "0" now "71" Z "71" R "71"
+CD check Torus 1 Position Z pos_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Rotation X 0 old "0" now "71" Z "71" R "71"
+CD check Torus 1 Rotation X rot_x quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Rotation Y 0 old "0" now "71" Z "71" R "71"
+CD check Torus 1 Rotation Y rot_y quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Torus 1 Rotation Z 0 old "0" now "71" Z "71" R "71"
+CD check Torus 1 Rotation Z rot_z quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Length (dimension Value, on the window's thread) 0 old "19.987654" now "71" Z "71" R "71"
+CD check Length (dimension Value, on the window's thread) param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Diameter (dimension Value, sketch worker) 0 old "2.123457" now "71" Z "71" R "71"
+CD mismatch Diameter (dimension Value, sketch worker) 1 old "71" now "71" Z "71" R "71"
+CD mismatch Diameter (dimension Value, sketch worker) 2 old "71" now "71" Z "71" R "71"
+CD mismatch Diameter (dimension Value, sketch worker) 3 old "71" now "71" Z "71" R "71"
+CD mismatch Diameter (dimension Value, sketch worker) 4 old "71" now "71" Z "71" R "71"
+CD check Diameter (dimension Value, sketch worker) param0 quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Section 0 old "Front" now "71" Z "Front" R "Front"
+CD check Section section_plane quiet=true keys=false dirty=false canundo=false file=true
+CD mismatch Section 0 old "0" now "71" Z "71" R "71"
+CD check Section section_offset quiet=true keys=false dirty=false canundo=false file=true
+CD check Row edit copy_count quiet=true keys=true dirty=false canundo=false file=true
+CD check Row edit copy_spacing quiet=true keys=true dirty=false canundo=false file=true
+CD mismatch Driving 0 old "60" now "71" Z "71" R "71"
+CD check Driving driving_value quiet=true keys=false dirty=false canundo=false file=true
+test refresh::tests::field_numbers::intent::operations::visits::cd_matrix ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1512 filtered out; finished in 18.13s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f04b7faf36eaf5dd/out/sketch_latency-f04b7faf36eaf5dd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e789e773c7f8537/out/sketch_parity-4e789e773c7f8537)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/df11742140b39862/out/step_exchange-df11742140b39862)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

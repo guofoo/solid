@@ -1,0 +1,163 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/meshS/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.55s
+     Running tests/finish.rs (target/release/build/solid-engine/d22ec1f92f1faab8/out/finish-d22ec1f92f1faab8)
+
+running 3 tests
+test two_open_faces_follow_the_block_when_it_turns ... ok
+test both_open_ends_of_an_l_leave_just_the_inset_walls ... ok
+test a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.11s
+
+     Running tests/shell_openings.rs (target/release/build/solid-engine/f82813d68f885196/out/shell_openings-f82813d68f885196)
+
+running 1 test
+test thin_walls_meet_at_their_offsets_with_several_faces_open ... FAILED
+
+failures:
+
+---- thin_walls_meet_at_their_offsets_with_several_faces_open stdout ----
+
+thread 'thin_walls_meet_at_their_offsets_with_several_faces_open' (298621964) panicked at crates/engine/tests/shell_openings.rs:152:5:
+loft=false K47 T0.05 open [1, 0, 5] triangle off wall [[470.0000000012823, -564.0, -282.0], [469.9999999999999, 564.0, -282.0], [470.000000000641, 0.0, -281.94999999999993]]
+loft=false K72 T0.15 open [3, 2] triangle off wall [[719.9999999999999, 863.9999999983631, -431.99999999999994], [719.85, 863.9999999983633, 0.1499999998090841], [719.9999999999999, 863.9999999983631, 431.99999999999994]]
+loft=false K72 T0.15 open [3, 2, 1] triangle off wall [[720.0, 863.9999999983633, -431.99999999999994], [719.7499999999999, 863.9999999983634, -431.84999999999997], [719.9999522486543, 863.9999999983631, -431.84999999999997]]
+loft=false K72 T0.15 open [3, 1] triangle off wall [[720.0, 863.9999999983633, -431.99999999999994], [719.7499999999999, 863.9999999983634, -431.84999999999997], [719.9999522486543, 863.9999999983631, -431.84999999999997]]
+loft=false K75 T0.05 open [3, 2] volume 431982.0004597108 expected 431982, area 17279759.9799557 expected 17279759.98
+loft=false K75 T0.05 open [3, 2, 1] volume 350991.00045939285 expected 350991, area 14040209.989966134 expected 14040209.99
+loft=false K75 T0.05 open [3, 1] volume 418481.2507095337 expected 418481.25025, area 16739670.004968693 expected 16739670.004999999
+loft=false K75 T0.05 open [1, 0, 5] triangle off wall [[-749.7250448093383, 899.5600537712062, -449.9499999996591], [-749.95, -899.95, -449.9500000017052], [-749.8833407427594, -899.95, -449.9500000017051]]
+loft=false K120 T0.15 open [3, 2] volume 3317500.799996376 expected 3317500.8, area 44235647.82010616 expected 44235647.82
+loft=false K120 T0.15 open [3, 2, 1] volume 2695550.4000062943 expected 2695550.4, area 35943407.91010616 expected 35943407.91
+loft=false K120 T0.15 open [3, 1] volume 3213810.006752014 expected 3213810.0067499997, area 42852816.04510633 expected 42852816.045
+loft=false K120 T0.15 open [1, 0, 5] triangle off wall [[1200.0000000043653, -1440.0, -720.0], [1199.9999999999995, 1440.0, -720.0], [1200.0000000021826, 0.0, -719.8499999999999]]
+loft=false K4000 T0.05 open [3, 1] triangle off wall [[-39999.95, -47999.89000000625, 23999.950000000008], [-39999.94999988541, -47999.95, 23999.95], [-39999.94999999999, -47999.95, 12099.146350048635]]
+loft=false K4000 T0.11 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K4000 T0.11 open [3, 2, 1] volume 368640000000000 expected 2196477676.8, area 32255999999.999996 expected 39936024639.9516
+loft=false K4000 T0.11 open [3, 1] volume 368640000000000 expected 2618875160.002662, area 32256000000 expected 47615961280.0242
+loft=false K4000 T0.11 open [1, 0, 5] volume 1689598063.9427083 expected 1689598064, area 30720024638.224434 expected 30720024639.9516
+loft=false K4000 T0.49 open [3, 2] volume 12042144060.708334 expected 12042147801.599998, area 49151874555.98056 expected 49151874558.0792
+loft=false K4000 T0.49 open [3, 2, 1] volume 9784270160.041666 expected 9784273900.8, area 39936109757.28306 expected 39936109759.0396
+loft=false K4000 T0.49 open [3, 1] volume 11665820219.520834 expected 11665823960.235296, area 47615827518.744545 expected 47615827520.480194
+loft=false K4000 T0.51 open [3, 2] volume 12533674429.890625 expected 12533660121.6, area 49151869433.64245 expected 49151869437.919205
+loft=false K4000 T0.51 open [3, 2, 1] volume 10183644369.203125 expected 10183630060.800001, area 39936114235.39498 expected 39936114238.959595
+loft=false K4000 T0.51 open [3, 1] volume 12141988049.520834 expected 12141975960.265305, area 47615820477.11388 expected 47615820480.5202
+loft=false K10000 T0.5 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K10000 T0.5 open [3, 2, 1] volume 5759999999999999 expected 62399880000, area 201600000000 expected 249600279999
+loft=false K10000 T0.5 open [3, 1] volume 5760000000000000 expected 74399750000.25, area 201600000000 expected 297599560000.5
+loft=false K50000 T0.5 open [3, 2] volume 720000000000000000 expected 1919998800000, area 5039999999999.999 expected 7679998399998
+loft=false K50000 T0.5 open [3, 2, 1] volume 719999999999999900 expected 1559999400000, area 5039999999999.999 expected 6240001399999
+loft=false K50000 T0.5 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K50000 T0.5 open [1, 0, 5] volume 1199999500074.6667 expected 1199999500000, area 4800001399524.026 expected 4800001399999
+loft=false K300000 T0.05 open [3, 2, 1] volume 5831999952213.333 expected 5615999964000, area 250559999432584.5 expected 224640000840000
+loft=false K300000 T0.05 open [3, 1] volume 6911999934464 expected 6695999925000.001, area 293759997272584.5 expected 267839998680000
+loft=false K300000 T0.055 open [3, 2] volume 155519999868204940000 expected 7603199912880, area 181439999890170.78 expected 276479998943999.97
+loft=false K300000 T0.055 open [3, 2, 1] volume 155519999999999970000 expected 6177599956440, area 181440000000000 expected 224640000924000
+loft=false K300000 T0.055 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K416667 T0.052 open [3, 2, 1] volume 11266684796928 expected 11266684639260.5, area 454167393896957.75 expected 433334027880278.25
+loft=false K416667 T0.052 open [3, 1] volume 34722316316750690000 expected 13433354714008.508, area 495834126146983.4 expected 516667491426995.8
+loft=false K416667 T0.052 open [1, 0, 5] volume 416667666667466650000 expected 8666680488272.178, area 350000560000224 expected 333333867880214.25
+loft=false K500000 T0.057 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K500000 T0.057 open [3, 2, 1] volume 719999999999999900000 expected 17783999922024, area 504000000000000 expected 624000001596000
+loft=false K500000 T0.057 open [3, 1] volume 719999998689000000000 expected 21203999837550, area 504000000655500 expected 743999997492000
+loft=false K500000 T0.057 open [1, 0, 5] volume 719999999999999900000 expected 13679999935020, area 504000000000000 expected 480000001596000
+loft=false K500000 T0.5 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K500000 T0.5 open [3, 2, 1] volume 720000000000000100000 expected 155999994000000, area 504000000000000 expected 624000013999999
+loft=false K500000 T0.5 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K500000 T0.5 open [1, 0, 5] volume 719999997874999000000 expected 119999995000000, area 504000001812501.5 expected 480000013999999
+loft=false K1000000 T0.057 open [3, 2] volume 87551998427136 expected 87551999688096, area 3311999992248000.5 expected 3071999996352000
+loft=false K1000000 T0.057 open [3, 2, 1] volume 71136001654784 expected 71135999844048, area 2735999999088000.5 expected 2496000003192000
+loft=false K1000000 T0.057 open [3, 1] volume 84816000450560 expected 84815999675100, area 3215999990880000.5 expected 2975999994984000
+loft=false K1000000 T0.5 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K1000000 T0.5 open [3, 2, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K1000000 T0.5 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K1000000 T0.5 open [1, 0, 5] volume 5759999992500001000000 expected 479999990000000, area 2016000001874999.5 expected 1920000027999999
+loft=false K5000000 T0.05 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K5000000 T0.05 open [3, 2, 1] volume 719999999399999900000000 expected 1559999999400000, area 50399999978000000 expected 62400000014000000
+loft=false K5000000 T0.05 open [3, 1] volume 719999999399999900000000 expected 1859999998750000, area 50399999978000000 expected 74399999978000000
+loft=false K5000000 T0.057 open [3, 2] volume 719999998495200200000000 expected 2188799998440480, area 50399999945280000 expected 76799999981760000
+loft=false K5000000 T0.057 open [3, 2, 1] volume 719999999316000100000000 expected 1778399999220240, area 50399999986320010 expected 62400000015960000
+loft=false K5000000 T0.057 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=false K5000000 T0.057 open [1, 0, 5] volume 719999999316000300000000 expected 1367999999350200, area 50399999963519976 expected 48000000015960000
+loft=true K35 T0.49 open [3, 2] triangle off wall [[239.76815510889043, 353.3245632596183, 209.51], [349.51000000000005, 419.51, 209.5099999918891], [349.51000000000005, 418.9241921309791, 209.51000000000002]]
+loft=true K35 T0.49 open [3, 2, 1] volume 748708.6437340192 expected 748708.632, area 3146184.063839645 expected 3058559.4395999997
+loft=true K35 T0.49 open [3, 1] volume 892331.8970318362 expected 892331.885298, area 3731715.9044396435 expected 3644091.2802
+loft=true K37 T0.5 open [3, 2] triangle off wall [[369.50000000308927, 443.5067083970634, -221.00402745486733], [369.50000000309547, 443.5000013774567, -221.50000000000003], [369.5, 443.49999999999994, -221.00067324614062]]
+loft=true K37 T0.5 open [3, 2, 1] volume 853812.0124661127 expected 853812, area 3516006.2998790434 expected 3418059
+loft=true K37 T0.5 open [3, 1] volume 1017611.262466073 expected 1017611.25, area 4170463.7998790434 expected 4072516.5
+loft=true K37 T0.51 open [3, 2, 1] volume 870879.1956183314 expected 870879.1823999999, area 3516014.5838316353 expected 3418079.6796000004
+loft=true K37 T0.51 open [3, 1] volume 1037944.6285199896 expected 1037944.6153020001, area 4170418.8644316667 expected 4072483.9602
+loft=true K47 T0.05 open [3, 2] volume 169640.0683341821 expected 169639.92, area 6785897.580149213 expected 6785897.58
+loft=true K47 T0.05 open [1, 0, 5] triangle off wall [[-469.71663120567393, 1127.9500000039698, -281.95], [469.7833333333333, 1127.9500000000005, -1.0400833991515239e-14], [-469.71678482807505, 1127.9500000039698, -281.95]]
+loft=true K72 T0.15 open [3, 2, 1] volume 970367.9343245625 expected 970367.0399999998, area 12939868.711748857 expected 12939868.709999999
+loft=true K72 T0.15 open [3, 1] volume 1156907.7010765076 expected 1156906.80675, area 15426633.646749571 expected 15426633.645
+loft=true K75 T0.05 open [3, 2] volume 431982.54576746625 expected 431982, area 17279759.979505237 expected 17279759.98
+loft=true K75 T0.05 open [3, 2, 1] triangle off wall [[-749.9500000000002, 900.049999998295, -449.95000000170506], [-749.7833925754794, 899.9500177726441, -449.950000001705], [-749.7833629576975, 899.9500177746185, -449.950000001705]]
+loft=true K75 T0.05 open [3, 1] triangle off wall [[750.0000000000001, 0.10000000000002275, 449.9499999989769], [-149.91000155733417, 0.04999999999991078, 449.94999999999993], [-749.6166666689392, 0.049999999999791885, 449.95000000068177]]
+loft=true K75 T0.05 open [1, 0, 5] triangle off wall [[-749.7166444353527, 1799.950000006822, -449.94999999727264], [749.7833333333334, 1799.950000000001, -6.5489622142630684e-15], [-749.7167407151946, 1799.950000006822, -449.94999999727276]]
+loft=true K120 T0.15 open [3, 2] volume 3317502.347226461 expected 3317500.8, area 44235647.8175569 expected 44235647.82
+loft=true K120 T0.15 open [3, 2, 1] triangle off wall [[-1199.85, 0.15000000000006825, -719.8499999999999], [-1199.8499999989085, 1439.85, 719.8499374934861], [-1199.8499999990079, 1308.8852173917955, 588.9125585254361]]
+loft=true K120 T0.15 open [3, 1] triangle off wall [[-1199.85, 0.15, -719.8499999999999], [-1199.8499999989085, 1439.85, 719.8499374934861], [-1199.8499999990079, 1308.8852173917955, 588.9125585254361]]
+loft=true K120 T0.15 open [1, 0, 5] triangle off wall [[-1199.1498750066712, 2879.850000006757, -719.8500000020011], [1199.35, 2879.850000000001, 1.3285285454740386e-14], [-1199.1504164997955, 2879.850000006757, -719.850000002001]]
+loft=true K4000 T0.05 open [3, 2] volume 1171205733.2291667 expected 1228799040, area 46848004995.31838 expected 49151987199.979996
+loft=true K4000 T0.05 open [3, 2, 1] volume 998395027.265625 expected 998399520, area 39936011200.14337 expected 39936011199.99
+loft=true K4000 T0.05 open [3, 1] volume 1190394507.2890625 expected 1190399000.0002499, area 47615982400.273224 expected 47615982400.005
+loft=true K4000 T0.05 open [1, 0, 5] volume 768011893.4348959 expected 767999600, area 30720011200.26009 expected 30720011199.99
+loft=true K4000 T0.11 open [3, 2] volume 2703361602 expected 2703355353.6, area 49151971839.78289 expected 49151971839.9032
+loft=true K4000 T0.11 open [3, 2, 1] volume 2196469887.53125 expected 2196477676.8, area 39936024639.923485 expected 39936024639.9516
+loft=true K4000 T0.11 open [3, 1] volume 2618867370.669271 expected 2618875160.002662, area 47615961279.98396 expected 47615961280.0242
+loft=true K4000 T0.11 open [1, 0, 5] volume 1689608707.8229167 expected 1689598064, area 30720024640.40822 expected 30720024639.9516
+loft=true K4000 T0.49 open [3, 2] volume 12041995051.291666 expected 12042147801.599998, area 49151874560.66986 expected 49151874558.0792
+loft=true K4000 T0.49 open [3, 2, 1] volume 368639999999999.94 expected 9784273900.8, area 32256000000 expected 39936109759.0396
+loft=true K4000 T0.49 open [3, 1] volume 368639999999999.94 expected 11665823960.235296, area 32256000000 expected 47615827520.480194
+loft=true K4000 T0.49 open [1, 0, 5] volume 7526362059.333333 expected 7526361584, area 30720109759.03009 expected 30720109759.039597
+loft=true K4000 T0.51 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K4000 T0.51 open [3, 2, 1] volume 368639999999999.94 expected 10183630060.800001, area 32256000000 expected 39936114238.959595
+loft=true K4000 T0.51 open [3, 1] volume 368639999999999.94 expected 12141975960.265305, area 32256000000 expected 47615820480.5202
+loft=true K4000 T0.51 open [1, 0, 5] volume 7833552508.515625 expected 7833558384, area 30720114238.815926 expected 30720114238.959602
+loft=true K10000 T0.5 open [3, 2] volume 76799766341.33333 expected 76799760000, area 307199679999.61304 expected 307199679998
+loft=true K10000 T0.5 open [3, 2, 1] volume 62399879998.083336 expected 62399880000, area 249600279999.24994 expected 249600279999
+loft=true K10000 T0.5 open [3, 1] triangle off wall [[-99997.83335555527, 119999.50001333315, -59999.5], [-99999.5, 120000.5, -59999.5], [-99999.5, 119999.50000500001, -59999.499995]]
+loft=true K10000 T0.5 open [1, 0, 5] volume 47999979997.541664 expected 47999900000, area 192000280001.55786 expected 192000279999
+loft=true K50000 T0.5 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K50000 T0.5 open [3, 2, 1] volume 1560003590826.6667 expected 1559999400000, area 6240001400009.727 expected 6240001399999
+loft=true K50000 T0.5 open [3, 1] volume 1860002941013.3333 expected 1859998750000.25, area 7439997800010.979 expected 7439997800000.5
+loft=true K50000 T0.5 open [1, 0, 5] volume 1200043737674.6667 expected 1199999500000, area 4800001400066.524 expected 4800001399999
+loft=true K300000 T0.05 open [3, 2] volume 103680002442249780000 expected 6911999928000, area 194400000137882.84 expected 276479999039999.97
+loft=true K300000 T0.05 open [3, 2, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K300000 T0.05 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K300000 T0.055 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K300000 T0.055 open [3, 2, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K300000 T0.055 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K416667 T0.052 open [3, 2] volume 13871640849066.666 expected 13866688745182.121, area 533334185892085.2 expected 533334185280340.25
+loft=true K416667 T0.052 open [1, 0, 5] volume 8720847465130.667 expected 8666680488272.178, area 339583877342801.1 expected 333333867880214.25
+loft=true K500000 T0.057 open [3, 2] volume 20423085116074.668 expected 21887999844048, area 708000002412735.8 expected 767999998176000
+loft=true K500000 T0.057 open [3, 2, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K500000 T0.057 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K500000 T0.5 open [3, 2] volume 187313726941866.66 expected 191999988000000, area 750000003826605.4 expected 767999983999998
+loft=true K500000 T0.5 open [3, 2, 1] volume 155961437214037.34 expected 155999994000000, area 624000013995695 expected 624000013999999
+loft=true K500000 T0.5 open [3, 1] volume 185961430865237.34 expected 185999987500000.25, area 743999977972226.8 expected 743999978000000.5
+loft=true K500000 T0.5 open [1, 0, 5] volume 119813730511530.67 expected 119999995000000, area 480000013991797.25 expected 480000013999999
+loft=true K1000000 T0.057 open [3, 2] volume 3720000038244823000000 expected 87551999688096, area 2195999998770555.5 expected 3071999996352000
+loft=true K1000000 T0.057 open [3, 2, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K1000000 T0.057 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K1000000 T0.057 open [1, 0, 5] volume 5759999999999999000000 expected 54719999870040, area 2016000000000000 expected 1920000003192000
+loft=true K1000000 T0.5 open [3, 2] volume 3840000303384601600000 expected 767999976000000, area 2159999994353850.3 expected 3071999967999998
+loft=true K1000000 T0.5 open [3, 2, 1] volume 625797067702272 expected 623999988000000, area 2496000027758600 expected 2496000027999999
+loft=true K1000000 T0.5 open [3, 1] volume 745797055283200 expected 743999975000000.3, area 2975999955570847.5 expected 2975999956000000.5
+loft=true K1000000 T0.5 open [1, 0, 5] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K5000000 T0.05 open [3, 2, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K5000000 T0.05 open [3, 1] The shell must leave a cavity and some material. Reduce its thickness.
+loft=true K5000000 T0.05 open [1, 0, 5] volume 480000000335000000000000 expected 1199999999500000, area 32400000010000000 expected 48000000014000000
+loft=true K5000000 T0.057 open [3, 2] The shell must leave a cavity and some material. Reduce its thickness.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    thin_walls_meet_at_their_offsets_with_several_faces_open
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_openings`
+error: 1 target failed:
+    `-p solid-engine --test shell_openings`

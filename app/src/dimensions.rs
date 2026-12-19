@@ -657,14 +657,14 @@ impl State {
             .filter_map(|&p| match p {
                 Pick::Point(p) if unchecked => Some(format!("{} at {}", sk.point_name(p), edit_gate::UPDATING)),
                 Pick::Point(p) => {
-                    let [u, v] = point(&g, p);
-                    Some(format!("{} at ({}, {})", sk.point_name(p), show_number(u), show_number(v)))
+                    let [u, v] = point(&g, p).map(crate::fields::field_number);
+                    Some(format!("{} at ({u}, {v})", sk.point_name(p)))
                 }
                 Pick::Curve(k) if unchecked => Some(format!("{}, {}", self.doc.sketch_curve_name(id, k)?, edit_gate::UPDATING)),
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
                     let measure = if let Some(r) = radius(&g, c) {
-                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm",show_number(2.*r)) }
+                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm", crate::fields::field_number(2.*r)) }
                         else { format!("radius {} mm", show_number(r)) }
                     } else {
                         let [a, b] = g.dimension_ends(k)?;
@@ -689,7 +689,7 @@ impl State {
                 let mut fields = lookup(&g.constraints, *k)
                     .filter(|c| !sk.is_reference_dimension(*c))
                     .and_then(value)
-                    .map(|v| vec![("Value", crate::fields::full_number(v))])
+                    .map(|v| vec![("Value", crate::fields::field_number(v))])
                     .unwrap_or_default();
                 if !fields.is_empty() {
                     if let Some(diameter) = self.doc.sketch_axis_measure(id, *k) {
@@ -740,7 +740,7 @@ pub fn move_point(doc: &mut Document, id: ItemId, p: u32, target: P2) -> String 
 }
 
 fn point_position_note(name: &str, at: P2, target: P2) -> String {
-    let position = format!("{name} at ({}, {})", show_number(at[0]), show_number(at[1]));
+    let position = crate::fields::point_words(name, at);
     if length(sub(at, target)) < 1e-6 {
         position
     } else {
@@ -875,8 +875,8 @@ impl State {
         e.last_fillet = Some((k, radius));
         e.picked = vec![Pick::Label(k)];
         if corners.len() > 1 {
-            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), show_number(radius));
+            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), crate::fields::field_number(radius));
         }
-        format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
+        format!("Corner rounded at {} mm. Change Value to resize it", crate::fields::field_number(radius))
     }
 }

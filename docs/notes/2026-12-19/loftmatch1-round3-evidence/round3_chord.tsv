@@ -1,0 +1,30 @@
+# round3_chord.tsv: review CC item 5. How far the side's triangles stand off the corner-to-corner ruled surface.
+# Built by crates/engine/tests/zz_r3_chord.rs (not kept): sections.rs's loft on stage 2 (6ac97f5b, private copy) and on
+# round 3; 40 x 39 points on every piece of every band of the ruled surface, each one's distance to the nearest side
+# triangle (caps left out). most: over the whole side; ends: within 2/40 of a piece's ends; middle: within 2/40 of its
+# middle. levels: heights of vertices (round 3 puts a vertex in the middle of a twisted cell, so its bands are levels/2).
+# hand: the ruled solid by Simpson. The chord limit is 0.02 mm (sections.rs standoff()).
+# Rule: stage 2 took the twist across the side's plane at one end of the piece; round 3 bounds every cell of the piece by
+# ds dt |da x db| / (4 min_t |(1 - t) da + t db|) (side_twist), so its two triangles stand off at most a quarter of that,
+# and a cell of four triangles round its middle stands off less again; bands and cuts each capped at 64.
+#
+# GO ON (repair) only if the limit holds within 64 bands; otherwise the changelog says where it stops.
+# RESULT: held. Round 3's greatest distance is 0.004917 mm (at most 17 bands, under 64), every row under 0.02, and every
+# mesh is the hand figure. Stage 2: 0.049378 at the steep twist of 44 degrees over 1 (ends 0.016428, middle 0.043724);
+# eight of thirteen rows over 0.02. The sampling is of the surface at 1/40 of a piece; the nearest-triangle distance
+# understates the error across a thin Loft's nearly flat side (its volume is the truer check, and holds).
+#
+outline	twist_deg	height	hand	stage2_mesh	stage2_levels	stage2_triangles	stage2_most	stage2_ends	stage2_middle	r3_mesh	r3_levels	r3_triangles	r3_most	r3_ends	r3_middle	r3_within_0.02	r3_bands_within_64
+sq30	10	0.1	89.544232590	88.489358294	4	86	0.016542	0.002351	0.016542	89.544232590	18	1212	0.002438	0.000184	0.002438	True	True
+sq30	10	1	895.442325904	893.848573980	6	332	0.036070	0.012777	0.036070	895.442325904	18	1212	0.004269	0.001716	0.004269	True	True
+sq30	10	5	4477.211629518	4473.343818807	8	608	0.019479	0.017589	0.019478	4477.211629518	18	1212	0.004795	0.004053	0.004349	True	True
+sq30	10	25	22386.058147592	22367.904343487	9	636	0.019619	0.018060	0.017424	22386.058147592	18	1212	0.004917	0.004420	0.004351	True	True
+sq30	20	0.1	88.190778624	86.722156627	3	84	0.022034	0.003275	0.020539	88.190778624	24	2246	0.002021	0.000099	0.002021	True	True
+sq30	20	1	881.907786236	879.352454023	7	428	0.048272	0.013165	0.048272	881.907786236	24	2246	0.004328	0.000968	0.004328	True	True
+sq30	20	5	4409.538931179	4404.767273321	10	964	0.025748	0.019303	0.025748	4409.538931179	24	2246	0.004477	0.003246	0.004340	True	True
+sq30	20	25	22047.694655894	22028.657141511	12	1166	0.019689	0.017512	0.019689	22047.694655894	24	2246	0.004716	0.004252	0.004341	True	True
+sq30	44	0.1	81.580194010	77.950500155	5	68	0.014333	0.002310	0.014085	81.580194010	34	4826	0.002111	0.000062	0.001346	True	True
+sq30	44	1	815.801940102	811.272427709	7	444	0.049378	0.016428	0.043724	815.801940102	34	4826	0.003993	0.000613	0.003930	True	True
+sq30	44	5	4079.009700508	4073.086019795	13	1536	0.032296	0.016995	0.032296	4079.009700508	34	4826	0.004701	0.002417	0.004194	True	True
+sq30	44	25	20395.048502540	20375.127456336	16	2240	0.021039	0.019493	0.021039	20395.048502540	34	4826	0.004799	0.003734	0.004324	True	True
+rect40x20	15	1	593.185165258	590.737996981	6	206	0.051381	0.013502	0.051381	593.185165258	24	1696	0.003892	0.000873	0.003892	True	True

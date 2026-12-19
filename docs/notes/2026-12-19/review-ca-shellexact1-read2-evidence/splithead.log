@@ -1,0 +1,4 @@
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step split
+ROW split true 87190.5014802643 13498.8781826070 87190.501 13498.878 [-0.015, 47.878, -0.000] 1.16807e-5 1.34990e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step split
+ROW split true 87190.5014802643 13498.8781826070 87190.501 13498.878 [-0.015, 47.878, 0.000] 1.16804e-5 1.34989e-5

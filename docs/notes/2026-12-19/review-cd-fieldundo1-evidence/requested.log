@@ -1,0 +1,257 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.31s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 178 tests
+test commands::picking::hole_first::hole_pressed_first_asks_for_the_face_whatever_body_is_selected ... ok
+test commands::picking::tests::a_second_press_leaves_a_staged_feature_and_cannot_cancel_its_build ... ok
+test commands::picking::tests::a_feature_tool_left_for_a_sketch_drops_its_picks ... ok
+test commands::picking::tests::a_refused_pick_then_delete_deletes_nothing_in_every_tool ... ok
+test commands::picking::tests::command_first_circular_pattern_uses_the_typed_sweep_and_count ... ok
+test commands::picking::tests::command_first_cut_preserves_both_row_picks_and_commits_the_typed_depth ... ok
+test commands::picking::tests::command_first_fillet_collects_edges_without_shift_and_uses_the_radius_in_its_job ... ok
+test commands::picking::tests::command_first_forms_open_for_each_supported_feature_and_escape_keeps_the_document ... ok
+test commands::picking::tests::a_linear_direction_and_a_circular_axis_take_their_own_kind_of_edge ... ok
+test commands::picking::tests::command_first_mirror_replaces_the_seed_face_with_the_next_flat_face ... ok
+test commands::picking::tests::command_first_rib_takes_the_open_sketch_and_uses_the_entered_thickness ... ok
+test commands::picking::tests::command_first_shell_uses_its_thickness_after_picking_two_openings ... ok
+test commands::picking::tests::face_first::on_face_returns_the_next_click_to_the_sketch_after_a_plane_or_cancel ... ok
+test commands::picking::tests::face_first::refused_selections_survive_escape_and_the_next_command_reads_them ... ok
+test commands::picking::tests::fillet_or_chamfer_keeps_the_selected_faces_maker_in_properties ... ok
+test commands::picking::tests::hole_first_accepts_a_point_sketch_row_and_remains_ready_after_an_empty_sketch ... ok
+test commands::picking::tests::hole_first_asks_which_part_to_drill_when_a_point_sketch_has_two_candidates ... ok
+test commands::picking::tests::hole_first_drills_at_the_flat_face_click_and_a_second_press_during_build_waits ... ok
+test commands::picking::tests::leaving_a_command_first_mirrors_wait_for_a_plane_drops_its_picks ... ok
+test commands::picking::tests::only_what_the_tool_made_in_this_visit_stays_selected_when_it_is_left ... ok
+test commands::picking::tests::pairs::a_command_pressed_in_another_tool_starts_with_nothing_picked_for_every_pair ... ok
+test commands::picking::tests::review_h_switching_with_a_pick_held_builds_nothing ... ok
+test commands::picking::tests::select_first_still_applies_at_once_after_a_tool_was_left ... ok
+test commands::picking::tests::the_same_part_clicked_twice_in_a_tool_leaves_the_picks_and_says_so ... ok
+test deferred_input::a_held_rebuild_keeps_its_part_when_an_earlier_pick_changes_properties ... ok
+test deferred_input::obsolete_row_focus_leaves_the_replayed_clicks_status_intact ... ok
+test commands::picking::tests::fillet_and_chamfer_act_at_once_only_on_picked_edges ... ok
+test commands::picking::tests::face_first::commands_asking_for_a_pick ... ok
+test edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward ... ok
+test edit_gate::tests::a_sketch_edited_alone_finished_and_opened_again_does_not_wait ... ok
+test edit_gate::tests::doors::a_refused_draft_keeps_its_own_undo ... ok
+test edit_gate::tests::backspace_takes_a_corner_back_while_the_edges_are_checked ... ok
+test commands::picking::tests::face_first::clicks_by_exits has been running for over 60 seconds
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand has been running for over 60 seconds
+test edit_gate::tests::doors::a_typed_field_is_refused_at_every_door_that_takes_it ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension has been running for over 60 seconds
+test commands::picking::tests::face_first::clicks_by_exits ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension ... ok
+test edit_gate::tests::doubles::the_platform_count_is_the_platforms ... ok
+test edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo has been running for over 60 seconds
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo ... ok
+test edit_gate::tests::entries::a_refused_field_exit_keeps_the_typed_text_and_takes_it_after_the_answer has been running for over 60 seconds
+test edit_gate::tests::entries::a_refused_field_exit_keeps_the_typed_text_and_takes_it_after_the_answer ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo ... ok
+test edit_gate::tests::entries::a_refused_pick_leaves_the_selection_and_the_next_pick_writes_one_relation ... ok
+test edit_gate::tests::entries::a_refused_pick_given_again_after_the_answer_is_the_controls ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 ... ok
+test edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick ... ok
+test edit_gate::tests::picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 ... ok
+test edit_gate::tests::the_table_holds_every_input ... ok
+test fields::tests::a_depth_typed_for_a_cut_names_the_end_that_is_set ... ok
+test fields::tests::a_picked_paths_corners_are_written_as_lengths_are ... ok
+test fields::tests::a_receipt_says_a_size_as_its_field_shows_it ... ok
+test fields::tests::a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open ... ok
+test fields::tests::dimensions_from_geometry::a_clicked_length_stores_what_it_shows_and_the_sketch_is_solved_to_it ... ok
+test fields::tests::dimensions_from_geometry::a_dimension_on_what_the_sketch_already_fixes_is_refused_as_before_and_nothing_moves ... ok
+test fields::tests::dimensions_from_geometry::a_distance_the_part_already_fixes_is_refused_without_moving_the_point ... ok
+test fields::tests::dimensions_from_geometry::a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places ... ok
+test fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before ... ok
+test fields::tests::dimensions_from_geometry::every_kind_of_clicked_dimension_takes_the_value_as_written ... ok
+test fields::tests::every_length_and_angle_field_shows_the_stored_number ... ok
+test fields::tests::leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history ... ok
+test fields::tests::numbers_show_without_trailing_zeros ... ok
+test fields::tests::panels::edge_distances_panel_refresh ... ok
+test fields::tests::panels::edge_distances_worker_reply ... ok
+test fields::tests::panels::flat_hole_panel_refresh ... ok
+test fields::tests::panels::flat_hole_worker_reply ... ok
+test fields::tests::panels::picked_sketch_point ... ok
+test fields::tests::panels::placement_and_attached_placement ... ok
+test fields::tests::panels::radial_hole_before_the_guide ... ok
+test fields::tests::panels::radial_hole_when_the_guide_arrives ... ok
+test fields::tests::panels::section_offset ... ok
+test fields::tests::property_edits_report_the_name_or_value_and_its_units ... ok
+test fields::tests::return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view ... ok
+test fields::tests::size::a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision ... ok
+test fields::tests::size::a_size_can_grow_left_from_a_fixed_right_corner_and_cannot_grow_through_two_fixes ... ok
+test fields::tests::size::by_hand_width_from_the_origin ... ok
+test fields::tests::size::fourteen_overlaps_keep_the_ordered_points_curves_and_holds ... ok
+test fields::tests::size::retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge ... ok
+test fields::tests::size::tools::dimension_backed_tool_edits ... ok
+test fields::tests::size::tools::poses::a_straight_offset_follows_either_tangent_rim ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 ... ok
+test fields::tests::size::tools::poses::construction::equal_radius_is_not_a_copy ... ok
+test fields::tests::size::tools::poses::crossing_a_fixed_axis_is_allowed ... ok
+test fields::tests::size::tools::poses::construction::construction_stays_where_drawn ... ok
+test fields::tests::size::tools::poses::rounded_corners_use_the_former_solve ... ok
+test fields::tests::size::tools::poses::rounded_fillet_keeps_the_sharp_corner_on_extension ... ok
+test fields::tests::size::tools::poses::offset_diameters ... ok
+test fields::tests::size::tools::poses::size_with_a_length_driver_keeps_the_offset ... ok
+test fields::tests::size::tools::poses::tangent_round_follows_a_diameter_on_either_rim ... ok
+test fields::tests::size::tools::poses::the_rim_window_is_editing_the_checked_cylinder_before_its_first_click ... ok
+test fields::tests::size::tools::poses::topology_keeps_the_recipe ... ok
+test fields::tests::size::tools::slot_holds_still_refuse_a_shift_a_broken_tangency_and_a_driven_width ... ok
+test fields::tests::size::typed_values_by_hold ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 ... ok
+test fields::tests::the_centred_hole_does_not_show_projection_roundoff_as_an_offset ... ok
+test recovery::tests::a_claim_waits_for_another_windows_scan_but_not_for_an_owner ... ok
+test recovery::tests::a_failed_replacement_leaves_the_previous_ordinary_document_readable ... ok
+test recovery::tests::a_live_record_cannot_be_claimed_or_discarded_even_from_an_earlier_offer ... ok
+test recovery::tests::a_redirected_private_copy_or_clean_marker_cannot_write_the_original_document ... ok
+test recovery::tests::an_inherited_descriptor_cannot_hide_a_released_recovery_record ... ok
+test recovery::tests::an_old_offer_cannot_discard_a_replacement_with_identical_length_and_timestamp ... ok
+test recovery::tests::opening_a_path_finds_only_its_newer_copies_and_observes_a_symlink_alias ... ok
+test recovery::tests::original_identity_and_bytes_survive_recovery_including_an_empty_recovered_document ... ok
+test recovery::tests::the_recovery_offer_gives_its_time_as_the_persons_clock_shows_it ... ok
+test recovery::tests::unreadable_metadata_does_not_hide_a_second_good_document_or_delete_either ... ok
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is has been running for over 60 seconds
+test fields::tests::size::tools::poses::straight_offset_both_ways ... ok
+test refresh::tests::bar_answers::every_omission_leads_to_the_whole_notice ... ok
+test fields::tests::size::while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::middle has been running for over 60 seconds
+test fields::tests::size::while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains ... ok
+test refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer ... ok
+test refresh::tests::bar_answers::finish::narrow has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::middle ... ok
+test refresh::tests::bar_answers::finish::wide has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::narrow ... ok
+test refresh::tests::bar_answers::hidden::the_refused_click_names_the_part_and_does_not_select_it ... ok
+test refresh::tests::bar_answers::numbers::conversions_beside_the_receipt ... ok
+test refresh::tests::bar_answers::numbers::every_construction_word_survives_the_bar ... ok
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is ... ok
+test refresh::tests::bar_answers::hidden::every_omission_leads_to_the_whole_notice_even_when_hidden has been running for over 60 seconds
+test refresh::tests::bar_answers::support::a_click_before_replacement_with_no_selected_body_asks_to_wait ... ok
+test refresh::tests::bar_answers::support::a_plane_still_building_can_be_clicked_when_ready ... ok
+test refresh::tests::bar_answers::support::circular_sweep_beside_its_field ... ok
+test refresh::tests::bar_answers::support::every_named_direction_keeps_its_step ... ok
+test refresh::tests::bar_answers::support::first_loft_section ... ok
+test refresh::tests::bar_answers::support::new_midplane_on_perpendicular_faces ... ok
+test refresh::tests::bar_answers::finish::wide ... ok
+test refresh::tests::bar_answers::numbers::placement_from_documents has been running for over 60 seconds
+test refresh::tests::bar_answers::support::nonzero_spacing_receipt ... ok
+test refresh::tests::bar_answers::support::rib_thickness_beside_its_field ... ok
+test refresh::tests::bar_answers::support::several_rows_do_not_identify_one_face ... ok
+test refresh::tests::bar_answers::support::rebuilding_on_both_routes has been running for over 60 seconds
+test refresh::tests::bar_answers::support::supports_on_both_routes has been running for over 60 seconds
+test refresh::tests::bar_answers::support::supports_on_both_routes ... ok
+test refresh::tests::bar_answers::support::sweep_words_identify_the_built_arrangement ... ok
+test refresh::tests::bar_answers::support::thresholds_in_other_size_fields ... ok
+test refresh::tests::bar_answers::support::rebuilding_on_both_routes ... ok
+test refresh::tests::field_numbers::intent::operations::bt_empty_operations ... ok
+test refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text ... ok
+test refresh::tests::field_numbers::intent::operations::handover::changed_without_the_event ... ok
+test refresh::tests::field_numbers::intent::operations::handover::operations_at_each_handover ... ok
+test refresh::tests::field_numbers::intent::operations::handover::question_focus_and_save ... ok
+test refresh::tests::bar_answers::numbers::placement_from_documents ... ok
+test refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_across_rows ... ok
+test refresh::tests::field_numbers::every_number_field_says_its_value_as_it_shows_it_accepted_or_refused has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_across_visits ... ok
+test refresh::tests::field_numbers::intent::operations::operation_by_selection_row_and_exit has been running for over 60 seconds
+test refresh::tests::bar_answers::hidden::every_omission_leads_to_the_whole_notice_even_when_hidden ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_a_click has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_cmd_s has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_a_click ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_escape has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_cmd_s ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_return has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_escape ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_save has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_return ... ok
+test refresh::tests::field_numbers::every_number_field_says_its_value_as_it_shows_it_accepted_or_refused ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_arrival_print ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_box_volume_by_hand ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_composition_at_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_controls ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_meaning_changes_under_the_focus ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_section ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_sketch_pattern ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_tab has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+test refresh::tests::field_numbers::intent::what_was_typed_is_what_save_holds has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::what_was_typed_is_what_save_holds ... ok
+test sketch_ui::picking::click_table::a_click_in_a_relation_tool_or_dimension_picks_what_select_picks_or_says_what_it_wants ... ok
+test sketch_ui::picking::click_table::coincident_uses_the_second_click_and_keeps_a_lone_pick ... ok
+test sketch_ui::picking::tests::a_mirror_waits_for_seeds_and_accepts_an_ordinary_line_on_apply ... ok
+test sketch_ui::picking::tests::a_relation_uses_the_second_valid_pick_and_stays_ready_for_another_pair ... ok
+test sketch_ui::picking::tests::a_sketch_tool_left_for_a_feature_command_drops_its_picks ... ok
+test sketch_ui::picking::tests::alignment_applies_on_a_line_or_the_second_point_then_stays_ready ... ok
+test sketch_ui::picking::tests::convert_first_and_convert_after_picking_use_the_same_named_support_edges ... ok
+test sketch_ui::picking::tests::fillet_first_rounds_four_corners_in_four_clicks_with_one_undo_each ... ok
+test sketch_ui::picking::tests::offset_click_copies_the_entire_outline_and_a_late_distance_is_applied_once ... ok
+test sketch_ui::picking::tests::sketch_copies_collect_ordered_picks_and_share_the_select_first_result ... ok
+test sketch_ui::picking::tests::sketch_relations_wait_for_missing_operands_and_match_selection_first ... ok
+test sketch_ui::picking::tests::trim_clicks_apply_immediately_and_each_undo_recovers_one_piece ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test visit::tests::face_fields::selecting_a_face_replaces_each_properties_row_for_delete_and_field_return ... ok
+test visit::tests::face_fields::the_end_fields_face_belongs_to_its_visit_by_every_exit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_save ... ok
+test refresh::tests::field_numbers::intent::operations::operation_by_selection_row_and_exit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_tab ... ok
+
+test result: ok. 178 passed; 0 failed; 0 ignored; 0 measured; 1334 filtered out; finished in 2371.25s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

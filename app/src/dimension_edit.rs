@@ -102,7 +102,6 @@ impl App {
         cx: &mut Cx,
         owner: ItemId,
         field: Field,
-        shown: &str,
         exit: &FieldExit,
     ) -> bool {
         let visible_field = field;
@@ -117,7 +116,7 @@ impl App {
         let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
             return false;
         };
-        if text == shown || !features::sketch(&self.s.doc, id).is_some_and(large) {
+        if !features::sketch(&self.s.doc, id).is_some_and(large) {
             return false;
         }
         // Refused by the editor's gate in `finish_displayed` (N-323).
@@ -125,6 +124,7 @@ impl App {
             return false;
         }
         debug_assert!(self.dimension_edit.is_none());
+        if self.s.already_solved(owner, visible_field, text) { return false; }
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();
         let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
@@ -249,6 +249,9 @@ impl App {
                     }
                     self.status(cx, &message);
                     if edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit)) {
+                        if let Some((owner, field, text)) = pending.submitted {
+                            self.s.remember_outline(owner, field, &text);
+                        }
                         self.prepared_dimension_display = prepared;
                         self.document_changed(cx);
                     } else {
@@ -268,6 +271,9 @@ impl App {
 }
 
 #[cfg(test)]
+pub(crate) use tests::circle_sketch;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::deferred_input::After;
@@ -276,7 +282,7 @@ mod tests {
         circle_sketch(LARGE_SKETCH)
     }
 
-    fn circle_sketch(count: usize) -> Document {
+    pub(crate) fn circle_sketch(count: usize) -> Document {
         use std::fmt::Write as _;
         let mut points = String::new();
         let mut curves = String::new();
@@ -330,7 +336,7 @@ mod tests {
             .find(|(_, field, _)| *field == Field::Dimension(id))
             .unwrap()
             .0;
-        app.ui.text_input(cx, &[key]).set_text(cx, value);
+        app.type_into_field(&app.ui.text_input(cx, &[key]), cx, value);
         assert_eq!(app.commit_fields(cx, None), crate::commands::FieldCommit::Taken);
     }
 
@@ -367,7 +373,7 @@ mod tests {
             app.document_changed(&mut cx);
             let before = app.s.doc.to_json();
             let input = app.ui.text_input(&cx, ids!(param0));
-            input.set_text(&mut cx, "6");
+            app.type_into_field(&input, &mut cx, "6");
             let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
                 TextInputAction::Returned("6".into(), Default::default())));
             assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
@@ -392,7 +398,7 @@ mod tests {
         let key = app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(1)).unwrap().0;
         let field = app.ui.text_input(&cx, &[key]);
         field.set_key_focus(&mut cx);
-        field.set_text(&mut cx, "3.5");
+        app.type_into_field(&field, &mut cx, "3.5");
         release.send(()).unwrap();
         settle(&mut app, &mut cx);
         value(&app, 1, "2.5");
@@ -928,7 +934,7 @@ mod tests {
             .find(|(_, f, _)| matches!(f, Field::Dimension(1)))
             .unwrap()
             .0;
-        app.ui.text_input(&cx, &[field]).set_text(&mut cx, "2.5");
+        app.type_into_field(&app.ui.text_input(&cx, &[field]), &mut cx, "2.5");
         let counts = (EDITS.get(), DRAWS.get());
         let before = app.s.doc.revision();
         assert_eq!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Taken);

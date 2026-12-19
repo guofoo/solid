@@ -1,0 +1,973 @@
+stock	whole	through	made_keep	row	change	verdict	fresh_same_name	fresh_volume	fresh_centre	proposal
+Boss	false	false	true	Extrude	made	right				leave
+Boss	false	false	true	Extrude	toggle	warn	true	101002.00000000	[20.000000, -15.000000, 21.000000]	stabilize
+Boss	false	false	true	Extrude	back	right				leave
+Boss	false	false	true	Cut	made	right				leave
+Boss	false	false	true	Cut	toggle	warn	true	100998.00000000	[20.000000, -15.000000, 19.000000]	stabilize
+Boss	false	false	true	Cut	back	right				leave
+Boss	false	false	true	Hole	made	right				leave
+Boss	false	false	true	Hole	toggle	failed	true	100998.42920367	[19.998467, -15.000000, 19.000000]	stabilize
+Boss	false	false	true	Hole	back	right				leave
+Boss	false	false	true	Points	made	right				leave
+Boss	false	false	true	Points	toggle	silent	true	100998.42920367	[19.998467, -15.000000, 19.000000]	stabilize
+Boss	false	false	true	Points	back	right				leave
+Boss	false	false	true	Up	made	right				leave
+Boss	false	false	true	Up	toggle	right				leave
+Boss	false	false	true	Up	back	right				leave
+Boss	false	false	true	Plane	made	right				leave
+Boss	false	false	true	Plane	toggle	silent	true	2.00000000	[20.000000, -15.000000, 24.000000]	stabilize
+Boss	false	false	true	Plane	back	right				leave
+Boss	false	false	true	Fillet	made	right				leave
+Boss	false	false	true	Fillet	toggle	right				leave
+Boss	false	false	true	Fillet	back	right				leave
+Boss	false	false	true	Chamfer	made	right				leave
+Boss	false	false	true	Chamfer	toggle	right				leave
+Boss	false	false	true	Chamfer	back	right				leave
+Boss	false	false	true	Shell	made	right				leave
+Boss	false	false	true	Shell	toggle	right				leave
+Boss	false	false	true	Shell	back	right				leave
+Boss	false	false	false	Extrude	made	right				leave
+Boss	false	false	false	Extrude	toggle	warn	true	102002.00000000	[20.000000, -15.000000, 21.000000]	stabilize
+Boss	false	false	false	Extrude	back	right				leave
+Boss	false	false	false	Cut	made	right				leave
+Boss	false	false	false	Cut	toggle	warn	true	101998.00000000	[20.000000, -15.000000, 19.000000]	stabilize
+Boss	false	false	false	Cut	back	right				leave
+Boss	false	false	false	Hole	made	right				leave
+Boss	false	false	false	Hole	toggle	failed	true	101998.42920367	[19.998467, -15.000000, 19.000000]	stabilize
+Boss	false	false	false	Hole	back	right				leave
+Boss	false	false	false	Points	made	right				leave
+Boss	false	false	false	Points	toggle	silent	true	101998.42920367	[19.998467, -15.000000, 19.000000]	stabilize
+Boss	false	false	false	Points	back	right				leave
+Boss	false	false	false	Up	made	right				leave
+Boss	false	false	false	Up	toggle	right				leave
+Boss	false	false	false	Up	back	right				leave
+Boss	false	false	false	Plane	made	right				leave
+Boss	false	false	false	Plane	toggle	silent	true	2.00000000	[20.000000, -15.000000, 24.000000]	stabilize
+Boss	false	false	false	Plane	back	right				leave
+Boss	false	false	false	Fillet	made	right				leave
+Boss	false	false	false	Fillet	toggle	right				leave
+Boss	false	false	false	Fillet	back	right				leave
+Boss	false	false	false	Chamfer	made	right				leave
+Boss	false	false	false	Chamfer	toggle	right				leave
+Boss	false	false	false	Chamfer	back	right				leave
+Boss	false	false	false	Shell	made	right				leave
+Boss	false	false	false	Shell	toggle	right				leave
+Boss	false	false	false	Shell	back	right				leave
+Boss	false	true	true	Extrude	made	right				leave
+Boss	false	true	true	Extrude	toggle	failed	false	101002.00000000	[-13.500000, -15.000000, 21.000000]	leave changed name
+Boss	false	true	true	Extrude	back	right				leave
+Boss	false	true	true	Cut	made	right				leave
+Boss	false	true	true	Cut	toggle	failed	false	100998.00000000	[-13.500000, -15.000000, 19.000000]	leave changed name
+Boss	false	true	true	Cut	back	right				leave
+Boss	false	true	true	Hole	made	right				leave
+Boss	false	true	true	Hole	toggle	failed	false	100998.42920367	[-13.501533, -15.000000, 19.000000]	leave changed name
+Boss	false	true	true	Hole	back	right				leave
+Boss	false	true	true	Points	made	right				leave
+Boss	false	true	true	Points	toggle	failed	false	100998.42920367	[-13.501533, -15.000000, 19.000000]	leave changed name
+Boss	false	true	true	Points	back	right				leave
+Boss	false	true	true	Up	made	right				leave
+Boss	false	true	true	Up	toggle	failed				leave
+Boss	false	true	true	Up	back	right				leave
+Boss	false	true	true	Plane	made	right				leave
+Boss	false	true	true	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 24.000000]	leave changed name
+Boss	false	true	true	Plane	back	right				leave
+Boss	false	true	true	Fillet	made	right				leave
+Boss	false	true	true	Fillet	toggle	failed				leave
+Boss	false	true	true	Fillet	back	right				leave
+Boss	false	true	true	Chamfer	made	right				leave
+Boss	false	true	true	Chamfer	toggle	failed				leave
+Boss	false	true	true	Chamfer	back	right				leave
+Boss	false	true	true	Shell	made	right				leave
+Boss	false	true	true	Shell	toggle	failed				leave
+Boss	false	true	true	Shell	back	right				leave
+Boss	false	true	false	Extrude	made	right				leave
+Boss	false	true	false	Extrude	toggle	failed	false	101402.00000000	[-13.500000, -15.000000, 21.000000]	leave changed name
+Boss	false	true	false	Extrude	back	right				leave
+Boss	false	true	false	Cut	made	right				leave
+Boss	false	true	false	Cut	toggle	failed	false	101398.00000000	[-13.500000, -15.000000, 19.000000]	leave changed name
+Boss	false	true	false	Cut	back	right				leave
+Boss	false	true	false	Hole	made	right				leave
+Boss	false	true	false	Hole	toggle	failed	false	101398.42920367	[-13.501533, -15.000000, 19.000000]	leave changed name
+Boss	false	true	false	Hole	back	right				leave
+Boss	false	true	false	Points	made	right				leave
+Boss	false	true	false	Points	toggle	failed	false	101398.42920367	[-13.501533, -15.000000, 19.000000]	leave changed name
+Boss	false	true	false	Points	back	right				leave
+Boss	false	true	false	Up	made	right				leave
+Boss	false	true	false	Up	toggle	failed				leave
+Boss	false	true	false	Up	back	right				leave
+Boss	false	true	false	Plane	made	right				leave
+Boss	false	true	false	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 24.000000]	leave changed name
+Boss	false	true	false	Plane	back	right				leave
+Boss	false	true	false	Fillet	made	right				leave
+Boss	false	true	false	Fillet	toggle	failed				leave
+Boss	false	true	false	Fillet	back	right				leave
+Boss	false	true	false	Chamfer	made	right				leave
+Boss	false	true	false	Chamfer	toggle	failed				leave
+Boss	false	true	false	Chamfer	back	right				leave
+Boss	false	true	false	Shell	made	right				leave
+Boss	false	true	false	Shell	toggle	failed				leave
+Boss	false	true	false	Shell	back	right				leave
+Boss	true	false	true	Extrude	made	right				leave
+Boss	true	false	true	Extrude	toggle	warn	true	101002.00000000	[140.000000, -15.000000, 21.000000]	stabilize
+Boss	true	false	true	Extrude	back	right				leave
+Boss	true	false	true	Cut	made	right				leave
+Boss	true	false	true	Cut	toggle	warn	true	100998.00000000	[140.000000, -15.000000, 19.000000]	stabilize
+Boss	true	false	true	Cut	back	right				leave
+Boss	true	false	true	Hole	made	right				leave
+Boss	true	false	true	Hole	toggle	failed	true	100998.42920367	[139.998467, -15.000000, 19.000000]	stabilize
+Boss	true	false	true	Hole	back	right				leave
+Boss	true	false	true	Points	made	right				leave
+Boss	true	false	true	Points	toggle	failed	true	100998.42920367	[139.998467, -15.000000, 19.000000]	stabilize
+Boss	true	false	true	Points	back	right				leave
+Boss	true	false	true	Up	made	right				leave
+Boss	true	false	true	Up	toggle	right				leave
+Boss	true	false	true	Up	back	right				leave
+Boss	true	false	true	Plane	made	right				leave
+Boss	true	false	true	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 24.000000]	stabilize
+Boss	true	false	true	Plane	back	right				leave
+Boss	true	false	true	Fillet	made	right				leave
+Boss	true	false	true	Fillet	toggle	right				leave
+Boss	true	false	true	Fillet	back	right				leave
+Boss	true	false	true	Chamfer	made	right				leave
+Boss	true	false	true	Chamfer	toggle	right				leave
+Boss	true	false	true	Chamfer	back	right				leave
+Boss	true	false	true	Shell	made	right				leave
+Boss	true	false	true	Shell	toggle	right				leave
+Boss	true	false	true	Shell	back	right				leave
+Boss	true	false	false	Extrude	made	right				leave
+Boss	true	false	false	Extrude	toggle	warn	true	202002.00000000	[140.000000, -15.000000, 21.000000]	stabilize
+Boss	true	false	false	Extrude	back	right				leave
+Boss	true	false	false	Cut	made	right				leave
+Boss	true	false	false	Cut	toggle	warn	true	201998.00000000	[140.000000, -15.000000, 19.000000]	stabilize
+Boss	true	false	false	Cut	back	right				leave
+Boss	true	false	false	Hole	made	right				leave
+Boss	true	false	false	Hole	toggle	failed	true	201998.42920367	[139.998467, -15.000000, 19.000000]	stabilize
+Boss	true	false	false	Hole	back	right				leave
+Boss	true	false	false	Points	made	right				leave
+Boss	true	false	false	Points	toggle	silent	true	201998.42920367	[139.998467, -15.000000, 19.000000]	stabilize
+Boss	true	false	false	Points	back	right				leave
+Boss	true	false	false	Up	made	right				leave
+Boss	true	false	false	Up	toggle	right				leave
+Boss	true	false	false	Up	back	right				leave
+Boss	true	false	false	Plane	made	right				leave
+Boss	true	false	false	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 24.000000]	stabilize
+Boss	true	false	false	Plane	back	right				leave
+Boss	true	false	false	Fillet	made	right				leave
+Boss	true	false	false	Fillet	toggle	right				leave
+Boss	true	false	false	Fillet	back	right				leave
+Boss	true	false	false	Chamfer	made	right				leave
+Boss	true	false	false	Chamfer	toggle	right				leave
+Boss	true	false	false	Chamfer	back	right				leave
+Boss	true	false	false	Shell	made	right				leave
+Boss	true	false	false	Shell	toggle	right				leave
+Boss	true	false	false	Shell	back	right				leave
+Boss	true	true	true	Extrude	made	right				leave
+Boss	true	true	true	Extrude	toggle	warn	true	101002.00000000	[100.000000, -15.000000, 21.000000]	stabilize
+Boss	true	true	true	Extrude	back	right				leave
+Boss	true	true	true	Cut	made	right				leave
+Boss	true	true	true	Cut	toggle	warn	true	100998.00000000	[100.000000, -15.000000, 19.000000]	stabilize
+Boss	true	true	true	Cut	back	right				leave
+Boss	true	true	true	Hole	made	right				leave
+Boss	true	true	true	Hole	toggle	failed	true	100998.42920367	[99.998467, -15.000000, 19.000000]	stabilize
+Boss	true	true	true	Hole	back	right				leave
+Boss	true	true	true	Points	made	right				leave
+Boss	true	true	true	Points	toggle	failed	true	100998.42920367	[99.998467, -15.000000, 19.000000]	stabilize
+Boss	true	true	true	Points	back	right				leave
+Boss	true	true	true	Up	made	right				leave
+Boss	true	true	true	Up	toggle	right				leave
+Boss	true	true	true	Up	back	right				leave
+Boss	true	true	true	Plane	made	right				leave
+Boss	true	true	true	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 24.000000]	stabilize
+Boss	true	true	true	Plane	back	right				leave
+Boss	true	true	true	Fillet	made	right				leave
+Boss	true	true	true	Fillet	toggle	right				leave
+Boss	true	true	true	Fillet	back	right				leave
+Boss	true	true	true	Chamfer	made	right				leave
+Boss	true	true	true	Chamfer	toggle	right				leave
+Boss	true	true	true	Chamfer	back	right				leave
+Boss	true	true	true	Shell	made	right				leave
+Boss	true	true	true	Shell	toggle	right				leave
+Boss	true	true	true	Shell	back	right				leave
+Boss	true	true	false	Extrude	made	right				leave
+Boss	true	true	false	Extrude	toggle	warn	true	182002.00000000	[100.000000, -15.000000, 21.000000]	stabilize
+Boss	true	true	false	Extrude	back	right				leave
+Boss	true	true	false	Cut	made	right				leave
+Boss	true	true	false	Cut	toggle	warn	true	181998.00000000	[100.000000, -15.000000, 19.000000]	stabilize
+Boss	true	true	false	Cut	back	right				leave
+Boss	true	true	false	Hole	made	right				leave
+Boss	true	true	false	Hole	toggle	failed	true	181998.42920367	[99.998467, -15.000000, 19.000000]	stabilize
+Boss	true	true	false	Hole	back	right				leave
+Boss	true	true	false	Points	made	right				leave
+Boss	true	true	false	Points	toggle	silent	true	181998.42920367	[99.998467, -15.000000, 19.000000]	stabilize
+Boss	true	true	false	Points	back	right				leave
+Boss	true	true	false	Up	made	right				leave
+Boss	true	true	false	Up	toggle	right				leave
+Boss	true	true	false	Up	back	right				leave
+Boss	true	true	false	Plane	made	right				leave
+Boss	true	true	false	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 24.000000]	stabilize
+Boss	true	true	false	Plane	back	right				leave
+Boss	true	true	false	Fillet	made	right				leave
+Boss	true	true	false	Fillet	toggle	right				leave
+Boss	true	true	false	Fillet	back	right				leave
+Boss	true	true	false	Chamfer	made	right				leave
+Boss	true	true	false	Chamfer	toggle	right				leave
+Boss	true	true	false	Chamfer	back	right				leave
+Boss	true	true	false	Shell	made	right				leave
+Boss	true	true	false	Shell	toggle	right				leave
+Boss	true	true	false	Shell	back	right				leave
+Pocket	false	false	true	Extrude	made	right				leave
+Pocket	false	false	true	Extrude	toggle	warn	true	199202.00000000	[20.000000, -15.000000, 13.000000]	stabilize
+Pocket	false	false	true	Extrude	back	right				leave
+Pocket	false	false	true	Cut	made	right				leave
+Pocket	false	false	true	Cut	toggle	silent	true	199198.00000000	[20.000000, -15.000000, 11.000000]	stabilize
+Pocket	false	false	true	Cut	back	right				leave
+Pocket	false	false	true	Hole	made	right				leave
+Pocket	false	false	true	Hole	toggle	failed	true	199198.42920367	[19.998467, -15.000000, 11.000000]	stabilize
+Pocket	false	false	true	Hole	back	right				leave
+Pocket	false	false	true	Points	made	right				leave
+Pocket	false	false	true	Points	toggle	silent	true	199198.42920367	[19.998467, -15.000000, 11.000000]	stabilize
+Pocket	false	false	true	Points	back	right				leave
+Pocket	false	false	true	Up	made	right				leave
+Pocket	false	false	true	Up	toggle	right				leave
+Pocket	false	false	true	Up	back	right				leave
+Pocket	false	false	true	Plane	made	right				leave
+Pocket	false	false	true	Plane	toggle	silent	true	2.00000000	[20.000000, -15.000000, 16.000000]	stabilize
+Pocket	false	false	true	Plane	back	right				leave
+Pocket	false	false	true	Fillet	made	right				leave
+Pocket	false	false	true	Fillet	toggle	right				leave
+Pocket	false	false	true	Fillet	back	right				leave
+Pocket	false	false	true	Chamfer	made	right				leave
+Pocket	false	false	true	Chamfer	toggle	right				leave
+Pocket	false	false	true	Chamfer	back	right				leave
+Pocket	false	false	true	Shell	made	failed				leave
+Pocket	false	false	true	Shell	toggle	failed				leave
+Pocket	false	false	true	Shell	back	failed				leave
+Pocket	false	false	false	Extrude	made	right				leave
+Pocket	false	false	false	Extrude	toggle	warn	true	198402.00000000	[20.000000, -15.000000, 13.000000]	stabilize
+Pocket	false	false	false	Extrude	back	right				leave
+Pocket	false	false	false	Cut	made	right				leave
+Pocket	false	false	false	Cut	toggle	silent	true	198398.00000000	[20.000000, -15.000000, 11.000000]	stabilize
+Pocket	false	false	false	Cut	back	right				leave
+Pocket	false	false	false	Hole	made	right				leave
+Pocket	false	false	false	Hole	toggle	failed	true	198398.42920367	[19.998467, -15.000000, 11.000000]	stabilize
+Pocket	false	false	false	Hole	back	right				leave
+Pocket	false	false	false	Points	made	right				leave
+Pocket	false	false	false	Points	toggle	silent	true	198398.42920367	[19.998467, -15.000000, 11.000000]	stabilize
+Pocket	false	false	false	Points	back	right				leave
+Pocket	false	false	false	Up	made	right				leave
+Pocket	false	false	false	Up	toggle	right				leave
+Pocket	false	false	false	Up	back	right				leave
+Pocket	false	false	false	Plane	made	right				leave
+Pocket	false	false	false	Plane	toggle	silent	true	2.00000000	[20.000000, -15.000000, 16.000000]	stabilize
+Pocket	false	false	false	Plane	back	right				leave
+Pocket	false	false	false	Fillet	made	right				leave
+Pocket	false	false	false	Fillet	toggle	right				leave
+Pocket	false	false	false	Fillet	back	right				leave
+Pocket	false	false	false	Chamfer	made	right				leave
+Pocket	false	false	false	Chamfer	toggle	right				leave
+Pocket	false	false	false	Chamfer	back	right				leave
+Pocket	false	false	false	Shell	made	failed				leave
+Pocket	false	false	false	Shell	toggle	failed				leave
+Pocket	false	false	false	Shell	back	failed				leave
+Pocket	false	true	true	Extrude	made	right				leave
+Pocket	false	true	true	Extrude	toggle	failed	false	199202.00000000	[-13.500000, -15.000000, 13.000000]	leave changed name
+Pocket	false	true	true	Extrude	back	right				leave
+Pocket	false	true	true	Cut	made	right				leave
+Pocket	false	true	true	Cut	toggle	failed	false	199198.00000000	[-13.500000, -15.000000, 11.000000]	leave changed name
+Pocket	false	true	true	Cut	back	right				leave
+Pocket	false	true	true	Hole	made	right				leave
+Pocket	false	true	true	Hole	toggle	failed	false	199198.42920367	[-13.501533, -15.000000, 11.000000]	leave changed name
+Pocket	false	true	true	Hole	back	right				leave
+Pocket	false	true	true	Points	made	right				leave
+Pocket	false	true	true	Points	toggle	failed	false	199198.42920367	[-13.501533, -15.000000, 11.000000]	leave changed name
+Pocket	false	true	true	Points	back	right				leave
+Pocket	false	true	true	Up	made	right				leave
+Pocket	false	true	true	Up	toggle	failed				leave
+Pocket	false	true	true	Up	back	right				leave
+Pocket	false	true	true	Plane	made	right				leave
+Pocket	false	true	true	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 16.000000]	leave changed name
+Pocket	false	true	true	Plane	back	right				leave
+Pocket	false	true	true	Fillet	made	right				leave
+Pocket	false	true	true	Fillet	toggle	failed				leave
+Pocket	false	true	true	Fillet	back	right				leave
+Pocket	false	true	true	Chamfer	made	right				leave
+Pocket	false	true	true	Chamfer	toggle	failed				leave
+Pocket	false	true	true	Chamfer	back	right				leave
+Pocket	false	true	true	Shell	made	failed				leave
+Pocket	false	true	true	Shell	toggle	failed				leave
+Pocket	false	true	true	Shell	back	failed				leave
+Pocket	false	true	false	Extrude	made	right				leave
+Pocket	false	true	false	Extrude	toggle	failed	false	198882.00000000	[-13.500000, -15.000000, 13.000000]	leave changed name
+Pocket	false	true	false	Extrude	back	right				leave
+Pocket	false	true	false	Cut	made	right				leave
+Pocket	false	true	false	Cut	toggle	failed	false	198878.00000000	[-13.500000, -15.000000, 11.000000]	leave changed name
+Pocket	false	true	false	Cut	back	right				leave
+Pocket	false	true	false	Hole	made	right				leave
+Pocket	false	true	false	Hole	toggle	failed	false	198878.42920367	[-13.501533, -15.000000, 11.000000]	leave changed name
+Pocket	false	true	false	Hole	back	right				leave
+Pocket	false	true	false	Points	made	right				leave
+Pocket	false	true	false	Points	toggle	failed	false	198878.42920367	[-13.501533, -15.000000, 11.000000]	leave changed name
+Pocket	false	true	false	Points	back	right				leave
+Pocket	false	true	false	Up	made	right				leave
+Pocket	false	true	false	Up	toggle	failed				leave
+Pocket	false	true	false	Up	back	right				leave
+Pocket	false	true	false	Plane	made	right				leave
+Pocket	false	true	false	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 16.000000]	leave changed name
+Pocket	false	true	false	Plane	back	right				leave
+Pocket	false	true	false	Fillet	made	right				leave
+Pocket	false	true	false	Fillet	toggle	failed				leave
+Pocket	false	true	false	Fillet	back	right				leave
+Pocket	false	true	false	Chamfer	made	right				leave
+Pocket	false	true	false	Chamfer	toggle	failed				leave
+Pocket	false	true	false	Chamfer	back	right				leave
+Pocket	false	true	false	Shell	made	failed				leave
+Pocket	false	true	false	Shell	toggle	failed				leave
+Pocket	false	true	false	Shell	back	failed				leave
+Pocket	true	false	true	Extrude	made	right				leave
+Pocket	true	false	true	Extrude	toggle	warn	true	199202.00000000	[140.000000, -15.000000, 13.000000]	stabilize
+Pocket	true	false	true	Extrude	back	right				leave
+Pocket	true	false	true	Cut	made	right				leave
+Pocket	true	false	true	Cut	toggle	warn	true	199198.00000000	[140.000000, -15.000000, 11.000000]	stabilize
+Pocket	true	false	true	Cut	back	right				leave
+Pocket	true	false	true	Hole	made	right				leave
+Pocket	true	false	true	Hole	toggle	failed	true	199198.42920367	[139.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	false	true	Hole	back	right				leave
+Pocket	true	false	true	Points	made	right				leave
+Pocket	true	false	true	Points	toggle	failed	true	199198.42920367	[139.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	false	true	Points	back	right				leave
+Pocket	true	false	true	Up	made	right				leave
+Pocket	true	false	true	Up	toggle	right				leave
+Pocket	true	false	true	Up	back	right				leave
+Pocket	true	false	true	Plane	made	right				leave
+Pocket	true	false	true	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 16.000000]	stabilize
+Pocket	true	false	true	Plane	back	right				leave
+Pocket	true	false	true	Fillet	made	right				leave
+Pocket	true	false	true	Fillet	toggle	right				leave
+Pocket	true	false	true	Fillet	back	right				leave
+Pocket	true	false	true	Chamfer	made	right				leave
+Pocket	true	false	true	Chamfer	toggle	right				leave
+Pocket	true	false	true	Chamfer	back	right				leave
+Pocket	true	false	true	Shell	made	failed				leave
+Pocket	true	false	true	Shell	toggle	failed				leave
+Pocket	true	false	true	Shell	back	failed				leave
+Pocket	true	false	false	Extrude	made	right				leave
+Pocket	true	false	false	Extrude	toggle	warn	true	398402.00000000	[140.000000, -15.000000, 13.000000]	stabilize
+Pocket	true	false	false	Extrude	back	right				leave
+Pocket	true	false	false	Cut	made	right				leave
+Pocket	true	false	false	Cut	toggle	silent	true	398398.00000000	[140.000000, -15.000000, 11.000000]	stabilize
+Pocket	true	false	false	Cut	back	right				leave
+Pocket	true	false	false	Hole	made	right				leave
+Pocket	true	false	false	Hole	toggle	failed	true	398398.42920367	[139.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	false	false	Hole	back	right				leave
+Pocket	true	false	false	Points	made	right				leave
+Pocket	true	false	false	Points	toggle	silent	true	398398.42920367	[139.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	false	false	Points	back	right				leave
+Pocket	true	false	false	Up	made	right				leave
+Pocket	true	false	false	Up	toggle	right				leave
+Pocket	true	false	false	Up	back	right				leave
+Pocket	true	false	false	Plane	made	right				leave
+Pocket	true	false	false	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 16.000000]	stabilize
+Pocket	true	false	false	Plane	back	right				leave
+Pocket	true	false	false	Fillet	made	right				leave
+Pocket	true	false	false	Fillet	toggle	right				leave
+Pocket	true	false	false	Fillet	back	right				leave
+Pocket	true	false	false	Chamfer	made	right				leave
+Pocket	true	false	false	Chamfer	toggle	right				leave
+Pocket	true	false	false	Chamfer	back	right				leave
+Pocket	true	false	false	Shell	made	failed				leave
+Pocket	true	false	false	Shell	toggle	failed				leave
+Pocket	true	false	false	Shell	back	failed				leave
+Pocket	true	true	true	Extrude	made	right				leave
+Pocket	true	true	true	Extrude	toggle	warn	true	199202.00000000	[100.000000, -15.000000, 13.000000]	stabilize
+Pocket	true	true	true	Extrude	back	right				leave
+Pocket	true	true	true	Cut	made	right				leave
+Pocket	true	true	true	Cut	toggle	warn	true	199198.00000000	[100.000000, -15.000000, 11.000000]	stabilize
+Pocket	true	true	true	Cut	back	right				leave
+Pocket	true	true	true	Hole	made	right				leave
+Pocket	true	true	true	Hole	toggle	failed	true	199198.42920367	[99.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	true	true	Hole	back	right				leave
+Pocket	true	true	true	Points	made	right				leave
+Pocket	true	true	true	Points	toggle	failed	true	199198.42920367	[99.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	true	true	Points	back	right				leave
+Pocket	true	true	true	Up	made	right				leave
+Pocket	true	true	true	Up	toggle	right				leave
+Pocket	true	true	true	Up	back	right				leave
+Pocket	true	true	true	Plane	made	right				leave
+Pocket	true	true	true	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 16.000000]	stabilize
+Pocket	true	true	true	Plane	back	right				leave
+Pocket	true	true	true	Fillet	made	right				leave
+Pocket	true	true	true	Fillet	toggle	right				leave
+Pocket	true	true	true	Fillet	back	right				leave
+Pocket	true	true	true	Chamfer	made	right				leave
+Pocket	true	true	true	Chamfer	toggle	right				leave
+Pocket	true	true	true	Chamfer	back	right				leave
+Pocket	true	true	true	Shell	made	failed				leave
+Pocket	true	true	true	Shell	toggle	failed				leave
+Pocket	true	true	true	Shell	back	failed				leave
+Pocket	true	true	false	Extrude	made	right				leave
+Pocket	true	true	false	Extrude	toggle	warn	true	358402.00000000	[100.000000, -15.000000, 13.000000]	stabilize
+Pocket	true	true	false	Extrude	back	right				leave
+Pocket	true	true	false	Cut	made	right				leave
+Pocket	true	true	false	Cut	toggle	silent	true	358398.00000000	[100.000000, -15.000000, 11.000000]	stabilize
+Pocket	true	true	false	Cut	back	right				leave
+Pocket	true	true	false	Hole	made	right				leave
+Pocket	true	true	false	Hole	toggle	failed	true	358398.42920367	[99.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	true	false	Hole	back	right				leave
+Pocket	true	true	false	Points	made	right				leave
+Pocket	true	true	false	Points	toggle	silent	true	358398.42920367	[99.998467, -15.000000, 11.000000]	stabilize
+Pocket	true	true	false	Points	back	right				leave
+Pocket	true	true	false	Up	made	right				leave
+Pocket	true	true	false	Up	toggle	right				leave
+Pocket	true	true	false	Up	back	right				leave
+Pocket	true	true	false	Plane	made	right				leave
+Pocket	true	true	false	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 16.000000]	stabilize
+Pocket	true	true	false	Plane	back	right				leave
+Pocket	true	true	false	Fillet	made	right				leave
+Pocket	true	true	false	Fillet	toggle	right				leave
+Pocket	true	true	false	Fillet	back	right				leave
+Pocket	true	true	false	Chamfer	made	right				leave
+Pocket	true	true	false	Chamfer	toggle	right				leave
+Pocket	true	true	false	Chamfer	back	right				leave
+Pocket	true	true	false	Shell	made	failed				leave
+Pocket	true	true	false	Shell	toggle	failed				leave
+Pocket	true	true	false	Shell	back	failed				leave
+Hole	false	false	true	Extrude	made	right				leave
+Hole	false	false	true	Extrude	toggle	right	true	199373.68146929	[20.000000, -15.000000, 13.000000]	leave
+Hole	false	false	true	Extrude	back	right				leave
+Hole	false	false	true	Cut	made	right				leave
+Hole	false	false	true	Cut	toggle	right	true	199369.68146929	[20.000000, -15.000000, 11.000000]	leave
+Hole	false	false	true	Cut	back	right				leave
+Hole	false	false	true	Hole	made	right				leave
+Hole	false	false	true	Hole	toggle	right	true	199370.11067297	[19.998467, -15.000000, 11.000000]	leave
+Hole	false	false	true	Hole	back	right				leave
+Hole	false	false	true	Points	made	right				leave
+Hole	false	false	true	Points	toggle	right	true	199370.11067297	[19.998467, -15.000000, 11.000000]	leave
+Hole	false	false	true	Points	back	right				leave
+Hole	false	false	true	Up	made	right				leave
+Hole	false	false	true	Up	toggle	right				leave
+Hole	false	false	true	Up	back	right				leave
+Hole	false	false	true	Plane	made	right				leave
+Hole	false	false	true	Plane	toggle	right	true	2.00000000	[20.000000, -15.000000, 16.000000]	leave
+Hole	false	false	true	Plane	back	right				leave
+Hole	false	false	true	Fillet	made	right				leave
+Hole	false	false	true	Fillet	toggle	right				leave
+Hole	false	false	true	Fillet	back	right				leave
+Hole	false	false	true	Chamfer	made	right				leave
+Hole	false	false	true	Chamfer	toggle	right				leave
+Hole	false	false	true	Chamfer	back	right				leave
+Hole	false	false	true	Shell	made	failed				leave
+Hole	false	false	true	Shell	toggle	failed				leave
+Hole	false	false	true	Shell	back	failed				leave
+Hole	false	false	false	Extrude	made	right				leave
+Hole	false	false	false	Extrude	toggle	right	true	198745.36293857	[20.000000, -15.000000, 13.000000]	leave
+Hole	false	false	false	Extrude	back	right				leave
+Hole	false	false	false	Cut	made	right				leave
+Hole	false	false	false	Cut	toggle	right	true	198741.36293857	[20.000000, -15.000000, 11.000000]	leave
+Hole	false	false	false	Cut	back	right				leave
+Hole	false	false	false	Hole	made	right				leave
+Hole	false	false	false	Hole	toggle	right	true	198741.79214224	[19.998467, -15.000000, 11.000000]	leave
+Hole	false	false	false	Hole	back	right				leave
+Hole	false	false	false	Points	made	right				leave
+Hole	false	false	false	Points	toggle	right	true	198741.79214224	[19.998467, -15.000000, 11.000000]	leave
+Hole	false	false	false	Points	back	right				leave
+Hole	false	false	false	Up	made	right				leave
+Hole	false	false	false	Up	toggle	right				leave
+Hole	false	false	false	Up	back	right				leave
+Hole	false	false	false	Plane	made	right				leave
+Hole	false	false	false	Plane	toggle	right	true	2.00000000	[20.000000, -15.000000, 16.000000]	leave
+Hole	false	false	false	Plane	back	right				leave
+Hole	false	false	false	Fillet	made	right				leave
+Hole	false	false	false	Fillet	toggle	right				leave
+Hole	false	false	false	Fillet	back	right				leave
+Hole	false	false	false	Chamfer	made	right				leave
+Hole	false	false	false	Chamfer	toggle	right				leave
+Hole	false	false	false	Chamfer	back	right				leave
+Hole	false	false	false	Shell	made	failed				leave
+Hole	false	false	false	Shell	toggle	failed				leave
+Hole	false	false	false	Shell	back	failed				leave
+Hole	false	true	true	Extrude	made	right				leave
+Hole	false	true	true	Extrude	toggle	failed	false	199373.68146927	[-13.500000, -15.000000, 13.000000]	leave changed name
+Hole	false	true	true	Extrude	back	right				leave
+Hole	false	true	true	Cut	made	right				leave
+Hole	false	true	true	Cut	toggle	failed	false	199369.68146927	[-13.500000, -15.000000, 11.000000]	leave changed name
+Hole	false	true	true	Cut	back	right				leave
+Hole	false	true	true	Hole	made	right				leave
+Hole	false	true	true	Hole	toggle	failed	false	199370.11067295	[-13.501533, -15.000000, 11.000000]	leave changed name
+Hole	false	true	true	Hole	back	right				leave
+Hole	false	true	true	Points	made	right				leave
+Hole	false	true	true	Points	toggle	failed	false	199370.11067295	[-13.501533, -15.000000, 11.000000]	leave changed name
+Hole	false	true	true	Points	back	right				leave
+Hole	false	true	true	Up	made	right				leave
+Hole	false	true	true	Up	toggle	failed				leave
+Hole	false	true	true	Up	back	right				leave
+Hole	false	true	true	Plane	made	right				leave
+Hole	false	true	true	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 16.000000]	leave changed name
+Hole	false	true	true	Plane	back	right				leave
+Hole	false	true	true	Fillet	made	right				leave
+Hole	false	true	true	Fillet	toggle	failed				leave
+Hole	false	true	true	Fillet	back	right				leave
+Hole	false	true	true	Chamfer	made	right				leave
+Hole	false	true	true	Chamfer	toggle	failed				leave
+Hole	false	true	true	Chamfer	back	right				leave
+Hole	false	true	true	Shell	made	failed				leave
+Hole	false	true	true	Shell	toggle	failed				leave
+Hole	false	true	true	Shell	back	failed				leave
+Hole	false	true	false	Extrude	made	right				leave
+Hole	false	true	false	Extrude	toggle	failed	false	199062.43230850	[-13.500000, -15.000000, 13.000000]	leave changed name
+Hole	false	true	false	Extrude	back	right				leave
+Hole	false	true	false	Cut	made	right				leave
+Hole	false	true	false	Cut	toggle	failed	false	199058.43230850	[-13.500000, -15.000000, 11.000000]	leave changed name
+Hole	false	true	false	Cut	back	right				leave
+Hole	false	true	false	Hole	made	right				leave
+Hole	false	true	false	Hole	toggle	failed	false	199058.86151217	[-13.501533, -15.000000, 11.000000]	leave changed name
+Hole	false	true	false	Hole	back	right				leave
+Hole	false	true	false	Points	made	right				leave
+Hole	false	true	false	Points	toggle	failed	false	199058.86151217	[-13.501533, -15.000000, 11.000000]	leave changed name
+Hole	false	true	false	Points	back	right				leave
+Hole	false	true	false	Up	made	right				leave
+Hole	false	true	false	Up	toggle	failed				leave
+Hole	false	true	false	Up	back	right				leave
+Hole	false	true	false	Plane	made	right				leave
+Hole	false	true	false	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 16.000000]	leave changed name
+Hole	false	true	false	Plane	back	right				leave
+Hole	false	true	false	Fillet	made	right				leave
+Hole	false	true	false	Fillet	toggle	failed				leave
+Hole	false	true	false	Fillet	back	right				leave
+Hole	false	true	false	Chamfer	made	right				leave
+Hole	false	true	false	Chamfer	toggle	failed				leave
+Hole	false	true	false	Chamfer	back	right				leave
+Hole	false	true	false	Shell	made	failed				leave
+Hole	false	true	false	Shell	toggle	failed				leave
+Hole	false	true	false	Shell	back	failed				leave
+Hole	true	false	true	Extrude	made	right				leave
+Hole	true	false	true	Extrude	toggle	warn	true	199373.68146928	[140.000000, -15.000000, 13.000000]	stabilize
+Hole	true	false	true	Extrude	back	right				leave
+Hole	true	false	true	Cut	made	right				leave
+Hole	true	false	true	Cut	toggle	warn	true	199369.68146928	[140.000000, -15.000000, 11.000000]	stabilize
+Hole	true	false	true	Cut	back	right				leave
+Hole	true	false	true	Hole	made	right				leave
+Hole	true	false	true	Hole	toggle	failed	true	199370.11067295	[139.998467, -15.000000, 11.000000]	stabilize
+Hole	true	false	true	Hole	back	right				leave
+Hole	true	false	true	Points	made	right				leave
+Hole	true	false	true	Points	toggle	failed	true	199370.11067295	[139.998467, -15.000000, 11.000000]	stabilize
+Hole	true	false	true	Points	back	right				leave
+Hole	true	false	true	Up	made	right				leave
+Hole	true	false	true	Up	toggle	right				leave
+Hole	true	false	true	Up	back	right				leave
+Hole	true	false	true	Plane	made	right				leave
+Hole	true	false	true	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 16.000000]	stabilize
+Hole	true	false	true	Plane	back	right				leave
+Hole	true	false	true	Fillet	made	right				leave
+Hole	true	false	true	Fillet	toggle	right				leave
+Hole	true	false	true	Fillet	back	right				leave
+Hole	true	false	true	Chamfer	made	right				leave
+Hole	true	false	true	Chamfer	toggle	right				leave
+Hole	true	false	true	Chamfer	back	right				leave
+Hole	true	false	true	Shell	made	failed				leave
+Hole	true	false	true	Shell	toggle	failed				leave
+Hole	true	false	true	Shell	back	failed				leave
+Hole	true	false	false	Extrude	made	right				leave
+Hole	true	false	false	Extrude	toggle	warn	true	398745.36293830	[140.000000, -15.000000, 13.000000]	stabilize
+Hole	true	false	false	Extrude	back	right				leave
+Hole	true	false	false	Cut	made	right				leave
+Hole	true	false	false	Cut	toggle	silent	true	398741.36293830	[140.000000, -15.000000, 11.000000]	stabilize
+Hole	true	false	false	Cut	back	right				leave
+Hole	true	false	false	Hole	made	right				leave
+Hole	true	false	false	Hole	toggle	failed	true	398741.79214197	[139.998467, -15.000000, 11.000000]	stabilize
+Hole	true	false	false	Hole	back	right				leave
+Hole	true	false	false	Points	made	right				leave
+Hole	true	false	false	Points	toggle	silent	true	398741.79214197	[139.998467, -15.000000, 11.000000]	stabilize
+Hole	true	false	false	Points	back	right				leave
+Hole	true	false	false	Up	made	right				leave
+Hole	true	false	false	Up	toggle	right				leave
+Hole	true	false	false	Up	back	right				leave
+Hole	true	false	false	Plane	made	right				leave
+Hole	true	false	false	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 16.000000]	stabilize
+Hole	true	false	false	Plane	back	right				leave
+Hole	true	false	false	Fillet	made	right				leave
+Hole	true	false	false	Fillet	toggle	right				leave
+Hole	true	false	false	Fillet	back	right				leave
+Hole	true	false	false	Chamfer	made	right				leave
+Hole	true	false	false	Chamfer	toggle	right				leave
+Hole	true	false	false	Chamfer	back	right				leave
+Hole	true	false	false	Shell	made	failed				leave
+Hole	true	false	false	Shell	toggle	failed				leave
+Hole	true	false	false	Shell	back	failed				leave
+Hole	true	true	true	Extrude	made	right				leave
+Hole	true	true	true	Extrude	toggle	warn	true	199373.68146928	[100.000000, -15.000000, 13.000000]	stabilize
+Hole	true	true	true	Extrude	back	right				leave
+Hole	true	true	true	Cut	made	right				leave
+Hole	true	true	true	Cut	toggle	warn	true	199369.68146928	[100.000000, -15.000000, 11.000000]	stabilize
+Hole	true	true	true	Cut	back	right				leave
+Hole	true	true	true	Hole	made	right				leave
+Hole	true	true	true	Hole	toggle	failed	true	199370.11067295	[99.998467, -15.000000, 11.000000]	stabilize
+Hole	true	true	true	Hole	back	right				leave
+Hole	true	true	true	Points	made	right				leave
+Hole	true	true	true	Points	toggle	failed	true	199370.11067295	[99.998467, -15.000000, 11.000000]	stabilize
+Hole	true	true	true	Points	back	right				leave
+Hole	true	true	true	Up	made	right				leave
+Hole	true	true	true	Up	toggle	right				leave
+Hole	true	true	true	Up	back	right				leave
+Hole	true	true	true	Plane	made	right				leave
+Hole	true	true	true	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 16.000000]	stabilize
+Hole	true	true	true	Plane	back	right				leave
+Hole	true	true	true	Fillet	made	right				leave
+Hole	true	true	true	Fillet	toggle	right				leave
+Hole	true	true	true	Fillet	back	right				leave
+Hole	true	true	true	Chamfer	made	right				leave
+Hole	true	true	true	Chamfer	toggle	right				leave
+Hole	true	true	true	Chamfer	back	right				leave
+Hole	true	true	true	Shell	made	failed				leave
+Hole	true	true	true	Shell	toggle	failed				leave
+Hole	true	true	true	Shell	back	failed				leave
+Hole	true	true	false	Extrude	made	right				leave
+Hole	true	true	false	Extrude	toggle	warn	true	358745.36293847	[100.000000, -15.000000, 13.000000]	stabilize
+Hole	true	true	false	Extrude	back	right				leave
+Hole	true	true	false	Cut	made	right				leave
+Hole	true	true	false	Cut	toggle	silent	true	358741.36293847	[100.000000, -15.000000, 11.000000]	stabilize
+Hole	true	true	false	Cut	back	right				leave
+Hole	true	true	false	Hole	made	right				leave
+Hole	true	true	false	Hole	toggle	failed	true	358741.79214214	[99.998467, -15.000000, 11.000000]	stabilize
+Hole	true	true	false	Hole	back	right				leave
+Hole	true	true	false	Points	made	right				leave
+Hole	true	true	false	Points	toggle	silent	true	358741.79214214	[99.998467, -15.000000, 11.000000]	stabilize
+Hole	true	true	false	Points	back	right				leave
+Hole	true	true	false	Up	made	right				leave
+Hole	true	true	false	Up	toggle	right				leave
+Hole	true	true	false	Up	back	right				leave
+Hole	true	true	false	Plane	made	right				leave
+Hole	true	true	false	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 16.000000]	stabilize
+Hole	true	true	false	Plane	back	right				leave
+Hole	true	true	false	Fillet	made	right				leave
+Hole	true	true	false	Fillet	toggle	right				leave
+Hole	true	true	false	Fillet	back	right				leave
+Hole	true	true	false	Chamfer	made	right				leave
+Hole	true	true	false	Chamfer	toggle	right				leave
+Hole	true	true	false	Chamfer	back	right				leave
+Hole	true	true	false	Shell	made	failed				leave
+Hole	true	true	false	Shell	toggle	failed				leave
+Hole	true	true	false	Shell	back	failed				leave
+Rib	false	false	true	Extrude	made	right				leave
+Rib	false	false	true	Extrude	toggle	warn	true	100074.00000000	[20.000000, -15.000000, 15.500000]	stabilize
+Rib	false	false	true	Extrude	back	right				leave
+Rib	false	false	true	Cut	made	right				leave
+Rib	false	false	true	Cut	toggle	warn	true	100070.00000000	[20.000000, -15.000000, 13.500000]	stabilize
+Rib	false	false	true	Cut	back	right				leave
+Rib	false	false	true	Hole	made	right				leave
+Rib	false	false	true	Hole	toggle	failed	true	100070.42920367	[19.998467, -15.000000, 13.500000]	stabilize
+Rib	false	false	true	Hole	back	right				leave
+Rib	false	false	true	Points	made	right				leave
+Rib	false	false	true	Points	toggle	silent	true	100070.42920367	[19.998467, -15.000000, 13.500000]	stabilize
+Rib	false	false	true	Points	back	right				leave
+Rib	false	false	true	Up	made	right				leave
+Rib	false	false	true	Up	toggle	right				leave
+Rib	false	false	true	Up	back	right				leave
+Rib	false	false	true	Plane	made	right				leave
+Rib	false	false	true	Plane	toggle	silent	true	2.00000000	[20.000000, -15.000000, 18.500000]	stabilize
+Rib	false	false	true	Plane	back	right				leave
+Rib	false	false	true	Fillet	made	right				leave
+Rib	false	false	true	Fillet	toggle	right				leave
+Rib	false	false	true	Fillet	back	right				leave
+Rib	false	false	true	Chamfer	made	right				leave
+Rib	false	false	true	Chamfer	toggle	right				leave
+Rib	false	false	true	Chamfer	back	right				leave
+Rib	false	false	true	Shell	made	right				leave
+Rib	false	false	true	Shell	toggle	right				leave
+Rib	false	false	true	Shell	back	right				leave
+Rib	false	false	false	Extrude	made	right				leave
+Rib	false	false	false	Extrude	toggle	warn	true	100146.00000000	[20.000000, -15.000000, 15.500000]	stabilize
+Rib	false	false	false	Extrude	back	right				leave
+Rib	false	false	false	Cut	made	right				leave
+Rib	false	false	false	Cut	toggle	warn	true	100142.00000000	[20.000000, -15.000000, 13.500000]	stabilize
+Rib	false	false	false	Cut	back	right				leave
+Rib	false	false	false	Hole	made	right				leave
+Rib	false	false	false	Hole	toggle	failed	true	100142.42920367	[19.998467, -15.000000, 13.500000]	stabilize
+Rib	false	false	false	Hole	back	right				leave
+Rib	false	false	false	Points	made	right				leave
+Rib	false	false	false	Points	toggle	silent	true	100142.42920367	[19.998467, -15.000000, 13.500000]	stabilize
+Rib	false	false	false	Points	back	right				leave
+Rib	false	false	false	Up	made	right				leave
+Rib	false	false	false	Up	toggle	right				leave
+Rib	false	false	false	Up	back	right				leave
+Rib	false	false	false	Plane	made	right				leave
+Rib	false	false	false	Plane	toggle	silent	true	2.00000000	[20.000000, -15.000000, 18.500000]	stabilize
+Rib	false	false	false	Plane	back	right				leave
+Rib	false	false	false	Fillet	made	right				leave
+Rib	false	false	false	Fillet	toggle	right				leave
+Rib	false	false	false	Fillet	back	right				leave
+Rib	false	false	false	Chamfer	made	right				leave
+Rib	false	false	false	Chamfer	toggle	right				leave
+Rib	false	false	false	Chamfer	back	right				leave
+Rib	false	false	false	Shell	made	right				leave
+Rib	false	false	false	Shell	toggle	right				leave
+Rib	false	false	false	Shell	back	right				leave
+Rib	false	true	true	Extrude	made	right				leave
+Rib	false	true	true	Extrude	toggle	failed	false	100074.00000000	[-13.500000, -15.000000, 15.500000]	leave changed name
+Rib	false	true	true	Extrude	back	right				leave
+Rib	false	true	true	Cut	made	right				leave
+Rib	false	true	true	Cut	toggle	failed	false	100070.00000000	[-13.500000, -15.000000, 13.500000]	leave changed name
+Rib	false	true	true	Cut	back	right				leave
+Rib	false	true	true	Hole	made	right				leave
+Rib	false	true	true	Hole	toggle	failed	false	100070.42920367	[-13.501533, -15.000000, 13.500000]	leave changed name
+Rib	false	true	true	Hole	back	right				leave
+Rib	false	true	true	Points	made	right				leave
+Rib	false	true	true	Points	toggle	failed	false	100070.42920367	[-13.501533, -15.000000, 13.500000]	leave changed name
+Rib	false	true	true	Points	back	right				leave
+Rib	false	true	true	Up	made	right				leave
+Rib	false	true	true	Up	toggle	failed				leave
+Rib	false	true	true	Up	back	right				leave
+Rib	false	true	true	Plane	made	right				leave
+Rib	false	true	true	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 18.500000]	leave changed name
+Rib	false	true	true	Plane	back	right				leave
+Rib	false	true	true	Fillet	made	right				leave
+Rib	false	true	true	Fillet	toggle	failed				leave
+Rib	false	true	true	Fillet	back	right				leave
+Rib	false	true	true	Chamfer	made	right				leave
+Rib	false	true	true	Chamfer	toggle	failed				leave
+Rib	false	true	true	Chamfer	back	right				leave
+Rib	false	true	true	Shell	made	right				leave
+Rib	false	true	true	Shell	toggle	failed				leave
+Rib	false	true	true	Shell	back	right				leave
+Rib	false	true	false	Extrude	made	right				leave
+Rib	false	true	false	Extrude	toggle	failed	false	100110.00000000	[-13.500000, -15.000000, 15.500000]	leave changed name
+Rib	false	true	false	Extrude	back	right				leave
+Rib	false	true	false	Cut	made	right				leave
+Rib	false	true	false	Cut	toggle	failed	false	100106.00000000	[-13.500000, -15.000000, 13.500000]	leave changed name
+Rib	false	true	false	Cut	back	right				leave
+Rib	false	true	false	Hole	made	right				leave
+Rib	false	true	false	Hole	toggle	failed	false	100106.42920367	[-13.501533, -15.000000, 13.500000]	leave changed name
+Rib	false	true	false	Hole	back	right				leave
+Rib	false	true	false	Points	made	right				leave
+Rib	false	true	false	Points	toggle	failed	false	100106.42920367	[-13.501533, -15.000000, 13.500000]	leave changed name
+Rib	false	true	false	Points	back	right				leave
+Rib	false	true	false	Up	made	right				leave
+Rib	false	true	false	Up	toggle	failed				leave
+Rib	false	true	false	Up	back	right				leave
+Rib	false	true	false	Plane	made	right				leave
+Rib	false	true	false	Plane	toggle	failed	false	2.00000000	[-13.500000, -15.000000, 18.500000]	leave changed name
+Rib	false	true	false	Plane	back	right				leave
+Rib	false	true	false	Fillet	made	right				leave
+Rib	false	true	false	Fillet	toggle	failed				leave
+Rib	false	true	false	Fillet	back	right				leave
+Rib	false	true	false	Chamfer	made	right				leave
+Rib	false	true	false	Chamfer	toggle	failed				leave
+Rib	false	true	false	Chamfer	back	right				leave
+Rib	false	true	false	Shell	made	right				leave
+Rib	false	true	false	Shell	toggle	failed				leave
+Rib	false	true	false	Shell	back	right				leave
+Rib	true	false	true	Extrude	made	right				leave
+Rib	true	false	true	Extrude	toggle	warn	true	100074.00000000	[140.000000, -15.000000, 15.500000]	stabilize
+Rib	true	false	true	Extrude	back	right				leave
+Rib	true	false	true	Cut	made	right				leave
+Rib	true	false	true	Cut	toggle	warn	true	100070.00000000	[140.000000, -15.000000, 13.500000]	stabilize
+Rib	true	false	true	Cut	back	right				leave
+Rib	true	false	true	Hole	made	right				leave
+Rib	true	false	true	Hole	toggle	failed	true	100070.42920367	[139.998467, -15.000000, 13.500000]	stabilize
+Rib	true	false	true	Hole	back	right				leave
+Rib	true	false	true	Points	made	right				leave
+Rib	true	false	true	Points	toggle	failed	true	100070.42920367	[139.998467, -15.000000, 13.500000]	stabilize
+Rib	true	false	true	Points	back	right				leave
+Rib	true	false	true	Up	made	right				leave
+Rib	true	false	true	Up	toggle	right				leave
+Rib	true	false	true	Up	back	right				leave
+Rib	true	false	true	Plane	made	right				leave
+Rib	true	false	true	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 18.500000]	stabilize
+Rib	true	false	true	Plane	back	right				leave
+Rib	true	false	true	Fillet	made	right				leave
+Rib	true	false	true	Fillet	toggle	right				leave
+Rib	true	false	true	Fillet	back	right				leave
+Rib	true	false	true	Chamfer	made	right				leave
+Rib	true	false	true	Chamfer	toggle	right				leave
+Rib	true	false	true	Chamfer	back	right				leave
+Rib	true	false	true	Shell	made	right				leave
+Rib	true	false	true	Shell	toggle	right				leave
+Rib	true	false	true	Shell	back	right				leave
+Rib	true	false	false	Extrude	made	right				leave
+Rib	true	false	false	Extrude	toggle	warn	true	200146.00000000	[140.000000, -15.000000, 15.500000]	stabilize
+Rib	true	false	false	Extrude	back	right				leave
+Rib	true	false	false	Cut	made	right				leave
+Rib	true	false	false	Cut	toggle	warn	true	200142.00000000	[140.000000, -15.000000, 13.500000]	stabilize
+Rib	true	false	false	Cut	back	right				leave
+Rib	true	false	false	Hole	made	right				leave
+Rib	true	false	false	Hole	toggle	failed	true	200142.42920366	[139.998467, -15.000000, 13.500000]	stabilize
+Rib	true	false	false	Hole	back	right				leave
+Rib	true	false	false	Points	made	right				leave
+Rib	true	false	false	Points	toggle	silent	true	200142.42920366	[139.998467, -15.000000, 13.500000]	stabilize
+Rib	true	false	false	Points	back	right				leave
+Rib	true	false	false	Up	made	right				leave
+Rib	true	false	false	Up	toggle	right				leave
+Rib	true	false	false	Up	back	right				leave
+Rib	true	false	false	Plane	made	right				leave
+Rib	true	false	false	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 18.500000]	stabilize
+Rib	true	false	false	Plane	back	right				leave
+Rib	true	false	false	Fillet	made	right				leave
+Rib	true	false	false	Fillet	toggle	right				leave
+Rib	true	false	false	Fillet	back	right				leave
+Rib	true	false	false	Chamfer	made	right				leave
+Rib	true	false	false	Chamfer	toggle	right				leave
+Rib	true	false	false	Chamfer	back	right				leave
+Rib	true	false	false	Shell	made	right				leave
+Rib	true	false	false	Shell	toggle	right				leave
+Rib	true	false	false	Shell	back	right				leave
+Rib	true	true	true	Extrude	made	right				leave
+Rib	true	true	true	Extrude	toggle	warn	true	100074.00000000	[100.000000, -15.000000, 15.500000]	stabilize
+Rib	true	true	true	Extrude	back	right				leave
+Rib	true	true	true	Cut	made	right				leave
+Rib	true	true	true	Cut	toggle	warn	true	100070.00000000	[100.000000, -15.000000, 13.500000]	stabilize
+Rib	true	true	true	Cut	back	right				leave
+Rib	true	true	true	Hole	made	right				leave
+Rib	true	true	true	Hole	toggle	failed	true	100070.42920367	[99.998467, -15.000000, 13.500000]	stabilize
+Rib	true	true	true	Hole	back	right				leave
+Rib	true	true	true	Points	made	right				leave
+Rib	true	true	true	Points	toggle	failed	true	100070.42920367	[99.998467, -15.000000, 13.500000]	stabilize
+Rib	true	true	true	Points	back	right				leave
+Rib	true	true	true	Up	made	right				leave
+Rib	true	true	true	Up	toggle	right				leave
+Rib	true	true	true	Up	back	right				leave
+Rib	true	true	true	Plane	made	right				leave
+Rib	true	true	true	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 18.500000]	stabilize
+Rib	true	true	true	Plane	back	right				leave
+Rib	true	true	true	Fillet	made	right				leave
+Rib	true	true	true	Fillet	toggle	right				leave
+Rib	true	true	true	Fillet	back	right				leave
+Rib	true	true	true	Chamfer	made	right				leave
+Rib	true	true	true	Chamfer	toggle	right				leave
+Rib	true	true	true	Chamfer	back	right				leave
+Rib	true	true	true	Shell	made	right				leave
+Rib	true	true	true	Shell	toggle	right				leave
+Rib	true	true	true	Shell	back	right				leave
+Rib	true	true	false	Extrude	made	right				leave
+Rib	true	true	false	Extrude	toggle	warn	true	180146.00000000	[100.000000, -15.000000, 15.500000]	stabilize
+Rib	true	true	false	Extrude	back	right				leave
+Rib	true	true	false	Cut	made	right				leave
+Rib	true	true	false	Cut	toggle	warn	true	180142.00000000	[100.000000, -15.000000, 13.500000]	stabilize
+Rib	true	true	false	Cut	back	right				leave
+Rib	true	true	false	Hole	made	right				leave
+Rib	true	true	false	Hole	toggle	failed	true	180142.42920367	[99.998467, -15.000000, 13.500000]	stabilize
+Rib	true	true	false	Hole	back	right				leave
+Rib	true	true	false	Points	made	right				leave
+Rib	true	true	false	Points	toggle	silent	true	180142.42920367	[99.998467, -15.000000, 13.500000]	stabilize
+Rib	true	true	false	Points	back	right				leave
+Rib	true	true	false	Up	made	right				leave
+Rib	true	true	false	Up	toggle	right				leave
+Rib	true	true	false	Up	back	right				leave
+Rib	true	true	false	Plane	made	right				leave
+Rib	true	true	false	Plane	toggle	silent	true	2.00000000	[100.000000, -15.000000, 18.500000]	stabilize
+Rib	true	true	false	Plane	back	right				leave
+Rib	true	true	false	Fillet	made	right				leave
+Rib	true	true	false	Fillet	toggle	right				leave
+Rib	true	true	false	Fillet	back	right				leave
+Rib	true	true	false	Chamfer	made	right				leave
+Rib	true	true	false	Chamfer	toggle	right				leave
+Rib	true	true	false	Chamfer	back	right				leave
+Rib	true	true	false	Shell	made	right				leave
+Rib	true	true	false	Shell	toggle	right				leave
+Rib	true	true	false	Shell	back	right				leave
+WholeBody	true	false	true	Extrude	made	right				leave
+WholeBody	true	false	true	Extrude	toggle	warn	true	5122.00000000	[140.000000, -15.000000, 21.000000]	stabilize
+WholeBody	true	false	true	Extrude	back	right				leave
+WholeBody	true	false	true	Cut	made	right				leave
+WholeBody	true	false	true	Cut	toggle	warn	true	5118.00000000	[140.000000, -15.000000, 19.000000]	stabilize
+WholeBody	true	false	true	Cut	back	right				leave
+WholeBody	true	false	true	Hole	made	right				leave
+WholeBody	true	false	true	Hole	toggle	failed	true	5118.42920367	[139.998467, -15.000000, 19.000000]	stabilize
+WholeBody	true	false	true	Hole	back	right				leave
+WholeBody	true	false	true	Points	made	right				leave
+WholeBody	true	false	true	Points	toggle	failed	true	5118.42920367	[139.998467, -15.000000, 19.000000]	stabilize
+WholeBody	true	false	true	Points	back	right				leave
+WholeBody	true	false	true	Up	made	right				leave
+WholeBody	true	false	true	Up	toggle	right				leave
+WholeBody	true	false	true	Up	back	right				leave
+WholeBody	true	false	true	Plane	made	right				leave
+WholeBody	true	false	true	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 24.000000]	stabilize
+WholeBody	true	false	true	Plane	back	right				leave
+WholeBody	true	false	true	Fillet	made	right				leave
+WholeBody	true	false	true	Fillet	toggle	right				leave
+WholeBody	true	false	true	Fillet	back	right				leave
+WholeBody	true	false	true	Chamfer	made	right				leave
+WholeBody	true	false	true	Chamfer	toggle	right				leave
+WholeBody	true	false	true	Chamfer	back	right				leave
+WholeBody	true	false	true	Shell	made	right				leave
+WholeBody	true	false	true	Shell	toggle	right				leave
+WholeBody	true	false	true	Shell	back	right				leave
+WholeBody	true	false	false	Extrude	made	right				leave
+WholeBody	true	false	false	Extrude	toggle	warn	true	10242.00000000	[140.000000, -15.000000, 21.000000]	stabilize
+WholeBody	true	false	false	Extrude	back	right				leave
+WholeBody	true	false	false	Cut	made	right				leave
+WholeBody	true	false	false	Cut	toggle	warn	true	10238.00000000	[140.000000, -15.000000, 19.000000]	stabilize
+WholeBody	true	false	false	Cut	back	right				leave
+WholeBody	true	false	false	Hole	made	right				leave
+WholeBody	true	false	false	Hole	toggle	failed	true	10238.42920365	[139.998467, -15.000000, 19.000000]	stabilize
+WholeBody	true	false	false	Hole	back	right				leave
+WholeBody	true	false	false	Points	made	right				leave
+WholeBody	true	false	false	Points	toggle	failed	true	10238.42920365	[139.998467, -15.000000, 19.000000]	stabilize
+WholeBody	true	false	false	Points	back	right				leave
+WholeBody	true	false	false	Up	made	right				leave
+WholeBody	true	false	false	Up	toggle	right				leave
+WholeBody	true	false	false	Up	back	right				leave
+WholeBody	true	false	false	Plane	made	right				leave
+WholeBody	true	false	false	Plane	toggle	silent	true	2.00000000	[140.000000, -15.000000, 24.000000]	stabilize
+WholeBody	true	false	false	Plane	back	right				leave
+WholeBody	true	false	false	Fillet	made	right				leave
+WholeBody	true	false	false	Fillet	toggle	right				leave
+WholeBody	true	false	false	Fillet	back	right				leave
+WholeBody	true	false	false	Chamfer	made	right				leave
+WholeBody	true	false	false	Chamfer	toggle	right				leave
+WholeBody	true	false	false	Chamfer	back	right				leave
+WholeBody	true	false	false	Shell	made	right				leave
+WholeBody	true	false	false	Shell	toggle	right				leave
+WholeBody	true	false	false	Shell	back	right				leave
+WholeBody	true	true	true	Extrude	made	right				leave
+WholeBody	true	true	true	Extrude	toggle	failed	false	5122.00000000	[-12.000000, -15.000000, 21.000000]	leave changed name
+WholeBody	true	true	true	Extrude	back	right				leave
+WholeBody	true	true	true	Cut	made	right				leave
+WholeBody	true	true	true	Cut	toggle	failed	false	5118.00000000	[-12.000000, -15.000000, 19.000000]	leave changed name
+WholeBody	true	true	true	Cut	back	right				leave
+WholeBody	true	true	true	Hole	made	right				leave
+WholeBody	true	true	true	Hole	toggle	failed	false	5118.42920367	[-12.001533, -15.000000, 19.000000]	leave changed name
+WholeBody	true	true	true	Hole	back	right				leave
+WholeBody	true	true	true	Points	made	right				leave
+WholeBody	true	true	true	Points	toggle	failed	false	5118.42920367	[-12.001533, -15.000000, 19.000000]	leave changed name
+WholeBody	true	true	true	Points	back	right				leave
+WholeBody	true	true	true	Up	made	right				leave
+WholeBody	true	true	true	Up	toggle	failed				leave
+WholeBody	true	true	true	Up	back	right				leave
+WholeBody	true	true	true	Plane	made	right				leave
+WholeBody	true	true	true	Plane	toggle	failed	false	2.00000000	[-12.000000, -15.000000, 24.000000]	leave changed name
+WholeBody	true	true	true	Plane	back	right				leave
+WholeBody	true	true	true	Fillet	made	right				leave
+WholeBody	true	true	true	Fillet	toggle	failed				leave
+WholeBody	true	true	true	Fillet	back	right				leave
+WholeBody	true	true	true	Chamfer	made	right				leave
+WholeBody	true	true	true	Chamfer	toggle	failed				leave
+WholeBody	true	true	true	Chamfer	back	right				leave
+WholeBody	true	true	true	Shell	made	right				leave
+WholeBody	true	true	true	Shell	toggle	failed				leave
+WholeBody	true	true	true	Shell	back	right				leave
+WholeBody	true	true	false	Extrude	made	right				leave
+WholeBody	true	true	false	Extrude	toggle	failed	false	7682.00000000	[-12.000000, -15.000000, 21.000000]	leave changed name
+WholeBody	true	true	false	Extrude	back	right				leave
+WholeBody	true	true	false	Cut	made	right				leave
+WholeBody	true	true	false	Cut	toggle	failed	false	7678.00000000	[-12.000000, -15.000000, 19.000000]	leave changed name
+WholeBody	true	true	false	Cut	back	right				leave
+WholeBody	true	true	false	Hole	made	right				leave
+WholeBody	true	true	false	Hole	toggle	failed	false	7678.42920367	[-12.001533, -15.000000, 19.000000]	leave changed name
+WholeBody	true	true	false	Hole	back	right				leave
+WholeBody	true	true	false	Points	made	right				leave
+WholeBody	true	true	false	Points	toggle	failed	false	7678.42920367	[-12.001533, -15.000000, 19.000000]	leave changed name
+WholeBody	true	true	false	Points	back	right				leave
+WholeBody	true	true	false	Up	made	right				leave
+WholeBody	true	true	false	Up	toggle	failed				leave
+WholeBody	true	true	false	Up	back	right				leave
+WholeBody	true	true	false	Plane	made	right				leave
+WholeBody	true	true	false	Plane	toggle	failed	false	2.00000000	[-12.000000, -15.000000, 24.000000]	leave changed name
+WholeBody	true	true	false	Plane	back	right				leave
+WholeBody	true	true	false	Fillet	made	right				leave
+WholeBody	true	true	false	Fillet	toggle	failed				leave
+WholeBody	true	true	false	Fillet	back	right				leave
+WholeBody	true	true	false	Chamfer	made	right				leave
+WholeBody	true	true	false	Chamfer	toggle	failed				leave
+WholeBody	true	true	false	Chamfer	back	right				leave
+WholeBody	true	true	false	Shell	made	right				leave
+WholeBody	true	true	false	Shell	toggle	failed				leave
+WholeBody	true	true	false	Shell	back	right				leave

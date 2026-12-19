@@ -1,0 +1,122 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/tree/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.67s
+     Running unittests src/main.rs (target/release/build/solid/a856f96345b0d8cd/out/solid-a856f96345b0d8cd)
+
+running 4 tests
+LAW-U-G guard: 28 declared text fields, 0 in the door's list
+
+thread 'tests::sources::every_text_field_is_published_or_in_the_door_list' (299019416) panicked at app/src/tests/sources.rs:503:5:
+app/src/layout.rs: sketch_size is neither published with a binding nor in panel_text::UNHELD
+app/src/layout.rs: feature_pick_value is neither published with a binding nor in panel_text::UNHELD
+app/src/layout.rs: feature_pick_count is neither published with a binding nor in panel_text::UNHELD
+app/src/layout.rs: conflict_name is neither published with a binding nor in panel_text::UNHELD
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::sources::every_text_field_is_published_or_in_the_door_list ... FAILED
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 58 chars, 1 lines at 1320: Fillet: click the edges. Return takes every edge of Part 1
+[bar-longest] 120 chars, 1 lines at 1320: Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+LAW-U-G refused FilletRadius: "-1" refused, focus kept false, the field reads "-1", Cmd+Z shows "2", wrote radius 2
+LAW-U-G control FilletRadius: radius 2
+[bar-longest] 121 chars, 1 lines at 1320: Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.
+LAW-U-G refused PatternCount: "1" refused, focus kept false, the field reads "1", Cmd+Z shows "3", wrote count 3
+LAW-U-G refused RowDirection: "Q" refused, focus kept true, the field reads "Q", Cmd+Z shows "X", wrote points (15.000, 10.000) (25.000, 10.000)
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry' (299019413) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:410:5:
+[
+    "FilletRadius: kept false, waiting \"-1\", undone \"2\", wrote radius 2",
+    "PatternCount: kept false, waiting \"1\", undone \"3\", wrote count 3",
+]
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... FAILED
+LAW-U-G inside one visit: 9 forms, 0 faults
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+LAW-U-G control PatternCount: count 3
+LAW-U-G control SketchSize: points (0.000, 0.000) (0.000, 0.000) (30.000, 20.000)
+LAW-U-G control ConflictName: copy true copy.solid1 false
+LAW-U-G control RowCount: points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G control RowSpacing: points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G control RowDirection: points (15.000, 10.000) (25.000, 10.000)
+[bar-longest] 166 chars, 2 lines at 1320: Entry not applied. Kept X. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-136/case.solid. Sketch Row is still open and is not in the file.
+LAW-U-G control RowSecondCount: points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G control RowSecondSpacing: points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G FilletRadius back by Click, UndoOnce: seen ["1.2"], shown "1.2": wrote radius 1.2 for radius 2
+LAW-U-G FilletRadius back by TabBack, UndoOnce: seen ["1.2"], shown "1.2": wrote radius 1.2 for radius 2
+LAW-U-G FilletRadius back by Code, UndoOnce: seen ["1.2"], shown "1.2": wrote radius 1.2 for radius 2
+LAW-U-G FilletRadius back by Accessibility, UndoOnce: seen ["1.2"], shown "1.2": wrote radius 1.2 for radius 2
+LAW-U-G PatternCount back by Click, UndoOnce: seen ["13"], shown "13": wrote count 13 for count 3
+LAW-U-G PatternCount back by TabBack, UndoOnce: seen ["13"], shown "13": wrote count 13 for count 3
+LAW-U-G PatternCount back by Code, UndoOnce: seen ["13"], shown "13": wrote count 13 for count 3
+LAW-U-G PatternCount back by Accessibility, UndoOnce: seen ["13"], shown "13": wrote count 13 for count 3
+LAW-U-G SketchSize back by Click, UndoOnce: seen ["7"], shown "7": wrote points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883) for points (0.000, 0.000) (0.000, 0.000) (30.000, 20.000)
+LAW-U-G SketchSize back by TabBack, UndoOnce: seen ["7"], shown "7": wrote points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883) for points (0.000, 0.000) (0.000, 0.000) (30.000, 20.000)
+LAW-U-G SketchSize back by Code, UndoOnce: seen ["7"], shown "7": wrote points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883) for points (0.000, 0.000) (0.000, 0.000) (30.000, 20.000)
+LAW-U-G SketchSize back by Accessibility, UndoOnce: seen ["7"], shown "7": wrote points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883) for points (0.000, 0.000) (0.000, 0.000) (30.000, 20.000)
+LAW-U-G ConflictName back by Click, UndoOnce: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-85/copy.solid1"], shown "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-85/copy.solid1": wrote copy false copy.solid1 true for copy true copy.solid1 false
+LAW-U-G ConflictName back by Click, UndoToEnd: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-86/copy.solid1", "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-86/copy.solid", "", ""], shown "": wrote copy false copy.solid1 false for copy true copy.solid1 fa
+LAW-U-G ConflictName back by TabBack, UndoOnce: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-89/copy.solid1"], shown "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-89/copy.solid1": wrote copy false copy.solid1 true for copy true copy.solid1 false
+LAW-U-G ConflictName back by TabBack, UndoToEnd: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-90/copy.solid1", "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-90/copy.solid", "", ""], shown "": wrote copy false copy.solid1 false for copy true copy.solid1 
+LAW-U-G ConflictName back by Code, UndoOnce: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-93/copy.solid1"], shown "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-93/copy.solid1": wrote copy false copy.solid1 true for copy true copy.solid1 false
+LAW-U-G ConflictName back by Code, UndoToEnd: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-94/copy.solid1", "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-94/copy.solid", "", ""], shown "": wrote copy false copy.solid1 false for copy true copy.solid1 fal
+LAW-U-G ConflictName back by Accessibility, UndoOnce: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-97/copy.solid1"], shown "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-97/copy.solid1": wrote copy false copy.solid1 true for copy true copy.solid1 false
+LAW-U-G ConflictName back by Accessibility, UndoToEnd: seen ["/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-98/copy.solid1", "/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-94290-98/copy.solid", "", ""], shown "": wrote copy false copy.solid1 false for copy true copy.s
+LAW-U-G RowCount back by Click, UndoOnce: seen ["21"], shown "21": wrote points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.
+LAW-U-G RowCount back by TabBack, UndoOnce: seen ["21"], shown "21": wrote points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 1
+LAW-U-G RowCount back by Code, UndoOnce: seen ["21"], shown "21": wrote points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.0
+LAW-U-G RowCount back by Accessibility, UndoOnce: seen ["21"], shown "21": wrote points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.
+LAW-U-G RowSpacing back by Click, UndoOnce: seen ["101"], shown "101": wrote points (116.000, 10.000) (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowSpacing back by TabBack, UndoOnce: seen ["101"], shown "101": wrote points (116.000, 10.000) (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowSpacing back by Code, UndoOnce: seen ["101"], shown "101": wrote points (116.000, 10.000) (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowSpacing back by Accessibility, UndoOnce: seen ["101"], shown "101": wrote points (116.000, 10.000) (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowDirection back by Click, UndoOnce: seen ["XY"], shown "XY": wrote points (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowDirection back by TabBack, UndoOnce: seen ["XY"], shown "XY": wrote points (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowDirection back by Code, UndoOnce: seen ["XY"], shown "XY": wrote points (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowDirection back by Accessibility, UndoOnce: seen ["XY"], shown "XY": wrote points (15.000, 10.000) for points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G RowSecondCount back by Click, UndoOnce: seen ["21"], shown "21": wrote points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.000,
+LAW-U-G RowSecondCount back by TabBack, UndoOnce: seen ["21"], shown "21": wrote points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.00
+LAW-U-G RowSecondCount back by Code, UndoOnce: seen ["21"], shown "21": wrote points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.000, 
+LAW-U-G RowSecondCount back by Accessibility, UndoOnce: seen ["21"], shown "21": wrote points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) 
+LAW-U-G RowSecondSpacing back by Click, UndoOnce: seen ["101"], shown "101": wrote points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) for points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G RowSecondSpacing back by TabBack, UndoOnce: seen ["101"], shown "101": wrote points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) for points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G RowSecondSpacing back by Code, UndoOnce: seen ["101"], shown "101": wrote points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) for points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G RowSecondSpacing back by Accessibility, UndoOnce: seen ["101"], shown "101": wrote points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) for points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G across visits: 144 cells, 40 faults
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits' (299019414) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:342:5:
+assertion failed: faults.is_empty()
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry
+    refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits
+    tests::sources::every_text_field_is_published_or_in_the_door_list
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 1508 filtered out; finished in 12.16s
+
+error: test failed, to rerun pass `-p solid --bin solid`

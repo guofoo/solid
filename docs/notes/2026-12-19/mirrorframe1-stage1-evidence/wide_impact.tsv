@@ -1,0 +1,559 @@
+repeat	instance	row	change	verdict	fresh_same_name	fresh_volume	fresh_centre	proposal
+Linear	1	Extrude	made	right				leave
+Linear	1	Extrude	count4	right	true	104002.00000000	[0.000000, -15.000000, 21.000000]	leave
+Linear	1	Extrude	count2	right	true	102002.00000000	[0.000000, -15.000000, 21.000000]	leave
+Linear	1	Extrude	pitch	warn	true	103002.00000000	[10.000000, -15.000000, 21.000000]	follow
+Linear	1	Extrude	axis	warn	true	103002.00000000	[-20.000000, 5.000000, 21.000000]	follow
+Linear	1	Extrude	small	silent	true	103002.00000000	[1.000000, -15.000000, 21.000000]	follow
+Linear	1	Extrude	whole	right	true	143002.00000000	[0.000000, -15.000000, 21.000000]	leave
+Linear	1	Extrude	suppress	failed				leave
+Linear	1	Extrude	resume	right				leave
+Linear	1	Extrude	remove	failed				leave
+Linear	1	Cut	made	right				leave
+Linear	1	Cut	count4	right	true	103998.00000000	[-0.000000, -15.000000, 19.000000]	leave
+Linear	1	Cut	count2	right	true	101998.00000000	[-0.000000, -15.000000, 19.000000]	leave
+Linear	1	Cut	pitch	warn	true	102998.00000000	[10.000000, -15.000000, 19.000000]	follow
+Linear	1	Cut	axis	warn	true	102998.00000000	[-20.000000, 5.000000, 19.000000]	follow
+Linear	1	Cut	small	silent	true	102998.00000000	[1.000000, -15.000000, 19.000000]	follow
+Linear	1	Cut	whole	right	true	142998.00000000	[-0.000000, -15.000000, 19.000000]	leave
+Linear	1	Cut	suppress	failed				leave
+Linear	1	Cut	resume	right				leave
+Linear	1	Cut	remove	failed				leave
+Linear	1	Hole	made	right				leave
+Linear	1	Hole	count4	right	true	103998.42920367	[-0.001533, -15.000000, 19.000000]	leave
+Linear	1	Hole	count2	right	true	101998.42920367	[-0.001533, -15.000000, 19.000000]	leave
+Linear	1	Hole	pitch	failed	true	102998.42920367	[9.998467, -15.000000, 19.000000]	follow
+Linear	1	Hole	axis	failed	true	102998.42920367	[-20.001533, 5.000000, 19.000000]	follow
+Linear	1	Hole	small	silent	true	102998.42920367	[0.998467, -15.000000, 19.000000]	follow
+Linear	1	Hole	whole	right	true	142998.42920367	[-0.001533, -15.000000, 19.000000]	leave
+Linear	1	Hole	suppress	failed				leave
+Linear	1	Hole	resume	right				leave
+Linear	1	Hole	remove	failed				leave
+Linear	1	Points	made	right				leave
+Linear	1	Points	count4	right	true	103998.42920367	[-0.001533, -15.000000, 19.000000]	leave
+Linear	1	Points	count2	right	true	101998.42920367	[-0.001533, -15.000000, 19.000000]	leave
+Linear	1	Points	pitch	silent	true	102998.42920367	[9.998467, -15.000000, 19.000000]	follow
+Linear	1	Points	axis	silent	true	102998.42920367	[-20.001533, 5.000000, 19.000000]	follow
+Linear	1	Points	small	silent	true	102998.42920367	[0.998467, -15.000000, 19.000000]	follow
+Linear	1	Points	whole	right	true	142998.42920367	[-0.001533, -15.000000, 19.000000]	leave
+Linear	1	Points	suppress	failed				leave
+Linear	1	Points	resume	right				leave
+Linear	1	Points	remove	failed				leave
+Linear	1	Up	made	right				leave
+Linear	1	Up	count4	right				leave
+Linear	1	Up	count2	right				leave
+Linear	1	Up	pitch	right				leave
+Linear	1	Up	axis	right				leave
+Linear	1	Up	small	right				leave
+Linear	1	Up	whole	right				leave
+Linear	1	Up	suppress	failed				leave
+Linear	1	Up	resume	right				leave
+Linear	1	Up	remove	failed				leave
+Linear	1	Plane	made	right				leave
+Linear	1	Plane	count4	right	true	2.00000000	[0.000000, -15.000000, 24.000000]	leave
+Linear	1	Plane	count2	right	true	2.00000000	[0.000000, -15.000000, 24.000000]	leave
+Linear	1	Plane	pitch	silent	true	2.00000000	[10.000000, -15.000000, 24.000000]	follow
+Linear	1	Plane	axis	silent	true	2.00000000	[-20.000000, 5.000000, 24.000000]	follow
+Linear	1	Plane	small	silent	true	2.00000000	[1.000000, -15.000000, 24.000000]	follow
+Linear	1	Plane	whole	right	true	2.00000000	[0.000000, -15.000000, 24.000000]	leave
+Linear	1	Plane	suppress	failed				leave
+Linear	1	Plane	resume	right				leave
+Linear	1	Plane	remove	failed				leave
+Linear	1	Fillet	made	right				leave
+Linear	1	Fillet	count4	right				leave
+Linear	1	Fillet	count2	right				leave
+Linear	1	Fillet	pitch	right				leave
+Linear	1	Fillet	axis	right				leave
+Linear	1	Fillet	small	right				leave
+Linear	1	Fillet	whole	right				leave
+Linear	1	Fillet	suppress	failed				leave
+Linear	1	Fillet	resume	right				leave
+Linear	1	Fillet	remove	failed				leave
+Linear	1	Chamfer	made	right				leave
+Linear	1	Chamfer	count4	right				leave
+Linear	1	Chamfer	count2	right				leave
+Linear	1	Chamfer	pitch	right				leave
+Linear	1	Chamfer	axis	right				leave
+Linear	1	Chamfer	small	right				leave
+Linear	1	Chamfer	whole	right				leave
+Linear	1	Chamfer	suppress	failed				leave
+Linear	1	Chamfer	resume	right				leave
+Linear	1	Chamfer	remove	failed				leave
+Linear	1	Shell	made	right				leave
+Linear	1	Shell	count4	right				leave
+Linear	1	Shell	count2	right				leave
+Linear	1	Shell	pitch	right				leave
+Linear	1	Shell	axis	right				leave
+Linear	1	Shell	small	right				leave
+Linear	1	Shell	whole	right				leave
+Linear	1	Shell	suppress	failed				leave
+Linear	1	Shell	resume	right				leave
+Linear	1	Shell	remove	failed				leave
+Linear	2	Extrude	made	right				leave
+Linear	2	Extrude	count4	right	true	104002.00000000	[20.000000, -15.000000, 21.000000]	leave
+Linear	2	Extrude	count2	failed				leave
+Linear	2	Extrude	pitch	warn	true	103002.00000000	[40.000000, -15.000000, 21.000000]	follow
+Linear	2	Extrude	axis	warn	true	103002.00000000	[-20.000000, 25.000000, 21.000000]	follow
+Linear	2	Extrude	small	silent	true	103002.00000000	[22.000000, -15.000000, 21.000000]	follow
+Linear	2	Extrude	whole	right	true	143002.00000000	[20.000000, -15.000000, 21.000000]	leave
+Linear	2	Extrude	suppress	failed				leave
+Linear	2	Extrude	resume	right				leave
+Linear	2	Extrude	remove	failed				leave
+Linear	2	Cut	made	right				leave
+Linear	2	Cut	count4	right	true	103998.00000000	[20.000000, -15.000000, 19.000000]	leave
+Linear	2	Cut	count2	failed				leave
+Linear	2	Cut	pitch	warn	true	102998.00000000	[40.000000, -15.000000, 19.000000]	follow
+Linear	2	Cut	axis	warn	true	102998.00000000	[-20.000000, 25.000000, 19.000000]	follow
+Linear	2	Cut	small	silent	true	102998.00000000	[22.000000, -15.000000, 19.000000]	follow
+Linear	2	Cut	whole	right	true	142998.00000000	[20.000000, -15.000000, 19.000000]	leave
+Linear	2	Cut	suppress	failed				leave
+Linear	2	Cut	resume	right				leave
+Linear	2	Cut	remove	failed				leave
+Linear	2	Hole	made	right				leave
+Linear	2	Hole	count4	right	true	103998.42920367	[19.998467, -15.000000, 19.000000]	leave
+Linear	2	Hole	count2	failed				leave
+Linear	2	Hole	pitch	failed	true	102998.42920367	[39.998467, -15.000000, 19.000000]	follow
+Linear	2	Hole	axis	failed	true	102998.42920367	[-20.001533, 25.000000, 19.000000]	follow
+Linear	2	Hole	small	silent	true	102998.42920367	[21.998467, -15.000000, 19.000000]	follow
+Linear	2	Hole	whole	right	true	142998.42920367	[19.998467, -15.000000, 19.000000]	leave
+Linear	2	Hole	suppress	failed				leave
+Linear	2	Hole	resume	right				leave
+Linear	2	Hole	remove	failed				leave
+Linear	2	Points	made	right				leave
+Linear	2	Points	count4	right	true	103998.42920367	[19.998467, -15.000000, 19.000000]	leave
+Linear	2	Points	count2	failed				leave
+Linear	2	Points	pitch	silent	true	102998.42920367	[39.998467, -15.000000, 19.000000]	follow
+Linear	2	Points	axis	silent	true	102998.42920367	[-20.001533, 25.000000, 19.000000]	follow
+Linear	2	Points	small	silent	true	102998.42920367	[21.998467, -15.000000, 19.000000]	follow
+Linear	2	Points	whole	right	true	142998.42920367	[19.998467, -15.000000, 19.000000]	leave
+Linear	2	Points	suppress	failed				leave
+Linear	2	Points	resume	right				leave
+Linear	2	Points	remove	failed				leave
+Linear	2	Up	made	right				leave
+Linear	2	Up	count4	right				leave
+Linear	2	Up	count2	failed				leave
+Linear	2	Up	pitch	right				leave
+Linear	2	Up	axis	right				leave
+Linear	2	Up	small	right				leave
+Linear	2	Up	whole	right				leave
+Linear	2	Up	suppress	failed				leave
+Linear	2	Up	resume	right				leave
+Linear	2	Up	remove	failed				leave
+Linear	2	Plane	made	right				leave
+Linear	2	Plane	count4	right	true	2.00000000	[20.000000, -15.000000, 24.000000]	leave
+Linear	2	Plane	count2	failed				leave
+Linear	2	Plane	pitch	silent	true	2.00000000	[40.000000, -15.000000, 24.000000]	follow
+Linear	2	Plane	axis	silent	true	2.00000000	[-20.000000, 25.000000, 24.000000]	follow
+Linear	2	Plane	small	silent	true	2.00000000	[22.000000, -15.000000, 24.000000]	follow
+Linear	2	Plane	whole	right	true	2.00000000	[20.000000, -15.000000, 24.000000]	leave
+Linear	2	Plane	suppress	failed				leave
+Linear	2	Plane	resume	right				leave
+Linear	2	Plane	remove	failed				leave
+Linear	2	Fillet	made	right				leave
+Linear	2	Fillet	count4	right				leave
+Linear	2	Fillet	count2	failed				leave
+Linear	2	Fillet	pitch	right				leave
+Linear	2	Fillet	axis	right				leave
+Linear	2	Fillet	small	right				leave
+Linear	2	Fillet	whole	right				leave
+Linear	2	Fillet	suppress	failed				leave
+Linear	2	Fillet	resume	right				leave
+Linear	2	Fillet	remove	failed				leave
+Linear	2	Chamfer	made	right				leave
+Linear	2	Chamfer	count4	right				leave
+Linear	2	Chamfer	count2	failed				leave
+Linear	2	Chamfer	pitch	right				leave
+Linear	2	Chamfer	axis	right				leave
+Linear	2	Chamfer	small	right				leave
+Linear	2	Chamfer	whole	right				leave
+Linear	2	Chamfer	suppress	failed				leave
+Linear	2	Chamfer	resume	right				leave
+Linear	2	Chamfer	remove	failed				leave
+Linear	2	Shell	made	right				leave
+Linear	2	Shell	count4	right				leave
+Linear	2	Shell	count2	failed				leave
+Linear	2	Shell	pitch	right				leave
+Linear	2	Shell	axis	right				leave
+Linear	2	Shell	small	right				leave
+Linear	2	Shell	whole	right				leave
+Linear	2	Shell	suppress	failed				leave
+Linear	2	Shell	resume	right				leave
+Linear	2	Shell	remove	failed				leave
+Circular	1	Extrude	made	right				leave
+Circular	1	Extrude	count4	warn	true	104002.00000000	[2.990381, -24.820509, 21.000000]	follow
+Circular	1	Extrude	count2	warn	true	102002.00000000	[20.000000, 15.000000, 21.000000]	follow
+Circular	1	Extrude	pitch	warn	true	103002.00000000	[2.990381, -24.820509, 21.000000]	follow
+Circular	1	Extrude	axis	warn	true	103002.00000000	[23.000000, -28.000000, 21.000000]	follow
+Circular	1	Extrude	small	silent	true	103002.00000000	[16.000000, -21.000000, 21.000000]	follow
+Circular	1	Extrude	whole	right	true	103002.00000000	[15.000000, -20.000000, 21.000000]	leave
+Circular	1	Extrude	suppress	failed				leave
+Circular	1	Extrude	resume	right				leave
+Circular	1	Extrude	remove	failed				leave
+Circular	1	Cut	made	right				leave
+Circular	1	Cut	count4	warn	true	103998.00000000	[2.990381, -24.820509, 19.000000]	follow
+Circular	1	Cut	count2	warn	true	101998.00000000	[20.000000, 15.000000, 19.000000]	follow
+Circular	1	Cut	pitch	warn	true	102998.00000000	[2.990381, -24.820509, 19.000000]	follow
+Circular	1	Cut	axis	warn	true	102998.00000000	[23.000000, -28.000000, 19.000000]	follow
+Circular	1	Cut	small	silent	true	102998.00000000	[16.000000, -21.000000, 19.000000]	follow
+Circular	1	Cut	whole	right	true	102998.00000000	[15.000000, -20.000000, 19.000000]	leave
+Circular	1	Cut	suppress	failed				leave
+Circular	1	Cut	resume	right				leave
+Circular	1	Cut	remove	failed				leave
+Circular	1	Hole	made	right				leave
+Circular	1	Hole	count4	failed	true	103998.42920367	[2.988848, -24.820508, 19.000000]	follow
+Circular	1	Hole	count2	failed	true	101998.42920367	[19.998467, 15.000000, 19.000000]	follow
+Circular	1	Hole	pitch	failed	true	102998.42920367	[2.988848, -24.820508, 19.000000]	follow
+Circular	1	Hole	axis	failed	true	102998.42920367	[22.998467, -28.000000, 19.000000]	follow
+Circular	1	Hole	small	silent	true	102998.42920367	[15.998467, -21.000000, 19.000000]	follow
+Circular	1	Hole	whole	right	true	102998.42920367	[14.998467, -20.000000, 19.000000]	leave
+Circular	1	Hole	suppress	failed				leave
+Circular	1	Hole	resume	right				leave
+Circular	1	Hole	remove	failed				leave
+Circular	1	Points	made	right				leave
+Circular	1	Points	count4	failed	true	103998.42920367	[2.988848, -24.820508, 19.000000]	follow
+Circular	1	Points	count2	failed	true	101998.42920367	[19.998467, 15.000000, 19.000000]	follow
+Circular	1	Points	pitch	silent	true	102998.42920367	[2.988848, -24.820508, 19.000000]	follow
+Circular	1	Points	axis	silent	true	102998.42920367	[22.998467, -28.000000, 19.000000]	follow
+Circular	1	Points	small	silent	true	102998.42920367	[15.998467, -21.000000, 19.000000]	follow
+Circular	1	Points	whole	right	true	102998.42920367	[14.998467, -20.000000, 19.000000]	leave
+Circular	1	Points	suppress	failed				leave
+Circular	1	Points	resume	right				leave
+Circular	1	Points	remove	failed				leave
+Circular	1	Up	made	right				leave
+Circular	1	Up	count4	right				leave
+Circular	1	Up	count2	right				leave
+Circular	1	Up	pitch	right				leave
+Circular	1	Up	axis	right				leave
+Circular	1	Up	small	right				leave
+Circular	1	Up	whole	right				leave
+Circular	1	Up	suppress	failed				leave
+Circular	1	Up	resume	right				leave
+Circular	1	Up	remove	failed				leave
+Circular	1	Plane	made	right				leave
+Circular	1	Plane	count4	silent	true	2.00000000	[2.990381, -24.820509, 24.000000]	follow
+Circular	1	Plane	count2	silent	true	2.00000000	[20.000000, 15.000000, 24.000000]	follow
+Circular	1	Plane	pitch	silent	true	2.00000000	[2.990381, -24.820509, 24.000000]	follow
+Circular	1	Plane	axis	silent	true	2.00000000	[23.000000, -28.000000, 24.000000]	follow
+Circular	1	Plane	small	silent	true	2.00000000	[16.000000, -21.000000, 24.000000]	follow
+Circular	1	Plane	whole	right	true	2.00000000	[15.000000, -20.000000, 24.000000]	leave
+Circular	1	Plane	suppress	failed				leave
+Circular	1	Plane	resume	right				leave
+Circular	1	Plane	remove	failed				leave
+Circular	1	Fillet	made	right				leave
+Circular	1	Fillet	count4	right				leave
+Circular	1	Fillet	count2	right				leave
+Circular	1	Fillet	pitch	right				leave
+Circular	1	Fillet	axis	right				leave
+Circular	1	Fillet	small	right				leave
+Circular	1	Fillet	whole	right				leave
+Circular	1	Fillet	suppress	failed				leave
+Circular	1	Fillet	resume	right				leave
+Circular	1	Fillet	remove	failed				leave
+Circular	1	Chamfer	made	right				leave
+Circular	1	Chamfer	count4	right				leave
+Circular	1	Chamfer	count2	right				leave
+Circular	1	Chamfer	pitch	right				leave
+Circular	1	Chamfer	axis	right				leave
+Circular	1	Chamfer	small	right				leave
+Circular	1	Chamfer	whole	right				leave
+Circular	1	Chamfer	suppress	failed				leave
+Circular	1	Chamfer	resume	right				leave
+Circular	1	Chamfer	remove	failed				leave
+Circular	1	Shell	made	right				leave
+Circular	1	Shell	count4	right				leave
+Circular	1	Shell	count2	right				leave
+Circular	1	Shell	pitch	right				leave
+Circular	1	Shell	axis	right				leave
+Circular	1	Shell	small	right				leave
+Circular	1	Shell	whole	right				leave
+Circular	1	Shell	suppress	failed				leave
+Circular	1	Shell	resume	right				leave
+Circular	1	Shell	remove	failed				leave
+Circular	2	Extrude	made	right				leave
+Circular	2	Extrude	count4	silent	true	104002.00000000	[22.990381, -9.820508, 21.000000]	follow
+Circular	2	Extrude	count2	failed				leave
+Circular	2	Extrude	pitch	warn	true	103002.00000000	[22.990381, -9.820508, 21.000000]	follow
+Circular	2	Extrude	axis	warn	true	103002.00000000	[36.000000, 15.000000, 21.000000]	follow
+Circular	2	Extrude	small	silent	true	103002.00000000	[22.000000, 15.000000, 21.000000]	follow
+Circular	2	Extrude	whole	right	true	103002.00000000	[20.000000, 15.000000, 21.000000]	leave
+Circular	2	Extrude	suppress	failed				leave
+Circular	2	Extrude	resume	right				leave
+Circular	2	Extrude	remove	failed				leave
+Circular	2	Cut	made	right				leave
+Circular	2	Cut	count4	silent	true	103998.00000000	[22.990381, -9.820508, 19.000000]	follow
+Circular	2	Cut	count2	failed				leave
+Circular	2	Cut	pitch	warn	true	102998.00000000	[22.990381, -9.820508, 19.000000]	follow
+Circular	2	Cut	axis	warn	true	102998.00000000	[36.000000, 15.000000, 19.000000]	follow
+Circular	2	Cut	small	silent	true	102998.00000000	[22.000000, 15.000000, 19.000000]	follow
+Circular	2	Cut	whole	right	true	102998.00000000	[20.000000, 15.000000, 19.000000]	leave
+Circular	2	Cut	suppress	failed				leave
+Circular	2	Cut	resume	right				leave
+Circular	2	Cut	remove	failed				leave
+Circular	2	Hole	made	right				leave
+Circular	2	Hole	count4	failed	true	103998.42920367	[22.988848, -9.820508, 19.000000]	follow
+Circular	2	Hole	count2	failed				leave
+Circular	2	Hole	pitch	failed	true	102998.42920367	[22.988848, -9.820508, 19.000000]	follow
+Circular	2	Hole	axis	failed	true	102998.42920367	[35.998467, 15.000000, 19.000000]	follow
+Circular	2	Hole	small	silent	true	102998.42920367	[21.998467, 15.000000, 19.000000]	follow
+Circular	2	Hole	whole	right	true	102998.42920367	[19.998467, 15.000000, 19.000000]	leave
+Circular	2	Hole	suppress	failed				leave
+Circular	2	Hole	resume	right				leave
+Circular	2	Hole	remove	failed				leave
+Circular	2	Points	made	right				leave
+Circular	2	Points	count4	silent	true	103998.42920367	[22.988848, -9.820508, 19.000000]	follow
+Circular	2	Points	count2	failed				leave
+Circular	2	Points	pitch	silent	true	102998.42920367	[22.988848, -9.820508, 19.000000]	follow
+Circular	2	Points	axis	silent	true	102998.42920367	[35.998467, 15.000000, 19.000000]	follow
+Circular	2	Points	small	silent	true	102998.42920367	[21.998467, 15.000000, 19.000000]	follow
+Circular	2	Points	whole	right	true	102998.42920367	[19.998467, 15.000000, 19.000000]	leave
+Circular	2	Points	suppress	failed				leave
+Circular	2	Points	resume	right				leave
+Circular	2	Points	remove	failed				leave
+Circular	2	Up	made	right				leave
+Circular	2	Up	count4	right				leave
+Circular	2	Up	count2	failed				leave
+Circular	2	Up	pitch	right				leave
+Circular	2	Up	axis	right				leave
+Circular	2	Up	small	right				leave
+Circular	2	Up	whole	right				leave
+Circular	2	Up	suppress	failed				leave
+Circular	2	Up	resume	right				leave
+Circular	2	Up	remove	failed				leave
+Circular	2	Plane	made	right				leave
+Circular	2	Plane	count4	silent	true	2.00000000	[22.990381, -9.820508, 24.000000]	follow
+Circular	2	Plane	count2	failed				leave
+Circular	2	Plane	pitch	silent	true	2.00000000	[22.990381, -9.820508, 24.000000]	follow
+Circular	2	Plane	axis	silent	true	2.00000000	[36.000000, 15.000000, 24.000000]	follow
+Circular	2	Plane	small	silent	true	2.00000000	[22.000000, 15.000000, 24.000000]	follow
+Circular	2	Plane	whole	right	true	2.00000000	[20.000000, 15.000000, 24.000000]	leave
+Circular	2	Plane	suppress	failed				leave
+Circular	2	Plane	resume	right				leave
+Circular	2	Plane	remove	failed				leave
+Circular	2	Fillet	made	right				leave
+Circular	2	Fillet	count4	right				leave
+Circular	2	Fillet	count2	failed				leave
+Circular	2	Fillet	pitch	right				leave
+Circular	2	Fillet	axis	right				leave
+Circular	2	Fillet	small	right				leave
+Circular	2	Fillet	whole	right				leave
+Circular	2	Fillet	suppress	failed				leave
+Circular	2	Fillet	resume	right				leave
+Circular	2	Fillet	remove	failed				leave
+Circular	2	Chamfer	made	right				leave
+Circular	2	Chamfer	count4	right				leave
+Circular	2	Chamfer	count2	failed				leave
+Circular	2	Chamfer	pitch	right				leave
+Circular	2	Chamfer	axis	right				leave
+Circular	2	Chamfer	small	right				leave
+Circular	2	Chamfer	whole	right				leave
+Circular	2	Chamfer	suppress	failed				leave
+Circular	2	Chamfer	resume	right				leave
+Circular	2	Chamfer	remove	failed				leave
+Circular	2	Shell	made	right				leave
+Circular	2	Shell	count4	right				leave
+Circular	2	Shell	count2	failed				leave
+Circular	2	Shell	pitch	right				leave
+Circular	2	Shell	axis	right				leave
+Circular	2	Shell	small	right				leave
+Circular	2	Shell	whole	right				leave
+Circular	2	Shell	suppress	failed				leave
+Circular	2	Shell	resume	right				leave
+Circular	2	Shell	remove	failed				leave
+MirrorOn	1	Extrude	made	right				leave
+MirrorOn	1	Extrude	offset	warn	true	102002.00000000	[32.000000, -15.000000, 21.000000]	follow
+MirrorOn	1	Extrude	plane	warn	true	102002.00000000	[-20.000000, 15.000000, 21.000000]	follow
+MirrorOn	1	Extrude	small	silent	true	102002.00000000	[22.000000, -15.000000, 21.000000]	follow
+MirrorOn	1	Extrude	whole	right	true	102002.00000000	[20.000000, -15.000000, 21.000000]	leave
+MirrorOn	1	Extrude	suppress	failed				leave
+MirrorOn	1	Extrude	resume	right				leave
+MirrorOn	1	Extrude	remove	failed				leave
+MirrorOn	1	Cut	made	right				leave
+MirrorOn	1	Cut	offset	warn	true	101998.00000000	[32.000000, -15.000000, 19.000000]	follow
+MirrorOn	1	Cut	plane	warn	true	101998.00000000	[-20.000000, 15.000000, 19.000000]	follow
+MirrorOn	1	Cut	small	silent	true	101998.00000000	[22.000000, -15.000000, 19.000000]	follow
+MirrorOn	1	Cut	whole	right	true	101998.00000000	[20.000000, -15.000000, 19.000000]	leave
+MirrorOn	1	Cut	suppress	failed				leave
+MirrorOn	1	Cut	resume	right				leave
+MirrorOn	1	Cut	remove	failed				leave
+MirrorOn	1	Hole	made	right				leave
+MirrorOn	1	Hole	offset	failed	true	101998.42920367	[31.998467, -15.000000, 19.000000]	follow
+MirrorOn	1	Hole	plane	failed	true	101998.42920367	[-20.001533, 15.000000, 19.000000]	follow
+MirrorOn	1	Hole	small	silent	true	101998.42920367	[21.998467, -15.000000, 19.000000]	follow
+MirrorOn	1	Hole	whole	right	true	101998.42920367	[19.998467, -15.000000, 19.000000]	leave
+MirrorOn	1	Hole	suppress	failed				leave
+MirrorOn	1	Hole	resume	right				leave
+MirrorOn	1	Hole	remove	failed				leave
+MirrorOn	1	Points	made	right				leave
+MirrorOn	1	Points	offset	silent	true	101998.42920367	[31.998467, -15.000000, 19.000000]	follow
+MirrorOn	1	Points	plane	silent	true	101998.42920367	[-20.001533, 15.000000, 19.000000]	follow
+MirrorOn	1	Points	small	silent	true	101998.42920367	[21.998467, -15.000000, 19.000000]	follow
+MirrorOn	1	Points	whole	right	true	101998.42920367	[19.998467, -15.000000, 19.000000]	leave
+MirrorOn	1	Points	suppress	failed				leave
+MirrorOn	1	Points	resume	right				leave
+MirrorOn	1	Points	remove	failed				leave
+MirrorOn	1	Up	made	right				leave
+MirrorOn	1	Up	offset	right				leave
+MirrorOn	1	Up	plane	right				leave
+MirrorOn	1	Up	small	right				leave
+MirrorOn	1	Up	whole	right				leave
+MirrorOn	1	Up	suppress	failed				leave
+MirrorOn	1	Up	resume	right				leave
+MirrorOn	1	Up	remove	failed				leave
+MirrorOn	1	Plane	made	right				leave
+MirrorOn	1	Plane	offset	silent	true	2.00000000	[32.000000, -15.000000, 24.000000]	follow
+MirrorOn	1	Plane	plane	silent	true	2.00000000	[-20.000000, 15.000000, 24.000000]	follow
+MirrorOn	1	Plane	small	silent	true	2.00000000	[22.000000, -15.000000, 24.000000]	follow
+MirrorOn	1	Plane	whole	right	true	2.00000000	[20.000000, -15.000000, 24.000000]	leave
+MirrorOn	1	Plane	suppress	failed				leave
+MirrorOn	1	Plane	resume	right				leave
+MirrorOn	1	Plane	remove	failed				leave
+MirrorOn	1	Fillet	made	right				leave
+MirrorOn	1	Fillet	offset	right				leave
+MirrorOn	1	Fillet	plane	right				leave
+MirrorOn	1	Fillet	small	right				leave
+MirrorOn	1	Fillet	whole	right				leave
+MirrorOn	1	Fillet	suppress	failed				leave
+MirrorOn	1	Fillet	resume	right				leave
+MirrorOn	1	Fillet	remove	failed				leave
+MirrorOn	1	Chamfer	made	right				leave
+MirrorOn	1	Chamfer	offset	right				leave
+MirrorOn	1	Chamfer	plane	right				leave
+MirrorOn	1	Chamfer	small	right				leave
+MirrorOn	1	Chamfer	whole	right				leave
+MirrorOn	1	Chamfer	suppress	failed				leave
+MirrorOn	1	Chamfer	resume	right				leave
+MirrorOn	1	Chamfer	remove	failed				leave
+MirrorOn	1	Shell	made	right				leave
+MirrorOn	1	Shell	offset	right				leave
+MirrorOn	1	Shell	plane	right				leave
+MirrorOn	1	Shell	small	right				leave
+MirrorOn	1	Shell	whole	right				leave
+MirrorOn	1	Shell	suppress	failed				leave
+MirrorOn	1	Shell	resume	right				leave
+MirrorOn	1	Shell	remove	failed				leave
+MirrorOff	1	Extrude	made	right				leave
+MirrorOff	1	Extrude	offset	right	true	101002.00000000	[32.000000, -15.000000, 21.000000]	leave
+MirrorOff	1	Extrude	plane	right	true	101002.00000000	[-20.000000, 15.000000, 21.000000]	leave
+MirrorOff	1	Extrude	small	right	true	101002.00000000	[22.000000, -15.000000, 21.000000]	leave
+MirrorOff	1	Extrude	whole	right	true	101002.00000000	[20.000000, -15.000000, 21.000000]	leave
+MirrorOff	1	Extrude	suppress	failed				leave
+MirrorOff	1	Extrude	resume	right				leave
+MirrorOff	1	Extrude	remove	failed				leave
+MirrorOff	1	Cut	made	right				leave
+MirrorOff	1	Cut	offset	right	true	100998.00000000	[32.000000, -15.000000, 19.000000]	leave
+MirrorOff	1	Cut	plane	right	true	100998.00000000	[-20.000000, 15.000000, 19.000000]	leave
+MirrorOff	1	Cut	small	right	true	100998.00000000	[22.000000, -15.000000, 19.000000]	leave
+MirrorOff	1	Cut	whole	right	true	100998.00000000	[20.000000, -15.000000, 19.000000]	leave
+MirrorOff	1	Cut	suppress	failed				leave
+MirrorOff	1	Cut	resume	right				leave
+MirrorOff	1	Cut	remove	failed				leave
+MirrorOff	1	Hole	made	right				leave
+MirrorOff	1	Hole	offset	right	true	100998.42920367	[31.998467, -15.000000, 19.000000]	leave
+MirrorOff	1	Hole	plane	right	true	100998.42920367	[-20.001533, 15.000000, 19.000000]	leave
+MirrorOff	1	Hole	small	right	true	100998.42920367	[21.998467, -15.000000, 19.000000]	leave
+MirrorOff	1	Hole	whole	right	true	100998.42920367	[19.998467, -15.000000, 19.000000]	leave
+MirrorOff	1	Hole	suppress	failed				leave
+MirrorOff	1	Hole	resume	right				leave
+MirrorOff	1	Hole	remove	failed				leave
+MirrorOff	1	Points	made	right				leave
+MirrorOff	1	Points	offset	right	true	100998.42920367	[31.998467, -15.000000, 19.000000]	leave
+MirrorOff	1	Points	plane	right	true	100998.42920367	[-20.001533, 15.000000, 19.000000]	leave
+MirrorOff	1	Points	small	right	true	100998.42920367	[21.998467, -15.000000, 19.000000]	leave
+MirrorOff	1	Points	whole	right	true	100998.42920367	[19.998467, -15.000000, 19.000000]	leave
+MirrorOff	1	Points	suppress	failed				leave
+MirrorOff	1	Points	resume	right				leave
+MirrorOff	1	Points	remove	failed				leave
+MirrorOff	1	Up	made	right				leave
+MirrorOff	1	Up	offset	right				leave
+MirrorOff	1	Up	plane	right				leave
+MirrorOff	1	Up	small	right				leave
+MirrorOff	1	Up	whole	right				leave
+MirrorOff	1	Up	suppress	failed				leave
+MirrorOff	1	Up	resume	right				leave
+MirrorOff	1	Up	remove	failed				leave
+MirrorOff	1	Plane	made	right				leave
+MirrorOff	1	Plane	offset	right	true	2.00000000	[32.000000, -15.000000, 24.000000]	leave
+MirrorOff	1	Plane	plane	right	true	2.00000000	[-20.000000, 15.000000, 24.000000]	leave
+MirrorOff	1	Plane	small	right	true	2.00000000	[22.000000, -15.000000, 24.000000]	leave
+MirrorOff	1	Plane	whole	right	true	2.00000000	[20.000000, -15.000000, 24.000000]	leave
+MirrorOff	1	Plane	suppress	failed				leave
+MirrorOff	1	Plane	resume	right				leave
+MirrorOff	1	Plane	remove	failed				leave
+MirrorOff	1	Fillet	made	right				leave
+MirrorOff	1	Fillet	offset	right				leave
+MirrorOff	1	Fillet	plane	right				leave
+MirrorOff	1	Fillet	small	right				leave
+MirrorOff	1	Fillet	whole	right				leave
+MirrorOff	1	Fillet	suppress	failed				leave
+MirrorOff	1	Fillet	resume	right				leave
+MirrorOff	1	Fillet	remove	failed				leave
+MirrorOff	1	Chamfer	made	right				leave
+MirrorOff	1	Chamfer	offset	right				leave
+MirrorOff	1	Chamfer	plane	right				leave
+MirrorOff	1	Chamfer	small	right				leave
+MirrorOff	1	Chamfer	whole	right				leave
+MirrorOff	1	Chamfer	suppress	failed				leave
+MirrorOff	1	Chamfer	resume	right				leave
+MirrorOff	1	Chamfer	remove	failed				leave
+MirrorOff	1	Shell	made	right				leave
+MirrorOff	1	Shell	offset	right				leave
+MirrorOff	1	Shell	plane	right				leave
+MirrorOff	1	Shell	small	right				leave
+MirrorOff	1	Shell	whole	right				leave
+MirrorOff	1	Shell	suppress	failed				leave
+MirrorOff	1	Shell	resume	right				leave
+MirrorOff	1	Shell	remove	failed				leave
+Nested	1	Extrude	made	right				leave
+Nested	1	Extrude	outerOff	warn	true	102002.00000000	[20.000000, 15.000000, 21.000000]	stabilize
+Nested	1	Extrude	innerOff	right	true	102002.00000000	[20.000000, 15.000000, 21.000000]	leave
+Nested	1	Extrude	innerOffset	warn	true	104002.00000000	[20.000000, 27.000000, 21.000000]	follow
+Nested	1	Extrude	offset	warn	true	104002.00000000	[32.000000, 15.000000, 21.000000]	follow
+Nested	1	Extrude	small	silent	true	104002.00000000	[22.000000, 15.000000, 21.000000]	follow
+Nested	1	Cut	made	right				leave
+Nested	1	Cut	outerOff	warn	true	101998.00000000	[20.000000, 15.000000, 19.000000]	stabilize
+Nested	1	Cut	innerOff	right	true	101998.00000000	[20.000000, 15.000000, 19.000000]	leave
+Nested	1	Cut	innerOffset	warn	true	103998.00000000	[20.000000, 27.000000, 19.000000]	follow
+Nested	1	Cut	offset	warn	true	103998.00000000	[32.000000, 15.000000, 19.000000]	follow
+Nested	1	Cut	small	silent	true	103998.00000000	[22.000000, 15.000000, 19.000000]	follow
+Nested	1	Hole	made	right				leave
+Nested	1	Hole	outerOff	failed	true	101998.42920367	[19.998467, 15.000000, 19.000000]	stabilize
+Nested	1	Hole	innerOff	failed	true	101998.42920367	[19.998467, 15.000000, 19.000000]	stabilize
+Nested	1	Hole	innerOffset	failed	true	103998.42920367	[19.998467, 27.000000, 19.000000]	follow
+Nested	1	Hole	offset	failed	true	103998.42920367	[31.998467, 15.000000, 19.000000]	follow
+Nested	1	Hole	small	silent	true	103998.42920367	[21.998467, 15.000000, 19.000000]	follow
+Nested	1	Points	made	right				leave
+Nested	1	Points	outerOff	silent	true	101998.42920367	[19.998467, 15.000000, 19.000000]	stabilize
+Nested	1	Points	innerOff	right	true	101998.42920367	[19.998467, 15.000000, 19.000000]	leave
+Nested	1	Points	innerOffset	silent	true	103998.42920367	[19.998467, 27.000000, 19.000000]	follow
+Nested	1	Points	offset	silent	true	103998.42920367	[31.998467, 15.000000, 19.000000]	follow
+Nested	1	Points	small	silent	true	103998.42920367	[21.998467, 15.000000, 19.000000]	follow
+Nested	1	Up	made	right				leave
+Nested	1	Up	outerOff	right				leave
+Nested	1	Up	innerOff	right				leave
+Nested	1	Up	innerOffset	right				leave
+Nested	1	Up	offset	right				leave
+Nested	1	Up	small	right				leave
+Nested	1	Plane	made	right				leave
+Nested	1	Plane	outerOff	silent	true	2.00000000	[20.000000, 15.000000, 24.000000]	stabilize
+Nested	1	Plane	innerOff	right	true	2.00000000	[20.000000, 15.000000, 24.000000]	leave
+Nested	1	Plane	innerOffset	silent	true	2.00000000	[20.000000, 27.000000, 24.000000]	follow
+Nested	1	Plane	offset	silent	true	2.00000000	[32.000000, 15.000000, 24.000000]	follow
+Nested	1	Plane	small	silent	true	2.00000000	[22.000000, 15.000000, 24.000000]	follow
+Nested	1	Fillet	made	right				leave
+Nested	1	Fillet	outerOff	right				leave
+Nested	1	Fillet	innerOff	right				leave
+Nested	1	Fillet	innerOffset	right				leave
+Nested	1	Fillet	offset	right				leave
+Nested	1	Fillet	small	right				leave
+Nested	1	Chamfer	made	right				leave
+Nested	1	Chamfer	outerOff	right				leave
+Nested	1	Chamfer	innerOff	right				leave
+Nested	1	Chamfer	innerOffset	right				leave
+Nested	1	Chamfer	offset	right				leave
+Nested	1	Chamfer	small	right				leave
+Nested	1	Shell	made	right				leave
+Nested	1	Shell	outerOff	right				leave
+Nested	1	Shell	innerOff	right				leave
+Nested	1	Shell	innerOffset	right				leave
+Nested	1	Shell	offset	right				leave
+Nested	1	Shell	small	right				leave

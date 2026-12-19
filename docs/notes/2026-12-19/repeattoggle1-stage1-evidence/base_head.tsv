@@ -1,0 +1,69 @@
+toggle	stock	target_kind	later_row	repeat	before_ok	before_vol	before_err	after_ok	after_vol	after_err
+whole_off_to_on	Boss	RepeatedOnly	Chamfer	Linear1D	true	101998.750		true	201998.750	
+whole_off_to_on	Boss	RepeatedOnly	Chamfer	Mirror	true	101998.750		true	201998.750	
+whole_off_to_on	Boss	RepeatedOnly	Fillet	Linear1D	true	101999.463		true	201999.463	
+whole_off_to_on	Boss	RepeatedOnly	Fillet	Mirror	true	101999.463		true	201999.463	
+whole_off_to_on	Boss	RepeatedOnly	HoleFace	Linear1D	true	101971.726		true	201971.726	
+whole_off_to_on	Boss	RepeatedOnly	HoleFace	Mirror	true	101971.726		true	201971.726	
+whole_off_to_on	Boss	RepeatedOnly	SketchFaceExtrude	Linear1D	true	102021.206		true	202021.206	
+whole_off_to_on	Boss	RepeatedOnly	SketchFaceExtrude	Mirror	true	102021.206		true	202021.206	
+whole_off_to_on	Boss	RepeatedOnly	UpToFace	Linear1D	true	101858.628		true	201858.628	
+whole_off_to_on	Boss	RepeatedOnly	UpToFace	Mirror	true	101858.628		true	201858.628	
+whole_off_to_on	Boss	RestOfBody	Chamfer	Linear1D	true	101987.500		false	202000.000	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	RestOfBody	Chamfer	Mirror	true	101987.500		false	202000.000	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	RestOfBody	Fillet	Linear1D	true	101994.635		false	202000.000	Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	RestOfBody	Fillet	Mirror	true	101994.635		false	202000.000	Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	RestOfBody	HoleFace	Linear1D	true	101971.726		false	202000.000	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	RestOfBody	HoleFace	Mirror	true	101971.726		false	202000.000	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	RestOfBody	SketchFaceExtrude	Linear1D	true	102021.206		false	202000.000	Sketch 3: the end of Extrude 1 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+whole_off_to_on	Boss	RestOfBody	SketchFaceExtrude	Mirror	true	102021.206		false	202000.000	Sketch 3: the end of Extrude 1 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+whole_off_to_on	Boss	RestOfBody	UpToFace	Linear1D	true	101929.314		false	202000.000	Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.
+whole_off_to_on	Boss	RestOfBody	UpToFace	Mirror	true	101929.314		false	202000.000	Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.
+whole_off_to_on	Boss	BetweenTwo	Chamfer	Linear1D	true	102001.250		false	202000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	BetweenTwo	Chamfer	Mirror	true	102001.250		false	202000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	BetweenTwo	Fillet	Linear1D	true	102000.537		false	202000.000	Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_off_to_on	Boss	BetweenTwo	Fillet	Mirror	true	102000.537		false	202000.000	Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RepeatedOnly	Chamfer	Linear1D	true	201998.750		true	101998.750	
+whole_on_to_off	Boss	RepeatedOnly	Chamfer	Mirror	true	201998.750		true	101998.750	
+whole_on_to_off	Boss	RepeatedOnly	Fillet	Linear1D	true	201999.463		true	101999.463	
+whole_on_to_off	Boss	RepeatedOnly	Fillet	Mirror	true	201999.463		true	101999.463	
+whole_on_to_off	Boss	RepeatedOnly	HoleFace	Linear1D	true	201971.726		true	101971.726	
+whole_on_to_off	Boss	RepeatedOnly	HoleFace	Mirror	true	201971.726		true	101971.726	
+whole_on_to_off	Boss	RepeatedOnly	SketchFaceExtrude	Linear1D	true	202021.206		true	102021.206	
+whole_on_to_off	Boss	RepeatedOnly	SketchFaceExtrude	Mirror	true	202021.206		true	102021.206	
+whole_on_to_off	Boss	RepeatedOnly	UpToFace	Linear1D	true	201858.628		true	101858.628	
+whole_on_to_off	Boss	RepeatedOnly	UpToFace	Mirror	true	201858.628		true	101858.628	
+whole_on_to_off	Boss	RestOfBody	Chamfer	Linear1D	true	201987.500		false	102000.000	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RestOfBody	Chamfer	Mirror	true	201987.500		false	102000.000	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RestOfBody	Fillet	Linear1D	true	201994.635		false	102000.000	Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RestOfBody	Fillet	Mirror	true	201994.635		false	102000.000	Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RestOfBody	HoleFace	Linear1D	true	201971.726		false	102000.000	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RestOfBody	HoleFace	Mirror	true	201971.726		false	102000.000	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	RestOfBody	SketchFaceExtrude	Linear1D	true	202021.206		false	102000.000	Sketch 3: the end of Extrude 1 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+whole_on_to_off	Boss	RestOfBody	SketchFaceExtrude	Mirror	true	202021.206		false	102000.000	Sketch 3: the end of Extrude 1 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+whole_on_to_off	Boss	RestOfBody	UpToFace	Linear1D	true	201929.314		false	102000.000	Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.
+whole_on_to_off	Boss	RestOfBody	UpToFace	Mirror	true	201929.314		false	102000.000	Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.
+whole_on_to_off	Boss	BetweenTwo	Chamfer	Linear1D	true	202001.250		false	102000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	BetweenTwo	Chamfer	Mirror	true	202001.250		false	102000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	BetweenTwo	Fillet	Linear1D	true	202000.537		false	102000.000	Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+whole_on_to_off	Boss	BetweenTwo	Fillet	Mirror	true	202000.537		false	102000.000	Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+keep_on_to_off	Boss(whole=false)	RepeatedOnly	Chamfer	Mirror	true	101998.750		false	101000.000	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+keep_on_to_off	Boss(whole=false)	RepeatedOnly	HoleFace	Mirror	true	101971.726		false	101000.000	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+keep_on_to_off	Boss(whole=false)	RepeatedOnly	SketchFaceExtrude	Mirror	true	102021.206		false	101000.000	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+keep_on_to_off	Boss(whole=false)	RestOfBody	Chamfer	Mirror	true	101987.500		true	100987.500	
+keep_on_to_off	Boss(whole=false)	RestOfBody	HoleFace	Mirror	true	101971.726		true	100971.726	
+keep_on_to_off	Boss(whole=false)	RestOfBody	SketchFaceExtrude	Mirror	true	102021.206		true	101021.206	
+keep_on_to_off	Boss(whole=false)	BetweenTwo	Chamfer	Mirror	true	102001.250		false	101000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+keep_on_to_off	Boss(whole=true)	RepeatedOnly	Chamfer	Mirror	true	201998.750		false	101000.000	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+keep_on_to_off	Boss(whole=true)	RepeatedOnly	HoleFace	Mirror	true	201971.726		false	101000.000	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+keep_on_to_off	Boss(whole=true)	RepeatedOnly	SketchFaceExtrude	Mirror	true	202021.206		false	101000.000	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+keep_off_to_on	Boss(whole=false)	RepeatedOnly	Chamfer	Mirror	false	101000.000	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	false	102000.000	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+keep_off_to_on	Boss(whole=false)	RepeatedOnly	HoleFace	Mirror	false	101000.000	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.	false	102000.000	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+keep_off_to_on	Boss(whole=false)	RepeatedOnly	SketchFaceExtrude	Mirror	false	101000.000	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed	false	102000.000	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+keep_off_to_on	Boss(whole=false)	RestOfBody	Chamfer	Mirror	true	100987.500		true	101987.500	
+keep_off_to_on	Boss(whole=false)	RestOfBody	HoleFace	Mirror	true	100971.726		true	101971.726	
+keep_off_to_on	Boss(whole=false)	RestOfBody	SketchFaceExtrude	Mirror	true	101021.206		true	102021.206	
+keep_off_to_on	Boss(whole=false)	BetweenTwo	Chamfer	Mirror	false	101000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.	false	102000.000	Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement.
+keep_off_to_on	Boss(whole=true)	RepeatedOnly	Chamfer	Mirror	false	101000.000	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	false	202000.000	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+keep_off_to_on	Boss(whole=true)	RepeatedOnly	HoleFace	Mirror	false	101000.000	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.	false	202000.000	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+keep_off_to_on	Boss(whole=true)	RepeatedOnly	SketchFaceExtrude	Mirror	false	101000.000	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed	false	202000.000	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed

@@ -1,0 +1,18 @@
+# round3_picks.tsv: Fillets and Chamfers saved by main (4ff31a9e) on every side edge of a Loft, opened on loftmatch1.
+# Go on only if: every corner edge's pick maps to exactly one new edge and builds there to its hand figure; the diagonal is not carried;
+# no pick that resolves today changes; the tracked corpus tests are unchanged. A pick that cannot be told, or one that lands on another
+# edge than the one from its corner: stop. Columns: old = the old side edges from a corner the stored point lies on (section, corner,
+# up/down); new = the edge from that corner now (pair, lower corner, upper corner); where = distance (mm) of the middle of what the
+# finish changed from that edge, and from the nearest other corner line; hand = bare hand - finish (- 100 for the Cut, - pi/2 for the Hole).
+part	stock	pick	finish	row	point	main	old	new	branch	mesh	shown	doubt	written	step	hand	where_mm	other_mm	lands	written_holds	doubt_holds	bytes
+sq20-ccR30_0_20-fillet	sq20	ccR30_0_20	fillet		14.739523,14.943462,1.562500	built	s0c2up	p0:2->2	built	22045.849281	22046.817890	17.958077	22000	100	22046.157940	0.2878	28.7318	on the edge from its corner	True	True	same
+sq20-ccR30_0_20-chamfer	sq20	ccR30_0_20	chamfer		14.739523,14.943462,1.562500	built	s0c2up	p0:2->2	built	22044.351049	22044.077765	16.773977	22000	100	22044.439498	0.3237	28.7212	on the edge from its corner	True	True	same
+rect15-ccturnedRect-fillet	rect15	ccturnedRect	fillet		19.483059,9.838160,1.136364	built	s0c2up	p0:2->2	built	14827.765029	14829.585931	12.779925	14800	100	14827.982658	0.2810	19.3860	on the edge from its corner	True	True	same
+rect15-ccturnedRect-chamfer	rect15	ccturnedRect	chamfer		19.483059,9.838160,1.136364	built	s0c2up	p0:2->2	built	14826.048903	14825.860566	10.830623	14800	100	14826.102574	0.3273	19.3624	on the edge from its corner	True	True	same
+broken-ccbroken-fillet	broken	ccbroken	fillet		19.444445,9.814816,1.388889	built	s0c2up	p0:2->2	built	14998.551810	14998.559523	0.007713	14998.6	0.1	14998.555417	0.2459	19.8179	on the edge from its corner	True	True	same
+broken-ccbroken-chamfer	broken	ccbroken	chamfer		19.444445,9.814816,1.388889	built	s0c2up	p0:2->2	built	14996.642605	14996.642605	0.000000	14996.642605328872	0.001	14996.634272	0.3361	19.7307	on the edge from its corner	False	False	same
+slope-ccslope-fillet	slope	ccslope	fillet		19.722221,9.907408,0.694444	built	s0c2up	p0:2->2	built	14998.551810	14998.559522	0.007712	14998.6	0.1	14998.555417	0.2518	19.8118	on the edge from its corner	True	True	same
+slope-ccslope-chamfer	slope	ccslope	chamfer		19.722221,9.907408,0.694444	built	s0c2up	p0:2->2	built	14996.642605	14996.642605	0.000000	14996.642605328872	0.001	14996.634272	0.3430	19.7222	on the edge from its corner	False	False	same
+tilt-cctilt-fillet	tilt	cctilt	fillet		19.500000,9.833334,1.250000	built	s0c2up	p0:2->2	built	14998.551809	14998.559572	0.007763	14998.6	0.1	14998.555417	0.2459	19.7953	on the edge from its corner	True	True	same
+tilt-cctilt-chamfer	tilt	cctilt	chamfer		19.500000,9.833334,1.250000	built	s0c2up	p0:2->2	built	14996.642605	14996.642605	0.000000	14996.642604974573	0.001	14996.634272	0.3225	19.7509	on the edge from its corner	False	False	same
+# summary: built / lands / written False / doubt False: 3; built / lands / written True / doubt True: 7

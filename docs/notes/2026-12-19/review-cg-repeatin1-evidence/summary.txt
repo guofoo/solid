@@ -1,0 +1,39 @@
+sweep/ 140 Counter({('false', 'true'): 83, ('true', 'true'): 50, ('false', 'false'): 7})
+X left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet junction-Chamfer junction-Fillet
+Y left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet junction-Chamfer junction-Fillet
+Circle left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet junction-Chamfer junction-Fillet
+Mirror left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet junction-Chamfer junction-Fillet
+Whole left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet plate-Chamfer plate-Fillet plate-HoleFace plate-SketchFaceExtrude plate-UpToFace junction-Chamfer junction-Fillet
+WholeMirror left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet plate-Chamfer plate-Fillet plate-HoleFace plate-SketchFaceExtrude plate-UpToFace junction-Chamfer junction-Fillet
+Join left-Chamfer left-Fillet junction-Chamfer junction-Fillet
+Grid left-Chamfer left-Fillet left-HoleFace left-SketchFaceExtrude left-UpToFace front-Chamfer front-Fillet junction-Chamfer junction-Fillet
+Partial junction-Chamfer junction-Fillet
+Inside left-Chamfer left-Fillet junction-Chamfer junction-Fillet
+toggle/ 68 Counter({('false', 'false'): 32, ('false', 'true'): 20, ('true', 'false'): 10, ('true', 'true'): 6})
+pure/ 10 Counter({('true', 'false'): 10})
+extra 30 Counter({('false', 'true'): 18, ('true', 'true'): 8, ('false', 'false'): 4})
+extra [('Plane', 'true'), ('Project', 'true'), ('Shell', 'true'), ('edge', 'true'), ('mirror', 'true'), ('nested/12/8', 'true'), ('nested/12/22', 'true'), ('nested/23/8', 'true'), ('nested/23/22', 'true'), ('order/true', 'true'), ('order/false', 'true'), ('suppress', 'true'), ('removed', 'true'), ('reopen', 'true'), ('count', 'true'), ('duplicate', 'true'), ('other-body', 'true'), ('other', 'true'), ('fail', 'true'), ('cut', 'true'), ('swallow', 'true'), ('inneroff', 'true'), ('pocket/12', 'true'), ('pocket/50', 'true'), ('copy/12', 'false'), ('copy/7', 'false'), ('holes/false', 'true'), ('holes/true', 'false'), ('b963972b', 'false'), ('eed457b2', 'true')]
+probe-e787d107-raw.txt
+whole_on_to_off Counter({'false': 14, 'true': 10})
+whole_off_to_on Counter({'false': 24})
+keep_on_to_off Counter({'false': 7, 'true': 3})
+keep_off_to_on Counter({'false': 7, 'true': 3})
+pure/ Counter({'true': 10})
+toggle before Counter({'false': 52, 'true': 16})
+mismatch with evidence [(1, 'false'), (2, 'false'), (3, 'false'), (4, 'false'), (5, 'false'), (6, 'false'), (7, 'false'), (8, 'false'), (9, 'false'), (10, 'false'), (25, 'false'), (26, 'false'), (27, 'false'), (28, 'false'), (29, 'false'), (30, 'false'), (31, 'false'), (32, 'false'), (33, 'false'), (34, 'false'), (35, 'true'), (36, 'true'), (37, 'true'), (38, 'true'), (39, 'true'), (40, 'true'), (41, 'true'), (42, 'true'), (43, 'true'), (44, 'true')]
+probe-eed457b2-raw.txt
+whole_on_to_off Counter({'false': 14, 'true': 10})
+whole_off_to_on Counter({'false': 14, 'true': 10})
+keep_on_to_off Counter({'false': 7, 'true': 3})
+keep_off_to_on Counter({'false': 7, 'true': 3})
+pure/ Counter({'false': 10})
+toggle before Counter({'true': 61, 'false': 7})
+mismatch with evidence []
+probe-b963972b-isolated.txt
+whole_on_to_off Counter({'false': 14, 'true': 10})
+whole_off_to_on Counter({'false': 24})
+keep_on_to_off Counter({'false': 7, 'true': 3})
+keep_off_to_on Counter({'false': 7, 'true': 3})
+pure/ Counter({'true': 10})
+toggle before Counter({'false': 52, 'true': 16})
+mismatch with evidence [(1, 'false'), (2, 'false'), (3, 'false'), (4, 'false'), (5, 'false'), (6, 'false'), (7, 'false'), (8, 'false'), (9, 'false'), (10, 'false'), (25, 'false'), (26, 'false'), (27, 'false'), (28, 'false'), (29, 'false'), (30, 'false'), (31, 'false'), (32, 'false'), (33, 'false'), (34, 'false'), (35, 'true'), (36, 'true'), (37, 'true'), (38, 'true'), (39, 'true'), (40, 'true'), (41, 'true'), (42, 'true'), (43, 'true'), (44, 'true')]

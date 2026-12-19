@@ -1,0 +1,214 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.22s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 5 tests
+test patterns::tests::copy_sequences::a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save ... ok
+test patterns::tests::copy_sequences::an_original_and_a_copy_on_the_same_finish_keep_separate_records ... ok
+test patterns::tests::copy_sequences::an_older_save_drops_only_the_departed_kinds_through_a_rename_and_another_loss ... ok
+[Mirror], whole false, Chamfer(5), "Locating lugs": [5, 23, 89, 311] events, 0 of 13696 wrong
+0/0 prefixes and 0/14 distinct files wrong, 10 recorded picks
+14 distinct files, 10 returns, written 0/76, returned 0/75 wrong
+test patterns::tests::copy_sequences::three_repeats_and_a_mirror_of_a_mirror ... ok
+[Mirror], whole false, Chamfer(5), "Rails (owner removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "(owner removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "Rails (removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "(removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "Rails: East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "The \"East\" rail": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "copy 3": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Chamfer(5), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Mirror], whole false, Dimension(5, 1), "Locating lugs": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "Rails (owner removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "(owner removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "Rails (removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "(removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "Rails: East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "The \"East\" rail": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "copy 3": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Mirror], whole false, Dimension(5, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Chamfer(5), "Locating lugs": [5, 23, 89, 311] events, 0 of 13696 wrong
+test patterns::tests::copy_sequences::every_order_of_renames_and_losses_speaks_from_the_rows has been running for over 60 seconds
+[LinearRow], whole false, Chamfer(5), "Rails (owner removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "(owner removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "Rails (removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "(removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "Rails: East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "The \"East\" rail": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "copy 3": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Chamfer(5), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearRow], whole false, Dimension(5, 1), "Locating lugs": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "Rails (owner removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "(owner removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "Rails (removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "(removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "Rails: East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "The \"East\" rail": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "copy 3": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearRow], whole false, Dimension(5, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Chamfer(5), "Locating lugs": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "Rails (owner removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "(owner removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "Rails (removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "(removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "Rails: East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "The \"East\" rail": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "copy 3": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Chamfer(5), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 89, 311] events, 0 of 13696 wrong
+[LinearGrid], whole false, Dimension(5, 1), "Locating lugs": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "Rails (owner removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "(owner removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "Rails (removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "(removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "Rails: East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "The \"East\" rail": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "copy 3": [5, 23, 93, 335] events, 0 of 9120 wrong
+[LinearGrid], whole false, Dimension(5, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Chamfer(5), "Locating lugs": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "Rails (owner removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "(owner removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "Rails (removed) East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "(removed)": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "Rails: East": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "The \"East\" rail": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "copy 3": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Chamfer(5), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 89, 311] events, 0 of 13696 wrong
+[Circular], whole false, Dimension(5, 1), "Locating lugs": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "Rails (owner removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "(owner removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "Rails (removed) East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "(removed)": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "Rails: East": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "The \"East\" rail": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "copy 3": [5, 23, 93, 335] events, 0 of 9120 wrong
+[Circular], whole false, Dimension(5, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [5, 23, 93, 335] events, 0 of 9120 wrong
+[], whole false, Chamfer(4), "Locating lugs": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "Rails (owner removed) East": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "(owner removed)": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "Rails (removed) East": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "(removed)": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "Rails: East": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "The \"East\" rail": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "copy 3": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Chamfer(4), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [4, 10, 22, 46] events, 0 of 2624 wrong
+[], whole false, Dimension(4, 1), "Locating lugs": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "Rails (owner removed) East": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "(owner removed)": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "Rails (removed) East": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "(removed)": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "Rails: East": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "The \"East\" rail": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "copy 3": [4, 12, 28, 60] events, 0 of 2080 wrong
+[], whole false, Dimension(4, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [4, 12, 28, 60] events, 0 of 2080 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "Locating lugs": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "Rails (owner removed) East": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "(owner removed)": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "Rails (removed) East": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "(removed)": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "Rails: East": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "The \"East\" rail": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "copy 3": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Chamfer(6), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [6, 34, 182, 906] events, 0 of 36096 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "Locating lugs": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "Rails (owner removed) East": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "(owner removed)": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "Rails (removed) East": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "(removed)": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "Rails: East": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "The \"East\" rail": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "copy 3": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow, Mirror], whole false, Dimension(6, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "Locating lugs": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "Rails (owner removed) East": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "(owner removed)": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "Rails (removed) East": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "(removed)": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "Rails: East": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "The \"East\" rail": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "copy 3": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Chamfer(6), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [6, 34, 182, 906] events, 0 of 36096 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "Locating lugs": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "Rails (owner removed) East": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "(owner removed)": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "Rails (removed) East": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "(removed)": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "Rails: East": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "The \"East\" rail": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "copy 3": [6, 34, 182, 914] events, 0 of 22720 wrong
+[Mirror, LinearRow], whole false, Dimension(6, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [6, 34, 182, 914] events, 0 of 22720 wrong
+[LinearRow], whole true, Chamfer(5), "Locating lugs": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "Rails (owner removed) East": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "(owner removed)": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "Rails (removed) East": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "(removed)": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "Rails: East": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "The \"East\" rail": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "copy 3": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Chamfer(5), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [7, 37, 151, 541] events, 0 of 23552 wrong
+[LinearRow], whole true, Dimension(5, 1), "Locating lugs": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "Rails (owner removed) East": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "(owner removed)": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "Rails (removed) East": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "(removed)": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "Rails: East": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "The \"East\" rail": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "copy 3": [7, 37, 159, 589] events, 0 of 15840 wrong
+[LinearRow], whole true, Dimension(5, 1), "The long rail across the whole of the mounting channel beyond the second stop at the east end": [7, 37, 159, 589] events, 0 of 15840 wrong
+0/88002 prefixes and 0/33378 distinct files wrong, 20468 recorded picks
+33378 distinct files, 19484 returns, written 0/174448, returned 0/147708 wrong
+test patterns::tests::copy_sequences::every_order_of_renames_and_losses_speaks_from_the_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1462 filtered out; finished in 794.82s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

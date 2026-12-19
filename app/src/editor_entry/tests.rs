@@ -493,11 +493,11 @@ fn entry_by_answer_by_input_order() {
 }
 
 fn pending() -> (Cx, App) {
-    let (mut cx, mut app) = widget_tree_without_a_window();
-    app.s.doc = Document::from_json(GUIDE).unwrap();
-    app.s.worker = Some(display_worker());
-    app.s.gate = Some(AnswerGate::holding_all());
-    app.document_changed(&mut cx);
+    pending_with(Document::from_json(GUIDE).unwrap())
+}
+
+fn pending_with(doc: Document) -> (Cx, App) {
+    let (mut cx, mut app) = reentry::start(doc);
     request(&mut app, &mut cx, Toolbar, 6, 7);
     assert!(part(&app, &cx) && app.status_text().contains(WAIT));
     (cx, app)

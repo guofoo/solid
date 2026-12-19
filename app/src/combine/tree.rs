@@ -102,7 +102,7 @@ impl State {
                     #[cfg(test)]
                     mark: row.mark,
                     id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
-                    notice: false, build_note: None,
+                    notice: false, build_note: None, construction: "",
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
                     selected: selected.contains(&(root.id, true)), picked: picked.contains(&(root.id, true)),
                 };
@@ -116,6 +116,7 @@ impl State {
                 heading: false,
                 bar: self.rollback == Some(item.id),
                 rolled_back: row.mark == Mark::RolledBack,
+                construction: crate::fields::construction(&item.kind),
                 build_note: (!rolled.contains(&item.id) && self.feature_building(item))
                     .then_some(EXACT_BUILDING)
                     .or_else(|| self.doc.revolve_notices().iter()

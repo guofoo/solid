@@ -1,0 +1,1067 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.94s
+     Running tests/r4scan.rs (target/release/build/solid-model/2bdbf358b93f0cd6/out/r4scan-2bdbf358b93f0cd6)
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-0.01-0.05.solid	2	a
+RES	E	0.2x0.24x0.12	0e0/0e0/0e0	0.00538	0.0000000000000000614	0.24719999999999998	0.0000000002472
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-0.01-0.05.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	0.00576	0.005379999999999999	0.000380000000000001	0.00000000000006746826392931347	0.00000000000008272894267522959	0	false	false	true	true	0
+RES	A	0.2x0.24x0.12	0e0/0e0/0e0	0.00538	0.00000000000008272894267522959	0.24719999999999998	0.00000000000008272894267522959
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-0.01-0.05.solid	2	a
+RES	E	0.2x0.24x0.12	0e0/0e0/0e0	0.005280000000000001	0.00000000000000006239999999999999	0.2551999999999999	0.00000000025519999999999996
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-0.01-0.05.solid	2	m
+R4	0e0,0e0,-6.938893903907228e-17,0e0,-6.938893903907228e-18,-6.938893903907228e-18	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	0.00576	0.005279999999999999	0.00048000000000000126	0.00000000000006746826392931347	0.0000000000000854062547359166	0	false	false	true	true	0
+RES	A	0.2x0.24000000000000005x0.12000000000000001	0e0/0e0/0e0	0.005279999999999999	0.0000000000000854062547359166	0.25519999999999987	0.0000000000000854062547359166
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-0.01-0.05.solid	2	a
+RES	E	0.2x0.24x0.12	0e0/0e0/0e0	0.00504	0.0000000000000000648	0.26759999999999995	0.0000000002676
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-0.01-0.05.solid	2	m
+R4	1.3877787807814457e-17,-1.3877787807814457e-17,-6.938893903907228e-17,-1.3877787807814457e-17,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	true	0.00576	0.005039999999999995	0.0007200000000000054	0.00000000000006746826392931347	0.00000000000008955608842998156	0	false	false	true	true	0
+RES	A	0.2x0.24000000000000007x0.12	0e0/0e0/0e0	0.0050399999999999985	0.00000000000008955608842998156	0.2676	0.00000000000008955608842998156
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.05.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	88.40050000000095	5671.599499999999	0.00000006746826453970786	0.00000011844495596439723	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	88.40050000000156	0.00000011844495596439723	3539.22	0.00000011844495596439723
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.05.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	88.40050000000095	5671.599499999999	0.00000006746826453970786	0.00000011844495596439723	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	88.40050000000156	0.00000011844495596439723	3539.22	0.00000011844495596439723
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.05.solid	2	a
+R4	0e0,0e0,0e0,-1.9113599591946695e-12,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	76.56000000000238	5683.439999999998	0.00000006746826453970786	0.00000010270102224909368	0	false	false	true	true	0
+RES	A	20x24.00000000000191x12	0e0/0e0/0e0	76.56000000000343	0.00000010270102224909368	3068.7800000001216	0.00000010270102224909368
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.05.solid	2	m
+R4	0e0,0e0,0e0,-1.9113599591946695e-12,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	76.56000000000238	5683.439999999998	0.00000006746826453970786	0.00000010270102224909368	0	false	false	true	true	0
+RES	A	20x24.00000000000191x12	0e0/0e0/0e0	76.56000000000343	0.00000010270102224909368	3068.7800000001216	0.00000010270102224909368
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.05.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	62.2800000000002	0.00000000011457719999999999	2498.79	0.0000024987900000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.05.solid	2	m
+R4	0e0,0e0,0e0,-1.9095836023552692e-12,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	62.2800000000021	5697.7199999999975	0.00000006746826453970786	0.00000008362550830812618	0	false	false	true	true	0
+RES	A	20x24.00000000000191x12	0e0/0e0/0e0	62.280000000001564	0.00000008362550830812618	2498.790000000086	0.00000008362550830812618
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.06.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	105.98486400000063	5654.015135999999	0.00000006746826453970786	0.00000011835957648200949	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	105.98486400000002	0.00000011835957648200949	3536.6688	0.00000011835957648200949
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.06.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	105.98486400000063	5654.015135999999	0.00000006746826453970786	0.00000011835957648200949	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	105.98486400000002	0.00000011835957648200949	3536.6688	0.00000011835957648200949
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.06.solid	2	a
+R4	0e0,0e0,0e0,-7.105427357601002e-15,8.881784197001252e-16,8.881784197001252e-16	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	true	5760	91.81440000008085	5668.185599999919	0.00000006746826453970786	0.00000010267930924807757	0	false	false	true	true	0
+RES	A	20x24.000000000000007x11.999999999999998	0e0/0e0/0e0	91.8144000000782	0.00000010267930924807757	3068.1311999998975	0.00000010267930924807757
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.06.solid	2	m
+R4	0e0,0e0,0e0,-7.105427357601002e-15,8.881784197001252e-16,8.881784197001252e-16	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	true	5760	91.81440000008085	5668.185599999919	0.00000006746826453970786	0.00000010267930924807757	0	false	false	true	true	0
+RES	A	20x24.000000000000007x11.999999999999998	0e0/0e0/0e0	91.8144000000782	0.00000010267930924807757	3068.1311999998975	0.00000010267930924807757
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.06.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	74.70720000000074	0.00000000011445292799999999	2499.3455999999996	0.0000024993455999999998
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.06.solid	2	m
+R4	0e0,-1.7763568394002505e-15,0e0,-7.105427357601002e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	74.70720000008156	5685.292799999918	0.00000006746826453970786	0.00000008364410224055084	0	false	false	true	true	0
+RES	A	20x24.000000000000007x12	0e0/0e0/0e0	74.70720000008373	0.00000008364410224055084	2499.3455999999355	0.00000008364410224055084
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.1.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	176.00399999999945	0.00000000011343996000000001	3526.4800000000005	0.0000035264800000000008
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.1.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	176.00400000000081	5583.995999999999	0.00000006746826453970786	0.00000011801859401487548	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	176.0039999999996	0.00000011801859401487548	3526.48	0.00000011801859401487548
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.1.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	152.64000000000033	0.0000000001136736	3065.5199999999995	0.00000306552
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.1.solid	2	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	152.6400000000593	5607.359999999941	0.00000006746826453970786	0.00000010259192178162825	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	152.64000000006104	0.00000010259192178162825	3065.519999999961	0.00000010259192178162825
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.1.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	124.32000000000107	0.00000000011395679999999999	2501.56	0.00000250156
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.1.solid	2	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	124.31999999999857	5635.680000000001	0.00000006746826453970786	0.00000008371821023906253	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	124.31999999999964	0.00000008371821023906253	2501.5599999999777	0.00000008371821023906253
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.2.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	348.83200000000033	0.00000000011171168000000002	3501.12	0.00000350112
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.2.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	348.8319999999997	5411.168000000001	0.00000006746826453970786	0.0000001171698860839593	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	348.8319999999997	0.0000001171698860839593	3501.12	0.0000001171698860839593
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.2.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	303.3600000000006	0.00000000011216639999999999	3058.88	0.0000030588800000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.2.solid	2	m
+R4	0e0,0e0,0e0,-2.6290081223123707e-13,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	303.35999999997756	5456.640000000022	0.00000006746826453970786	0.00000010236970487858271	0	false	false	true	true	0
+RES	A	20x24.000000000000263x12	0e0/0e0/0e0	303.359999999976	0.00000010236970487858271	3058.8800000000174	0.00000010236970487858271
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.2.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	247.6800000000012	0.00000000011272319999999997	2507.04	0.00000250704
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.2.solid	2	m
+R4	0e0,0e0,0e0,-2.6290081223123707e-13,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	247.68000000000248	5512.319999999998	0.00000006746826453970786	0.00000008390160611687989	0	false	false	true	true	0
+RES	A	20x24.000000000000263x12	0e0/0e0/0e0	247.68000000000134	0.00000008390160611687989	2507.04000000001	0.00000008390160611687989
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.5.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	848.4999999999995	0.000000000106715	3426	0.0000034260000000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-0.5.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	848.5	4911.5	0.00000006746826453970786	0.00000011465589003622972	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	848.5000000000006	0.00000011465589003622972	3426	0.00000011465589003622972
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.5.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	744	0.00000000010776	3038	0.0000030380000000000004
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-0.5.solid	2	m
+R4	-1.7763568394002505e-15,-1.7763568394002505e-15,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	744.000000000001	5015.999999999999	0.00000006746826453970786	0.00000010167092642442069	0	false	false	true	true	0
+RES	A	20.000000000000004x24.000000000000004x12	0e0/0e0/0e0	744.0000000000027	0.00000010167092642442069	3037.9999999999945	0.00000010167092642442069
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.5.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	612	0.00000000010908	2523	0.0000025230000000000002
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-0.5.solid	2	m
+R4	-1.7763568394002505e-15,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	611.9999999999987	5148.000000000001	0.00000006746826453970786	0.00000008443572987781878	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	611.9999999999991	0.00000008443572987781878	2522.9999999999964	0.00000008443572987781878
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-1.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	1620	0.000000000099	3304	0.000003304
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-1.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	1620.0000000000002	4140	0.00000006746826453970786	0.00000011057298910674342	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	1620	0.00000011057298910674342	3304	0.00000011057298910674342
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-1.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	1440	0.0000000001008	3000	0.000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-1.solid	2	m
+R4	0e0,0e0,-1.7763568394002505e-15,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	1439.9999999999989	4320.000000000001	0.00000006746826453970786	0.00000010039920318408897	0	false	false	true	true	0
+RES	A	20x24.000000000000007x12	0e0/0e0/0e0	1439.9999999999982	0.00000010039920318408897	2999.9999999999973	0.00000010039920318408897
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-1.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	1200.0000000000005	0.0000000001032	2548	0.000002548
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-1.solid	2	m
+R4	0e0,-1.7763568394002505e-15,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	1199.9999999999986	4560.000000000002	0.00000006746826453970786	0.00000008527238990435292	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	1199.9999999999986	0.00000008527238990435292	2547.999999999998	0.00000008527238990435292
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-2.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	2944	0.00000000008576	3072	0.0000030720000000000004
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-2.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	2944	2816	0.00000006746826453970786	0.0000001028087840605072	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	2944	0.0000001028087840605072	3072	0.0000001028087840605072
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-2.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	2688	0.00000000008832	2912	0.0000029120000000000002
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-2.solid	2	m
+R4	-1.7763568394002505e-15,-1.7763568394002505e-15,0e0,-6.217248937900877e-14,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	2688.0000000000023	3071.9999999999977	0.00000006746826453970786	0.00000009745415989068919	0	false	false	true	true	0
+RES	A	20.000000000000004x24.000000000000064x12	0e0/0e0/0e0	2688.000000000003	0.00000009745415989068919	2912.000000000002	0.00000009745415989068919
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-2.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	2304.000000000001	0.00000000009216	2592	0.0000025920000000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-2.solid	2	m
+R4	-1.7763568394002505e-15,0e0,0e0,-6.217248937900877e-14,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	2304.0000000000023	3455.9999999999977	0.00000006746826453970786	0.00000008674491155105302	0	false	false	true	true	0
+RES	A	20x24.000000000000064x12	0e0/0e0/0e0	2304.000000000002	0.00000008674491155105302	2592.000000000002	0.00000008674491155105302
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-5.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	5380	0.0000000000614	2472	0.0000024720000000000002
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-1-5.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760	5379.999999999999	380.0000000000009	0.00000006746826453970786	0.00000008272894342368939	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	5380	0.00000008272894342368939	2472	0.00000008272894342368939
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-5.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	5280	0.0000000000624	2552	0.0000025520000000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-1-5.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,-8.881784197001252e-16,-8.881784197001252e-16	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760	5760	0	0.00000006746826453970786	0.00000006746826453970786	0	true	true	true	true	0
+RES	ERR	The shell must leave a cavity and some material. Reduce its thickness.
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-5.solid	2	a
+RES	E	20x24x12	0e0/0e0/0e0	5040	0.0000000000648	2676	0.0000026760000000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-1-5.solid	2	m
+R4	0e0,-1.7763568394002505e-15,0e0,-1.7763568394002505e-15,-8.881784197001252e-16,-8.881784197001252e-16	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760	5039.999999999999	720.0000000000009	0.00000006746826453970786	0.00000008955608924020743	0	false	false	true	true	0
+RES	A	20x24x12.000000000000002	0e0/0e0/0e0	5039.999999999996	0.00000008955608924020743	2675.9999999999995	0.00000008955608924020743
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.05.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	887960.0004997253	5759112039.9995	0.06746826453970785	0.11886837293755839	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	887960	0.11886837293755839	35518720	0.11886837293755839
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.05.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	887960.0004997253	5759112039.9995	0.06746826453970785	0.11886837293755839	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	887960	0.11886837293755839	35518720	0.11886837293755839
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.05.solid	2	a
+R4	-1.1368683772161603e-13,-1.1368683772161603e-13,-2.2737367544323206e-13,0e0,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	767975.9999975661	5759232024.000003	0.06746826453970785	0.10280771306874047	0	false	false	true	true	0
+RES	A	2000.0000000000002x2400x1200.0000000000002	0e0/0e0/0e0	767976	0.10280771306874047	30719680	0.10280771306874047
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.05.solid	2	m
+R4	-1.1368683772161603e-13,-1.1368683772161603e-13,-2.2737367544323206e-13,0e0,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	767975.9999975661	5759232024.000003	0.06746826453970785	0.10280771306874047	0	false	false	true	true	0
+RES	A	2000.0000000000002x2400x1200.0000000000002	0e0/0e0/0e0	767976	0.10280771306874047	30719680	0.10280771306874047
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.05.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	623988.0000004768	0.00011519376012	24960280	0.02496027999
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.05.solid	2	m
+R4	-1.1368683772161603e-13,0e0,-2.2737367544323206e-13,0e0,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	623987.9999990874	5759376012.000001	0.06746826453970785	0.08353307407492544	0	false	false	true	true	0
+RES	A	2000x2400x1200.0000000000002	0e0/0e0/0e0	623988	0.08353307407492544	24960280	0.08353307407492544
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.06.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	1065542.4008630116	5758934457.599137	0.06746826453970785	0.11886751622714166	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1065542	0.11886751622714166	35518464	0.11886751622714166
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.06.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	1065542.4008630116	5758934457.599137	0.06746826453970785	0.11886751622714166	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1065542	0.11886751622714166	35518464	0.11886751622714166
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.06.solid	2	a
+R4	0e0,0e0,0e0,-1.1368229024810717e-8,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	921565.4399998983	5759078434.56	0.06746826453970785	0.10280749885456669	0	false	false	true	true	0
+RES	A	2000x2400.0000000113682x1200	0e0/0e0/0e0	921565	0.10280749885456669	30719616	0.10280749885456669
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.06.solid	2	m
+R4	0e0,0e0,0e0,-1.1368229024810717e-8,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	921565.4399998983	5759078434.56	0.06746826453970785	0.10280749885456669	0	false	false	true	true	0
+RES	A	2000x2400.0000000113682x1200	0e0/0e0/0e0	921565	0.10280749885456669	30719616	0.10280749885456669
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.06.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	748782.720000267	0.00011519251217279998	24960336	0.0249603359856
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.06.solid	2	m
+R4	0e0,-3.410605131648481e-13,0e0,-1.1368229024810717e-8,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	748782.7199997902	5759251217.280001	0.06746826453970785	0.08353326147219835	0	false	false	true	true	0
+RES	A	2000.0000000000005x2400.0000000113682x1200	0e0/0e0/0e0	748783	0.08353326147219835	24960336	0.08353326147219835
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.1.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	1775840.0039990742	5758224159.996001	0.06746826453970785	0.11886408943902094	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1775840	0.11886408943902094	35517440	0.11886408943902094
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.1.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	1775840.0039990742	5758224159.996001	0.06746826453970785	0.11886408943902094	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1775840	0.11886408943902094	35517440	0.11886408943902094
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.1.solid	2	a
+R4	0e0,0e0,-2.2737367544323206e-13,-4.547473508864641e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	1535903.9999977748	5758464096.000002	0.06746826453970785	0.10280664194299122	0	false	false	true	true	0
+RES	A	2000x2400.000000000001x1200.0000000000002	0e0/0e0/0e0	1535904	0.10280664194299122	30719360	0.10280664194299122
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.1.solid	2	m
+R4	0e0,0e0,-2.2737367544323206e-13,-4.547473508864641e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	1535903.9999977748	5758464096.000002	0.06746826453970785	0.10280664194299122	0	false	false	true	true	0
+RES	A	2000x2400.000000000001x1200.0000000000002	0e0/0e0/0e0	1535904	0.10280664194299122	30719360	0.10280664194299122
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.1.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	1247952.0000014305	0.00011518752048	24960560	0.024960559960000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.1.solid	2	m
+R4	0e0,-2.2737367544323206e-13,-2.2737367544323206e-13,-4.547473508864641e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	1247951.9999978656	5758752048.000002	0.06746826453970785	0.083534011033661	0	false	false	true	true	0
+RES	A	2000.0000000000002x2400.000000000001x1200.0000000000002	0e0/0e0/0e0	1247952	0.083534011033661	24960560	0.083534011033661
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.2.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	3551360.0320002236	5756448639.967999	0.06746826453970785	0.11885552284354287	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	3551360	0.11885552284354287	35514880	0.11885552284354287
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.2.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	3551360.0320002236	5756448639.967999	0.06746826453970785	0.11885552284354287	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	3551360	0.11885552284354287	35514880	0.11885552284354287
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.2.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	3071616.0000011623	5756928383.999999	0.06746826453970785	0.10280449929024647	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	3071616	0.10280449929024647	30718720	0.10280449929024647
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.2.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	3071616.0000011623	5756928383.999999	0.06746826453970785	0.10280449929024647	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	3071616	0.10280449929024647	30718720	0.10280449929024647
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.2.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	2495808.0000014305	0.00011517504192	24961119.8	0.02496111984
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.2.solid	2	m
+R4	0e0,-5.684341886080801e-13,0e0,-2.2737367544323206e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	2495808.000000186	5757504192	0.06746826453970785	0.08353588475061856	0	false	false	true	true	0
+RES	A	2000.0000000000005x2400x1200.0000000000002	0e0/0e0/0e0	2495808	0.08353588475061856	24961120	0.08353588475061856
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.5.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	8876000.5	5751123999.5	0.06746826453970785	0.11882982626988312	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	8876001	0.11882982626988312	35507202	0.11882982626988312
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-0.5.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	8876000.5	5751123999.5	0.06746826453970785	0.11882982626988312	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	8876001	0.11882982626988312	35507202	0.11882982626988312
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.5.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	7677599.999999364	5752322400.000001	0.06746826453970785	0.10279806811888735	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	7677600	0.10279806811888735	30716798	0.10279806811888735
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-0.5.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	7677599.999999364	5752322400.000001	0.06746826453970785	0.10279806811888735	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	7677600	0.10279806811888735	30716798	0.10279806811888735
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.5.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	6238799.999999046	0.000115137612	24962799	0.024962799
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-0.5.solid	2	m
+R4	0e0,-1.1368683772161603e-13,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	6238799.999999433	5753761200.000001	0.06746826453970785	0.08354150429481917	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	6238800	0.08354150429481917	24962799	0.08354150429481917
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-1.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	17744004	5742255996	0.06746826453970785	0.11878700935636521	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	17744004	0.11878700935636521	35494408	0.11878700935636521
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-1.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	17744004	5742255996	0.06746826453970785	0.11878700935636521	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	17744004	0.11878700935636521	35494408	0.11878700935636521
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-1.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	15350399.999999365	5744649600.000001	0.06746826453970785	0.10278733879070709	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	15350400	0.10278733879070709	30713592	0.10278733879070709
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-1.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	15350399.999999365	5744649600.000001	0.06746826453970785	0.10278733879070709	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	15350400	0.10278733879070709	30713592	0.10278733879070709
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-1.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	12475200.000000954	0.000115075248	24965596	0.024965596000000003
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-1.solid	2	m
+R4	0e0,-2.2737367544323206e-13,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	12475199.999999205	5747524800.000001	0.06746826453970785	0.08355086484719604	0	false	false	true	true	0
+RES	A	2000.0000000000002x2400x1200	0e0/0e0/0e0	12475200	0.08355086484719604	24965596	0.08355086484719604
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-2.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	35456032	5724543968	0.06746826453970785	0.11870141568901067	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	35456032	0.11870141568901067	35468832	0.11870141568901067
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-2.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	35456032	5724543968	0.06746826453970785	0.11870141568901067	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	35456032	0.11870141568901067	35468832	0.11870141568901067
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-2.solid	2	a
+R4	0e0,0e0,-2.2737367544323206e-13,-2.2737367544323206e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	30681599.999998093	5729318400.000002	0.06746826453970785	0.10276583997466526	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x1200.0000000000002	0e0/0e0/0e0	30681600	0.10276583997466526	30707168	0.10276583997466526
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-2.solid	2	m
+R4	0e0,0e0,-2.2737367544323206e-13,-2.2737367544323206e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	true	false	5760000000	30681599.999998093	5729318400.000002	0.06746826453970785	0.10276583997466526	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x1200.0000000000002	0e0/0e0/0e0	30681600	0.10276583997466526	30707168	0.10276583997466526
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-2.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	24940799.999999523	0.000114950592	24971184	0.024971184
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-2.solid	2	m
+R4	0e0,-2.2737367544323206e-13,-2.2737367544323206e-13,0e0,-1.1368683772161603e-13,-1.1368683772161603e-13	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	24940799.99999882	5735059200.000001	0.06746826453970785	0.08356956587210912	0	false	false	true	true	0
+RES	A	2000.0000000000002x2400x1200.0000000000002	0e0/0e0/0e0	24940800	0.08356956587210912	24971184	0.08356956587210912
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-5.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	88400500	5671599500	0.06746826453970785	0.11844495596439722	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	88400500	0.11844495596439722	35392200	0.11844495596439722
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-1-100-5.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat2/open0/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2	false	false	5760000000	88400500	5671599500	0.06746826453970785	0.11844495596439722	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	88400500	0.11844495596439722	35392200	0.11844495596439722
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-5.solid	2	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	76559999.99999936	5683440000.000001	0.06746826453970785	0.10270102224908961	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	76560000	0.10270102224908961	30687800	0.10270102224908961
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-2-100-5.solid	2	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4;flat0/open2/edge8/openedge0;flat0/open2/edge8/openedge0;flat2/open0/edge4/openedge4;flat2/open0/edge4/openedge4	false	false	5760000000	76559999.99999936	5683440000.000001	0.06746826453970785	0.10270102224908961	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	76560000	0.10270102224908961	30687800	0.10270102224908961
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-5.solid	2	a
+RES	E	2000x2400x1200	0e0/0e0/0e0	62280000.00000048	0.0001145772	24987900	0.0249879
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Box-3-100-5.solid	2	m
+R4	0e0,-1.1368683772161603e-13,-2.2737367544323206e-13,0e0,0e0,0e0	flat2/open0/edge4/openedge4;flat0/open2/edge4/openedge4;flat0/open2/edge6/openedge2;flat0/open2/edge6/openedge2;flat2/open0/edge2/openedge6;flat2/open0/edge2/openedge6	true	false	5760000000	62280000	5697720000	0.06746826453970785	0.08362550830812333	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	62280000	0.08362550830812333	24987900	0.08362550830812333
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-0.01-0.05.solid	5	a
+R4	0e0,0e0,0e0,-3.0531133177191805e-16,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	0.00576	0.005280000000000003	0.0004799999999999978	0.00000000000006746826392931347	0.00000000000008540625473591667	0	false	false	true	true	0
+RES	A	0.2x0.2400000000000003x0.12	0e0/0e0/0e0	0.005280000000000006	0.00000000000008540625473591667	0.2552000000000001	0.00000000000008540625473591667
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-0.01-0.05.solid	5	m
+R4	0e0,0e0,0e0,-3.0531133177191805e-16,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	0.00576	0.005280000000000003	0.0004799999999999978	0.00000000000006746826392931347	0.00000000000008540625473591667	0	false	false	true	true	0
+RES	A	0.2x0.2400000000000003x0.12	0e0/0e0/0e0	0.005280000000000006	0.00000000000008540625473591667	0.2552000000000001	0.00000000000008540625473591667
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-0.01-0.05.solid	5	a
+R4	0e0,-1.3877787807814457e-17,0e0,-1.3877787807814457e-16,-6.938893903907228e-18,-6.938893903907228e-18	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	0.00576	0.00504	0.0007200000000000002	0.00000000000006746826392931347	0.00000000000008955608842998156	0	false	false	true	true	0
+RES	A	0.2x0.24000000000000013x0.12000000000000001	0e0/0e0/0e0	0.005040000000000003	0.00000000000008955608842998156	0.2676	0.00000000000008955608842998156
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-0.01-0.05.solid	5	m
+R4	0e0,-1.3877787807814457e-17,0e0,-1.3877787807814457e-16,-6.938893903907228e-18,-6.938893903907228e-18	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	0.00576	0.00504	0.0007200000000000002	0.00000000000006746826392931347	0.00000000000008955608842998156	0	false	false	true	true	0
+RES	A	0.2x0.24000000000000013x0.12000000000000001	0e0/0e0/0e0	0.005040000000000003	0.00000000000008955608842998156	0.2676	0.00000000000008955608842998156
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.05.solid	5	a
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	76.55999999999949	5683.4400000000005	0.00000006746826453970786	0.00000010270102224908964	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	76.55999999998191	0.00000010270102224908964	3068.7800000000007	0.00000010270102224908964
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.05.solid	5	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	76.55999999999949	5683.4400000000005	0.00000006746826453970786	0.00000010270102224908964	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	76.55999999998191	0.00000010270102224908964	3068.7800000000007	0.00000010270102224908964
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.05.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	62.28000000002945	5697.71999999997	0.00000006746826453970786	0.00000008362550830812314	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	62.280000000030974	0.00000008362550830812314	2498.789999999995	0.00000008362550830812314
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.05.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	62.28000000002945	5697.71999999997	0.00000006746826453970786	0.00000008362550830812314	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	62.280000000030974	0.00000008362550830812314	2498.789999999995	0.00000008362550830812314
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.06.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	91.81440000004841	5668.185599999952	0.00000006746826453970786	0.00000010267930924808	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	91.81440000005205	0.00000010267930924808	3068.1311999999702	0.00000010267930924808
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.06.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	91.81440000004841	5668.185599999952	0.00000006746826453970786	0.00000010267930924808	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	91.81440000005205	0.00000010267930924808	3068.1311999999702	0.00000010267930924808
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.06.solid	5	a
+R4	0e0,-8.881784197001252e-15,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760	74.70719999999999	5685.2928	0.00000006746826453970786	0.00000008364410224055306	0	false	false	true	true	0
+RES	A	20.000000000000007x24x12	0e0/0e0/0e0	74.70719999999983	0.00000008364410224055306	2499.345600000002	0.00000008364410224055306
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.06.solid	5	m
+R4	0e0,-8.881784197001252e-15,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760	74.70719999999999	5685.2928	0.00000006746826453970786	0.00000008364410224055306	0	false	false	true	true	0
+RES	A	20.000000000000007x24x12	0e0/0e0/0e0	74.70719999999983	0.00000008364410224055306	2499.345600000002	0.00000008364410224055306
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.1.solid	5	a
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	152.6399999999782	5607.3600000000215	0.00000006746826453970786	0.0000001025919217816324	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	152.63999999997577	0.0000001025919217816324	3065.5200000000846	0.0000001025919217816324
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.1.solid	5	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	152.6399999999782	5607.3600000000215	0.00000006746826453970786	0.0000001025919217816324	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	152.63999999997577	0.0000001025919217816324	3065.5200000000846	0.0000001025919217816324
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.1.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	124.32000000000941	5635.67999999999	0.00000006746826453970786	0.00000008371821023906321	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	124.3200000000088	0.00000008371821023906321	2501.5599999999977	0.00000008371821023906321
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.1.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	124.32000000000941	5635.67999999999	0.00000006746826453970786	0.00000008371821023906321	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	124.3200000000088	0.00000008371821023906321	2501.5599999999977	0.00000008371821023906321
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.2.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	303.3599999999994	5456.64	0.00000006746826453970786	0.00000010236970487858187	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	303.3599999999994	0.00000010236970487858187	3058.879999999993	0.00000010236970487858187
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.2.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	303.3599999999994	5456.64	0.00000006746826453970786	0.00000010236970487858187	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	303.3599999999994	0.00000010236970487858187	3058.879999999993	0.00000010236970487858187
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.2.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	247.68000000001317	5512.319999999987	0.00000006746826453970786	0.00000008390160611687951	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	247.68000000001385	0.00000008390160611687951	2507.039999999999	0.00000008390160611687951
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.2.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	247.68000000001317	5512.319999999987	0.00000006746826453970786	0.00000008390160611687951	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	247.68000000001385	0.00000008390160611687951	2507.039999999999	0.00000008390160611687951
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.5.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	743.9999999999987	5016.000000000001	0.00000006746826453970786	0.00000010167092642442089	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	743.9999999999994	0.00000010167092642442089	3038.000000000001	0.00000010167092642442089
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-0.5.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	743.9999999999987	5016.000000000001	0.00000006746826453970786	0.00000010167092642442089	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	743.9999999999994	0.00000010167092642442089	3038.000000000001	0.00000010167092642442089
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.5.solid	5	a
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760	611.9999999999995	5148	0.00000006746826453970786	0.00000008443572987781891	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	612.0000000000009	0.00000008443572987781891	2523	0.00000008443572987781891
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-0.5.solid	5	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760	611.9999999999995	5148	0.00000006746826453970786	0.00000008443572987781891	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	612.0000000000009	0.00000008443572987781891	2523	0.00000008443572987781891
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-1.solid	5	a
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	1440.000000000003	4319.999999999997	0.00000006746826453970786	0.00000010039920318408895	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	1440.0000000000048	0.00000010039920318408895	2999.9999999999964	0.00000010039920318408895
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-1.solid	5	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	1440.000000000003	4319.999999999997	0.00000006746826453970786	0.00000010039920318408895	0	false	false	true	true	0
+RES	A	20x24.000000000000004x12	0e0/0e0/0e0	1440.0000000000048	0.00000010039920318408895	2999.9999999999964	0.00000010039920318408895
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-1.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	1199.9999999999995	4560	0.00000006746826453970786	0.00000008527238990435301	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	1199.9999999999993	0.00000008527238990435301	2548.000000000001	0.00000008527238990435301
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-1.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	1199.9999999999995	4560	0.00000006746826453970786	0.00000008527238990435301	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	1199.9999999999993	0.00000008527238990435301	2548.000000000001	0.00000008527238990435301
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-2.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	2688.0000000000005	3071.9999999999995	0.00000006746826453970786	0.00000009745415989068912	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	2687.9999999999995	0.00000009745415989068912	2912	0.00000009745415989068912
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-2.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760	2688.0000000000005	3071.9999999999995	0.00000006746826453970786	0.00000009745415989068912	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	2687.9999999999995	0.00000009745415989068912	2912	0.00000009745415989068912
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-2.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	2304.000000000001	3455.999999999999	0.00000006746826453970786	0.00000008674491155105298	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	2303.9999999999995	0.00000008674491155105298	2592.0000000000005	0.00000008674491155105298
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-2.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760	2304.000000000001	3455.999999999999	0.00000006746826453970786	0.00000008674491155105298	0	false	false	true	true	0
+RES	A	20x24x12	0e0/0e0/0e0	2303.9999999999995	0.00000008674491155105298	2592.0000000000005	0.00000008674491155105298
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-5.solid	5	a
+R4	0e0,0e0,0e0,-2.1316282072803006e-14,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	5279.999999999997	480.00000000000273	0.00000006746826453970786	0.00000008540625550859853	0	false	false	true	true	0
+RES	A	20x24.00000000000002x12	0e0/0e0/0e0	5279.999999999998	0.00000008540625550859853	2552.0000000000027	0.00000008540625550859853
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-1-5.solid	5	m
+R4	0e0,0e0,0e0,-2.1316282072803006e-14,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760	5279.999999999997	480.00000000000273	0.00000006746826453970786	0.00000008540625550859853	0	false	false	true	true	0
+RES	A	20x24.00000000000002x12	0e0/0e0/0e0	5279.999999999998	0.00000008540625550859853	2552.0000000000027	0.00000008540625550859853
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-5.solid	5	a
+R4	0e0,-1.7763568394002505e-15,0e0,-7.105427357601002e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760	5040	720	0.00000006746826453970786	0.00000008955608924020747	0	false	false	true	true	0
+RES	A	20x24.000000000000007x12	0e0/0e0/0e0	5040	0.00000008955608924020747	2676.000000000001	0.00000008955608924020747
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-1-5.solid	5	m
+R4	0e0,-1.7763568394002505e-15,0e0,-7.105427357601002e-15,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760	5040	720	0.00000006746826453970786	0.00000008955608924020747	0	false	false	true	true	0
+RES	A	20x24.000000000000007x12	0e0/0e0/0e0	5040	0.00000008955608924020747	2676.000000000001	0.00000008955608924020747
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.05.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	767976.0002441406	5759232023.999756	0.06746826453970785	0.10280771306874383	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	767976	0.10280771306874383	30719680	0.10280771306874383
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.05.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	767976.0002441406	5759232023.999756	0.06746826453970785	0.10280771306874383	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	767976	0.10280771306874383	30719680	0.10280771306874383
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.05.solid	5	a
+R4	0e0,-5.684341886080801e-13,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	623988.0007210573	5759376011.999279	0.06746826453970785	0.0835330740749158	0	false	false	true	true	0
+RES	A	2000.0000000000005x2400x1200	0e0/0e0/0e0	623988	0.0835330740749158	24960280	0.0835330740749158
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.05.solid	5	m
+R4	0e0,-5.684341886080801e-13,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	623988.0007210573	5759376011.999279	0.06746826453970785	0.0835330740749158	0	false	false	true	true	0
+RES	A	2000.0000000000005x2400x1200	0e0/0e0/0e0	623988	0.0835330740749158	24960280	0.0835330740749158
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.06.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	921565.4359200796	5759078434.56408	0.06746826453970785	0.10280749885433337	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	921565	0.10280749885433337	30719616	0.10280749885433337
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.06.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	921565.4359200796	5759078434.56408	0.06746826453970785	0.10280749885433337	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	921565	0.10280749885433337	30719616	0.10280749885433337
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.06.solid	5	a
+R4	0e0,-3.410605131648481e-13,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	748782.7199998697	5759251217.28	0.06746826453970785	0.08353326147204612	0	false	false	true	true	0
+RES	A	2000.0000000000005x2400x1200	0e0/0e0/0e0	748783	0.08353326147204612	24960336	0.08353326147204612
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.06.solid	5	m
+R4	0e0,-3.410605131648481e-13,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	748782.7199998697	5759251217.28	0.06746826453970785	0.08353326147204612	0	false	false	true	true	0
+RES	A	2000.0000000000005x2400x1200	0e0/0e0/0e0	748783	0.08353326147204612	24960336	0.08353326147204612
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.1.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	1535903.9996414185	5758464096.000359	0.06746826453970785	0.10280664194310979	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1535904	0.10280664194310979	30719360	0.10280664194310979
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.1.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	1535903.9996414185	5758464096.000359	0.06746826453970785	0.10280664194310979	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1535904	0.10280664194310979	30719360	0.10280664194310979
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.1.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760000000	1247951.9998105366	5758752048.00019	0.06746826453970785	0.08353401103375455	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1247952	0.08353401103375455	24960560	0.08353401103375455
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.1.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760000000	1247951.9998105366	5758752048.00019	0.06746826453970785	0.08353401103375455	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	1247952	0.08353401103375455	24960560	0.08353401103375455
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.2.solid	5	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760000000	3071615.999899546	5756928384.0001	0.06746826453970785	0.10280449929024668	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x1200	0e0/0e0/0e0	3071616	0.10280449929024668	30718720	0.10280449929024668
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.2.solid	5	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	true	false	5760000000	3071615.999899546	5756928384.0001	0.06746826453970785	0.10280449929024668	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x1200	0e0/0e0/0e0	3071616	0.10280449929024668	30718720	0.10280449929024668
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.2.solid	5	a
+R4	0e0,-1.0231815394945443e-12,0e0,-4.547473508864641e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	2495808.0000009537	5757504191.999999	0.06746826453970785	0.08353588475061856	0	false	false	true	true	0
+RES	A	2000.000000000001x2400.0000000000005x1200.0000000000002	0e0/0e0/0e0	2495808	0.08353588475061856	24961120	0.08353588475061856
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.2.solid	5	m
+R4	0e0,-1.0231815394945443e-12,0e0,-4.547473508864641e-13,-1.1368683772161603e-13,-1.1368683772161603e-13	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	2495808.0000009537	5757504191.999999	0.06746826453970785	0.08353588475061856	0	false	false	true	true	0
+RES	A	2000.000000000001x2400.0000000000005x1200.0000000000002	0e0/0e0/0e0	2495808	0.08353588475061856	24961120	0.08353588475061856
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.5.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	7677600.000000636	5752322399.999999	0.06746826453970785	0.10279806811888731	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	7677600	0.10279806811888731	30716798	0.10279806811888731
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-0.5.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	7677600.000000636	5752322399.999999	0.06746826453970785	0.10279806811888731	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	7677600	0.10279806811888731	30716798	0.10279806811888731
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.5.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760000000	6238800.000002861	5753761199.999997	0.06746826453970785	0.0835415042948192	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	6238800	0.0835415042948192	24962799	0.0835415042948192
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-0.5.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760000000	6238800.000002861	5753761199.999997	0.06746826453970785	0.0835415042948192	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	6238800	0.0835415042948192	24962799	0.0835415042948192
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-1.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	15350399.998832067	5744649600.001168	0.06746826453970785	0.10278733879072804	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	15350400	0.10278733879072804	30713592	0.10278733879072804
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-1.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	15350399.998832067	5744649600.001168	0.06746826453970785	0.10278733879072804	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	15350400	0.10278733879072804	30713592	0.10278733879072804
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-1.solid	5	a
+R4	0e0,-1.1368683772161603e-13,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	12475200	5747524800	0.06746826453970785	0.08355086484719601	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	12475200	0.08355086484719601	24965596	0.08355086484719601
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-1.solid	5	m
+R4	0e0,-1.1368683772161603e-13,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	12475200	5747524800	0.06746826453970785	0.08355086484719601	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	12475200	0.08355086484719601	24965596	0.08355086484719601
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-2.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	30681599.999955494	5729318400.000045	0.06746826453970785	0.10276583997466504	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	30681600	0.10276583997466504	30707168	0.10276583997466504
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-2.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	30681599.999955494	5729318400.000045	0.06746826453970785	0.10276583997466504	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	30681600	0.10276583997466504	30707168	0.10276583997466504
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-2.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760000000	24940799.99998474	5735059200.000015	0.06746826453970785	0.08356956587210906	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	24940800	0.08356956587210906	24971184	0.08356956587210906
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-2.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	false	false	5760000000	24940799.99998474	5735059200.000015	0.06746826453970785	0.08356956587210906	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	24940800	0.08356956587210906	24971184	0.08356956587210906
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-5.solid	5	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	76560000.00013478	5683439999.999866	0.06746826453970785	0.10270102224908789	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	76560000	0.10270102224908789	30687800	0.10270102224908789
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-2-100-5.solid	5	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat4/open0/edge8/openedge6;flat8/open0/edge8/openedge6;flat0/open3/edge10/openedge0;flat0/open3/edge10/openedge0;flat4/open0/edge8/openedge4;flat4/open0/edge8/openedge4	false	false	5760000000	76560000.00013478	5683439999.999866	0.06746826453970785	0.10270102224908789	0	false	false	true	true	0
+RES	A	2000x2400x1200	0e0/0e0/0e0	76560000	0.10270102224908789	30687800	0.10270102224908789
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-5.solid	5	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	62280000.0000054	5697719999.999994	0.06746826453970785	0.0836255083081233	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x1200	0e0/0e0/0e0	62280000	0.0836255083081233	24987900	0.0836255083081233
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Loft-3-100-5.solid	5	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat4/open0/edge8/openedge6;flat0/open8/edge8/openedge6;flat0/open3/edge6/openedge4;flat0/open3/edge6/openedge4;flat4/open0/edge4/openedge8;flat4/open0/edge4/openedge8	true	false	5760000000	62280000.0000054	5697719999.999994	0.06746826453970785	0.0836255083081233	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x1200	0e0/0e0/0e0	62280000	0.0836255083081233	24987900	0.0836255083081233
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-0.01-0.05.solid	3	a
+RES	E	0.84x0.24x0.12	0e0/0e0/0e0	0.016140000000000005	0.00000000000000018419999999999997	0.7416000000000004	0.0000000007416000000000004
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-0.01-0.05.solid	3	m
+R4	0e0,0e0,0e0,-3.885780586188048e-16,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	0.01728	0.01613999999999999	0.001140000000000009	0.0000000000005333225079657227	0.0000000000006539549800055883	0	false	false	true	true	0
+RES	A	0.84x0.24000000000000038x0.12	0e0/0e0/0e0	0.016139999999999998	0.0000000000006539549800055883	0.7415999999999999	0.0000000000006539549800055883
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-0.01-0.05.solid	3	a
+RES	E	0.84x0.24x0.12	0e0/0e0/0e0	0.016339999999999997	0.00000000000000018220000000000003	0.7256000000000004	0.0000000007256000000000004
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-0.01-0.05.solid	3	m
+R4	0e0,0e0,0e0,-2.7755575615628914e-17,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	0.01728	0.016339999999999997	0.0009400000000000033	0.0000000000005333225079657227	0.0000000000006398459189482945	0	false	false	true	true	0
+RES	A	0.84x0.24000000000000002x0.12	0e0/0e0/0e0	0.016339999999999997	0.0000000000006398459189482945	0.7256000000000005	0.0000000000006398459189482945
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-0.01-0.05.solid	3	a
+RES	E	0.84x0.24x0.12	0e0/0e0/0e0	0.01624	0.0000000000000001832	0.7336000000000004	0.0000000007336000000000004
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-0.01-0.05.solid	3	m
+R4	0e0,0e0,0e0,-3.885780586188048e-16,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	0.01728	0.016239999999999994	0.0010400000000000062	0.0000000000005333225079657227	0.0000000000006469004494769409	0	false	false	true	true	0
+RES	A	0.84x0.24000000000000038x0.12	0e0/0e0/0e0	0.016239999999999997	0.0000000000006469004494769409	0.7335999999999996	0.0000000000006469004494769409
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.05.solid	3	a
+R4	0e0,0e0,0e0,-3.8191672047105385e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	265.2014999999865	17014.79850000001	0.0000005333225027166958	0.0000009362825734449543	0	false	false	true	true	0
+RES	A	84x24.00000000000382x12	0e0/0e0/0e0	265.20149999999893	0.0000009362825734449543	10617.660000000247	0.0000009362825734449543
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.05.solid	3	m
+R4	0e0,0e0,0e0,-3.8191672047105385e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	265.2014999999865	17014.79850000001	0.0000005333225027166958	0.0000009362825734449543	0	false	false	true	true	0
+RES	A	84x24.00000000000382x12	0e0/0e0/0e0	265.20149999999893	0.0000009362825734449543	10617.660000000247	0.0000009362825734449543
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.05.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	288.88250000000215	16991.117499999997	0.0000005333225027166958	0.0000010192509061757667	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	288.8824999999997	0.0000010192509061757667	11558.54	0.0000010192509061757667
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.05.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	288.88250000000215	16991.117499999997	0.0000005333225027166958	0.0000010192509061757667	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	288.8824999999997	0.0000010192509061757667	11558.54	0.0000010192509061757667
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.05.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	277.04199999997945	17002.95800000002	0.0000005333225027166958	0.0000009777667398103498	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	277.04199999999645	0.0000009777667398103498	11088.100000000002	0.0000009777667398103498
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.05.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	277.04199999997945	17002.95800000002	0.0000005333225027166958	0.0000009777667398103498	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	277.04199999999645	0.0000009777667398103498	11088.100000000002	0.0000009777667398103498
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.06.solid	3	a
+R4	0e0,0e0,0e0,-1.4139800441625994e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	317.9545920000237	16962.045407999976	0.0000005333225027166958	0.0000009356076665159153	0	false	false	true	true	0
+RES	A	84x24.000000000001414x12	0e0/0e0/0e0	317.95459200002443	0.0000009356076665159153	10610.006400000182	0.0000009356076665159153
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.06.solid	3	m
+R4	0e0,0e0,0e0,-1.4139800441625994e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	317.9545920000237	16962.045407999976	0.0000005333225027166958	0.0000009356076665159153	0	false	false	true	true	0
+RES	A	84x24.000000000001414x12	0e0/0e0/0e0	317.95459200002443	0.0000009356076665159153	10610.006400000182	0.0000009356076665159153
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.06.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	346.29551999999967	16933.70448	0.0000005333225027166958	0.000001018240485778093	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	346.2955200000045	0.000001018240485778093	11547.081599999998	0.000001018240485778093
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.06.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	346.29551999999967	16933.70448	0.0000005333225027166958	0.000001018240485778093	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	346.2955200000045	0.000001018240485778093	11547.081599999998	0.000001018240485778093
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.06.solid	3	a
+R4	0e0,0e0,0e0,-1.4139800441625994e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	332.12505600001896	16947.87494399998	0.0000005333225027166958	0.0000009769240761470047	0	false	false	true	true	0
+RES	A	84x24.000000000001414x12	0e0/0e0/0e0	332.125056000027	0.0000009769240761470047	11078.544000000096	0.0000009769240761470047
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.06.solid	3	m
+R4	0e0,0e0,0e0,-1.4139800441625994e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	332.12505600001896	16947.87494399998	0.0000005333225027166958	0.0000009769240761470047	0	false	false	true	true	0
+RES	A	84x24.000000000001414x12	0e0/0e0/0e0	332.125056000027	0.0000009769240761470047	11078.544000000096	0.0000009769240761470047
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.1.solid	3	a
+R4	0e0,0e0,0e0,-1.0622613899613498e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	528.0119999999879	16751.988000000012	0.0000005333225027166958	0.0000009329122715180477	0	false	false	true	true	0
+RES	A	84x24.000000000001062x12	0e0/0e0/0e0	528.0120000000085	0.0000009329122715180477	10579.44000000006	0.0000009329122715180477
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.1.solid	3	m
+R4	0e0,0e0,0e0,-1.0622613899613498e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	528.0119999999879	16751.988000000012	0.0000005333225027166958	0.0000009329122715180477	0	false	false	true	true	0
+RES	A	84x24.000000000001062x12	0e0/0e0/0e0	528.0120000000085	0.0000009329122715180477	10579.44000000006	0.0000009329122715180477
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.1.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	574.7400000000029	16705.26	0.0000005333225027166958	0.0000010142086805300422	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	574.7399999999956	0.0000010142086805300422	11501.359999999999	0.0000010142086805300422
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	574.7400000000029	16705.26	0.0000005333225027166958	0.0000010142086805300422	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	574.7399999999956	0.0000010142086805300422	11501.359999999999	0.0000010142086805300422
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.1.solid	3	a
+R4	0e0,0e0,0e0,-1.0622613899613498e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	551.376000000324	16728.623999999676	0.0000005333225027166958	0.0000009735604760240395	0	false	false	true	true	0
+RES	A	84x24.000000000001062x12	0e0/0e0/0e0	551.3760000003446	0.0000009735604760240395	11040.399999999969	0.0000009735604760240395
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.1.solid	3	m
+R4	0e0,0e0,0e0,-1.0622613899613498e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	551.376000000324	16728.623999999676	0.0000005333225027166958	0.0000009735604760240395	0	false	false	true	true	0
+RES	A	84x24.000000000001062x12	0e0/0e0/0e0	551.3760000003446	0.0000009735604760240395	11040.399999999969	0.0000009735604760240395
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.2.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	1046.496000000001	0.00000000033513504	10503.359999999999	0.000010503359999999999
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.2.solid	3	m
+R4	0e0,0e0,0e0,-1.3606893389805919e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	1046.4959999998373	16233.504000000163	0.0000005333225027166958	0.0000009262034130513408	0	false	false	true	true	0
+RES	A	84x24.00000000000136x12	0e0/0e0/0e0	1046.4959999998587	0.0000009262034130513408	10503.36000000014	0.0000009262034130513408
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.2.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	1137.4399999999996	0.0000000003342255999999999	11387.840000000002	0.000011387840000000002
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	1137.4400000000048	16142.559999999996	0.0000005333225027166958	0.0000010041983018084154	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	1137.4400000000023	0.0000010041983018084154	11387.84	0.0000010041983018084154
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.2.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	1091.9679999999998	0.0000000003346803199999999	10945.6	0.0000109456
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.2.solid	3	m
+R4	0e0,0e0,0e0,-9.414691248821327e-13,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	1091.9679999998286	16188.032000000172	0.0000005333225027166958	0.0000009652008574298776	0	false	false	true	true	0
+RES	A	84x24.00000000000094x12	0e0/0e0/0e0	1091.9679999998589	0.0000009652008574298776	10945.600000000064	0.0000009652008574298776
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.5.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	2545.500000000002	0.000000000320145	10278	0.000010278
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-0.5.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	2545.4999999999873	14734.500000000013	0.0000005333225027166958	0.0000009063308007477165	0	false	false	true	true	0
+RES	A	84x24.000000000000004x12	0e0/0e0/0e0	2545.499999999988	0.0000009063308007477165	10277.999999999982	0.0000009063308007477165
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.5.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	2754.499999999999	0.000000000318055	11054	0.000011054000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-0.5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	2754.5	14525.5	0.0000005333225027166958	0.000000974759746202109	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	2754.5	0.000000974759746202109	11054	0.000000974759746202109
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.5.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	2650	0.0000000003191	10666	0.000010666000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-0.5.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	2649.9999999999927	14630.000000000007	0.0000005333225027166958	0.0000009405452734749129	0	false	false	true	true	0
+RES	A	84x24.000000000000004x12	0e0/0e0/0e0	2649.999999999995	0.0000009405452734749129	10665.999999999993	0.0000009405452734749129
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-1.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	4860.000000000002	0.000000000297	9912	0.000009912000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-1.solid	3	m
+R4	0e0,-1.4210854715202004e-14,0e0,-9.592326932761353e-14,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	4860.000000000011	12419.999999999989	0.0000005333225027166958	0.0000008740563238968078	0	false	false	true	true	0
+RES	A	84.00000000000001x24.000000000000096x12	0e0/0e0/0e0	4860.000000000021	0.0000008740563238968078	9912.00000000001	0.0000008740563238968078
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-1.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	5220	0.0000000002934	10520	0.000010520000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	5220	12060	0.0000005333225027166958	0.0000009276707553868451	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	5220	0.0000009276707553868451	10520	0.0000009276707553868451
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-1.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	5040	0.0000000002952	10216	0.000010216
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-1.solid	3	m
+R4	0e0,0e0,0e0,-9.592326932761353e-14,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	5040.000000000005	12239.999999999996	0.0000005333225027166958	0.0000009008635396418264	0	false	false	true	true	0
+RES	A	84x24.000000000000096x12	0e0/0e0/0e0	5040.000000000014	0.0000009008635396418264	10216.000000000004	0.0000009008635396418264
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-2.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	8832	0.00000000025728	9216	0.000009216000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-2.solid	3	m
+R4	0e0,0e0,0e0,-4.263256414560601e-14,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	8832.000000000004	8447.999999999996	0.0000005333225027166958	0.0000008126819089016313	0	false	false	true	true	0
+RES	A	84x24.000000000000043x12	0e0/0e0/0e0	8832.000000000007	0.0000008126819089016313	9215.999999999996	0.0000008126819089016313
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-2.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	9344	0.00000000025216	9536	0.000009536
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	9344	7936	0.0000005333225027166958	0.0000008409000307384939	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	9344	0.0000008409000307384939	9536	0.0000008409000307384939
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-2.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	9088	0.00000000025472	9376	0.000009376000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-2.solid	3	m
+R4	0e0,0e0,0e0,-4.263256414560601e-14,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	9088.000000000004	8191.999999999996	0.0000005333225027166958	0.0000008267909698200625	0	false	false	true	true	0
+RES	A	84x24.000000000000043x12	0e0/0e0/0e0	9088.000000000002	0.0000008267909698200625	9375.999999999998	0.0000008267909698200625
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-5.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	16140	0.0000000001842	7416	0.000007416000000000001
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-1-5.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,-8.881784197001252e-16,-8.881784197001252e-16	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	16140	1140	0.0000005333225027166958	0.0000006539549735692824	0	false	false	true	true	0
+RES	A	84x24.000000000000004x12.000000000000002	0e0/0e0/0e0	16140	0.0000006539549735692824	7416.000000000008	0.0000006539549735692824
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-5.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	16340	0.0000000001822	7256	0.0000072560000000000005
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-1-5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280	16340	940	0.0000005333225027166958	0.0000006398459126508506	0	false	false	true	true	0
+RES	A	84x24x12	0e0/0e0/0e0	16340	0.0000006398459126508506	7256	0.0000006398459126508506
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-5.solid	3	a
+RES	E	84x24x12	0e0/0e0/0e0	16240	0.0000000001832	7336	0.0000073360000000000006
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-1-5.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,-8.881784197001252e-16,-8.881784197001252e-16	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280	16240.000000000002	1039.9999999999982	0.0000005333225027166958	0.0000006469004431100668	0	false	false	true	true	0
+RES	A	84x24.000000000000004x12.000000000000002	0e0/0e0/0e0	16240	0.0000006469004431100668	7336.000000000007	0.0000006469004431100668
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.05.solid	3	a
+R4	0e0,0e0,0e0,-2.7456280804472044e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	2663879.99952062	17277336120.00048	0.5333225027166958	0.9396295952529264	0	false	false	true	true	0
+RES	A	8400x2400.0000000274563x1200	0e0/0e0/0e0	2663880	0.9396295952529264	106556160	0.9396295952529264
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.05.solid	3	m
+R4	0e0,0e0,0e0,-2.7456280804472044e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	2663879.99952062	17277336120.00048	0.5333225027166958	0.9396295952529264	0	false	false	true	true	0
+RES	A	8400x2400.0000000274563x1200	0e0/0e0/0e0	2663880	0.9396295952529264	106556160	0.9396295952529264
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.05.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	2903848.0025024414	17277096151.997498	0.5333225027166958	1.024267031293335	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	2903850	1.024267031293335	116154240	1.024267031293335
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.05.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	2903848.0025024414	17277096151.997498	0.5333225027166958	1.024267031293335	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	2903850	1.024267031293335	116154240	1.024267031293335
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.05.solid	3	a
+R4	0e0,0e0,0e0,-2.7456280804472044e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	2783865.7448895774	17277216134.25511	0.5333225027166958	0.9819483130662207	0	false	false	true	true	0
+RES	A	8400x2400.0000000274563x1200	0e0/0e0/0e0	2783870	0.9819483130662207	111355200	0.9819483130662207
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.05.solid	3	m
+R4	0e0,0e0,0e0,-2.7456280804472044e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	2783865.7448895774	17277216134.25511	0.5333225027166958	0.9819483130662207	0	false	false	true	true	0
+RES	A	8400x2400.0000000274563x1200	0e0/0e0/0e0	2783870	0.9819483130662207	111355200	0.9819483130662207
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.06.solid	3	a
+R4	0e0,0e0,0e0,-1.8188984540756792e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	3196627.2262649536	17276803372.773735	0.5333225027166958	0.9396228238229261	0	false	false	true	true	0
+RES	A	8400x2400.000000018189x1200	0e0/0e0/0e0	3196630	0.9396228238229261	106555390	0.9396228238229261
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.06.solid	3	m
+R4	0e0,0e0,0e0,-1.8188984540756792e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	3196627.2262649536	17276803372.773735	0.5333225027166958	0.9396228238229261	0	false	false	true	true	0
+RES	A	8400x2400.000000018189x1200	0e0/0e0/0e0	3196630	0.9396228238229261	106555390	0.9396228238229261
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.06.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	3484581.124318441	17276515418.875683	0.5333225027166958	1.024256873312673	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	3484580	1.024256873312673	116153090	1.024256873312673
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.06.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	3484581.124318441	17276515418.875683	0.5333225027166958	1.024256873312673	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	3484580	1.024256873312673	116153090	1.024256873312673
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.06.solid	3	a
+R4	0e0,0e0,0e0,-1.8188984540756792e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	3340604.1871261597	17276659395.812874	0.5333225027166958	0.9819398485621241	0	false	false	true	true	0
+RES	A	8400x2400.000000018189x1200	0e0/0e0/0e0	3340600	0.9819398485621241	111354240	0.9819398485621241
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.06.solid	3	m
+R4	0e0,0e0,0e0,-1.8188984540756792e-8,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	3340604.1871261597	17276659395.812874	0.5333225027166958	0.9819398485621241	0	false	false	true	true	0
+RES	A	8400x2400.000000018189x1200	0e0/0e0/0e0	3340600	0.9819398485621241	111354240	0.9819398485621241
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.1.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	5327520.011988322	17274672479.98801	0.5333225027166958	0.9395957357914629	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	5327520	0.9395957357914629	106552320	0.9395957357914629
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	5327520.011988322	17274672479.98801	0.5333225027166958	0.9395957357914629	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	5327520	0.9395957357914629	106552320	0.9395957357914629
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.1.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	5807392.0199991865	17274192607.98	0.5333225027166958	1.0242162423776568	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	5807390	1.0242162423776568	116148480	1.0242162423776568
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	5807392.0199991865	17274192607.98	0.5333225027166958	1.0242162423776568	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	5807390	1.0242162423776568	116148480	1.0242162423776568
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.1.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	5567456.015993754	17274432543.984005	0.5333225027166958	0.9819059890845604	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	5567460	0.9819059890845604	111350400	0.9819059890845604
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	5567456.015993754	17274432543.984005	0.5333225027166958	0.9819059890845604	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	5567460	0.9819059890845604	111350400	0.9819059890845604
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.2.solid	3	a
+R4	0e0,0e0,0e0,-5.45560396858491e-9,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	10654080.09597524	17269345919.904026	0.5333225027166958	0.9395280186484389	0	false	false	true	true	0
+RES	A	8400x2400.0000000054556x1200	0e0/0e0/0e0	10654080	0.9395280186484389	106544640	0.9395280186484389
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.2.solid	3	m
+R4	0e0,0e0,0e0,-5.45560396858491e-9,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	10654080.09597524	17269345919.904026	0.5333225027166958	0.9395280186484389	0	false	false	true	true	0
+RES	A	8400x2400.0000000054556x1200	0e0/0e0/0e0	10654080	0.9395280186484389	106544640	0.9395280186484389
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.2.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	11613568.159996033	17268386431.840004	0.5333225027166958	1.0241146719535577	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	11613570	1.0241146719535577	116136960	1.0241146719535577
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	11613568.159996033	17268386431.840004	0.5333225027166958	1.0241146719535577	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	11613570	1.0241146719535577	116136960	1.0241146719535577
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.2.solid	3	a
+R4	0e0,0e0,0e0,-5.45560396858491e-9,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	11133824.150060019	17268866175.84994	0.5333225027166958	0.9818213453006335	0	false	false	true	true	0
+RES	A	8400x2400.0000000054556x1200	0e0/0e0/0e0	11133820	0.9818213453006335	111340800	0.9818213453006335
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.2.solid	3	m
+R4	0e0,0e0,0e0,-5.45560396858491e-9,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	11133824.150060019	17268866175.84994	0.5333225027166958	0.9818213453006335	0	false	false	true	true	0
+RES	A	8400x2400.0000000054556x1200	0e0/0e0/0e0	11133820	0.9818213453006335	111340800	0.9818213453006335
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.5.solid	3	a
+R4	0e0,0e0,0e0,-1.8189894035458565e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	26628001.5000089	17253371998.499992	0.5333225027166958	0.9393248926141708	0	false	false	true	true	0
+RES	A	8400x2400.000000000002x1200	0e0/0e0/0e0	26628000	0.9393248926141708	106521610	0.9393248926141708
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-0.5.solid	3	m
+R4	0e0,0e0,0e0,-1.8189894035458565e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	26628001.5000089	17253371998.499992	0.5333225027166958	0.9393248926141708	0	false	false	true	true	0
+RES	A	8400x2400.000000000002x1200	0e0/0e0/0e0	26628000	0.9393248926141708	106521610	0.9393248926141708
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.5.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	29024802.5	17250975197.5	0.5333225027166958	1.0238100199393179	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	29024800	1.0238100199393179	116102410	1.0238100199393179
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-0.5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	29024802.5	17250975197.5	0.5333225027166958	1.0238100199393179	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	29024800	1.0238100199393179	116102410	1.0238100199393179
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.5.solid	3	a
+R4	0e0,0e0,0e0,-1.8189894035458565e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	27826402.00001399	17252173597.999985	0.5333225027166958	0.9815674562766052	0	false	false	true	true	0
+RES	A	8400x2400.000000000002x1200	0e0/0e0/0e0	27826400	0.9815674562766052	111312010	0.9815674562766052
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-0.5.solid	3	m
+R4	0e0,0e0,0e0,-1.8189894035458565e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	27826402.00001399	17252173597.999985	0.5333225027166958	0.9815674562766052	0	false	false	true	true	0
+RES	A	8400x2400.000000000002x1200	0e0/0e0/0e0	27826400	0.9815674562766052	111312010	0.9815674562766052
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-1.solid	3	a
+R4	0e0,0e0,0e0,-1.8189894035458565e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	53232011.99998983	17226767988.00001	0.5333225027166958	0.9389864338792021	0	false	false	true	true	0
+RES	A	8400x2400.000000000002x1200	0e0/0e0/0e0	53232010	0.9389864338792021	106483220	0.9389864338792021
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-1.solid	3	m
+R4	0e0,0e0,0e0,-1.8189894035458565e-12,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	true	false	17280000000	53232011.99998983	17226767988.00001	0.5333225027166958	0.9389864338792021	0	false	false	true	true	0
+RES	A	8400x2400.000000000002x1200	0e0/0e0/0e0	53232010	0.9389864338792021	106483220	0.9389864338792021
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-1.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	58019220	17221980780	0.5333225027166958	1.0233024641091033	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	58019220	1.0233024641091033	116044860	1.0233024641091033
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	58019220	17221980780	0.5333225027166958	1.0233024641091033	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	58019220	1.0233024641091033	116044860	1.0233024641091033
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-1.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	55625615.99558767	17224374384.004414	0.5333225027166958	0.9811444489943251	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	55625620	0.9811444489943251	111264040	0.9811444489943251
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	55625615.99558767	17224374384.004414	0.5333225027166958	0.9811444489943251	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	55625620	0.9811444489943251	111264040	0.9811444489943251
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-2.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	106368096.00000508	17173631903.999994	0.5333225027166958	0.9383098338629968	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	106368100	0.9383098338629968	106406500	0.9383098338629968
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	106368096.00000508	17173631903.999994	0.5333225027166958	0.9383098338629968	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	106368100	0.9383098338629968	106406500	0.9383098338629968
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-2.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	115916960	17164083040	0.5333225027166958	1.0222880931743727	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	115916960	1.0222880931743727	115929820	1.0222880931743727
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	115916960	17164083040	0.5333225027166958	1.0222880931743727	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	115916960	1.0222880931743727	115929820	1.0222880931743727
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-2.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	111142528.00000255	17168857471.999998	0.5333225027166958	0.9802989635186845	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	111142530	0.9802989635186845	111168160	0.9802989635186845
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	111142528.00000255	17168857471.999998	0.5333225027166958	0.9802989635186845	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	111142530	0.9802989635186845	111168160	0.9802989635186845
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-5.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	265201500.00000253	17014798499.999998	0.5333225027166958	0.9362825734449324	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	265201500	0.9362825734449324	106176600	0.9362825734449324
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-3-100-5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	265201500.00000253	17014798499.999998	0.5333225027166958	0.9362825734449324	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	265201500	0.9362825734449324	106176600	0.9362825734449324
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-5.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	288882500	16991117500	0.5333225027166958	1.0192509061757666	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	288882500	1.0192509061757666	115585400	1.0192509061757666
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-1-100-5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	288882500	16991117500	0.5333225027166958	1.0192509061757666	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	288882500	1.0192509061757666	115585400	1.0192509061757666
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-5.solid	3	a
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	277042000	17002958000	0.5333225027166958	0.9777667398103493	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	277042000	0.9777667398103493	110881000	0.9777667398103493
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Copies-2-100-5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat2/open0/edge6/openedge2;flat2/open0/edge6/openedge2;flat6/open0/edge24/openedge0;flat0/open6/edge24/openedge0;flat6/open0/edge18/openedge6;flat6/open0/edge18/openedge6	false	false	17280000000	277042000	17002958000	0.5333225027166958	0.9777667398103493	0	false	false	true	true	0
+RES	A	8400x2400x1200	0e0/0e0/0e0	277042000	0.9777667398103493	110881000	0.9777667398103493
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-0.01-0.05.solid	3	a
+R4	0e0,0e0,0e0,-1.3877787807814457e-17,0e0,0e0	flat3/open0/edge10/openedge3;flat2/open0/edge7/openedge4;flat36/open0/edge80/openedge0;flat0/open36/edge78/openedge4;flat2/open0/edge8/openedge4;flat0/open0/edge7/openedge1	true	false	0.005739312363070769	0.005482862176672348	0.0002564501863984202	0.000000046702259175176085	0.00020208117647829138	0.000020687636929228245	false	false	true	true	0
+RES	A	0.2x0.24000000000000005x0.12	3.1695098988704577e-5/2.775974090163395e-17/5.3618067485643905e-5	0.01	0.0010594288399415953	0	0.050640336856419825
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-0.01-0.05.solid	3	m
+R4	0e0,0e0,0e0,-1.3877787807814457e-17,0e0,0e0	flat3/open0/edge10/openedge3;flat2/open0/edge7/openedge4;flat36/open0/edge80/openedge0;flat0/open36/edge78/openedge4;flat2/open0/edge8/openedge4;flat0/open0/edge7/openedge1	true	false	0.005739312363070769	0.005482862176672348	0.0002564501863984202	0.000000046702259175176085	0.00020208117647829138	0.000020687636929228245	false	false	true	true	0
+RES	A	0.2x0.24000000000000005x0.12	3.1695098988704577e-5/2.775974090163395e-17/5.3618067485643905e-5	0.01	0.0010594288399415953	0	0.050640336856419825
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.05.solid	3	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	true	false	5739.3123630707705	87.34121020292787	5651.971152867843	0.1092560672811862	0.06225550618803379	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	100	20.749892435417518	3000	97.78588879749768
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.05.solid	3	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	true	false	5739.3123630707705	87.34121020292787	5651.971152867843	0.1092560672811862	0.06225550618803379	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	100	20.749892435417518	3000	97.78588879749768
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.06.solid	3	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	true	false	5739.3123630707705	104.71730176413773	5634.5950613066325	0.1092560672811862	0.05635838849261686	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	100	20.743995317722103	3000	97.78591457558097
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.06.solid	3	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	true	false	5739.3123630707705	104.71730176413773	5634.5950613066325	0.1092560672811862	0.05635838849261686	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	100	20.743995317722103	3000	97.78591457558097
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.1.solid	3	a
+RES	E	20.000000000000213x24.00000000000003x12.000000000000002	0e0/0e0/0e0	173.9178555480283	0.000000209285462816657	3484.671270193162	0.000003484671270193162
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	false	false	5739.3123630707705	173.91525691000183	5565.397106160769	0.1092560672811862	0.05194574318322468	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	200	20.73958267241271	3000	97.78588834072069
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.2.solid	3	a
+RES	E	20.000000000000213x24.00000000000003x12.000000000000002	0e0/0e0/0e0	344.77860051211445	0.00000020793266606351365	3460.4143236333207	0.000003460414323633321
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.2.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	false	false	5739.3123630707705	344.7732173210118	5394.539145749759	0.1092560672811862	0.04924739935120696	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	300	20.736884328580693	3000	97.78588743213251
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.5.solid	3	a
+RES	E	20.000000000000213x24.00000000000003x12.000000000000002	0e0/0e0/0e0	839.2452957985704	0.00000020393752051363047	3388.551979512958	0.000003388551979512958
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-0.5.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	false	false	5739.3123630707705	839.2304692484495	4900.081893822321	0.1092560672811862	0.08157074245385015	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	800	20.769207671683333	3000	97.78583696339793
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-1.solid	3	a
+RES	E	20.000000000000213x24.00000000000003x12.000000000000002	0e0/0e0/0e0	1604.3340659296823	0.0000001974897494957151	3271.8097245097765	0.000003271809724509777
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-1.solid	3	m
+R4	0e0,0e0,0e0,0e0,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	false	false	5739.3123630707705	1604.3000229057743	4135.012340164996	0.1092560672811862	0.12162119471840975	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	1600	20.809258123947895	3000	97.78583695949033
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-2.solid	3	a
+RES	E	20.000000000000213x24.00000000000003x12.000000000000002	0e0/0e0/0e0	2923.3982236906595	0.00000014254765147080277	3049.6814089933664	0.0000030496814089933665
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-2.solid	3	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	true	false	5739.3123630707705	2924.797513490767	2814.5148495800036	0.1092560672811862	22.538344801776	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	3000	177.09158597645757	3000	243.41205335359606
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-5.solid	3	a
+RES	E	20.000000000000213x24.00000000000003x12.000000000000002	0e0/0e0/0e0	5359.39822369066	0.00000017866700461707492	2449.681408993366	0.0000024496814089933663
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-1-5.solid	3	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge8/openedge1;flat2/open0/edge7/openedge4;flat37/open0/edge88/openedge0;flat0/open4/edge85/openedge37;flat2/open0/edge8/openedge4;flat3/open0/edge9/openedge3	true	false	5739.3123630707705	5394.038930009112	345.2734330616586	0.1092560672811862	93.54847227325187	20.687636929229484	false	false	true	true	0
+RES	A	20x24x12	6.808134382758661e-3/2.3954294542680387e-18/6.808134384794102e-3	10000	950.896135736557	2000	454.5536428437869
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.05.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	1110892.889576912	5738277443.979956	13082.405356504325	87674.3610414228	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/9.923213319340762e-12/3.93341329927873e-2	0	20699345.858099565	40000000	3244142.3508387883
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.05.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	1110892.889576912	5738277443.979956	13082.405356504325	87674.3610414228	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/9.923213319340762e-12/3.93341329927873e-2	0	20699345.858099565	40000000	3244142.3508387883
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.06.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	1287110.9388418198	5738101225.930691	13082.405356504325	93511.0274199932	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/5.028527612823534e-12/3.93341329927873e-2	0	20705186.205782253	40000000	2957473.2428392884
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.06.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	1287110.9388418198	5738101225.930691	13082.405356504325	93511.0274199932	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/5.028527612823534e-12/3.93341329927873e-2	0	20705186.205782253	40000000	2957473.2428392884
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.1.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	1994963.5763969421	5737393373.293136	13082.405356504325	108971.04608415802	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20720667.6429431	40000000	2358916.954948806
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.1.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	1994963.5763969421	5737393373.293136	13082.405356504325	108971.04608415802	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20720667.6429431	40000000	2358916.954948806
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.2.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	3757301.0554033914	5735631035.814129	13082.405356504325	129654.32690593254	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20741451.322968055	40000000	1807810.9683417338
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.2.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	3757301.0554033914	5735631035.814129	13082.405356504325	129654.32690593254	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20741451.322968055	40000000	1807810.9683417338
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.5.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	9043374.389855703	5730344962.479677	13082.405356504325	182661.63512350776	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20795161.42560792	40000000	1470509.056128205
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-0.5.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	9043374.389855703	5730344962.479677	13082.405356504325	182661.63512350776	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20795161.42560792	40000000	1470509.056128205
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-1.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	17806919.04806137	5721581417.821471	13082.405356504325	249990.4885360004	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/2.639344867219835e-15/3.93341329927873e-2	0	20865000.259100016	40000000	1306564.4727152109
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-1.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	17806919.04806137	5721581417.821471	13082.405356504325	249990.4885360004	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/2.639344867219835e-15/3.93341329927873e-2	0	20865000.259100016	40000000	1306564.4727152109
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-2.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	35262714.819675125	5704125622.049857	13082.405356504325	335704.26136207854	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20960753.9522445	40000000	1190878.7910312817
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-2.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	35262714.819675125	5704125622.049857	13082.405356504325	335704.26136207854	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	0	20960753.9522445	40000000	1190878.7910312817
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-5.solid	3	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	87529880.96867307	5651858455.90086	13082.405356504325	249271.49408853066	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	100000000	20944600.627199817	30000000	1084887.750286774
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalSoft-1-100-5.solid	3	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat3/open0/edge10/openedge2;flat2/open0/edge7/openedge5;flat114/open0/edge233/openedge0;flat0/open115/edge233/openedge0;flat2/open0/edge9/openedge5;flat3/open0/edge8/openedge3	true	false	5739388336.869533	87529880.96867307	5651858455.90086	13082.405356504325	249271.49408853066	20611663.130457878	false	false	true	true	0
+RES	A	2000x2400x1200	3.93341329509599e-2/6.2715633488854174e-18/3.93341329927873e-2	100000000	20944600.627199817	30000000	1084887.750286774
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-0.01-0.05.solid	3	a
+RES	E	0.2x0.24x0.2	0e0/0e0/0e0	0.006047565858181438	0.0000000000010140713111790096	0.27331856086264	0.00000000027331856086264
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-0.01-0.05.solid	3	m
+R4	0e0,0e0,0e0,-2.7755575615628914e-17,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	0.007530256173397654	0.006042731313564704	0.0014875248598329501	0.0000005736440248496482	0.00000605065277438601	0	false	false	true	true	0
+RES	A	0.2x0.24000000000000002x0.2	1.901745071970136e-4/0e0/1.9017450719701343e-4	0.006042807431771725	0.00000605065277438601	0.2732665897090658	0.0001752820299780238
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-0.01-0.06.solid	3	a
+RES	E	0.2x0.24x0.2	0e0/0e0/0e0	0.0066350436844040475	0.000000000000960450425455546	0.25886723465612893	0.00000000025886723465612897
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-0.01-0.06.solid	3	m
+R4	0e0,0e0,0e0,-2.7755575615628914e-17,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	0.007530256173397654	0.006629206214066941	0.0009010499593307131	0.0000005736440248496482	0.00028261889512167345	0	false	false	true	true	0
+RES	A	0.2x0.24000000000000002x0.2	1.901745071970136e-4/0e0/1.9017450719701343e-4	0.006631542245312027	0.00028261889512167345	0.26	0.004801041270569584
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.05.solid	3	a
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	90.71708294250597	7439.539090455144	0.5736440248496485	0.14727444997469702	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699253e-2	91	0.14727444997469702	3630	1.7528549458315241
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.05.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	90.71708294250597	7439.539090455144	0.5736440248496485	0.14727444997469702	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699253e-2	91	0.14727444997469702	3630	1.7528549458315241
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.06.solid	3	a
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	108.77775219147874	7421.478421206171	0.5736440248496485	0.1764841071571963	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699253e-2	109	0.1764841071571963	3630	1.7528817556216083
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.06.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	108.77775219147874	7421.478421206171	0.5736440248496485	0.1764841071571963	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699253e-2	109	0.1764841071571963	3630	1.7528817556216083
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.1.solid	3	a
+RES	E	20x24x20	0e0/0e0/0e0	180.83321473377327	0.0000013442127732363987	3622.9474799783547	0.000003622947479978355
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.1.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	180.7452334401387	7349.510939957511	0.5736440248496485	0.2925009954359227	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699253e-2	181	0.2925009954359227	3620	1.7528532923132494
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.2.solid	3	a
+RES	E	20x24x20	0e0/0e0/0e0	358.9206774883696	0.0000013363561478064652	3601.7731454931154	0.0000036017731454931158
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.2.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	358.74416786456436	7171.512005533085	0.5736440248496485	0.5768471781559023	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699257e-2	360	0.5768471781559023	3600	1.7528515233898376
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.5.solid	3	a
+RES	E	20x24x20	0e0/0e0/0e0	876.8970494349251	0.0000013130660326595132	3539.0041242741077	0.000003539004124274108
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-0.5.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	876.4517923169409	6653.804381080709	0.5736440248496485	1.3816694746870413	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699257e-2	880	1.3816694746870413	3540	1.7528010762648847
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-1.solid	3	a
+RES	E	20x24x20	0e0/0e0/0e0	1687.0352549829104	0.0000012751817112243125	3436.902363032062	0.000003436902363032062
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-1.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	1686.1322619750126	5844.123911422637	0.5736440248496485	2.56669723645856	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699257e-2	1680	2.56669723645856	3440	1.7528010724734095
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-2.solid	3	a
+RES	E	20x24x20	0e0/0e0/0e0	3116.4599123711077	0.0000012029100826401836	3242.1236185086327	0.000003242123618508633
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-2.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	3114.6099969824954	4415.6461764151545	0.5736440248496485	4.382920814618649	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699257e-2	3110	4.382920814618649	3240	1.7528010652452695
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-5.solid	3	a
+RES	E	20x24x20	0e0/0e0/0e0	6047.5658581814305	0.0000010140713111790096	2733.1856086264	0.0000027331856086264
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-1-5.solid	3	m
+R4	0e0,0e0,0e0,-3.552713678800501e-15,0e0,0e0	flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7530.25617339765	6042.731313564699	1487.5248598329508	0.5736440248496485	6.0506061701674705	0	false	false	true	true	0
+RES	A	20x24.000000000000004x20	1.9017450719699253e-2/0e0/1.9017450719699257e-2	6000	6.0506061701674705	2730	1.7528010463606403
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.05.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	911018.1069383075	7538710509.056579	12050.42192106877	31.129650588727316	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	911000	31.129650588727316	36441000	368.8830932857477
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.05.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	911018.1069383075	7538710509.056579	12050.42192106877	31.129650588727316	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	911000	31.129650588727316	36441000	368.8830932857477
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.06.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	1093213.435047634	7538528313.728469	12050.42192106877	37.33332660522492	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	1093200	37.33332660522492	36441000	369.1071293755896
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.06.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	1093213.435047634	7538528313.728469	12050.42192106877	37.33332660522492	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	1093200	37.33332660522492	36441000	369.1071293755896
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.1.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	1821967.101046664	7537799560.06247	12050.42192106877	62.11541473418696	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	1822000	62.11541473418696	36440000	368.8389298474461
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.1.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	1821967.101046664	7537799560.06247	12050.42192106877	62.11541473418696	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	1822000	62.11541473418696	36440000	368.8389298474461
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.2.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	3643657.759652734	7535977869.403864	12050.42192106877	124.08729121070269	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	3644000	124.08729121070269	36438000	368.88294703740934
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.2.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	3643657.759652734	7535977869.403864	12050.42192106877	124.08729121070269	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	3644000	124.08729121070269	36438000	368.88294703740934
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.5.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	9107071.269035606	7530514455.894482	12050.42192106877	309.7509587998871	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	9107000	309.7509587998871	36432000	368.340057731262
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-0.5.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	9107071.269035606	7530514455.894482	12050.42192106877	309.7509587998871	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	9107000	309.7509587998871	36432000	368.340057731262
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-1.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	18207233.36079022	7521414293.802727	12050.42192106877	618.9375745991439	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	18210000	618.9375745991439	36421000	368.3400167262751
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-1.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	18207233.36079022	7521414293.802727	12050.42192106877	618.9375745991439	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	18210000	618.9375745991439	36421000	368.3400167262751
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-2.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	36386839.43922081	7503234687.724297	12050.42192106877	1236.0240724675127	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	36390000	1236.0240724675127	36400000	368.3399369887372
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-2.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	36386839.43922081	7503234687.724297	12050.42192106877	1236.0240724675127	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	36390000	1236.0240724675127	36400000	368.3399369887372
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-5.solid	3	a
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	90760082.47576046	7448861444.687757	12050.42192106877	3077.0032535361233	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	90760000	3077.0032535361233	36336000	368.33969926829315
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/Turn-1-100-5.solid	3	m
+R4	0e0,0e0,0e0,-4.547473508864641e-13,0e0,0e0	flat2/open0/edge7/openedge3;flat0/open0/edge6/openedge2;flat497/open0/edge994/openedge0;flat0/open497/edge994/openedge0;flat0/open0/edge6/openedge2;flat0/open0/edge6/openedge2	true	false	7539621527.163517	90760082.47576046	7448861444.687757	12050.42192106877	3077.0032535361233	0	false	false	true	true	0
+RES	A	2000x2400.0000000000005x2000	3.995632360866277e-2/0e0/3.9956124044671436e-2	90760000	3077.0032535361233	36336000	368.33969926829315
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-0.01-0.05.solid	2	a
+R4	0e0,0e0,-1.3877787807814457e-17,-1.3877787807814457e-17,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	0.00491976736661982	0.004460966408120122	0.0004588009584996977	0.00000037859533068346333	0.0021714361471351002	0	true	true	true	true	0
+RES	A	0.2x0.24000000000000002x0.2	1.8504655125270626e-4/3.084109187542385e-5/1.8504655125270631e-4	0	0.0030987979966846705	0	0.08341255036135735
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-0.01-0.05.solid	2	m
+R4	0e0,0e0,-1.3877787807814457e-17,-1.3877787807814457e-17,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	0.00491976736661982	0.004460966408120122	0.0004588009584996977	0.00000037859533068346333	0.0021714361471351002	0	true	true	true	true	0
+RES	A	0.2x0.24000000000000002x0.2	1.8504655125270626e-4/3.084109187542385e-5/1.8504655125270631e-4	0	0.0030987979966846705	0	0.08341255036135735
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.05.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	76.49906219728058	4843.268304422534	0.37859533068346557	0.3428852488106414	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/5.63310100405076e-3/1.8504655125270927e-2	76	0.4356214337655985	3100	10.394664880712238
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.05.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	76.49906219728058	4843.268304422534	0.37859533068346557	0.3428852488106414	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/5.63310100405076e-3/1.8504655125270927e-2	76	0.4356214337655985	3100	10.394664880712238
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.06.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	98.44628271206913	4821.321083907746	0.37859533068346557	0.35184731593299795	0	false	false	false	false	0
+RES	ERR	The shell walls do not close. Change the thickness or choose another opening.
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.06.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	98.44628271206913	4821.321083907746	0.37859533068346557	0.35184731593299795	0	false	false	false	false	0
+RES	ERR	The shell walls do not close. Change the thickness or choose another opening.
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.1.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	152.21637309391926	4767.550993525895	0.37859533068346557	0.6058266833679071	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	150	0.9767714231877354	3000	13.33529826800801
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.1.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	152.21637309391926	4767.550993525895	0.37859533068346557	0.6058266833679071	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	150	0.9767714231877354	3000	13.33529826800801
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.2.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	301.3239586847252	4618.443407935089	0.37859533068346557	0.9800151475561704	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	300	2.4637941068354836	3000	19.096701065973406
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.2.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	301.3239586847252	4618.443407935089	0.37859533068346557	0.9800151475561704	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	300	2.4637941068354836	3000	19.096701065973406
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.5.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	730.8787141789213	4188.888652440893	0.37859533068346557	2.0951884076863374	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	700	11.36880690318204	2900	40.61164663022776
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-0.5.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	730.8787141789213	4188.888652440893	0.37859533068346557	2.0951884076863374	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	700	11.36880690318204	2900	40.61164663022776
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-1.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	1389.2811959735807	3530.4861706462334	0.37859533068346557	3.8161419974348822	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	1400	40.9106159794177	3000	77.59589302011186
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-1.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	1389.2811959735807	3530.4861706462334	0.37859533068346557	3.8161419974348822	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	1400	40.9106159794177	3000	77.59589302011186
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-2.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	2504.7874001109744	2414.97996650884	0.37859533068346557	28.260285978229263	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	3000	176.63818190616053	3000	163.57092208631013
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-2.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	2504.7874001109744	2414.97996650884	0.37859533068346557	28.260285978229263	0	false	false	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	3000	176.63818190616053	3000	163.57092208631013
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-5.solid	2	a
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	4527.771835385302	391.9955312345119	0.37859533068346557	487.08181650168285	0	true	true	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	0	1414.4436660512533	2000	484.17906184100843
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-1-5.solid	2	m
+R4	0e0,0e0,0e0,-1.7763568394002505e-15,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919.767366619814	4527.771835385302	391.9955312345119	0.37859533068346557	487.08181650168285	0	true	true	true	true	0
+RES	A	20x24x20	1.8504655125270924e-2/3.0841091875451593e-3/1.8504655125270927e-2	0	1414.4436660512533	2000	484.17906184100843
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.05.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	935491.0454840023	4918831875.574334	378595.33068346395	1145489.0382318944	0	false	false	true	true	0
+RES	A	2000x2400x2000	2.2533533868194922e2/2.4560275332145594e0/2.2533533900968416e2	0	1145498.31185039	0	5073926.135299157
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.05.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	935491.0454840023	4918831875.574334	378595.33068346395	1145489.0382318944	0	false	false	true	true	0
+RES	A	2000x2400x2000	2.2533533868194922e2/2.4560275332145594e0/2.2533533900968416e2	0	1145498.31185039	0	5073926.135299157
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.06.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	1089871.3786514194	4918677495.241166	378595.33068346395	1098998.6595756528	0	false	false	true	true	0
+RES	A	2000x2400x2000	2.2524976582192676e2/2.4728905513403046e0/2.252497672769124e2	0	1099012.0135862862	30000000	4252400.819669881
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.06.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	1089871.3786514194	4918677495.241166	378595.33068346395	1098998.6595756528	0	false	false	true	true	0
+RES	A	2000x2400x2000	2.2524976582192676e2/2.4728905513403046e0/2.252497672769124e2	0	1099012.0135862862	30000000	4252400.819669881
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.1.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	1707696.043466634	4918059670.576351	378595.33068346395	1032516.1324295511	0	false	false	true	true	0
+RES	A	2000x2400x2000	2.2491398604329697e2/2.4728905513280837e0/2.24913984299405e2	0	1032553.2269035331	30000000	2635759.3872135454
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.1.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	1707696.043466634	4918059670.576351	378595.33068346395	1032516.1324295511	0	false	false	true	true	0
+RES	A	2000x2400x2000	2.2491398604329697e2/2.4728905513280837e0/2.24913984299405e2	0	1032553.2269035331	30000000	2635759.3872135454
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.2.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	3251876.4827919747	4916515490.137026	378595.33068346395	661437.1036700527	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.8504655125272604e0/2.4728905513665658e0/1.3138840465426046e2	0	661585.4815659807	30000000	1400127.4601943353
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.2.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	3251876.4827919747	4916515490.137026	378595.33068346395	661437.1036700527	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.8504655125272604e0/2.4728905513665658e0/1.3138840465426046e2	0	661585.4815659807	30000000	1400127.4601943353
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.5.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	7877402.449319072	4911889964.170499	378595.33068346395	273374.42929463636	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/2.472890551328038e0/1.8504655125270846e0	8000000	274301.79114418593	30000000	627418.5854748503
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-0.5.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	7877402.449319072	4911889964.170499	378595.33068346395	273374.42929463636	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/2.472890551328038e0/1.8504655125270846e0	8000000	274301.79114418593	30000000	627418.5854748503
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-1.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	15560032.623123169	4904207333.996695	378595.33068346395	261818.38495619825	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/6.151179239588027e-1/1.8504655125270846e0	15000000	265527.8323543965	31000000	356549.82633313286
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-1.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	15560032.623123169	4904207333.996695	378595.33068346395	261818.38495619825	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/6.151179239588027e-1/1.8504655125270846e0	15000000	265527.8323543965	31000000	356549.82633313286
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-2.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	30867919.959204286	4888899446.660613	378595.33068346395	282025.1289102079	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/5.389017283350355e-1/1.8504655125270846e0	31000000	296862.91850300104	31000000	198073.064479681
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-2.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	30867919.959204286	4888899446.660613	378595.33068346395	282025.1289102079	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/5.389017283350355e-1/1.8504655125270846e0	31000000	296862.91850300104	31000000	198073.064479681
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-5.solid	2	a
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	76587652.50365973	4843179714.116158	378595.33068346395	317479.907080071	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/3.084109187545489e-1/1.8504655125270846e0	76000000	410216.09203502804	31000000	110797.3051990711
+DOC	/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/parts/range/LocalCone-1-100-5.solid	2	m
+R4	0e0,0e0,0e0,-2.2737367544323206e-13,0e0,0e0	flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0;flat72/open0/edge144/openedge0;flat0/open72/edge144/openedge0;flat0/open0/edge5/openedge0;flat0/open0/edge5/openedge0	true	false	4919767366.619818	76587652.50365973	4843179714.116158	378595.33068346395	317479.907080071	0	false	false	true	true	0
+RES	A	2000x2400x2000	1.850465512527085e0/3.084109187545489e-1/1.8504655125270846e0	76000000	410216.09203502804	31000000	110797.3051990711

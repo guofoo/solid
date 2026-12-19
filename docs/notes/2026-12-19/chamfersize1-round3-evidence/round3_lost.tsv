@@ -1,0 +1,21 @@
+group	label	edge_idx	size	f1_kind	f2_kind	max_rail_err	max_mid_gap	reason
+review_cb_facade	cyl_h10	0	2	cone	plane	3.437211312e-01	3.436094650e-02	mid_gap=3.436e-02; rail_err=3.437e-01
+review_cb_facade	cyl_hm10	0	2	cone	plane	1.954235150e-01	3.014699860e-02	mid_gap=3.015e-02; rail_err=1.954e-01
+review_cb_facade	cyl_h0	0	2	cone	plane	2.256702361e-01	3.098405028e-02	mid_gap=3.098e-02; rail_err=2.257e-01
+review_cb_facade	sphere_h10	0	2	sphere	plane	3.437211312e-01	3.436769130e-02	mid_gap=3.437e-02; rail_err=3.437e-01
+review_cb_facade	sphere_hm10	0	2	sphere	plane	1.954307557e-01	3.015254239e-02	mid_gap=3.015e-02; rail_err=1.954e-01
+review_cb_facade	torus_h5	0	2	plane	torus	8.540846114e-01	1.023580531e-01	mid_gap=1.024e-01; rail_err=8.541e-01
+review_cb_facade	torus_h5	1	2	torus	plane	8.540906299e-01	1.023462246e-01	mid_gap=1.023e-01; rail_err=8.541e-01
+review_cb_facade	bent_sweep_cap	0	1	bspline	plane	2.056427255e-02	2.524471439e-03	mid_gap=2.524e-03; rail_err=2.056e-02
+review_cb_facade	bent_sweep_cap	1	1	plane	bspline	5.520474825e-05	2.632171110e-03	mid_gap=2.632e-03; rail_err=5.520e-05
+review_cb_facade	bent_sweep_cap	2	1	plane	bspline	1.772202275e-02	2.250617621e-03	mid_gap=2.251e-03; rail_err=1.772e-02
+review_cb_facade	bent_sweep_cap	3	1	plane	bspline	5.520474825e-05	2.632171110e-03	mid_gap=2.632e-03; rail_err=5.520e-05
+review_cb_facade	loft_one_0.04	0	2	bspline	bspline	6.522504086e-05	1.846921780e-05	mid_gap=1.847e-05; rail_err=6.523e-05
+review_cb_facade	loft_one_0.01	0	2	bspline	bspline	3.700584124e-05	1.825058152e-05	mid_gap=1.825e-05; rail_err=3.701e-05
+review_cb_solid	cyl10.solid	0	2	cone	plane	3.437211312e-01	3.436094650e-02	mid_gap=3.436e-02; rail_err=3.437e-01
+review_cb_solid	cyl-10.solid	0	2	cone	plane	1.954235150e-01	3.014699860e-02	mid_gap=3.015e-02; rail_err=1.954e-01
+review_cb_solid	cyl0.solid	0	2	cone	plane	2.256702361e-01	3.098405028e-02	mid_gap=3.098e-02; rail_err=2.257e-01
+review_cb_solid	high0.0005.solid	0	2	bspline	bspline	5.000105263e-05	2.023014645e-09	rail_err=5.000e-05
+review_cb_solid	high0.001.solid	0	2	bspline	bspline	1.000051753e-04	1.918001757e-09	rail_err=1.000e-04
+review_cb_solid	high0.003.solid	0	2	bspline	bspline	3.000222672e-04	1.763185181e-09	rail_err=3.000e-04
+review_cb_solid	high0.01.solid	0	2	bspline	bspline	1.000250102e-03	1.958113671e-09	rail_err=1.000e-03

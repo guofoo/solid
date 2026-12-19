@@ -166,6 +166,44 @@ fn the_walk_reads_every_folder_of_tests() {
     assert!(!files.iter().any(|f| f.starts_with(root().join("vendor")) || f.starts_with(root().join("docs"))));
 }
 
+/// Only the exhaustive obstacle match may write a refused support.
+/// The tool's initial cue is shared with the picker and has no diagnosis.
+#[test]
+fn one_place_says_why_a_sketch_support_was_refused() {
+    let directory = root().join("app/src");
+    let maker = directory.join("finish/support.rs");
+    let support = std::fs::read_to_string(&maker).unwrap();
+    let start = support.find("pub(crate) fn words(").unwrap();
+    let end = start + support[start..].find("\n    }").unwrap();
+    let words = &support[start..end];
+    assert!(words.contains("match self {") && !words.contains("_ =>"));
+    // Every literal used by the match is also forbidden elsewhere, so
+    // additions to the obstacle list automatically extend the guard.
+    let phrases: Vec<_> = words.split('"').skip(1).step_by(2).filter(|s| s.len() > 10).collect();
+    assert!(!phrases.is_empty());
+    for file in rust_files().into_iter().filter(|p| p.starts_with(&directory)) {
+        let relative = file.strip_prefix(&directory).unwrap();
+        if relative.iter().any(|part| part == "tests" || part == "tests.rs")
+            || relative.to_string_lossy().ends_with("_tests.rs") { continue; }
+        let mut text = std::fs::read_to_string(&file).unwrap();
+        if file == maker { text.replace_range(start..end, ""); }
+        let code = without_comments(&text);
+        if file == maker {
+            assert!(!code.contains('"'), "a support diagnosis is written outside Obstacle::words");
+        }
+        if relative == Path::new("commands/picking.rs") {
+            for function in ["fn needs_picks(", "fn accept_sketch_support(", "fn feature_pick_command("] {
+                let body = code.split_once(function).unwrap().1.split_once("\n    }").unwrap().0;
+                assert!(!body.contains('"'), "{function} must pass the obstacle to the shared writer");
+            }
+        }
+        assert!(!code.contains(concat!("pick a flat face of ", "a part of its own")), "{}", file.display());
+        for phrase in &phrases {
+            assert!(!code.contains(phrase), "{} repeats {phrase:?}", file.display());
+        }
+    }
+}
+
 /// N-360, A: a typed field has one door, `App::commit_fields`, and every input that reaches it
 /// stops when it answers `FieldCommit::Refused`. Every call is in this table, by its file and the
 /// function it is in, with what the input does on Refused; a call whose answer is dropped (`let _`
@@ -299,6 +337,20 @@ fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+#[test]
+fn one_place_hands_events_to_the_widgets() {
+    let mut sites = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact = code.split_whitespace().collect::<String>();
+        for (at, _) in compact.match_indices("ui.handle_event(") {
+            let function = compact[..at].rsplit_once("fn").unwrap().1.split('(').next().unwrap();
+            sites.push((path.strip_prefix(root()).unwrap().to_owned(), function.to_owned()));
+        }
+    }
+    assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "dispatch_panel_event".to_owned())]);
+}
+
 /// N-382. One private maker, called on creation, by the checked transition
 /// and by the single fixture constructor. A second literal anywhere fails.
 #[test]
@@ -368,4 +420,50 @@ fn every_reader_of_a_tap_count_is_known() {
         ]
         .map(|(name, count)| (PathBuf::from(name), count))
     );
+}
+
+/// N-446 (`shellexact1`): `set_promote_loft_planes` flips a process-wide switch in the facade, so
+/// it may only be called from its own integration test file, behind a lock that restores it on
+/// drop (panic included). Never from production code or any other test.
+#[test]
+fn set_promote_loft_planes_stays_inside_its_locked_test_guard() {
+    const ALLOWED: &str = "crates/engine/tests/shellexact1.rs";
+    const SELF: &str = "app/src/tests/sources.rs";
+    let mut wrong = Vec::new();
+    let mut saw_allowed = false;
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
+        if file == SELF { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if !code.contains("set_promote_loft_planes") { continue; }
+        if file != ALLOWED {
+            wrong.push(format!("{file}: calls or mentions set_promote_loft_planes outside {ALLOWED}"));
+            continue;
+        }
+        saw_allowed = true;
+        // Every call in ALLOWED must live inside PromoteGuard::set (which locks PROMOTE_LOCK) or
+        // PromoteGuard's Drop impl (which restores the previous value).
+        let lines: Vec<&str> = code.lines().collect();
+        let mut in_set = false;
+        let mut in_drop = false;
+        for (line, statement) in statements(&code) {
+            if !statement.contains("set_promote_loft_planes(") { continue; }
+            let within = lines[..line].iter().rev().find_map(|l| {
+                let at = l.find("fn ")?;
+                Some(l[at + 3..].split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap().to_string())
+            }).unwrap_or_default();
+            match within.as_str() {
+                "set" => in_set = true,
+                "drop" => in_drop = true,
+                other => wrong.push(format!("{file}:{line}: set_promote_loft_planes called directly in {other}, outside PromoteGuard")),
+            }
+        }
+        if !in_set || !in_drop || !code.contains("PROMOTE_LOCK") || !code.contains("impl Drop for PromoteGuard") {
+            wrong.push(format!("{file}: PromoteGuard must hold PROMOTE_LOCK and restore set_promote_loft_planes in Drop"));
+        }
+    }
+    if !saw_allowed {
+        wrong.push(format!("{ALLOWED}: expected PromoteGuard calling set_promote_loft_planes"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

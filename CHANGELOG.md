@@ -34,7 +34,7 @@ says the same where its receipt of the creation had given a run. A radius edited
 afterwards that makes the feature fail gets the failure's own words on the bar
 (the width there and the radius it would need), and no run.
 
-**Where to read the rest of the status** (decision N-355)
+**Where to read the rest of the status** (decisions N-355, N-450)
 
 When the status bar runs out of room, it tells you which notices you can read
 in Properties and when to select another marked row in the tree. A Union of
@@ -50,14 +50,74 @@ A new Fillet or Chamfer gives its name once. At 760 points wide, the Chamfer
 on the part with three failed Fillets now leaves room to say what happened
 to all three.
 
+Sketch on Face now tells you what you picked. For example, if you click
+the wall of a cylinder, the bar says it is curved and asks for a flat face
+or a plane. You get the same explanation if you select the wall first.
+If a part changes while Solid rebuilds it, the bar asks you to pick again.
+If you need to show the part or roll forward, the bar tells you to
+press Sketch on Face again afterward.
+If a plane has lost its reference, the bar points you to Use Pick.
+A failed build still leaves the next pick on the bar. Long names give
+way in the middle so you can read the whole instruction.
+
+When a notice won’t fit and its row belongs to a hidden part, the bar names
+the part to show before you select the row. It also tells you when to leave
+a tool or read a notice already in Properties.
+
+Loft asks for the first section until you have picked one. Plane says two
+faces are not parallel when you first pick them.
+
+Fields show up to six decimal places. Type the displayed number over
+itself and press Return, Tab or click away to replace the more precise
+value with the number you typed. If you undo the typing in the field
+or erase what you added to get back to the original text, the stored
+value stays as it was, as long as you have not left the field in
+between. Backspace at the start and Delete at the end with nothing
+selected leave it alone too. Escape cancels the edit.
+A Hole on a cylinder stores From end and Angle to six decimal places.
+
+The bar gives the same spacing as the Linear Pattern field, even at
+0.000001 mm. Point coordinates and circle diameters in Properties agree
+with their fields. Measurements use three decimal places, or up to six
+when three would hide a small difference. Values smaller than 0.000001
+in either direction appear as zero.
+
+When a Circular Pattern reads 360 degrees, its creation and angle
+messages, tree caption and Properties say whether the copies run
+around a full circle or the sweep stops short with the last copy at
+its end. The bar shortens long names to make room for those words.
+The fields’ answers also distinguish full and partial turns, small
+drafts and cone shapes when rounding hides the difference.
+
 **Still open**
 
+- Directions shorten long names in the middle. Two hidden parts with
+  names alike at both ends can read alike there. Widen the tree to
+  read the full names before showing a part.
+- A Revolve Cut’s creation message can say “Cut 1 cuts 360 degrees
+  about Horizontal axis” without saying whether the turn is full.
+  A refused value can say “it stays 10” without saying which shape
+  that rounded number represents.
+- Bore spacings of 0.0001496 and 0.0001504 mm both read 0.00015 mm.
+  Check the count and notice to see how many holes were cut.
+- At the minimum width of 483 points, with two parts hidden and a
+  56-character part name, the last line can cut off the directions for
+  reading the remaining notices.
+- Hiding a part can make its notice disappear from the bar.
+- The bar can say “That face of Cone 1 is curved” until the exact
+  face name arrives.
+- If you select a failed Chamfer while Solid is rebuilding its inputs,
+  the bar can keep saying “Checking the input to Chamfer 1” after Properties
+  shows the failure. Select the row again to update the bar.
 - When you leave a sketch by starting a feature such as Extrude, the bar
   gives the feature’s instructions. Select the sketch to read its remaining
   degrees of freedom in Properties.
-- A marked row of a hidden part cannot be selected. Where the bar says to
-  select another marked row and that row's part is hidden, show the part
-  first. v0.34.5 does the same (review BL, decision N-369).
+- If you press Return for a 5.5 mm Fillet beside a 5 mm face, Solid refuses
+  the Fillet, puts the tool down and drops the edge. Pick the edge again
+  to try a smaller radius. Other refused features can also lose their picks.
+- Extrude on overlapping outlines and Hole at a sketch point off the part
+  can add a row that immediately fails. This happens whether you pick the
+  sketch point before or after pressing Hole. Undo removes the new row.
 - The edges of the run are not lit in the view before Return; only the picks are.
 - A feature put in earlier in the tree can make a later Fillet or Chamfer run
   further when the part is built again, and nothing says that it changed. Under
@@ -69,6 +129,19 @@ to all three.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
+- A field’s own Undo (Cmd-Z in the field) used after you have left the
+  field once brings back the rounded text the field showed before, and
+  leaving the field again writes it. A Circular Pattern’s Angle of
+  359.9999996, changed to 11 and undone that way, is saved as 360 and
+  the pattern closes: the reviewers’ part goes from 48000 to 72000 mm³.
+  The bar says “(full circle)” when it happens.
+- Messages about creating a feature shorten names to their first 14 and
+  last 6 characters even when the whole name would fit, and the cut can
+  fall inside an emoji.
+
+**Later**
+
+- Choose how many decimal places Solid displays.
 
 **Typing a size in a sketch keeps its constraints** (`rectsize1`, decisions N-352, N-358)
 
@@ -505,6 +578,58 @@ two flat end faces are its section caps, as before.
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
+
+**Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
+
+Removing or suppressing a Linear Pattern, a Circular Pattern or a Mirror no longer breaks a
+feature built on the original (rather than on a copy): a Chamfer, a Fillet, a sketch on a
+face and its projected edges, a Hole (flat, positioned from two edges, or on a cylinder),
+a Shell, an Extrude Up to Face, a reference Plane, or a second pattern or mirror on the
+original stays on the same face or edge and builds to the original's volume. Removing the
+outer repeat of a chained repeat (such as a Mirror of a Pattern) keeps features on the
+inner repeat's original and copies intact.
+
+Delete no longer asks whether to remove rows whose only picks are on the original; it takes
+the pattern or mirror directly, and still asks when a later row depends on a copy, naming
+only what is on copies. A part saved broken by an earlier build after removing a repeat
+alone builds again when opened, and Undo and Redo restore both states cleanly.
+
+**Still open** (features on the original)
+
+- Inserting a pattern or a mirror before a feature already made on its original still breaks
+  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
+  pick, which is not matched while the repeat is present).
+- A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
+  switched off, with its saved-pick notice.
+
+**A tapered straight-sided Loft's flat walls are exact planes** (`shellexact1`, decision N-446)
+
+A Shell on a tapered straight-sided Loft wrote its volume one to four units low in the
+third decimal place and its area high: the double-size flat Loft shelled to 4 mm with the
+top open wrote 40096.756 mm³ and 20765.723 mm² against 40096.758 and 20765.723 by hand
+(40096.7575 and 20765.7228), because the Loft kept its flat side walls as bilinear splines
+whose inner Shell corner trims bowed up to 3.1 × 10⁻⁶ mm off the straight edges. A Cut,
+Chamfer or Fillet across such a wall had the same drift. The Loft now puts every flat face
+onto its exact plane (on a copy, keeping the Loft intact if any face does not go), so the
+double-size Shell writes 40096.758 mm³ and 20765.723 mm², its Cut across a wall writes
+82053.333 mm³ and 14212.99 mm², and the Shell draws with 28 triangles instead of 7,264
+(12 instead of 5,236 for the Loft alone). The displayed-digits check also no longer treats
+a flat face as exact unless the kernel holds it as a plane: any non-plane flat face still
+seen by a later operation counts its area and the measured gap between its UV trim curves
+and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
+
+**Still open** (`shellexact1`)
+
+- A Shell of a tapered rectangular Loft with only the bottom face open, or both top and
+  bottom open, is still refused by the exact offsetter ("the exact kernel could not offset
+  the shell walls inward by 4 mm") and falls back to triangles.
+- A flat face kept as a non-plane surface by some other operation (not a Loft) is held
+  honest by coarsening its displayed digits rather than promoted onto a plane.
+- The gap between such a face's trim curves and its edges is measured at samples along
+  the edge. A trim that strays between two samples can be counted smaller than it is:
+  three trims built by hand in review were counted at 5 × 10⁻⁶ mm where the gap is
+  9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
+  N-491).
 
 **A late answer keeps its own reason, and a finished exact body is not thrown away** (`timeoutmask1`, decision N-475)
 

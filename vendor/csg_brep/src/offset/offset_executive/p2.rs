@@ -1838,7 +1838,7 @@ fn merge_sheet_side_walls(
 ///
 /// `SM_ERR_NULL_POINTER` for a face without surface; those of the planarity test, the
 /// normal, the unitizations, the box, `MakeNurb` and `ReplaceSurface`.
-fn put_planar_face_on_its_plane(
+pub fn put_planar_face_on_its_plane(
     kernel: &mut Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -1947,6 +1947,37 @@ fn put_planar_face_on_its_plane(
         }
         Ok(())
     })
+}
+
+/// Calls [`put_planar_face_on_its_plane`] on `b` with local notification stores and
+/// editing enabled for the call.
+pub fn put_planar_face_on_its_plane_simple(
+    kernel: &mut Kernel,
+    b: &mut Brep,
+    f: FaceId,
+    delete_seams: bool,
+) -> Result<()> {
+    let mut records = attributes::simple_records(b);
+    let mut store = AttributeStore::default();
+    let mut notifications = OffsetNotifications {
+        records: &mut records,
+        attributes: &mut store,
+        original_key_of: &attributes::original_key,
+        result_key_of: &attributes::original_key,
+        original_curve_ref: &attributes::original_curve,
+        result_curve_ref: &attributes::original_curve,
+        boolean_source_lists: &attributes::source_lists,
+        result_brep: ObjectRef {
+            type_code: 0,
+            key: b.key(),
+        },
+        merge_identities: None,
+    };
+    let editing = b.editing_enabled();
+    b.set_editing_enabled(true);
+    let result = put_planar_face_on_its_plane(kernel, b, f, delete_seams, &mut notifications);
+    b.set_editing_enabled(editing);
+    result
 }
 
 fn check_shell_radius(radius: f64, tolerance: f64) -> Result<()> {

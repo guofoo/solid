@@ -251,12 +251,12 @@ impl App {
 
     /// A Properties field of the editor's sketch whose typed text is in hand (not what it shows
     /// from the document) while the gate is closed (N-348).
-    pub(crate) fn field_in_hand(&self, cx: &Cx) -> Option<(LiveId, fields::Field)> {
+    pub(crate) fn field_in_hand(&self, _cx: &Cx) -> Option<(LiveId, fields::Field)> {
         let e = self.s.editor.as_ref()?;
         self.s.unchecked_editor()?;
         self.s.props_item?;
         self.s.shown_fields.iter()
-            .find(|(key, field, shown)| Input::Field(*field).edits(e) && self.ui.text_input(cx, &[*key]).text() != *shown)
+            .find(|(key, field, _)| Input::Field(*field).edits(e) && self.s.panel_text.edited(*key))
             .map(|(key, field, _)| (*key, *field))
     }
 
@@ -298,10 +298,11 @@ impl App {
     /// The door's verdict for an exit taken out of its field (N-366): held for the queue, or
     /// replayed from it. A typed exit refused while the gate is closed goes back into its field,
     /// with the focus and the bar's sentence (`refuse_field`). True when refused.
-    pub(crate) fn refuse_typed_exit(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field, exit: &fields::FieldExit, shown: &str) -> bool {
+    pub(crate) fn refuse_typed_exit(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field, exit: &fields::FieldExit) -> bool {
         let (fields::FieldExit::Return(text) | fields::FieldExit::Blur(text)) = exit else { return false };
-        if text == shown || self.s.edit_refusal(Input::Field(field)).is_none() { return false; }
+        if self.s.edit_refusal(Input::Field(field)).is_none() { return false; }
         self.ui.text_input(cx, &[key]).set_text(cx, text);
+        self.s.panel_text.touch(key);
         self.refuse_field(cx, key, field)
     }
 

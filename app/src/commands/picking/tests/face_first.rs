@@ -5,7 +5,18 @@ use solid_model::{PlaneSupport, ReferencePlane};
 
 const PRESS: Command = Command::Finish(Finish::SketchOnFace);
 const CUE: &str = "Click a flat face or a plane to start a sketch on it.";
-const NEED: &str = "To sketch on a face, pick a flat face of a part of its own";
+fn refusal(click: Click) -> String {
+    match click {
+        Round => format!("The wall of Hole 1 is curved. {CUE}"),
+        Edge => "You picked Box 1 edge (front / right). Click inside a flat face.".into(),
+        Nested => "Box 1 is not displayed separately. Click a face on the displayed part.".into(),
+        Body => format!("You clicked the Hole 1 row. {CUE}"),
+        Heading => format!("Part 1 is a heading. {CUE}"),
+        Empty => format!("No face here. {CUE}"),
+        Flat | PlaneView | PlaneRow => unreachable!(),
+    }
+}
+
 const CANCEL: &str = "Sketch on Face cancelled";
 
 #[derive(Debug, Clone, Copy)]
@@ -217,7 +228,7 @@ fn clicks_by_exits() {
             // so each other exit must get there before that click.
             if !valid {
                 scene.click(&mut cx, &mut app, click);
-                let reason = if matches!(click, Nested) { "Pick a visible part of its own" } else { NEED };
+                let reason = refusal(click);
                 assert_eq!(words(&cx, &app), reason, "{cell}");
                 assert!(app.s.feature_pick.is_some() && app.ui.button(&cx, ids!(sketch_on_face)).open(), "{cell}");
             }
@@ -328,7 +339,7 @@ fn refused_selections_survive_escape_and_the_next_command_reads_them() {
         assert!(!app.s.inputs().rows().is_empty());
         for exit in [None, Some(Command::Undo)] {
             app.command(&mut cx, PRESS);
-            assert_eq!(words(&cx, &app), CUE);
+            assert_eq!(words(&cx, &app), refusal(selection));
             scene.click(&mut cx, &mut app, Empty);
             scene.click(&mut cx, &mut app, Round);
             assert_eq!(snapshot(&app), before);

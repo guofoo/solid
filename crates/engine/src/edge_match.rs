@@ -56,6 +56,9 @@ impl Makers {
         let mut shapes: std::collections::BTreeMap<u64, Vec<Vec<u32>>> = Default::default();
         for tag in tags {
             made.insert((tag.item, None));
+            for &(repeat, _) in tag.hole_instances.iter().flatten() {
+                made.insert((repeat, None));
+            }
             for (curve, _) in tag.curves.iter().chain(tag.loops.iter().flatten()) {
                 made.insert((tag.item, Some(*curve)));
             }
@@ -126,6 +129,11 @@ impl Makers {
             && at_end.is_none_or(|stands| stands(g)))
     }
 
+    /// Whether item `id` is present in this body's recipe (not deleted, suppressed, or omitted).
+    pub(crate) fn has_item(&self, id: u64) -> bool {
+        self.0.contains(&(id, None))
+    }
+
     /// Whether the feature that named this face still makes it.
     pub fn makes(&self, face: &SurfaceName) -> bool {
         self.0.contains(&(face.item, face.curve))
@@ -181,9 +189,10 @@ pub(crate) struct Context<'a> {
 
 
 /// The ends are the stored ends exactly (a name stored without ends takes any).
+/// Always passes `(body, saved)` to `cx.same`.
 fn same_ends(cx: &Context, stored: &PickName, now: &PickName) -> bool {
     stored.ends.is_empty() || stored.ends.len() == now.ends.len()
-        && stored.ends.iter().zip(&now.ends).all(|(a, b)| (cx.same)(a, b))
+        && stored.ends.iter().zip(&now.ends).all(|(a, b)| (cx.same)(b, a))
 }
 
 /// Two pieces apart by less than this are not told apart by where the edge last was.

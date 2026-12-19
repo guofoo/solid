@@ -40,6 +40,7 @@ script_mod! {
                     max_lines: 1 text_overflow: TextOverflow.Ellipsis}
             }
         }
+        construction := Label{visible: false width: Fit height: Fit draw_text.color: #x46556a}
         notice_mark := Label{visible: false width: Fit height: Fit text: "(notice)" draw_text.color: #x884210}
         }
         View{width: Fill height: Fit padding: Inset{left: 50 right: 6}
@@ -74,6 +75,8 @@ pub struct ObjectRow {
     pub id: u64,
     pub name: String,
     pub notice: bool,
+    /// The construction beside the caption, independent of the selectable name.
+    pub construction: &'static str,
     pub build_note: Option<&'static str>,
     pub depth: usize,
     pub heading: bool,
@@ -129,6 +132,9 @@ impl Widget for ObjectList {
                     let note = item.label(cx, ids!(build_note));
                     note.set_text(cx, row.build_note.unwrap_or_default());
                     note.set_visible(cx, row.build_note.is_some());
+                    let construction = item.label(cx, ids!(construction));
+                    construction.set_text(cx, row.construction);
+                    construction.set_visible(cx, !row.construction.is_empty());
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     let mut name = item.button(cx, ids!(name));

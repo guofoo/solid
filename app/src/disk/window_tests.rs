@@ -341,7 +341,7 @@ fn overwrite_and_save_copy_include_the_property_still_being_edited() {
             press(&mut cx, &mut app, ids!(conflict_save_as));
             app.ui.text_input(&cx, ids!(conflict_name)).set_text(&mut cx, &copy_path.to_string_lossy());
         }
-        app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "71");
+        app.type_into_field(&app.ui.text_input(&cx, ids!(param0)), &mut cx, "71");
         press(&mut cx, &mut app, if copy { ids!(save_copy) } else { ids!(overwrite_file) });
         wait_for_file(&mut cx, &mut app);
         let saved = Document::open(if copy { &copy_path } else { &path }).unwrap();

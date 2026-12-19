@@ -1,0 +1,9 @@
+noop No outline selected [('sketch_size', ''), ('name', 'Sketch 1')]
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/existing.py", line 8, in <module>
+    w.clickfield(k);w.replace(k,'4')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/fu.py", line 53, in clickfield
+    x, y, a, b = self.field(k)['bounds']
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/fu.py", line 46, in field
+    return next(n for n in self.fields() if n['path'].endswith('.' + k))
+StopIteration

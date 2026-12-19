@@ -1,0 +1,168 @@
+doc	box-2-shell.solid	[]
+row	box-2-shell.solid	2	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-shell.solid	2	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+bytes	box-2-shell.solid	true	true
+doc	box-2-round.solid	[]
+row	box-2-round.solid	3	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-round.solid	3	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-round.solid	3	3	Fillet 1	false	None	None	true	6221.579647751	6556.411500824	None	0
+bytes	box-2-round.solid	true	true
+doc	box-2-bevel.solid	[]
+row	box-2-bevel.solid	3	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-bevel.solid	3	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-bevel.solid	3	3	Chamfer 1	false	None	None	true	6229.000000000	6551.769552622	None	0
+bytes	box-2-bevel.solid	true	true
+doc	box-2-hole.solid	[]
+row	box-2-hole.solid	3	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-hole.solid	3	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-hole.solid	3	3	Hole 1	false	None	None	true	6203.433629386	6580.566370614	None	0
+bytes	box-2-hole.solid	true	true
+doc	box-2-cut.solid	[]
+row	box-2-cut.solid	5	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-cut.solid	5	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-cut.solid	5	4	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+row	box-2-cut.solid	5	5	Cut 1	false	None	None	true	6200.000000000	6584.000000000	None	0
+bytes	box-2-cut.solid	true	true
+doc	box-2-sketch.solid	[]
+row	box-2-sketch.solid	2	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-sketch.solid	2	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-sketch.solid	4	4	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+bytes	box-2-sketch.solid	true	true
+doc	box-2-pattern.solid	[]
+row	box-2-pattern.solid	4	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-pattern.solid	4	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-pattern.solid	4	3	Hole 1	false	None	None	true	6203.433629386	6580.566370614	None	0
+row	box-2-pattern.solid	4	4	Linear Pattern 1	false	None	None	true	18610.300888160	19741.699111843	None	0
+bytes	box-2-pattern.solid	true	true
+doc	box-2-mirror.solid	[]
+row	box-2-mirror.solid	4	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-2-mirror.solid	4	2	Shell 1	false	None	None	true	6216.000000000	6568.000000000	None	0
+row	box-2-mirror.solid	4	3	Hole 1	false	None	None	true	6203.433629386	6580.566370614	None	0
+row	box-2-mirror.solid	4	4	Mirror 1	false	None	None	true	12406.867258773	13161.132741229	None	0
+bytes	box-2-mirror.solid	true	true
+doc	box-3-shell.solid	[]
+row	box-3-shell.solid	2	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-shell.solid	2	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+bytes	box-3-shell.solid	true	true
+doc	box-3-round.solid	[]
+row	box-3-round.solid	3	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-round.solid	3	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-round.solid	3	3	Fillet 1	false	None	None	true	4854.008851425	5187.982297150	None	0
+bytes	box-3-round.solid	true	true
+doc	box-3-bevel.solid	[]
+row	box-3-bevel.solid	3	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-bevel.solid	3	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-bevel.solid	3	3	Chamfer 1	false	None	None	true	4862.000000000	5183.597979746	None	0
+bytes	box-3-bevel.solid	true	true
+doc	box-3-hole.solid	[]
+row	box-3-hole.solid	3	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-hole.solid	3	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-hole.solid	3	3	Hole 1	false	None	None	true	4835.433629386	5212.566370614	None	0
+bytes	box-3-hole.solid	true	true
+doc	box-3-cut.solid	[]
+row	box-3-cut.solid	5	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-cut.solid	5	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-cut.solid	5	4	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+row	box-3-cut.solid	5	5	Cut 1	false	None	None	true	4832.000000000	5216.000000000	None	0
+bytes	box-3-cut.solid	true	true
+doc	box-3-sketch.solid	[]
+row	box-3-sketch.solid	2	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-sketch.solid	2	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-sketch.solid	4	4	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+bytes	box-3-sketch.solid	true	true
+doc	box-3-pattern.solid	[]
+row	box-3-pattern.solid	4	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-pattern.solid	4	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-pattern.solid	4	3	Hole 1	false	None	None	true	4835.433629386	5212.566370614	None	0
+row	box-3-pattern.solid	4	4	Linear Pattern 1	false	None	None	true	14506.300888160	15637.699111843	None	0
+bytes	box-3-pattern.solid	true	true
+doc	box-3-mirror.solid	[]
+row	box-3-mirror.solid	4	1	Box 1	false	None	None	true	24000.000000000	5200.000000000	None	0
+row	box-3-mirror.solid	4	2	Shell 1	false	None	None	true	4848.000000000	5200.000000000	None	0
+row	box-3-mirror.solid	4	3	Hole 1	false	None	None	true	4835.433629386	5212.566370614	None	0
+row	box-3-mirror.solid	4	4	Mirror 1	false	None	None	true	9670.867258773	10425.132741229	None	0
+bytes	box-3-mirror.solid	true	true
+doc	loft-2-shell.solid	[]
+row	loft-2-shell.solid	5	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-shell.solid	5	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+bytes	loft-2-shell.solid	true	true
+doc	loft-2-round.solid	[]
+row	loft-2-round.solid	6	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-round.solid	6	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-round.solid	6	6	Fillet 1	false	None	None	false	6221.602901668	6556.398082122	None	0
+bytes	loft-2-round.solid	true	true
+doc	loft-2-bevel.solid	[]
+row	loft-2-bevel.solid	6	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-bevel.solid	6	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-bevel.solid	6	6	Chamfer 1	false	None	None	false	6229.000000000	6551.769552622	None	0
+bytes	loft-2-bevel.solid	true	true
+doc	loft-2-hole.solid	[]
+row	loft-2-hole.solid	6	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-hole.solid	6	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-hole.solid	6	6	Hole 1	false	None	None	false	6203.449573044	6580.562383561	None	0
+bytes	loft-2-hole.solid	true	true
+doc	loft-2-cut.solid	[]
+row	loft-2-cut.solid	8	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-cut.solid	8	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-cut.solid	8	7	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+row	loft-2-cut.solid	8	8	Cut 1	false	None	None	false	6200.000000000	6584.000000000	None	0
+bytes	loft-2-cut.solid	true	true
+doc	loft-2-sketch.solid	[]
+row	loft-2-sketch.solid	5	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-sketch.solid	5	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-sketch.solid	7	7	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+bytes	loft-2-sketch.solid	true	true
+doc	loft-2-pattern.solid	[]
+row	loft-2-pattern.solid	7	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-pattern.solid	7	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-pattern.solid	7	6	Hole 1	false	None	None	false	6203.449573044	6580.562383561	None	0
+row	loft-2-pattern.solid	7	7	Linear Pattern 1	false	None	None	false	18610.348719133	19741.687150684	None	0
+bytes	loft-2-pattern.solid	true	true
+doc	loft-2-mirror.solid	[]
+row	loft-2-mirror.solid	7	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-2-mirror.solid	7	5	Shell 1	false	None	None	false	6216.000000000	6568.000000000	None	0
+row	loft-2-mirror.solid	7	6	Hole 1	false	None	None	false	6203.449573044	6580.562383561	None	0
+row	loft-2-mirror.solid	7	7	Mirror 1	false	None	None	false	12406.899146089	13161.124767122	None	0
+bytes	loft-2-mirror.solid	true	true
+doc	loft-3-shell.solid	[]
+row	loft-3-shell.solid	5	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-shell.solid	5	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+bytes	loft-3-shell.solid	true	true
+doc	loft-3-round.solid	[]
+row	loft-3-round.solid	6	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-round.solid	6	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-round.solid	6	6	Fillet 1	false	None	None	false	4854.033894104	5187.969772601	None	0
+bytes	loft-3-round.solid	true	true
+doc	loft-3-bevel.solid	[]
+row	loft-3-bevel.solid	6	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-bevel.solid	6	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-bevel.solid	6	6	Chamfer 1	false	None	None	false	4862.000000000	5183.597979746	None	0
+bytes	loft-3-bevel.solid	true	true
+doc	loft-3-hole.solid	[]
+row	loft-3-hole.solid	6	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-hole.solid	6	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-hole.solid	6	6	Hole 1	false	None	None	false	4835.449573044	5212.562383561	None	0
+bytes	loft-3-hole.solid	true	true
+doc	loft-3-cut.solid	[]
+row	loft-3-cut.solid	8	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-cut.solid	8	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-cut.solid	8	7	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+row	loft-3-cut.solid	8	8	Cut 1	false	None	None	false	4832.000000000	5216.000000000	None	0
+bytes	loft-3-cut.solid	true	true
+doc	loft-3-sketch.solid	[]
+row	loft-3-sketch.solid	5	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-sketch.solid	5	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-sketch.solid	7	7	Extrude 1	false	None	None	true	16.000000000	48.000000000	None	0
+bytes	loft-3-sketch.solid	true	true
+doc	loft-3-pattern.solid	[]
+row	loft-3-pattern.solid	7	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-pattern.solid	7	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-pattern.solid	7	6	Hole 1	false	None	None	false	4835.449573044	5212.562383561	None	0
+row	loft-3-pattern.solid	7	7	Linear Pattern 1	false	None	None	false	14506.348719133	15637.687150684	None	0
+bytes	loft-3-pattern.solid	true	true
+doc	loft-3-mirror.solid	[]
+row	loft-3-mirror.solid	7	4	Loft 1	false	None	None	false	24000.000000000	5200.000000000	None	0
+row	loft-3-mirror.solid	7	5	Shell 1	false	None	None	false	4848.000000000	5200.000000000	None	0
+row	loft-3-mirror.solid	7	6	Hole 1	false	None	None	false	4835.449573044	5212.562383561	None	0
+row	loft-3-mirror.solid	7	7	Mirror 1	false	None	None	false	9670.899146089	10425.124767122	None	0
+bytes	loft-3-mirror.solid	true	true

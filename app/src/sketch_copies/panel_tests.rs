@@ -264,7 +264,7 @@ fn refreshing_an_edited_sketch_row_keeps_its_focused_count_and_updates_spacing()
     let count = app.ui.text_input(&cx, ids!(copy_count));
     assert_eq!(count.text(), "3");
     count.set_key_focus(&mut cx);
-    count.set_text(&mut cx, "2 + 3");
+    app.type_into_field(&count, &mut cx, "2 + 3");
     let member = features::sketch(&app.s.doc, sketch).unwrap()
         .pattern_for_member(SketchPatternMember::Curve(1)).unwrap().id();
     app.s.doc.edit_sketch_pattern_members(sketch, member, SketchPatternLayout::Row {
