@@ -1,0 +1,14 @@
+
+#[test]
+fn inspect_sample_start() {
+    for line in std::fs::read_to_string(format!("{}/cases",std::env::var("REVIEW").unwrap())).unwrap().lines(){
+        let name=line.split_whitespace().next().unwrap();
+        if !(name.starts_with("R30_0_4") || name.starts_with("R30_8_4") || name.starts_with("fifth")){continue;}
+        let mut pts=line.split_whitespace().skip(6).map(|a| a.parse::<f64>().unwrap());
+        let [a,b]=[0,1].map(|_|(0..pts.next().unwrap() as usize).map(|_|[pts.next().unwrap(),pts.next().unwrap()]).collect::<Vec<_>>());
+        let (l,r)=(start_right_of_centroid(&a),start_right_of_centroid(&b));
+        let j=corner_join(&l,&perimeter_fractions(&l),&r,&perimeter_fractions(&r));
+        let w=joined_rings(&[a.clone(),b.clone()],&[true,true],&[0.,25.],&||false).unwrap();
+        eprintln!("DIAG {name} input {} {} after {} {} map={} ring={} bands={:?} seam={:?}",corners(&a).len(),corners(&b).len(),corners(&l).len(),corners(&r).len(),j.is_some(),w.rings[0].len(),w.least_bands,r[0]);
+    }
+}
