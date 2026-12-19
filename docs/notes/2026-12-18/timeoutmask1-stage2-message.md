@@ -107,6 +107,12 @@ Keep `progress.md` and the tables in your report folder; commit as you
 go; write nowhere else outside the worktree; do not end a turn while a
 command of yours runs. Never a bare `patch`; never `kill` or `pkill`.
 
+**Run every command in the foreground and wait for it in the same turn.**
+A cargo run started as a background task and then "waited for" ends your
+whole run and stops the task (it happened to another engineer tonight). A
+long run is one foreground command with its output sent to a file in
+your report folder; read the file's last lines when it returns.
+
 ## Hand back
 
 `report2.md` in your report folder and your last message the same text:
