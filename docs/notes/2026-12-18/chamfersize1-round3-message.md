@@ -130,6 +130,12 @@ of yours runs. The app's binary has no `--help`: a bare `solid`,
 screen; hidden private windows only, each ended with the remote client's
 `quit`. Never a bare `patch`; never `kill` or `pkill`.
 
+**Run every command in the foreground and wait for it in the same turn.**
+A cargo run started as a background task and then "waited for" ends your
+whole run and stops the task (it happened to another engineer on 18
+December). A long run is one foreground command with its output sent to
+a file in your report folder; read the file's last lines when it returns.
+
 ## Hand back
 
 `report4.md` in your report folder and your last message the same text:

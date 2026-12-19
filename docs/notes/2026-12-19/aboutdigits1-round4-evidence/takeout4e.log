@@ -1,0 +1,31 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/aboutdigits1-r4/copy/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.20s
+     Running unittests src/lib.rs (target/release/build/solid-engine/b39f21bddda84b45/out/solid_engine-b39f21bddda84b45)
+
+running 1 test
+test shell::seams::closure_is_asked_of_the_kept_triangles ... FAILED
+
+failures:
+
+---- shell::seams::closure_is_asked_of_the_kept_triangles stdout ----
+
+thread 'shell::seams::closure_is_asked_of_the_kept_triangles' (298328399) panicked at crates/engine/src/shell/seams.rs:215:5:
+closed with collapsed triangles at 0.01: closed false
+T with collapsed triangles at 0.01: closed false
+closed with collapsed triangles at 1: closed false
+T with collapsed triangles at 1: closed false
+closed with collapsed triangles at 100: closed false
+T with collapsed triangles at 100: closed false
+closed with collapsed triangles at 1000: closed false
+T with collapsed triangles at 1000: closed false
+closed with collapsed triangles at 4000: closed false
+T with collapsed triangles at 4000: closed false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shell::seams::closure_is_asked_of_the_kept_triangles
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

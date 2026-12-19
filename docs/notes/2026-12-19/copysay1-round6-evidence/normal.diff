@@ -1,0 +1,39 @@
+diff --git a/crates/model/src/document.rs b/crates/model/src/document.rs
+index 7475ac20..a012a81b 100644
+--- a/crates/model/src/document.rs
++++ b/crates/model/src/document.rs
+@@ -840,6 +840,24 @@ impl Document {
+         });
+     }
+ 
++    /// A mirror can turn the generating face's bottom into the picked top.
++    /// Use the attached sketch's plane as in its heading. A reference plane
++    /// keeps each support normal in the generating item's coordinates.
++    fn support_face_up(&self, item: &Item, slot: usize, pick: &solid_engine::PickName) -> Option<f64> {
++        match &item.kind {
++            Kind::Sketch(sketch) if slot == 0 && sketch.attachment.is_some() => {
++                Some(solid_engine::placed_plane_axes(self.world_matrix(item.id), sketch.plane).2[1])
++            }
++            Kind::Plane(plane) => {
++                let normal = plane.support.faces().get(slot)?.grid.normal;
++                let owner = self.item(pick.faces.first()?.item)?;
++                let [x, y, z, _] = self.world_matrix(owner.id)[1];
++                Some(x * normal[0] + y * normal[1] + z * normal[2])
++            }
++            _ => None,
++        }
++    }
++
+     /// Each loss adds to the same pick, including a loss after another
+     /// owner has gone (N-410). Keep the last sentence for earlier readers.
+     fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
+@@ -866,7 +884,8 @@ impl Document {
+                 }
+                 let Some(mut name) = changed else { continue };
+                 if !slots.is_empty() {
+-                    let words = self.words_from_rows(&name, None, Some(removed));
++                    let up = self.support_face_up(&self.items[at], slot, &name);
++                    let words = self.words_from_rows(&name, up, Some(removed));
+                     if let Some(words) = words { name.description = words; }
+                 }
+                 self.items[at].pick_names[slot] = Some(name);

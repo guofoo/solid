@@ -1,0 +1,25 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.46s
+     Running tests/repeatin1.rs (target/release/build/solid-model/df374aa6f7cec5dd/out/repeatin1-df374aa6f7cec5dd)
+
+running 1 test
+test drafted_extrude_t5_has_origin_reports_could_not_verify ... FAILED
+
+failures:
+
+---- drafted_extrude_t5_has_origin_reports_could_not_verify stdout ----
+
+thread 'drafted_extrude_t5_has_origin_reports_could_not_verify' (298564134) panicked at crates/model/tests/repeatin1.rs:1521:5:
+assertion `left == right` failed
+  left: "Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement."
+ right: "Chamfer 1: could not verify Extrude 1 edge (Line 2 / end) on its input."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    drafted_extrude_t5_has_origin_reports_could_not_verify
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test repeatin1`

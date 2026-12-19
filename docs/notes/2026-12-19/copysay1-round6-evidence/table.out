@@ -1,0 +1,33 @@
+true 54 checks, mismatches by body state, record presence, displayed, notice [0, 0, 0, 0]
+false 468 checks, mismatches by body state, record presence, displayed, notice [0, 0, 468, 468]
+measured 90 rows
+main_settled top removed the top of Box 1, the copy of Mirror 1 Sketch on the top of Box 1 Sketch 1: the bottom of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled top reopen the top of Box 1, the copy of Mirror 1 Sketch on the top of Box 1 Sketch 1: the bottom of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled bottom removed the bottom of Box 1, the copy of Mirror 1 Sketch on the bottom of Box 1 Sketch 1: the top of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled bottom reopen the bottom of Box 1, the copy of Mirror 1 Sketch on the bottom of Box 1 Sketch 1: the top of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled linear removed the top of Box 1, copy 2 of Linear Pattern 1 Sketch on the top of Box 1 Sketch 1: the top of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled linear reopen the top of Box 1, copy 2 of Linear Pattern 1 Sketch on the top of Box 1 Sketch 1: the top of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled plain removed the top of Box 1 Sketch on the top of Box 1 
+main_settled plain reopen the top of Box 1 Sketch on the top of Box 1 
+main_settled plane removed the top of Box 1, the copy of Mirror 1 Reference plane Plane 1: the bottom of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+main_settled plane reopen the top of Box 1, the copy of Mirror 1 Reference plane Plane 1: the bottom of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled top removed the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1 (removed) Sketch 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled top reopen the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1 (removed) Sketch 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled bottom removed the top of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1 (removed) Sketch 1: the top of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled bottom reopen the top of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1 (removed) Sketch 1: the top of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled linear removed the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch 1: the top of Box 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled linear reopen the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch 1: the top of Box 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled plain removed the top of Box 1 Sketch on the top of Box 1 
+head_settled plain reopen the top of Box 1 Sketch on the top of Box 1 
+head_settled plane removed the bottom of Box 1, the copy of Mirror 1 (removed) Reference plane Plane 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+head_settled plane reopen the bottom of Box 1, the copy of Mirror 1 (removed) Reference plane Plane 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled top removed the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1, the copy of Mirror 1 (removed) Sketch 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled top reopen the bottom of Box 1, the copy of Mirror 1 (removed) Sketch on the top of Box 1 Sketch 1: the bottom of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled bottom removed the top of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1, the copy of Mirror 1 (removed) Sketch 1: the top of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled bottom reopen the top of Box 1, the copy of Mirror 1 (removed) Sketch on the bottom of Box 1 Sketch 1: the top of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled linear removed the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch on the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch 1: the top of Box 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled linear reopen the top of Box 1, copy 2 of Linear Pattern 1 (removed) Sketch on the top of Box 1 Sketch 1: the top of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled plain removed the top of Box 1 Sketch on the top of Box 1 
+out_settled plain reopen the top of Box 1 Sketch on the top of Box 1 
+out_settled plane removed the bottom of Box 1, the copy of Mirror 1 (removed) Reference plane Plane 1: the bottom of Box 1, the copy of Mirror 1 (removed) is gone. Pick a flat face. Press Use Pick, then click the new flat face
+out_settled plane reopen the bottom of Box 1, the copy of Mirror 1 (removed) Reference plane Plane 1: the bottom of Box 1 is gone. Pick a flat face. Press Use Pick, then click the new flat face

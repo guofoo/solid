@@ -1,0 +1,39 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/base/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.68s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/base/tools/gate/cargo-runner.sh target/release/examples/round2 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step`
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step bare
+ROW bare true 87253.3333333333 13436.0463295337 87253.333 13436.046 [0.000, 47.873, 0.000] 8.72533e-10 1.34360e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step hole
+ROW hole true 87190.5014802619 13498.8781826077 87190.501 13498.878 [-0.015, 47.878, 0.000] 2.01669e-6 1.34989e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step other
+ROW other true 87190.5014802855 13498.8781826077 87190.501 13498.878 [-0.000, 47.878, -0.006] 3.92319e-6 1.34989e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step back
+ROW back true 87190.5014802619 13498.8781826077 87190.501 13498.878 [0.015, 47.878, -0.000] 2.01669e-6 1.34989e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step slant
+ROW slant true 86675.2802850728 13988.5846936662 86675.280 13988.585 [0.000, 47.925, 0.000] 1.56423e-4 8.99608e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step cut
+ROW cut true 82053.3333334313 14212.9896690260 82053.333 14212.990 [-0.000, 48.258, -0.528] 8.20533e-10 1.42130e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step fillet
+ROW fillet true 87185.7720232793 13366.7959863166 87185.772 13366.796 [-0.017, 47.879, -0.009] 2.18368e-4 3.21224e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step rim
+ROW rim true 87215.2720714355 13395.2671414942 87215.272 13395.267 [-0.013, 47.859, 0.000] 3.22390e-4 3.43677e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step obround
+ROW obround true 85571.2802850728 14491.8552364560 85571.280 14491.855 [0.000, 48.027, -0.000] 3.84288e-4 9.04641e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step bare
+ROW bare true 87253.3333333333 13436.0463295337 87253.333 13436.046 [0.000, 47.873, 0.000] 8.72533e-10 1.34360e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step hole
+ROW hole true 87190.5014802619 13498.8781826077 87190.501 13498.878 [-0.015, 47.878, 0.000] 2.01669e-6 1.34989e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step other
+ROW other true 87190.5014802854 13498.8781826077 87190.501 13498.878 [-0.000, 47.878, -0.006] 3.92319e-6 1.34989e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step back
+ROW back true 87190.5014802619 13498.8781826077 87190.501 13498.878 [0.015, 47.878, -0.000] 2.01669e-6 1.34989e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step slant
+ROW slant true 86675.2802850728 13988.5846936662 86675.280 13988.585 [-0.000, 47.925, 0.000] 1.56423e-4 8.99608e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step cut
+ROW cut true 82053.3333333333 14212.9896690172 82053.333 14212.990 [-0.000, 48.258, -0.528] 8.20533e-10 1.42130e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step fillet
+ROW fillet true 87185.7720227126 13366.7959861498 87185.772 13366.796 [-0.017, 47.879, -0.009] 2.18368e-4 3.21224e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step rim
+ROW rim true 87215.2720714344 13395.2671414941 87215.272 13395.267 [-0.013, 47.859, 0.000] 3.22390e-4 3.43677e-5
+START /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step obround
+ROW obround true 85571.2802850728 14491.8552364560 85571.280 14491.855 [-0.000, 48.027, -0.000] 3.84288e-4 9.04641e-5
