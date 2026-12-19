@@ -36,6 +36,9 @@ pub(super) struct Origins {
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
     instances: HashMap<g::Key,(u64,u32)>,
+    /// `(base_surface, repeat_id)` pairs where every instance of `repeat_id` merged into
+    /// `base_surface` and lost its `instance` mark (`common_surface` or single-loop `parallel::cut`, N-472 R(b)).
+    pub merged_originals: HashSet<(SurfaceName, u64)>,
 }
 
 struct RibSide {
@@ -280,7 +283,7 @@ impl Origins {
     // Where *every* instance contributes the same source surface to a single
     // physical face, that face still carries its original reference. A cut
     // leaving one survivor, or only a subset, cannot take this path.
-    fn common_surface(&self, names: &mut Vec<PickName>) {
+    fn common_surface(&self, names: &mut Vec<PickName>, mut merged: Option<&mut HashSet<(SurfaceName, u64)>>) {
         while let Some(first) = names.first().filter(|_| names.len() > 1) {
             let common = first.faces[0].parents.iter().find_map(|marker| {
                 let (count, step) = *self.copy_counts.get(&marker.item)?;
@@ -298,6 +301,9 @@ impl Origins {
                     .then_some((base,marker.item))
             });
             let Some((base,owner)) = common else { break };
+            if let Some(record) = merged.as_deref_mut() {
+                record.insert((base.clone(), owner));
+            }
             for name in names.iter_mut() {
                 let f = &mut name.faces[0];
                 if f.parents.iter().any(|p| p.item == owner && p.role.starts_with("instance ")) {
@@ -319,6 +325,23 @@ impl Origins {
     /// Keep all contributors to a merged face. Only an unambiguous face has a
     /// pick name of its own. At an edge, its other face can identify the contributor.
     pub fn face_origins(&self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
+        self.collect_face_origins(entities, None)
+    }
+
+    /// Like [`Self::face_origins`], also recording every `(base, repeat)` merged by
+    /// `common_surface` for N-472 R(b).
+    pub fn record_face_origins(&mut self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
+        let mut merged = std::mem::take(&mut self.merged_originals);
+        let out = self.collect_face_origins(entities, Some(&mut merged));
+        self.merged_originals = merged;
+        out
+    }
+
+    fn collect_face_origins(
+        &self,
+        entities: &[BrepEntity],
+        mut merged: Option<&mut HashSet<(SurfaceName, u64)>>,
+    ) -> HashMap<u32, Vec<PickName>> {
         entities.iter().map(|f| {
             let mut names: Vec<_> = f.names.iter().flat_map(|n| self.source_face(n).unwrap_or(std::slice::from_ref(n))).filter_map(|n| self.translate(n))
                 .map(|(face, curve)| {
@@ -328,7 +351,7 @@ impl Origins {
                 }).collect();
             names.sort_by(|a, b| a.faces.cmp(&b.faces));
             names.dedup_by(|a, b| a.faces == b.faces);
-            self.common_surface(&mut names);
+            self.common_surface(&mut names, merged.as_deref_mut());
             (f.id, names)
         }).collect()
     }

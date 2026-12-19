@@ -719,7 +719,7 @@ pub(super) fn lower(
             };
             if let Some(profile) = crate::hole_shape::parallel::profile(&tools.heads, stop)? {
                 let sides = nominal_sides(&profile);
-                source = super::parallel::cut(graph,worker,origins,source,profile,sides,Some(shape),stop)?;
+                source = super::parallel::cut(graph,worker,origins,source,profile,sides,tools.heads.len(),Some(shape),stop)?;
             } else {
                 let mut heads = Vec::new();
                 for (i, part) in tools.heads.iter().cloned().enumerate() {
@@ -735,7 +735,7 @@ pub(super) fn lower(
             // walls from its first entry on.
             if let Some(profile) = crate::hole_shape::parallel::profile(&tools.shafts, stop)? {
                 let sides = nominal_sides(&profile);
-                return super::parallel::cut(graph, worker, origins, source, profile, sides, None, stop);
+                return super::parallel::cut(graph, worker, origins, source, profile, sides, tools.shafts.len(), None, stop);
             }
             let mut shafts: Vec<_> = tools.shafts.into_iter().map(Some).collect();
             for (group, parts) in shafts.chunks_mut(crate::EXACT_GROUP_LIMIT).enumerate() {
