@@ -1,0 +1,34 @@
+doc	mode	order	build_failure	tree_sentence	extrude_vol	status
+WalkUp	used	NestedRawThenDisplayThenHistory	None	Sketch 1	300.000	clean
+WalkUp	used	DisplayThenNestedRawThenHistory	None	Sketch 1	300.000	clean
+WalkUp	used	DisplayThenHistoryThenNestedRaw	None	Sketch 1	300.000	clean
+WalkUp	used	DisplayThenHist1ThenNestedRawThenHist2(hist1_roots=[3])	None	Sketch 1	300.000	clean
+WalkUp	used	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 1	300.000	clean
+WalkUp	used	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 1	300.000	clean
+WalkUp	free	NestedRawThenDisplayThenHistory	None	Sketch 1	-	clean
+WalkUp	free	DisplayThenNestedRawThenHistory	None	Sketch 1	-	clean
+WalkUp	free	DisplayThenHistoryThenNestedRaw	None	Sketch 1	-	clean
+WalkUp	free	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 1	-	clean
+WalkUp	free	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 1	-	clean
+Transitive	used	NestedRawThenDisplayThenHistory	None	Sketch 2	192.000	clean
+Transitive	used	DisplayThenNestedRawThenHistory	None	Sketch 2	192.000	clean
+Transitive	used	DisplayThenHistoryThenNestedRaw	None	Sketch 2	192.000	clean
+Transitive	used	DisplayThenHist1ThenNestedRawThenHist2(hist1_roots=[3])	None	Sketch 2	192.000	clean
+Transitive	used	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 2	192.000	clean
+Transitive	used	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 2	192.000	clean
+Transitive	free	NestedRawThenDisplayThenHistory	None	Sketch 2	-	clean
+Transitive	free	DisplayThenNestedRawThenHistory	None	Sketch 2	-	clean
+Transitive	free	DisplayThenHistoryThenNestedRaw	None	Sketch 2	-	clean
+Transitive	free	DisplayThenHist1ThenNestedRawThenHist2(hist1_roots=[3])	None	Sketch 2	-	clean
+Transitive	free	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 2	-	clean
+Transitive	free	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 2	-	clean
+WalkUp_used	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+WalkUp_used	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+WalkUp_free	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+WalkUp_free	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+Transitive_used	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+Transitive_used	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+Transitive_free	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+Transitive_free	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+REFRESH_COUNT	WalkUp_free	jobs_on_hist=1	jobs_on_reply=0	rev_on_hist=1	rev_on_reply=0	clean=true
+REFRESH_COUNT	Transitive_free	jobs_on_hist=1	jobs_on_reply=0	rev_on_hist=1	rev_on_reply=0	clean=true

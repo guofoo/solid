@@ -1,0 +1,13 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyF/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.82s
+     Running tests/check_hole_copy.rs (target/release/build/solid-model/8d6d886a3a942f06/out/check_hole_copy-8d6d886a3a942f06)
+
+running 1 test
+nested=false before tick: ch=Some("Chamfer 1: Hole 1 edge (floor / wall) is gone. The saved pick needs a replacement.") ch_copy=None
+nested=false after tick: eq=true ch=None ch_copy=None vol=198772.684 blends=[[-15.525041947375138, -15.272944578618217, 12.5], [-24.474958052624867, 15.272944578618217, 12.5]]
+nested=true before tick: ch=Some("Chamfer 1: Hole 1 edge (floor / wall) is gone. The saved pick needs a replacement.") ch_copy=None
+nested=true after tick: eq=true ch=None ch_copy=None vol=197516.047 blends=[[-25.52504194737514, -30.27294457861822, 12.5], [-34.474958052624864, 30.27294457861822, 12.5]]
+test inspect_hole_copy_e3 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
