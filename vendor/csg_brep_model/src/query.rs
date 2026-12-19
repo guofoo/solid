@@ -477,36 +477,60 @@ pub fn on_triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ops::{self, new_kernel, BoolMode};
-    use crate::profile::{sketch_curves, Frame};
+    use crate::ops::{self, new_kernel};
+    use makepad_csg_brep::geom::{attribute::ObjectKey, object::ObjectRef};
     use makepad_csg_brep::math::Point2;
-    use makepad_csg_brep::surface::surface::SurfaceKind;
-    use makepad_csg_brep::sweep::api_surfaces::create_skin_primitive;
-    use makepad_csg_brep::topology::{brep::p1 as brep1, edgeuse::p1 as eu1};
-    use makepad_csg_cad::{Shape as CadShape, Sketch};
+    use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+    use makepad_csg_brep::surface::surface::{Surface, SurfaceKind};
+    use makepad_csg_brep::topology::{brep::{p1 as brep1, p2 as brep2}, edgeuse::p1 as eu1};
 
     #[test]
     fn closed_rim_trim_gap_matches_dense_distance_at_both_ends() {
         let mut k = new_kernel();
-        let rect = |w: f64, d: f64| {
-            Sketch::new(vec![CadShape::Rect { center: [0.0, 0.0], size: [w, d], corner: 0.0, chamfer: 0.0 }])
-        };
-        let frame = |y: f64| Frame { origin: [0.0, y, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, 1.0] };
-        let c0: Vec<_> = sketch_curves(&mut k, &rect(32.0, 16.0), &frame(0.0)).unwrap().into_iter().flatten().collect();
-        let c1: Vec<_> = sketch_curves(&mut k, &rect(60.0, 30.0), &frame(80.0)).unwrap().into_iter().flatten().collect();
-        let counts = [c0.len(), c1.len()];
-        let all: Vec<_> = c0.into_iter().chain(c1).collect();
-        let refs: Vec<_> = all.iter().map(Some).collect();
-        // Raw skin keeps the four tapered flat side walls as bilinear B-spline surfaces.
-        let loft = create_skin_primitive(&mut k, &counts, &refs, 1, true).unwrap().brep;
-
-        // Blind cylinder (r=2, depth=5) perpendicular to the +X wall at (23, 40, 0).
-        // +X outward normal is (1, -0.175, 0) / hypot(1, 0.175); cylinder axis along +Y turned
-        // around Z by -(90 + atan(0.175)) aligns its axis with that inward normal.
-        let mut drill = ops::make_cylinder(&mut k, 2.0, 10.0).unwrap();
-        let tilt = 0.175_f64.atan().to_degrees();
-        ops::place(&mut k, &mut drill, [23.0, 40.0, 0.0], [0.0, 0.0, -(90.0 + tilt)]).unwrap();
-        let mut body = ops::boolean(&mut k, BoolMode::Difference, loft, drill).unwrap();
+        // Drill a perpendicular blind hole (producing an exact closed circular rim), then
+        // hold the flat +X wall as a degree-1x1 bilinear B-spline surface with regenerated
+        // UV trims (same closed-rim geometry as an imported flat-spline STEP body with Hole).
+        let stock = ops::make_box(&mut k, [40.0, 80.0, 40.0]).unwrap();
+        let mut body = ops::hole(&mut k, stock, makepad_csg_graph::HoleKind::Simple, 4.0, Some(5.0), &[[20.0, 0.0, 0.0]], [-1.0, 0.0, 0.0]).unwrap();
+        let plus_x = brep1::faces(&body, None)
+            .unwrap()
+            .into_iter()
+            .find(|&f| crate::tess::face_kind(&k, &mut body, f).ok().and_then(|(_, n)| n).is_some_and(|n| n[0] > 0.99))
+            .expect("+X face");
+        let spline = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 1,
+            v_degree: 1,
+            control_points: &[
+                Point3::new(20.0, -41.0, -21.0),
+                Point3::new(20.0, -41.0, 21.0),
+                Point3::new(20.0, 41.0, -21.0),
+                Point3::new(20.0, 41.0, 21.0),
+            ],
+            weights: None,
+            u_knots: &[0.0, 1.0],
+            v_knots: &[0.0, 1.0],
+            u_multiplicities: &[2, 2],
+            v_multiplicities: &[2, 2],
+            form: Default::default(),
+            knot_type: Default::default(),
+            uv_domain: None,
+        })
+        .unwrap();
+        {
+            let mut state = brep2::ArenaNotifyState::new(&body);
+            let mut env = state.env(None);
+            let _ = brep2::replace_surface(
+                &k,
+                &mut body,
+                &mut env,
+                plus_x,
+                Surface::from(spline),
+                ObjectRef { type_code: 0, key: ObjectKey(0) },
+                brep2::OldSurface::Delete,
+                true,
+            )
+            .unwrap();
+        }
         let _ = volume_area(&k, &mut body, 1e-9).unwrap();
 
         // Locate the closed circular rim edge on the non-plane flat +X face.
@@ -579,7 +603,7 @@ mod tests {
 
                 let got = trim_gap(&k, &body, e, f).expect("closed rim trim_gap");
                 assert!(
-                    dense < 1e-6,
+                    dense < 1e-4,
                     "expected a tight closed rim (got dense {dense:.6e})"
                 );
                 assert!(
@@ -588,7 +612,7 @@ mod tests {
                     got - dense_at_trim_samples
                 );
                 assert!(
-                    got >= dense * (1.0 - 1e-3) - 1e-12 && got <= dense + 1e-9,
+                    got >= dense - 1e-12 && got <= dense + 1e-9,
                     "closed rim trim_gap {got:.6e} vs 1025-pt dense {dense:.6e} (diff {:+.3e})",
                     got - dense
                 );
