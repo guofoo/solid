@@ -471,13 +471,13 @@ pub fn check_solid(b: &Body, op: &str) -> Result<(), BrepError> {
     Ok(())
 }
 
-fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64, generator: FilletSurfaceGeneratorType, bevel: bool) -> Result<(), BrepError> {
+fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radii: &[f64], size: f64, generator: FilletSurfaceGeneratorType, bevel: bool) -> Result<(), BrepError> {
     if edges.is_empty() {
         return Err(input("no edges selected"));
     }
     {
         let mut session = FilletSession::new(k, b)?;
-        session.prepare_per_edge_constant_radius(k, edges, &vec![size; edges.len()], &vec![generator; edges.len()], 1, 1.0)?;
+        session.prepare_per_edge_constant_radius(k, edges, radii, &vec![generator; edges.len()], 1, 1.0)?;
         let done = if bevel {
             session.create_corners(k, None).and_then(|()| {
                 for corner in session.fillet_corners()? {
@@ -583,21 +583,55 @@ fn corner_failure(k: &Kernel, b: &mut Body, edges: &[EdgeId], vertex: Option<Ver
     BrepError::Kernel(if note.is_empty() || note == "<no comment>" { why } else { format!("{why} ({note})") })
 }
 
+/// Largest dihedral-angle spread (radians, `0.001` degrees) accepted as constant along an
+/// edge for an exact Chamfer (N-445: constant-angle edges measure `<= 1.56e-13°`, while
+/// varying-angle edges measure `>= 23.165°` in the test cases and `0.2°` even at `0.1°` tilt).
+const CHAMFER_ANGLE_SPREAD_TOL: f64 = 1e-3 * std::f64::consts::PI / 180.0;
+
+/// Per-edge rolling-ball radii `size * tan(a / 2)` so each chamfer rail lands at `size`
+/// along its adjacent face (N-412, N-445). Refuses an edge whose angle changes along it.
+fn chamfer_radii(k: &Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<Vec<f64>, BrepError> {
+    use std::f64::consts::{FRAC_PI_2, PI};
+    let mut radii = Vec::with_capacity(edges.len());
+    for &e in edges {
+        let Some((lo, hi, mixed)) = crate::tess::edge_dihedral_angle_range(k, b, e)? else {
+            radii.push(size);
+            continue;
+        };
+        if mixed || hi - lo > CHAMFER_ANGLE_SPREAD_TOL {
+            return Err(BrepError::Kernel(
+                "an exact chamfer needs an edge whose angle stays the same along its length".into(),
+            ));
+        }
+        let angle = 0.5 * (lo + hi);
+        if angle <= 1e-6 || angle >= PI - 1e-6 || (angle - FRAC_PI_2).abs() < 1e-12 {
+            radii.push(size);
+        } else {
+            radii.push(size * (0.5 * angle).tan());
+        }
+    }
+    Ok(radii)
+}
+
 /// Rounds these edges.
 pub fn fillet(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radius: f64) -> Result<(), BrepError> {
     if radius <= 0.0 {
         return Err(input("a fillet needs a positive radius"));
     }
-    blend(k, b, edges, radius, FilletSurfaceGeneratorType::Circular, false)?;
+    blend(k, b, edges, &vec![radius; edges.len()], radius, FilletSurfaceGeneratorType::Circular, false)?;
     check_solid(b, "fillet")
 }
 
-/// Bevels these edges by `size` on each side.
+/// Bevels these edges by `size` along each adjacent face (N-412, N-445).
 pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<(), BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));
     }
-    blend(k, b, edges, size, FilletSurfaceGeneratorType::Linear, true)?;
+    if edges.is_empty() {
+        return Err(input("no edges selected"));
+    }
+    let radii = chamfer_radii(k, b, edges, size)?;
+    blend(k, b, edges, &radii, size, FilletSurfaceGeneratorType::Linear, true)?;
     check_solid(b, "chamfer")
 }
 

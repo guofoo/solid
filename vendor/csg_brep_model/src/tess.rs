@@ -753,6 +753,87 @@ pub fn edge_is_convex(k: &Kernel, b: &mut Body, e: EdgeId) -> Result<(bool, bool
     Ok((dir.cross(n1).dot(n2) < 0.0, smooth))
 }
 
+/// Smallest and largest effective bevel angle (radians, in `[0, pi]`) along an edge, and
+/// whether convexity changes along it. For a convex edge this is the solid's interior angle;
+/// for a concave edge it is the bevel-gap angle (`2*pi` minus the solid's interior angle).
+/// Both equal `pi - acos(n1 · n2)` for unit outward normals `n1`, `n2`. Returns `None` when
+/// the edge does not separate two distinct faces with trim curves.
+pub(crate) fn edge_dihedral_angle_range(
+    k: &Kernel,
+    b: &mut Body,
+    e: EdgeId,
+) -> Result<Option<(f64, f64, bool)>, BrepError> {
+    const SAMPLES: usize = 17;
+    let uses = edge::edgeuses(b, e, None, None)?;
+    let mut loop_uses: Vec<(EdgeuseId, FaceId)> = Vec::new();
+    for u in uses {
+        if !eu::is_loop_edgeuse(b, u)? {
+            continue;
+        }
+        let Some(f) = eu::face(b, u)? else { continue };
+        if eu::faceuse(b, u)? == Some(material_use(b, f)?.0)
+            && !loop_uses.iter().any(|&(_, prev)| prev == f)
+        {
+            loop_uses.push((u, f));
+        }
+    }
+    if loop_uses.len() != 2 {
+        return Ok(None);
+    }
+    let interval = b.edge(e)?.interval;
+    let Some(curve) = edge::curve(b, e)?.cloned() else {
+        return Ok(None);
+    };
+    let mut trims = Vec::with_capacity(2);
+    for &(u, f) in &loop_uses {
+        eu3::get_or_create_uv_trim_curve(k, b, u, false, false, true)?;
+        let Some(trim) = eu::uv_trim_curve(b, u)?.0.cloned() else {
+            return Ok(None);
+        };
+        let same = !matches!(eu::orientation(b, u)?, OrientType::Opposite);
+        trims.push((f, trim, same));
+    }
+    let [(f1, ref trim1, same1), (f2, ref trim2, _)] = trims[..] else {
+        return Ok(None);
+    };
+    let mut min_angle = f64::INFINITY;
+    let mut max_angle = f64::NEG_INFINITY;
+    let mut first_convex: Option<bool> = None;
+    let mut mixed_convexity = false;
+    for i in 0..SAMPLES {
+        let frac = i as f64 / (SAMPLES - 1) as f64;
+        let t = interval.min() + (interval.max() - interval.min()) * frac;
+        let q1 = trim1.evaluate_point(k, trim1.natural_interval().clamp_value(t))?;
+        let q2 = trim2.evaluate_point(k, trim2.natural_interval().clamp_value(t))?;
+        let n1 = oriented_normal(k, b, f1, Point2::new(q1.x, q1.y))?;
+        let n2 = oriented_normal(k, b, f2, Point2::new(q2.x, q2.y))?;
+        let (l1, l2) = (n1.length(), n2.length());
+        if l1 <= 1e-30 || l2 <= 1e-30 {
+            return Ok(None);
+        }
+        let cos = (n1.dot(n2) / (l1 * l2)).clamp(-1.0, 1.0);
+        let ext = cos.acos();
+        let angle = std::f64::consts::PI - ext;
+        min_angle = min_angle.min(angle);
+        max_angle = max_angle.max(angle);
+        if ext > 1e-6 {
+            let eval = curve.evaluate(k, t, 1, false, true)?;
+            if let Some(&tangent) = eval.get(1) {
+                let dir = if same1 { tangent } else { -tangent };
+                let convex = dir.cross(n1).dot(n2) < 0.0;
+                if let Some(prev) = first_convex {
+                    if prev != convex {
+                        mixed_convexity = true;
+                    }
+                } else {
+                    first_convex = Some(convex);
+                }
+            }
+        }
+    }
+    Ok(Some((min_angle, max_angle, mixed_convexity)))
+}
+
 /// A face's surface kind, and its outward normal when it is flat.
 pub fn face_kind(k: &Kernel, b: &mut Body, f: FaceId) -> Result<(&'static str, Option<[f64; 3]>), BrepError> {
     let surface = b.face(f)?.surface.as_ref().ok_or_else(|| BrepError::Kernel("a face without a surface".into()))?;
