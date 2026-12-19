@@ -574,6 +574,10 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 
 **Still open with a new dimension**
 
+- If you press a key while Solid is solving and keep it down, Solid
+  misses the first press. Once the answer arrives, the key starts typing
+  into the focused field. For example, holding 5 can replace a selected
+  12 with 5 and then 55. Save writes 55.
 - If Solid turns down a Save shortcut while solving, the bar says your
   typing was missed. It does not name Save.
 - Asking Fit to do something it cannot do through an assistive tool can
