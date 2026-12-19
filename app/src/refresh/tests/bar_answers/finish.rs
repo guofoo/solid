@@ -45,7 +45,7 @@ fn exit(app: &mut App, cx: &mut Cx, row: bool, with_field: bool) {
     if with_field {
         let name = app.ui.text_input(cx, ids!(name));
         name.set_key_focus(cx);
-        name.set_text(cx, "Top plate");
+        app.type_into_field(&name, cx, "Top plate");
         actions = cx.capture_actions(|cx| cx.widget_action(name.widget_uid(), TextInputAction::KeyFocusLost));
     }
     if row {

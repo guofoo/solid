@@ -1050,7 +1050,7 @@ fn figure(maker: Maker, state: State) -> (&'static str, &'static str) {
         (Maker::Made(AcrossCentreline, Route::Tool), _) | (Maker::Made(AcrossCentreline, _), State::Over) => ("40","40"),
         (Maker::Made(Arc, _), State::Last | State::Over) => ("12.5","12.5"),
         (Maker::Made(Line | Arc, _), _) | (Maker::DoubleClick, _) => ("10","10"),
-        (Maker::Made(Lines, _), _) => ("36.869898","36.87"),
+        (Maker::Made(Lines, _), _) => ("36.869898","36.869898"),
         (Maker::Made(Points | PointLine | Gap | AcrossCentreline | Circle | ToAxis | ToPartEdge, _), _) => ("20","20"),
     }
 }
@@ -1103,6 +1103,11 @@ fn reference_placements_leave_standing_size_alone() {
         assert_eq!(lookup(&dims(&file,w.sketch),8),Some(55.));
         assert_eq!(after,(false,"18".into(),None),"{route:?}");
     }
+}
+
+pub(crate) fn guide_length_ask() -> String {
+    let note = freedom_words(Maker::DoubleClick, State::Reference);
+    format!("Length 1 = 12 mm. {ASK} 12. {note}")
 }
 
 /// What the cell found against what the laws say: one line per fault.

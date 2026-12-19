@@ -811,6 +811,7 @@ fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_
     app.document_changed(&mut cx);
     let enter = |cx: &mut Cx, app: &mut App, text: &str| {
         let field = app.ui.text_input(cx, ids!(param0));
+        app.type_into_field(&field, cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(
                 field.widget_uid(),
@@ -953,7 +954,7 @@ fn snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_t
 
 #[test]
 fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius() {
-    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5)] {
+    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5), (60., "2.51234567", 2.512346)] {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
         let id = s.inputs().rows()[0];
@@ -962,8 +963,8 @@ fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radi
         s.select_sketch(Some(P(1)), false);
         let before = s.doc.sketch_geometry(id);
         let msg = s.sketch_fillet(size);
-        assert_eq!(msg, format!("Corner rounded at {} mm. Change Value to resize it", show_number(want)));
-        assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))]);
+        assert_eq!(msg, format!("Corner rounded at {want} mm. Change Value to resize it"));
+        assert_eq!(s.sketch_panel(id).fields, [("Value", want.to_string())]);
         assert!(s.doc.undo());
         assert_eq!(s.doc.sketch_geometry(id), before);
     }
@@ -1841,4 +1842,42 @@ fn a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one
     let back = s.doc.sketch_geometry(id).unwrap();
     assert_eq!(back.curves.len(), before.curves.len());
     assert_eq!(s.doc.sketch_hole_points(id).len(), 1, "one Undo brings both back");
+}
+
+#[test]
+fn picked_point_and_circle_repeat_their_editable_numbers() {
+    // Convert first: the radian cell supplies its value in degrees as a
+    // coordinate/diameter. Neither length control itself accepts radians.
+    let mut wrong = vec![];
+    for (typed, want) in [
+        ("0.3in", "7.62"), ("0.7 in", "17.78"), ("0.1+0.2", "0.3"),
+        ("1in/3", "8.466667"), ("1rad", "57.29578"), ("12.3456789", "12.345679"),
+        ("0.000001", "0.000001"), ("0.0000009", "0"), ("2.123456789", "2.123457"),
+    ] {
+        let number = read_value(typed, if typed == "1rad" { Quantity::Angle } else { Quantity::Length }).unwrap();
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.inputs().rows()[0];
+        let p = s.doc.sketch_add_point(id, [number, -20.], &[]).unwrap();
+        s.select_sketch(Some(P(p)), false);
+        let panel = s.sketch_panel(id);
+        assert_eq!(panel.fields[0].1, want);
+        if panel.picked != format!("Point 1 at ({want}, -20)") {
+            wrong.push(format!("{typed} field {want}: {}", panel.picked));
+        }
+        if let Err(reason) = s.doc.try_sketch_add(id, Outline::Circle { center: [0., 0.], radius: number * 0.5 }) {
+            assert!(number <= 0.000001, "{typed}: {reason}");
+            assert_eq!(reason, "The outline encloses no usable area");
+            eprintln!("{typed} circle refused: {reason}");
+            continue;
+        }
+        s.select_sketch(Some(C(1)), false);
+        let panel = s.sketch_panel(id);
+        assert!(panel.fields.contains(&("Diameter", want.into())), "{:?}", panel.fields);
+        if panel.picked != format!("Circle 1, diameter {want} mm") {
+            wrong.push(format!("{typed} field {want}: {}", panel.picked));
+        }
+    }
+    eprintln!("picked fields: 18 cells, {} faults", wrong.len());
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

@@ -123,7 +123,7 @@ fn each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_pl
                     source: body,
                     pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 6 },
                 },
-                "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees",
+                "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees (full circle)",
             ),
             PatternTool::Mirror => (
                 Kind::Mirror { whole_body: true, source: body, plane: Plane3::Yz, offset: 0., keep: true },
@@ -172,7 +172,7 @@ fn a_cylinder_centered_on_the_axis_gets_a_pattern_and_a_notice_about_the_copies(
     s.set_input_rows(vec![body]);
     let (id, message) = create(&mut s, PatternTool::Circular);
     assert_eq!(s.doc.inputs_of(id)[0].id, body);
-    assert_eq!(message, "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees. Copies turn in place about the middle of Cylinder 1. Move the body off the axis, or move the centre in the properties");
+    assert_eq!(message, "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees (full circle). Copies turn in place about the middle of Cylinder 1. Move the body off the axis, or move the centre in the properties");
 }
 
 #[test]
@@ -573,6 +573,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     };
     let field = |cx: &mut Cx, app: &mut App, path: &[LiveId], text: &str| {
         let input = app.ui.text_input(cx, path);
+        app.type_into_field(&input, cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });
@@ -617,7 +618,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
         }
         let id = app.s.inputs().rows()[0];
         assert_eq!(app.s.doc.parent_of(source), Some(id));
-        assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), label);
+        assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), if label == "Circular Pattern" { "Circular Pattern (full circle)" } else { label });
         assert!(app.ui.widget(&cx, ids!(suppressed)).visible());
         assert!(app.ui.widget(&cx, ids!(remove_feature)).visible());
         assert!(app.ui.widget(&cx, ids!(colour_row)).visible());
@@ -873,7 +874,7 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
             let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
-            assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1. Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
+            assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1 (full circle). Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
             assert!(message.contains("5 copies of"), "{message}");
@@ -1869,7 +1870,7 @@ fn the_status_counts_copies_of_the_row_not_holes() {
     for (tool, count, words, copies) in [
         (PatternTool::Linear, 2, ": 1 copy of Hole 1.", 1.),
         (PatternTool::Linear, 3, ": 2 copies of Hole 1.", 2.),
-        (PatternTool::Circular, 2, ": 1 copy of Hole 1.", 1.),
+        (PatternTool::Circular, 2, ": 1 copy of Hole 1 (full circle).", 1.),
         (PatternTool::Mirror, 2, ": 1 copy of Hole 1.", 1.),
     ] {
         let mut s = State::default();
@@ -1959,5 +1960,117 @@ fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
         for (row, words) in &rows {
             assert_eq!(s.change_notice(named(row)).as_deref(), Some(*words), "{file}: {row}");
         }
+    }
+}
+
+impl Pending {
+    /// The cylinder's creation words, before the Hole's copy report replaces them.
+    pub(crate) fn cylinder_spacing_words(&self) -> String {
+        let Stage::Feature(creation @ Creation::AlongCylinder { .. }, _) = &self.stage else {
+            panic!("expected a row of holes along the cylinder");
+        };
+        creation.status("Linear Pattern 1", "Hole 1")
+    }
+}
+
+// N-428. Use the actual creation sentences and the worker's alternative
+// for an array of holes. Only the source can be renamed before insertion.
+impl State {
+    pub(crate) fn sweep_receipts(
+        name: &str,
+        source: &str,
+        angle: f64,
+    ) -> Vec<(&'static str, String)> {
+        let mut rows = Vec::new();
+        for (route, creation) in [
+            (
+                "world",
+                Creation::Circular {
+                    axis: Axis::Y,
+                    on_axis: false,
+                    angle,
+                    count: 3,
+                },
+            ),
+            (
+                "centred",
+                Creation::Circular {
+                    axis: Axis::Y,
+                    on_axis: true,
+                    angle,
+                    count: 3,
+                },
+            ),
+            (
+                "picked",
+                Creation::AboutPick {
+                    name: PickName::new(vec![], "axis".into()),
+                    angle,
+                    count: 3,
+                },
+            ),
+        ] {
+            rows.push((route, creation.status(name, source)));
+        }
+        for (route, mut pattern, index) in [
+            (
+                "world edit",
+                PatternKind::Circular {
+                    axis: Axis::Y,
+                    center: [0.; 3],
+                    angle,
+                    count: 3,
+                },
+                4,
+            ),
+            (
+                "picked edit",
+                PatternKind::CircularPick { angle, count: 3 },
+                1,
+            ),
+        ] {
+            rows.push((
+                route,
+                edit_pattern(&mut pattern, index, &angle.to_string()).unwrap(),
+            ));
+        }
+        let mut state = State::default();
+        let plate = state.doc.add(ShapeKind::Box);
+        state.doc.set_shape(
+            plate,
+            Shape::Box {
+                width: 100.,
+                height: 10.,
+                depth: 80.,
+            },
+        );
+        let hole = state
+            .doc
+            .hole(
+                plate,
+                4.,
+                None,
+                solid_engine::FacePick {
+                    point: [25., 5., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        state.doc.rename(hole, source);
+        state.set_input_rows(vec![hole]);
+        // Two copies means one repeat. A near-full sweep puts it back
+        // on the seed, so use three for the partial sweep.
+        let tool = PatternTool::Circular;
+        let started = state.build_pattern(
+            tool,
+            world_for_test(tool),
+            Some(PatternStart {
+                count: if angle == 360. { 2 } else { 3 },
+                step: Some(angle),
+            }),
+            None,
+        );
+        rows.push(("repeat", finish_pattern(&mut state, started)));
+        rows
     }
 }

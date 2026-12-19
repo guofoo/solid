@@ -1,0 +1,27 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/mut/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/mut/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.06s
+     Running tests/reviewer.rs (target/release/build/solid-model/384709a4a08d22f4/out/reviewer-384709a4a08d22f4)
+
+running 1 test
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/parts/flat_3K500100T0.05.solid
+raw 292 triangles
+degenerate 65 82 65 [105, 82, 65]
+refused 29
+Err(BuildError { message: "The shell walls do not close. Change the thickness or choose another opening.", hole_failure: None, feature: None, kind: General, beside: None, lost: None })
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/parts/flat_2K540000T0.052.solid
+raw 480 triangles
+refused 93
+Err(BuildError { message: "The shell walls do not close. Change the thickness or choose another opening.", hole_failure: None, feature: None, kind: General, beside: None, lost: None })
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/parts/box_2K640000T0.051.solid
+raw 216 triangles
+refused 93
+Err(BuildError { message: "The shell walls do not close. Change the thickness or choose another opening.", hole_failure: None, feature: None, kind: General, beside: None, lost: None })
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/r3/parts/flat_2K999999T0.1.solid
+raw 418 triangles
+refused 93
+Err(BuildError { message: "The shell walls do not close. Change the thickness or choose another opening.", hole_failure: None, feature: None, kind: General, beside: None, lost: None })
+test raw_surface ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

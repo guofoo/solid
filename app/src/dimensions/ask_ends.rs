@@ -1,4 +1,4 @@
-//! N-393: the tables of an ask's end (law A), its one text (law B), its numbers whole (law C) and
+//! N-393: the tables of an ask's end (law A), its one text (law B), its displayed numbers (law C) and
 //! what a click takes (law 5, completed), each generated from its lists, on real documents, through
 //! the window of `ask_table` (`Win`), asserting on the file Save writes, the bar, the focus and the
 //! fields.
@@ -525,21 +525,21 @@ const NUMBERS: [&str; 2] = ["0.000000001", "12.3456789"];
 /// Each sentence's first words for each stored number, written by hand.
 fn literal(sentence: Sentence, number: &str) -> &'static str {
     match (sentence, number) {
-        (Sentence::Ask, "0.000000001") => "Length 1 = 0.000000001 mm. Type its value and press Return, or Escape to keep 0.000000001.",
-        (Sentence::Ask, _) => "Length 1 = 12.3456789 mm. Type its value and press Return, or Escape to keep 12.3456789.",
-        (Sentence::Reached, "0.000000001") => "Length 1 = 0.000000001 mm.",
-        (Sentence::Reached, _) => "Length 1 = 12.3456789 mm.",
-        (Sentence::Kept, "0.000000001") => "Length 1 kept at 0.000000001 mm.",
-        (Sentence::Kept, _) => "Length 1 kept at 12.3456789 mm.",
-        (Sentence::Stays, "0.000000001") => "Length 1 stays 0.000000001 mm.",
-        (Sentence::Stays, _) => "Length 1 stays 12.3456789 mm.",
+        (Sentence::Ask, "0.000000001") => "Length 1 = 0 mm. Type its value and press Return, or Escape to keep 0.",
+        (Sentence::Ask, _) => "Length 1 = 12.345679 mm. Type its value and press Return, or Escape to keep 12.345679.",
+        (Sentence::Reached, "0.000000001") => "Length 1 = 0 mm.",
+        (Sentence::Reached, _) => "Length 1 = 12.345679 mm.",
+        (Sentence::Kept, "0.000000001") => "Length 1 kept at 0 mm.",
+        (Sentence::Kept, _) => "Length 1 kept at 12.345679 mm.",
+        (Sentence::Stays, "0.000000001") => "Length 1 stays 0 mm.",
+        (Sentence::Stays, _) => "Length 1 stays 12.345679 mm.",
     }
 }
 
-/// The figure the drawn label keeps, three decimals.
+/// N-396. The field, label and receipt agree.
 fn drawn(number: &str) -> &'static str {
     if number == "12.3456789" {
-        "12.346"
+        "12.345679"
     } else {
         "0"
     }
@@ -598,10 +598,10 @@ fn number_cell(sentence: Sentence, number: &str) -> Vec<String> {
         bar,
         format!("{words}{extra} Sketch 1 has 7 degrees of freedom left. Point 1 can still move"),
     );
-    let expected = if sentence == Sentence::Stays {
+    let expected = if sentence == Sentence::Stays || number == "0.000000001" {
         "0"
     } else {
-        number
+        "12.345679"
     };
     check(&mut f, "Value", win.value_text().as_deref(), Some(expected));
     check(
@@ -643,6 +643,73 @@ fn the_asks_sentences_give_the_stored_number_whole() {
         }
     }
     report("numbers", made, red);
+}
+
+// N-487. The local and worker-sized documents hold more digits than
+// the Value row. Read back the file, never the text used for display.
+fn precision_window(path: Path, stored: f64) -> (Win, u32) {
+    let (mut doc, sketch, ids) = plain(&["l1"], FREE_PLACES);
+    doc.sketch_constrain_dimension(sketch, Constraint::Length(ids.l1, 10.), None).unwrap();
+    let length = dims(&doc, sketch)[0].0;
+    doc.sketch_set_dimension(sketch, length, stored).unwrap();
+    if path == Path::Worker {
+        fill_to_worker(&mut doc, sketch);
+    }
+    let mut w = Win::open(&Made { json: doc.to_json(), sketch, ids, part: false });
+    let at = w.on(ids.l1);
+    w.click(at, Some(length), false, false);
+    w.click(at, Some(length), false, true);
+    w.draw();
+    assert!(w.app.ask().is_some(), "{}", w.bar());
+    assert_eq!(lookup(&now(&w), length), Some(stored));
+    w.worker_seen = 0;
+    (w, length)
+}
+
+#[test]
+fn untouched_ask_preserves_the_stored_digits_on_disk() {
+    use product::SendBy;
+    let mut cells = 0;
+    for &path in Path::ALL {
+        for (stored, shown) in [(1e-9, "0"), (12.3456789, "12.345679")] {
+            for by in End::ALL.iter().copied().flat_map(product::sends).copied().map(Some)
+                .chain([None]) {
+                let (mut w, length) = precision_window(path, stored);
+                assert_eq!(w.value_text().as_deref(), Some(shown));
+                let edits = crate::dimension_edit::EDITS.get();
+                match by {
+                    Some(route) => route.send(&mut w),
+                    None => w.key(KeyCode::Escape, false),
+                }
+                if !matches!(by, Some(SendBy::Save | SendBy::Shortcut)) {
+                    w.save();
+                }
+                let on_disk = lookup(&saved(&w), length);
+                eprintln!("untouched {path:?} {stored} {by:?} saved {on_disk:?}");
+                assert_eq!(on_disk, Some(stored), "{path:?} {by:?}");
+                assert_eq!(w.worker_seen, 0);
+                assert_eq!(crate::dimension_edit::EDITS.get(), edits);
+                assert!(w.app.ask().is_none());
+                cells += 1;
+            }
+        }
+    }
+    assert_eq!(cells, 28);
+}
+
+#[test]
+fn retyping_the_displayed_value_changes_the_saved_number() {
+    for &path in Path::ALL {
+        let (mut w, length) = precision_window(path, 12.3456789);
+        assert_eq!(w.value_text().as_deref(), Some("12.345679"));
+        // A single insertion can replace the selection with identical text.
+        w.event(Event::TextInput(TextInputEvent { input: "12.345679".into(), ..Default::default() }));
+        w.key(KeyCode::ReturnKey, false);
+        assert!(!w.app.waiting_for_ask() && w.app.ask().is_none());
+        assert_eq!(w.worker_seen > 0, path == Path::Worker);
+        w.save();
+        assert_eq!(lookup(&saved(&w), length), Some(12.345679));
+    }
 }
 
 // --- Review BN's sequences. ---

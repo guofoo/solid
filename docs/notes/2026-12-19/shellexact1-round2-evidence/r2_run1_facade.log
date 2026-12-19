@@ -1,0 +1,20 @@
+START: Fri Dec 18 23:34:16 PST 2026
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.76s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 10 tests
+test engine::deadline_tests::priority_is_reserved_at_delivery_and_restored_on_send_failure ... ok
+test cost::tests::a_stage_counts_its_calls_items_and_cpu_only_while_enabled ... ok
+test profile::tests::an_arc_that_starts_a_hair_past_its_half_turn_is_still_an_arc ... ok
+test engine::deadline_tests::a_cancelled_kernel_call_cannot_accumulate_jobs_behind_an_endless_loop ... ok
+test work_time::tests::cpu_from_several_kernel_calls_is_charged_to_the_same_recipe ... ok
+test work_time::tests::spent_counts_the_coordinator_and_the_kernel_worker ... ok
+test work_time::tests::waiting_for_a_processor_does_not_spend_the_builds_cpu_allowance ... ok
+test query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends ... ok
+test ops::shell_round::tests::a_closed_cavity_with_the_wrong_radius_or_centre_fails_the_face_check ... ok
+test engine::deadline_tests::a_worker_that_never_replies_times_out_and_receives_no_more_jobs has been running for over 60 seconds
+test engine::deadline_tests::a_worker_that_never_replies_times_out_and_receives_no_more_jobs ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 900.01s
+
+END: Fri Dec 18 23:49:18 PST 2026 EXIT=0 ELAPSED=902s

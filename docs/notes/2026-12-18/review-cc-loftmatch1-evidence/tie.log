@@ -1,0 +1,34 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.86s
+     Running tests/loft_joining.rs (target/release/build/solid-engine/f65e6aa77c8f00ac/out/loft_joining-f65e6aa77c8f00ac)
+
+running 5 tests
+test the_reviewers_case_on_the_front_plane ... ok
+test a_tie_at_45_degrees_turns_counter_clockwise ... FAILED
+test three_sections_join_pair_by_pair ... ok
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... FAILED
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+
+failures:
+
+---- a_tie_at_45_degrees_turns_counter_clockwise stdout ----
+
+thread 'a_tie_at_45_degrees_turns_counter_clockwise' (298444632) panicked at crates/engine/tests/loft_joining.rs:137:5:
+the counter-clockwise crease is missing
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn stdout ----
+
+thread 'a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn' (298444631) panicked at crates/engine/tests/loft_joining.rs:98:17:
+square 30 to the same turned 45 deg, off centre [0.0, 0.0]: no crease from corner [-15.0, -15.0, 0.0] to the corner [-1.7763568394002505e-15, -21.213203435596427, 25.0] it is joined to
+
+
+failures:
+    a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn
+    a_tie_at_45_degrees_turns_counter_clockwise
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`
+error: 1 target failed:
+    `-p solid-engine --test loft_joining`

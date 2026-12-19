@@ -17,9 +17,9 @@ fn part_size_and_placement_ignore_field_actions_during_a_sketch_and_return_after
     assert!(!app.ui.view(&cx, ids!(param0_row)).visible());
     assert!(!app.s.shown_fields.iter().any(|(_, field, _)| matches!(field, Field::Position(_) | Field::Rotation(_) | Field::Size(_))));
     let before = app.s.doc.item(body).cloned().unwrap();
-    for (_, field, shown) in shown {
+    for (_, field, _) in shown {
         if matches!(field, Field::Position(_) | Field::Rotation(_) | Field::Size(_)) {
-            assert!(FieldExit::Return("150".into()).finish_displayed(&mut app.s, body, field, &shown).is_none());
+            assert!(FieldExit::Return("150".into()).finish_displayed(&mut app.s, body, field).is_none());
         }
     }
     assert_eq!(app.s.doc.item(body), Some(&before));
@@ -28,7 +28,7 @@ fn part_size_and_placement_ignore_field_actions_during_a_sketch_and_return_after
     app.document_changed(&mut cx);
     assert!(app.ui.view(&cx, ids!(placement_fields)).visible());
     assert!(app.ui.view(&cx, ids!(param0_row)).visible());
-    assert!(FieldExit::Return("150".into()).finish_displayed(&mut app.s, body, Field::Position(0), "0").is_some());
+    assert!(FieldExit::Return("150".into()).finish_displayed(&mut app.s, body, Field::Position(0)).is_some());
     assert_eq!(app.s.doc.item(body).unwrap().position[0], 150.);
 }
 
@@ -54,6 +54,7 @@ fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch
     };
     let field = |cx: &mut Cx, app: &mut App, path: &[LiveId], text: &str| {
         let input = app.ui.text_input(cx, path);
+        app.type_into_field(&input, cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });

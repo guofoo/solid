@@ -125,7 +125,7 @@ pub(super) fn type_into(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str)
     draw(app, cx);
     let input = app.ui.text_input(cx, path);
     input.set_key_focus(cx);
-    input.set_text(cx, text);
+    app.type_into_field(&input, cx, text);
     let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::Changed(text.into())));
     app.handle_actions(cx, &actions);
 }

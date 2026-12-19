@@ -5,28 +5,50 @@ fn numbers_show_without_trailing_zeros() {
     assert_eq!(show_number(40.0), "40");
     assert_eq!(show_number(12.5), "12.5");
     assert_eq!(show_number(0.125), "0.125");
-    assert_eq!(show_number(-0.0001), "0");
+    assert_eq!(show_number(-0.0001), "-0.0001");
+    for (v, expected) in [(0.0000009, "0"), (0.0000005, "0"), (0.000001, "0.000001"), (0.0004, "0.0004"),
+        (0.0005, "0.001"), (0.00012349, "0.000123")] {
+        assert_eq!(show_number(v), expected, "{v}");
+        assert_eq!(show_number(-v), if expected == "0" { "0".to_string() } else { format!("-{expected}") });
+    }
+    assert_eq!(show_number(-0.), "0");
+    for (value, expected) in [
+        (f64::from_bits(1), "0"), (1e-20, "0"), (0.0000009, "0"), (0.000001, "0.000001"),
+        (0.0001, "0.0001"), (1.23456789, "1.234568"), (1e20, "100000000000000000000"),
+    ] {
+        assert_eq!(field_number(value), expected);
+        assert_eq!(field_number(-value), if expected == "0" { "0".into() } else { format!("-{expected}") });
+    }
     assert_eq!(show_number(1.0004), "1");
     assert_eq!(show_number(-3.25), "-3.25");
 }
 
 #[test]
 fn leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history() {
-    let mut doc = Document::new();
-    let id = doc.add(ShapeKind::Cylinder);
-    commit_field(&mut doc, id, Field::Size(0), "15", "12.34567").unwrap();
-    let stored = doc.item(id).unwrap().shape().unwrap().params()[0].1;
-    let revision = doc.revision();
-    assert_eq!(stored, 12.34567);
-    let shown = show_number(stored);
-    assert!(commit_field(&mut doc, id, Field::Size(0), &shown, &shown).is_none());
-    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
-    assert!(commit_field(&mut reopened, id, Field::Size(0), &shown, &shown).is_none());
-    assert!(!reopened.is_modified());
-    assert!(!reopened.can_undo());
-    assert_eq!(doc.revision(), revision);
-    assert!(doc.undo());
-    assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Cylinder);
+    apply_field(&mut app.s.doc, id, Field::Size(0), "12.34567891");
+    let stored = app.s.doc.item(id).unwrap().shape().unwrap().params()[0].1;
+    let revision = app.s.doc.revision();
+    assert_eq!(stored, 12.34567891);
+    app.s.set_input_rows(vec![id]);
+    app.document_changed(&mut cx);
+    let leave = |app: &mut App, cx: &mut Cx| {
+        let input = app.ui.text_input(cx, ids!(param0));
+        assert_eq!(input.text(), "12.345679");
+        let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::KeyFocusLost));
+        app.handle_actions(cx, &actions);
+    };
+    leave(&mut app, &mut cx);
+    assert_eq!(app.s.doc.revision(), revision);
+    let saved = app.s.doc.to_json();
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
+    app.s.doc = Document::from_json(&saved).unwrap();
+    app.document_changed(&mut cx);
+    leave(&mut app, &mut cx);
+    assert!(!app.s.doc.is_modified());
+    assert!(!app.s.doc.can_undo());
 }
 
 #[test]
@@ -49,15 +71,14 @@ fn return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view() 
     let id = doc.add(ShapeKind::Cylinder);
     let submit = FieldExit::Return("22.54321".into());
     assert!(submit.focuses_view());
-    submit.finish(&mut doc, id, Field::Size(0), "15");
+    submit.finish(&mut doc, id, Field::Size(0));
     assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 22.54321);
     let revision = doc.revision();
     let shown = show_number(22.54321);
     assert!(FieldExit::Escape.focuses_view());
-    assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0), &shown).as_deref(), Some("Edit cancelled"));
+    assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0)).as_deref(), Some("Edit cancelled"));
     let blur = FieldExit::Blur(shown.clone());
     assert!(!blur.focuses_view());
-    assert!(blur.finish(&mut doc, id, Field::Size(0), &shown).is_none());
     assert_eq!(doc.revision(), revision);
 }
 
@@ -92,16 +113,29 @@ mod dimensions_from_geometry {
         (q[0] - p[0]).hypot(q[1] - p[1])
     }
 
+    // Historical test name retained across N-487. Full precision is
+    // observable in the saved document, six places in the field.
     #[test]
     fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
+        let (mut s, id) = short_rectangle();
+        let k = press(&mut s, &[Pick::Curve(1)]);
+        apply_field(&mut s.doc, id, Field::Dimension(k), "19.98765432109");
+        s.editor.as_mut().unwrap().picked = vec![Pick::Label(k)];
+        assert_eq!(s.sketch_panel(id).fields[0].1, "19.987654");
+        s.doc = Document::from_json(&s.doc.to_json()).unwrap();
+        assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.98765432109));
+    }
+
+    #[test]
+    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places() {
         assert_eq!(without_noise(19.999999998), 20.);
         assert_eq!(without_noise(12.345678912), 12.345679);
         assert_eq!(without_noise(-3.2500004), -3.25);
         assert_eq!(without_noise(0.0000004), 0.0000004, "a size that would round to 0 keeps its own value");
-        assert_eq!(full_number(19.98765432109), "19.98765432109");
-        assert_eq!(full_number(20.), "20");
-        assert_eq!(full_number(0.0000004), "0.0000004");
-        assert_eq!(full_number(-0.), "0");
+        assert_eq!(field_number(19.98765432109), "19.987654");
+        assert_eq!(field_number(20.), "20");
+        assert_eq!(field_number(0.0000004), "0");
+        assert_eq!(field_number(-0.), "0");
     }
 
     #[test]
@@ -148,12 +182,14 @@ mod dimensions_from_geometry {
     fn a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before() {
         let (mut s, id) = short_rectangle();
         let k = press(&mut s, &[Pick::Curve(1)]);
-        commit_field(&mut s.doc, id, Field::Dimension(k), "20", "19.98765432109").unwrap();
+        let receipt = apply_field(&mut s.doc, id, Field::Dimension(k), "19.98765432109");
+        assert!(receipt.contains("19.987654 mm"), "{receipt}");
+        assert_eq!(s.doc.sketch_constraint_name(id, k).as_deref(), Some("Length 1 = 19.987654 mm"));
         assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.98765432109));
         assert!(s.doc.to_json().contains("19.98765432109"));
-        // Its edit field shows every digit stored; its label three decimals.
+        // Value and its label show six places. The document keeps every digit.
         s.editor.as_mut().unwrap().picked = vec![Pick::Label(k)];
-        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.98765432109".to_string())]);
+        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.987654".to_string())]);
         // The top side is fixed by the bottom: neither 19.988 nor the measure can drive it.
         let revision = s.doc.revision();
         s.editor.as_mut().unwrap().picked = vec![Pick::Curve(3)];
@@ -307,16 +343,19 @@ fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() 
 }
 
 /// smalls1 item 4: every panel field that shows a length or an angle shows the stored number
-/// in the shortest text that reads back as it, to at most six decimals, with no trailing zeros.
+/// to six decimal places, without trailing zeros (N-396).
 /// The list of fields is made from the rows of real documents, every number of each row's kind
 /// set to the value (the match on `Kind` has no catch-all), by the panel's own builders.
 #[test]
 fn every_length_and_angle_field_shows_the_stored_number() {
     use solid_model::{Item, Kind, PatternKind};
-    let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-7, 123456.789012];
+    let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-6, 1e-7, 123456.789012];
     let expected = |v: f64| match v {
         v if v == 0.1 + 0.2 => "0.3",
+        v if v == 1e-6 => "0.000001",
         v if v == 1e-7 => "0",
+        0. => "0",
+        0.3 => "0.3",
         20.00002 => "20.00002",
         20.0004 => "20.0004",
         19.9996 => "19.9996",
@@ -370,7 +409,8 @@ fn every_length_and_angle_field_shows_the_stored_number() {
             // a count is not a length.
             if text.parse::<f64>().is_err() || caption == "Count" { continue; }
             cells += 1;
-            if text != expected(v) { wrong.push(format!("{what}, {caption} = {v}: {text:?}, expected {:?}", expected(v))); }
+            let want = expected(v);
+            if text != want { wrong.push(format!("{what}, {caption} = {v}: {text:?}, expected {want:?}")); }
         }
     };
     // Every shape a part can start as, beside the rows of the documents.
@@ -418,12 +458,9 @@ fn every_length_and_angle_field_shows_the_stored_number() {
         let circle = crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Circle { center: [v, v], radius: v / 2. }));
         check("a picked circle".into(), circle, v, &mut wrong);
     }
-    // The fields made outside a row kind's builder (review AJ F2): a placement, a Hole's place
+    // The fields made outside a row kind's builder (review AJ F2): a Hole's place
     // on a flat face and on a round face, a picked sketch point, the section's Offset.
     for v in values {
-        let placement = crate::fields::shown::placement([v; 3], [v; 3]);
-        let captions = ["X", "Y", "Z", "Rotation X", "Rotation Y", "Rotation Z"];
-        check("a placement".into(), captions.into_iter().zip(placement).collect(), v, &mut wrong);
         for edges in [false, true] {
             check(format!("a Hole's place, by edges {edges}"), crate::fields::shown::hole_place(Some([v, v]), edges).to_vec(), v, &mut wrong);
         }
@@ -474,3 +511,14 @@ fn a_receipt_says_a_size_as_its_field_shows_it() {
 }
 
 mod size;
+
+#[test]
+fn the_centred_hole_does_not_show_projection_roundoff_as_an_offset() {
+    let pair = |uv| shown::hole_place(Some(uv), false);
+    assert_eq!(pair([0., -3.673940397e-16]), [("X", "0".into()), ("Y", "0".into())]);
+    assert_eq!(pair([40., -1e-7])[1].1, "0");
+    assert_eq!(point_words("Point 2", [-12., -4.262300161e-15]), "Point 2 at (-12, 0)");
+    assert_eq!(point_words("Point 2", [-12., 1e-7]), "Point 2 at (-12, 0)");
+    assert_eq!(show_number(0.000001), "0.000001");
+    assert_eq!(field_number(-3.673940397e-16), "0");
+}

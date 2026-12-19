@@ -688,13 +688,16 @@ fn type_value(c: &mut Cell, key: LiveId, exit: FieldExit) {
     use makepad_widgets::TextInputAction;
     let input = c.app.ui.text_input(&c.cx, &[key]);
     let action = match exit {
-        FieldExit::Return(text) => TextInputAction::Returned(text, Default::default()),
+        FieldExit::Return(text) => {
+            c.app.type_into_field(&input, &mut c.cx, &text);
+            TextInputAction::Returned(text, Default::default())
+        }
         FieldExit::Blur(text) => {
-            input.set_text(&mut c.cx, &text);
+            c.app.type_into_field(&input, &mut c.cx, &text);
             TextInputAction::KeyFocusLost
         }
         FieldExit::Escape => {
-            input.set_text(&mut c.cx, "discard me");
+            c.app.type_into_field(&input, &mut c.cx, "discard me");
             TextInputAction::Escaped
         }
     };

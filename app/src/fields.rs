@@ -2,38 +2,61 @@
 
 use super::*;
 
-/// A number as the panels show it: up to three decimals, no trailing zeros.
+/// N-387. Computed readings below the modelling floor are zero. Keep
+/// three decimals unless that would hide a measurable difference.
 pub(crate) fn show_number(v: f64) -> String {
-    let mut text = format!("{v:.3}");
-    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
-        text.pop();
-    }
-    if text == "-0" {
-        text = "0".into();
-    }
-    text
+    if v.abs() < solid_engine::SMALLEST_LENGTH { return "0".into(); }
+    let text = if below_half_thousandth(v) { format!("{v:.6}") } else { format!("{v:.3}") };
+    text.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
-/// A length or an angle in a panel's field: the stored number in the shortest text that reads
-/// back as the same stored number, to at most six decimals, with no trailing zeros (smalls1
-/// item 4: "20" for 20, "20.00002" for 20.00002, "19.9996" for 19.9996, where the field read
-/// "20" for all three). The one function for every such field, and for every sentence about a
-/// field's value, accepted or refused (review AS, 6: "it stays 12.346" beside 12.34567).
-pub(crate) fn field_number(v: f64) -> String {
-    let shortest = format!("{v}");
-    let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
-    let mut text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
-        let mut text = format!("{v:.6}");
-        while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
-        text
-    };
-    if text == "-0" { text = "0".into(); }
-    text
+// The original three-decimal tolerance is also used for construction
+// decisions (N-181) and copy names. A finer label must not move a point.
+pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
+
+pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
+    let [x, y] = point.map(show_number);
+    format!("{name} at ({x}, {y})")
 }
 
-/// The fields a panel shows that are not made by a row kind's own builder, each by
-/// [`field_number`], so that the table of fields reaches them all (review AJ F2: twelve such
-/// sites could go back to three decimals with the table green).
+// Constraint names in the model and their Value fields use the same digits.
+pub(crate) use solid_model::field_number;
+
+/// N-415. The model chooses these constructions before display rounding.
+/// The same words belong beside the tree name, the size fields and the
+/// receipt for the controlling number. Ordinary unambiguous sizes need none.
+pub(crate) fn construction(kind: &solid_model::Kind) -> &'static str {
+    use solid_model::{Kind, PatternKind, Shape};
+    match kind {
+        Kind::Pattern { pattern: PatternKind::Circular { angle, .. }
+            | PatternKind::CircularPick { angle, .. }, .. } => sweep_note(*angle),
+        Kind::Revolve { angle, .. } if field_number(*angle) == "360" =>
+            if *angle == 360. { "full turn" } else { "partial turn" },
+        Kind::Extrude { draft, .. } if field_number(*draft) == "0" =>
+            if *draft == 0. { "no draft" } else if *draft > 0. { "positive draft" } else { "negative draft" },
+        Kind::Shape(Shape::Cone { radius, top_radius, .. }) => {
+            if *top_radius == 0. { "pointed" }
+            else if field_number(*top_radius) == field_number(*radius) {
+                if top_radius == radius { "cylindrical" } else if top_radius > radius { "widens" } else { "narrows" }
+            } else if field_number(*top_radius) == "0" { "flat top" }
+            else { "" }
+        }
+        _ => "",
+    }
+}
+
+pub(crate) fn sweep_note(angle: f64) -> &'static str {
+    if field_number(angle) != "360" { "" }
+    else if angle == 360. { "full circle" }
+    else { "stops short" }
+}
+
+pub(crate) fn qualified(words: String, note: &str) -> String {
+    if note.is_empty() { words } else { format!("{words} ({note})") }
+}
+
+/// Fields made outside a row kind's own builder. The table of fields
+/// reaches these too (review AJ F2).
 pub(crate) mod shown {
     use super::field_number;
 
@@ -73,12 +96,6 @@ pub(crate) mod shown {
 /// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
 pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
     show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
-}
-
-/// A stored number in full, as a person edits it: every digit the file holds, where the
-/// labels show three decimals ([`show_number`]).
-pub(crate) fn full_number(v: f64) -> String {
-    if v == 0. { "0".into() } else { format!("{v}") }
 }
 
 /// A measure of the geometry without the solver's noise: rounded to the model's smallest
@@ -207,7 +224,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     if let Field::Size(index) = field {
         if let solid_model::Kind::Rib {flipped,..} = item.kind {
             return match read_value(text,Quantity::Length) {
-                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {t} mm")}
+                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {} mm", field_number(t))}
                 Ok(_) => "Rib thickness must be positive".into(), Err(e)=>e.message(text)
             };
         }
@@ -255,7 +272,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             target[axis] = value;
             let name = features::sketch(doc, id).unwrap().point_name(p);
             let result = if doc.sketch_state(id).is_some_and(|s| s.free_points.contains(&p)) {
-                doc.sketch_point_field(id, p, target, |at| field_number(at[axis]) == shown)
+                doc.sketch_point_field(id, p, target, |at| field_number(at[axis]) == field_number(value))
             } else {
                 Err(format!("{name} is fully constrained"))
             };
@@ -296,7 +313,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             if matches!(item.kind, solid_model::Kind::Extrude { .. }) {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
-                        Ok(()) => format!("Draft {shown} degrees"),
+                        Ok(()) => qualified(format!("Draft {shown} degrees"), construction(&doc.item(id).unwrap().kind)),
                         Err(reason) => reason,
                     };
                 }
@@ -310,7 +327,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
                     return "Angle must be greater than zero and at most 360 degrees".into();
                 }
                 doc.set_revolve(id, value);
-                return format!("Angle {shown} degrees");
+                return qualified(format!("Angle {shown} degrees"), construction(&doc.item(id).unwrap().kind));
             }
             let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
             let (caption, old) = primitive.params()[i];
@@ -318,7 +335,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
                 return format!("{caption} cannot be \"{text}\"; it stays {}", field_number(old));
             };
             doc.set_shape(id, shape);
-            format!("{caption} {shown} mm")
+            let words = format!("{caption} {shown} mm");
+            if i < 2 { qualified(words, construction(&doc.item(id).unwrap().kind)) } else { words }
         }
         Field::Position(i) => {
             let mut p = item.position;
@@ -341,6 +359,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     }
 }
 
+/// A submitted edit or a cancellation. An untouched control never
+/// submits, so replay does not need its former display text.
 #[derive(Clone)]
 pub(crate) enum FieldExit {
     Return(String),
@@ -353,14 +373,11 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
-    pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+    pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field) -> Option<String> {
         if state.editor.as_ref().is_some_and(|editor| {
             matches!(field, Field::Position(_) | Field::Rotation(_))
                 || editor.id != id && matches!(field, Field::Size(_) | Field::ExtrusionEnd)
         }) {
-            return None;
-        }
-        if matches!(&self, Self::Blur(text) if text == shown) {
             return None;
         }
         // The editor's gate for every field (N-323): nothing is taken, the field shows again
@@ -368,19 +385,32 @@ impl FieldExit {
         if !matches!(self, Self::Escape) {
             if let Some(words) = state.edit_refusal(crate::edit_gate::Input::Field(field)) { return Some(words.into()); }
         }
-        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
+        if let (Field::Outline(..), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if state.already_solved(id, field, text) {
+                return Some("Outline unchanged".into());
+            }
+            let before = state.doc.revision();
+            let apply = |doc: &mut Document| apply_field(doc, id, field, text);
+            let answer = match state.display_pose(id) {
+                Some(pose) => state.doc.edit_on_part(id, Some(&pose), |doc| Ok(apply(doc))).unwrap_or_else(|e| e),
+                None => apply(&mut state.doc),
+            };
+            if state.doc.revision() != before { state.remember_outline(id, field, text); }
+            return Some(answer);
+        }
+        if matches!(field, Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
             if let Some(pose) = state.display_pose(id) {
                 return state
                     .doc
-                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field, shown)))
+                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field)))
                     .unwrap_or_else(Some);
             }
         }
         if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            return (shown != text).then(|| extrusion_ends::edit_end(&mut state.doc, id, text, None));
+            return Some(extrusion_ends::edit_end(&mut state.doc, id, text, None));
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            if state.doc.cylinder_hole(id).is_some() && text != shown {
+            if state.doc.cylinder_hole(id).is_some() {
                 let Some(guide) = state.cylinder_hole_guide(id) else {
                     return Some("Wait for the cylindrical Hole’s input before changing its position".into());
                 };
@@ -391,7 +421,6 @@ impl FieldExit {
             &mut state.doc,
             id,
             field,
-            shown,
             state.shown_hole_face.as_ref(),
             &mut state.hole_draft,
         )
@@ -402,7 +431,6 @@ impl FieldExit {
         doc: &mut Document,
         id: ItemId,
         field: Field,
-        shown: &str,
         face: Option<&finish::HoleFace>,
         draft: &mut Option<(ItemId, u64, [f64; 2])>,
     ) -> Option<String> {
@@ -411,15 +439,11 @@ impl FieldExit {
         }
         if let (Some(face), Field::Size(i @ (0..=1 | 4..=7)), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
             if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
-                return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
+                return Some(finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
             }
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if let solid_model::Kind::Hole { at, sketch, .. } = doc.item(id)?.kind {
-                if shown == text {
-                    return None;
-                }
-
                 if sketch.is_some() {
                     return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }
@@ -481,25 +505,24 @@ impl FieldExit {
                 });
             }
         }
-        self.finish(doc, id, field, shown)
+        self.finish(doc, id, field)
     }
 
-    pub(crate) fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
+    pub(crate) fn finish(self, doc: &mut Document, id: ItemId, field: Field) -> Option<String> {
         match self {
             Self::Escape => Some("Edit cancelled".into()),
-            Self::Return(text) | Self::Blur(text) => commit_field(doc, id, field, shown, &text),
+            Self::Return(text) | Self::Blur(text) => Some(apply_field(doc, id, field, &text)),
         }
     }
-}
-
-pub(crate) fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text: &str) -> Option<String> {
-    (text != shown).then(|| apply_field(doc, id, field, text))
 }
 
 /// The status (decision N-137): the last command's own words (its receipt), then the health
 /// of every part, then its own row's full count where the tree shows one (N-165), then what a
 /// worker reported meanwhile. Each piece is a value, joined once when the status is written.
 pub(crate) struct EditStatus {
+    /// A refused tree click is not a selection. Keep its target only
+    /// as long as this receipt stands, for a following support press.
+    pub(crate) refused_hidden_row: Option<ItemId>,
     /// The document's revision when the receipt was written.
     pub(crate) revision: u64,
     pub(crate) answer: String,
@@ -529,7 +552,7 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
+        Self { revision, answer, refused_hidden_row: None, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }

@@ -1,0 +1,27 @@
+Fri Dec 18 18:02:12 PST 2026
+18:02  up 14 days,  3:20, 7 users, load averages: 38.49 35.06 36.71
+== the_same_frustum_as_a_primitive_has_the_same_offset_volume rep 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 3.54s
+        3.58 real         3.51 user         0.06 sys
+== the_same_frustum_as_a_primitive_has_the_same_offset_volume rep 2
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 4.23s
+        4.24 real         4.05 user         0.05 sys
+== a_gusset_conforms_to_a_drafted_circular_extrusion rep 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.80s
+        0.92 real         0.73 user         0.02 sys
+== a_gusset_conforms_to_a_drafted_circular_extrusion rep 2
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.68s
+        0.70 real         0.68 user         0.00 sys
+== rounded_sketch_makes_an_exact_open_enclosure rep 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.19s
+        0.23 real         0.14 user         0.02 sys
+== rounded_sketch_makes_an_exact_open_enclosure rep 2
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.15s
+        0.16 real         0.13 user         0.00 sys
+== extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop rep 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 6.83s
+        6.89 real         6.19 user         0.04 sys
+== extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop rep 2
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 6.10s
+        6.11 real         5.96 user         0.01 sys
+Fri Dec 18 18:02:35 PST 2026

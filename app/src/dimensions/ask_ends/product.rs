@@ -56,7 +56,7 @@ fn open_specimen(m: &Made, blocked: bool, standing: bool) -> Win {
 }
 // N-405. Each receipt, independently of the implementation, on the same two sketches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum SendBy {
+pub(super) enum SendBy {
     Return,
     Tab,
     Click,
@@ -74,7 +74,7 @@ impl SendBy {
             Self::Command => End::TakenByCommand,
         }
     }
-    fn send(self, w: &mut Win) {
+    pub(super) fn send(self, w: &mut Win) {
         match self {
             Self::Return => w.key(KeyCode::ReturnKey, false),
             Self::Tab => w.key(KeyCode::Tab, false),
@@ -94,7 +94,7 @@ impl SendBy {
 
 // Enumerate the four taking ends from the reasons themselves. A new reason
 // requires a decision here as well as an input in the ends table.
-fn sends(end: End) -> &'static [SendBy] {
+pub(super) fn sends(end: End) -> &'static [SendBy] {
     use SendBy::*;
     match end {
         End::Answered => &[Return, Tab],
@@ -183,8 +183,8 @@ fn receipt(text: &str) -> (f64, &'static str, &'static str) {
        "abc"=>(10.,"10","Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. \"abc\" is not a number"),
        "1/0"=>(10.,"10","Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '1/0': cannot divide by zero"),
        "12"=>(42.059482,"42.059482","Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm"),
-       "0.000000001"=>(1e-9,"0.000000001","Length 1 = 0.000000001 mm"),
-       "12.3456789"=>(12.3456789,"12.3456789","Length 1 = 12.3456789 mm"),
+       "0.000000001"=>(1e-9,"0","Length 1 = 0 mm"),
+       "12.3456789"=>(12.3456789,"12.345679","Length 1 = 12.345679 mm"),
        _=>unreachable!()
     }
 }

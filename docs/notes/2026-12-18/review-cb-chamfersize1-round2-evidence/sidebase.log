@@ -1,0 +1,92 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_brep_model)
+warning: variable does not need to be mutable
+   --> vendor/csg_brep_model/tests/side.rs:192:6
+    |
+192 |  let mut cyl=ops::make_cylinder(&mut k,20.,40.)?;
+    |      ----^^^
+    |      |
+    |      help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `row` is never used
+  --> vendor/csg_brep_model/tests/side.rs:23:4
+   |
+23 | fn row(name: &str, val: String) {
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `near` is never used
+  --> vendor/csg_brep_model/tests/side.rs:54:4
+   |
+54 | fn near(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+   |    ^^^^
+
+warning: function `dist` is never used
+  --> vendor/csg_brep_model/tests/side.rs:58:4
+   |
+58 | fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
+   |    ^^^^
+
+warning: function `probe` is never used
+   --> vendor/csg_brep_model/tests/side.rs:147:4
+    |
+147 | fn probe(k:&mut Kernel,mut b:Body,one:bool)->Result<(),BrepError>{
+    |    ^^^^^
+
+warning: `makepad-csg-brep-model` (test "side") generated 5 warnings (run `cargo fix --test "side" -p makepad-csg-brep-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.45s
+     Running tests/side.rs (target/release/build/makepad-csg-brep-model/d5518ef0994cb05f/out/side-d5518ef0994cb05f)
+
+running 6 tests
+test large ... CB large knots 3195 samples 28747 result Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length"))
+ok
+test limits ... CB cylinder known 17 Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length")) ends Some(([-20.0, 0.00017627825445742928, 1.3627495440119895e-10], [19.615705608064612, -0.0001728911172270218, -3.9018064403225616])) angles 89.9994950000..90.0005049999 17 0.0010099999 dense 0.0010100000
+CB cylinder known 17 Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length")) ends Some(([19.615705608064612, -0.0001728911172270218, -3.9018064403225616], [-20.0, 0.00017627825445742928, 1.3627495440119895e-10])) angles 89.9994950000..90.0004952966 17 0.0010002966 dense 0.0010002966
+CB cylinder Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length")) result 25132.741228721
+CB pole known 17 Ok(3.46410222824465) ends Some(([17.320508075688775, 8.660254037844387, 4.999999999999998], [1.060575238724907e-15, 1.7763568394002505e-15, 20.0])) angles 119.9999996384..120.0000179258 17 0.0000182873 dense 0.0000416196
+CB pole known 17 Ok(3.4641018091408364) ends Some(([1.060575238724907e-15, 1.7763568394002505e-15, 20.0], [17.320508075688775, 8.660254037844387, 4.999999999999998])) angles 119.9999996384..120.0000059193 17 0.0000062809 dense 0.0000489266
+CB pole Ok(()) result 28030.433567758
+CB pole mid Some([19.005060324082248, 0.0, -6.229581212087588])
+CB pole mid Some([16.770943293813428, 3.0962097449567167, 10.44741103442867])
+CB pole mid Some([-16.774207815495476, 10.592191399283758, -2.5360094303774243])
+CB pole mid Some([13.866130192120242, 5.559930922091995, 10.369917156363389])
+CB pole mid Some([16.780415348078762, 7.753136513179231, 4.476275452947955])
+CB pole mid Some([-13.86882963346736, 11.75757009784411, -0.3647087830185708])
+CB pole mid Some([11.188185175667705, 1.5000002654830737, 15.307025140608307])
+CB cone known 17 Ok(3.871758115667581) ends Some(([10.717967697244907, -20.0, 16.885649778460248], [-2.6645352591003757e-15, 20.000000000000014, -6.493103958027325e-15])) angles 125.3617573992..125.3617573992 17 0.0000000000 dense 0.0000000000
+CB cone known 17 Ok(3.871758115667982) ends Some(([10.717967697244909, -20.0, -16.885649778460248], [-8.881784197001252e-16, 20.000000000000007, 7.717750757174679e-15])) angles 125.3617573992..125.3617573992 17 0.0000000000 dense 0.0000000001
+CB cone Err(Kernel("the 2 mm chamfer cannot end at (0.000, 20.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)")) result 13807.026229848
+ok
+test near_knot ... 
+thread 'near_knot' (297786575) panicked at vendor/csg_brep_model/src/tess.rs:890:34:
+slice index starts at 2 but ends at 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test profile ... CB extrusion profile 127 -> Some((127, 2, true, false))
+CB extrusion samples 1260 verdict Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length"))
+CB revolution profile 127 -> Some((5, 127, false, true))
+CB revolution samples 1260 verdict Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length"))
+CB offset profile 127 -> Some((127, 2, true, false))
+CB offset samples 1260 verdict Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length"))
+CB simple-step profile 127 -> Some((0, 0, false, false))
+CB step-ex profile 127 -> None
+CB offset-step profile 127 -> Some((0, 0, false, false))
+ok
+test trim ... CB trim monotone crossing list [0.4899999999997817] at 1/32 Vec3 { x: 0.03125, y: 0.03125, z: 0.0 } 
+CB trim return crossing list [0.7384274883297621] at 1/32 Vec3 { x: 0.4999, y: 0.03125, z: 0.0 } 
+CB trim on crossing list [] at 1/32 Vec3 { x: 0.5, y: 0.03125, z: 0.0 } 
+CB trim quarter crossing list [] at 1/32 Vec3 { x: 0.03125, y: 0.03125, z: 0.0 } 
+ok
+test unknown ... CB unknown Err(Kernel("an exact chamfer needs an edge whose angle stays the same along its length"))
+ok
+
+failures:
+
+failures:
+    near_knot
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.31s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --test side`

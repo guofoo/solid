@@ -654,41 +654,29 @@ impl Sketch {
             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
             TangentAt(a, b, p) => format!("Tangent: {}, {} at {}", curve(a), curve(b), point(p)),
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
-            Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
-            Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
+            Length(_, v) => format!("Length {} = {} mm", number(), crate::field_number(v)),
+            Distance(_, _, v) => format!("Distance {} = {} mm", number(), crate::field_number(v)),
             DistanceToLine(p, c, v) if self.is_construction(c) && !self.guides.contains(&c) && !self.is_part_curve(c) =>
-                format!("Radius {} to {} = {} mm", point(p), curve(c), shown(v)),
-            DistanceToLine(p, c, v) => format!("Distance {} to {} = {} mm", point(p), curve(c), shown(v)),
+                format!("Radius {} to {} = {} mm", point(p), curve(c), crate::field_number(v)),
+            DistanceToLine(p, c, v) => format!("Distance {} to {} = {} mm", point(p), curve(c), crate::field_number(v)),
             DistanceToRound(spec, value) => self.round_distance_label(spec, value, &curve(spec.rim)),
             Midpoint(p,l) => format!("Midpoint: {}, {}", point(p), curve(l)),
             Symmetric(a,b,l) if [a,b].iter().any(|&p| self.datum_ids()[0] == Some(p)) => {
                 format!("Symmetric: {} and {} about {}", point(a), point(b), curve(l))
             }
             Symmetric(a,b,l) => format!("Symmetric: Points {a} and {b} about {}", curve(l)),
-            TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", shown(v)),
-            TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", shown(v)),
+            TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", crate::field_number(v)),
+            TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", crate::field_number(v)),
             HorizontalPoints(a,b) => format!("Horizontal: {}, {}", point(a), point(b)),
             VerticalPoints(a,b) => format!("Vertical: {}, {}", point(a), point(b)),
-            OffsetRadius(a,b,d) => format!("Offset: {} from {}, {} mm",curve(b),curve(a),shown(d)),
-            Diameter(_,v) => format!("Diameter {} = {} mm", number(), shown(v)),
-            DiameterToLine(_,_,v) => format!("Diameter {} = Ø{} mm", number(), shown(v)),
-            Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
-            Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
+            OffsetRadius(a,b,d) => format!("Offset: {} from {}, {} mm",curve(b),curve(a),crate::field_number(d)),
+            Diameter(_,v) => format!("Diameter {} = {} mm", number(), crate::field_number(v)),
+            DiameterToLine(_,_,v) => format!("Diameter {} = Ø{} mm", number(), crate::field_number(v)),
+            Radius(_, v) => format!("Radius {} = {} mm", number(), crate::field_number(v)),
+            Angle(_, _, v) => format!("Angle {} = {}°", number(), crate::field_number(v)),
         };
         Some(if self.is_reference_dimension(c) { format!("{label} (reference)") } else { label })
     }
-}
-
-/// A value in a name: up to three decimals, no trailing zeros (as the panels show numbers).
-fn shown(v: f64) -> String {
-    let mut text = format!("{v:.3}");
-    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
-        text.pop();
-    }
-    if text == "-0" {
-        text = "0".into();
-    }
-    text
 }
 
 pub(crate) fn valid_height(height: f64) -> bool {

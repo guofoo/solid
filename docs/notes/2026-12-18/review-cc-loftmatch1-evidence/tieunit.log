@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 20.67s
+     Running unittests src/lib.rs (target/release/build/solid-engine/fcd6c44a45128eac/out/solid_engine-fcd6c44a45128eac)
+
+running 1 test
+test sections::tests::a_tie_between_two_shifts_goes_counter_clockwise ... FAILED
+
+failures:
+
+---- sections::tests::a_tie_between_two_shifts_goes_counter_clockwise stdout ----
+
+thread 'sections::tests::a_tie_between_two_shifts_goes_counter_clockwise' (298451989) panicked at crates/engine/src/sections.rs:596:13:
+assertion `left == right` failed: turned 45
+  left: Some(3)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sections::tests::a_tie_between_two_shifts_goes_counter_clockwise
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 148 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

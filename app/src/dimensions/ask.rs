@@ -18,9 +18,9 @@
 //! field is the ask's exit with that one text (`ask_exit`). Size supplies any draft at
 //! opening. Only the end clears it. A refusal restores both copies and the sender's selection.
 //!
-//! **The number whole (law C).** The ask's sentences (the ask, reached, kept, stays) give the
-//! stored number as the Value field does (`whole_label`); the label drawn in the view keeps its
-//! three decimals.
+//! **The displayed number (N-401, N-487).** The ask's sentences (the ask, reached, kept, stays) give the
+//! stored number as the Value field does (`whole_label`); the label drawn in the view uses the
+//! same six-place rule.
 //!
 //! **Law 5.** A click elsewhere takes the typed text first (`AskEnd::TakenByClick`); its own answer
 //! begins with what became of it (`Said`), and where the click opens the next ask, that ask's
@@ -129,11 +129,11 @@ impl Said {
 
 /// Single formatting choice for the Value row and every sentence about it (N-405).
 pub(crate) fn value_text(number: f64) -> String {
-    crate::fields::full_number(number)
+    solid_model::field_number(number)
 }
 
-/// A dimension's label with its figure as the Value field shows it, the stored number whole
-/// (law C): "Length 1 = 12.3456789 mm" where the drawn label rounds it to 12.346. The name, the
+/// A dimension's label with its figure as the Value field shows it, up to six decimals
+/// (law C): "Length 1 = 12.345679 mm" on the label and in the field. The name, the
 /// sign before the figure (Ø) and the unit after it are the label's.
 fn whole_label(label: &str, number: &str) -> String {
     let Some((name, rest)) = label.split_once(" = ") else { return label.into() };
@@ -142,7 +142,7 @@ fn whole_label(label: &str, number: &str) -> String {
     format!("{name} = {}{}{}", &rest[..start], number, &rest[end..])
 }
 
-/// A dimension's label, its stored number whole.
+/// A dimension's label with the displayed value.
 fn whole_name(doc: &Document, id: ItemId, k: u32) -> Option<String> {
     let label = doc.sketch_constraint_name(id, k)?;
     let v = features::sketch(doc, id).and_then(|sk| lookup(&sk.constraints, k)).and_then(value)?;
@@ -187,7 +187,7 @@ pub(crate) fn receipt(doc: &Document, id: ItemId, k: u32, refusal: Option<&str>)
 }
 
 /// N-352's second sentence for a dimension's typed value that is not taken: the value it stays
-/// at, whole (law C), what holds it, and why ("Length 1 stays 10 mm. Related constraints: ….
+/// at, as displayed (law C), what holds it, and why ("Length 1 stays 10 mm. Related constraints: ….
 /// Refused: …"). A reference dimension keeps its own words.
 fn stays(doc: &Document, id: ItemId, k: u32, reason: &str) -> String {
     let Some(sk) = features::sketch(doc, id) else { return reason.into() };
@@ -320,6 +320,7 @@ impl App {
         } else {
             // This is an edit of the rendered Value, never its stored baseline.
             if let Some((_, key)) = self.ask_field() {
+                self.s.panel_text.adopt_size(key, &draft);
                 self.ui.text_input(cx, &[key]).set_text(cx, &draft);
             }
             format!("{name}. Size has “{draft}”. Press Return to use it, or Escape to keep {stored}")
@@ -346,6 +347,7 @@ impl App {
         let Some((_, key)) = self.ask_field() else { return };
         let value = self.ui.text_input(cx, &[key]);
         let size = self.ui.text_input(cx, ids!(sketch_size));
+        self.s.panel_text.touch(key);
         value.set_text(cx, text);
         size.set_text(cx, text);
         if self.presses.field_moved { return; }
@@ -370,7 +372,7 @@ impl App {
     /// the text stays in Value, selected, with the focus, and the ask stays open. Escape keeps the
     /// value. A blur with a typed text is a click's (or a command's, `by_click` false): the ask
     /// ends and the click's own answer begins with what became of the text.
-    pub(crate) fn ask_answered(&mut self, cx: &mut Cx, source: Source, exit: &FieldExit, shown: &str, said: Option<&str>, by_click: bool) {
+    pub(crate) fn ask_answered(&mut self, cx: &mut Cx, source: Source, exit: &FieldExit, said: Option<&str>, by_click: bool) {
         let Some(ask) = self.ask else { return };
         match exit {
             FieldExit::Escape => { self.end_ask(cx, AskEnd::Kept); }
@@ -384,9 +386,6 @@ impl App {
                 self.end_ask(cx, AskEnd::Answered);
             }
             FieldExit::Return(text) => self.retry_ask(cx, source, text),
-            // Nothing typed: the ask stays open while its dimension is selected alone (the focus
-            // gone to a button that takes no value, law 4).
-            FieldExit::Blur(text) if text == shown => {}
             FieldExit::Blur(_) => {
                 if let Some(words) = said { self.ask_said = Some(Said::new(words)); }
                 self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
@@ -418,7 +417,7 @@ impl App {
 
     /// The sketch worker's answer to a value an ask took (`finish_dimension_edit`, once the answer
     /// is said and the value is in): reached, the ask ends (law A, the worker's path) and its
-    /// receipt names the value whole (law C); refused, the ask stays open. An answer to a click's
+    /// receipt uses the displayed value (law C); refused, the ask stays open. An answer to a click's
     /// text heads the click's own answer, which the window gives after it (law 5).
     pub(crate) fn ask_worker_answer(&mut self, cx: &mut Cx, waiting: Waiting, message: &str, text: &str) {
         match waiting.exit {
@@ -442,6 +441,7 @@ impl App {
     fn show_stored(&mut self, cx: &mut Cx, ask: Ask) {
         if self.s.props_item != Some(ask.sketch) { return; }
         if let Some((key, _, shown)) = self.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(ask.label)).cloned() {
+            self.end_panel_input(key);
             self.ui.text_input(cx, &[key]).set_text(cx, &shown);
         }
     }
@@ -477,13 +477,22 @@ impl App {
         let value = self.ui.text_input(cx, &[key]);
         let size = self.ui.text_input(cx, ids!(sketch_size));
         let focused = |input: &TextInputRef, cx: &Cx| cx.has_key_focus(input.area());
-        let typed = |text: &str| if text.is_empty() { shown.to_owned() } else { text.to_owned() };
-        if let Some(text) = size.changed(actions) { value.set_text(cx, &typed(&text)); }
+        if let Some(text) = size.changed(actions) {
+            // Size edits the same panel binding. Clearing Size restores
+            // the stored value without submitting its rounded spelling.
+            if text.is_empty() {
+                self.end_panel_input(key);
+                value.set_text(cx, shown);
+            } else {
+                self.s.panel_text.touch(key);
+                value.set_text(cx, &text);
+            }
+        }
         if let Some(text) = value.changed(actions) { size.set_text(cx, &text); }
         let size_focus = actions.filter_widget_actions_cast::<TextInputAction>(size.widget_uid()).any(|a| matches!(a, TextInputAction::KeyFocus));
         if size_focus {
             let text = value.text();
-            if text != shown { size.set_text(cx, &text); }
+            if self.s.panel_text.edited(key) { size.set_text(cx, &text); }
             if let Some(mut field) = size.borrow_mut() { field.select_all(cx); };
         }
         if value.escaped(actions) || size.escaped(actions) { return Some(FieldExit::Escape); }
@@ -529,6 +538,7 @@ impl App {
             Event::TextInput(t) if canvas && t.input.starts_with(crate::field_number::starts_value) => {
                 let Some((_, key)) = field else { return false };
                 let input = self.ui.text_input(cx, &[key]);
+                self.s.panel_text.touch(key);
                 input.set_text(cx, &t.input);
                 self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, &t.input);
                 input.set_key_focus(cx);

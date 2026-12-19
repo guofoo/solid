@@ -1,0 +1,46 @@
+   Compiling solid-sketch-solver v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_constrain)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/crates/worker)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/mp/makepad/libs/civil_time)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/crates/engine)
+warning: unused variable: `centre`
+  --> crates/engine/tests/cb.rs:28:26
+   |
+28 | fn alias_step(peak: f64, centre: f64, half: f64) -> String {
+   |                          ^^^^^^ help: if this is intentional, prefix it with an underscore: `_centre`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `half`
+  --> crates/engine/tests/cb.rs:28:39
+   |
+28 | fn alias_step(peak: f64, centre: f64, half: f64) -> String {
+   |                                       ^^^^ help: if this is intentional, prefix it with an underscore: `_half`
+
+warning: function `wedge_solid` is never used
+ --> crates/engine/tests/cb.rs:9:4
+  |
+9 | fn wedge_solid(angle_deg: f64, side: f64, height: f64) -> Solid {
+  |    ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (test "cb") generated 3 warnings (run `cargo fix --test "cb" -p solid-engine` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 22.14s
+     Running tests/cb.rs (target/release/build/solid-engine/91bc4b58c7df473b/out/cb-91bc4b58c7df473b)
+
+running 2 tests
+test curved ... ROW	base h 10	exact=false volume=28190.702486597 shown=28272.987247+-4.937086 reason=Some("a ball inside a combination is built from triangles")
+ROW	ch h 10	exact=false volume=28002.315405921 shown=28079.135078+-5.029798 reason=Some("a ball inside a combination is built from triangles")
+ROW	base h -10	exact=false volume=5213.425176978 shown=5240.549450+-27.124273 reason=Some("a ball inside a combination is built from triangles")
+ROW	ch h -10	exact=false volume=5041.301510982 shown=5061.686188+-20.384677 reason=Some("a ball inside a combination is built from triangles")
+ROW	base h 0	exact=false volume=16702.063831788 shown=16753.677637+-3.096829 reason=Some("a ball inside a combination is built from triangles")
+ROW	ch h 0	exact=false volume=16460.822399321 shown=16517.636179+-56.813780 reason=Some("a ball inside a combination is built from triangles")
+ok
+test high ... ROW	base 0.01	exact=true volume=51199.999999401 shown=51199.999999+-0.000003 reason=None
+ROW	ch 0.01	exact=true volume=50943.999991871 shown=50943.999992+-0.204703 reason=None
+import 0.1 Solid 1 'BumpedPrism' was left out: the file has 11040.038168013 mm² of surface but the built solid measures 11040.064010868 mm²
+import 0.5 Solid 1 'BumpedPrism' was left out: the file has 11040.951318173 mm² of surface but the built solid measures 11041.565659695 mm²
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+

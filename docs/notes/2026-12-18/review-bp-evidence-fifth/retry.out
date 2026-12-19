@@ -1,0 +1,16 @@
+only id change
+reader-only 1797650930 exit=101 seconds=23
+    records::bad_entries_leave_the_named_pick_and_every_body_alone
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.32s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+['test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.32s', 'error: test failed, to rerun pass `-p solid-model --test copykept`']
+restored reader
+repaired 1797650951 exit=0 seconds=21
+test records::bad_entries_leave_the_named_pick_and_every_body_alone ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.94s
+
+['test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.94s']

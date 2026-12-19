@@ -14,7 +14,7 @@ pub(super) fn stocked(app: &mut App, mode: solid_model::CombineMode) -> (ItemId,
 fn return_name(cx: &mut Cx, app: &mut App, name: &str) {
     let field = app.ui.text_input(cx, ids!(name));
     field.set_key_focus(cx);
-    field.set_text(cx, name);
+    app.type_into_field(&field, cx, name);
     let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
         TextInputAction::Returned(name.into(), Default::default())));
     app.handle_actions(cx, &actions);

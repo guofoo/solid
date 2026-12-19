@@ -354,12 +354,12 @@ impl App {
                 if key.key_code == KeyCode::Escape {
                     self.cancel_close_prompt(cx);
                     self.status(cx, "Close cancelled");
-                } else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                } else { self.dispatch_panel_event(cx, event); }
                 return;
             }
             if self.s.open_elsewhere.is_some() {
                 if key.key_code == KeyCode::Escape { self.answer_open_elsewhere(cx, false); }
-                else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                else { self.dispatch_panel_event(cx, event); }
                 return;
             }
             if self.s.file.is_some() {
@@ -408,7 +408,7 @@ impl App {
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.editor.as_ref().is_some_and(|e| e.drag.is_some()) {
-                self.ui.handle_event(cx, event, &mut Scope::empty());
+                self.dispatch_panel_event(cx, event);
                 return;
             }
             // N-357: the keys of a dimension's ask, before the drawing's.
@@ -465,7 +465,8 @@ impl App {
             if self.start_line_entry(cx, &text.input) { return; }
         }
         self.match_event(cx, event);
-        self.ui.handle_event(cx, event, &mut Scope::empty());
+        if self.panel_replacement(cx, event) { return; }
+        self.dispatch_panel_event(cx, event);
         // The bar's width is known once it is drawn, and changes with the window's.
         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {

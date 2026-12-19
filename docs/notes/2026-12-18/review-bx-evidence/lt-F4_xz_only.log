@@ -1,0 +1,56 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.19s
+     Running tests/loft_frames.rs (target/release/build/solid-engine/91abf604d060a06b/out/loft_frames-91abf604d060a06b)
+
+running 4 tests
+test why_a_loft_still_needs_triangles ... ok
+test equal_arcs_can_start_elsewhere_and_run_backwards ... ok
+test parallel_rectangles_need_not_follow_either_grid ... ok
+
+thread 'oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane' (290497474) panicked at crates/engine/tests/loft_frames.rs:334:21:
+Xz above first=ccw second=ccw: bounds [-3.299999999999999, 0.0, 12.399999999999999]..[29.700000000000003, 40.00000000000001, 42.4] != [13.5, 0.0, -20.0]..[46.5, 40.0, 10.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane ... FAILED
+
+failures:
+
+failures:
+    oblique_off_centre_rectangles_hold_their_place_and_turn_on_every_plane
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p solid-engine --test loft_frames`
+     Running tests/review_bx_cells.rs (target/release/build/solid-engine/ab2d68894ad3e745/out/review_bx_cells-ab2d68894ad3e745)
+
+running 1 test
+CELL Xy above first=ccw second=ccw: ok
+CELL Xy above first=ccw second=cw: ok
+CELL Xy above first=cw second=ccw: ok
+CELL Xy above first=cw second=cw: ok
+CELL Xy below first=ccw second=ccw: ok
+CELL Xy below first=ccw second=cw: ok
+CELL Xy below first=cw second=ccw: ok
+CELL Xy below first=cw second=cw: ok
+CELL Xz above first=ccw second=ccw: FAIL bounds [-3.299999999999999, 0.0, 12.399999999999999]..[29.700000000000003, 40.00000000000001, 42.4]; 8/8 corners missed
+CELL Xz above first=ccw second=cw: FAIL bounds [-3.299999999999999, 0.0, 12.399999999999999]..[29.700000000000003, 40.00000000000001, 42.4]; 8/8 corners missed
+CELL Xz above first=cw second=ccw: FAIL bounds [-29.700000000000003, 0.0, -42.39999999999999]..[3.2999999999999954, 40.00000000000001, -12.399999999999999]; 8/8 corners missed
+CELL Xz above first=cw second=cw: FAIL bounds [-29.700000000000003, 0.0, -42.39999999999999]..[3.2999999999999954, 40.00000000000001, -12.399999999999999]; 8/8 corners missed
+CELL Xz below first=ccw second=ccw: FAIL bounds [-3.299999999999999, -40.00000000000001, 12.399999999999999]..[29.700000000000003, 0.0, 42.4]; 8/8 corners missed
+CELL Xz below first=ccw second=cw: FAIL bounds [-3.299999999999999, -40.00000000000001, 12.399999999999999]..[29.700000000000003, 0.0, 42.4]; 8/8 corners missed
+CELL Xz below first=cw second=ccw: FAIL bounds [-29.700000000000003, -40.00000000000001, -42.39999999999999]..[3.2999999999999954, 0.0, -12.399999999999999]; 8/8 corners missed
+CELL Xz below first=cw second=cw: FAIL bounds [-29.700000000000003, -40.00000000000001, -42.39999999999999]..[3.2999999999999954, 0.0, -12.399999999999999]; 8/8 corners missed
+CELL Yz above first=ccw second=ccw: ok
+CELL Yz above first=ccw second=cw: ok
+CELL Yz above first=cw second=ccw: ok
+CELL Yz above first=cw second=cw: ok
+CELL Yz below first=ccw second=ccw: ok
+CELL Yz below first=ccw second=cw: ok
+CELL Yz below first=cw second=ccw: ok
+CELL Yz below first=cw second=cw: ok
+CELLS failed 8 of 24
+test review_bx_cells ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+error: 1 target failed:
+    `-p solid-engine --test loft_frames`

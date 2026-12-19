@@ -1,0 +1,7 @@
+file	id	exact	vol	vol_err	area	area_err	tris	kinds	flat_not_plane	line_deg_gt1	promo_faces_checked	promo_flat_promoted	promo_failures
+samples/handle-and-funnel.solid	#6	false	NaN	NaN	NaN	NaN	0	approximate: a loft between a round and a straight-sided section uses triangles	0	0	0	0	0
+crates/model/tests/shown-as-tag/loft.solid	#3	false	NaN	NaN	NaN	NaN	0	approximate: a sketch detail is smaller than the exact surface tolerance	0	0	0	0	0
+crates/model/tests/copywords/hole.solid	#3	true	2000.000000000	2.000e-11	1000.000000000	1.000e-6	12	SmPlane_TYPE:6	0	0	6	0	0
+crates/model/tests/copywords/chamfer.solid	#3	true	2000.000000000	2.000e-11	1000.000000000	1.000e-6	12	SmPlane_TYPE:6	0	0	6	0	0
+app/tests/data/exchange-coupon.solid	#20	true	830.427658099	1.021e-7	502.262246620	5.023e-7	942	SmBSplineSurface_TYPE:1,SmPlane_TYPE:2	0	0	3	0	0
+app/tests/data/exchange-coupon.solid	#21	true	89970.099767663	1.211e-5	20260.546408008	2.026e-5	7706	SmBSplineSurface_TYPE:1,SmCone_TYPE:9,SmCylinder_TYPE:1,SmPlane_TYPE:14,SmSphere:4,SmSurfOfRevolution:1	0	0	30	0	0

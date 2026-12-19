@@ -1,0 +1,40 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.59s
+     Running tests/loft_joining.rs (target/release/build/solid-engine/f65e6aa77c8f00ac/out/loft_joining-f65e6aa77c8f00ac)
+
+running 5 tests
+test a_tie_at_45_degrees_turns_counter_clockwise ... ok
+test the_reviewers_case_on_the_front_plane ... FAILED
+test a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn ... FAILED
+test three_sections_join_pair_by_pair ... FAILED
+test parallel_rectangles_of_any_proportion_build_the_exact_solid_from_triangles_too ... ok
+
+failures:
+
+---- the_reviewers_case_on_the_front_plane stdout ----
+
+thread 'the_reviewers_case_on_the_front_plane' (298454034) panicked at crates/engine/tests/loft_joining.rs:199:5:
+volume 21324.268174202767 against 22047.694655894313 (within 62.55104678457308)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn stdout ----
+
+thread 'a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn' (298454031) panicked at crates/engine/tests/loft_joining.rs:90:5:
+square 30 to the same turned 1 deg, off centre [0.0, 0.0]: volume 22384.606905, corner to corner 22498.857714, more than 60.007 apart
+
+---- three_sections_join_pair_by_pair stdout ----
+
+thread 'three_sections_join_pair_by_pair' (298454036) panicked at crates/engine/tests/loft_joining.rs:90:5:
+three squares turned 0, 10, 20: volume 21563.688084, corner to corner 22386.058148, more than 62.570 apart
+
+
+failures:
+    a_square_to_the_same_square_turned_joins_corner_to_corner_by_least_turn
+    the_reviewers_case_on_the_front_plane
+    three_sections_join_pair_by_pair
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `-p solid-engine --test loft_joining`
+error: 1 target failed:
+    `-p solid-engine --test loft_joining`

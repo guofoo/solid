@@ -166,6 +166,44 @@ fn the_walk_reads_every_folder_of_tests() {
     assert!(!files.iter().any(|f| f.starts_with(root().join("vendor")) || f.starts_with(root().join("docs"))));
 }
 
+/// Only the exhaustive obstacle match may write a refused support.
+/// The tool's initial cue is shared with the picker and has no diagnosis.
+#[test]
+fn one_place_says_why_a_sketch_support_was_refused() {
+    let directory = root().join("app/src");
+    let maker = directory.join("finish/support.rs");
+    let support = std::fs::read_to_string(&maker).unwrap();
+    let start = support.find("pub(crate) fn words(").unwrap();
+    let end = start + support[start..].find("\n    }").unwrap();
+    let words = &support[start..end];
+    assert!(words.contains("match self {") && !words.contains("_ =>"));
+    // Every literal used by the match is also forbidden elsewhere, so
+    // additions to the obstacle list automatically extend the guard.
+    let phrases: Vec<_> = words.split('"').skip(1).step_by(2).filter(|s| s.len() > 10).collect();
+    assert!(!phrases.is_empty());
+    for file in rust_files().into_iter().filter(|p| p.starts_with(&directory)) {
+        let relative = file.strip_prefix(&directory).unwrap();
+        if relative.iter().any(|part| part == "tests" || part == "tests.rs")
+            || relative.to_string_lossy().ends_with("_tests.rs") { continue; }
+        let mut text = std::fs::read_to_string(&file).unwrap();
+        if file == maker { text.replace_range(start..end, ""); }
+        let code = without_comments(&text);
+        if file == maker {
+            assert!(!code.contains('"'), "a support diagnosis is written outside Obstacle::words");
+        }
+        if relative == Path::new("commands/picking.rs") {
+            for function in ["fn needs_picks(", "fn accept_sketch_support(", "fn feature_pick_command("] {
+                let body = code.split_once(function).unwrap().1.split_once("\n    }").unwrap().0;
+                assert!(!body.contains('"'), "{function} must pass the obstacle to the shared writer");
+            }
+        }
+        assert!(!code.contains(concat!("pick a flat face of ", "a part of its own")), "{}", file.display());
+        for phrase in &phrases {
+            assert!(!code.contains(phrase), "{} repeats {phrase:?}", file.display());
+        }
+    }
+}
+
 /// N-360, A: a typed field has one door, `App::commit_fields`, and every input that reaches it
 /// stops when it answers `FieldCommit::Refused`. Every call is in this table, by its file and the
 /// function it is in, with what the input does on Refused; a call whose answer is dropped (`let _`
@@ -339,6 +377,20 @@ fn the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input() {
 }
 
 pub(crate) mod senders;
+
+#[test]
+fn one_place_hands_events_to_the_widgets() {
+    let mut sites = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact = code.split_whitespace().collect::<String>();
+        for (at, _) in compact.match_indices("ui.handle_event(") {
+            let function = compact[..at].rsplit_once("fn").unwrap().1.split('(').next().unwrap();
+            sites.push((path.strip_prefix(root()).unwrap().to_owned(), function.to_owned()));
+        }
+    }
+    assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "dispatch_panel_event".to_owned())]);
+}
 
 /// N-382. One private maker, called on creation, by the checked transition
 /// and by the single fixture constructor. A second literal anywhere fails.

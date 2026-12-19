@@ -1,0 +1,35 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [6, 6, 1], "points": [{"id": 1, "at": [15.0, 0.0]}, {"id": 2, "at": [4.635254915624212, 14.265847744427303]}, {"id": 3, "at": [-12.13525491562421, 8.816778784387099]}, {"id": 4, "at": [-12.135254915624213, -8.816778784387095]}, {"id": 5, "at": [4.635254915624208, -14.265847744427305]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 1}], "constraints": [], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "next_ids": [6, 6, 1], "points": [{"id": 1, "at": [12.99038105676658, 7.499999999999999]}, {"id": 2, "at": [-3.118675362266388, 14.672214011007085]}, {"id": 3, "at": [-14.9178284305241, 1.5679269490148051]}, {"id": 4, "at": [-6.101049646137007, -13.703181864639012]}, {"id": 5, "at": [11.14717238216091, -10.036959095382876]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 1}], "constraints": [], "outlines": [{"id": 2, "curves": [1, 2, 3, 4, 5]}]},
+      "position": [0.0, 0.0, 25.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Loft 1",
+      "loft": {"sections": [1, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

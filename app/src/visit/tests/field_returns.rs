@@ -31,7 +31,7 @@ fn waiting(tool: Tool) -> (Cx, App, Fixture) {
 fn edit_return(cx: &mut Cx, app: &mut App, id: LiveId, value: &str) {
     let field = app.ui.text_input(cx, &[id]);
     field.set_key_focus(cx);
-    field.set_text(cx, value);
+    app.type_into_field(&field, cx, value);
     let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
         TextInputAction::Returned(value.into(), Default::default())));
     app.handle_actions(cx, &actions);

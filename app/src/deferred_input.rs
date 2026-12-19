@@ -115,6 +115,9 @@ pub(super) struct DeferredInput {
     before_backlog: usize,
     settling_focus: bool,
     waiting_for_edit: bool,
+    // Keep the cause until replay: waiting_for_edit itself is already
+    // false by the time a stale action is diagnosed.
+    waited_for_part: bool,
     answers: Vec<String>,
     receipts: Vec<usize>,
     answer_written: bool,
@@ -138,6 +141,18 @@ impl App {
         self.deferred_input.replaying
     }
 
+    fn waited_for_part(&self) -> bool {
+        self.dimension_edit.is_none() && (self.deferred_input.waited_for_part || self.pending_other_end.is_some())
+    }
+
+    fn waited_for(&self) -> &'static str {
+        if self.waited_for_part() { "rebuilding the part" } else { "solving the sketch" }
+    }
+
+    fn busy_with(&self) -> &'static str {
+        if self.waited_for_part() { "The part is still being rebuilt" } else { "The sketch is still being solved" }
+    }
+
     pub(super) fn input_is_held(&self) -> bool {
         self.dimension_edit.is_some()
             || self.deferred_input.waiting_for_edit
@@ -149,6 +164,9 @@ impl App {
     pub(super) fn hold_input(&mut self, after: After) -> bool {
         if !self.input_is_held() {
             return false;
+        }
+        if self.dimension_edit.is_some() || self.pending_other_end.is_some() {
+            self.deferred_input.waited_for_part = self.dimension_edit.is_none();
         }
         if self.deferred_input.replaying {
             self.deferred_input
@@ -258,7 +276,7 @@ impl App {
 
     // A value can arrive as several keystrokes. A single warning answers
     // them all and stays in order even if a batch also has a valid action.
-    pub(super) fn unapplied(&mut self, cx: &mut Cx, reason: &'static str) {
+    pub(super) fn unapplied(&mut self, cx: &mut Cx, reason: &str) {
         if !self.replaying_drawing() {
             self.status(cx, reason);
         } else if !self.deferred_input.answers.iter().any(|a| a == reason) {
@@ -339,9 +357,12 @@ impl App {
             self.collect_answer(cx);
             applied += 1;
             if !self.deferred_input.queue.is_empty() && self.command_edit_pending() {
-                self.deferred_input.waiting_for_edit = true;
+                self.hold_input_until_edit_answers();
                 break;
             }
+        }
+        if self.deferred_input.queue.is_empty() && !self.deferred_input.waiting_for_edit {
+            self.deferred_input.waited_for_part = false;
         }
         if applied == 0 { self.collect_answer(cx); }
         applied
@@ -350,11 +371,10 @@ impl App {
     // Planar and radial Hole coordinates can be typed while their input is
     // rebuilding. Commit them in order on the current coordinate frame.
     pub(super) fn defer_hole_coordinate(&mut self, owner: ItemId, key: LiveId, field: Field,
-        shown: &str, exit: &FieldExit) -> bool
+        exit: &FieldExit) -> bool
     {
-        let (FieldExit::Return(text) | FieldExit::Blur(text)) = exit else { return false };
-        if text == shown || !self.hole_coordinate_pending(owner, field) { return false; }
-        self.deferred_input.waiting_for_edit = true;
+        if matches!(exit, FieldExit::Escape) || !self.hole_coordinate_pending(owner, field) { return false; }
+        self.hold_input_until_edit_answers();
         self.hold_input(After::Field(owner, key, field, exit.clone()));
         SignalToUI::set_ui_signal();
         true
@@ -363,6 +383,7 @@ impl App {
     /// Finish in Edges ends the edit when it is pressed (N-097): input until its answer waits
     /// in the queue and is then acted on as ordinary input.
     pub(super) fn hold_input_until_edit_answers(&mut self) {
+        self.deferred_input.waited_for_part = true;
         self.deferred_input.waiting_for_edit = true;
     }
 
@@ -412,7 +433,7 @@ impl App {
         self.deferred_input.waiting_for_edit = false;
         self.service_model_replies(cx);
         self.deferred_input.replaying = false;
-        self.deferred_input.waiting_for_edit |= self.command_edit_pending();
+        if self.command_edit_pending() { self.hold_input_until_edit_answers(); }
         self.collect_answer(cx);
         true
     }
@@ -484,7 +505,7 @@ impl App {
                         states.intersects(a11y_tree::States::DISABLED | a11y_tree::States::HIDDEN)
                     }) {
                         if !drawing || matches!(action.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
-                            self.unapplied(cx, "The control changed while solving the sketch. Try the action again");
+                            self.unapplied(cx, &format!("The control changed while {}. Try the action again", self.waited_for()));
                         }
                         self.deferred_input.replaying = false;
                         return;
@@ -496,7 +517,7 @@ impl App {
                 } else if !drawing && matches!(&event, Event::A11yAction(action) if matches!(action.action,
                     a11y_tree::Actions::PRESS | a11y_tree::Actions::TOGGLE | a11y_tree::Actions::SELECT))
                 {
-                    self.status(cx, "The control could not be used after solving the sketch. Try the action again");
+                    self.status(cx, &format!("The control could not be used after {}. Try the action again", self.waited_for()));
                 }
             }
             After::TextAction(key, request) => {
@@ -506,13 +527,10 @@ impl App {
                     .shown_fields
                     .iter()
                     .any(|(visible, _, _)| *visible == key)
-                    && input.borrow_mut().is_some_and(|mut field| {
-                        field.handle_action(cx, &request, &mut Scope::empty())
-                            == a11y_tree::ActionResult::Handled
-                    });
+                    && self.apply_panel_request(cx, key, &request) == a11y_tree::ActionResult::Handled;
                 if !result {
                     if !drawing || matches!(request.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
-                        self.unapplied(cx, "The edited field changed while solving the sketch. Enter the value again");
+                        self.unapplied(cx, &format!("The edited field changed while {}. Enter the value again", self.waited_for()));
                     }
                 } else if matches!(
                     request.action,
@@ -542,7 +560,7 @@ impl App {
                 if area.is_valid(cx) {
                     cx.set_key_focus(area);
                 } else if text_field && !drawing {
-                    self.status(cx, "The focused control changed while solving the sketch");
+                    self.status(cx, &format!("The focused control changed while {}", self.waited_for()));
                 }
             }
             After::Actions(mut batch) => {
@@ -556,7 +574,9 @@ impl App {
                         a.downcast_ref::<WidgetAction>()
                             .is_none_or(|widget| widget.widget_uid != viewport.widget_uid())
                     });
-                    self.unapplied(cx, "The displayed part changed while solving the sketch. Pick it again");
+                    use crate::finish::Obstacle;
+                    let reason = if self.waited_for_part() { Obstacle::Replaced } else { Obstacle::DuringSolve };
+                    self.unapplied(cx, &reason.words());
                 }
                 if drawing {
                     use actions::TreeInput::*;
@@ -703,9 +723,9 @@ impl App {
             | Event::ImeAction(_)
             | Event::SelectionHandleDrag(_)
             | Event::Drop(_) => {
-                let reason = "The sketch is still being solved. Retry the clipboard, composition or drop action when it finishes";
-                self.show_status(cx, reason);
-                cx.refuse_injected_input(reason);
+                let reason = format!("{}. Retry the clipboard, composition or drop action when it finishes", self.busy_with());
+                self.show_status(cx, &reason);
+                cx.refuse_injected_input(&reason);
                 return true;
             }
             _ => return false,
@@ -809,7 +829,7 @@ impl App {
         };
         let mut held = false;
         let mut refused = false;
-        for (key, field, shown) in self.s.shown_fields.clone() {
+        for (key, field, _) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
                 if input.escaped(actions) {
@@ -824,19 +844,16 @@ impl App {
             } else {
                 FieldExit::Blur(input.text())
             };
-            if matches!(&exit, FieldExit::Blur(text) if *text == shown ||
-                self.dimension_edit.as_ref().and_then(|p| p.submitted.as_ref()).is_some_and(|p| p.0 == owner &&
-                    p.1 == field && p.2 == *text))
-            {
+            if !matches!(exit, FieldExit::Escape) && !self.s.panel_text.edited(key) {
                 continue;
             }
-            if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+            if self.refuse_typed_exit(cx, key, field, &exit) {
                 refused = true;
                 continue;
             }
             // Once captured, the queue owns this value. An earlier queued Save
             // must see its own revision, even if this widget still shows a later Return.
-            self.end_panel_input(cx, key, &exit);
+            self.end_panel_input(key);
             held |= self.hold_input(After::Field(owner, key, field, exit));
         }
         if refused { commands::FieldCommit::Refused } else if held { commands::FieldCommit::Taken } else { commands::FieldCommit::Nothing }
@@ -850,14 +867,9 @@ impl App {
         field: Field,
         exit: FieldExit,
     ) {
-        let shown = self
-            .s
-            .shown_fields
-            .iter()
-            .find(|(k, current, _)| *k == key && *current == field)
-            .filter(|_| self.s.props_item == Some(owner))
-            .map(|(_, _, shown)| shown.clone());
-        let Some(shown) = shown else {
+        if self.s.props_item != Some(owner)
+            || !self.s.shown_fields.iter().any(|(k, current, _)| *k == key && *current == field)
+        {
             if self.replaying_drawing() && matches!(exit, FieldExit::Escape) { return; }
             self.unapplied(
                 cx,
@@ -867,17 +879,17 @@ impl App {
         };
         // N-366: replayed while the gate is closed, a typed exit is refused and goes back into
         // its field.
-        if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+        if self.refuse_typed_exit(cx, key, field, &exit) {
             return;
         }
         let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
-        if self.start_field_edit(cx, key, owner, field, &shown, &exit, dimensions::ask::WorkerExit::Independent) {
+        if self.start_field_edit(cx, key, owner, field, &exit, dimensions::ask::WorkerExit::Independent) {
             return;
         }
-        if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {
+        if let Some(message) = exit.finish_displayed(&mut self.s, owner, field) {
             // The receipt's own row (N-165, point 4); a rename has none (N-175 (2)).
             self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, owner), ..self.s.receipt_holds.get() });
             self.field_answer(cx, &message);
@@ -944,9 +956,9 @@ impl App {
             } else if let Some(dialog) = action.downcast_ref::<FileDialogAction>() {
                 owned.push(Box::new(dialog.clone()) as Action);
             } else {
-                let reason = "The sketch is still being solved. Retry the action when it finishes";
-                self.show_status(cx, reason);
-                cx.refuse_injected_input(reason);
+                let reason = format!("{}. Retry the action when it finishes", self.busy_with());
+                self.show_status(cx, &reason);
+                cx.refuse_injected_input(&reason);
             }
         }
         // Focus-loss actions carry no text. Save the text while its widget still has it.

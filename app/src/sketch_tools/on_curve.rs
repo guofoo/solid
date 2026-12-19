@@ -40,8 +40,7 @@ impl crate::State {
             Ok(Dropped::Unmoved) => "Point unchanged".into(),
             Ok(Dropped::Moved { reached, tied, refused }) => {
                 let at = crate::features::sketch(&self.doc, id).and_then(|s| crate::dimensions::lookup(&s.points, d.point)).unwrap_or(d.target);
-                let n = crate::show_number;
-                let mut words = format!("{name} at ({}, {})", n(at[0]), n(at[1]));
+                let mut words = crate::fields::point_words(&name, at);
                 if !reached { words.push_str(", as far as the constraints allow"); }
                 if tied > 0 { words.push_str(&format!(", {}", words_of(&self.doc, id, &on))); }
                 if let Some(reason) = refused {

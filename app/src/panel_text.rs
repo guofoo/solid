@@ -1,4 +1,4 @@
-//! The text last published to a panel control, scoped to the value it edits.
+//! Edit state bound to the value each panel control edits.
 use super::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -127,11 +127,95 @@ pub(crate) struct PanelText {
     // A form's initial values and those last accepted by Save. Neither
     // belongs to the document until the user applies the form.
     pub(crate) form: HashMap<LiveId, (String, String)>,
-    texts: HashMap<LiveId, (Binding, String)>,
+    texts: HashMap<LiveId, PanelValue>,
     pub(crate) meaning: Meaning,
+    solved: Option<SolvedOutline>,
+}
+
+// A constrained outline stores the solved points. A second solve with
+// identical targets can move them by roundoff or reject the former
+// solution. Remember the actual numbers accepted for this revision,
+// never a rounded reading of its geometry.
+struct SolvedOutline {
+    document: u64,
+    revision: u64,
+    owner: ItemId,
+    field: Field,
+    target: Target,
+}
+
+#[derive(PartialEq)]
+enum Target {
+    Length(f64),
+    Corners(solid_engine::Outline),
+}
+
+impl Target {
+    fn parse(text: &str) -> Option<Self> {
+        if text.contains(';') {
+            sketch_tools::parse_path(text).ok().map(Self::Corners)
+        } else {
+            read_value(text, Quantity::Length).ok().map(Self::Length)
+        }
+    }
+}
+
+impl State {
+    pub(crate) fn remember_outline(&mut self, owner: ItemId, field: Field, text: &str) {
+        if !matches!(field, Field::Outline(..)) { return; }
+        self.panel_text.solved = Target::parse(text).map(|target| SolvedOutline {
+            document: self.doc.identity(), revision: self.doc.revision(), owner, field, target,
+        });
+    }
+
+    pub(crate) fn already_solved(&self, owner: ItemId, field: Field, text: &str) -> bool {
+        self.panel_text.solved.as_ref().is_some_and(|last| {
+            last.document == self.doc.identity() && last.revision == self.doc.revision()
+                && last.owner == owner && last.field == field
+                && Target::parse(text).as_ref() == Some(&last.target)
+        })
+    }
+}
+
+// N-428. A Changed action can mean an empty deletion. A successful
+// replacement can also be silent. Decide while the operation is known,
+// before Save, a worker or the next event can collect the field.
+struct PanelValue {
+    binding: Binding,
+    given: String,
+    edited: std::cell::Cell<bool>,
+}
+
+impl PanelValue {
+    fn change(&self, before: &str, after: &str, inserted: bool) {
+        if !inserted && before == after { return; }
+        self.edited.set(inserted || after != self.given);
+    }
+}
+
+// A full-state IME sync replaces the middle between the common prefix
+// and suffix. A selection-only sync produces no Changed action.
+fn sync_inserts(before: &str, after: &str) -> bool {
+    let prefix: usize = before.chars().zip(after.chars())
+        .take_while(|(a, b)| a == b).map(|(c, _)| c.len_utf8()).sum();
+    !before[prefix..].ends_with(&after[prefix..])
 }
 
 impl PanelText {
+    pub(crate) fn edited(&self, key: LiveId) -> bool {
+        self.texts.get(&key).is_some_and(|value| value.edited.get())
+    }
+
+    /// Size supplied this draft before the ask opened. Carry it into
+    /// Value as a change of text, without inventing an insertion in Value.
+    pub(crate) fn adopt_size(&self, key: LiveId, draft: &str) {
+        if let Some(value) = self.texts.get(&key) { value.change(&value.given, draft, false); }
+    }
+
+    pub(crate) fn touch(&self, key: LiveId) {
+        if let Some(value) = self.texts.get(&key) { value.edited.set(true); }
+    }
+
     pub(crate) fn is_draft(
         &self,
         cx: &Cx,
@@ -144,12 +228,12 @@ impl PanelText {
             && self
                 .texts
                 .get(&key)
-                .is_some_and(|(old, baseline)| *old == binding && input.text() != *baseline)
+                .is_some_and(|value| value.binding == binding && value.edited.get())
     }
 
     pub(crate) fn forget_pattern(&mut self) {
         self.texts
-            .retain(|_, (binding, _)| !matches!(binding, Binding::SketchPattern(..)));
+            .retain(|_, value| !matches!(value.binding, Binding::SketchPattern(..)));
     }
 
     pub(crate) fn forget(&mut self, key: LiveId) {
@@ -163,6 +247,84 @@ impl PanelText {
 }
 
 impl App {
+    /// A Changed action alone establishes a write when the text differs.
+    /// Only the operation can tell why the given text came back (N-437).
+    pub(crate) fn note_panel_changes(&self, cx: &Cx, actions: &Actions) {
+        for action in actions.iter().filter_map(|a| a.as_widget_action()) {
+            let Some(TextInputAction::Changed(text)) = action.action.downcast_ref::<TextInputAction>() else { continue };
+            for (&key, value) in &self.s.panel_text.texts {
+                if self.ui.text_input(cx, &[key]).widget_uid() == action.widget_uid {
+                    if *text != value.given { value.edited.set(true); }
+                    break;
+                }
+            }
+        }
+    }
+
+    /// Observe the focused control's own change alongside the event that
+    /// caused it. The original actions still reach the normal event loop.
+    pub(crate) fn dispatch_panel_event(&self, cx: &mut Cx, event: &Event) {
+        let dispatch = |cx: &mut Cx| self.ui.handle_event(cx, event, &mut Scope::empty());
+        if matches!(event, Event::TextInput(_) | Event::TextRangeReplace(_)
+            | Event::TextCut(_) | Event::KeyDown(_)) && cx.key_focus_takes_text()
+        {
+            for (&key, value) in &self.s.panel_text.texts {
+                let input = self.ui.text_input(cx, &[key]);
+                if !cx.has_key_focus(input.area()) { continue; }
+                let before = input.text();
+                return cx.map_actions(dispatch, |_, actions| {
+                    if let Some(after) = input.changed(&actions) {
+                        let inserted = match event {
+                            Event::TextInput(t) if t.full_state_sync.is_some() => sync_inserts(&before, &after),
+                            Event::TextInput(t) => !t.input.is_empty(),
+                            Event::TextRangeReplace(t) => !t.text.is_empty(),
+                            // A cut, Backspace, Delete, Undo or Redo.
+                            _ => false,
+                        };
+                        value.change(&before, &after, inserted);
+                    }
+                    actions
+                });
+            }
+        }
+        dispatch(cx);
+    }
+
+    // Accessibility replacements, including replay after a solve, can
+    // replace the selection with itself without emitting Changed.
+    pub(crate) fn apply_panel_request(
+        &self, cx: &mut Cx, key: LiveId, request: &a11y_tree::ActionRequest,
+    ) -> a11y_tree::ActionResult {
+        use a11y_tree::{ActionArg, ActionResult};
+        let input = self.ui.text_input(cx, &[key]);
+        let before = input.text();
+        let Some(mut field) = input.borrow_mut() else { return ActionResult::Unhandled };
+        let result = field.handle_action(cx, request, &mut Scope::empty());
+        drop(field);
+        if result == ActionResult::Handled {
+            if let (Some(value), ActionArg::Text(text) | ActionArg::Replace(_, _, text)) =
+                (self.s.panel_text.texts.get(&key), &request.arg)
+            {
+                value.change(&before, &input.text(), !text.is_empty());
+            }
+        }
+        result
+    }
+
+    pub(crate) fn panel_replacement(&self, cx: &mut Cx, event: &Event) -> bool {
+        use a11y_tree::Actions as A;
+        let Event::A11yAction(request) = event else { return false };
+        if !matches!(request.action, A::SET_VALUE | A::REPLACE_TEXT) { return false; }
+        let uid = cx.a11y.action_owner(request.node).uid();
+        for &key in self.s.panel_text.texts.keys() {
+            if self.ui.text_input(cx, &[key]).widget_uid().0 != uid { continue; }
+            let result = self.apply_panel_request(cx, key, request);
+            cx.a11y.record_action(request.req, result);
+            return true;
+        }
+        false
+    }
+
     /// A refresh can advance the committed value in shown_fields while the user
     /// still owns the widget's text, caret and selection. A re-bound widget
     /// always takes its new owner's value.
@@ -181,7 +343,7 @@ impl App {
             self.s
                 .panel_text
                 .texts
-                .insert(path[0], (binding, value.to_owned()));
+                .insert(path[0], PanelValue { binding, given: value.into(), edited: Default::default() });
         } else {
             self.s.panel_text.texts.remove(&path[0]);
         }
@@ -206,47 +368,36 @@ impl App {
         })
     }
 
-    /// Return, Escape or blur ended this draft. A later keystroke can already
-    /// be waiting behind the submitted value when a dimension solves.
-    pub(crate) fn end_panel_input(&mut self, cx: &Cx, key: LiveId, exit: &FieldExit) {
-        if let Some((_, baseline)) = self.s.panel_text.texts.get_mut(&key) {
-            let current = self.ui.text_input(cx, &[key]).text();
-            match exit {
-                FieldExit::Escape => *baseline = current,
-                FieldExit::Return(text) | FieldExit::Blur(text) if current == *text => {
-                    *baseline = current
-                }
-                _ => {}
-            }
-        }
+    /// The exit now owns the edit. A later keystroke, even on the
+    /// same binding while the first one solves, starts a fresh edit.
+    pub(crate) fn end_panel_input(&self, key: LiveId) {
+        if let Some(value) = self.s.panel_text.texts.get(&key) { value.edited.set(false); }
     }
 
     pub(crate) fn start_field_edit(
         &mut self, cx: &mut Cx,
-        key: LiveId, owner: ItemId, field: Field,
-        shown: &str, exit: &FieldExit, response: dimensions::ask::WorkerExit,
+        key: LiveId, owner: ItemId, field: Field, exit: &FieldExit, response: dimensions::ask::WorkerExit,
     ) -> bool {
-        if matches!(exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown) { self.end_visit(cx); }
-        self.enter_field(cx, key, owner, field, shown, exit, response)
+        if !matches!(exit, FieldExit::Escape) { self.end_visit(cx); }
+        self.enter_field(cx, key, owner, field, exit, response)
     }
 
     // Save uses the same blur and solve as an ordinary click without ending a visit.
     pub(crate) fn enter_field(
-        &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field,
-        shown: &str, exit: &FieldExit, response: dimensions::ask::WorkerExit,
+        &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field, exit: &FieldExit, response: dimensions::ask::WorkerExit,
     ) -> bool {
-        if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
-            || self.defer_hole_coordinate(owner, key, field, shown, exit)
+        self.end_panel_input(key);
+        if field == Field::ExtrusionEnd && self.start_end_pick(cx, owner, exit)
+            || self.defer_hole_coordinate(owner, key, field, exit)
         { return true; }
-        self.end_panel_input(cx, key, exit);
-        self.start_dimension_edit(cx, owner, field, shown, exit, response)
+        self.start_dimension_edit(cx, owner, field, exit, response)
     }
 
     pub(crate) fn forget_hidden_properties(&mut self) {
         self.s
             .panel_text
             .texts
-            .retain(|key, (binding, _)| match binding {
+            .retain(|key, value| match &value.binding {
                 Binding::Property(id, field, _) => {
                     self.s.props_item == Some(*id)
                         && self
@@ -257,5 +408,19 @@ impl App {
                 }
                 _ => true,
             });
+    }
+}
+
+#[cfg(test)]
+impl App {
+    pub(crate) fn type_into_field(&self, input: &TextInputRef, cx: &mut Cx, text: &str) {
+        let before = input.text();
+        input.set_text(cx, text);
+        for (&key, value) in &self.s.panel_text.texts {
+            if self.ui.text_input(cx, &[key]).widget_uid() == input.widget_uid() {
+                value.change(&before, text, !text.is_empty());
+                break;
+            }
+        }
     }
 }
