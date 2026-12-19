@@ -875,7 +875,7 @@ fn insert_repeat_writes_instance_zero_and_matches_engine_with_hand_volumes() {
 /// - 3-copy all-merge, 2×2 grid 2-merge-2-apart, 3-copy pocket 2-merge-1-offplate
 /// - 5 derived-face depth cases (`Chamfer` bevel & `Shell` inner face, wrapped below & above)
 /// - 4 picked-reference repeats (`pattern_on_edge`, `pattern_about_pick`, `mirror_on_face`, `mirror_on_plane`)
-/// - `Mirror { keep: false }` control (writes nothing; later row rightly fails)
+/// - `Mirror { keep: false }` under N-502 (e3): writes `instance 0`, fails while original is off, and builds when Keep original is ticked on
 #[test]
 fn merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs() {
     let mut engine = MeshEngine::new();
@@ -1368,16 +1368,23 @@ fn merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs() {
         );
     }
 
-    // 7. Control: Mirror with keep=false writes NO instance 0 and later pick on removed original fails!
+    // 7. Mirror inserted with keep=false (N-502 (e3)): writes instance 0 on original picks,
+    // fails while original is absent, and builds cleanly to hand volume when Keep original is ticked on.
     for whole_body in [false, true] {
         let mut doc = Document::new();
         let (_, boss) = boss_at(&mut doc, &mut engine, -20., -15.);
         let ch = chamfer_at(&mut engine, &mut doc, boss, 1.0, [-15., -15., 20.]);
         let before_picks = doc.item(ch).unwrap().pick_names.clone();
-        doc.wrap_body(boss, |d| d.mirror_with_mode(boss, Plane3::Xz, 0., false, whole_body)).unwrap();
-        assert_eq!(doc.item(ch).unwrap().pick_names, before_picks, "keep=false must write nothing");
+        let (plane, off) = if whole_body { (Plane3::Yz, 60.) } else { (Plane3::Xz, 0.) };
+        let m = doc.wrap_body(boss, |d| d.mirror_with_mode(boss, plane, off, false, whole_body)).unwrap();
+        assert_ne!(doc.item(ch).unwrap().pick_names, before_picks, "e3: keep=false insert must write instance 0");
         let hb = doc.build_history(ch, &mut engine, &|| false).unwrap();
         assert!(hb.rows[&ch].reason().is_some_and(|r| r.contains("is gone")));
+        assert!(doc.set_mirror(m, plane, off, true));
+        let hb2 = doc.build_history(ch, &mut engine, &|| false).unwrap();
+        assert!(hb2.rows[&ch].failure.is_none(), "after ticking keep=true: {:?}", hb2.rows[&ch].reason());
+        let expected_vol = if whole_body { 201_995. } else { 101_995. };
+        near(hb2.rows[&ch].mesh.as_ref().unwrap().volume, expected_vol, 3e-2, "e3 keep=false->true vol");
     }
 }
 
