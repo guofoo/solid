@@ -43,6 +43,9 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
         .map(|n| match n {
             None => "null".into(),
             Some(n) => {
+                let fixed = if n.fixed_to.is_empty() { String::new() } else {
+                    format!(r#","fixed_to":{:?}"#, n.fixed_to)
+                };
                 let removed = if n.removed_owners.is_empty() { String::new() } else {
                     let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
                     format!(r#","removed_owners":[{}]"#,pairs.join(","))
@@ -79,7 +82,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{distance}{centre}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{distance}{centre}{fixed}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -187,6 +190,20 @@ pub(super) fn read(
                 .ok_or_else(bad)?
                 .to_string();
             let mut name = PickName::new(faces, description);
+            if let Some(mark) = v.get("fixed_to") {
+                if version < super::COPY_FRAME_SINCE || arity != 1
+                    || !(matches!(kind, Kind::Plane(_)) || i == 0 && matches!(kind, Kind::Sketch(_) | Kind::Hole { .. }))
+                { return Err(bad()); }
+                let slots = name.faces[0].slots();
+                for value in mark.as_arr().ok_or_else(bad)? {
+                    let id = value.as_u64().ok_or_else(bad)?;
+                    if name.fixed_to.contains(&id) || !slots.iter().any(|&(item, _)| item == id) {
+                        return Err(bad());
+                    }
+                    name.fixed_to.push(id);
+                }
+                if name.fixed_to.is_empty() { return Err(bad()); }
+            }
             if let Some(removed) = v.get("removed_owners") {
                 for pair in removed.as_arr().ok_or_else(bad)? {
                     let [id,label] = pair.as_arr().ok_or_else(bad)? else { return Err(bad()) };

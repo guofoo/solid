@@ -1323,6 +1323,9 @@ impl Document {
     }
 
     fn remap_pick(n: &mut solid_engine::PickName, ids: &HashMap<ItemId, ItemId>) {
+        for id in &mut n.fixed_to {
+            if let Some(&copy) = ids.get(id) { *id = copy; }
+        }
         for f in &mut n.faces { Self::remap_surface(f, ids); }
         for end in &mut n.ends {
             for f in end.iter_mut() { Self::remap_surface(f,ids); }
