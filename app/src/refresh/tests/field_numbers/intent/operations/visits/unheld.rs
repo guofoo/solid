@@ -18,6 +18,8 @@ enum Form {
     FilletRadius,
     /// Linear Pattern's Count, command first on Box 1: Return applies.
     PatternCount,
+    /// Linear Pattern's Spacing, the same form: Return goes on to Count; Apply applies.
+    PatternSpacing,
     /// The sketch bar's size with the Line tool, a line begun at the origin: a click on the
     /// drawing is its Return.
     SketchSize,
@@ -30,8 +32,8 @@ enum Form {
     RowSecondCount,
     RowSecondSpacing,
 }
-const FORMS: [Form; 9] = [
-    Form::FilletRadius, Form::PatternCount, Form::SketchSize, Form::ConflictName,
+const FORMS: [Form; 10] = [
+    Form::FilletRadius, Form::PatternCount, Form::PatternSpacing, Form::SketchSize, Form::ConflictName,
     Form::RowCount, Form::RowSpacing, Form::RowDirection, Form::RowSecondCount, Form::RowSecondSpacing,
 ];
 
@@ -64,6 +66,7 @@ impl Form {
         match self {
             Form::FilletRadius => live_id!(feature_pick_value),
             Form::PatternCount => live_id!(feature_pick_count),
+            Form::PatternSpacing => live_id!(feature_pick_value),
             Form::SketchSize => live_id!(sketch_size),
             Form::ConflictName => live_id!(conflict_name),
             Form::RowCount => live_id!(copy_count),
@@ -82,6 +85,8 @@ impl Form {
         match self {
             Form::FilletRadius => ("1.", true),
             Form::PatternCount => ("1", true),
+            // Spacing starts empty (70 mm, the box's length and a gap); 90 keeps the boxes apart.
+            Form::PatternSpacing => ("90", false),
             Form::SketchSize => ("7", false),
             Form::RowDirection => ("Y", false),
             _ => ("1", false),
@@ -93,6 +98,7 @@ impl Form {
         match self {
             Form::FilletRadius => "1.5".into(),
             Form::PatternCount => "4".into(),
+            Form::PatternSpacing => "12".into(),
             Form::SketchSize => "7".into(),
             Form::ConflictName => place.join("copy.solid").to_string_lossy().into_owned(),
             Form::RowCount | Form::RowSecondCount => "3".into(),
@@ -108,7 +114,7 @@ impl Form {
         let path = place.join("case.solid");
         let json = include_str!("../../../../../../finish/reach_parts/box.solid").to_string();
         match self {
-            Form::FilletRadius | Form::PatternCount => {
+            Form::FilletRadius | Form::PatternCount | Form::PatternSpacing => {
                 app.s.doc = Document::from_json(&json).unwrap();
                 app.s.path = Some(path);
                 app.document_changed(&mut cx);
@@ -180,6 +186,10 @@ impl Form {
                 if !v.cx.has_key_focus(v.input.area()) { back(v, Way::Click); }
                 v.send(key(KeyCode::ReturnKey, Default::default()));
             }
+            Form::PatternSpacing => {
+                press(&mut v.app, &mut v.cx, ids!(feature_pick_apply));
+                v.flush();
+            }
             Form::SketchSize => {
                 sketch_click(&mut v.app, &mut v.cx, [30., 20.]);
                 // Escape keeps the open path, so that the file has the segment.
@@ -191,15 +201,7 @@ impl Form {
                 v.flush();
             }
         }
-        v.settle();
-        // The feature's build answers (a Fillet, a pattern), then the display.
-        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-        while v.app.s.pending_feature_name().is_some() || v.app.input_is_held() {
-            assert!(std::time::Instant::now() < until, "{self:?}: waiting for the feature: {}", v.app.status_text());
-            v.app.handle_signal(&mut v.cx);
-            std::thread::yield_now();
-        }
-        crate::refresh::tests::round(&mut v.app, &mut v.cx);
+        answered(v, self);
     }
 
     /// What was written: the file saved after the exit, with the figure the form took read out
@@ -226,8 +228,8 @@ impl Form {
                 solid_model::Kind::Fillet { radius, .. } => Some(format!("radius {radius}")),
                 _ => None,
             }).unwrap_or_else(|| "no fillet".into()),
-            Form::PatternCount => doc.items().iter().find_map(|i| match &i.kind {
-                solid_model::Kind::Pattern { pattern: solid_model::PatternKind::Linear { count, .. }, .. } => Some(format!("count {count}")),
+            Form::PatternCount | Form::PatternSpacing => doc.items().iter().find_map(|i| match &i.kind {
+                solid_model::Kind::Pattern { pattern: solid_model::PatternKind::Linear { count, spacing, .. }, .. } => Some(format!("count {count} spacing {spacing}")),
                 _ => None,
             }).unwrap_or_else(|| "no pattern".into()),
             _ => {
@@ -246,8 +248,9 @@ impl Form {
         match (self, typed) {
             (Form::FilletRadius, None) => "radius 2".into(),
             (Form::FilletRadius, Some(t)) => format!("radius {t}"),
-            (Form::PatternCount, None) => "count 3".into(),
-            (Form::PatternCount, Some(t)) => format!("count {t}"),
+            (Form::PatternCount | Form::PatternSpacing, None) => "count 3 spacing 70".into(),
+            (Form::PatternCount, Some(t)) => format!("count {t} spacing 70"),
+            (Form::PatternSpacing, Some(t)) => format!("count 3 spacing {t}"),
             (Form::ConflictName, _) => "copy true copy.solid1 false".into(),
             // The line from the origin ends where the click was, or at the typed length toward
             // it: 7 mm toward (30, 20) is (5.824, 3.883).
@@ -267,6 +270,19 @@ impl Form {
             (Form::RowSecondSpacing, Some(_)) => points(&[(15., 10.), (25., 10.), (15., 22.), (25., 22.)]),
         }
     }
+}
+
+/// The form's answer, then the workers': the file, the feature's build (a Fillet, a pattern),
+/// the display.
+fn answered(v: &mut Visit, form: Form) {
+    v.settle();
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while v.app.s.pending_feature_name().is_some() || v.app.input_is_held() {
+        assert!(std::time::Instant::now() < until, "{form:?}: waiting for the feature: {}", v.app.status_text());
+        v.app.handle_signal(&mut v.cx);
+        std::thread::yield_now();
+    }
+    crate::refresh::tests::round(&mut v.app, &mut v.cx);
 }
 
 /// The focus comes back by `way`. A press is the focus the field's own press gives
@@ -372,40 +388,199 @@ fn law_u_g_inside_one_visit() {
     assert!(faults.is_empty());
 }
 
-/// Law U (e) for these fields. No refusal hands one of them the focus back: a refused Apply
-/// Row leaves the focus in the field, so the visit goes on and the refused draft keeps its own
-/// Undo; a refused Return lets the focus go as every Return does (`TextInput` keeps it only with
-/// `keep_focus_on_submit`) and the form refuses with a sentence alone
-/// (`apply_feature_pick_with_axis`: the picker stays, no `set_key_focus`), so the refused text
-/// waits in the form and the next visit begins with an empty history. A text refused at the
-/// form's exit, then Cmd+Z (after a press back when the focus went), then the exit again with
-/// the field's first text: what the form wrote is that text's.
+/// Law U (e) for these fields, sent as a person sends it: a refused draft is the same visit
+/// and keeps its history wherever the focus went (N-457). A refused Return lets the focus go as
+/// every Return does (`TextInput` keeps it only with `keep_focus_on_submit`); a press on Apply
+/// Row takes it to the button (`press_with_focus`). Back in the field by a press, Cmd+Z brings
+/// back the entry before the refused text, and the form's exit writes that entry.
 #[test]
 fn law_u_g_a_refused_entry() {
     let mut faults = vec![];
-    for (form, refused, stays) in [(Form::FilletRadius, "-1", false), (Form::PatternCount, "1", false), (Form::RowDirection, "Q", true)] {
+    for (form, refused, exit) in [(Form::FilletRadius, "-1", Exit::Return), (Form::PatternCount, "1", Exit::Return),
+        (Form::RowDirection, "Q", Exit::Button(ids!(copy_apply)))] {
         let mut v = form.open();
         let first = v.shown.clone();
         v.send(key(KeyCode::KeyA, primary(false)));
         v.send(text(refused));
-        form.exit(&mut v);
+        match exit {
+            Exit::Return => v.send(key(KeyCode::ReturnKey, Default::default())),
+            Exit::Button(button) => press_with_focus(&mut v, button),
+        }
+        answered(&mut v, form);
         let kept = v.cx.has_key_focus(v.input.area());
         let waiting = v.input.text();
-        if !kept { back(&mut v, Way::Click); }
+        back(&mut v, Way::Click);
         v.undo();
         let undone = v.input.text();
-        // The same visit undoes the refused text; a new one has nothing to undo.
-        let wanted = if stays { first.clone() } else { refused.to_string() };
-        if undone != first {
-            v.send(key(KeyCode::KeyA, primary(false)));
-            v.send(text(&first));
-        }
         form.exit(&mut v);
         let (_, figure) = form.written(&mut v);
-        eprintln!("LAW-U-G refused {form:?}: {refused:?} refused, focus kept {kept}, the field reads {waiting:?}, Cmd+Z shows {undone:?}, wrote {figure}");
-        if kept != stays || waiting != refused || undone != wanted || figure != form.wanted(None) {
-            faults.push(format!("{form:?}: kept {kept}, waiting {waiting:?}, undone {undone:?}, wrote {figure}"));
+        eprintln!("LAW-U-G refused {form:?}: {refused:?} refused by {exit:?}, focus kept {kept}, the field reads {waiting:?}, back by a press Cmd+Z shows {undone:?}, wrote {figure}");
+        if kept || waiting != refused || undone != first || figure != form.wanted(None) {
+            faults.push(format!("{form:?}: kept {kept}, waiting {waiting:?}, undone {undone:?} for {first:?}, wrote {figure}"));
         }
     }
     assert!(faults.is_empty(), "{faults:#?}");
+}
+
+/// Law U (b), ruled on 19 December: an Apply that finds nothing to change has taken the text,
+/// and the visit ends there. A row of 23: Count 4, then 23 again, Apply Row ("The sketch
+/// pattern already has these settings"), Spacing, back in Count, Cmd+Z, Apply Row: the file is
+/// the file before, a row of 23, not of 4.
+#[test]
+fn law_u_b_an_apply_with_nothing_to_change() {
+    let mut v = Visit::pattern(&sketch_row(), live_id!(copy_count));
+    v.start();
+    let before = v.saved();
+    v.come_back(Way::Click);
+    for typed in ["4", "23"] {
+        v.send(key(KeyCode::KeyA, primary(false)));
+        v.send(text(typed));
+    }
+    press_with_focus(&mut v, ids!(copy_apply));
+    v.settle();
+    let status = v.app.status_text();
+    assert!(status.contains("already has these settings"), "{status}");
+    let spacing = v.app.ui.widget(&v.cx, ids!(copy_spacing));
+    v.give_focus(&spacing, Way::Click);
+    back(&mut v, Way::Click);
+    v.undo();
+    let undone = v.input.text();
+    press_with_focus(&mut v, ids!(copy_apply));
+    v.settle();
+    let after = v.saved();
+    eprintln!("LAW-U-B nothing to change: Cmd+Z back in Count shows {undone:?}; the file {}", if after == before { "as before" } else { "changed" });
+    assert_eq!(undone, "23", "the text the Apply took");
+    assert!(after == before, "a row of 23 as before");
+}
+
+/// An exit of a form that can refuse its field's text (round 4, `round4_refusals.tsv`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Exit {
+    /// Return in the field: the field lets the focus go, as every Return does.
+    Return,
+    /// The form's own button, pressed as a hand presses it: the press takes the key focus
+    /// (`Button::take_pointer_focus`, `set_key_focus_from_user` on the button's own drawn area),
+    /// then the click.
+    Button(&'static [LiveId]),
+}
+
+/// A press on a button as the window gives it: the button drawn where it can take the focus,
+/// the focus taken from the field by the press, then the click on release.
+fn press_with_focus(v: &mut Visit, button: &[LiveId]) {
+    let widget = v.app.ui.widget(&v.cx, button);
+    let mut target = UiCheckTarget::new(&mut v.cx);
+    target.draw(&mut v.cx, &widget, dvec2(120., 32.));
+    let area = widget.area();
+    assert!(area.rect(&v.cx).size.x > 0., "{button:?} is drawn");
+    v.cx.set_key_focus_from_user(area);
+    v.flush();
+    assert!(v.cx.has_key_focus(area), "{button:?} took the focus as a press does");
+    press(&mut v.app, &mut v.cx, button);
+    v.flush();
+}
+
+impl Form {
+    /// The exits of the field's form that can refuse its text (round4_returns.tsv): Return in
+    /// the field where Return applies the form (in Spacing it goes on to Count; in a row's
+    /// fields but the last it goes on to the next), and the form's own button.
+    fn exits(self) -> Vec<Exit> {
+        const APPLY: &[LiveId] = ids!(feature_pick_apply);
+        const ROW: &[LiveId] = ids!(copy_apply);
+        const COPY: &[LiveId] = ids!(save_copy);
+        match self {
+            Form::FilletRadius | Form::PatternCount => vec![Exit::Return, Exit::Button(APPLY)],
+            Form::PatternSpacing => vec![Exit::Button(APPLY)],
+            Form::SketchSize => vec![Exit::Return],
+            Form::ConflictName => vec![Exit::Return, Exit::Button(COPY)],
+            Form::RowDirection | Form::RowSecondSpacing => vec![Exit::Button(ROW), Exit::Return],
+            Form::RowCount | Form::RowSpacing | Form::RowSecondCount => vec![Exit::Button(ROW)],
+        }
+    }
+
+    /// Each kind of refusal the field has: a text it cannot read, a number out of its range, a
+    /// name the disk refuses.
+    fn refused(self) -> &'static [&'static str] {
+        match self {
+            Form::FilletRadius => &["-1", "abc"],
+            Form::PatternCount | Form::RowCount | Form::RowSecondCount => &["1", "x"],
+            Form::PatternSpacing | Form::RowSpacing => &["abc", "0"],
+            Form::SketchSize | Form::RowDirection => &["Q"],
+            Form::ConflictName => &["", "taken.solid"],
+            Form::RowSecondSpacing => &["oops"],
+        }
+    }
+
+    /// The text the visit types first when the form gives the field none to undo back to.
+    fn first(self) -> Option<&'static str> {
+        match self {
+            Form::PatternSpacing => Some("90"),
+            Form::SketchSize => Some("7"),
+            _ => None,
+        }
+    }
+}
+
+/// Every exit that can refuse the text of a field of the door's list, by each kind of refusal
+/// the field has, generated from the two lists: the forms (`FORMS`, one for each field of
+/// `UNHELD` but the read-only placement) by their refusing exits by the field's refusals.
+fn refusals() -> Vec<(Form, Exit, &'static str, Option<&'static str>)> {
+    FORMS.iter().flat_map(|&form| form.exits().into_iter()
+        .flat_map(move |exit| form.refused().iter().map(move |&refused| (form, exit, refused, form.first()))))
+        .collect()
+}
+
+/// One refusal cell: the visit's first text, the refused text typed over it, the exit; where
+/// the focus is then, whether anything of the form was applied, what Cmd+Z shows back in the
+/// field, and what the form writes when the first text is applied by its own exit.
+fn refusal(form: Form, exit: Exit, refused: &str, first: Option<&str>) -> Vec<String> {
+    let mut v = form.open();
+    if let Some(first) = first {
+        v.send(key(KeyCode::KeyA, primary(false)));
+        v.send(text(first));
+    }
+    let entry = v.input.text();
+    if refused == "taken.solid" { std::fs::write(v.place.join("taken.solid"), "taken").unwrap(); }
+    let revision = v.app.s.doc.revision();
+    v.send(key(KeyCode::KeyA, primary(false)));
+    if refused.is_empty() { v.send(key(KeyCode::Backspace, Default::default())); } else { v.send(text(refused)); }
+    match exit {
+        Exit::Return => v.send(key(KeyCode::ReturnKey, Default::default())),
+        Exit::Button(button) => press_with_focus(&mut v, button),
+    }
+    answered(&mut v, form);
+    let status = v.app.status_text();
+    let focus = if v.cx.has_key_focus(v.input.area()) { "the field" } else if v.cx.keyboard.key_focus() == Area::Empty { "nowhere" } else { "elsewhere" };
+    let applied = v.app.s.doc.revision() != revision || v.place.join("copy.solid1").exists();
+    let waiting = v.input.text();
+    back(&mut v, Way::Click);
+    v.undo();
+    let undone = v.input.text();
+    if undone != entry {
+        v.send(key(KeyCode::KeyA, primary(false)));
+        v.send(text(&entry));
+    }
+    form.exit(&mut v);
+    let (_, written) = form.written(&mut v);
+    let want = form.wanted(first);
+    let law = if undone == entry { "holds" } else { "broken" };
+    vec![format!("{form:?}"), format!("{exit:?}").replace("Button([", "Button(").replace("])", ")"), format!("{refused:?}"),
+        format!("{entry:?}"), status, focus.into(), applied.to_string(), format!("{waiting:?}"), format!("{undone:?}"),
+        written.clone(), (written == want).to_string(), law.into()]
+}
+
+/// Law U (e) in the fields of the door's list (N-457, round 4): a refused draft is the same
+/// visit and keeps its history, wherever the focus went when the form refused. Generated from
+/// the forms' refusing exits; each cell asserts on what was written after the entry before is
+/// brought back by Cmd+Z and applied.
+#[test]
+fn law_u_e_refused_entries_keep_their_visit() {
+    let mut broken = vec![];
+    println!("R4\tform\texit\trefused\tentry before\tstatus\tfocus after the refusal\tform applied\tfield reads\tCmd+Z back in the field\twritten\twritten as by hand\tlaw (e)");
+    for (form, exit, refused, first) in refusals() {
+        let row = refusal(form, exit, refused, first);
+        println!("R4\t{}", row.join("\t"));
+        if row[11] != "holds" || row[10] != "true" || row[6] != "false" { broken.push(row.join(" | ")); }
+    }
+    eprintln!("LAW-U-E refusals: {} cells, {} broken", refusals().len(), broken.len());
+    assert!(broken.is_empty(), "{broken:#?}");
 }
