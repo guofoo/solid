@@ -1,0 +1,470 @@
+//! Exact Chamfer size tables (decisions N-412, N-445):
+//! Law C: on every constant-angle edge, both rails land at `Size` along their adjacent faces
+//! and the exact volume matches the hand-calculated figure; on an edge whose angle varies
+//! along its length, `ops::chamfer` refuses in plain words so the engine falls back to the
+//! triangle build.
+use makepad_csg_brep::topology::{brep, edge, face, EdgeId};
+use makepad_csg_brep_model::ops::{self, Body, BoolMode};
+use makepad_csg_brep_model::profile::Frame;
+use makepad_csg_brep_model::{guarded, new_kernel, query, stack_size, tess, BrepError, CancelToken};
+use makepad_csg_cad::{Shape, Sketch};
+
+const VARYING_REFUSAL: &str =
+    "an exact chamfer needs an edge whose angle stays the same along its length";
+
+fn run(f: impl FnOnce() -> Result<(), BrepError> + Send + 'static) {
+    std::thread::Builder::new()
+        .stack_size(stack_size())
+        .spawn(move || guarded(stack_size(), &CancelToken::new(), None, f).unwrap())
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+fn sub3(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn dot3(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+fn len3(a: [f64; 3]) -> f64 {
+    dot3(a, a).sqrt()
+}
+
+fn unit3(a: [f64; 3]) -> [f64; 3] {
+    let l = len3(a).max(1e-30);
+    [a[0] / l, a[1] / l, a[2] / l]
+}
+
+/// Parallelogram prism in XZ (extruded +Y by `height`) with interior angle `angle_deg` at
+/// `(0, y, 0)` between the face along `+X` (`z = 0`) and the face along `(cos a, 0, -sin a)`.
+fn wedge_body(
+    k: &mut makepad_csg_brep::kernel::Kernel,
+    angle_deg: f64,
+    side: f64,
+    height: f64,
+) -> Result<Body, BrepError> {
+    let rad = angle_deg.to_radians();
+    let pts = vec![
+        [0.0, 0.0],
+        [side, 0.0],
+        [side + side * rad.cos(), side * rad.sin()],
+        [side * rad.cos(), side * rad.sin()],
+    ];
+    let sk = Sketch::new(vec![Shape::Polygon { points: pts, fillet: 0.0 }]);
+    let frame = Frame { origin: [0.0, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, -1.0] };
+    ops::extrude(k, &sk, &frame, [0.0, 1.0, 0.0], height)
+}
+
+/// Concave (reflex) prism in XZ (extruded +Y by `height`) with open notch angle `gap_deg`
+/// (solid interior angle `360 - gap_deg`) at `(0, y, 0)` between `+X` and `(cos a, 0, -sin a)`.
+fn concave_body(
+    k: &mut makepad_csg_brep::kernel::Kernel,
+    gap_deg: f64,
+    arm: f64,
+    thick: f64,
+    height: f64,
+) -> Result<Body, BrepError> {
+    let rad = gap_deg.to_radians();
+    let p0 = [0.0, 0.0];
+    let p1 = [arm * rad.cos(), arm * rad.sin()];
+    let p2 = [p1[0] - thick * rad.sin(), p1[1] + thick * rad.cos()];
+    let p3 = [-thick, -thick];
+    let p4 = [arm, -thick];
+    let p5 = [arm, 0.0];
+    let sk = Sketch::new(vec![Shape::Polygon {
+        points: vec![p0, p1, p2, p3, p4, p5],
+        fillet: 0.0,
+    }]);
+    let frame = Frame { origin: [0.0, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, -1.0] };
+    ops::extrude(k, &sk, &frame, [0.0, 1.0, 0.0], height)
+}
+
+/// Measure both rail distances from the original vertical edge `(0, y, 0)` along the two
+/// adjacent faces (`z = 0` along `+X`, and the ray `(cos a, 0, -sin a)`).
+fn measure_vertical_rails(
+    k: &makepad_csg_brep::kernel::Kernel,
+    b: &Body,
+    angle_deg: f64,
+    convex: bool,
+) -> Result<(f64, f64), BrepError> {
+    let rad = angle_deg.to_radians();
+    let dir1 = [1.0, 0.0, 0.0];
+    let dir2 = [rad.cos(), 0.0, -rad.sin()];
+    let sign = if convex { -1.0 } else { 1.0 };
+    let bis = unit3([sign * (dir1[0] + dir2[0]), 0.0, sign * (dir1[2] + dir2[2])]);
+
+    let cf = brep::p1::faces(b, None)?
+        .into_iter()
+        .max_by(|&a, &c| {
+            let score = |fid| {
+                let fd = b.face(fid).unwrap();
+                let n = tess::oriented_normal(k, b, fid, fd.uv_domain.mid()).unwrap();
+                dot3(unit3([n.x, n.y, n.z]), bis)
+            };
+            score(a).total_cmp(&score(c))
+        })
+        .expect("chamfer face");
+
+    let mut d1s = Vec::new();
+    let mut d2s = Vec::new();
+    for eid in face::p4::edges(b, cf, None, false, None)? {
+        let ivl = b.edge(eid)?.interval;
+        let crv = (*edge::curve(b, eid)?.expect("edge curve")).clone();
+        for frac in [0.0, 0.5, 1.0] {
+            let t = ivl.min() + (ivl.max() - ivl.min()) * frac;
+            let p = crv.evaluate_point(k, t)?;
+            let pxz = [p.x, 0.0, p.z];
+            let perp1 = pxz[2].abs();
+            let proj2 = dot3(pxz, dir2);
+            let perp2 = len3(sub3(pxz, [dir2[0] * proj2, 0.0, dir2[2] * proj2]));
+            if perp1 < 1e-6 && pxz[0] > 1e-6 {
+                d1s.push(pxz[0]);
+            }
+            if perp2 < 1e-6 && proj2 > 1e-6 {
+                d2s.push(proj2);
+            }
+        }
+    }
+    assert!(!d1s.is_empty() && !d2s.is_empty(), "missing rails at {angle_deg} deg");
+    let avg = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
+    let (d1, d2) = (avg(&d1s), avg(&d2s));
+    for &x in &d1s {
+        assert!((x - d1).abs() < 1e-6, "non-constant rail 1 at {angle_deg} deg: {d1s:?}");
+    }
+    for &x in &d2s {
+        assert!((x - d2).abs() < 1e-6, "non-constant rail 2 at {angle_deg} deg: {d2s:?}");
+    }
+    Ok((d1, d2))
+}
+
+#[test]
+fn flat_faces_convex_and_concave_put_rails_at_size_and_match_hand_volume() {
+    run(|| {
+        // Hand figures for Size = 2 mm, H = 20 mm:
+        // dV = 1/2 * s^2 * sin(a) * H = 40 * sin(a)
+        //   60 deg:  20 * sqrt(3) = 34.641016151
+        //   90 deg:  40           = 40.000000000
+        //   120 deg: 20 * sqrt(3) = 34.641016151
+        //   135 deg: 20 * sqrt(2) = 28.284271247
+        let cases: &[(f64, f64)] = &[
+            (60.0, 34.641016151),
+            (90.0, 40.000000000),
+            (120.0, 34.641016151),
+            (135.0, 28.284271247),
+        ];
+        let size = 2.0;
+        let height = 20.0;
+        let mut k = new_kernel();
+
+        for &(angle_deg, hand_dv) in cases {
+            // Convex
+            let mut b = wedge_body(&mut k, angle_deg, 30.0, height)?;
+            let (v0, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let target = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| e.mid[0].abs() < 1e-6 && e.mid[2].abs() < 1e-6 && (e.mid[1] - 10.0).abs() < 1e-6)
+                .expect("convex edge")
+                .id;
+            ops::chamfer(&mut k, &mut b, &[target], size)?;
+            let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let dv = v0 - v1;
+            let (d1, d2) = measure_vertical_rails(&k, &b, angle_deg, true)?;
+            assert!((d1 - size).abs() < 1e-6, "convex {angle_deg}° rail1 = {d1:.9}, want {size}");
+            assert!((d2 - size).abs() < 1e-6, "convex {angle_deg}° rail2 = {d2:.9}, want {size}");
+            assert!((dv - hand_dv).abs() < 1e-6, "convex {angle_deg}° dV = {dv:.9}, want {hand_dv:.9}");
+
+            // Concave
+            let mut cb = concave_body(&mut k, angle_deg, 25.0, 12.0, height)?;
+            let (cv0, _) = query::volume_area(&k, &mut cb, 1e-9)?;
+            let ctarget = query::edges(&k, &mut cb)?
+                .into_iter()
+                .find(|e| e.mid[0].abs() < 1e-6 && e.mid[2].abs() < 1e-6 && (e.mid[1] - 10.0).abs() < 1e-6)
+                .expect("concave edge")
+                .id;
+            ops::chamfer(&mut k, &mut cb, &[ctarget], size)?;
+            let (cv1, _) = query::volume_area(&k, &mut cb, 1e-9)?;
+            let cdv = cv1 - cv0;
+            let (cd1, cd2) = measure_vertical_rails(&k, &cb, angle_deg, false)?;
+            assert!((cd1 - size).abs() < 1e-6, "concave {angle_deg}° rail1 = {cd1:.9}, want {size}");
+            assert!((cd2 - size).abs() < 1e-6, "concave {angle_deg}° rail2 = {cd2:.9}, want {size}");
+            assert!((cdv - hand_dv).abs() < 1e-6, "concave {angle_deg}° dV = {cdv:.9}, want {hand_dv:.9}");
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn cone_rims_put_both_rails_at_size_and_match_hand_volume() {
+    run(|| {
+        // Frustum: r_bot = 20 at y = -10, r_top = 10 at y = +10, height = 20, Size = 2.
+        // Slope generator: dr = -10, dy = 20 => cos(a) = 1/sqrt(5), sin(a) = 2/sqrt(5).
+        // Bottom rim (3.1, a = atan(2) = 63.434949°):
+        //   plane rail: r = 18, y = -10  (dist = 2)
+        //   cone rail:  r = 20 - 2/sqrt(5) = 19.105572809, y = -10 + 4/sqrt(5) = -8.211145618 (dist = 2)
+        //   Pappus dV = (8*pi / (3*sqrt(5))) * (58 - 2/sqrt(5)) = 213.949903516
+        // Top rim (3.2, a = 180° - atan(2) = 116.565051°):
+        //   plane rail: r = 8, y = +10   (dist = 2)
+        //   cone rail:  r = 10 + 2/sqrt(5) = 10.894427191, y = 10 - 4/sqrt(5) = 8.211145618 (dist = 2)
+        //   Pappus dV = (8*pi / (3*sqrt(5))) * (28 + 2/sqrt(5)) = 108.254932147
+        let size = 2.0;
+        let cases: &[(&str, f64, f64, f64, f64, f64, f64)] = &[
+            // label, rim_y, rim_r, plane_r, cone_r, cone_y, hand_dv
+            ("3.1 bottom rim", -10.0, 20.0, 18.0, 19.105572809, -8.211145618, 213.949903516),
+            ("3.2 top rim", 10.0, 10.0, 8.0, 10.894427191, 8.211145618, 108.254932147),
+        ];
+        let mut k = new_kernel();
+        for &(label, rim_y, rim_r, want_plane_r, want_cone_r, want_cone_y, hand_dv) in cases {
+            let mut b = ops::make_cone(&mut k, 20.0, 10.0, 20.0)?;
+            let (v0, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let rim = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| (e.mid[1] - rim_y).abs() < 1e-6 && !e.smooth)
+                .expect("cone rim")
+                .id;
+            ops::chamfer(&mut k, &mut b, &[rim], size)?;
+            let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let dv = v0 - v1;
+            assert!((dv - hand_dv).abs() < 1e-6, "{label}: dV = {dv:.9}, want {hand_dv:.9}");
+
+            // Check both new circular rails on the chamfered body.
+            let mut saw_plane_rail = false;
+            let mut saw_cone_rail = false;
+            for e in query::edges(&k, &mut b)? {
+                let r = e.mid[0].hypot(e.mid[2]);
+                let y = e.mid[1];
+                if (y - rim_y).abs() < 1e-6 && (r - want_plane_r).abs() < 1e-6 {
+                    let dist = (r - rim_r).hypot(y - rim_y);
+                    assert!((dist - size).abs() < 1e-6, "{label} plane rail dist = {dist:.9}");
+                    saw_plane_rail = true;
+                }
+                if (y - want_cone_y).abs() < 1e-6 && (r - want_cone_r).abs() < 1e-6 {
+                    let dist = (r - rim_r).hypot(y - rim_y);
+                    assert!((dist - size).abs() < 1e-6, "{label} cone rail dist = {dist:.9}");
+                    saw_cone_rail = true;
+                }
+            }
+            assert!(saw_plane_rail, "{label}: plane rail at r={want_plane_r}, y={rim_y} not found");
+            assert!(saw_cone_rail, "{label}: cone rail at r={want_cone_r}, y={want_cone_y} not found");
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn narrow_60_degree_wedge_3_9_now_builds_exact() {
+    run(|| {
+        // Case 3.9: 60° rhombus wedge of side 3 mm, H = 20 mm, Size = 2 mm.
+        // V0 = 3 * 3 * sin(60°) * 20 = 90 * sqrt(3) = 155.884572681
+        // dV = 1/2 * 2^2 * sin(60°) * 20 = 20 * sqrt(3) = 34.641016151
+        // V1 = 70 * sqrt(3) = 121.243556530
+        let mut k = new_kernel();
+        let mut b = wedge_body(&mut k, 60.0, 3.0, 20.0)?;
+        let target = query::edges(&k, &mut b)?
+            .into_iter()
+            .find(|e| e.mid[0].abs() < 1e-6 && e.mid[2].abs() < 1e-6 && (e.mid[1] - 10.0).abs() < 1e-6)
+            .expect("narrow 60 deg edge")
+            .id;
+        ops::chamfer(&mut k, &mut b, &[target], 2.0)?;
+        let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+        let (d1, d2) = measure_vertical_rails(&k, &b, 60.0, true)?;
+        assert!((d1 - 2.0).abs() < 1e-6, "3.9 rail1 = {d1:.9}");
+        assert!((d2 - 2.0).abs() < 1e-6, "3.9 rail2 = {d2:.9}");
+        assert!((v1 - 121.243556530).abs() < 1e-6, "3.9 volume = {v1:.9}, want 121.243556530");
+        Ok(())
+    });
+}
+
+#[test]
+fn varying_angle_edges_are_refused_in_plain_words() {
+    run(|| {
+        let mut k = new_kernel();
+
+        // 3.3: Cylinder (r=20, h=40) cut by 30° tilted plane (angle 60°..120°, spread 60°)
+        {
+            let cyl = ops::make_cylinder(&mut k, 20.0, 40.0)?;
+            let mut cutter = ops::make_box(&mut k, [100.0, 40.0, 100.0])?;
+            let (s30, c30) = (30.0_f64).to_radians().sin_cos();
+            ops::place(&mut k, &mut cutter, [20.0 * s30, 20.0 * c30, 0.0], [0.0, 0.0, -30.0])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Difference, cyl, cutter)?;
+            let ids: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| (e.mid[1] + 20.0).abs() > 1.0 && !e.smooth && e.shape != query::EdgeShape::Line)
+                .map(|e| e.id)
+                .collect();
+            assert!(!ids.is_empty());
+            let err = ops::chamfer(&mut k, &mut b, &ids, 2.0).expect_err("3.3 must refuse");
+            assert!(err.to_string().contains(VARYING_REFUSAL), "3.3 err = {err}");
+        }
+
+        // 3.4: Cone (r=25, top=8, h=34) cut by 15° tilted plane (angle 101.565°..131.565°, spread 30°)
+        {
+            let cone = ops::make_cone(&mut k, 25.0, 8.0, 34.0)?;
+            let mut cutter = ops::make_box(&mut k, [100.0, 40.0, 100.0])?;
+            let (s15, c15) = (15.0_f64).to_radians().sin_cos();
+            ops::place(&mut k, &mut cutter, [20.0 * s15, 20.0 * c15 + 2.0, 0.0], [0.0, 0.0, -15.0])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Difference, cone, cutter)?;
+            let ids: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| (e.mid[1] + 17.0).abs() > 1.0 && !e.smooth && e.shape != query::EdgeShape::Line)
+                .map(|e| e.id)
+                .collect();
+            assert!(!ids.is_empty());
+            let err = ops::chamfer(&mut k, &mut b, &ids, 2.0).expect_err("3.4 must refuse");
+            assert!(err.to_string().contains(VARYING_REFUSAL), "3.4 err = {err}");
+        }
+
+        // 3.5: Twisted square-to-square loft (20° twist; bottom edge angle 76.429°..99.594°, spread 23.165°)
+        {
+            let sk0 = Sketch::new(vec![Shape::Polygon {
+                points: vec![[-15.0, -15.0], [15.0, -15.0], [15.0, 15.0], [-15.0, 15.0]],
+                fillet: 0.0,
+            }]);
+            let f0 = Frame { origin: [0.0, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, 1.0] };
+            let (s20, c20) = (20.0_f64).to_radians().sin_cos();
+            let rot = |p: [f64; 2]| [p[0] * c20 - p[1] * s20, p[0] * s20 + p[1] * c20];
+            let sk1 = Sketch::new(vec![Shape::Polygon {
+                points: vec![rot([-15.0, -15.0]), rot([15.0, -15.0]), rot([15.0, 15.0]), rot([-15.0, 15.0])],
+                fillet: 0.0,
+            }]);
+            let f1 = Frame { origin: [0.0, 25.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 0.0, 1.0] };
+            let mut b = ops::loft(&mut k, &[(sk0, f0), (sk1, f1)], 1)?;
+            let bot = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| e.start[1].abs() < 1e-5 && e.end[1].abs() < 1e-5)
+                .expect("3.5 bottom edge")
+                .id;
+            let err = ops::chamfer(&mut k, &mut b, &[bot], 2.0).expect_err("3.5 must refuse");
+            assert!(err.to_string().contains(VARYING_REFUSAL), "3.5 err = {err}");
+        }
+
+        // 3.6: Unequal perpendicular cylinders union (r=15 & r=10; concave saddle gap 90°..131.810°, spread 41.810°)
+        {
+            let c1 = ops::make_cylinder(&mut k, 15.0, 40.0)?;
+            let mut c2 = ops::make_cylinder(&mut k, 10.0, 40.0)?;
+            ops::place(&mut k, &mut c2, [0.0, 0.0, 0.0], [0.0, 0.0, 90.0])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Union, c1, c2)?;
+            let ids: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| !e.convex && !e.smooth && e.mid[0] > 0.0)
+                .map(|e| e.id)
+                .collect();
+            assert!(!ids.is_empty());
+            let err = ops::chamfer(&mut k, &mut b, &ids, 1.5).expect_err("3.6 must refuse");
+            assert!(err.to_string().contains(VARYING_REFUSAL), "3.6 err = {err}");
+        }
+
+        // 3.10: Cylinder (r=20, h=80) cut by 50° tilted plane (angle 40°..140°, spread 100°)
+        {
+            let cyl = ops::make_cylinder(&mut k, 20.0, 80.0)?;
+            let mut cutter = ops::make_box(&mut k, [120.0, 60.0, 120.0])?;
+            let (s50, c50) = (50.0_f64).to_radians().sin_cos();
+            ops::place(&mut k, &mut cutter, [30.0 * s50, 30.0 * c50, 0.0], [0.0, 0.0, -50.0])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Difference, cyl, cutter)?;
+            let ids: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| (e.mid[1] + 40.0).abs() > 1.0 && !e.smooth && e.shape != query::EdgeShape::Line)
+                .map(|e| e.id)
+                .collect();
+            assert!(!ids.is_empty());
+            let err = ops::chamfer(&mut k, &mut b, &ids, 2.0).expect_err("3.10 must refuse");
+            assert!(err.to_string().contains(VARYING_REFUSAL), "3.10 err = {err}");
+        }
+
+        Ok(())
+    });
+}
+
+#[test]
+fn box_three_edge_corner_and_mixed_angle_two_edge_corners() {
+    run(|| {
+        let mut k = new_kernel();
+        let size = 2.0;
+
+        // 1) Three edges of a 20x20x20 box meeting at (10, 10, 10), Size = 2.
+        //    Outside the corner cube [8,10]^3: 3 prisms of length 18, area 0.5*2^2 = 2 -> 108.
+        //    Inside [8,10]^3: the three bevel planes x+y=s, y+z=s, z+x=s leave s^3/4 = 2,
+        //    removing 3*s^3/4 = 6. Total removed = 114; remaining volume = 7886.0 (exact as on main).
+        {
+            let mut b = ops::make_box(&mut k, [20.0, 20.0, 20.0])?;
+            let corner_edges: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| {
+                    let touches = |p: [f64; 3]| (p[0] - 10.0).abs() < 1e-6 && (p[1] - 10.0).abs() < 1e-6 && (p[2] - 10.0).abs() < 1e-6;
+                    touches(e.start) || touches(e.end)
+                })
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(corner_edges.len(), 3);
+            ops::chamfer(&mut k, &mut b, &corner_edges, size)?;
+            let (v, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            assert!((v - 7886.0).abs() < 1e-9, "box 3-edge corner volume = {v:.12}, want 7886.0");
+        }
+
+        // 2) Two edges of different angles meeting at (0, 20, 0), both selected:
+        //    vertical edge (angle a, H = 20) + top +X edge (angle 90°, L = 30), Size = 2.
+        //    Hand removed volume: 0.5*s^2*sin(a)*H + 0.5*s^2*L - s^3*sin(a)*(0.5 - sin(a)/6)
+        //      60° + 90°:  34.641016151 + 60 - 2.464101615 = 92.176914536
+        //      120° + 90°: 34.641016151 + 60 - 2.464101615 = 92.176914536
+        //      135° + 90°: 28.284271247 + 60 - 2.161760458 = 86.122510789
+        let mixed: &[(f64, f64)] = &[
+            (60.0, 92.176914536),
+            (120.0, 92.176914536),
+            (135.0, 86.122510789),
+        ];
+        for &(angle_deg, hand_dv) in mixed {
+            let mut b = wedge_body(&mut k, angle_deg, 30.0, 20.0)?;
+            let (v0, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let edges = query::edges(&k, &mut b)?;
+            let vert = edges
+                .iter()
+                .find(|e| e.mid[0].abs() < 1e-6 && e.mid[2].abs() < 1e-6 && (e.mid[1] - 10.0).abs() < 1e-6)
+                .expect("vertical angled edge")
+                .id;
+            let top = edges
+                .iter()
+                .find(|e| (e.mid[0] - 15.0).abs() < 1e-6 && (e.mid[1] - 20.0).abs() < 1e-6 && e.mid[2].abs() < 1e-6)
+                .expect("top 90 deg edge")
+                .id;
+            ops::chamfer(&mut k, &mut b, &[vert, top], size)?;
+            let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let dv = v0 - v1;
+            assert!((dv - hand_dv).abs() < 1e-6, "{angle_deg}°+90° dV = {dv:.9}, want {hand_dv:.9}");
+
+            // Verify both rails on the angled vertical edge are at 2.0 mm.
+            let (d1, d2) = measure_vertical_rails(&k, &b, angle_deg, true)?;
+            assert!((d1 - size).abs() < 1e-6, "{angle_deg}°+90° vert rail1 = {d1:.9}");
+            assert!((d2 - size).abs() < 1e-6, "{angle_deg}°+90° vert rail2 = {d2:.9}");
+
+            // Verify both rails on the top 90° edge are at 2.0 mm (y = 18 on z = 0, and z = -2 on y = 20).
+            let top_cf = brep::p1::faces(&b, None)?
+                .into_iter()
+                .max_by(|&a, &c| {
+                    let score = |fid| {
+                        let fd = b.face(fid).unwrap();
+                        let n = tess::oriented_normal(&k, &b, fid, fd.uv_domain.mid()).unwrap();
+                        dot3(unit3([n.x, n.y, n.z]), unit3([0.0, 1.0, 1.0]))
+                    };
+                    score(a).total_cmp(&score(c))
+                })
+                .expect("top chamfer face");
+            let mut saw_front_rail = false;
+            let mut saw_top_rail = false;
+            for eid in face::p4::edges(&b, top_cf, None, false, None)? {
+                let ivl = b.edge(eid)?.interval;
+                let p = edge::curve(&b, eid)?.unwrap().evaluate_point(&k, ivl.mid())?;
+                if p.z.abs() < 1e-6 && (20.0 - p.y - size).abs() < 1e-6 {
+                    saw_front_rail = true;
+                }
+                if (p.y - 20.0).abs() < 1e-6 && (-p.z - size).abs() < 1e-6 {
+                    saw_top_rail = true;
+                }
+            }
+            assert!(saw_front_rail, "{angle_deg}°+90° top chamfer front rail not at 2 mm");
+            assert!(saw_top_rail, "{angle_deg}°+90° top chamfer top rail not at 2 mm");
+        }
+        Ok(())
+    });
+}
