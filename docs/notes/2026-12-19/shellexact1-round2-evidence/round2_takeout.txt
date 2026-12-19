@@ -1,0 +1,46 @@
+=== take-out date: Fri Dec 18 23:33:01 PST 2026 ===
+--- facade test: closed_rim_trim_gap_matches_dense_distance_at_both_ends ---
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.19s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+
+thread 'query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends' (298149790) panicked at vendor/csg_brep_model/src/query.rs:599:17:
+closed rim trim_gap 8.918378e-2 vs dense at trim samples 1.785916e-6 (diff +8.918e-2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends ... FAILED
+
+failures:
+
+failures:
+    query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.81s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`
+FACADE_EXIT=101
+--- engine test: imported_flat_spline_body_with_hole_holds_hand_digits ---
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.04s
+     Running tests/shellexact1.rs (target/release/build/solid-engine/b7f58800abff7446/out/shellexact1-b7f58800abff7446)
+
+running 1 test
+
+thread 'imported_flat_spline_body_with_hole_holds_hand_digits' (298153134) panicked at crates/engine/tests/shellexact1.rs:753:5:
+assertion `left == right` failed: hole volume error 2.241e0
+  left: 10.0
+ right: 0.001
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test imported_flat_spline_body_with_hole_holds_hand_digits ... FAILED
+
+failures:
+
+failures:
+    imported_flat_spline_body_with_hole_holds_hand_digits
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.31s
+
+error: test failed, to rerun pass `-p solid-engine --test shellexact1`
+ENGINE_EXIT=101
