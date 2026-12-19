@@ -1,0 +1,184 @@
+main-side-2-mirror {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-mirror open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-mirror extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-2-mirror mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirror focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirror exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirror answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirror end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirror saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-mirrorback {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-mirrorback open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorback extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-2-mirrorback mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorback focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorback left part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorback exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorback answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrorback end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrorback saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-mirrordel {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-mirrordel open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-mirrordel extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-2-mirrordel mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirrordel focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrordel right part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrordel exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrordel answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrordel end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrordel saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-mirrorundo {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-mirrorundo open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorundo extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-2-mirrorundo mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorundo focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorundo edited part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-side-2-mirrorundo exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorundo answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrorundo end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrorundo saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-mirrorappend {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-mirrorappend open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorappend extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-2-mirrorappend mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorappend focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorappend edited part.solid - Solid 42.059482 7 sketch_size 1..1 Distance 1 = 42.059482 mm
+main-side-2-mirrorappend exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorappend answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrorappend end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-2-mirrorappend saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-mirrorvalue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-mirrorvalue open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue focus part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue left part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue exit part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-mirrorvalue saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-noback {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-noback open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-noback focus part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-noback left part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-2-noback exit part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-2-noback answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-noback end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-noback saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-empty {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-empty open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-empty focus part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-empty left part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-2-empty exit part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-2-empty answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-empty end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-empty saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-undo {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-undo open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-undo focus part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-undo edited part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-side-2-undo exit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-undo answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-undo end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-2-undo saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-2-sizeappend {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-2-sizeappend open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-2-sizeappend focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-2-sizeappend {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '9..9', 'size': '42.059482', 'valueSel': '0..9', 'sizeSel': '9..9'}
+main-side-2-sizeappend edited part.solid - Solid 42.059482 42.0594827 sketch_size 10..10 Distance 1 = 42.059482 mm
+main-side-2-sizeappend exit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-side-2-sizeappend answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-side-2-sizeappend end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-side-2-sizeappend saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-mirror {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-mirror open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-mirror extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-200-mirror mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirror focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirror exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirror answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirror end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirror saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-mirrorback {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-mirrorback open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorback extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-200-mirrorback mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorback focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorback left part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorback exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorback answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrorback end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrorback saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-mirrordel {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-mirrordel open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-mirrordel extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-200-mirrordel mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirrordel focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrordel right part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrordel exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrordel answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrordel end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrordel saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-mirrorundo {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-mirrorundo open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorundo extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-200-mirrorundo mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorundo focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorundo edited part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-side-200-mirrorundo exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorundo answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrorundo end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrorundo saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-mirrorappend {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-mirrorappend open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorappend extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-200-mirrorappend mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorappend focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorappend edited part.solid - Solid 42.059482 7 sketch_size 1..1 Distance 1 = 42.059482 mm
+main-side-200-mirrorappend exit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorappend answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrorappend end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-side-200-mirrorappend saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-mirrorvalue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-mirrorvalue open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue mirrored part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue focus part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue left part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue exit part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-mirrorvalue saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-noback {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-noback open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-noback focus part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-noback left part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-200-noback exit part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-200-noback answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-noback end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-noback saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-empty {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-empty open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-empty focus part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-empty left part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-200-empty exit part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm
+main-side-200-empty answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-empty end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-empty saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-undo {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-undo open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-undo focus part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-undo edited part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-side-200-undo exit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-undo answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-undo end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-side-200-undo saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-side-200-sizeappend {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-side-200-sizeappend open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-side-200-sizeappend focus part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-side-200-sizeappend {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '9..9', 'size': '42.059482', 'valueSel': '0..9', 'sizeSel': '9..9'}
+main-side-200-sizeappend edited part.solid - Solid 42.059482 42.0594827 sketch_size 10..10 Distance 1 = 42.059482 mm
+main-side-200-sizeappend exit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-side-200-sizeappend answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-side-200-sizeappend end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-side-200-sizeappend saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]

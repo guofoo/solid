@@ -1,0 +1,48 @@
+TRACK initial Some(true)
+edit true
+TRACK 1 2 None Some(23993.716814692918)
+TRACK 1 3 None Some(23981.150444078754)
+TRACK 1 1 None Some(24000.0)
+track back false
+CELL	later/grid/copyplate/Project/true/start	true	403093.205750	true	403093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	later/grid/copyplate/Project/true/1	false	103072.000000	false	103093.205750		["7:Sketch 3: the end of Extrude 1, the copy in row 1, column 2 of Linear Pattern 1 is gone. Pick a flat face.", "8:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1, the copy in row 1, column 2 of Linear Pattern 1 is gone. Pick a flat face.", "9:Union 2 waits for Sketch 3, which failed: the end of Extrude 1, the copy in row 1, column 2 of Linear Pattern 1 is gone. Pick a flat face."]
+CELL	later/grid/copyplate/Project/true/remove1	false	100768.000000	false	100789.205750		["7:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "8:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "9:Union 2 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face."]
+CELL	later/grid/copyplate/Project/true/2	true	403093.205750	true	403093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	later/grid/copyplate/Project/true/remove2	false	100768.000000	false	100789.205750		["7:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "8:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "9:Union 2 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face."]
+DONE later/grid/copyplate/Project/true
+CELL	pure/true/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+PRE true SketchFaceExtrude None
+CELL	pure/true/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+PRE true UpToFace None
+CELL	pure/true/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+FORCED fail=Some("Mirror: the counterbore floor of Extrude 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.") later=None volume=Some(101535.0) place=Some(Some(16))
+TRACK initial Some(true)
+edit true
+TRACK 1 2 None Some(23993.716814692918)
+TRACK 1 1 None Some(24000.0)
+TRACK 1 3 None Some(23981.150444078754)
+track back false
+CELL	later/grid/copyplate/Project/true/start	true	403093.205750	true	403093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	later/grid/copyplate/Project/true/1	false	103072.000000	false	103093.205750		["7:Sketch 3: the end of Extrude 1, the copy in row 1, column 2 of Linear Pattern 1 is gone. Pick a flat face.", "8:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1, the copy in row 1, column 2 of Linear Pattern 1 is gone. Pick a flat face.", "9:Union 2 waits for Sketch 3, which failed: the end of Extrude 1, the copy in row 1, column 2 of Linear Pattern 1 is gone. Pick a flat face."]
+CELL	later/grid/copyplate/Project/true/remove1	false	100768.000000	false	100789.205750		["7:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "8:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "9:Union 2 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face."]
+CELL	later/grid/copyplate/Project/true/2	true	403093.205750	true	403093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	later/grid/copyplate/Project/true/remove2	false	100768.000000	false	100789.205750		["7:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "8:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "9:Union 2 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face."]
+DONE later/grid/copyplate/Project/true
+CELL	pure/true/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+PRE true SketchFaceExtrude Some("Union 2: its tool Extrude 3 failed")
+CELL	pure/true/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+PRE true UpToFace Some("Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.")
+CELL	pure/true/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+FORCED fail=Some("Mirror: the counterbore floor of Extrude 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.") later=Some("Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement.") volume=Some(101536.00000000001) place=Some(None)
+    |    ^^^^^^^^^^^^^^
+
+warning: `solid-model` (example "compare2") generated 16 warnings (run `cargo fix --example "compare2" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.47s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/tools/gate/cargo-runner.sh target/release/examples/compare2`
+stage2 made_after rows=230, nested_merged rows=157
+    |    ^^^^^^^^^^^^^^
+
+warning: `solid-model` (example "compare2") generated 16 warnings (run `cargo fix --example "compare2" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.48s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086/tools/gate/cargo-runner.sh target/release/examples/compare2`
+stage2 made_after rows=230, nested_merged rows=157

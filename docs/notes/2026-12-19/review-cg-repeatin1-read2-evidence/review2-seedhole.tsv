@@ -1,0 +1,3 @@
+scenario	hand	main built	main volume	main place	main section	main reason	trial built	trial volume	trial place	trial section	trial reason
+seedhole-before	187657.566401	True	187657.566401	True	[6.0000, 2.0000, 2.0000, 2.0000, 6.0000] [6.0000, 2.0000, 2.0000, 6.0000]	[]	True	187657.566401	True	[6.0000, 2.0000, 2.0000, 2.0000, 6.0000] [6.0000, 2.0000, 2.0000, 6.0000]	[]
+seedhole-after	99343.407135	True	99343.407135	True	[6.0000, 2.0000, 2.0000, 2.0000, 6.0000] [6.0000, 2.0000, 2.0000, 6.0000]	[]	False	99371.681469	False		"[""5:Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement.""]"

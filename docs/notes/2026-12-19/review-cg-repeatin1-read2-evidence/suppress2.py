@@ -1,0 +1,15 @@
+from win2 import *
+path=D/(rev+'-suppress.solid.unchecked')
+shutil.copyfile('results-eed457b2/WholeMirror-left-Chamfer.solid.unchecked',path)
+with window('suppression',path):
+ press('Chamfer 1');volume(201535.,'before')
+ press('Union 1');wait('check_box "Suppressed" off');toggle('Suppressed')
+ wait('check_box "Suppressed" on');t=snap('suppressed')
+ press('Mirror 1');wait('check_box "Whole body" on');toggle('Whole body')
+ wait('check_box "Whole body" off');t=snap('off')
+ print([l for l in t.splitlines() if 'Union 1' in l])
+ line=next(l for l in t.splitlines() if 'button "Union 1' in l)
+ press(line.split('"')[1]);wait('check_box "Suppressed" on');toggle('Suppressed')
+ wait('check_box "Suppressed" off');settled();t=snap('resumed')
+ line=next(l for l in t.splitlines() if 'button "Chamfer 1' in l)
+ press(line.split('"')[1]);settled();snap('chamfer');save(path)

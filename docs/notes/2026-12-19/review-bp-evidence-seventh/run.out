@@ -1,0 +1,42 @@
+build 1797696199 exit=0 seconds=283
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 42s
+main 1797696486 exit=0 seconds=281
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 39s
+engine 1797696530 exit=0 seconds=44
+test the_rounds_of_a_finished_box_meet_without_edges_for_a_later_chamfer ... ok
+test very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.61s
+
+model 1797696577 exit=0 seconds=47
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... ok
+test neighbours_suppress_with_unrelated_and_chained_repeats ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.36s
+
+files 1797696746 exit=0 seconds=169
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+guards 1797696890 exit=0 seconds=144
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+patterns 1797697707 exit=0 seconds=817
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

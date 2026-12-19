@@ -1,0 +1,11 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/control/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.53s
+     Running tests/bp_history.rs (target/release/build/solid-model/dc947daedf9078b0/out/bp_history-dc947daedf9078b0)
+
+running 1 test
+Y=50 "Chamfer 1: edge at Box 1, the copy of Mirror 1 top / Hole 1, the copy of Mirror 1 wall is not there because Hole 1 failed" expected top
+Y=-50 "Chamfer 1: edge at Box 1, the copy of Mirror 1 bottom / Hole 1, the copy of Mirror 1 wall is not there because Hole 1 failed" expected bottom
+test copy_keeps_picked_side_when_hole_itself_fails ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

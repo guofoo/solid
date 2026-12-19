@@ -1,0 +1,70 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/crates/model)
+warning: unused imports: `Constraint`, `HolePlacement`, `MeshHit`, `MeshPart`, `PickName`, `Plane3`, `RepeatReferenceKind`, `RepeatReference`, and `Segment`
+    --> crates/model/examples/cgprobe.rs:1152:5
+     |
+1152 |     Constraint, FacePick, HolePlacement, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName,
+     |     ^^^^^^^^^^            ^^^^^^^^^^^^^                    ^^^^^^^  ^^^^^^^^           ^^^^^^^^
+1153 |     Plane, Plane3, RepeatReference, RepeatReferenceKind, Segment, P3,
+     |            ^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ExtrusionEnd`, `Kind`, `PatternDirection`, `PlaneFace`, `PlaneSupport`, and `ReferencePlane`
+    --> crates/model/examples/cgprobe.rs:1156:34
+     |
+1156 |     Axis, CombineMode, Document, ExtrusionEnd, ItemId, Kind, PatternDirection, PatternKind,
+     |                                  ^^^^^^^^^^^^          ^^^^  ^^^^^^^^^^^^^^^^
+1157 |     PlaneFace, PlaneSupport, ReferencePlane,
+     |     ^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashSet`
+    --> crates/model/examples/cgprobe.rs:1159:5
+     |
+1159 | use std::collections::HashSet;
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `FRAC_1_SQRT_2` and `PI`
+    --> crates/model/examples/cgprobe.rs:1160:24
+     |
+1160 | use std::f64::consts::{FRAC_1_SQRT_2, PI};
+     |                        ^^^^^^^^^^^^^  ^^
+
+warning: value assigned to `top` is never read
+   --> crates/model/examples/cgprobe.rs:215:17
+    |
+215 | /                 top[axis] += if right != foot && !label.starts_with("pocket")
+216 | |                     || label.starts_with("pocket")
+217 | |                 {
+218 | |                     -radius
+219 | |                 } else {
+220 | |                     radius
+221 | |                 };
+    | |_________________^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `side` is never read
+   --> crates/model/examples/cgprobe.rs:223:17
+    |
+223 |                 side[2] += if foot { radius } else { -radius };
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `e`
+   --> crates/model/examples/cgprobe.rs:475:11
+    |
+475 | fn corpus(e: &mut E) {
+    |           ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "cgprobe") generated 7 warnings (run `cargo fix --example "cgprobe" -p solid-model` to apply 5 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.61s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/tools/gate/cargo-runner.sh target/release/examples/cgprobe seedhole sidecheck`
+CELL	seedhole-before	true	187657.566401	true	187657.566401	[6.0000, 2.0000, 2.0000, 2.0000, 6.0000] [6.0000, 2.0000, 2.0000, 6.0000]	[]
+CELL	seedhole-after	false	99371.681469	false	99343.407135		["5:Hole 2: the floor of Hole 1 is gone. The saved pick needs a replacement."]
+SIDE side-ready-before 182671.7256661 [150.0, 146.0, 150.0]
+SIDE side-ready 365371.7256661 [150.0, 146.0, 150.0]
+SIDE piece-70 365371.7256661 [150.0, 146.0, 150.0]

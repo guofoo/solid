@@ -1,0 +1,364 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086/crates/model)
+warning: unused imports: `Constraint`, `HolePlacement`, `MeshHit`, `MeshPart`, `PickName`, `Plane3`, `RepeatReferenceKind`, `RepeatReference`, and `Segment`
+    --> crates/model/examples/cgprobe.rs:1148:5
+     |
+1148 |     Constraint, FacePick, HolePlacement, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName,
+     |     ^^^^^^^^^^            ^^^^^^^^^^^^^                    ^^^^^^^  ^^^^^^^^           ^^^^^^^^
+1149 |     Plane, Plane3, RepeatReference, RepeatReferenceKind, Segment, P3,
+     |            ^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ExtrusionEnd`, `Kind`, `PatternDirection`, `PlaneFace`, `PlaneSupport`, and `ReferencePlane`
+    --> crates/model/examples/cgprobe.rs:1152:34
+     |
+1152 |     Axis, CombineMode, Document, ExtrusionEnd, ItemId, Kind, PatternDirection, PatternKind,
+     |                                  ^^^^^^^^^^^^          ^^^^  ^^^^^^^^^^^^^^^^
+1153 |     PlaneFace, PlaneSupport, ReferencePlane,
+     |     ^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashSet`
+    --> crates/model/examples/cgprobe.rs:1155:5
+     |
+1155 | use std::collections::HashSet;
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `FRAC_1_SQRT_2` and `PI`
+    --> crates/model/examples/cgprobe.rs:1156:24
+     |
+1156 | use std::f64::consts::{FRAC_1_SQRT_2, PI};
+     |                        ^^^^^^^^^^^^^  ^^
+
+warning: value assigned to `top` is never read
+   --> crates/model/examples/cgprobe.rs:215:17
+    |
+215 | /                 top[axis] += if right != foot && !label.starts_with("pocket")
+216 | |                     || label.starts_with("pocket")
+217 | |                 {
+218 | |                     -radius
+219 | |                 } else {
+220 | |                     radius
+221 | |                 };
+    | |_________________^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `side` is never read
+   --> crates/model/examples/cgprobe.rs:223:17
+    |
+223 |                 side[2] += if foot { radius } else { -radius };
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `e`
+   --> crates/model/examples/cgprobe.rs:471:11
+    |
+471 | fn corpus(e: &mut E) {
+    |           ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "cgprobe") generated 7 warnings (run `cargo fix --example "cgprobe" -p solid-model` to apply 5 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.15s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086/tools/gate/cargo-runner.sh target/release/examples/cgprobe pause track piece`
+CELL	pause/line23/left/Chamfer/before	true	102303.000000	true	102303.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/line23/left/Chamfer true
+CELL	pause/line23/left/Chamfer/after	true	102303.000000	true	102303.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/line23/left/Fillet/before	true	102303.570796	true	102303.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/line23/left/Fillet true
+CELL	pause/line23/left/Fillet/after	true	102303.570796	true	102303.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/line23/left/HoleFace/before	true	102275.725666	true	102275.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+RESUME pause/line23/left/HoleFace true
+CELL	pause/line23/left/HoleFace/after	true	102275.725666	true	102275.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	pause/line23/left/SketchFaceExtrude/before	true	102325.205750	true	102325.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/line23/left/SketchFaceExtrude true
+CELL	pause/line23/left/SketchFaceExtrude/after	true	102325.205750	true	102325.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/line23/left/UpToFace/before	true	102176.765498	true	102176.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+RESUME pause/line23/left/UpToFace true
+CELL	pause/line23/left/UpToFace/after	true	102176.765498	true	102176.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	pause/line23/left/Project/before	true	102325.205750	true	102325.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/line23/left/Project true
+CELL	pause/line23/left/Project/after	true	102325.205750	true	102325.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/line23/plate/Chamfer/before	true	102291.500000	true	102291.500000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/line23/plate/Chamfer true
+CELL	pause/line23/plate/Chamfer/after	true	102291.500000	true	102291.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/line23/plate/Fillet/before	true	102298.634954	true	102298.634954	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/line23/plate/Fillet true
+CELL	pause/line23/plate/Fillet/after	true	102298.634954	true	102298.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/line23/plate/HoleFace/before	true	102275.725666	true	102275.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+RESUME pause/line23/plate/HoleFace true
+CELL	pause/line23/plate/HoleFace/after	true	102275.725666	true	102275.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	pause/line23/plate/SketchFaceExtrude/before	true	102325.205750	true	102325.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/line23/plate/SketchFaceExtrude true
+CELL	pause/line23/plate/SketchFaceExtrude/after	true	102325.205750	true	102325.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/line23/plate/UpToFace/before	true	102233.314165	true	102233.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+RESUME pause/line23/plate/UpToFace true
+CELL	pause/line23/plate/UpToFace/after	true	102233.314165	true	102233.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	pause/line23/plate/Project/before	true	102325.205750	true	102325.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/line23/plate/Project true
+CELL	pause/line23/plate/Project/after	true	102325.205750	true	102325.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/line23/junction/Chamfer/before	true	102305.000000	true	102305.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/line23/junction/Chamfer true
+CELL	pause/line23/junction/Chamfer/after	true	102305.000000	true	102305.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/line23/junction/Fillet/before	true	102304.429204	true	102304.429204	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/line23/junction/Fillet true
+CELL	pause/line23/junction/Fillet/after	true	102304.429204	true	102304.429204	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/line23/copy/Chamfer/before	true	102303.000000	true	102303.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/line23/copy/Chamfer true
+CELL	pause/line23/copy/Chamfer/after	true	102303.000000	true	102303.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/line23/copy/Fillet/before	true	102303.570796	true	102303.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/line23/copy/Fillet true
+CELL	pause/line23/copy/Fillet/after	true	102303.570796	true	102303.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror0/left/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror0/left/Chamfer true
+CELL	pause/mirror0/left/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror0/left/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror0/left/Fillet true
+CELL	pause/mirror0/left/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror0/left/HoleFace/before	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+RESUME pause/mirror0/left/HoleFace true
+CELL	pause/mirror0/left/HoleFace/after	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	pause/mirror0/left/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/mirror0/left/SketchFaceExtrude true
+CELL	pause/mirror0/left/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/mirror0/left/UpToFace/before	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+RESUME pause/mirror0/left/UpToFace true
+CELL	pause/mirror0/left/UpToFace/after	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	pause/mirror0/left/Project/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/mirror0/left/Project true
+CELL	pause/mirror0/left/Project/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/mirror0/plate/Chamfer/before	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror0/plate/Chamfer true
+CELL	pause/mirror0/plate/Chamfer/after	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror0/plate/Fillet/before	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror0/plate/Fillet true
+CELL	pause/mirror0/plate/Fillet/after	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror0/plate/HoleFace/before	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+RESUME pause/mirror0/plate/HoleFace true
+CELL	pause/mirror0/plate/HoleFace/after	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	pause/mirror0/plate/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/mirror0/plate/SketchFaceExtrude true
+CELL	pause/mirror0/plate/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/mirror0/plate/UpToFace/before	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+RESUME pause/mirror0/plate/UpToFace true
+CELL	pause/mirror0/plate/UpToFace/after	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	pause/mirror0/plate/Project/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/mirror0/plate/Project true
+CELL	pause/mirror0/plate/Project/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/mirror0/junction/Chamfer/before	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror0/junction/Chamfer true
+CELL	pause/mirror0/junction/Chamfer/after	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror0/junction/Fillet/before	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror0/junction/Fillet true
+CELL	pause/mirror0/junction/Fillet/after	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror0/copy/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror0/copy/Chamfer true
+CELL	pause/mirror0/copy/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror0/copy/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror0/copy/Fillet true
+CELL	pause/mirror0/copy/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/circle/left/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/circle/left/Chamfer true
+CELL	pause/circle/left/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/circle/left/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/circle/left/Fillet true
+CELL	pause/circle/left/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/circle/left/HoleFace/before	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+RESUME pause/circle/left/HoleFace true
+CELL	pause/circle/left/HoleFace/after	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	pause/circle/left/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/circle/left/SketchFaceExtrude true
+CELL	pause/circle/left/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/circle/left/UpToFace/before	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+RESUME pause/circle/left/UpToFace true
+CELL	pause/circle/left/UpToFace/after	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	pause/circle/left/Project/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/circle/left/Project true
+CELL	pause/circle/left/Project/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/circle/plate/Chamfer/before	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/circle/plate/Chamfer true
+CELL	pause/circle/plate/Chamfer/after	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/circle/plate/Fillet/before	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/circle/plate/Fillet true
+CELL	pause/circle/plate/Fillet/after	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/circle/plate/HoleFace/before	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+RESUME pause/circle/plate/HoleFace true
+CELL	pause/circle/plate/HoleFace/after	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	pause/circle/plate/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/circle/plate/SketchFaceExtrude true
+CELL	pause/circle/plate/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/circle/plate/UpToFace/before	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+RESUME pause/circle/plate/UpToFace true
+CELL	pause/circle/plate/UpToFace/after	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	pause/circle/plate/Project/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/circle/plate/Project true
+CELL	pause/circle/plate/Project/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/circle/junction/Chamfer/before	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/circle/junction/Chamfer true
+CELL	pause/circle/junction/Chamfer/after	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/circle/junction/Fillet/before	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/circle/junction/Fillet true
+CELL	pause/circle/junction/Fillet/after	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/circle/copy/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/circle/copy/Chamfer true
+CELL	pause/circle/copy/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/circle/copy/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/circle/copy/Fillet true
+CELL	pause/circle/copy/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/grid/left/Chamfer/before	true	103071.000000	true	103071.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/grid/left/Chamfer true
+CELL	pause/grid/left/Chamfer/after	true	103071.000000	true	103071.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/grid/left/Fillet/before	true	103071.570796	true	103071.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/grid/left/Fillet true
+CELL	pause/grid/left/Fillet/after	true	103071.570796	true	103071.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/grid/left/HoleFace/before	true	103043.725666	true	103043.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+RESUME pause/grid/left/HoleFace true
+CELL	pause/grid/left/HoleFace/after	true	103043.725666	true	103043.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	pause/grid/left/SketchFaceExtrude/before	true	103093.205750	true	103093.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/grid/left/SketchFaceExtrude true
+CELL	pause/grid/left/SketchFaceExtrude/after	true	103093.205750	true	103093.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/grid/left/UpToFace/before	true	102944.765498	true	102944.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+RESUME pause/grid/left/UpToFace true
+CELL	pause/grid/left/UpToFace/after	true	102944.765498	true	102944.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	pause/grid/left/Project/before	true	103093.205750	true	103093.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/grid/left/Project true
+CELL	pause/grid/left/Project/after	true	103093.205750	true	103093.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/grid/plate/Chamfer/before	true	103059.500000	true	103059.500000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/grid/plate/Chamfer true
+CELL	pause/grid/plate/Chamfer/after	true	103059.500000	true	103059.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/grid/plate/Fillet/before	true	103066.634954	true	103066.634954	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/grid/plate/Fillet true
+CELL	pause/grid/plate/Fillet/after	true	103066.634954	true	103066.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/grid/plate/HoleFace/before	true	103043.725666	true	103043.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+RESUME pause/grid/plate/HoleFace true
+CELL	pause/grid/plate/HoleFace/after	true	103043.725666	true	103043.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	pause/grid/plate/SketchFaceExtrude/before	true	103093.205750	true	103093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/grid/plate/SketchFaceExtrude true
+CELL	pause/grid/plate/SketchFaceExtrude/after	true	103093.205750	true	103093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/grid/plate/UpToFace/before	true	103001.314165	true	103001.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+RESUME pause/grid/plate/UpToFace true
+CELL	pause/grid/plate/UpToFace/after	true	103001.314165	true	103001.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	pause/grid/plate/Project/before	true	103093.205750	true	103093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/grid/plate/Project true
+CELL	pause/grid/plate/Project/after	true	103093.205750	true	103093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/grid/junction/Chamfer/before	true	103073.000000	true	103073.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/grid/junction/Chamfer true
+CELL	pause/grid/junction/Chamfer/after	true	103073.000000	true	103073.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/grid/junction/Fillet/before	true	103072.429204	true	103072.429204	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/grid/junction/Fillet true
+CELL	pause/grid/junction/Fillet/after	true	103072.429204	true	103072.429204	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/grid/copy/Chamfer/before	true	103071.000000	true	103071.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/grid/copy/Chamfer true
+CELL	pause/grid/copy/Chamfer/after	true	103071.000000	true	103071.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/grid/copy/Fillet/before	true	103071.570796	true	103071.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/grid/copy/Fillet true
+CELL	pause/grid/copy/Fillet/after	true	103071.570796	true	103071.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror/left/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror/left/Chamfer true
+CELL	pause/mirror/left/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror/left/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror/left/Fillet true
+CELL	pause/mirror/left/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror/left/HoleFace/before	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+RESUME pause/mirror/left/HoleFace true
+CELL	pause/mirror/left/HoleFace/after	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	pause/mirror/left/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/mirror/left/SketchFaceExtrude true
+CELL	pause/mirror/left/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/mirror/left/UpToFace/before	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+RESUME pause/mirror/left/UpToFace true
+CELL	pause/mirror/left/UpToFace/after	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	pause/mirror/left/Project/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/mirror/left/Project true
+CELL	pause/mirror/left/Project/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/mirror/plate/Chamfer/before	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror/plate/Chamfer true
+CELL	pause/mirror/plate/Chamfer/after	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror/plate/Fillet/before	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror/plate/Fillet true
+CELL	pause/mirror/plate/Fillet/after	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror/plate/HoleFace/before	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+RESUME pause/mirror/plate/HoleFace true
+CELL	pause/mirror/plate/HoleFace/after	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	pause/mirror/plate/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/mirror/plate/SketchFaceExtrude true
+CELL	pause/mirror/plate/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/mirror/plate/UpToFace/before	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+RESUME pause/mirror/plate/UpToFace true
+CELL	pause/mirror/plate/UpToFace/after	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	pause/mirror/plate/Project/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/mirror/plate/Project true
+CELL	pause/mirror/plate/Project/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/mirror/junction/Chamfer/before	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror/junction/Chamfer true
+CELL	pause/mirror/junction/Chamfer/after	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror/junction/Fillet/before	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror/junction/Fillet true
+CELL	pause/mirror/junction/Fillet/after	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/mirror/copy/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/mirror/copy/Chamfer true
+CELL	pause/mirror/copy/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/mirror/copy/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/mirror/copy/Fillet true
+CELL	pause/mirror/copy/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/linear/left/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/linear/left/Chamfer true
+CELL	pause/linear/left/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/linear/left/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/linear/left/Fillet true
+CELL	pause/linear/left/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/linear/left/HoleFace/before	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+RESUME pause/linear/left/HoleFace true
+CELL	pause/linear/left/HoleFace/after	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	pause/linear/left/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/linear/left/SketchFaceExtrude true
+CELL	pause/linear/left/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/linear/left/UpToFace/before	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+RESUME pause/linear/left/UpToFace true
+CELL	pause/linear/left/UpToFace/after	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	pause/linear/left/Project/before	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+RESUME pause/linear/left/Project true
+CELL	pause/linear/left/Project/after	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	pause/linear/plate/Chamfer/before	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/linear/plate/Chamfer true
+CELL	pause/linear/plate/Chamfer/after	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/linear/plate/Fillet/before	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/linear/plate/Fillet true
+CELL	pause/linear/plate/Fillet/after	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/linear/plate/HoleFace/before	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+RESUME pause/linear/plate/HoleFace true
+CELL	pause/linear/plate/HoleFace/after	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	pause/linear/plate/SketchFaceExtrude/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/linear/plate/SketchFaceExtrude true
+CELL	pause/linear/plate/SketchFaceExtrude/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/linear/plate/UpToFace/before	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+RESUME pause/linear/plate/UpToFace true
+CELL	pause/linear/plate/UpToFace/after	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	pause/linear/plate/Project/before	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+RESUME pause/linear/plate/Project true
+CELL	pause/linear/plate/Project/after	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	pause/linear/junction/Chamfer/before	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/linear/junction/Chamfer true
+CELL	pause/linear/junction/Chamfer/after	true	101537.000000	true	101537.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/linear/junction/Fillet/before	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/linear/junction/Fillet true
+CELL	pause/linear/junction/Fillet/after	true	101536.429204	true	101536.429204	[0.207107, 0.207107, 0.207107]	[]
+CELL	pause/linear/copy/Chamfer/before	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+RESUME pause/linear/copy/Chamfer true
+CELL	pause/linear/copy/Chamfer/after	true	101535.000000	true	101535.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	pause/linear/copy/Fillet/before	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+RESUME pause/linear/copy/Fillet true
+CELL	pause/linear/copy/Fillet/after	true	101535.570796	true	101535.570796	[0.207107, 0.207107, 0.207107]	[]
+TRACK initial Some(false)
+edit true
+TRACK 0 2 None Some(23993.716814692918)
+TRACK 0 1 None Some(24000.0)
+TRACK 0 3 None Some(30000.0)
+TRACK initial Some(true)
+edit true
+TRACK 1 2 None Some(23993.716814692918)
+TRACK 1 1 None Some(24000.0)
+TRACK 1 3 None Some(23981.150444078754)
+track back false

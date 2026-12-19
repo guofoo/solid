@@ -1,0 +1,24 @@
+nested_merged 157 157 157 0 0
+Counter({'true': 102, 'false': 55})
+Counter({'true': 115, 'false': 42})
+Counter({'true': 115, 'false': 42})
+vs report 0 []
+loss 0 []
+delta 0 []
+fail msg 2 [('nested', 'mirror_of_pattern/wide=true', 'r_plate', 'inner_whole_off_to_on'), ('nested', 'pattern_of_mirror/wide=true', 'r_plate', 'inner_whole_off_to_on')]
+Counter({'Chamfer 1': 15, 'Linear Pattern 1': 5, 'Mirror 1': 5, 'Fillet 1': 3, 'Hole 1': 3, 'Shell 1': 3, 'Up to Face': 3, 'Sketch 3': 2, 'Plane 1': 1, 'Sketch 2': 1, 'The hole entry is outside its named face.': 1})
+Counter({'Chamfer 1': 15, 'Linear Pattern 1': 5, 'Mirror 1': 5, 'Fillet 1': 3, 'Hole 1': 3, 'Shell 1': 3, 'Up to Face': 3, 'Sketch 3': 2, 'Plane 1': 1, 'Sketch 2': 1, 'The hole entry is outside its named face.': 1})
+('nested', 'mirror_of_pattern/wide=true', 'r_plate', 'inner_whole_off_to_on') main Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement. trial Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+('nested', 'pattern_of_mirror/wide=true', 'r_plate', 'inner_whole_off_to_on') main Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement. trial Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+made_after 230 230 230 0 0
+Counter({'true': 132, 'false': 98})
+Counter({'true': 196, 'false': 34})
+Counter({'true': 196, 'false': 34})
+vs report 0 []
+loss 0 []
+delta 0 []
+fail msg 0 []
+Counter({'copy': 70, 'original': 48, 'plate': 12, 'other': 2})
+Counter({'copy': 70, 'original': 64, 'plate': 60, 'other': 2})
+('Copy', 'Mirror', 'true', 'true', 'keep_on_to_off_w1', 'SketchFaceExtrude') other other
+('Copy', 'Mirror', 'true', 'false', 'keep_off_to_on_w1', 'SketchFaceExtrude') other other

@@ -1,0 +1,54 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [7, 6, 8], "points": [{"id": 3, "at": [10.0, -5.0]}, {"id": 4, "at": [20.0, -5.0]}, {"id": 5, "at": [20.0, 5.0]}, {"id": 6, "at": [10.0, 5.0]}], "curves": [{"id": 2, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 3, "number": 3, "type": "line", "a": 4, "b": 5}, {"id": 4, "number": 4, "type": "line", "a": 5, "b": 6}, {"id": 5, "number": 5, "type": "line", "a": 6, "b": 3}], "constraints": [{"id": 1, "type": "horizontal", "curve": 2}, {"id": 2, "type": "vertical", "curve": 3}, {"id": 3, "type": "horizontal", "curve": 4}, {"id": 4, "type": "vertical", "curve": 5}, {"id": 6, "number": 1, "type": "length", "curve": 2, "value": 10.0}, {"id": 7, "number": 2, "type": "length", "curve": 3, "value": 10.0}], "outlines": [{"id": 1, "curves": [2, 3, 4, 5], "rectangle": true}]},
+      "position": [0.0, 0.0, 30.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 2, "height": 3.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Box 2",
+      "shape": {"type": "box", "width": 5.0, "height": 5.0, "depth": 5.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Fillet 1",
+      "fillet": {"source": 4, "radius": 200.0, "edges": []},
+      "suppressed": false,
+      "position": [300.0, 80.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    }
+  ]
+}

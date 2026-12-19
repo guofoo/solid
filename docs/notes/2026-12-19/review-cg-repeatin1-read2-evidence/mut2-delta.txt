@@ -1,0 +1,72 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/second-mutant/crates/model)
+warning: unused variable: `body`
+   --> crates/model/src/document/patterns.rs:548:18
+    |
+548 |         let Some(body) = self.inputs_of(id).first().filter(|i| i.kind.repeatable()).map(|i| i.id) else {
+    |                  ^^^^ help: if this is intentional, prefix it with an underscore: `_body`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `old_whole`
+   --> crates/model/src/document/patterns.rs:551:18
+    |
+551 |         let Some(old_whole) = self.item(id).and_then(|i| i.kind.whole_body()) else {
+    |                  ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_old_whole`
+
+warning: method `rewrite_picks_for_whole_body_toggle` is never used
+   --> crates/model/src/document/history.rs:474:19
+    |
+289 | impl Document {
+    | ------------- method in this implementation
+...
+474 |     pub(super) fn rewrite_picks_for_whole_body_toggle(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `surf_has_copy_of` is never used
+   --> crates/model/src/document/history.rs:639:4
+    |
+639 | fn surf_has_copy_of(surface: &solid_engine::SurfaceName, repeat_id: u64) -> bool {
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `pick_has_copy_of` is never used
+   --> crates/model/src/document/history.rs:652:4
+    |
+652 | fn pick_has_copy_of(pick: &solid_engine::PickName, repeat_id: u64) -> bool {
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `surf_strip_original_for_repeat` is never used
+   --> crates/model/src/document/history.rs:657:4
+    |
+657 | fn surf_strip_original_for_repeat(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `strip_original_for_repeat` is never used
+   --> crates/model/src/document/history.rs:687:4
+    |
+687 | fn strip_original_for_repeat(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `solid-model` (lib) generated 7 warnings (run `cargo fix --lib -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.29s
+     Running tests/repeattoggle1.rs (target/release/build/solid-model/fb97a6df23fb4108/out/repeattoggle1-fb97a6df23fb4108)
+
+running 1 test
+test whole_body_toggle_rewrites_delta_in_one_undo_step_with_hand_volumes_and_places ... FAILED
+
+failures:
+
+---- whole_body_toggle_rewrites_delta_in_one_undo_step_with_hand_volumes_and_places stdout ----
+
+thread 'whole_body_toggle_rewrites_delta_in_one_undo_step_with_hand_volumes_and_places' (306094495) panicked at crates/model/tests/repeattoggle1.rs:737:25:
+whole_off_to_on/Boss/RepeatedOnly/PlaneAboveFinish/Linear1D: picks differ from fresh insert
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    whole_body_toggle_rewrites_delta_in_one_undo_step_with_hand_volumes_and_places
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 3.18s
+
+error: test failed, to rerun pass `-p solid-model --test repeattoggle1`

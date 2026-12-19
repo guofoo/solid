@@ -1,0 +1,10 @@
+START sideinspect 38565 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/side-hole.solid.unchecked
+stock
+#192 static_text "200 x 100 x 10 mm, volume 182700 mm3" 1083,208 217x38
+right
+#192 static_text "200 x 100 x 10 mm, volume 182700 mm3" 1083,208 217x38
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/side.png","w":0,"sz":[1320,900],"capture_ms":17.519,"encode_ms":14.983,"capture_kind":"pixels","frame":19,"patch":0}
+
+QUIT 38565 {"ok":1}
+
+GONE 38565 0

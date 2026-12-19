@@ -1,0 +1,159 @@
+--- a/app/src/dimensions/ask_ends/wait/press/input/senders.rs
++++ b/app/src/dimensions/ask_ends/wait/press/input/senders.rs
+@@ -395,3 +395,156 @@
+ fn replies() {
+     sender_table("replies.rs")
+ }
++
++fn start_size(m: &Made, route: Sender, sent: &str) -> Win {
++    let mut w = distance(m);
++    ask::ENDS.with(|e| e.borrow_mut().clear());
++    if route == Sender::Held {
++        held_exit(&mut w, sent);
++    } else {
++        edit(&mut w, Typed::Size, sent);
++        assert_eq!(w.value_text().as_deref(), Some(sent));
++        w.withhold = true;
++        match route {
++            Sender::Return => follow(&mut w, Return),
++            Sender::Tab => follow(&mut w, Tab),
++            Sender::Blur => hit(&mut w, ids!(view_fit)),
++            Sender::Button => follow(&mut w, Save),
++            Sender::Shortcut => follow(&mut w, Shortcut),
++            Sender::Menu => {
++                assert!(w.app.command(&mut w.cx, crate::Command::Save));
++            }
++            Sender::Close => {
++                let window_id = w
++                    .app
++                    .ui
++                    .window(&w.cx, ids!(main_window))
++                    .window_id()
++                    .unwrap();
++                w.event(Event::WindowCloseRequested(WindowCloseRequestedEvent {
++                    window_id,
++                    accept_close: Default::default(),
++                }));
++                assert!(w.app.close_prompt.is_none());
++            }
++            Sender::Reply => assert_eq!(w.app.commit_reply_field(&mut w.cx), Some(false)),
++            Sender::Held | Sender::Choice | Sender::PromptSave => unreachable!(),
++        }
++    }
++    w.draw();
++    assert_eq!(
++        w.app
++            .dimension_edit
++            .as_ref()
++            .and_then(|p| p.submitted.as_ref())
++            .map(|s| s.2.as_str()),
++        Some(sent),
++        "{route:?} {:?}",
++        observe(&w)
++    );
++    w
++}
++
++fn sender_table_size(site: &str) {
++    let m = fixed(64);
++    let mut red = vec![];
++    let mut made = 0;
++    let routes = SENDERS.iter().find(|r| r.0 == site).unwrap().3;
++    for &route in routes {
++        match route {
++            Sender::Choice | Sender::PromptSave => continue,
++            Sender::Return
++            | Sender::Tab
++            | Sender::Blur
++            | Sender::Close
++            | Sender::Button
++            | Sender::Shortcut
++            | Sender::Menu
++            | Sender::Held
++            | Sender::Reply => {}
++        }
++        for sent in ["12", "44"] {
++            let control = delivered(start_size(&m, route, sent), route);
++            assert_eq!(control.0.disk, kept(sent));
++            let inputs = Input::EVENTS
++                .iter()
++                .map(|&e| (e, format!("{e:?}")))
++                .chain(ACCESS.iter().map(|&(a, n)| (Input::Access(a), n.into())));
++            for (input, label) in inputs {
++                for fit in [false, true] {
++                    made += 1;
++                    catch(
++                        format!("{route:?} {sent} {label} fit={fit}"),
++                        &mut red,
++                        || {
++                            let mut faults = vec![];
++                            let mut w = start_size(&m, route, sent);
++                            let ask = w.app.ask();
++                            let mut during = observe(&w);
++                            let selection = carets(&w);
++                            let backlog = w.app.deferred_input.backlog();
++                            let (wait, note) = match (input.typing(), fit) {
++                                (false, _) => (WAIT, CLICK),
++                                (true, false) => (WAIT_TYPE, TYPING),
++                                (true, true) => (WAIT_BOTH, KEYS),
++                            };
++                            if fit {
++                                press(&mut w, Fit);
++                            }
++                            input.send(&mut w);
++                            during.bar = wait.into();
++                            check(&mut faults, "during", observe(&w), during);
++                            check(&mut faults, "selection", carets(&w), selection);
++                            check(
++                                &mut faults,
++                                "queue",
++                                w.app.deferred_input.backlog(),
++                                backlog,
++                            );
++                            check(&mut faults, "ask", w.app.ask(), ask);
++                            check(&mut faults, "protected", w.app.waiting_for_ask(), true);
++                            // No later exit from this input may start another edit.
++                            let (sender, gate) = std::sync::mpsc::channel();
++                            sender.send(()).unwrap();
++                            w.app.dimension_gate = Some(gate);
++                            release(&mut w);
++                            check(
++                                &mut faults,
++                                "second worker",
++                                w.app.dimension_gate.take().is_none(),
++                                false,
++                            );
++                            let trial = delivered(w, route);
++                            let mut expected = control.clone();
++                            expected.0.screen[0].bar =
++                                format!("{note} {}", expected.0.screen[0].bar);
++                            check(&mut faults, "file numbers", &trial.0.disk, &kept(sent));
++                            check(&mut faults, "file bytes", trial.1 == expected.1, true);
++                            check(&mut faults, "answer", trial.0, expected.0);
++                            check(&mut faults, "carets", trial.2, expected.2);
++                            faults
++                        },
++                    );
++                }
++            }
++        }
++    }
++    report(site, made, red)
++}
++
++#[test]
++fn bn8_size_exits() {
++    sender_table_size("commands.rs")
++}
++#[test]
++fn bn8_size_saves() {
++    sender_table_size("save_hand.rs")
++}
++#[test]
++fn bn8_size_held() {
++    sender_table_size("deferred_input.rs")
++}
++#[test]
++fn bn8_size_replies() {
++    sender_table_size("replies.rs")
++}
