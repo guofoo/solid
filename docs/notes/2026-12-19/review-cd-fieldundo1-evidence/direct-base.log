@@ -1,8 +1,0 @@
-copy_spacing refused Enter a length for Spacing oops False focusable,editable
-immediate Undo Circle. Selected Sketch 1 False [('copy_count', '2'), ('copy_spacing', 'oops'), ('copy_direction', 'X'), ('name', 'Sketch 1')]
-redo Redo Circle. Selected Sketch 1 True
-file 6
-copy_count refused Enter counts that give between 2 and 200 instances, including the original. 1 False focusable,editable
-immediate Undo Circle. Selected Sketch 1 False [('copy_count', '1'), ('copy_spacing', '10'), ('copy_direction', 'X'), ('name', 'Sketch 1')]
-redo Redo Circle. Selected Sketch 1 True
-file 6

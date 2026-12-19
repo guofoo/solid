@@ -1,8 +1,0 @@
-copy_spacing refused Enter a length for Spacing oops False focusable,editable
-Z 14.271
-again Created 1 linked sketch curve
-saved [{'kind': 'row', 'count': [2, 1], 'spacing': [14.271, 10.0], 'direction': 'x', 'seeds': [6], 'copies': [[7]], 'guides': [], 'relations': [10, 11, 12]}]
-copy_count refused Enter counts that give between 2 and 200 instances, including the original. 1 False focusable,editable
-Z 4
-again Created 3 linked sketch curves
-saved [{'kind': 'row', 'count': [4, 1], 'spacing': [10.0, 10.0], 'direction': 'x', 'seeds': [6], 'copies': [[7], [8], [9]], 'guides': [], 'relations': [10, 11, 12, 13, 14, 15, 16, 17, 18]}]

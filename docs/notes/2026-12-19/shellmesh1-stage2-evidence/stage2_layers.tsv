@@ -1,8 +1,0 @@
-corpus	body	stock	t	open	measured volume mm3	hand volume mm3	verdict	calculation	route
-engine	finish.rs a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers	two 20 x 20 pads joined by 10 x 2 neck, height 10	2	+Z	4104.000000000005	4104	right	8200 - 2 x 16 x 16 x 8	ordinary fallback
-demo	v0.21.sh narrow-neck	two 20 x 20 pads joined by 10 x 2 neck, height 10	2	+Z	4104.000000000005	4104	right	8200 - 2 x 16 x 16 x 8	identical to finish.rs, demo checks 4104
-engine	shell_offset.rs a_drafted_rectangle_names_its_triangle_fallback	40 x 50 rectangle drafted 5 degrees over 20	2	none	12691.505461125305	12691.505461125442	right	integral (40-2y tan5)(50-2y tan5), 0..20 less same with each dimension reduced by 4 sec5, 2..18	ordinary fallback
-engine	finish.rs a_shell_around_a_blind_square_pocket on plane	60 x 40 x 20 less 12 x 8 blind pocket 6 deep	2	local +Y	14911.999999999955	14912	right	48000 - 12 x 8 x 6 - (56 x 16 x 38 - 16 x 12 x 8)	forced mesh only, ordinary test uses exact
-engine	finish.rs a_shell_around_a_blind_square_pocket point high by 0.000001	60 x 40 x 20 less 12 x 8 blind pocket 6 deep	2	local +Y	14911.999999999955	14912	right	48000 - 12 x 8 x 6 - (56 x 16 x 38 - 16 x 12 x 8)	forced mesh only, ordinary test uses exact
-engine	finish.rs a_shell_around_a_blind_square_pocket translated and rotated	60 x 40 x 20 less 12 x 8 blind pocket 6 deep	2	local +Y	14912.000000000087	14912	right	48000 - 12 x 8 x 6 - (56 x 16 x 38 - 16 x 12 x 8)	forced mesh only, ordinary test uses exact
-review ordinary	slotK1T3.5.solid	20 x 24 x 12 with central 3 x 3 through slot	3.5	+Y	5236.49999999999	5236.5	right	231 x 24 - 2 x 1.5 x 5 x 20.5	mesh

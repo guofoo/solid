@@ -421,3 +421,49 @@ fn every_reader_of_a_tap_count_is_known() {
         .map(|(name, count)| (PathBuf::from(name), count))
     );
 }
+
+/// N-446 (`shellexact1`): `set_promote_loft_planes` flips a process-wide switch in the facade, so
+/// it may only be called from its own integration test file, behind a lock that restores it on
+/// drop (panic included). Never from production code or any other test.
+#[test]
+fn set_promote_loft_planes_stays_inside_its_locked_test_guard() {
+    const ALLOWED: &str = "crates/engine/tests/shellexact1.rs";
+    const SELF: &str = "app/src/tests/sources.rs";
+    let mut wrong = Vec::new();
+    let mut saw_allowed = false;
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
+        if file == SELF { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if !code.contains("set_promote_loft_planes") { continue; }
+        if file != ALLOWED {
+            wrong.push(format!("{file}: calls or mentions set_promote_loft_planes outside {ALLOWED}"));
+            continue;
+        }
+        saw_allowed = true;
+        // Every call in ALLOWED must live inside PromoteGuard::set (which locks PROMOTE_LOCK) or
+        // PromoteGuard's Drop impl (which restores the previous value).
+        let lines: Vec<&str> = code.lines().collect();
+        let mut in_set = false;
+        let mut in_drop = false;
+        for (line, statement) in statements(&code) {
+            if !statement.contains("set_promote_loft_planes(") { continue; }
+            let within = lines[..line].iter().rev().find_map(|l| {
+                let at = l.find("fn ")?;
+                Some(l[at + 3..].split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap().to_string())
+            }).unwrap_or_default();
+            match within.as_str() {
+                "set" => in_set = true,
+                "drop" => in_drop = true,
+                other => wrong.push(format!("{file}:{line}: set_promote_loft_planes called directly in {other}, outside PromoteGuard")),
+            }
+        }
+        if !in_set || !in_drop || !code.contains("PROMOTE_LOCK") || !code.contains("impl Drop for PromoteGuard") {
+            wrong.push(format!("{file}: PromoteGuard must hold PROMOTE_LOCK and restore set_promote_loft_planes in Drop"));
+        }
+    }
+    if !saw_allowed {
+        wrong.push(format!("{ALLOWED}: expected PromoteGuard calling set_promote_loft_planes"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
