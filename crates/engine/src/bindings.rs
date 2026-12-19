@@ -104,14 +104,17 @@ pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &st
 /// by kind (`edge_match::unheld`, N-162, N-180): empty unless the one rule found it so.
 pub(crate) fn index_of_edge_ends(mesh: &Mesh, name: &PickName, label: &str, help: &str, others: &[&PickName])
     -> Result<(usize, crate::edge_match::Unheld), BuildError> {
+    let resolved = mesh.resolve_saved_pick(name);
+    let others_owned: Vec<_> = others.iter().map(|o| mesh.resolve_saved_pick(o)).collect();
+    let others_refs: Vec<&PickName> = others_owned.iter().map(std::borrow::Cow::as_ref).collect();
     let part = |i: usize| mesh.part_edges.iter().find(|p| p.display_edge == Some(i));
     // The faces met at each end of a display edge, from the part edge it shows.
     let at_end = |i: usize, f: &crate::SurfaceName| part(i).is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
     let whole = |i: usize| part(i).is_some_and(|p| mesh.whole_rim(p));
     let end_faces = |i: usize, k: usize| part(i).map(|p| p.corner_faces[k].clone()).unwrap_or_default();
     let unheld = std::cell::RefCell::new(crate::edge_match::Unheld::default());
-    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, end_faces: &end_faces, others, unheld: &unheld };
-    let i = index(mesh.edge_candidates(), name, label, help, Some(ask))?;
+    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, end_faces: &end_faces, others: &others_refs, unheld: &unheld };
+    let i = index(mesh.edge_candidates(), &resolved, label, help, Some(ask))?;
     Ok((i, unheld.into_inner()))
 }
 
@@ -341,8 +344,14 @@ impl Mesh {
         else { self.face_index(name, label, help) }
     }
 
+    /// Normalize a saved pick against this body's `Makers` by the one absent-repeat rule (N-448).
+    pub(crate) fn resolve_saved_pick<'a>(&self, name: &'a PickName) -> std::borrow::Cow<'a, PickName> {
+        name.for_makers(self.makers.as_deref())
+    }
+
     pub(crate) fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
-        index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), name, label, help, None)
+        let name = self.resolve_saved_pick(name);
+        index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), &name, label, help, None)
     }
 
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {

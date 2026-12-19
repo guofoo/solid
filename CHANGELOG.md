@@ -579,6 +579,29 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
+**Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
+
+Removing or suppressing a Linear Pattern, a Circular Pattern or a Mirror no longer breaks a
+feature built on the original (rather than on a copy): a Chamfer, a Fillet, a sketch on a
+face and its projected edges, a Hole (flat, positioned from two edges, or on a cylinder),
+a Shell, an Extrude Up to Face, a reference Plane, or a second pattern or mirror on the
+original stays on the same face or edge and builds to the original's volume. Removing the
+outer repeat of a chained repeat (such as a Mirror of a Pattern) keeps features on the
+inner repeat's original and copies intact.
+
+Delete no longer asks whether to remove rows whose only picks are on the original; it takes
+the pattern or mirror directly, and still asks when a later row depends on a copy, naming
+only what is on copies. A part saved broken by an earlier build after removing a repeat
+alone builds again when opened, and Undo and Redo restore both states cleanly.
+
+**Still open** (features on the original)
+
+- Inserting a pattern or a mirror before a feature already made on its original still breaks
+  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
+  pick, which is not matched while the repeat is present).
+- A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
+  switched off, with its saved-pick notice.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new

@@ -414,15 +414,22 @@ impl ReferenceSketch {
             Some((p[0] - q[0]).hypot(p[1] - q[1]))
         };
         let makers = probe.makers.as_deref();
-        let others: Vec<&PickName> = others.iter().copied().filter(|o| *o != name).collect();
+        let resolved = name.for_makers(makers);
+        let others_owned: Vec<_> = others
+            .iter()
+            .copied()
+            .filter(|o| *o != name)
+            .map(|o| o.for_makers(makers))
+            .collect();
+        let others: Vec<&PickName> = others_owned.iter().map(std::borrow::Cow::as_ref).collect();
         let at_end = |i: usize, f: &crate::SurfaceName| edges[i].corner_faces.iter().flatten()
             .any(|g| probe.same_faces(std::slice::from_ref(g), std::slice::from_ref(f)));
         let whole = |i: usize| edges[i].whole;
         let end_faces = |i: usize, k: usize| edges[i].corner_faces[k].clone();
         let cx = Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole, end_faces: &end_faces };
-        match find_nearest(pool(), name, &cx) {
+        match find_nearest(pool(), &resolved, &cx) {
             (EdgeMatch::Found(i), nearest) => {
-                *unheld = crate::edge_match::unheld(name, i, &cx);
+                *unheld = crate::edge_match::unheld(&resolved, i, &cx);
                 // The nearest of the pieces of an edge that has split (N-135, step 5): the
                 // choice stands, and the row says so (N-294).
                 unheld.split = nearest;
