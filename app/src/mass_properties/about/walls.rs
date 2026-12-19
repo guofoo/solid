@@ -287,22 +287,17 @@ fn ordinary_shell_walls() {
                         &d.tagged_solid_of(id).unwrap(),
                         crate::worker_failures::GATE_WAIT,
                     );
-                    // At 5 the mesh difference returned the whole block. The sampled
-                    // cone at .06 had 25 unpaired uses. Neither is a deliverable wall.
-                    if k == 1.
-                        && ((stock == Block && n == 2 && forced && t == 5.)
-                            || (stock == Cone && t == 0.06))
-                    {
+                    // The sampled cone at .06 had 25 unpaired uses: not a deliverable wall.
+                    // (The Block open at both Y ends with a 5 mm wall, forced, was refused
+                    // here until `shellmesh1` cut its cavity as a block; it is now held to
+                    // its hand figures below like every other row, N-495.)
+                    if k == 1. && stock == Cone && t == 0.06 {
                         let Err(e) = result else {
                             panic!("unexpected build {label}")
                         };
                         assert_eq!(
                             e.message,
-                            if stock == Cone {
-                                "The shell walls do not close. Change the thickness or choose another opening."
-                            } else {
-                                "The shell must leave a cavity and some material. Reduce its thickness."
-                            }
+                            "The shell walls do not close. Change the thickness or choose another opening."
                         );
                         continue;
                     }
@@ -400,6 +395,58 @@ fn a_right_shell_with_collapsed_triangles_is_built() {
                 Some(value) if (value - truth[j]).abs() <= steps[j] => {}
                 _ => bad.push(format!("forced {forced} {} {:?} vs {} step {}: {line} | {note}",
                     ["volume", "area"][j], got[j], truth[j], steps[j])),
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// N-495. The named documents of review BU's third read, findings 1 and 3, as `shellmesh1`
+/// builds them, held on both routes: the three Boxes of 100000000 x 120000000 x 60000000 mm are
+/// refused in the cut's own words (they once wrote sides moved by twice the wall), and the
+/// three-section Lofts `flat_3K4000T0.49` (once the whole stock, no cavity) and `flat_3K37T0.5`
+/// (once 3 per cent too much area) write their volume and area within the written step of the
+/// hand figures (open at both Y ends and +X: S = t(2W + D - 2t), volume HS, area
+/// 2S + H(4W + 2D - 2t)).
+#[test]
+fn the_named_thin_shells_are_refused_or_right() {
+    let mut bad = vec![];
+    for (n, t) in [(2, 0.057), (3, 0.057), (3, 0.05)] {
+        let (doc, id) = part(Block, n, 5_000_000., t);
+        for forced in [false, true] {
+            let mut engine = if forced { MeshEngine::mesh_only() } else { MeshEngine::new() };
+            match engine.build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT) {
+                Err(e) if e.message == format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.") => {}
+                Err(e) => bad.push(format!("Box {n} wall {t} forced {forced}: {}", e.message)),
+                Ok(m) => bad.push(format!("Box {n} wall {t} forced {forced}: built, volume {}", m.volume)),
+            }
+        }
+    }
+    for (k, t) in [(4000., 0.49), (37., 0.5)] {
+        let (w, h, d): (f64, f64, f64) = (20. * k, 24. * k, 12. * k);
+        let s = t * (2. * w + d - 2. * t);
+        let truth = [h * s, 2. * s + h * (4. * w + 2. * d - 2. * t)];
+        let (doc, id) = part(Loft, 3, k, t);
+        for forced in [false, true] {
+            let mut engine = if forced { MeshEngine::mesh_only() } else { MeshEngine::new() };
+            let m = match engine.build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT) {
+                Ok(m) => m,
+                Err(e) => {
+                    bad.push(format!("Loft scale {k} wall {t} forced {forced}: {}", e.message));
+                    continue;
+                }
+            };
+            let miss = doc.sketch_miss(id);
+            let steps = [shown_step(m.shown_volume(miss).error), shown_step(m.shown_area(miss).error)];
+            let [line, _, note] = read(Document::from_json(&doc.to_json()).unwrap(), id, m);
+            let number = |s: &str| s.split([' ', ',']).find_map(|v| v.parse::<f64>().ok());
+            let got = [number(line.split(", ").last().unwrap()), number(note.split(',').next().unwrap())];
+            for j in 0..2 {
+                match got[j] {
+                    Some(value) if (value - truth[j]).abs() <= steps[j] => {}
+                    _ => bad.push(format!("Loft scale {k} wall {t} forced {forced} {} {:?} vs {} step {}: {line} | {note}",
+                        ["volume", "area"][j], got[j], truth[j], steps[j])),
+                }
             }
         }
     }

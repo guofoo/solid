@@ -42,8 +42,9 @@ are useful. An exact centre keeps all three.
 - An approximate Shell is checked for gaps. We compared measurements
   with hand calculations on nine kinds of test part. Other shapes still
   depend on the platform cutting the cavity correctly. For example,
-  a 5 mm wall on a 20 × 24 × 12 mm box open at both ends can fail on
-  the approximate route even though a cavity fits.
+  a 0.06 mm wall on a cone 20 mm across at the base, 12 mm at the top
+  and 24 mm high, open at the top, is refused with “The shell walls do
+  not close” even though a cavity fits.
 - The gap check can miss a notch shallower than five billionths of the
   longest side. In tests with artificial meshes it can also accept a
   reversed inner solid or coincident opposite faces inside a larger body.
