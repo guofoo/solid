@@ -1,0 +1,136 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialD/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 26.43s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 3 tests
+T2HEADER	route	pos	way	omitted	settle_root	settle_nested	open_root	open_nested	edges_differ_omit	omit_detail	pre_stale	pre_detail	post_ok	post_detail	needed_at_open	category	b_total_nested	b_changed_at_recov	hist_row_sk	first_bar
+[bar-longest] 95 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm
+[bar-longest] 136 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm. Sketch 1 failed. 1 feature waits for it
+[bar-longest] 177 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (right / top). A 200 mm fillet needs 200 mm. Showing Box 1. Sketch 1 failed. 1 feature waits for it
+[bar-longest] 274 chars, 2 lines at 1320: Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (right / top). A 200 mm fillet needs 200 mm. Showing Box 1
+WALKUP_WRONG	omitted={4}	jobs=(0,0)	true_x=30	shown_x=20	saved_x=20	bar=Sketch 1: Box 1 edge (front / right) is gone. Click the lost curve, then press Delete to remove it
+test editor_entry::tests::probe_routes::probe_walkup_wrong_part ... ok
+T2ROW	ModifierSource	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	ModifierSource	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+T2ROW	ModifierSource	off	Toolbar	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 499 chars, 4 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 524 chars, 4 lines at 1320: Sketch 3: 1 closed outline and 1 centreline. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+OWED_FILTER	extra=8	sub_while_open=[5, 8]	sub_after_finish=[5, 8]	now_owners=[5]	second_open_jobs=(0,0)	bar=Pick: click an outline to edit it
+test editor_entry::tests::probe_routes::probe_owed_owner_filter ... ok
+T2ROW	ModifierSource	off	Row	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineBase	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineBase	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineBase	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineBase	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineTool	on	Toolbar	[3]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineTool	on	Row	[3]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	CombineTool	off	Toolbar	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+T2ROW	CombineTool	off	Row	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+T2ROW	CombineUpToFace	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 2
+T2ROW	CombineUpToFace	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 2
+T2ROW	CombineUpToFace	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 2
+T2ROW	CombineUpToFace	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 2
+T2ROW	PatternWholeSource	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PatternWholeSource	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PatternWholeSource	off	Toolbar	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PatternWholeSource	off	Row	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PatternFeatureSeed	on	Toolbar	[2, 3]	1	1	0	1	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PatternFeatureSeed	on	Row	[2, 3]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PatternFeatureSeed	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+T2ROW	PatternFeatureSeed	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	1	false	Checking support edges for Sketch 1
+T2ROW	MirrorSource	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	MirrorSource	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	MirrorSource	off	Toolbar	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	MirrorSource	off	Row	[6]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	MirrorOnPlane	on	Toolbar	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	MirrorOnPlane	on	Row	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	MirrorOnPlane	off	Toolbar	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	MirrorOnPlane	off	Row	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	SketchOnFace	on	Toolbar	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	SketchOnFace	on	Row	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	SketchOnFace	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	SketchOnFace	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	FollowedEdgeUpstream	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	FollowedEdgeUpstream	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	FollowedEdgeUpstream	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	FollowedEdgeUpstream	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	FollowedEdgeWalkUp	on	Toolbar	[4]	1	1	0	0	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	false(open=true)	err_mismatch(app=true,omit=false)	true	NEEDED_AND_NOT_SENT	0	0	true	Sketch 1: Box 1 edge (front / right) is gone
+T2ROW	FollowedEdgeWalkUp	on	Row	[4]	1	1	0	0	true	skerr(true_vs_false)	true	err_mismatch(app=true,omit=false)	false(open=true)	err_mismatch(app=true,omit=false)	true	NEEDED_AND_NOT_SENT	0	0	true	Sketch 1: Box 1 edge (front / right) is gone
+T2ROW	FollowedEdgeWalkUp	off	Toolbar	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	FollowedEdgeWalkUp	off	Row	[5]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	1	1	false	Checking support edges for Sketch 1
+T2ROW	PlaneFromFaceStock	on	Toolbar	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceStock	on	Row	[2]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceStock	off	Toolbar	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceStock	off	Row	[8]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceFrame	on	Toolbar	[2]	1	2	0	0	true	raw_err_vs_omit_ok	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceFrame	on	Row	[2]	1	2	0	0	true	raw_err_vs_omit_ok	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceFrame	off	Toolbar	[7]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	PlaneFromFaceFrame	off	Row	[7]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	2	2	false	Pick: click an outline to edit it
+T2ROW	PlaneMidwaySecondFace	on	Toolbar	[3]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneMidwaySecondFace	on	Row	[3]	1	2	0	0	true	skerr(true_vs_false)	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneMidwaySecondFace	off	Toolbar	[9]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	PlaneMidwaySecondFace	off	Row	[9]	1	2	0	0	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_not_sent	3	3	false	Pick: click an outline to edit it
+T2ROW	RevolveSketchInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	RevolveSketchInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	RevolveSketchInput	off	Toolbar	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	RevolveSketchInput	off	Row	[7]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	SweepPathInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	SweepPathInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	SweepPathInput	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	SweepPathInput	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	LoftSectionInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	LoftSectionInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	LoftSectionInput	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	LoftSectionInput	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 3
+test editor_entry::tests::probe_routes::probe_table2_and_repairs has been running for over 60 seconds
+T2ROW	RibSketchInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	RibSketchInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 3
+T2ROW	RibSketchInput	off	Toolbar	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	3	2	false	Checking support edges for Sketch 3
+T2ROW	RibSketchInput	off	Row	[9]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	3	2	false	Checking support edges for Sketch 3
+T2ROW	HoleSketchInput	on	Toolbar	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	HoleSketchInput	on	Row	[2]	1	1	0	1	true	skerr(true_vs_false)	true	cached_edge_missing	true(open=true)	match(d=0.00e0)	true	needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	HoleSketchInput	off	Toolbar	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2ROW	HoleSketchInput	off	Row	[8]	1	1	0	1	false	delta=0.00e0	false	match(d=0.00e0)	true(open=true)	match(d=0.00e0)	false	not_needed_and_sent	2	2	false	Checking support edges for Sketch 2
+T2COUNTS	needed_sent=26	needed_not_sent=2	not_needed_sent=30	not_needed_not_sent=18
+test editor_entry::tests::probe_routes::probe_table2_and_repairs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1460 filtered out; finished in 69.30s
+

@@ -1,0 +1,25 @@
+doc	way	omitted	at_request_root	at_request_nested	after_settle_root	after_settle_nested	open	guide_edit	first_sentence
+UnrelatedFails	Toolbar	[9]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+UnrelatedFails	Row	[9]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+UnrelatedFails	Name	[9]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+UnrelatedFails	SketchMenu	[9]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+UnrelatedFails	FeatureMenu	[9]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+UnrelatedFails	Points	[9]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+UnrelatedHolds	Toolbar	[]	0	0	0	0	true	guide_edit ok (22.5, 3600)	Pick: click an outline to edit it
+UnrelatedHolds	Row	[]	0	0	0	0	true	guide_edit ok (22.5, 3600)	Pick: click an outline to edit it
+UnrelatedHolds	Name	[]	0	0	0	0	true	guide_edit ok (22.5, 3600)	Pick: click an outline to edit it
+UnrelatedHolds	SketchMenu	[]	0	0	0	0	true	guide_edit ok (22.5, 3600)	Pick: click an outline to edit it
+UnrelatedHolds	FeatureMenu	[]	0	0	0	0	true	guide_edit ok (22.5, 3600)	Pick: click an outline to edit it
+UnrelatedHolds	Points	[]	0	0	0	0	true	guide_edit ok (22.5, 3600)	Point: click to place a point
+ChainFails	Toolbar	[8]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+ChainFails	Row	[8]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+ChainFails	Name	[8]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+ChainFails	SketchMenu	[8]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+ChainFails	FeatureMenu	[8]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+ChainFails	Points	[8]	0	1	0	1	true	guide_edit ok (22.5, 3600)	Checking support edges for Sketch 3
+StairBox	Toolbar	[]	0	0	0	0	true	-	Pick: click an outline to edit it
+StairBox	Row	[]	0	0	0	0	true	-	Pick: click an outline to edit it
+StairBox	Name	[]	0	0	0	0	true	-	Pick: click an outline to edit it
+StairBox	SketchMenu	[]	0	0	0	0	true	-	Pick: click an outline to edit it
+StairBox	FeatureMenu	[]	0	0	0	0	true	-	Pick: click an outline to edit it
+StairBox	Points	[]	0	0	0	0	true	-	Point: click to place a point
