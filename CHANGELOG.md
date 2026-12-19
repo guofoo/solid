@@ -4,39 +4,49 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
-**Chamfer cuts Size along each face on non-right-angle edges** (`chamfersize1`, decisions N-412, N-445, N-465)
+**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477)
 
 A Chamfer's Size is the distance from the edge along each adjacent face on both
 the exact and triangle builds. Previously the exact build used the rolling-ball
-radius Size, so on a non-right-angle edge it cut more than Size on an acute edge
-and less on an obtuse one, disagreeing with the triangle build. Now an exact
-Chamfer is built on any edge whose dihedral angle is known to stay constant
-(within 0.001°) along its whole length — flat or planar faces meeting at any
-angle, convex or concave, rims between a flat face and a cone, and edges beside
-free-form faces sampled across every knot span of the edge curve, both trim
-curves, and both surfaces — putting both rails at Size along each face (less
-cut than before on an acute edge, more on an obtuse one; a 60° edge whose face
-is 3 mm wide now takes a 2 mm Chamfer exact instead of failing for lack of
-room). Right-angle edges keep the same cut and volume to the last digit.
+radius Size without checking the built rails, so on a non-right-angle edge it
+cut more than Size on an acute edge and less on an obtuse one, and on a face
+curving across the bevel it moved both rails away from Size even at a right
+angle. Now the exact Chamfer scales the rolling-ball radius to `Size * tan(a/2)`
+and keeps an exact result only when, measured on the built body itself, both
+rails of every chamfered edge stand within 1e-6 mm of Size from the pre-chamfer
+edge and both faces stay straight across the bevel (midpoint within 1e-6 mm of
+the pre-chamfer face). That equal-distance guarantee comes from measuring the
+built rails rather than from the dihedral-angle samples alone, which serve only
+as an early refusal when the angle varies by more than 0.001° or flips between
+outside and inside. Flat or planar faces meeting at any constant angle (convex
+or concave), cylinder rims, and cone rims build exact where the chamfer fits
+and the kernel builds them (a 60° edge whose face is 3 mm wide now takes a 2 mm
+Chamfer exact instead of failing for lack of room). Right-angle edges between
+flat faces and on cylinder rims keep the same cut and volume to the last digit.
 
-A saved part with an exact Chamfer on an edge that is not a right angle changes
-shape when it is opened; no tracked part has one. The window gives no word of
+A saved part with an exact Chamfer on a non-right-angle edge between straight
+faces changes shape when it is opened (less cut than before on an acute edge,
+more on an obtuse one); no tracked part has one. The window gives no word of
 the change on opening (the title gets no star, and Properties shows the new
-exact figures with no "about"), and Save rewrites the same bytes, so an older
-build opens the same file as the old shape.
+exact figures with no "about"), and Save rewrites the same bytes once the file
+is in the writer's own form (a hand-authored file may still be normalised on
+its first save), so an older build opens the same file as the old shape. A
+saved part whose Chamfer bordered a face curving across the bevel (such as a
+flat cut along a cylinder) now opens as "about" with the reason in Properties.
 
 **Still open**
 
-- A Chamfer on an edge whose angle changes by more than 0.001° along its length
-  (such as a tilted plane cutting a cylinder or cone, a saddle between two
-  cylinders, a bumped B-spline sweep or imported STEP face, or a twisted loft
-  edge), turns from an outside to an inside corner, or borders a surface whose
-  piece breaks the kernel cannot report (such as a curve-bounded surface, a
-  volume-mapped surface, or a non-simple STEP-reparameterised surface) has no
-  exact equal-distance cut yet. The exact kernel refuses it in plain words and
-  Solid builds the body approximately by the Size-along-each-face rule, within
-  the doubt Properties writes. (A twisted Loft is already built approximately
-  upstream before Chamfer runs.)
+- A Chamfer on an edge where either face curves across the bevel (such as a
+  flat cut along a cylinder, a cut sphere or torus, a bent Sweep's cap, or a
+  one-sided bumped Loft) or where the bevel cannot stay at Size along its whole
+  length (such as an edge whose angle varies along its length, turns from an
+  outside to an inside corner, or has a hidden single-span bump) has no exact
+  equal-distance cut yet. The exact kernel refuses it in plain words and Solid
+  builds the body approximately by the Size-along-each-face rule, within the
+  doubt Properties writes — unless the chamfer does not fit, the kernel itself
+  cannot build on that surface kind, or the triangle route cannot build the
+  cut either, in which case the refusal is shown directly. (A twisted Loft is
+  already built approximately upstream before Chamfer runs.)
 
 **The December 10 platform update**
 
