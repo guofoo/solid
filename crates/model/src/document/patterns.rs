@@ -545,11 +545,22 @@ impl Document {
     }
 
     pub fn set_whole_body(&mut self, id: ItemId, value: bool) -> bool {
-        if !self.inputs_of(id).first().is_some_and(|i| i.kind.repeatable()) { return false; }
-        self.change(id, |item| match &mut item.kind {
+        let Some(body) = self.inputs_of(id).first().filter(|i| i.kind.repeatable()).map(|i| i.id) else {
+            return false;
+        };
+        let Some(old_whole) = self.item(id).and_then(|i| i.kind.whole_body()) else {
+            return false;
+        };
+        self.begin_group();
+        let changed = self.change(id, |item| match &mut item.kind {
             Kind::Pattern { whole_body, .. } | Kind::Mirror { whole_body, .. } => *whole_body = value,
             _ => (),
-        })
+        });
+        if changed {
+            self.rewrite_picks_for_whole_body_toggle(id, body, old_whole, value);
+        }
+        self.end_group();
+        changed
     }
 
     /// Replace a circular pattern's direction and its lasting reference in one undo step.

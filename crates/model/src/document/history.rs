@@ -427,8 +427,8 @@ impl Document {
     }
 
     /// Give the newly inserted repeat's `instance 0` to every saved pick of every later row
-    /// that sees `wrapper` (decision N-472 R(a)). Runs inside `wrap_body`'s staged group so
-    /// the whole insert stays one Undo step and builds no geometry.
+    /// that sees `wrapper` (decisions N-472 R(a), N-502 R(e3)). Runs inside `wrap_body`'s
+    /// staged group so the whole insert stays one Undo step and builds no geometry.
     fn qualify_picks_for_inserted_repeat(&mut self, body: ItemId, wrapper: ItemId) {
         let Some(wrapper_item) = self.item(wrapper) else {
             return;
@@ -436,75 +436,14 @@ impl Document {
         if wrapper_item.suppressed {
             return;
         }
-        let whole_body = match wrapper_item.kind {
-            Kind::Pattern { whole_body, .. } => whole_body,
-            Kind::Mirror { whole_body, keep: true, .. } => whole_body,
-            _ => return,
+        let Some(whole_body) = wrapper_item.kind.whole_body() else {
+            return;
         };
         let repeated = self.repeated_items_for_insert(body, whole_body);
         if repeated.is_empty() {
             return;
         }
-        let mut above = HashSet::new();
-        let mut cur = self.parent_of(wrapper);
-        while let Some(id) = cur {
-            if !above.insert(id) {
-                break;
-            }
-            cur = self.parent_of(id);
-        }
-        let sees = |t: ItemId| t == wrapper || above.contains(&t);
-
-        let ids: Vec<ItemId> = self.items.iter().map(|i| i.id).collect();
-        for id in ids {
-            let slots_to_qualify: Vec<usize> = {
-                let Some(item) = self.item(id) else {
-                    continue;
-                };
-                if item.pick_names.is_empty() {
-                    continue;
-                }
-                if above.contains(&id) {
-                    (0..item.pick_names.len()).collect()
-                } else {
-                    match &item.kind {
-                        Kind::Sketch(sk) => {
-                            let support = sk
-                                .attachment
-                                .as_ref()
-                                .map(|a| a.target)
-                                .or_else(|| sk.fixed_stock.map(|(s, _)| s));
-                            let mut slots = Vec::new();
-                            if support.is_some_and(&sees) {
-                                slots.push(0);
-                            }
-                            for (idx, &(curve_id, _)) in sk.part_curves.iter().enumerate() {
-                                let target = sk
-                                    .projected_sources
-                                    .get(&curve_id)
-                                    .copied()
-                                    .flatten()
-                                    .or(support);
-                                if target.is_some_and(&sees) {
-                                    slots.push(idx + 1);
-                                }
-                            }
-                            slots
-                        }
-                        Kind::Plane(plane) => plane
-                            .support
-                            .faces()
-                            .iter()
-                            .enumerate()
-                            .filter_map(|(slot, face)| sees(face.target).then_some(slot))
-                            .collect(),
-                        _ => Vec::new(),
-                    }
-                }
-            };
-            if slots_to_qualify.is_empty() {
-                continue;
-            }
+        for (id, slots_to_qualify) in self.pick_slots_seeing_wrapper(wrapper) {
             let needs_change = self.item(id).is_some_and(|item| {
                 slots_to_qualify.iter().any(|&slot| {
                     item.pick_names
@@ -526,6 +465,123 @@ impl Document {
                 });
             }
         }
+    }
+
+    /// Re-apply the repeat's reach delta on every later pick that sees `wrapper` when
+    /// `Whole body` changes (decision N-502 R(e1)). Only surfaces whose repeat reach actually
+    /// changed (`added` / `removed`) are edited, and any pick carrying a copy mark
+    /// (`instance k`, k >= 1) of `wrapper` is never touched.
+    pub(super) fn rewrite_picks_for_whole_body_toggle(
+        &mut self,
+        wrapper: ItemId,
+        body: ItemId,
+        old_whole: bool,
+        new_whole: bool,
+    ) {
+        let old_rep = self.repeated_items_for_insert(body, old_whole);
+        let new_rep = self.repeated_items_for_insert(body, new_whole);
+        let added: HashSet<ItemId> = new_rep.difference(&old_rep).copied().collect();
+        let removed: HashSet<ItemId> = old_rep.difference(&new_rep).copied().collect();
+        if added.is_empty() && removed.is_empty() {
+            return;
+        }
+        for (id, slots) in self.pick_slots_seeing_wrapper(wrapper) {
+            let needs_change = self.item(id).is_some_and(|item| {
+                slots.iter().any(|&slot| {
+                    item.pick_names
+                        .get(slot)
+                        .and_then(Option::as_ref)
+                        .filter(|pick| !pick_has_copy_of(pick, wrapper))
+                        .is_some_and(|pick| {
+                            let mut probe = pick.clone();
+                            let mut changed = false;
+                            if !removed.is_empty() {
+                                changed |= strip_original_for_repeat(&mut probe, wrapper, &removed);
+                            }
+                            if !added.is_empty() {
+                                changed |= probe.qualify_for_inserted_repeat(wrapper, &added);
+                            }
+                            changed
+                        })
+                })
+            });
+            if needs_change {
+                self.change(id, |item| {
+                    for &slot in &slots {
+                        if let Some(Some(pick)) = item.pick_names.get_mut(slot) {
+                            if pick_has_copy_of(pick, wrapper) {
+                                continue;
+                            }
+                            if !removed.is_empty() {
+                                strip_original_for_repeat(pick, wrapper, &removed);
+                            }
+                            if !added.is_empty() {
+                                pick.qualify_for_inserted_repeat(wrapper, &added);
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    fn pick_slots_seeing_wrapper(&self, wrapper: ItemId) -> Vec<(ItemId, Vec<usize>)> {
+        let mut above = HashSet::new();
+        let mut cur = self.parent_of(wrapper);
+        while let Some(id) = cur {
+            if !above.insert(id) {
+                break;
+            }
+            cur = self.parent_of(id);
+        }
+        let sees = |t: ItemId| t == wrapper || above.contains(&t);
+        let mut out = Vec::new();
+        for item in &self.items {
+            if item.pick_names.is_empty() {
+                continue;
+            }
+            let slots: Vec<usize> = if above.contains(&item.id) {
+                (0..item.pick_names.len()).collect()
+            } else {
+                match &item.kind {
+                    Kind::Sketch(sk) => {
+                        let support = sk
+                            .attachment
+                            .as_ref()
+                            .map(|a| a.target)
+                            .or_else(|| sk.fixed_stock.map(|(s, _)| s));
+                        let mut slots = Vec::new();
+                        if support.is_some_and(&sees) {
+                            slots.push(0);
+                        }
+                        for (idx, &(curve_id, _)) in sk.part_curves.iter().enumerate() {
+                            let target = sk
+                                .projected_sources
+                                .get(&curve_id)
+                                .copied()
+                                .flatten()
+                                .or(support);
+                            if target.is_some_and(&sees) {
+                                slots.push(idx + 1);
+                            }
+                        }
+                        slots
+                    }
+                    Kind::Plane(plane) => plane
+                        .support
+                        .faces()
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(slot, face)| sees(face.target).then_some(slot))
+                        .collect(),
+                    _ => Vec::new(),
+                }
+            };
+            if !slots.is_empty() {
+                out.push((item.id, slots));
+            }
+        }
+        out
     }
 
     fn repeated_items_for_insert(&self, body: ItemId, whole_body: bool) -> HashSet<ItemId> {
@@ -578,4 +634,105 @@ impl Document {
             return out;
         }
     }
+}
+
+fn surf_has_copy_of(surface: &solid_engine::SurfaceName, repeat_id: u64) -> bool {
+    if surface.item == repeat_id
+        && surface
+            .role
+            .strip_prefix("instance ")
+            .and_then(|n| n.parse::<u32>().ok())
+            .is_some_and(|slot| slot >= 1)
+    {
+        return true;
+    }
+    surface.parents.iter().any(|p| surf_has_copy_of(p, repeat_id))
+}
+
+fn pick_has_copy_of(pick: &solid_engine::PickName, repeat_id: u64) -> bool {
+    pick.faces.iter().any(|f| surf_has_copy_of(f, repeat_id))
+        || pick.ends.iter().flatten().any(|f| surf_has_copy_of(f, repeat_id))
+}
+
+fn surf_strip_original_for_repeat(
+    surface: &mut solid_engine::SurfaceName,
+    repeat_id: u64,
+    removed: &HashSet<ItemId>,
+) -> bool {
+    if surface.role.starts_with("instance ")
+        || surface.role.starts_with("outline ")
+        || surface.role == "section"
+    {
+        return false;
+    }
+    let mut changed = false;
+    if removed.contains(&surface.item) {
+        let before = surface.parents.len();
+        surface
+            .parents
+            .retain(|p| !(p.item == repeat_id && p.is_original_instance()));
+        if surface.parents.len() != before {
+            changed = true;
+        }
+    }
+    for parent in &mut surface.parents {
+        changed |= surf_strip_original_for_repeat(parent, repeat_id, removed);
+    }
+    if changed {
+        surface.parents.sort();
+    }
+    changed
+}
+
+fn strip_original_for_repeat(
+    pick: &mut solid_engine::PickName,
+    repeat_id: u64,
+    removed: &HashSet<ItemId>,
+) -> bool {
+    let mut changed = false;
+    for face in &mut pick.faces {
+        changed |= surf_strip_original_for_repeat(face, repeat_id, removed);
+    }
+    let mut ends_changed = false;
+    for (slot, end) in pick.ends.iter_mut().enumerate() {
+        let beside = (slot == 0 && pick.faces.len() == 1)
+            .then(|| {
+                pick.piece_beside.and_then(|i| end.get(i)).map(|f| {
+                    let mut c = f.clone();
+                    surf_strip_original_for_repeat(&mut c, repeat_id, removed);
+                    c
+                })
+            })
+            .flatten();
+        let mut this_end = false;
+        for face in end.iter_mut() {
+            this_end |= surf_strip_original_for_repeat(face, repeat_id, removed);
+        }
+        if this_end {
+            end.sort();
+            end.dedup();
+            if let Some(target) = beside {
+                pick.piece_beside = end.iter().position(|f| f == &target);
+            }
+            ends_changed = true;
+        }
+    }
+    changed |= ends_changed;
+    if !changed {
+        return false;
+    }
+    if pick.faces.len() == 2 && pick.faces[0] > pick.faces[1] {
+        pick.faces.swap(0, 1);
+        if pick.curve_labels.len() == 2 {
+            pick.curve_labels.swap(0, 1);
+        }
+        if let Some(first) = pick.corner_first() {
+            let ends0 = pick.ends[0].clone();
+            pick.set_corner(!first, ends0);
+        }
+    }
+    if pick.faces.len() == 2 && pick.corner_first().is_none() {
+        pick.ends.sort();
+    }
+    true
 }
