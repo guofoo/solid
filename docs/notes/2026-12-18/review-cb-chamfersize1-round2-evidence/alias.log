@@ -1,0 +1,86 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/crates/engine)
+warning: unused import: `BoolMode`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:8:47
+  |
+8 | use makepad_csg_brep_model::ops::{self, Body, BoolMode};
+  |                                               ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `row` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:23:4
+   |
+23 | fn row(name: &str, val: String) {
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `raw_mid` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:32:4
+   |
+32 | fn raw_mid(k: &Kernel, b: &Body, e: EdgeId) -> Option<[f64; 3]> {
+   |    ^^^^^^^
+
+warning: function `raw_ends` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:38:4
+   |
+38 | fn raw_ends(k: &Kernel, b: &Body, e: EdgeId) -> Option<([f64; 3], [f64; 3])> {
+   |    ^^^^^^^^
+
+warning: function `pick_raw` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:46:4
+   |
+46 | fn pick_raw(k: &Kernel, b: &Body, pred: impl Fn([f64; 3]) -> bool) -> Vec<EdgeId> {
+   |    ^^^^^^^^
+
+warning: function `near` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:54:4
+   |
+54 | fn near(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+   |    ^^^^
+
+warning: function `dist` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:58:4
+   |
+58 | fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
+   |    ^^^^
+
+warning: function `prism` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/alias.rs:125:4
+    |
+125 | fn prism(k:&mut Kernel, n:usize, bumps:&[(f64,f64,f64)], single:bool)->Result<Body,BrepError>{
+    |    ^^^^^
+
+warning: `solid-engine` (lib test) generated 8 warnings (run `cargo fix --lib -p solid-engine --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.83s
+     Running unittests src/lib.rs (target/release/build/solid-engine/1c3869d54b0be011/out/solid_engine-1c3869d54b0be011)
+
+running 1 test
+CB alias 0.0005 17 90.0000000000..90.0000000001 dense 89.9985676144..90.0014323857 gap 0.000e0
+CB 0.0005 Ok(()) 51199.999999191234 -> 50943.999997579987
+CB rail mid 8.00000000,10.00000000 min (1.999949999274424, 2.0626233940582606) max (2.000050000348536, 125.93762338755936)
+CB rail mid 10.00000000,8.00000000 min (1.999949999262915, 2.0624999992320197) max (2.000050000336878, 125.93750000081991)
+CB alias 0.001 17 90.0000000000..90.0000000003 dense 89.9971352288..90.0028647713 gap 0.000e0
+CB 0.001 Ok(()) 51200.000000738619 -> 50943.999999897336
+CB rail mid 8.00000000,10.00000000 min (1.9999000026897338, 2.062746790788553) max (2.000100005221959, 125.93774677183714)
+CB rail mid 10.00000000,8.00000000 min (1.9999000026442992, 2.062499996647274) max (2.0001000051790374, 125.93750000341707)
+CB alias 0.003 17 90.0000000000..90.0000000008 dense 89.9914056866..90.0085943139 gap 0.000e0
+CB 0.003 Ok(()) 51200.000001234002 -> 50943.999997785526
+CB rail mid 8.00000000,10.00000000 min (1.9997000233619768, 2.0632404323894753) max (2.0003000215376123, 125.93824024980474)
+CB rail mid 10.00000000,8.00000000 min (1.9997000229381587, 2.062499968779591) max (2.0003000211587327, 125.93750003046992)
+CB alias 0.01 17 90.0000000000..90.0000000027 dense 89.9713522907..90.0286477107 gap 0.000e0
+CB 0.01 Ok(()) 51199.999999401043 -> 50943.999991871278
+CB rail mid 8.00000000,10.00000000 min (1.9990002554631954, 2.049335190983501) max (2.00100024758364, 125.9399667966101)
+CB rail mid 10.00000000,8.00000000 min (1.9990002561785616, 2.0624996518127245) max (2.001000243833393, 125.93750034849636)
+CB alias 0.1 17 90.0000000000..90.0000000266 dense 89.7135252702..90.2864747433 gap 0.000e0
+CB 0.1 Ok(()) 51200.000000555083 -> 50943.999202924104
+CB rail mid 8.00000002,10.00000002 min (1.990024998768769, 2.055854848809817) max (2.0100249937635577, 125.94653736879836)
+CB rail mid 10.00000000,8.00000000 min (1.990025060978116, 2.062463426316889) max (2.0100249391395444, 125.93753424682558)
+CB alias 0.5 17 90.0000000000..90.0000001330 dense 88.5679127127..91.4320873547 gap 0.000e0
+CB 0.5 Ok(()) 51200.000009985000 -> 50943.979884670298
+CB rail mid 8.00000059,10.00000059 min (1.9506250079900984, 2.0597827287059474) max (2.050624501633175, 125.93666252760957)
+CB rail mid 10.00000000,8.00000000 min (1.9506251247540956, 2.0614718237986662) max (2.0506246624348217, 125.93826694500609)
+test exact::import::cb_rails::alias_rails ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 3.02s
+

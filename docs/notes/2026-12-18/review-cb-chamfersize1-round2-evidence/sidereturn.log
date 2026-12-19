@@ -1,0 +1,62 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_brep_model)
+warning: variable does not need to be mutable
+   --> vendor/csg_brep_model/tests/side.rs:192:6
+    |
+192 |  let mut cyl=ops::make_cylinder(&mut k,20.,40.)?;
+    |      ----^^^
+    |      |
+    |      help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `row` is never used
+  --> vendor/csg_brep_model/tests/side.rs:23:4
+   |
+23 | fn row(name: &str, val: String) {
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `near` is never used
+  --> vendor/csg_brep_model/tests/side.rs:54:4
+   |
+54 | fn near(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+   |    ^^^^
+
+warning: function `dist` is never used
+  --> vendor/csg_brep_model/tests/side.rs:58:4
+   |
+58 | fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
+   |    ^^^^
+
+warning: function `probe` is never used
+   --> vendor/csg_brep_model/tests/side.rs:147:4
+    |
+147 | fn probe(k:&mut Kernel,mut b:Body,one:bool)->Result<(),BrepError>{
+    |    ^^^^^
+
+warning: `makepad-csg-brep-model` (test "side") generated 5 warnings (run `cargo fix --test "side" -p makepad-csg-brep-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.81s
+     Running tests/side.rs (target/release/build/makepad-csg-brep-model/d5518ef0994cb05f/out/side-d5518ef0994cb05f)
+
+running 1 test
+test extra ... CB return U [0.0, 0.5, 0.50002, 0.50004, 0.50006, 0.50008, 1.0] V [-1234567.0, 1234567.0] crossings []
+CB return 16 90.00000000..90.00000000
+CB return 8192 80.54873021..99.46190021
+
+thread '<unnamed>' (297802996) panicked at vendor/csg_brep_model/tests/side.rs:17:76:
+called `Result::unwrap()` on an `Err` value: Kernel("nurbs::b_spline_curve::p1::BSplineCurve::create_canonical: upstream status 1001")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'extra' (297802995) panicked at vendor/csg_brep_model/tests/side.rs:20:10:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+FAILED
+
+failures:
+
+failures:
+    extra
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --test side`
