@@ -483,7 +483,7 @@ the pattern or mirror directly, and still asks when a later row depends on a cop
 only what is on copies. A part saved broken by an earlier build after removing a repeat
 alone builds again when opened, and Undo and Redo restore both states cleanly.
 
-**Inserting or toggling a pattern or mirror keeps existing features on the original** (`repeatin1`, `repeattoggle1`, decisions N-464, N-466, N-472, N-500, N-502, N-504)
+**Inserting or toggling a pattern or mirror keeps existing features on the original** (`repeatin1`, `repeattoggle1`, decisions N-464, N-466, N-472, N-500, N-502, N-504, N-525)
 
 Adding a Linear Pattern, a Circular Pattern or a Mirror (with Keep original on or off) in
 front of features already built on a boss, pocket, hole, rib or body records in the same
@@ -498,11 +498,14 @@ the pattern or mirror alone leaves the earlier features standing on the original
 Toggling Whole body on a pattern or mirror that is already in the tree now updates later
 picks for the newly repeated or unrepeated geometry in one Undo step without touching any
 pick on a copy: features on the rest of the body and along edges between the feature and
-the body keep standing across Whole body on-to-off and off-to-on. Unticking Keep original
-on a Mirror keeps the original marks in place, so features on the original fail while the
-original is absent and build again when Keep original is ticked back on. A Mirror added
-with Keep original off likewise marks earlier features as belonging to the original, so
-they fail while the original is absent and build again if Keep original is ticked on later.
+the body keep standing across Whole body on-to-off and off-to-on, including when the
+repeated feature, an inner repeat in its chain, or the repeat itself is suppressed or
+rolled back when the change is made (Suppress and Resume add no mark and strip none).
+Unticking Keep original on a Mirror keeps the original marks in place, so features on the
+original fail while the original is absent and build again when Keep original is ticked
+back on. A Mirror added with Keep original off likewise marks earlier features as
+belonging to the original, so they fail while the original is absent and build again if
+Keep original is ticked on later.
 
 In a chain of two repeats (such as a Mirror of a Pattern or a Pattern of a Mirror),
 switching off the inner repeat no longer breaks a feature built on the original either:
