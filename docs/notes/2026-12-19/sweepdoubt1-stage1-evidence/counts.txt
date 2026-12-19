@@ -1,0 +1,65 @@
+replay {'n': 12, 'exact': 0, 'out_est': 12, 'out_half': 12, 'out_step': 12, 'off outside its doubt': 12}
+demo {'n': 6, 'exact': 0, 'out_est': 6, 'out_half': 0, 'out_step': 0, 'right to the written digit': 6}
+reach {'n': 12, 'exact': 0, 'out_est': 12, 'out_half': 0, 'out_step': 0, 'right to the written digit': 12}
+arms {'n': 138, 'exact': 44, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'right to the written digit': 132, 'off outside its doubt': 4, 'off within its doubt': 2}
+class {'n': 900, 'exact': 30, 'out_est': 606, 'out_half': 411, 'out_step': 222, 'right to the written digit': 489, 'off within its doubt': 24, 'off outside its doubt': 387}
+replay new all 4 0 4 4 4 4
+replay command all 4 0 4 4 4 4
+replay mesh all 4 0 4 4 4 4
+demo new all 2 0 2 0 0 2
+demo command all 2 0 2 0 0 2
+demo mesh all 2 0 2 0 0 2
+reach new all 4 0 4 0 0 4
+reach command all 4 0 4 0 0 4
+reach mesh all 4 0 4 0 0 4
+arms new all 46 44 0 0 0 46
+arms command all 46 0 2 3 2 43 2 1
+arms mesh all 46 0 2 3 2 43 2 1
+class new all 300 30 202 137 74 163 8 129
+class new 10 30 0 5 5 0 25 3 2
+class new 30 30 0 13 10 6 20 1 9
+class new 90 30 0 26 15 6 14 1 15
+class new 180 30 0 27 22 9 8 21 1
+class new 270 30 0 27 20 16 20 10
+class new 350 30 0 27 15 12 15 15
+class new LAL 30 0 24 15 5 14 15 1
+class new S 30 0 26 19 9 11 18 1
+class new closed 30 0 27 16 11 14 16
+class new line 30 30 0 0 0 30
+class new R5 100 10 63 48 24 52 4 44
+class new R30 100 10 65 42 23 58 41 1
+class new R200 100 10 74 47 27 53 3 44
+class new square 60 6 44 34 22 26 34
+class new round 60 6 45 28 15 3 25 32
+class new in 60 6 44 30 16 30 1 29
+class new out 60 6 44 27 16 33 27
+class new tube 60 6 25 18 5 42 4 14
+class new 0.1 150 15 84 41 8 109 6 35
+class new 0.5 150 15 118 96 66 54 94 2
+class command all 300 0 202 137 74 163 8 129
+class mesh all 300 0 202 137 74 163 8 129
+changed cap hashes 0 []
+{'option': 'i', 'table': 'class+arms+reach', 'route': 'all', 'n': 1050, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'est_recovered': 618, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right changed finer': 411, 'right to right': 222, 'off to outside': 4, 'off to within': 2, 'off to right': 411}
+{'option': 'i', 'table': 'replay', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 12, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'off to right': 12}
+{'option': 'i', 'table': 'demo', 'route': 'all', 'n': 6, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 6, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right changed finer': 6}
+{'option': 'i', 'table': 'reach', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right changed finer': 12}
+{'option': 'i', 'table': 'arms', 'route': 'all', 'n': 138, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'est_recovered': 0, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 132, 'off to outside': 4, 'off to within': 2}
+{'option': 'i', 'table': 'class', 'route': 'all', 'n': 900, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 606, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right changed finer': 399, 'off to right': 411, 'right to right': 90}
+{'option': 'ii', 'table': 'class+arms+reach', 'route': 'all', 'n': 1050, 'out_est': 4, 'out_half': 12, 'out_step': 4, 'est_recovered': 618, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 822, 'face_count_changed': 0, 'right changed coarser': 27, 'right to right': 603, 'off to outside': 4, 'off to within': 8, 'off to right': 405, 'right changed finer': 3}
+{'option': 'ii', 'table': 'replay', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 12, 'whole_lost': 0, 'moved': 12, 'face_count_changed': 0, 'off to right': 12}
+{'option': 'ii', 'table': 'demo', 'route': 'all', 'n': 6, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 6, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 6, 'face_count_changed': 0, 'right changed coarser': 6}
+{'option': 'ii', 'table': 'reach', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 12, 'face_count_changed': 0, 'right changed coarser': 6, 'right to right': 6}
+{'option': 'ii', 'table': 'arms', 'route': 'all', 'n': 138, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'est_recovered': 0, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 132, 'off to outside': 4, 'off to within': 2}
+{'option': 'ii', 'table': 'class', 'route': 'all', 'n': 900, 'out_est': 0, 'out_half': 6, 'out_step': 0, 'est_recovered': 606, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 810, 'face_count_changed': 0, 'right to right': 465, 'off to right': 405, 'right changed finer': 3, 'right changed coarser': 21, 'off to within': 6}
+{'option': 'iii', 'table': 'class+arms+reach', 'route': 'all', 'n': 1050, 'out_est': 4, 'out_half': 102, 'out_step': 4, 'est_recovered': 618, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 567, 'off to outside': 4, 'off to within': 77, 'off to right': 336, 'right to within': 21, 'right changed coarser': 45}
+{'option': 'iii', 'table': 'replay', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 3, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 12, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'off to within': 3, 'off to right': 9}
+{'option': 'iii', 'table': 'demo', 'route': 'all', 'n': 6, 'out_est': 0, 'out_half': 3, 'out_step': 0, 'est_recovered': 6, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right changed coarser': 3, 'right to within': 3}
+{'option': 'iii', 'table': 'reach', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 12}
+{'option': 'iii', 'table': 'arms', 'route': 'all', 'n': 138, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'est_recovered': 0, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 132, 'off to outside': 4, 'off to within': 2}
+{'option': 'iii', 'table': 'class', 'route': 'all', 'n': 900, 'out_est': 0, 'out_half': 96, 'out_step': 0, 'est_recovered': 606, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 423, 'off to right': 336, 'right to within': 21, 'off to within': 75, 'right changed coarser': 45}
+{'option': 'iv', 'table': 'class+arms+reach', 'route': 'all', 'n': 1050, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'est_recovered': 618, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 633, 'off to outside': 4, 'off to within': 2, 'off to right': 411}
+{'option': 'iv', 'table': 'replay', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 12, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'off to right': 12}
+{'option': 'iv', 'table': 'demo', 'route': 'all', 'n': 6, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 6, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 6}
+{'option': 'iv', 'table': 'reach', 'route': 'all', 'n': 12, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 12, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 12}
+{'option': 'iv', 'table': 'arms', 'route': 'all', 'n': 138, 'out_est': 4, 'out_half': 6, 'out_step': 4, 'est_recovered': 0, 'est_lost': 0, 'whole_recovered': 0, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 132, 'off to outside': 4, 'off to within': 2}
+{'option': 'iv', 'table': 'class', 'route': 'all', 'n': 900, 'out_est': 0, 'out_half': 0, 'out_step': 0, 'est_recovered': 606, 'est_lost': 0, 'whole_recovered': 222, 'whole_lost': 0, 'moved': 0, 'face_count_changed': 0, 'right to right': 489, 'off to right': 411}
