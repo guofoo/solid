@@ -41,7 +41,7 @@ impl Row {
 struct Ledger {
     rows: Vec<Row>,
     whole: bool,
-    at_loss: String,
+    at_pick: String,
 }
 
 impl Ledger {
@@ -81,6 +81,18 @@ impl Ledger {
             format!("the round rim at {}", self.edge())
         } else {
             format!("the rim of {}", self.hole())
+        }
+    }
+
+    // The initial edge and its supporting face keep their pick-time
+    // descriptions through every edit, including a second loss (N-512).
+    fn stored(&self, holder: Holder, slot: usize) -> &str {
+        match (holder, slot) {
+            (Holder::Dimension(_, _), 0) => {
+                assert!(self.whole);
+                "the top of Box 1, copy 3 of Linear Pattern 1"
+            }
+            _ => &self.at_pick,
         }
     }
 
@@ -282,9 +294,9 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
     let mut book = Ledger {
         rows,
         whole,
-        at_loss: String::new(),
+        at_pick: String::new(),
     };
-    book.at_loss = book.edge();
+    book.at_pick = book.edge();
     (d, holder, book)
 }
 
@@ -413,7 +425,7 @@ impl Table {
             }
         };
         let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
-        self.compare(at, "stored", &pick.description, &book.at_loss);
+        self.compare(at, "stored", &pick.description, &book.at_pick);
         self.compare(at, "pick", &d.pick_description(pick), &book.edge());
     }
 
@@ -457,7 +469,6 @@ impl Table {
                         }
                         assert!(d.item(row.id).is_none());
                         change.left = true;
-                        next.at_loss = next.edge();
                     }
                 }
                 self.events[depth] += 1;
@@ -604,7 +615,7 @@ impl Files {
                 self.written.compare(at, "shown at Save", &shown, &words);
                 let saved = back.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
                 self.written
-                    .compare(at, "description on disk", &saved.description, &pick.description);
+                    .compare(at, "description on disk", &saved.description, book.stored(holder, slot));
             }
             same &= back
                 .item(item.id)
@@ -637,7 +648,7 @@ impl Files {
                 }
                 let after = returned.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
                 self.returned
-                    .compare(at, "returned description", &after.description, &pick.description);
+                    .compare(at, "returned description", &after.description, book.stored(holder, slot));
                 let expected = match (holder, slot) {
                     (Holder::Dimension(_, _), 0) => older.support(),
                     _ => older.edge(),
@@ -701,7 +712,7 @@ fn read_return(t: &mut Table, d: &Document, holder: Holder, book: &Ledger, at: &
         }
     };
     let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
-    t.compare(at, "raw description", &pick.description, &book.at_loss);
+    t.compare(at, "raw description", &pick.description, &book.at_pick);
     t.compare(at, "returned pick", &d.pick_description(pick), &book.edge());
 }
 
@@ -723,7 +734,6 @@ fn an_older_save_drops_only_the_departed_kinds_through_a_rename_and_another_loss
                 row.name = label.into();
                 row.left = true;
                 assert!(d.release(row.id));
-                book.at_loss = book.edge();
                 let mut old = d.to_json();
                 for array in book.records(true, dimension).split('|') {
                     old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
@@ -737,7 +747,6 @@ fn an_older_save_drops_only_the_departed_kinds_through_a_rename_and_another_loss
                 read_return(&mut t, &back, holder, &older, "rename", &mut engine);
                 assert!(back.release(id));
                 older.rows[2].left = true;
-                older.at_loss = older.edge();
                 read_return(&mut t, &back, holder, &older, "later loss", &mut engine);
                 let twice = Document::from_json(&back.to_json()).unwrap();
                 read_return(&mut t, &twice, holder, &older, "reopened", &mut engine);
@@ -769,7 +778,6 @@ fn three_repeats_and_a_mirror_of_a_mirror() {
                 let before = book.clone();
                 assert!(d.release(id));
                 book.rows[i].left = true;
-                book.at_loss = book.edge();
                 t.read(&d, holder, &book, "outer loss", &mut engine, &mut files);
                 assert!(d.undo());
                 t.read(&d, holder, &before, "Undo", &mut engine, &mut files);
@@ -780,6 +788,7 @@ fn three_repeats_and_a_mirror_of_a_mirror() {
             }
         }
     }
+    println!("{} of {} nested readings wrong", t.wrong, t.cells);
     files.finish();
     assert_eq!(
         t.wrong,
@@ -878,10 +887,10 @@ fn a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save() {
         .unwrap();
         for (stage, text, heading) in [
             ("picked", first, first),
-            ("removed", removed, removed),
+            ("removed", first, removed),
             ("undo", first, first),
-            ("redo", removed, removed),
-            ("returned", removed, returned),
+            ("redo", first, removed),
+            ("returned", first, returned),
         ] {
             let d = &mut state.doc;
             match stage {

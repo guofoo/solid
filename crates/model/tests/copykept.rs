@@ -1,6 +1,6 @@
-//! copysay1, round 2 (N-397): when a repeat leaves while a pick on one of its copies stays, the
-//! words kept for that pick are the one maker's, with the repeat's kind and name as they are at
-//! that moment. A missing repeat without a record leaves its copy out of the displayed words.
+//! When a repeat leaves, its name and kind keep the live words current.
+//! The description stays as it was picked or read from an earlier file (N-512).
+//! A missing repeat without a record leaves its copy out of the displayed words.
 //!
 //! The table: the closed list of ways a repeat leaves with such a pick staying ([`Way`]), by every
 //! kind of row that holds a saved pick ([`Holder`]), by two repeats (a grid of 2 by 2 and a kept
@@ -153,7 +153,7 @@ fn failure(holder: Holder, pick: &str, part_gone: bool) -> String {
 }
 
 /// Each notice in full, including the reporting row and any waiting row.
-fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, removed: &str, before: &solid_model::Item, way: Way) {
+fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, removed: &str, picked: &str, before: &solid_model::Item, way: Way) {
     let gone = failure(Holder::of(&before.kind).unwrap(), removed, way == Way::DeletePart);
     t.eq(cell, "the notice, removed", Some(notices(d)), &gone);
     t.eq(cell, "Properties, removed", shown(d, holder), &removed);
@@ -169,9 +169,10 @@ fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, no
     let back = Document::from_json(&d.to_json()).unwrap();
     t.eq(cell, "the notice, reopened", Some(notices(&back)), &gone);
     t.eq(cell, "Properties, reopened", shown(&back, holder), &removed);
-    t.eq(cell, "stored, reopened", stored(&back, holder), &stored_after_loss(removed, way));
+    t.eq(cell, "stored, reopened", stored(&back, holder), picked);
 }
 const AFTER: usize = 10;
+const PICKED_RIM: &str = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall";
 
 /// The reviewer's two sequences, as cells, and a file that arrives with its repeat already gone.
 #[test]
@@ -185,7 +186,8 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the grid");
-        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)", &before, Way::RemoveFeature);
+        after_leaving(&mut t, cell, &mut d, 5, words, "Extrude 1, the copy in row 2, column 2 of Linear Pattern 1 (removed) edge (Line 2 / end)",
+            "Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)", &before, Way::RemoveFeature);
     }
     // Finding 2: a repeat renamed since the pick is called by its name at the removal.
     {
@@ -196,7 +198,8 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         t.eq(cell, "standing", shown(&d, 5), words);
         let before = d.item(5).unwrap().clone();
         assert!(d.release(4), "{cell}: Remove Feature on the row");
-        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall", &before, Way::RemoveFeature);
+        after_leaving(&mut t, cell, &mut d, 5, words, "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall",
+            PICKED_RIM, &before, Way::RemoveFeature);
     }
     // An earlier writer left the old number in the file. The rows that
     // remain still name the edge, without the lost grid.
@@ -294,12 +297,12 @@ fn a_missing_kind_does_not_hide_the_remaining_rows() {
             "reopened" => d = Document::from_json(&d.to_json()).unwrap(),
             _ => unreachable!(),
         }
-        let (saved, said) = match stage {
-            "opened" => (old, before),
-            "renamed" | "undo" => (old, renamed),
-            _ => (lost, lost),
+        let said = match stage {
+            "opened" => before,
+            "renamed" | "undo" => renamed,
+            _ => lost,
         };
-        t.eq(stage, "saved", stored(&d, 6), saved);
+        t.eq(stage, "saved", stored(&d, 6), old);
         t.eq(stage, "Properties", shown(&d, 6), said);
         t.eq(stage, "notice", Some(notices(&d)), &failure(Holder::Chamfer, said, false));
         let line = d.finish_edges(6).unwrap().stored_words(None, solid_model::FinishAnswer::Failed);
@@ -405,13 +408,12 @@ fn removed_words(repeat: Repeat, holder: Holder, label: &str, way: Way) -> Strin
     }
 }
 
-// Only Sketch and Plane can survive deletion of the entire part. Their
-// supports still have the picked normal, even with the Extrude gone.
-fn stored_after_loss(removed: &str, way: Way) -> String {
-    if way == Way::DeletePart {
-        removed.replacen("the top of Extrude 1", "the end of Extrude 1", 1)
-    } else {
-        removed.to_owned()
+// These are also the hand-written inputs to the drawings. No name
+// from the document after a loss supplies an expected description.
+fn picked_words(repeat: Repeat, holder: Holder, saved: Saved) -> String {
+    match saved {
+        Saved::EarlierVersion => repeat.earlier(holder.edge()),
+        Saved::Current | Saved::RenamedSince => words(repeat, holder.edge(), repeat.label()),
     }
 }
 
@@ -478,10 +480,7 @@ fn made(repeat: Repeat, holder: Holder, saved: Saved) -> (Document, ItemId, Item
         names = vec![Some(m.edge_name(m.edge_at(edge).expect("the copy's edge") as usize).expect("a named edge"))];
     }
     let pick: &mut PickName = names.iter_mut().flatten().next().expect("the holder saves a pick");
-    pick.description = match saved {
-        Saved::EarlierVersion => repeat.earlier(holder.edge()),
-        Saved::Current | Saved::RenamedSince => words(repeat, holder.edge(), repeat.label()),
-    };
+    pick.description = picked_words(repeat, holder, saved);
     d.set_pick_names(holder_id, names);
     if saved == Saved::RenamedSince { d.rename_row(row, "Locating lugs").unwrap(); }
     (d, row, holder_id)
@@ -522,7 +521,7 @@ fn a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder() {
                         continue;
                     }
                     let gone = removed_words(repeat, holder, label, way);
-                    after_leaving(&mut t, &cell, &mut d, holder_id, &now, &gone, &before, way);
+                    after_leaving(&mut t, &cell, &mut d, holder_id, &now, &gone, &picked_words(repeat, holder, saved), &before, way);
                 }
             }
         }
@@ -549,7 +548,7 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 leave(&mut d, way, row).unwrap();
                 d.end_group();
                 let gone = removed_words(Repeat::Grid, holder, "Stops", way);
-                t.eq(&cell, "saved on removal", stored(&d, id), &stored_after_loss(&gone, way));
+                t.eq(&cell, "saved on removal", stored(&d, id), &picked_words(Repeat::Grid, holder, saved));
                 t.eq(&cell, "Properties", shown(&d, id), &gone);
                 t.eq(&cell, "notice", Some(notices(&d)), &failure(holder, &gone, way == Way::DeletePart));
                 assert!(d.undo());
@@ -557,7 +556,7 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
                 assert!(d.redo());
                 t.eq(&cell, "Redo", shown(&d, id), &gone);
                 let back = Document::from_json(&d.to_json()).unwrap();
-                t.eq(&cell, "reopened", stored(&back, id), &stored_after_loss(&gone, way));
+                t.eq(&cell, "reopened", stored(&back, id), &picked_words(Repeat::Grid, holder, saved));
             }
         }
     }
@@ -603,15 +602,15 @@ fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     d.rename_row(4, "Rails (owner removed) East").unwrap();
     assert!(d.release(4));
     let one = "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
-    t.eq("first loss", "saved", stored(&d, 5), one);
+    t.eq("first loss", "saved", stored(&d, 5), PICKED_RIM);
     t.eq("first loss", "shown", shown(&d, 5), one);
     d.rename_row(3, "Ports").unwrap();
     let live = "edge at Box 1 top / Ports at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
     t.eq("rename", "shown", shown(&d, 5), live);
-    t.eq("rename", "saved", stored(&d, 5), one);
+    t.eq("rename", "saved", stored(&d, 5), PICKED_RIM);
     assert!(d.release(3));
     let two = "edge at Box 1 top / Ports (removed) at Point 4, copy 3 of Rails (owner removed) East (removed) wall";
-    t.eq("second loss", "saved", stored(&d, 5), two);
+    t.eq("second loss", "saved", stored(&d, 5), PICKED_RIM);
     t.eq("second loss", "shown", shown(&d, 5), two);
     let mut names = d.item(5).unwrap().pick_names.clone();
     names[0].as_mut().unwrap().description = "earlier sentence".into();

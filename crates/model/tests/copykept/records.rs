@@ -105,7 +105,9 @@ fn bad_entries_leave_the_named_pick_and_every_body_alone() {
         assert_eq!(repeat, 3);
         assert!(d.release(repeat));
         let words = removed_words(Repeat::Grid, holder, "Locating lugs", Way::RemoveFeature);
+        let picked = picked_words(Repeat::Grid, holder, Saved::RenamedSince);
         let text = d.to_json();
+        assert!(text.contains(&picked));
         let valid = r#"[3,"Locating lugs","linear_grid"]"#;
         let key = format!(r#","removed_repeats":[{valid}]"#);
         assert_eq!(text.matches(&key).count(), 1);
@@ -149,7 +151,7 @@ fn bad_entries_leave_the_named_pick_and_every_body_alone() {
         for (case, owners, bad, keep) in variants {
             let mut control = bare.replace(owner, owners);
             if keep {
-                control = control.replace(&words, "stale sentence");
+                control = control.replace(&picked, "stale sentence");
             }
             let insert =
                 |value: &str| control.replacen(r#""faces":"#, &format!(r#""removed_repeats":{value},"faces":"#), 1);
@@ -382,13 +384,15 @@ fn a_returned_piece_names_the_border_without_the_lost_kind() {
     d.set_pick_names(id, names);
     assert!(d.release(row));
     let said = "the end of Extrude 1, the piece beside the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)";
-    assert_eq!(stored(&d, id).as_deref(), Some(said));
+    assert_eq!(shown(&d, id).as_deref(), Some(said));
+    let picked = picked_words(Repeat::Grid, Holder::Shell, Saved::RenamedSince);
+    assert_eq!(stored(&d, id), Some(picked.clone()));
     let old = d
         .to_json()
         .replace(r#","removed_repeats":[[3,"Locating lugs","linear_grid"]]"#, "");
     assert!(!old.contains("removed_repeats"));
     let back = Document::from_json(&old).unwrap();
-    assert_eq!(stored(&back, id).as_deref(), Some(said));
+    assert_eq!(stored(&back, id), Some(picked));
     assert_eq!(
         shown(&back, id).as_deref(),
         Some("the end of Extrude 1, the piece beside the end of Extrude 1")
@@ -430,8 +434,12 @@ fn a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return(
                 "Ports at Point 4, copy 3 of Locating lugs (removed)",
             )
         };
-        let saved = format!("edge at Box 1 top / {was} wall");
-        let mut previous = saved.clone();
+        let saved = if mirror {
+            "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 wall"
+        } else {
+            PICKED_RIM
+        };
+        let mut previous = format!("edge at Box 1 top / {was} wall");
         let returned_words = |stock: &str, renamed: bool| {
             let detail = match (mirror, renamed) {
                 (true, true) => "Hole 1 at Point 4, copy 3 of Live rails",
@@ -455,7 +463,7 @@ fn a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return(
                 let at = format!("holder {holder}, {name} {stage}");
                 table.eq(&at, "shown", shown(&d, holder), words);
                 let back = save_again(&d, &path).unwrap();
-                table.eq(&at, "on disk", stored(&back, holder), &saved);
+                table.eq(&at, "on disk", stored(&back, holder), saved);
                 table.eq(&at, "reopened", shown(&back, holder), words);
                 let file = std::fs::read_to_string(&path).unwrap();
                 assert_eq!(file.matches(record).count(), 1);
@@ -498,7 +506,10 @@ fn an_untouched_file_keeps_its_original_description_and_bytes() {
         let words = removed_words(Repeat::Grid, holder, "Locating lugs", Way::RemoveFeature);
         let current = d.to_json();
         assert!(current.contains(r#""version": 13"#));
-        let stale = current.replace(&words, "stale sentence");
+        let stale = current.replace(
+            &picked_words(Repeat::Grid, holder, Saved::RenamedSince),
+            "stale sentence",
+        );
         let opened = Document::from_json(&stale).unwrap();
         assert!(!opened.is_modified());
         let at = format!("{holder:?}");
@@ -519,8 +530,8 @@ fn a_plane_keeps_the_side_of_its_mirrored_support() {
         faults: vec![],
     };
     for (y, sign, words) in [
-        (50., 1., "the top of Box 1, the copy of Mirror 1 (removed)"),
-        (-50., -1., "the bottom of Box 1, the copy of Mirror 1 (removed)"),
+        (50., 1., "the top of Box 1, the copy of Mirror 1"),
+        (-50., -1., "the bottom of Box 1, the copy of Mirror 1"),
     ] {
         let mut d = Document::new();
         let stock = d.add(solid_model::ShapeKind::Box);
@@ -544,4 +555,63 @@ fn a_plane_keeps_the_side_of_its_mirrored_support() {
         t.eq(&at, "file", stored(&back, id), words);
     }
     t.end(4);
+}
+
+// BP's sixth read. The stored sketch pose and the resolved face frame
+// disagree after the two turns. Neither gets to rename a saved pick.
+#[test]
+fn two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk() {
+    let dir = temp_place::TempPlace::new("two-turns");
+    let path = dir.join("turned.solid");
+    let mut t = Table {
+        cells: 0,
+        faults: vec![],
+    };
+    for (y, sign, words) in [
+        (50., 1., "the top of Box 1, the copy of Mirror 1"),
+        (-50., -1., "the bottom of Box 1, the copy of Mirror 1"),
+    ] {
+        let mut d = Document::new();
+        let stock = d.add(solid_model::ShapeKind::Box);
+        d.set_position(stock, [0., -40. * sign, 0.]);
+        let mirror = d.mirror_with_mode(stock, Plane3::Xz, 0., true, true).unwrap();
+        let mesh = MeshEngine::new().build(&d.tagged_solid_of(mirror).unwrap()).unwrap();
+        let face = mesh.face_at([0., y, 0.], [0., sign, 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let id = d.add_sketch(plane);
+        d.attach_sketch(id, mirror, name, grid, plane, (frame.position, frame.rotation))
+            .unwrap();
+        d.try_sketch_add(
+            id,
+            Outline::Circle {
+                center: [0.; 2],
+                radius: 4.,
+            },
+        )
+        .unwrap();
+        let boss = d.extrude(id, 10.).unwrap();
+        let union = d.combine(CombineMode::Union, &[mirror, boss]).unwrap();
+        for step in ["extrude", "stock turn", "union turn", "removed", "undo", "redo"] {
+            match step {
+                "extrude" => (),
+                "stock turn" => d.set_rotation(stock, [180., 0., 0.]),
+                "union turn" => d.set_rotation(union, [180., 0., 0.]),
+                "removed" => assert!(d.release(mirror)),
+                "undo" => assert!(d.undo()),
+                "redo" => assert!(d.redo()),
+                _ => unreachable!(),
+            }
+            let at = format!("Y={y} {step}");
+            t.eq(&at, "stored", stored(&d, id), words);
+            let back = save_again(&d, &path).unwrap();
+            t.eq(&at, "file", stored(&back, id), words);
+            let pick = back.item(id).unwrap().pick_names[0].as_ref().unwrap();
+            assert_eq!(
+                pick.removed_repeats.contains_key(&mirror),
+                matches!(step, "removed" | "redo")
+            );
+        }
+    }
+    t.end(24);
 }
