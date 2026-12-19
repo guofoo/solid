@@ -1,0 +1,77 @@
+diff --git a/crates/model/src/file.rs b/crates/model/src/file.rs
+index 152d932b..6e7ab0cf 100644
+--- a/crates/model/src/file.rs
++++ b/crates/model/src/file.rs
+@@ -83,8 +83,6 @@ impl OriginalFile {
+             && self.next_outline_id == doc.next_outline_id
+             && self.sketch_ids == doc.sketch_ids
+             && self.part_numbers == doc.part_numbers
+-            // Even an untouched file may have arrived with stale copy words.
+-            && doc.items().iter().all(|item| names::descriptions_current(doc, item))
+     }
+ }
+ 
+@@ -376,7 +374,7 @@ impl Document {
+         let preserve_offsets = version == names::SINCE && !self.original_hole_rows.is_empty() && !self.is_modified();
+         for (i, item) in self.items.iter().enumerate() {
+             out.push_str(if i == 0 { "\n    " } else { ",\n    " });
+-            if preserve_offsets && names::descriptions_current(self, item) {
++            if preserve_offsets {
+                 if let Some(original) = self.original_hole_rows.get(&item.id) {
+                     out.push_str(original);
+                     continue;
+@@ -395,7 +393,7 @@ impl Document {
+                 let _ = writeln!(out, "      \"density\": {:?},", item.density);
+             }
+             if !item.pick_names.is_empty() {
+-                let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(self, &item.pick_names));
++                let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
+             }
+             if let Some(link) = item.plane_link { planes::write_link(&mut out, link); }
+             match &item.kind {
+diff --git a/crates/model/src/file/names.rs b/crates/model/src/file/names.rs
+index b9e55f89..2b6fd012 100644
+--- a/crates/model/src/file/names.rs
++++ b/crates/model/src/file/names.rs
+@@ -1,7 +1,6 @@
+ //! File version 13. Persist document IDs and generating roles, never kernel indices.
+-use super::{quoted, Document, Kind, Value};
++use super::{quoted, Kind, Value};
+ use solid_engine::{PickName, RepeatKind, RepeatName, SurfaceName};
+-use std::borrow::Cow;
+ use std::collections::{HashMap, HashSet};
+ 
+ pub(super) const SINCE: u64 = 13;
+@@ -53,22 +52,7 @@ fn surface(f: &SurfaceName) -> String {
+     format!("{{{out}}}")
+ }
+ 
+-// A live name can change after the last loss. Give an older reader the
+-// sentence shown at Save, before it drops the kinds (N-435). The document
+-// already knows when to replay an earlier sentence whole (N-421).
+-fn description<'a>(doc: &Document, pick: &'a PickName) -> Cow<'a, str> {
+-    if pick.removed_repeats.is_empty() {
+-        Cow::Borrowed(&pick.description)
+-    } else {
+-        Cow::Owned(doc.pick_description(pick))
+-    }
+-}
+-
+-pub(super) fn descriptions_current(doc: &Document, item: &super::Item) -> bool {
+-    item.pick_names.iter().flatten().all(|pick| description(doc, pick) == pick.description)
+-}
+-
+-pub(super) fn write(doc: &Document, names: &[Option<PickName>]) -> String {
++pub(super) fn write(names: &[Option<PickName>]) -> String {
+     names
+         .iter()
+         .map(|n| match n {
+@@ -118,7 +102,7 @@ pub(super) fn write(doc: &Document, names: &[Option<PickName>]) -> String {
+                 format!(
+                     r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{repeats}{distance}{centre}}}"#,
+                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
+-                    quoted(&description(doc, n))
++                    quoted(&n.description)
+                 )
+             }
+         })

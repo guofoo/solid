@@ -1,0 +1,57 @@
+[('name', 'focusable,editable', [1234, 174, 156, 22]), ('pos_x', 'focusable,disabled,editable', [1234, 596.39996, 156, 22]), ('pos_y', 'focusable,disabled,editable', [1234, 628.39996, 156, 22]), ('pos_z', 'focusable,disabled,editable', [1234, 660.39996, 156, 22]), ('rot_x', 'focusable,disabled,editable', [1234, 740.39996, 156, 22]), ('rot_y', 'focusable,disabled,editable', [1234, 772.39996, 156, 22]), ('rot_z', 'focusable,disabled,editable', [1234, 804.39996, 156, 22])]
+['body.1.property_scroll.props.use_pick']
+['body.1.property_scroll.props.placement_fields.pos_x']
+['body.1.property_scroll.props.placement_fields.1.pos_y']
+['body.1.property_scroll.props.placement_fields.2.pos_z']
+['body.1.property_scroll.props.placement_fields.4.rot_x']
+['body.1.property_scroll.props.placement_fields.5.rot_y']
+['body.1.property_scroll.props.placement_fields.6.rot_z']
+['body.top_bar.file_run.new_doc']
+['body.top_bar.file_run.open_doc']
+['body.top_bar.file_run.recent_doc']
+['body.top_bar.file_run.import_step']
+['body.top_bar.file_run.save_doc']
+name [1334, 174, 156, 22] focusable,editable
+focus True
+back True
+param0 [1334, 256, 125, 22] focusable,editable
+focus False
+back False
+param1 [1334, 288, 156, 22] focusable,editable
+focus False
+back False
+param2 [1334, 320, 156, 22] focusable,editable
+focus True
+back True
+param3 [1334, 352, 156, 22] focusable,editable
+focus True
+back True
+param4 [1334, 384, 156, 22] focusable,editable
+focus True
+back True
+param5 [1334, 416, 156, 22] focusable,editable
+focus True
+back True
+pos_x [1334, 780, 156, 22] focusable,editable
+focus True
+back True
+pos_y [1334, 812, 156, 22] focusable,editable
+focus True
+back True
+pos_z [1334, 844, 156, 22] focusable,editable
+focus True
+back True
+rot_x [1334, 924, 156, 22] focusable,editable
+focus True
+back True
+rot_y [1334, 956, 156, 22] focusable,editable
+focus True
+back True
+rot_z [1334, 988, 156, 22] focusable,editable
+focus True
+back True
+density [1371.2267, 1020, 118.773315, 22] focusable,editable
+focus True
+back True
+end False True True
+Nothing to undo

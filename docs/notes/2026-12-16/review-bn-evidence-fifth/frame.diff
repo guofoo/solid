@@ -1,0 +1,11 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -787,7 +787,7 @@
+             }
+             _ => return false,
+         };
+-        if start { self.hold_input(After::PressFrame); }
++        let _ = start;
+         self.hold_input(After::Pointer(event, mouse))
+     }
+ 

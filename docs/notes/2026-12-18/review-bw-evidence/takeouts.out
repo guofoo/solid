@@ -1,0 +1,16 @@
+Fri Dec 18 17:21:06 PST 2026
+cap	101	[('0', '1', '0')]	12	bs3_shown_end
+restored cap
+cap483	101	[('0', '1', '0')]	12	reviewers_paths_as_shown
+restored cap483
+nomiddle	101	[('1', '1', '0')]	34	every_end_as_shown reviewers_paths_as_shown
+restored nomiddle
+firstrow	101	[('18', '1', '0')]	47	every_end_as_shown bar_fit:: endings::
+restored firstrow
+narrow	101	[('1', '1', '0')]	1529	jobs_at_opening
+restored narrow
+wide	101	[('1', '1', '0')]	687	jobs_at_opening
+restored wide
+nofilter	0	[('2', '0', '0')]	616	jobs_at_opening
+restored nofilter
+Fri Dec 18 18:10:04 PST 2026

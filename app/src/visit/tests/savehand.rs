@@ -56,7 +56,7 @@ fn field_action(cx: &mut Cx, app: &mut App, id: LiveId, action: TextInputAction)
 fn type_text(cx: &mut Cx, app: &mut App, id: LiveId, value: &str) -> LiveId {
     let input = app.ui.text_input(cx, &[id]);
     input.set_key_focus(cx);
-    input.set_text(cx, value);
+    app.type_into_field(&input, cx, value);
     field_action(cx, app, id, TextInputAction::Changed(value.into()));
     assert_eq!(input.text(), value);
     id

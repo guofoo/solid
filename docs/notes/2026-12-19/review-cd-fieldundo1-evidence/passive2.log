@@ -1,0 +1,28 @@
+row copy_count [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+row copy_spacing [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+row copy_direction [('focus', True), ('back', True)] dirty False same True
+row copy_second_count [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+row copy_second_spacing [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+final row True False
+row undo Sketch 1 is as it was opened. Nothing to undo. Pick curves to copy or free-standing points. For Line, pick the direction line last. Press Return or Apply Row.
+section section_plane [('focus', True), ('back', True)] dirty False same True
+section section_offset [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+final section True False
+section undo Nothing to undo
+fillet feature_pick_value [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+final fillet True False
+fillet undo Nothing to undo. Fillet cancelled
+pattern feature_pick_value [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+pattern feature_pick_count [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+final pattern True False
+pattern undo Nothing to undo. Linear Pattern cancelled
+size sketch_size [('focus', True), ('back', True), ('click', True), ('back', True)] dirty False same True
+final size True False
+size undo Sketch 1 is as it was opened. Nothing to undo
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/passive2.py", line 26, in <module>
+    else:w.rc('ui','act','node='+f['id'],'focus','wait=1')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/r.py", line 33, in rc
+    raise ValueError(f'{args}: {out}')
+ValueError: ('ui', 'act', 'node=1a4', 'focus', 'wait=1'): {"err":"node #1a4 is disabled"}
+

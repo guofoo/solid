@@ -1,0 +1,96 @@
+=== stage2_sweep.tsv (27 recipes x 41 values x 2 allowances) ===
+| `chamfer_varying_angle_tee_r1.5` | first | 8 | 33 | 0 |
+| `chamfer_varying_angle_tee_r1.5` | last | 4 | 37 | 0 |
+| `chamfer_varying_angle_tee_r6` | first | 1 | 40 | 0 |
+| `chamfer_varying_angle_tee_r6` | last | 1 | 40 | 0 |
+| `chamfer_width_box_25mm` | first | 29 | 12 | 0 |
+| `chamfer_width_box_25mm` | last | 31 | 10 | 0 |
+| `loft_circle_to_rect` | first | 40 | 1 | 0 |
+| `loft_circle_to_rect` | last | 40 | 1 | 0 |
+| `shell_blind_pocket_3mm` | first | 37 | 4 | 0 |
+| `shell_blind_pocket_3mm` | last | 37 | 4 | 0 |
+| `fillet_too_large_cyl_r10` | first | 5 | 36 | 0 |
+| `fillet_too_large_cyl_r10` | last | 7 | 34 | 0 |
+| `finish_108_edges` | first | 0 | 41 | 0 |
+| `finish_108_edges` | last | 0 | 41 | 0 |
+| `shell_non_outermost_ledge` | first | 7 | 34 | 0 |
+| `shell_non_outermost_ledge` | last | 8 | 33 | 0 |
+| `shell_beyond_cavity_tagged` | first | 40 | 1 | 0 |
+| `shell_beyond_cavity_tagged` | last | 40 | 1 | 0 |
+| `hole_counterbore_inverted` | first | 40 | 1 | 0 |
+| `hole_counterbore_inverted` | last | 40 | 1 | 0 |
+| `sketch_zero_thickness_wall` | first | 40 | 1 | 0 |
+| `sketch_zero_thickness_wall` | last | 39 | 2 | 0 |
+| `box_zero_width` | first | 40 | 1 | 0 |
+| `box_zero_width` | last | 40 | 1 | 0 |
+| `sketch_two_points` | first | 40 | 1 | 0 |
+| `sketch_two_points` | last | 40 | 1 | 0 |
+| `sphere_negative_radius` | first | 40 | 1 | 0 |
+| `sphere_negative_radius` | last | 40 | 1 | 0 |
+| `torus_50_15` | first | 32 | 9 | 0 |
+| `torus_50_15` | last | 33 | 8 | 0 |
+| `repeated_named_hole` | first | 41 | 0 | 0 |
+| `repeated_named_hole` | last | 2 | 39 | 0 |
+| `long_shell_filleted_box` | first | 8 | 33 | 0 |
+| `long_shell_filleted_box` | last | 8 | 33 | 0 |
+| `long_fillet_many_edges` | first | 14 | 27 | 0 |
+| `long_fillet_many_edges` | last | 18 | 23 | 0 |
+| `long_pattern_of_holes` | first | 41 | 0 | 0 |
+| `long_pattern_of_holes` | last | 4 | 37 | 0 |
+| `long_loft_exact` | first | 11 | 30 | 0 |
+| `long_loft_exact` | last | 11 | 30 | 0 |
+| `long_sweep_exact` | first | 4 | 37 | 0 |
+| `long_sweep_exact` | last | 4 | 37 | 0 |
+| `long_boolean_two_round` | first | 40 | 1 | 0 |
+| `long_boolean_two_round` | last | 40 | 1 | 0 |
+| `long_drafted_frustum_shell` | first | 9 | 32 | 0 |
+| `long_drafted_frustum_shell` | last | 7 | 34 | 0 |
+| `long_boolean_two_cylinders` | first | 5 | 36 | 0 |
+| `long_boolean_two_cylinders` | last | 5 | 36 | 0 |
+| `tools/gate/parts/cover-6x4.solid` | first | 1 | 40 | 0 |
+| `tools/gate/parts/cover-6x4.solid` | last | 1 | 40 | 0 |
+| `tools/gate/parts/knob2.solid` | first | 0 | 41 | 0 |
+| `tools/gate/parts/knob2.solid` | last | 1 | 40 | 0 |
+| `crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid` | first | 0 | 41 | 0 |
+| `crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid` | last | 0 | 41 | 0 |
+| **Total** | **all** | **1074** | **1140** | **0** |
+
+=== recheck (attempt_exact(..., stop), 27 recipes x 41 values) ===
+| `chamfer_width_box_25mm` | 39 | 2 | 0 |
+| `loft_circle_to_rect` | 40 | 1 | 0 |
+| `shell_blind_pocket_3mm` | 37 | 4 | 0 |
+| `fillet_too_large_cyl_r10` | 33 | 8 | 0 |
+| `finish_108_edges` | 32 | 9 | 0 |
+| `shell_non_outermost_ledge` | 32 | 9 | 0 |
+| `shell_beyond_cavity_tagged` | 40 | 1 | 0 |
+| `hole_counterbore_inverted` | 40 | 1 | 0 |
+| `sketch_zero_thickness_wall` | 40 | 1 | 0 |
+| `box_zero_width` | 40 | 1 | 0 |
+| `sketch_two_points` | 40 | 1 | 0 |
+| `sphere_negative_radius` | 40 | 1 | 0 |
+| `torus_50_15` | 39 | 2 | 0 |
+| `repeated_named_hole` | 34 | 7 | 0 |
+| `long_loft_exact` | 40 | 1 | 0 |
+| `chamfer_varying_angle_tee_r1.5` | 31 | 10 | 0 |
+| `chamfer_varying_angle_tee_r6` | 37 | 4 | 0 |
+| `long_shell_filleted_box` | 0 | 41 | 0 |
+| `long_fillet_many_edges` | 24 | 17 | 0 |
+| `long_pattern_of_holes` | 0 | 41 | 0 |
+| `long_sweep_exact` | 40 | 1 | 0 |
+| `long_boolean_two_round` | 40 | 1 | 0 |
+| `long_drafted_frustum_shell` | 39 | 2 | 0 |
+| `long_boolean_two_cylinders` | 0 | 41 | 0 |
+| `tools/gate/parts/cover-6x4.solid` | 0 | 41 | 0 |
+| `tools/gate/parts/knob2.solid` | 0 | 41 | 0 |
+| `crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid` | 0 | 41 | 0 |
+| **Total** | **777** | **330** | **0** |
+
+=== still_timeout_after_a.tsv ===
+| Case | Caller in `mesh_engine.rs` | When it happens | `exact_until` outcome | Engine answer | True or masked |
+| --- | --- | --- | --- | --- | --- |
+| `1_exact_stopped_early_valid_exact_only_preview_err` | `:362, :367, :430, :538` | Exact attempt stopped at checkpoint (or deferred by retired_wait) on valid exact-only geometry whose triangle preview fails (e.g. crossing-outline notch, named_preview "Checking the named edge.", HoleToNext, ExtrudeUntil, OnFace, DeferredRepeat) | `Refinement::TimedOut` | `Err(BuildError::out_of_time()) / Err(Stuck) / Err(Watchdog)` | TRUE |
+| `2_exact_stopped_early_refusal_preview_err` | `:362, :367, :430, :538` | Exact attempt stopped at checkpoint (or deferred by retired_wait) BEFORE reaching validation on a recipe that both routes refuse (e.g. 22 refusal tests, FinishWidth, RecessDiameter, Box width 0, 2-point sketch, negative sphere radius) | `Refinement::TimedOut` | `Err(BuildError::out_of_time()) / Err(Stuck) / Err(Watchdog)` | MASKED (T(b) open) |
+| `3_exact_stopped_early_exact_refused_preview_ok` | `:344/:377, :430, :531` | Exact attempt stopped at checkpoint (or deferred by retired_wait) BEFORE reaching an exact-only refusal whose triangle preview succeeds (e.g. Loft circle-to-rect, Shell blind pocket 3 mm, drafted Shell, touching holes) | `Refinement::TimedOut` | `Ok(settled preview, TimedOut/Stuck/Watchdog)` | MASKED until final pass (T(b) open) |
+| `4_exact_stopped_early_valid_exact_preview_ok` | `:344/:377, :430, :531` | Exact attempt genuinely stopped at checkpoint (or deferred by retired_wait) on a valid exact body whose triangle preview succeeds | `Refinement::TimedOut` | `Ok(settled preview, TimedOut/Stuck/Watchdog)` | TRUE |
+| `5_bindings_prepare_stopped_for_time` | `:344, :354, :368` | bindings.prepare (pick resolution, MaterialVolume, Seat, DrillLines) ran out of time before resolving picks | `Refinement::TimedOut or resolve_timed_out` | `verified_preview settled as timeout, or Err(timeout_error)` | TRUE |
+| `6_wall_watchdog_expiry` | `:84-94, :97-101, :184` | Kernel worker could not acquire CPU and hit wall_limit (3*allowance or SOLID_TEST_HANG_SECONDS) while stopped at checkpoint | `Refinement::TimedOut (Watchdog)` | `Approximation::Watchdog / Err(Watchdog)` | TRUE |

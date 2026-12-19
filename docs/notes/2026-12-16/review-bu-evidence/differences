@@ -1,0 +1,10 @@
+flat-0.01-shell-3-0.1 5 false A 0.00012432000000004353 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+box-0.01-shell-2-0.1 2 false A 0.00015264000000004478 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+box-0.01-shell-2-0.1 2 true A 0.00015264000000004478 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+flat-0.01-shell-2-0.1 5 true A 0.00015264000000007725 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-shell.solid.unchecked 5 true A 5738.9898749091435 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+flat-0.01-shell-2-0.1 5 false A 0.00015264000000007725 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+box-0.01-shell-3-0.1 2 true A 0.00012432000000004332 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+flat-0.01-shell-3-0.1 5 true A 0.00012432000000004353 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+BShell 5 true A 5738.9898749091435 -> ERR The shell walls do not close. Change the thickness or choose another opening.
+box-0.01-shell-3-0.1 2 false A 0.00012432000000004332 -> ERR The shell walls do not close. Change the thickness or choose another opening.

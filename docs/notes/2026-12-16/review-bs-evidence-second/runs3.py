@@ -1,0 +1,3 @@
+from run import *
+for label,args in [('entry',binary+['editor_entry::','--nocapture']),('gate',binary+['edit_gate::','--nocapture']),('fields',test+['--','fields::']),('bars',test+'-- bar_answers:: bar_fit:: bar_history:: finish::reach_table:: tests::toolbar_wrap::'.split()),('held',test+['--','sketch_tools::']),('guards',test+'-- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::'.split()),('viewport',viewport),('demos',['tools/gate/demos.sh']+['demos/v0.'+str(i)+'.sh' for i in [3,5,8,10,12,14,17,19,22,28,31,33,34]])]:
+    if not sys.argv[1:] or label in sys.argv[1:]:timed(label,args)

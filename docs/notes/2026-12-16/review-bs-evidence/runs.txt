@@ -1,0 +1,18 @@
+norun ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--no-run']
+norun	1797416340	1797416344	4	0		cargo test --release --offline -p solid --no-run
+build ['cargo', 'build', '--release', '--offline', '-p', 'solid', '-p', 'solid-remote-client']
+build	1797416344	1797416346	2	0		cargo build --release --offline -p solid -p solid-remote-client
+entry ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'editor_entry::']
+entry	1797416346	1797416652	306	0	16/0/0	cargo test --release --offline -p solid --bin solid -- editor_entry::
+gate ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'edit_gate::']
+gate	1797416652	1797417735	1083	0	21/0/0	cargo test --release --offline -p solid --bin solid -- edit_gate::
+fields ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--', 'fields::']
+fields	1797417735	1797417860	125	0	53/0/0	cargo test --release --offline -p solid -- fields::
+bars ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--', 'bar_answers::', 'bar_fit::', 'bar_history::', 'finish::reach_table::', 'tests::toolbar_wrap::']
+bars	1797417860	1797418553	693	0	43/0/0	cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::reach_table:: tests::toolbar_wrap::
+guards ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--', 'tests::seam::', 'tests::clocks::', 'tests::temp_places::', 'tests::sources::', 'tests::new_features::', 'tests::window::', 'tests::demo_lines::']
+guards	1797418553	1797418658	105	0	40/0/0	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+viewport ['cargo', 'test', '--release', '--offline', '-p', 'solid-viewport']
+viewport	1797418658	1797418659	1	0	142/0/0	cargo test --release --offline -p solid-viewport
+demos ['tools/gate/demos.sh', 'demos/v0.3.sh', 'demos/v0.5.sh', 'demos/v0.8.sh', 'demos/v0.10.sh', 'demos/v0.12.sh', 'demos/v0.14.sh', 'demos/v0.17.sh', 'demos/v0.19.sh', 'demos/v0.22.sh', 'demos/v0.28.sh', 'demos/v0.31.sh', 'demos/v0.33.sh', 'demos/v0.34.sh']
+demos	1797418659	1797419277	618	0	demos: 13 passed, 0 did not	tools/gate/demos.sh demos/v0.3.sh demos/v0.5.sh demos/v0.8.sh demos/v0.10.sh demos/v0.12.sh demos/v0.14.sh demos/v0.17.sh demos/v0.19.sh demos/v0.22.sh demos/v0.28.sh demos/v0.31.sh demos/v0.33.sh demos/v0.34.sh

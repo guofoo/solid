@@ -1,0 +1,134 @@
+baseline-late-same-slow {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-slow {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-slow {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-slow {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-slow {'step': 'during', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-slow {'step': 'reopen', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-slow {'step': 'early', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+baseline-late-same-slow {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-late-same-slow saved Distance 1 = 35 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0), ('diameter', 2.0)]]
+baseline-early-same-slow {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-slow {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-slow {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-slow {'step': 'during', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-slow {'step': 'reopen', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-early-same-slow {'step': 'early', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-early-same-slow {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-early-same-slow saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-late-same-fast {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-fast {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-fast {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-fast {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-fast {'step': 'early', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+baseline-late-same-fast {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-late-same-fast saved Distance 1 = 35 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0), ('diameter', 2.0)]]
+baseline-early-same-fast {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-fast {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-fast {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-fast {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-fast {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-early-same-fast saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-late-same-field {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-field {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-field {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-field {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-field {'step': 'early', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+baseline-late-same-field {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-late-same-field saved Distance 1 = 35 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0), ('diameter', 2.0)]]
+baseline-early-same-field {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-field {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-field {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-field {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-field {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-early-same-field saved Distance 1 = 35 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0), ('diameter', 2.0)]]
+baseline-late-same-plainother {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-plainother {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-plainother {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-plainother {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-plainother {'step': 'early', 'bar': 'Selected Circle 37. Press Delete to remove it', 'pick': 'Circle 37, diameter 2 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-plainother {'step': 'after', 'bar': 'Selected Circle 37. Press Delete to remove it', 'pick': 'Circle 37, diameter 2 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-plainother saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-early-same-plainother {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-plainother {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-plainother {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-plainother {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-plainother {'step': 'after', 'bar': 'Selected Circle 37. Press Delete to remove it', 'pick': 'Circle 37, diameter 2 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-plainother saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-late-same-drag {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-drag {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-drag {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-drag {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-drag {'step': 'early', 'bar': 'Point 58 at (-26, 27). Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-drag {'step': 'after', 'bar': 'Point 58 at (-26, 27). Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-drag saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-early-same-drag {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-drag {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-drag {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-drag {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-drag {'step': 'after', 'bar': 'Point 58 at (-26, 27). Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-early-same-drag saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-late-same-separate {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-separate {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-separate {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-separate {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-separate {'step': 'early', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+baseline-late-same-separate {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-late-same-separate saved Distance 1 = 35 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0), ('diameter', 2.0)]]
+baseline-early-same-separate {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-separate {'step': 'focus', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-separate {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-separate {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-separate {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-early-same-separate saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+baseline-late-same-placed {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-placed {'step': 'fixed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-placed {'step': 'focus', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-placed {'step': 'typed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-late-same-placed {'step': 'received', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+baseline-late-same-placed {'step': 'early', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+baseline-late-same-placed {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-late-same-placed saved Distance 1 = 35 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0)]]
+baseline-early-same-placed {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-placed {'step': 'fixed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-placed {'step': 'focus', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-placed {'step': 'typed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+baseline-early-same-placed {'step': 'early', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+baseline-early-same-placed {'step': 'after', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '35', 'sel': '2..2', 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '35', 'sel': None, 'size': ''}
+baseline-early-same-placed saved Distance 1 = 35 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius. Saved <file> [[('distance', 35.0)]]
+baseline-late-same-tool {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-tool {'step': 'fixed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-tool {'step': 'pick', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-tool saved Saved <file> [[('distance', 42.059482)]]
+baseline-early-same-tool {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-tool {'step': 'fixed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-tool {'step': 'pick', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-tool saved Saved <file> [[('distance', 42.059482)]]
+baseline-late-same-toolslow {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-toolslow {'step': 'fixed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-late-same-toolslow {'step': 'pick', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-late-same-toolslow saved Saved <file> [[('distance', 42.059482)]]
+baseline-early-same-toolslow {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-toolslow {'step': 'fixed', 'bar': 'Dimension added. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '0..9', 'size': ''}
+baseline-early-same-toolslow {'step': 'pick', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-early-same-toolslow saved Saved <file> [[('distance', 42.059482)]]
+baseline-focus-uFalse {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uFalse {'step': 'point', 'bar': 'Selected Point 2', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uFalse {'step': 'typed', 'bar': 'Selected Point 2', 'pick': 'Point 2 at (20, 37)', 'focus': 'param0', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uFalse {'step': 'received', 'bar': 'Point 2 U stays 20 mm. Related constraints: Vertical: Line 1. The constraints prevent that move. Sketch 1 has 1198 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uFalse {'step': 'early', 'bar': 'Finish the sketch first', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uFalse {'step': 'after', 'bar': 'Finish the sketch first', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uFalse saved Saved <file> [[]]
+baseline-focus-uTrue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uTrue {'step': 'point', 'bar': 'Selected Point 2', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uTrue {'step': 'typed', 'bar': 'Selected Point 2', 'pick': 'Point 2 at (20, 37)', 'focus': 'param0', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uTrue {'step': 'early', 'bar': 'Finish the sketch first', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uTrue {'step': 'after', 'bar': 'Finish the sketch first', 'pick': 'Point 2 at (20, 37)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+baseline-focus-uTrue saved Saved <file> [[]]

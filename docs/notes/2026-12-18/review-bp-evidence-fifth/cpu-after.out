@@ -1,0 +1,11 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/cuts/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.80s
+     Running tests/bp_cost.rs (target/release/build/solid-model/a56f517b44158954/out/bp_cost-a56f517b44158954)
+
+running 1 test
+CPU fresh=false input=14504 canonical=14504 iterations=300 process_ticks=[762095, 788495, 808807, 820633, 822083] median=808807 per_write=2696.023
+CPU fresh=true input=14504 canonical=14504 iterations=300 process_ticks=[800118, 818294, 899077, 959084, 984333] median=899077 per_write=2996.923
+test bp_review_cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.34s
+

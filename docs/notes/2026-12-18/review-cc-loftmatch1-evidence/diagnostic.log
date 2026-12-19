@@ -1,0 +1,26 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftmatch1/copy/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.47s
+     Running unittests src/lib.rs (target/release/build/solid-engine/fcd6c44a45128eac/out/solid_engine-fcd6c44a45128eac)
+
+running 1 test
+DIAG R30_0_44 input 4 4 after 4 4 map=true ring=66 bands=[16] seam=[20.85245386525018, 0.0]
+DIAG R30_0_45 input 4 4 after 4 4 map=true ring=64 bands=[17] seam=[21.213203435596427, -1.3322676295501878e-15]
+DIAG R30_0_46 input 4 4 after 4 4 map=true ring=63 bands=[15] seam=[20.852453865250183, 0.0]
+DIAG R30_0_44.9999999 input 4 4 after 4 5 map=false ring=9 bands=[1] seam=[21.2132033985724, 3.552713678800501e-15]
+DIAG R30_0_44.99999999 input 4 4 after 4 4 map=true ring=64 bands=[17] seam=[21.213203435596427, -3.7024040500099886e-9]
+DIAG R30_0_45.00000001 input 4 4 after 4 4 map=true ring=64 bands=[17] seam=[21.213203435596427, 3.70239960911789e-9]
+DIAG R30_0_45.0000001 input 4 4 after 4 5 map=false ring=8 bands=[1] seam=[21.213203398572404, 0.0]
+DIAG R30_8_44 input 4 4 after 4 4 map=true ring=62 bands=[17] seam=[28.85245386525018, 5.0]
+DIAG R30_8_45 input 4 4 after 4 4 map=true ring=62 bands=[17] seam=[29.213203435596427, 4.999999999999998]
+DIAG R30_8_46 input 4 4 after 4 4 map=true ring=59 bands=[16] seam=[28.852453865250183, 5.0]
+DIAG R30_8_44.9999999 input 4 4 after 4 5 map=false ring=9 bands=[1] seam=[29.2132033985724, 5.0000000000000036]
+DIAG R30_8_44.99999999 input 4 4 after 4 4 map=true ring=62 bands=[17] seam=[29.213203435596427, 4.999999996297596]
+DIAG R30_8_45.00000001 input 4 4 after 4 4 map=true ring=62 bands=[17] seam=[29.213203435596427, 5.000000003702399]
+DIAG R30_8_45.0000001 input 4 4 after 4 5 map=false ring=8 bands=[1] seam=[29.213203398572404, 5.0]
+DIAG fifth1e-12 input 4 4 after 4 4 map=true ring=46 bands=[12] seam=[15.962666587138683, 0.0]
+DIAG fifth1e-08 input 5 4 after 5 4 map=false ring=10 bands=[1] seam=[15.962666587138683, 0.0]
+DIAG fifth0.0001 input 5 4 after 5 4 map=false ring=10 bands=[1] seam=[15.962666587138683, 0.0]
+test sections::inspect_sample_start ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.01s
+

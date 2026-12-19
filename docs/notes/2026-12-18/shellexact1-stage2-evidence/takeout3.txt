@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.63s
+     Running tests/shellexact1.rs (target/release/build/solid-engine/b7f58800abff7446/out/shellexact1-b7f58800abff7446)
+
+running 4 tests
+test table_1_promoted_loft_shells_controls_and_refusals ... ok
+test table_3_cut_across_tapered_wall_matches_hand_figures ... ok
+test table_2_unpromoted_loft_shells_hold_honest_digits ... ok
+test table_4_wall_triangle_counts_before_and_after_promotion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.51s
+

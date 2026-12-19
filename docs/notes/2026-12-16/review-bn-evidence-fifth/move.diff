@@ -1,0 +1,11 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -777,7 +777,7 @@
+                 fingers.first_mouse_button = Some((e.button, e.window_id));
+                 (Event::MouseDown(e.clone()), true, Some(Box::new(fingers)))
+             }
+-            Event::MouseMove(e) if mouse_queued() => (Event::MouseMove(e.clone()), false, None),
++            Event::MouseMove(e) if queue.iter().any(|item| matches!(item, After::Pointer(Event::MouseDown(_), _))) => (Event::MouseMove(e.clone()), false, None),
+             Event::MouseUp(e) if mouse_queued() => (Event::MouseUp(e.clone()), false, None),
+             Event::TouchUpdate(e) => {
+                 let start = e.touches.iter().any(|p| p.state == TouchState::Start);

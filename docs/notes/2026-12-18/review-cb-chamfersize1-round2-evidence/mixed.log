@@ -1,0 +1,58 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/vendor/csg_brep_model)
+warning: variable `mixed` is assigned to, but never used
+   --> vendor/csg_brep_model/src/ops.rs:602:9
+    |
+602 |     let mut mixed = false;
+    |         ^^^^^^^^^
+    |
+    = note: consider using `_mixed` instead
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `mixed` is never read
+   --> vendor/csg_brep_model/src/ops.rs:609:21
+    |
+609 |                     mixed = true;
+    |                     ^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `makepad-csg-brep-model` (lib test) generated 2 warnings (2 duplicates)
+warning: `makepad-csg-brep-model` (lib) generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.22s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/723bb309ca61f7b0/out/makepad_csg_brep_model-723bb309ca61f7b0)
+
+running 2 tests
+test ops::chamfer_verdict_tests::constant_non_right_angles_scale_by_tan_half_and_spread_above_tol_is_refused ... ok
+test ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused ... FAILED
+
+failures:
+
+---- ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused stdout ----
+
+thread 'ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused' (297846023) panicked at vendor/csg_brep_model/src/ops.rs:953:14:
+flipping from convex to concave must be refused even at equal bevel angle: 2.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`
+     Running tests/chamfer_size.rs (target/release/build/makepad-csg-brep-model/ee99bffcb1e70609/out/chamfer_size-ee99bffcb1e70609)
+
+running 7 tests
+test box_three_edge_corner_and_mixed_angle_two_edge_corners ... ok
+test flat_faces_convex_and_concave_put_rails_at_size_and_match_hand_volume ... ok
+test narrow_60_degree_wedge_3_9_now_builds_exact ... ok
+test real_convex_to_concave_loft_edge_is_refused ... ok
+test bumped_sweep_table_refuses_every_bump_and_keeps_plain_sweep_exact ... ok
+test varying_angle_edges_are_refused_in_plain_words ... ok
+test cone_rims_put_both_rails_at_size_and_match_hand_volume ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+error: 1 target failed:
+    `-p makepad-csg-brep-model --lib`

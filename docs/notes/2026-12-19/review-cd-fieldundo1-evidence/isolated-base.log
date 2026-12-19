@@ -1,0 +1,261 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-fieldundo1/tree/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `UNHELD` is never used
+   --> app/src/panel_text.rs:422:18
+    |
+422 | pub(crate) const UNHELD: [LiveId; 15] = [
+    |                  ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 32.14s
+     Running unittests src/main.rs (target/release/build/solid/a856f96345b0d8cd/out/solid-a856f96345b0d8cd)
+
+running 5 tests
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 27 chars, 1 lines at 1320: Selected Circular Pattern 1
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 85 chars, 1 lines at 1320: Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-89331-1/case.solid
+CD replay held=true typed=3.51 Z=3.5 redo=3.51 focused=true
+CD check extra slot param6 quiet=true keys=true dirty=false canundo=false file=true
+[bar-longest] 86 chars, 1 lines at 1320: Diameter 1 = 3.51 mm. Sketch 1 has 128 degrees of freedom left. Point 1 can still move
+CD replay saved=true
+CD undo true 2.5=true start=false
+CD undo true 2.5=false start=true
+CD undo false 2.5=false start=true
+test refresh::tests::field_numbers::intent::operations::visits::cd_replay ... ok
+CD attach shown=20 focus=true back=10 undo=10 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD check FilletRadius feature_pick_value quiet=true keys=true dirty=false canundo=false file=false
+CD check extra slot param7 quiet=true keys=true dirty=false canundo=false file=true
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+[bar-longest] 90 chars, 1 lines at 1320: Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+[bar-longest] 92 chars, 1 lines at 1320: Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+CD check PatternCount feature_pick_count quiet=true keys=true dirty=false canundo=false file=false
+CD specific Y after X focus true z=Y r=X undo=true
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+[bar-longest] 118 chars, 1 lines at 1320: Line: click the corners. Return closes the outline. The point goes on the Origin, at (0, 0); hold Alt to place it free
+CD specific 360 after 12 focus true z=360 r=12 undo=true
+CD check SketchSize sketch_size quiet=true keys=true dirty=true canundo=true file=false
+test refresh::tests::field_numbers::intent::operations::visits::cd_specific ... ok
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+CD check ConflictName conflict_name quiet=true keys=true dirty=true canundo=true file=false
+CD attach shown=0 focus=true back=0 undo=0 pos=[0.0, 10.0, 0.0] rot=[0.0, 0.0, 0.0]
+test refresh::tests::field_numbers::intent::operations::visits::cd_placement ... ok
+CD check RowCount copy_count quiet=true keys=true dirty=true canundo=true file=false
+CD check RowSpacing copy_spacing quiet=true keys=true dirty=true canundo=true file=false
+CD check Box 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check RowDirection copy_direction quiet=true keys=true dirty=true canundo=true file=false
+CD check Box 1 Width param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check RowSecondCount copy_second_count quiet=true keys=true dirty=true canundo=true file=false
+CD check Box 1 Height param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check RowSecondSpacing copy_second_spacing quiet=true keys=true dirty=true canundo=true file=false
+test refresh::tests::field_numbers::intent::operations::visits::unheld::cd_forms ... ok
+CD check Box 1 Depth param2 quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Box 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Axis param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Centre X param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Centre Y param2 quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Centre Z param3 quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Angle param4 quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Count param5 quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Circular Pattern 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Sketch 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Depth param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Draft param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 End param2 quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Extrude 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Plane 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Plane 1 From param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Plane 1 Distance param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 End param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Depth param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Union 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Plane param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Offset param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Mirror 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Diameter param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Depth param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Points param2 quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Sketch param3 quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Kind param4 quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Size param5 quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Hole 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Radius param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Fillet 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Size param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Chamfer 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Angle param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Axis param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Revolve 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Thickness param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Shell 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Radius param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Height param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Cylinder 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Radius param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Top radius param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Height param2 quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Cone 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Radius param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Sphere 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Name name quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Radius param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Tube radius param1 quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Density density quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Position X pos_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Position Y pos_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Position Z pos_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Rotation X rot_x quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Rotation Y rot_y quiet=true keys=true dirty=false canundo=false file=true
+CD check Torus 1 Rotation Z rot_z quiet=true keys=true dirty=false canundo=false file=true
+CD check Length (dimension Value, on the window's thread) param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Diameter (dimension Value, sketch worker) param0 quiet=true keys=true dirty=false canundo=false file=true
+CD check Section section_plane quiet=true keys=true dirty=false canundo=false file=true
+CD check Section section_offset quiet=true keys=true dirty=false canundo=false file=true
+CD check Row edit copy_count quiet=true keys=true dirty=false canundo=false file=true
+CD check Row edit copy_spacing quiet=true keys=true dirty=false canundo=false file=true
+CD check Driving driving_value quiet=true keys=true dirty=false canundo=false file=true
+test refresh::tests::field_numbers::intent::operations::visits::cd_matrix ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 15.56s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f04b7faf36eaf5dd/out/sketch_latency-f04b7faf36eaf5dd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e789e773c7f8537/out/sketch_parity-4e789e773c7f8537)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/df11742140b39862/out/step_exchange-df11742140b39862)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

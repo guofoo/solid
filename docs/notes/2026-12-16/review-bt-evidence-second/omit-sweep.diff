@@ -1,0 +1,11 @@
+--- a/app/src/fields.rs
++++ b/app/src/fields.rs
+@@ -46,7 +46,7 @@
+ }
+ 
+ pub(crate) fn sweep_note(angle: f64) -> &'static str {
+-    if field_number(angle) != "360" { "" }
++    if angle.is_finite() { "" }
+     else if angle == 360. { "full circle" }
+     else { "stops short" }
+ }

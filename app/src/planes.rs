@@ -190,7 +190,6 @@ impl State {
 
 /// Plane refuses a face that is not flat with its reason and what to do (by-hand session 8).
 pub(super) const ROUND_FACE: &str = "A plane needs a flat face, or two parallel flat faces: this face is round. A plane through a round face's axis is not made yet: pick a flat face, or a base plane";
-pub(super) const WAIT_FOR_PLANE: &str = "Wait for the plane, or repair its face with Use Pick";
 pub(super) const CHOOSE_PLANE: &str = "Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.";
 
 impl State {
@@ -431,7 +430,7 @@ impl App {
                 prior.map_or(0., |p| p.offset),
             ),
             [a, b] => {
-                if let Err(error) = a.frame.reference(0., Some(b.frame)) {
+                if let Err(error) = a.frame.midway(b.frame) {
                     self.status(cx, &error.message);
                     return;
                 }
@@ -498,7 +497,7 @@ impl App {
 
     pub(super) fn start_plane_sketch(&mut self, cx: &mut Cx, plane: ItemId) {
         let Some(frame) = self.s.plane_frame(plane) else {
-            self.status(cx, WAIT_FOR_PLANE);
+            self.status(cx, &self.s.unavailable_plane(plane).words());
             return;
         };
         let Some(id) = self.s.doc.add_sketch_on_plane(plane) else {
@@ -507,7 +506,7 @@ impl App {
         if self.s.rollback.is_some() { self.s.rollback_sketches.push(id); }
         self.s.sketch_frames.insert(id, frame);
         self.s.select_finished_feature(id);
-        let message = self.s.enter_editor(id, SketchTool::Line, Vec::new());
+        let message = self.s.fresh_editor(id, SketchTool::Line, Vec::new());
         self.publish_panel_text(cx, ids!(sketch_size), None, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, &message);

@@ -1,0 +1,60 @@
+START g-guide-toolbar pid 75676 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED g-guide-toolbar changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME g-guide-toolbar changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT g-guide-toolbar pid 75676 exit 0 gone True
+START g-guide-row pid 75961 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED g-guide-row changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME g-guide-row changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT g-guide-row pid 75961 exit 0 gone True
+START g-guide-name pid 76187 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED g-guide-name changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME g-guide-name changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT g-guide-name pid 76187 exit 0 gone True
+START g-guide-sketch pid 76416 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED g-guide-sketch changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME g-guide-sketch changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT g-guide-sketch pid 76416 exit 0 gone True
+START g-guide-feature pid 76638 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED g-guide-feature changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME g-guide-feature changed ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT g-guide-feature pid 76638 exit 0 gone True
+START g-guide-points pid 76871 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+changed-asked part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+changed-open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 3')]
+POSE ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+changed-picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+changed-release inside BAR: Released the curve. It can now be edited in the sketch. FIELDS: [('name', 'Sketch 3')]
+SAVED g-guide-points changed [{'id': 1, 'at': [-77.5, -6.000000000000002]}, {'id': 2, 'at': [22.5, -6.000000000000002]}] [[6, 7, 5]] [] 7
+VOLUME g-guide-points changed []
+QUIT g-guide-points pid 76871 exit 0 gone True

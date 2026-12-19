@@ -2,6 +2,13 @@
 mod display;
 use solid_engine::*;
 use std::f64::consts::PI;
+use std::time::Duration;
+
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
 
 #[test]
 fn closed_ball_shell_is_exact_and_exchangeable() {
@@ -67,7 +74,7 @@ fn round_shell_keeps_outer_and_inner_face_owners_after_placement() {
             position: [19., -4., 3.],
             rotation: [30., 15., 0.],
         };
-        let mesh = MeshEngine::new().build(&placed).unwrap();
+        let mesh = MeshEngine::new().build_within(&placed, hang()).unwrap();
         assert!(mesh.exact, "{:?}", mesh.approximation_reason());
         let faces = mesh
             .face_names

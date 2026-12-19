@@ -1,0 +1,14 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/read2/head/lab/facade)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/read2/head/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.66s
+     Running tests/shellexact1.rs (target/release/build/solid-engine/aea02420548638d6/out/shellexact1-aea02420548638d6)
+
+running 5 tests
+test imported_flat_spline_body_with_hole_holds_hand_digits ... ok
+test table_2_unpromoted_loft_shells_hold_honest_digits ... ok
+test table_1_promoted_loft_shells_controls_and_refusals ... ok
+test table_3_cut_across_tapered_wall_matches_hand_figures ... ok
+test table_4_wall_triangle_counts_before_and_after_promotion ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.25s
+

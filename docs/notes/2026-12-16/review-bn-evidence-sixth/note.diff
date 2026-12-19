@@ -1,0 +1,13 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -38,9 +38,7 @@
+     }
+ 
+     pub(super) fn press_note(&self) -> Option<&'static str> {
+-        self.presses
+-            .note
+-            .map(|note| if self.waiting_for_ask() { WAIT } else { note })
++        None
+     }
+ 
+     fn refuse_press(&mut self, cx: &mut Cx) {

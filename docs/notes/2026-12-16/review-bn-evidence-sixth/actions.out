@@ -1,0 +1,91 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+warning: `solid` (bin "solid") generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.21s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 32 tests
+test actions::tests::a_view_click_without_topology_requires_the_tree_for_a_feature_but_can_delete_a_plain_body ... ok
+test actions::tests::a_pick_tool_names_what_the_pointer_rests_on_and_says_select_other_once ... ok
+test actions::tests::drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch_mode ... ok
+test actions::tests::a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick ... ok
+test actions::tests::part_size_and_placement_ignore_field_actions_during_a_sketch_and_return_after_finish ... ok
+test actions::tests::the_select_other_tip_is_its_own_sentence_after_a_prompt_with_no_full_stop ... ok
+test refresh::tests::drafts::a_radial_holes_from_end_and_angle_survive_coordinate_refreshes ... ok
+test refresh::tests::drafts::changing_the_section_plane_preserves_an_uncommitted_offset ... ok
+test refresh::tests::drafts::a_save_confirmation_refreshes_the_panel_without_taking_the_next_draft ... ok
+test refresh::tests::drafts::a_radial_holes_angle_field_and_its_sentence_say_one_number ... ok
+test refresh::tests::drafts::opening_a_file_commits_the_old_names_draft_before_confirming_the_switch ... ok
+test refresh::tests::drafts::pattern_count_and_placement_keep_their_drafts_across_refresh ... ok
+test refresh::tests::drafts::a_sketch_dimension_being_typed_survives_its_parts_failed_history ... ok
+test refresh::tests::drafts::committed_chamfer_drops_stale_history_and_escape_restores_the_newest_size ... ok
+test sections::tests::a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_without_an_edit ... ok
+test sections::tests::a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep ... ok
+test sections::tests::a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_selecting_the_body ... ok
+test sections::tests::finishing_a_sketch_counts_both_its_outlines_and_its_paths ... ok
+test sections::tests::finishing_a_sketch_says_a_centreline_as_a_centreline ... ok
+test sections::tests::loft_orders_three_sections_by_signed_distance_along_the_first_selected_normal_in_one_undo ... ok
+test sections::tests::missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_untouched ... ok
+test sections::tests::section_commands_refuse_planes_in_either_slot_without_changing_selection ... ok
+test sections::tests::section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_owned_sketches ... ok
+test refresh::tests::drafts::tab_to_name_then_click_another_row_commits_both_fields_to_the_chamfer ... ok
+test sections::tests::sweep_prefers_the_first_selected_profile_when_both_orders_build ... ok
+test sections::tests::sweep_rejects_missing_extra_duplicate_body_and_owned_inputs ... ok
+test sections::tests::sweep_and_loft_buttons_keep_an_empty_sketch_open_and_report_exhaustion ... ok
+test sections::tests::sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_takes_one_undo ... ok
+test sections::tests::the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_changes_the_handle ... ok
+test sections::tests::the_v010_boss_built_from_its_sketch_has_the_exact_frustum_volume ... ok
+test refresh::tests::drafts::undo_while_typing_preserves_the_draft_and_escape_uses_the_undone_value ... ok
+test refresh::tests::drafts::failed_history_preserves_the_chamfer_draft_through_return_and_save ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 1459 filtered out; finished in 12.04s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

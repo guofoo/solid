@@ -1,0 +1,66 @@
+warning: method `has_original_instance` is never used
+  --> crates/engine/src/names.rs:87:19
+   |
+39 | impl SurfaceName {
+   | ---------------- method in this implementation
+...
+87 |     pub(crate) fn has_original_instance(&self) -> bool {
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib) generated 1 warning
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.46s
+     Running tests/removealone1.rs (target/release/build/solid-model/d2742fe60fac1e81/out/removealone1-d2742fe60fac1e81)
+
+running 5 tests
+test documents_saved_broken_by_main_build_cleanly_when_opened_here ... FAILED
+test added_pick_kinds_survive_removing_repeat_alone ... FAILED
+test neighbours_suppress_with_unrelated_and_chained_repeats ... FAILED
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... FAILED
+test controls_copy_unqualified_and_recessed_shell ... FAILED
+
+failures:
+
+---- documents_saved_broken_by_main_build_cleanly_when_opened_here stdout ----
+
+thread 'documents_saved_broken_by_main_build_cleanly_when_opened_here' (290659450) panicked at crates/model/tests/removealone1.rs:1062:13:
+boss_linear1d_chamfer: row 7 failed: Some("Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- added_pick_kinds_survive_removing_repeat_alone stdout ----
+
+thread 'added_pick_kinds_survive_removing_repeat_alone' (290659448) panicked at crates/model/tests/removealone1.rs:232:65:
+build 9: Sketch 3: edge at Extrude 1 end / Extrude 2 Line 2 is gone.
+
+---- neighbours_suppress_with_unrelated_and_chained_repeats stdout ----
+
+thread 'neighbours_suppress_with_unrelated_and_chained_repeats' (290659451) panicked at crates/model/tests/removealone1.rs:533:17:
+suppress/Boss/Linear1D/Chamfer off: row 7 failed: Some("Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.")
+
+---- original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places stdout ----
+
+thread 'original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places' (290659478) panicked at crates/model/tests/removealone1.rs:533:17:
+Boss/Linear1D/Chamfer after: row 7 failed: Some("Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.")
+
+---- controls_copy_unqualified_and_recessed_shell stdout ----
+
+thread 'controls_copy_unqualified_and_recessed_shell' (290659449) panicked at crates/model/tests/removealone1.rs:1175:13:
+assertion `left == right` failed: recessed_shell/Pocket/Linear1D
+  left: "Shell 1: the end of Extrude 2 is gone. The saved pick needs a replacement."
+ right: "Only the outermost face can be opened. The picked plane is at 12.000 mm and the outermost is at 20.000 mm along its normal."
+
+
+failures:
+    added_pick_kinds_survive_removing_repeat_alone
+    controls_copy_unqualified_and_recessed_shell
+    documents_saved_broken_by_main_build_cleanly_when_opened_here
+    neighbours_suppress_with_unrelated_and_chained_repeats
+    original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p solid-model --test removealone1`
+error: 1 target failed:
+    `-p solid-model --test removealone1`

@@ -94,13 +94,13 @@ impl State {
         let (first, rest) = inputs.split_first()?;
         let base = self.doc.item(*first)?;
         if result.density != base.density {
-            return Some(format!("{} uses its own density, {} g/cm³", result.name, show_number(result.density)));
+            return Some(format!("{} uses its own density, {} g/cm³", result.name, crate::fields::field_number(result.density)));
         }
         let others: Vec<_> = rest.iter().filter_map(|id| self.doc.item(*id))
             .filter(|i| i.density != base.density)
-            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, show_number(i.density))).collect();
+            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, crate::fields::field_number(i.density))).collect();
         (!others.is_empty()).then(|| format!("{} takes {}'s density, {} g/cm³; {}",
-            result.name, base.name, show_number(base.density), others.join("; ")))
+            result.name, base.name, crate::fields::field_number(base.density), others.join("; ")))
     }
 
     /// The measures of the body the panel shows for `item`: the one its sizes and volume are
@@ -531,6 +531,9 @@ fn a_combination_shows_which_density_its_mass_uses_in_both_orders() {
         assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),"Mass 6 g");
         assert!(app.s.doc.undo());
         assert_eq!(app.s.doc.item(id).unwrap().density,grams/2.);
+        apply_field(&mut app.s.doc,id,Field::Density,"3.12345678");
+        assert!(app.s.combination_density_notice(id).unwrap().starts_with(
+            &format!("Union 1 takes {base_name}'s density, 3.123457 g/cm³")));
     }
 }
 

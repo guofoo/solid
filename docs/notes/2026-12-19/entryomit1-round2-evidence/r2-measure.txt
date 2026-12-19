@@ -1,0 +1,117 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialD/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 14.25s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+[bar-longest] 95 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm
+[bar-longest] 119 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm. 1 feature waits for it
+[bar-longest] 160 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (right / top). A 200 mm fillet needs 200 mm. Showing Box 1. 1 feature waits for it
+R2FREE	ModifierSource	on	[2]	Fillet 1(2)	[2]	[2]	Sketch 1 (waiting for Fillet 1)	Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (right / top). A 200 mm fillet needs 200 mm.
+[bar-longest] 201 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm. Sketch 1 failed. Sketch 1: Box 1 edge (front / right) is gone. The features after it are being checked
+R2ORDER	WalkUp	used	NestedRawThenDisplayThenHistory	None	Sketch 1	300.000	none(clean)
+R2FREE	ModifierSource	off	[4]	None	[1]	[1]	Sketch 1	None
+R2ORDER	WalkUp	used	DisplayThenNestedRawThenHistory	None	Sketch 1	300.000	none(clean)
+R2FREE	CombineBase	on	[2]	None	[4]	[4]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+[bar-longest] 211 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1. Sketch 1 failed and is left out. Every other feature of Part 2 is built
+R2FREE	CombineBase	off	[6]	None	[3]	[3]	Sketch 1	None
+[bar-longest] 276 chars, 2 lines at 1320: Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1
+R2FREE	CombineTool	on	[3]	None	[6]	[6]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+R2FREE	CombineTool	off	[8]	None	[5]	[5]	Sketch 1	None
+R2ORDER	WalkUp	used	DisplayThenHistoryThenNestedRaw	Sketch 1: Box 1 edge (front / right) is gone.	Sketch 1 (failed) | Sketch 1: Box 1 edge (front / right) is gone.	300.000	Edit Sketch+next rebuild
+R2FREE	CombineUpToFace	on	[2]	None	[5]	[5]	Sketch 2 (failed)	Sketch 2: Box 1 edge (front / right) is gone.
+R2FREE	CombineUpToFace	off	[7]	None	[4]	[4]	Sketch 2	None
+R2FREE	PatternWholeSource	on	[2]	None	[3]	[3]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+R2FREE	PatternWholeSource	off	[5]	None	[2]	[2]	Sketch 1	None
+R2FREE	PatternFeatureSeed	on	[2, 3]	Hole 1(2)	[3]	[3]	Sketch 1 (waiting for Hole 1)	Sketch 1 waits for Hole 1, which failed: The hole axis no longer meets the body.
+R2ORDER	WalkUp	used	DisplayThenHist1ThenNestedRawThenHist2	Sketch 1: Box 1 edge (front / right) is gone.	Sketch 1 (failed) | Sketch 1: Box 1 edge (front / right) is gone.	300.000	Edit Sketch+next rebuild
+R2ORDER	WalkUp	used	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 1	300.000	none(clean)
+R2ORDER	WalkUp	used	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 1	300.000	none(clean)
+R2FREE	PatternFeatureSeed	off	[6]	None	[3]	[3]	Sketch 1	None
+R2FREE	MirrorSource	on	[2]	None	[3]	[3]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+R2FREE	MirrorSource	off	[5]	None	[2]	[2]	Sketch 1	None
+R2ORDER	WalkUp	free	NestedRawThenDisplayThenHistory	Sketch 1: Box 1 edge (front / right) is gone.	Sketch 1 (failed) | Sketch 1: Box 1 edge (front / right) is gone.	-	Edit Sketch+next rebuild
+R2FREE	MirrorOnPlane	on	[2]	None	[5]	[5]	Sketch 1	None
+R2FREE	MirrorOnPlane	off	[7]	None	[4]	[4]	Sketch 1	None
+R2ORDER	WalkUp	free	DisplayThenNestedRawThenHistory	Sketch 1: Box 1 edge (front / right) is gone.	Sketch 1 (failed) | Sketch 1: Box 1 edge (front / right) is gone.	-	Edit Sketch+next rebuild
+R2FREE	SketchOnFace	on	[2]	None	[4]	[4]	Sketch 2	None
+R2FREE	SketchOnFace	off	[6]	None	[3]	[3]	Sketch 2	None
+R2FREE	FollowedEdgeUpstream	on	[2]	None	[4]	[4]	Sketch 2 (failed)	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.
+R2ORDER	WalkUp	free	DisplayThenHistoryThenNestedRaw	Sketch 1: Box 1 edge (front / right) is gone.	Sketch 1 (failed) | Sketch 1: Box 1 edge (front / right) is gone.	-	Edit Sketch+next rebuild
+R2FREE	FollowedEdgeUpstream	off	[6]	None	[3]	[3]	Sketch 2	None
+R2FREE	FollowedEdgeWalkUp	on	[3]	None	[1]	[3]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+R2ORDER	WalkUp	free	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 1	-	none(clean)
+R2FREE	FollowedEdgeWalkUp	off	[4]	None	[1]	[1]	Sketch 1	None
+R2ORDER	WalkUp	free	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 1	-	none(clean)
+R2FREE	PlaneFromFaceStock	on	[2]	None	[5]	[5]	Sketch 2	None
+R2ORDER	Transitive	used	NestedRawThenDisplayThenHistory	None	Sketch 2	192.000	none(clean)
+R2FREE	PlaneFromFaceStock	off	[7]	None	[4]	[4]	Sketch 2	None
+R2ORDER	Transitive	used	DisplayThenNestedRawThenHistory	None	Sketch 2	192.000	none(clean)
+[bar-longest] 284 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1. Sketch 1 failed and is left out. Every other feature of Part 2 is built. Sketch 2 failed and is left out. Every other feature of Part 3 is built
+R2FREE	PlaneFromFaceFrame	on	[2]	None	[4, 3]	[4, 3]	Sketch 1	None
+[bar-longest] 352 chars, 3 lines at 1320: Selected Sketch 2. Sketch 2: Extrude 1 edge (Line 3 / end) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1. Sketch 1 failed and is left out. Every other feature of Part 2 is built
+R2FREE	PlaneFromFaceFrame	off	[6]	None	[3, 2]	[3, 2]	Sketch 1	None
+R2ORDER	Transitive	used	DisplayThenHistoryThenNestedRaw	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	Sketch 2 (failed) | Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	192.000	Edit Sketch+next rebuild
+R2FREE	PlaneMidwaySecondFace	on	[3]	None	[6]	[6]	Sketch 2	None
+R2FREE	PlaneMidwaySecondFace	off	[8]	None	[5]	[5]	Sketch 2	None
+R2FREE	RevolveSketchInput	on	[2]	None	[4]	[4]	Sketch 2 (failed)	Sketch 2: Revolve 1 edge (Line 2 / Line 3) is gone.
+R2ORDER	Transitive	used	DisplayThenHist1ThenNestedRawThenHist2	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	Sketch 2 (failed) | Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	-	Edit Sketch+next rebuild
+R2FREE	RevolveSketchInput	off	[6]	None	[3]	[3]	Sketch 2	None
+R2ORDER	Transitive	used	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 2	192.000	none(clean)
+R2FREE	SweepPathInput	on	[2]	None	[5]	[5]	Sketch 3 (failed)	Sketch 3: Sweep 1 edge (Line 1 / top) is gone.
+R2FREE	SweepPathInput	off	[7]	None	[4]	[4]	Sketch 3	None
+R2ORDER	Transitive	used	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 2	192.000	none(clean)
+R2FREE	LoftSectionInput	on	[2]	None	[5]	[5]	Sketch 3 (failed)	Sketch 3: Loft 1 edge (section cap / Line 4) is gone.
+R2FREE	LoftSectionInput	off	[7]	None	[4]	[4]	Sketch 3	None
+R2FREE	RibSketchInput	on	[2]	None	[6]	[6]	Sketch 3 (failed)	Sketch 3: Extrude 1 edge (Line 2 / end) is gone.
+R2FREE	RibSketchInput	off	[8]	None	[5]	[5]	Sketch 3	None
+R2FREE	HoleSketchInput	on	[2]	None	[5]	[5]	Sketch 2 (failed)	Sketch 2: Box 2 edge (front / right) is gone.
+R2ORDER	Transitive	free	NestedRawThenDisplayThenHistory	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	Sketch 2 (failed) | Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	-	Edit Sketch+next rebuild
+R2FREE	HoleSketchInput	off	[7]	None	[4]	[4]	Sketch 2	None
+R2FREE	TransitiveWalkUp	on	[5]	None	[3]	[3]	Sketch 2 (failed)	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.
+R2ORDER	Transitive	free	DisplayThenNestedRawThenHistory	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	Sketch 2 (failed) | Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	-	Edit Sketch+next rebuild
+R2FREE	NonPassingIntersectWalkUp	on	[]	None	[1]	[4]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+R2FREE	NonPassingIntersectWithFilletWalkUp	on	[]	None	[1]	[5]	Sketch 1 (failed)	Sketch 1: Box 1 edge (front / right) is gone.
+test editor_entry::tests::round2_probe::measure_round2_free ... ok
+R2ORDER	Transitive	free	DisplayThenHistoryThenNestedRaw	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	Sketch 2 (failed) | Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	-	Edit Sketch+next rebuild
+R2ORDER	Transitive	free	DisplayThenHist1ThenNestedRawThenHist2	Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	Sketch 2 (failed) | Sketch 2: Extrude 1 edge (Line 3 / end) is gone.	-	Edit Sketch+next rebuild
+R2ORDER	Transitive	free	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 2	-	none(clean)
+R2ORDER	Transitive	free	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 2	-	none(clean)
+R2UNORD	WalkUp_used	unordered_50x	-	false_failures=0/50	-	-	-
+R2UNORD	Transitive_used	unordered_50x	-	false_failures=11/50	-	-	-
+test editor_entry::tests::round2_probe::measure_round2_orders ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1461 filtered out; finished in 54.63s
+

@@ -1,0 +1,319 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid" test) generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid") generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.17s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 265 tests
+test dimensions::display::guides::tests::a_distance_through_its_old_label_offset_has_two_nonzero_witnesses_and_parallel_strokes ... ok
+test dimensions::display::guides::multiple_directed_turns_share_the_same_circle_and_finish_at_the_stored_angle ... ok
+test dimensions::display::guides::tests::an_angle_arc_meets_both_rays_and_the_arrows_follow_the_arc ... ok
+test dimensions::display::a_negative_right_angle_spans_one_clockwise_quadrant_and_a_reflex_angle_spans_three ... ok
+test dimensions::display::angle_guides_start_at_the_retained_corner_in_both_pick_orders ... ok
+test dimensions::display::guides::tests::the_arc_for_two_separate_directed_lines_can_show_a_reflex_turn ... ok
+test dimensions::display::guides::tests::the_length_witnesses_start_at_the_measured_points_and_arrows_end_at_the_dimension_line ... ok
+test dimensions::display::guides::tests::the_radius_leader_and_its_arrow_meet_at_the_arc ... ok
+test dimensions::tests::a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned ... ok
+test dimensions::tests::a_dimension_value_uses_angle_or_length_units_based_on_the_dimension ... ok
+test dimensions::tests::a_fillet_radius_label_leaves_its_construction_corner_free_to_pick ... ok
+test dimensions::tests::a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one_undo ... ok
+test dimensions::tests::a_label_removed_before_its_click_arrives_preserves_the_current_sketch_pick ... ok
+test dimensions::tests::a_point_to_line_dimension_names_the_point_and_actual_line_in_the_panel ... ok
+test dimensions::tests::a_multi_line_relation_is_one_undo_step_and_a_conflicting_batch_leaves_no_trace ... ok
+test dimensions::tests::a_refused_extrude_cut_keeps_both_picks_and_the_document ... ok
+test dimensions::tests::a_retraced_outline_in_an_older_file_also_explains_why_extrude_will_refuse_it ... ok
+test dimensions::display::three_hundred_angle_guides_share_one_set_of_corner_directions ... ok
+test dimensions::tests::a_row_direction_can_be_picked_where_a_ring_guide_doubles_back_over_it ... ok
+test dimensions::tests::a_short_side_still_has_a_middle_and_corner_picks_at_each_zoom ... ok
+test dimensions::tests::an_axis_centreline_has_its_own_construction_style_and_is_pickable ... ok
+test dimensions::tests::an_axis_dimension_uses_the_label_side_and_offers_radius_or_diameter ... ok
+test dimensions::tests::an_empty_sketch_has_its_own_state_and_a_shared_corner_displays_its_inside_angle ... ok
+test dimensions::tests::an_arc_radius_uses_its_center_and_point_on_arc_reports_the_document_refusal ... ok
+test dimensions::tests::crossing_or_touching_outlines_explain_the_extrude_refusal_in_properties_and_on_finish ... ok
+test dimensions::tests::deleting_a_selected_relation_dimension_or_curves_preserves_other_outlines_and_undo ... ok
+test dimensions::tests::a_boss_selects_its_depth_and_a_cut_names_the_extrusion_while_keeping_its_measurement ... ok
+test dimensions::tests::dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_plane ... ok
+test dimensions::tests::dimension_picks_the_origin_without_allocating_it_until_the_dimension_commits ... ok
+test dimensions::tests::an_overall_plate_dimension_and_a_shared_radius_work_in_either_order ... ok
+test dimensions::tests::dragging_a_tangent_circle_through_a_fixed_line_names_the_circle_that_would_collapse ... ok
+test dimensions::tests::each_dimension_starts_at_the_existing_measurement_and_selects_its_value ... ok
+test dimensions::tests::each_driving_dimension_adds_witnesses_or_arrowheads_without_adding_pickable_labels ... ok
+test dimensions::tests::each_relation_checks_its_operands_and_reports_what_the_button_needs ... ok
+test dimensions::tests::a_refused_dimension_keeps_the_point_its_fields_and_the_size_entry ... ok
+test dimensions::tests::dimension_with_an_empty_selection_stops_the_drawing_tool ... ok
+test dimensions::tests::every_relation_has_an_ascii_mark_and_marks_on_one_curve_share_an_ordered_row ... ok
+test dimensions::tests::extrude_and_body_tools_explain_the_required_selection_in_plain_words ... ok
+test dimensions::tests::finishing_a_sketch_with_only_loose_geometry_preserves_its_points_and_dimensions ... ok
+test dimensions::tests::fixing_several_points_skips_the_fixed_origin_and_undo_restores_the_free_corner ... ok
+test dimensions::tests::foreign_snaps_fixed_points_and_escape_restorations_leave_history_untouched ... ok
+test dimensions::tests::four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks ... ok
+test dimensions::tests::geometry_wins_over_a_label_and_the_label_can_be_selected_directly ... ok
+test dimensions::tests::live_point_dragging_changes_only_the_preview_and_release_is_one_undo_step ... ok
+test dimensions::tests::escape_cancels_the_gesture_then_clears_picks_then_returns_to_pick_and_keeps_editing ... ok
+test dimensions::tests::deleting_the_height_row_then_dragging_point_three_updates_the_plate ... ok
+test dimensions::tests::escape_during_a_point_drag_is_delivered_to_the_view ... ok
+test dimensions::tests::opening_a_loft_section_deletes_the_selected_relation_in_the_same_step ... ok
+test dimensions::tests::picking_a_centreline_can_dimension_it_and_delete_it_together_with_a_second_line ... ok
+test dimensions::tests::picking_an_oblique_circle_uses_eight_layout_points_for_the_curve_and_three_for_its_centre ... ok
+test dimensions::tests::points_win_over_curves_inside_reach_and_shift_toggles_geometry_and_labels ... ok
+test dimensions::tests::loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selected ... ok
+test dimensions::tests::removing_sketch_picks_names_the_dimension_outline_or_relations ... ok
+test dimensions::tests::repeated_relations_keep_distinct_button_names_in_the_panel ... ok
+test dimensions::tests::marks_start_checked_and_can_be_hidden_without_removing_panel_relations ... ok
+test dimensions::tests::retyping_the_outline_of_a_fixed_circle_explains_why_its_center_stayed ... ok
+test dimensions::tests::sketch_fillet_preserves_the_pick_and_document_on_a_bad_radius_even_at_a_held_corner ... ok
+test dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius ... ok
+test dimensions::tests::sketch_fillet_with_no_picks_switches_to_picking_corners ... ok
+test dimensions::tests::snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_targets ... ok
+test dimensions::tests::solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the_fill ... ok
+test dimensions::tests::only_the_current_sketch_tool_is_highlighted_while_editing ... ok
+test dimensions::tests::tangent_with_a_point_first_holds_the_tangency_at_that_point ... ok
+test dimensions::tests::returning_the_value_field_commits_or_restores_the_document_value_and_reports_freedom ... ok
+test dimensions::tests::the_bare_extrude_keeps_its_mesh_while_the_profile_is_open_and_undo_rebuilds_it ... ok
+test dimensions::tests::the_coordinate_fields_move_free_points_and_report_constrained_coordinates ... ok
+test dimensions::tests::the_dimension_tool_pairs_points_and_parallel_lines_and_stays_active ... ok
+test dimensions::tests::switching_to_move_rotate_or_measure_keeps_the_selected_face_and_edge ... ok
+test dimensions::tests::pressing_each_relation_button_checks_the_selection_then_commits_the_named_relation ... ok
+test dimensions::tests::the_next_fillet_uses_the_last_edited_radius_until_size_overrides_it_or_the_session_ends ... ok
+test dimensions::tests::the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint ... ok
+test dimensions::tests::the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields ... ok
+test dimensions::tests::the_section_commands_explain_shift_click_and_an_implied_relation_says_so ... ok
+test dimensions::tests::the_sketch_axes_take_relations_and_keep_their_fixed_coordinates ... ok
+test dimensions::tests::the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_chain ... ok
+test dimensions::tests::the_properties_panel_scrolls_to_the_end_of_a_long_constraint_list ... ok
+test dimensions::tests::two_point_alignment_can_use_the_fixed_sketch_origin ... ok
+test dimensions::tests::two_retained_corners_dimension_the_width_after_rounding ... ok
+test dimensions::tests::the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press ... ok
+test feature_dimensions::tests::a_rib_follows_its_stock_with_one_sketch_child_and_drives_its_own_thickness ... ok
+test feature_dimensions::tests::blind_and_through_holes_offer_only_their_numeric_drivers ... ok
+test feature_dimensions::tests::each_finish_dimension_edits_its_own_row_even_below_another_finish ... ok
+test feature_dimensions::tests::the_cut_depth_and_its_sketch_dimension_edit_their_owners_and_an_automatic_end_has_no_depth_label ... ok
+test fields::tests::a_depth_typed_for_a_cut_names_the_end_that_is_set ... ok
+test fields::tests::a_picked_paths_corners_are_written_as_lengths_are ... ok
+test fields::tests::a_receipt_says_a_size_as_its_field_shows_it ... ok
+test fields::tests::a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open ... ok
+test fields::tests::dimensions_from_geometry::a_clicked_length_stores_what_it_shows_and_the_sketch_is_solved_to_it ... ok
+test fields::tests::dimensions_from_geometry::a_dimension_on_what_the_sketch_already_fixes_is_refused_as_before_and_nothing_moves ... ok
+test fields::tests::dimensions_from_geometry::a_distance_the_part_already_fixes_is_refused_without_moving_the_point ... ok
+test fields::tests::dimensions_from_geometry::a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places ... ok
+test fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before ... ok
+test fields::tests::dimensions_from_geometry::every_kind_of_clicked_dimension_takes_the_value_as_written ... ok
+test fields::tests::every_length_and_angle_field_shows_the_stored_number ... ok
+test fields::tests::leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history ... ok
+test fields::tests::numbers_show_without_trailing_zeros ... ok
+test dimensions::tests::the_dimensioned_plate_rebuilds_around_its_positioned_hole_and_refuses_a_second_width ... ok
+test dimensions::tests::the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_commands ... ok
+test dimensions::tests::widget_drag_actions_show_the_solved_pose_and_fixed_point_feedback_before_release ... ok
+test fields::tests::panels::edge_distances_panel_refresh ... ok
+test fields::tests::panels::edge_distances_worker_reply ... ok
+test fields::tests::panels::flat_hole_panel_refresh ... ok
+test fields::tests::panels::flat_hole_worker_reply ... ok
+test fields::tests::panels::picked_sketch_point ... ok
+test fields::tests::panels::placement_and_attached_placement ... ok
+test fields::tests::property_edits_report_the_name_or_value_and_its_units ... ok
+test fields::tests::return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view ... ok
+test fields::tests::panels::section_offset ... ok
+test fields::tests::panels::radial_hole_before_the_guide ... ok
+test fields::tests::panels::radial_hole_when_the_guide_arrives ... ok
+test fields::tests::size::a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision ... ok
+test fields::tests::size::by_hand_width_from_the_origin ... ok
+test fields::tests::size::retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge ... ok
+test fields::tests::size::a_size_can_grow_left_from_a_fixed_right_corner_and_cannot_grow_through_two_fixes ... ok
+test fields::tests::size::fourteen_overlaps_keep_the_ordered_points_curves_and_holds ... ok
+test fields::tests::size::tools::poses::construction::equal_radius_is_not_a_copy ... ok
+test fields::tests::size::tools::poses::crossing_a_fixed_axis_is_allowed ... ok
+test fields::tests::size::tools::poses::construction::construction_stays_where_drawn ... ok
+test fields::tests::size::tools::poses::rounded_corners_use_the_former_solve ... ok
+test fields::tests::size::tools::poses::offset_diameters ... ok
+test fields::tests::size::tools::poses::size_with_a_length_driver_keeps_the_offset ... ok
+test fields::tests::size::tools::poses::rounded_fillet_keeps_the_sharp_corner_on_extension ... ok
+test fields::tests::size::tools::dimension_backed_tool_edits ... ok
+test fields::tests::size::tools::poses::tangent_round_follows_a_diameter_on_either_rim ... ok
+test fields::tests::size::tools::poses::topology_keeps_the_recipe ... ok
+test fields::tests::size::tools::slot_holds_still_refuse_a_shift_a_broken_tangency_and_a_driven_width ... ok
+test fields::tests::size::tools::poses::a_straight_offset_follows_either_tangent_rim ... ok
+test fields::tests::the_centred_hole_does_not_show_projection_roundoff_as_an_offset ... ok
+test inspect_view::choosing_another_command_ends_the_section_face_pick_before_the_next_canvas_click ... ok
+test inspect_view::tests::display_switches_during_sketching_without_changing_revision_or_history ... ok
+test inspect_view::tests::on_face_sets_an_oblique_section_without_changing_the_document_or_its_history ... ok
+test inspect_view::tests::on_face_waits_for_a_flat_face_after_a_miss_and_escape_restores_the_cut ... ok
+test inspect_view::tests::section_changes_leave_revision_and_both_history_stacks_alone ... ok
+test inspect_view::tests::section_fields_accept_named_planes_and_finite_offsets_and_refuse_other_values ... ok
+test inspect_view::tests::section_survives_edits_and_toggles_and_is_suspended_while_a_sketch_is_open ... ok
+test inspect_view::tests::the_display_buttons_latch_one_mode_and_keep_the_mode_selected_in_a_sketch ... ok
+test inspect_view::tests::the_first_section_cuts_towards_front_through_the_shown_bodies ... ok
+test inspect_view::tests::the_section_button_and_fields_edit_the_view_and_restore_refused_or_cancelled_text ... ok
+test inspect_view::tests::the_section_is_world_aligned_and_flip_leaves_its_point_in_place ... ok
+test mass_properties::a_build_status_or_long_mass_readout_cannot_move_the_position_field ... ok
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... ok
+test mass_properties::a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volume_is_read_from ... ok
+test mass_properties::a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done ... ok
+test mass_properties::a_settled_approximate_body_names_the_obstacle_on_its_measure_block ... ok
+test mass_properties::an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason ... ok
+test mass_properties::cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status ... ok
+test mass_properties::every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body ... ok
+test mass_properties::fallback_primitive_properties_label_triangle_estimates ... ok
+test mass_properties::measured_volume_and_density_give_grams_and_then_kilograms ... ok
+test mass_properties::no_volume_or_mass_when_the_precision_leaves_no_significant_digit ... ok
+test mass_properties::tests::a_translated_box_keeps_the_original_measure_line_and_reports_mass_on_its_own_line ... ok
+test mass_properties::tests::rotating_a_built_body_moves_its_reported_centre_and_keeps_its_original_measure_line ... ok
+test mass_properties::tests::selecting_a_nested_primitive_builds_its_area_and_uses_its_ancestors_current_placement ... ok
+test mass_properties::tests::the_mass_note_is_hidden_until_the_current_body_mesh_is_ready ... ok
+test mass_properties::tests::the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them ... ok
+test mass_properties::the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives ... ok
+test mass_properties::the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_axis_on_small_ones ... ok
+test fields::tests::size::tools::poses::straight_offset_both_ways ... ok
+test mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit ... ok
+test measurement::geometry::tests::straight_edges_report_parallel_distance_or_angle_and_shortest_distance ... ok
+test measurement::tests::a_bracket_reports_the_bore_axis_spacing_and_the_distance_to_its_top_edge_and_end ... ok
+test measurement::tests::a_mirrored_hole_is_named_as_the_mirrors_copy ... ok
+test measurement::tests::a_patterned_hole_is_named_as_its_copy_in_the_status_and_in_measure ... ok
+test measurement::tests::a_point_and_its_face_on_rolled_back_stock_use_the_position_of_the_body_shown ... ok
+test measurement::tests::a_point_to_a_flat_face_uses_the_projection_inside_and_clamps_outside ... ok
+test measurement::tests::a_point_to_a_straight_edge_uses_the_perpendicular_distance_and_marks_the_edge_length_on_first_pick ... ok
+test measurement::tests::a_section_cap_point_survives_only_while_its_section_still_contains_material ... ok
+test measurement::tests::axis_outside_a_slab_and_edge_on_its_face_use_the_bounded_face_in_both_orders ... ok
+test measurement::tests::distance_to_a_faceted_curved_surface_is_labelled_in_the_status_and_guide ... ok
+test fields::tests::size::typed_values_by_hold ... ok
+test measurement::tests::fit_keeps_a_measurement_until_the_document_changes ... ok
+test measurement::tests::leaving_measure_or_clearing_it_drops_both_picks_and_preserves_document_and_selection ... ok
+test measurement::tests::feature_replies_preserve_a_newer_measure_readout_and_section_edit ... ok
+test measurement::tests::machined_part::machined_axes_on_a_pattern_a_mirror_and_a_boss_measure_between_their_centrelines ... ok
+test measurement::tests::machined_part::an_oblique_drill_on_the_housing_reports_its_elliptical_rim_as_a_curve ... ok
+test measurement::tests::measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_sketch ... ok
+test measurement::tests::measuring_down_a_bore_to_the_surrounding_face_uses_its_true_circle ... ok
+test measurement::tests::measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement ... ok
+test measurement::tests::oblique_faces_report_the_angle_between_their_normals_and_no_parallel_gap ... ok
+test measurement::tests::only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why ... ok
+test measurement::tests::overlapping_coplanar_faces_touch_regardless_of_where_each_was_clicked ... ok
+test measurement::tests::placed_faces_measure_their_gap_and_angle_independently_of_click_locations ... ok
+test measurement::tests::replacing_a_curved_face_also_invalidates_its_measured_surface_point ... ok
+test measurement::tests::the_first_click_prompts_for_the_second_the_second_measures_and_the_third_restarts ... ok
+test measurement::tests::the_overlay_joins_the_two_world_points_with_a_distance_label_at_the_midpoint ... ok
+test measurement::tests::the_same_two_rim_picks_are_remeasured_on_the_exact_cylinder ... ok
+test patterns::tests::a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geometry ... ok
+test patterns::tests::a_centered_rectangular_box_still_rotates_about_y_and_gets_the_on_axis_notice ... ok
+test patterns::tests::a_circular_hole_notice_follows_the_resolved_bores_in_both_directions ... ok
+test patterns::tests::a_cylinder_centered_on_the_axis_gets_a_pattern_and_a_notice_about_the_copies ... ok
+test patterns::tests::a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once ... ok
+test patterns::tests::a_file_with_a_feature_mode_pattern_of_an_ordinary_body_builds_a_named_failure ... ok
+test patterns::tests::a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face ... ok
+test patterns::tests::a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plane ... ok
+test measurement::tests::machined_part::shell_counterbores_and_mirrored_holes_show_the_bounded_distances_angles_and_sizes ... ok
+test patterns::tests::a_hole_with_a_fillet_after_it_is_repeated_where_it_stands_and_the_fillet_stays ... ok
+test patterns::tests::a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arrive ... ok
+test patterns::tests::a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing ... ok
+test patterns::tests::a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body ... ok
+test patterns::tests::a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch ... ok
+test patterns::tests::a_partial_feature_row_keeps_the_placed_seed_on_redo_and_reopen ... ok
+test patterns::tests::a_partial_first_row_keeps_the_placed_seed_and_explains_the_mode_switch ... ok
+test patterns::tests::a_repeat_inserted_inside_a_part_leaves_no_preview_standing_for_its_body ... ok
+test patterns::tests::a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated ... ok
+test patterns::tests::a_repeat_on_a_part_already_in_two_pieces_warns_only_of_a_piece_it_adds ... ok
+test patterns::tests::a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts ... ok
+test patterns::tests::a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face ... ok
+test patterns::tests::a_row_of_revolve_cuts_says_how_many_grooves_cut ... ok
+test patterns::tests::a_second_press_while_a_mirror_is_built_waits_and_does_not_cancel_it ... ok
+test patterns::tests::a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice ... ok
+test patterns::tests::all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes ... ok
+test patterns::tests::both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed ... ok
+test patterns::tests::building_a_clean_row_cannot_change_the_bytes_that_save_will_write ... ok
+test patterns::tests::circular_axis::a_body_and_a_circular_cut_cannot_turn_about_their_own_axis ... ok
+test patterns::tests::circular_axis::coincident_hole_axes_are_refused_before_or_after_the_question ... ok
+test patterns::tests::circular_axis::designers_bushing_keeps_its_saved_axis_and_a_new_bolt_circle_waits_for_the_bore ... ok
+test patterns::tests::a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_keeps_the_last_good_body ... ok
+test fields::tests::size::while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains has been running for over 60 seconds
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit has been running for over 60 seconds
+test patterns::tests::circular_axis::reference_kinds::a_repeat_of_a_picked_pair_on_the_turned_bushing_repeats_the_pair ... ok
+test patterns::tests::circular_axis::reference_kinds::a_second_pattern_of_the_turned_bushing_keeps_both_first_drills ... ok
+test patterns::tests::circular_axis::every_seed_on_every_plane_builds_only_about_its_given_axis has been running for over 60 seconds
+test patterns::tests::circular_axis::reference_kinds::round_surfaces_and_trim_edges_only_supply_the_axis_they_have ... ok
+test patterns::tests::circular_axis::two_references_ask_for_one_axis_and_the_next_click_finishes ... ok
+test patterns::tests::circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed ... ok
+test patterns::tests::circular_copy_whose_written_angle_is_a_full_turn_has_a_number ... ok
+test patterns::tests::circular_copy_whose_written_angle_is_zero_has_a_number ... ok
+test patterns::tests::coincident_circular_feature_copies_explain_why_they_add_no_bores ... ok
+test patterns::tests::converted_angles_and_fractional_lengths_use_the_field_precision_in_status ... ok
+test patterns::tests::copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel ... ok
+test patterns::tests::each_command_requires_exactly_one_root_body_and_blocks_sketch_mode ... ok
+test patterns::tests::each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_placement ... ok
+test patterns::tests::each_feature_can_be_suppressed_enabled_and_removed_with_the_same_history_as_finishing ... ok
+test patterns::tests::every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals ... ok
+test patterns::tests::every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference ... ok
+test patterns::tests::failed_creation_returns_the_engine_error_without_changing_history_or_selection ... ok
+test fields::tests::size::while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains ... ok
+test patterns::tests::mirror_without_a_plane_waits_without_changing_the_document ... ok
+test patterns::tests::mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so ... ok
+test patterns::tests::mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body ... ok
+test patterns::tests::older_jobs_or_jobs_for_a_changed_document_or_selection_cannot_create_a_feature ... ok
+test patterns::tests::mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_side ... ok
+test patterns::tests::picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback ... ok
+test patterns::tests::refusal_at_the_feature_build_stage_leaves_no_pattern_after_a_successful_source_build ... ok
+test patterns::tests::removing_a_repeated_feature_is_refused_by_name_without_retargeting_the_row ... ok
+test patterns::tests::reopening_an_edited_partial_row_restores_its_seed_and_count ... ok
+test patterns::tests::repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_pattern ... ok
+test patterns::tests::patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_paths ... ok
+test patterns::tests::source_timing::a_batch_of_checked_rows_reports_each_rows_measurement_once ... ok
+test patterns::tests::source_timing::a_mirror_on_a_face_supported_plane_repeats_the_partial_rows_nominal_drills ... ok
+test patterns::tests::the_axis_and_plane_names_round_trip_in_either_case ... ok
+test patterns::tests::the_demo_cuts_four_then_five_holes_and_six_bolt_holes_and_mirrors_half_an_l ... ok
+test patterns::tests::the_first_published_pattern_can_name_a_copy_before_another_build_arrives ... ok
+test patterns::tests::the_linear_gap_uses_the_rounded_up_world_width_of_a_rotated_body ... ok
+test patterns::tests::the_status_counts_copies_of_the_row_not_holes ... ok
+test patterns::tests::the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_controls ... ok
+test patterns::tests::the_written_turn_keeps_the_half_thousandth_of_a_degree ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test visit::tests::face_fields::selecting_a_face_replaces_each_properties_row_for_delete_and_field_return ... ok
+test patterns::tests::source_timing::a_command_on_a_hole_row_has_one_saved_result_at_every_display_stage ... ok
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit ... ok
+test visit::tests::face_fields::the_end_fields_face_belongs_to_its_visit_by_every_exit ... ok
+test patterns::tests::circular_axis::every_seed_on_every_plane_builds_only_about_its_given_axis ... ok
+
+test result: ok. 265 passed; 0 failed; 0 ignored; 0 measured; 1176 filtered out; finished in 186.63s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

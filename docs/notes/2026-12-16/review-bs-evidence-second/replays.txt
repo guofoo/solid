@@ -1,0 +1,145 @@
+START bs-760-doubleat1 pid 26680 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 545
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Sketch 3 | Sketch 4 is fully constrained FIELDS: [('name', 'Sketch 3'), ('pos_x', '30'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-760-doubleat1 source equals True same bytes True point [30.0, 100.0] field ['Sketch 3', '30', '0'] mode False
+QUIT bs-760-doubleat1 pid 26680 exit 0 gone True
+START bs-760-double pid 32422 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 556
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Cut 2 | Sketch 4 is fully constrained FIELDS: [('name', 'Cut 2'), ('param0', 'Through All'), ('param1', 'Automatic'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+SAVE bs-760-double source equals True same bytes True point [30.0, 100.0] field ['Cut 2', 'Through All', 'Automatic'] mode False
+QUIT bs-760-double pid 32422 exit 0 gone True
+START bs-760-Fillet pid 39917 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Fillet: click the edges. Return takes every edge of Part 1. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Fillet: click the edges. Return takes every edge of Part 1. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-760-Fillet source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '2', '0'] mode False
+QUIT bs-760-Fillet pid 39917 exit 0 gone True
+START bs-760-Sketch on Face pid 44137 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-760-Sketch on Face source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-760-Sketch on Face pid 44137 exit 0 gone True
+START bs-760-Measure pid 50930 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-760-Measure source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-760-Measure pid 50930 exit 0 gone True
+START bs-760-field pid 63781 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+before part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-760-field source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-760-field pid 63781 exit 0 gone True
+START bs-760-menu pid 78776 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+before part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Menu closed FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-760-menu source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-760-menu pid 78776 exit 0 gone True
+START bs-1000-doubleat1 pid 90409 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 511
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Sketch 3 | Sketch 4 is fully constrained FIELDS: [('name', 'Sketch 3'), ('pos_x', '30'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1000-doubleat1 source equals True same bytes True point [30.0, 100.0] field ['Sketch 3', '30', '0'] mode False
+QUIT bs-1000-doubleat1 pid 90409 exit 0 gone True
+START bs-1000-double pid 97394 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 522
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after part BAR: Sketch 4: 1 closed outline. Its feature uses this sketch. Selected Cut 2 | Sketch 4 is fully constrained FIELDS: [('name', 'Cut 2'), ('param0', 'Through All'), ('param1', 'Automatic'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+SAVE bs-1000-double source equals True same bytes True point [30.0, 100.0] field ['Cut 2', 'Through All', 'Automatic'] mode False
+QUIT bs-1000-double pid 97394 exit 0 gone True
+START bs-1000-Fillet pid 2456 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Fillet: click the edges. Return takes every edge of Part 1. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Fillet: click the edges. Return takes every edge of Part 1. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1000-Fillet source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '2', '0'] mode False
+QUIT bs-1000-Fillet pid 2456 exit 0 gone True
+START bs-1000-Sketch on Face pid 8376 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1000-Sketch on Face source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1000-Sketch on Face pid 8376 exit 0 gone True
+START bs-1000-Measure pid 18304 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1000-Measure source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1000-Measure pid 18304 exit 0 gone True
+START bs-1000-field pid 27630 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+before part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1000-field source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1000-field pid 27630 exit 0 gone True
+START bs-1000-menu pid 31394 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+before part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Menu closed FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1000-menu source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1000-menu pid 31394 exit 0 gone True
+START bs-1320-doubleat1 pid 39280 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 477
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+SAVE bs-1320-doubleat1 source equals True same bytes True point [30.0, 100.0] field ['', 'Sketch 4'] mode True
+QUIT bs-1320-doubleat1 pid 39280 exit 0 gone True
+START bs-1320-double pid 51222 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+target 163 488
+requested part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Selected Sketch 4 FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+after inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 4')]
+SAVE bs-1320-double source equals True same bytes True point [30.0, 100.0] field ['', 'Sketch 4'] mode True
+QUIT bs-1320-double pid 51222 exit 0 gone True
+START bs-1320-Fillet pid 62718 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Fillet: click the edges. Return takes every edge of Part 1. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Fillet: click the edges. Return takes every edge of Part 1. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('feature_pick_value', '2'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1320-Fillet source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '2', '0'] mode False
+QUIT bs-1320-Fillet pid 62718 exit 0 gone True
+START bs-1320-Sketch on Face pid 77286 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Click a flat face or a plane to start a sketch on it. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1320-Sketch on Face source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1320-Sketch on Face pid 77286 exit 0 gone True
+START bs-1320-Measure pid 86133 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+quiet part BAR: Pick the first point to measure. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1320-Measure source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1320-Measure pid 86133 exit 0 gone True
+START bs-1320-field pid 96145 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+before part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4b'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Edit cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1320-field source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1320-field pid 96145 exit 0 gone True
+START bs-1320-menu pid 16124 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+request part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+before part BAR: Checking support edges for Sketch 4. Esc cancels FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+first part BAR: Checking support edges for Sketch 4. Esc cancels. Menu closed FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+second part BAR: Edit Sketch cancelled FIELDS: [('name', 'Sketch 4'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '180'), ('rot_y', '0'), ('rot_z', '0')]
+SAVE bs-1320-menu source equals True same bytes True point [30.0, 100.0] field ['Sketch 4', '0', '0'] mode False
+QUIT bs-1320-menu pid 16124 exit 0 gone True
+failed []

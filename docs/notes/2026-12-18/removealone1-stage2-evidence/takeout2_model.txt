@@ -1,0 +1,47 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.25s
+     Running tests/removealone1.rs (target/release/build/solid-model/d2742fe60fac1e81/out/removealone1-d2742fe60fac1e81)
+
+running 5 tests
+test added_pick_kinds_survive_removing_repeat_alone ... FAILED
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... FAILED
+test documents_saved_broken_by_main_build_cleanly_when_opened_here ... ok
+test controls_copy_unqualified_and_recessed_shell ... FAILED
+test neighbours_suppress_with_unrelated_and_chained_repeats ... FAILED
+
+failures:
+
+---- added_pick_kinds_survive_removing_repeat_alone stdout ----
+
+thread 'added_pick_kinds_survive_removing_repeat_alone' (290692535) panicked at crates/model/tests/removealone1.rs:812:9:
+attached_proj/Linear1D: Delete Linear Pattern 1 and what is built on it: Union 2, Extrude 3 and Sketch 3?
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places stdout ----
+
+thread 'original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places' (290692559) panicked at crates/model/tests/removealone1.rs:623:17:
+Boss/Linear1D/Chamfer: Delete should ask nothing, got: Delete Linear Pattern 1 and what is built on it: Chamfer 1?
+
+---- controls_copy_unqualified_and_recessed_shell stdout ----
+
+thread 'controls_copy_unqualified_and_recessed_shell' (290692536) panicked at crates/model/tests/removealone1.rs:1170:13:
+recessed_shell/Pocket/Linear1D
+
+---- neighbours_suppress_with_unrelated_and_chained_repeats stdout ----
+
+thread 'neighbours_suppress_with_unrelated_and_chained_repeats' (290692538) panicked at crates/model/tests/removealone1.rs:720:21:
+with_fillet/Boss/Linear1D/Chamfer: Delete Linear Pattern 1 and Fillet 1 and what is built on them: Chamfer 1?
+
+
+failures:
+    added_pick_kinds_survive_removing_repeat_alone
+    controls_copy_unqualified_and_recessed_shell
+    neighbours_suppress_with_unrelated_and_chained_repeats
+    original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.48s
+
+error: test failed, to rerun pass `-p solid-model --test removealone1`
+error: 1 target failed:
+    `-p solid-model --test removealone1`

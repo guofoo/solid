@@ -1,0 +1,56 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/control/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 19.01s
+     Running unittests src/lib.rs (target/release/build/solid-engine/ec0d88054e86be84/out/solid_engine-ec0d88054e86be84)
+
+running 1 test
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=3.1
+  boolean.check: calls=1 cpu_ms=465.8 items=0
+  boolean.input_check: calls=2 cpu_ms=1512.2 items=0
+  boolean.kernel: calls=1 cpu_ms=7.2 items=0
+  query.bounds: calls=3 cpu_ms=3.5 items=0
+  query.volume: calls=3 cpu_ms=1974.5 items=14
+  query.volume_centre: calls=1 cpu_ms=462.7 items=7
+  read.display: calls=1 cpu_ms=992.7 items=0
+  step.other: calls=2 cpu_ms=8.8 items=0
+  step.place: calls=2 cpu_ms=0.3 items=0
+  step.union: calls=1 cpu_ms=1985.3 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=51.9 items=0
+ phase acceptance: engine_cpu_ms=2.8
+ phase combination: engine_cpu_ms=10.7
+  read.mesh: calls=2 cpu_ms=53.0 items=0
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=24188.790 triangles=6820 time_ms=3110.389 process_cpu_ms=3110.6
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=1.6
+  boolean.check: calls=1 cpu_ms=573.1 items=0
+  boolean.input_check: calls=1 cpu_ms=5.4 items=0
+  boolean.kernel: calls=1 cpu_ms=13.3 items=0
+  query.bounds: calls=2 cpu_ms=8.5 items=0
+  query.volume: calls=2 cpu_ms=570.0 items=12
+  query.volume_centre: calls=1 cpu_ms=583.7 items=9
+  read.display: calls=1 cpu_ms=1313.5 items=0
+  step.difference: calls=1 cpu_ms=591.9 items=0
+  step.extrude: calls=1 cpu_ms=3.5 items=0
+  step.place: calls=1 cpu_ms=0.1 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=57.0 items=0
+ phase acceptance: engine_cpu_ms=3.1
+ phase combination: engine_cpu_ms=1.2
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=24031.709 triangles=7752 time_ms=1973.544 process_cpu_ms=1972.9
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 5.09s
+
+[solid-engine] kernel ended

@@ -1,0 +1,75 @@
+ M crates/engine/src/extrusion_end/cap.rs
+ M crates/engine/src/mesh_engine.rs
+ M crates/engine/tests/exact.rs
+ M crates/engine/tests/exact_limits.rs
+ M crates/engine/tests/names.rs
+ M crates/engine/tests/shell_offset.rs
+ M crates/engine/tests/shell_round.rs
+-    use crate::mesh_engine::LAST_ALLOWANCE;
+-    let input = engine.build_within(&stock, LAST_ALLOWANCE).unwrap();
++    let input = engine.build(&stock).unwrap();
+-        .build_within(
+-            LAST_ALLOWANCE,
++        .build(&Solid::Boolean { mode: BoolMode::Difference, a: Box::new(stock.clone()), tools: vec![tool(39.)] })
+-pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
++pub(crate) const FIRST_ALLOWANCE: Duration = Duration::ZERO;
+-        let mesh = engine.build_within(&solid, hang()).unwrap();
++        let mesh = engine.build(&solid).unwrap();
+-    let mesh = MeshEngine::new().build_within(&cylinder(), hang()).unwrap();
++    let mesh = MeshEngine::new().build(&cylinder()).unwrap();
+-        .build_within(
++        .build(&Solid::Fillet {
+-            .build_within(&placed(solid, [2., 3., 4.]), hang())
++            .build(&placed(solid, [2., 3., 4.]))
+-            let mesh = MeshEngine::new().build_within(&solid, hang()).unwrap();
++            let mesh = MeshEngine::new().build(&solid).unwrap();
+-        let mesh = MeshEngine::new().build_within(&placed, hang()).unwrap();
++        let mesh = MeshEngine::new().build(&placed).unwrap();
+-        let mesh = MeshEngine::new().build_within(&shell, hang()).unwrap();
++        let mesh = MeshEngine::new().build(&shell).unwrap();
+-    let mesh = MeshEngine::new().build_within(&shell, hang()).unwrap();
++    let mesh = MeshEngine::new().build(&shell).unwrap();
+-        let mesh = MeshEngine::new().build_within(&placed, hang()).unwrap();
++        let mesh = MeshEngine::new().build(&placed).unwrap();
+Fri Dec 18 18:04:21 PST 2026
+-- unittests src/lib.rs
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... FAILED
+thread 'extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop' (290743028) panicked at crates/engine/src/extrusion_end/cap.rs:149:5:
+assertion failed: input.exact && wrong.exact
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.08s
+-- tests/exact.rs
+test the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces ... FAILED
+test cylinder_picks_belong_to_two_rims_two_caps_and_one_wall ... FAILED
+test a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals ... FAILED
+thread 'the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces' (290743417) panicked at crates/engine/tests/exact.rs:131:9:
+thread 'cylinder_picks_belong_to_two_rims_two_caps_and_one_wall' (290743416) panicked at crates/engine/tests/exact.rs:180:5:
+assertion failed: mesh.exact
+thread 'a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals' (290743415) panicked at crates/engine/tests/exact.rs:514:9:
+assertion failed: mesh.exact && (mesh.volume - volume).abs() < 1e-5 * volume
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.04s
+-- tests/shell_offset.rs
+test the_same_frustum_as_a_primitive_has_the_same_offset_volume ... FAILED
+test steep_draft_keeps_its_normal_offset ... FAILED
+test a_picked_small_cap_never_seals_the_cavity ... FAILED
+thread 'the_same_frustum_as_a_primitive_has_the_same_offset_volume' (290743739) panicked at crates/engine/tests/shell_offset.rs:102:5:
+assertion failed: mesh.exact && (mesh.volume - 15698.06116418).abs() < 0.0005
+thread 'steep_draft_keeps_its_normal_offset' (290743738) panicked at crates/engine/tests/shell_offset.rs:40:13:
+thread 'a_picked_small_cap_never_seals_the_cavity' (290743737) panicked at crates/engine/tests/shell_offset.rs:67:13:
+assertion failed: mesh.approximation_reason().unwrap().contains("selected shell opening")
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.16s
+-- tests/names.rs
+test placing_a_tagged_round_body_keeps_its_exact_surface_and_owner ... FAILED
+thread 'placing_a_tagged_round_body_keeps_its_exact_surface_and_owner' (290744121) panicked at crates/engine/tests/names.rs:415:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.04s
+-- tests/shell_round.rs
+test round_shell_keeps_outer_and_inner_face_owners_after_placement ... FAILED
+thread 'round_shell_keeps_outer_and_inner_face_owners_after_placement' (290744497) panicked at crates/engine/tests/shell_round.rs:71:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.95s
+-- tests/exact_limits.rs
+test ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly ... FAILED
+thread 'ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly' (290745741) panicked at crates/engine/tests/exact_limits.rs:87:13:
+assertion `left == right` failed: copies 9
+  left: false
+ right: true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+Fri Dec 18 18:04:35 PST 2026

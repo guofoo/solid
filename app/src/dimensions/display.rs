@@ -110,7 +110,7 @@ impl<'a> Curves<'a> {
         let at = |id| point(self.geometry, id);
         let distance = |a, b, v| {
             let anchor = middle(a, b);
-            (anchor, show_number(v), guides::linear([a, b], anchor))
+            (anchor, crate::fields::field_number(v), guides::linear([a, b], anchor))
         };
         match c {
             Length(k, v) => {
@@ -118,12 +118,12 @@ impl<'a> Curves<'a> {
                 let d = sub(b, a);
                 let winding = self.winding.get(&k).copied().unwrap_or(1.);
                 let anchor = along(middle(a, b), [d[1], -d[0]], winding * (v * 0.12).clamp(1., 6.));
-                (anchor, show_number(v), guides::linear([a, b], anchor))
+                (anchor, crate::fields::field_number(v), guides::linear([a, b], anchor))
             }
             Diameter(k, v) => {
                 let center = at(lookup(&self.geometry.curves, k).unwrap().center().unwrap());
                 let anchor = along(center, [1., 1.], v * 0.62);
-                (anchor, format!("Ø{}", show_number(v)), guides::diameter(center, anchor, v))
+                (anchor, format!("Ø{}", crate::fields::field_number(v)), guides::diameter(center, anchor, v))
             }
             Radius(k, v) => {
                 let c = lookup(&self.geometry.curves, k).unwrap();
@@ -134,7 +134,7 @@ impl<'a> Curves<'a> {
                     [1., 1.]
                 };
                 let anchor = along(ctr, direction, v + (v * 0.4).clamp(1., 5.));
-                (anchor, format!("R{}", show_number(v)), guides::radial(ctr, anchor, radius(self.geometry, c).unwrap()))
+                (anchor, format!("R{}", crate::fields::field_number(v)), guides::radial(ctr, anchor, radius(self.geometry, c).unwrap()))
             }
             Distance(a, b, v) => distance(at(a), at(b), v),
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
@@ -148,7 +148,7 @@ impl<'a> Curves<'a> {
                 let direction = sub(centre, near);
                 let far = [centre[0] + direction[0], centre[1] + direction[1]];
                 let anchor = along(far, direction, (v * 0.12).clamp(1., 6.));
-                (anchor, format!("Ø{}", show_number(v)), guides::diameter(centre, anchor, 2. * length(direction)))
+                (anchor, format!("Ø{}", crate::fields::field_number(v)), guides::diameter(centre, anchor, 2. * length(direction)))
             }
             Angle(a, b, v) => {
                 let entry = self.geometry.arc_angle_rays(a, b);
@@ -159,7 +159,7 @@ impl<'a> Curves<'a> {
                 } else {
                     self.angle_guides(a, b, anchor, v)
                 };
-                (anchor, format!("{}°", show_number(v)), guide)
+                (anchor, format!("{}°", crate::fields::field_number(v)), guide)
             }
             relation => {
                 let (p, mark) = match relation {

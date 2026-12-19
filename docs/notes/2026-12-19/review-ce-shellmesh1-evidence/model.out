@@ -1,0 +1,45 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/meshS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.34s
+     Running tests/named_files.rs (target/release/build/solid-model/c5b60fbeee40717d/out/named_files-c5b60fbeee40717d)
+
+running 4 tests
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.46s
+
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/e60df2d8786097b2/out/sketch_file_roundtrip-e60df2d8786097b2)
+
+running 7 tests
+test a_same_version_save_and_an_undone_edit_keep_the_original_spelling ... ok
+test a_hand_edited_dimension_repairs_once_and_reports_the_movement ... ok
+test a_typed_revolve_profile_with_a_diameter_and_a_point_ring_stays_put ... ok
+test a_face_rebuild_and_an_unrelated_sketch_edit_leave_the_free_ear_where_it_was ... ok
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.21s
+
+     Running tests/volumes.rs (target/release/build/solid-model/78d4da52c11ce859/out/volumes-78d4da52c11ce859)
+
+running 13 tests
+test comparator::a_body_that_still_runs_out_of_time_is_the_only_one_not_compared ... ok
+test comparator::a_body_that_ran_out_of_time_and_now_finishes_differs ... ok
+test comparator::a_body_gone_differs_whether_it_finished_or_not ... ok
+test comparator::a_body_added_differs_whether_it_finishes_or_not ... ok
+test comparator::a_note_on_opening_is_compared_but_not_counted_as_a_body ... ok
+test comparator::an_approximate_body_that_runs_out_of_time_differs ... ok
+test comparator::an_exact_body_that_becomes_approximate_differs ... ok
+test comparator::an_exact_body_that_fails_differs ... ok
+test comparator::an_exact_body_with_another_digit_differs_and_says_by_how_much ... ok
+test comparator::the_same_table_is_all_as_recorded ... ok
+test comparator::an_exact_body_that_runs_out_of_time_differs ... ok
+test comparator::the_summary_of_a_lost_exact_body_is_a_difference_and_counts_both ... ok
+test every_part_builds_to_the_recorded_table_of_volumes has been running for over 60 seconds
+test every_part_builds_to_the_recorded_table_of_volumes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 203.12s
+

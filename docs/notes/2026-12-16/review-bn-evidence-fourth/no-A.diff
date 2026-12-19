@@ -1,0 +1,13 @@
+diff --git a/app/src/dimensions/ask.rs b/app/src/dimensions/ask.rs
+index af77bf17..25d03fe0 100644
+--- a/app/src/dimensions/ask.rs
++++ b/app/src/dimensions/ask.rs
+@@ -493,7 +493,7 @@ impl App {
+             Event::KeyDown(k) if k.key_code == KeyCode::Escape && canvas => self.ask_kept(cx),
+             // N-408. While the label asks, plain A has no drawing to
+             // extend with an arc. Leave the selection for the next digit.
+-            Event::KeyDown(k) if canvas && field.is_some() && k.key_code == KeyCode::KeyA
++            Event::KeyDown(k) if false && canvas && field.is_some() && k.key_code == KeyCode::KeyA
+                 && !k.modifiers.logo && !k.modifiers.control && !k.modifiers.alt => true,
+             Event::TextInput(t) if canvas && field.is_none() && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => self.reference_key(cx),
+             Event::TextInput(t) if canvas && t.input.starts_with(crate::field_number::starts_value) => {

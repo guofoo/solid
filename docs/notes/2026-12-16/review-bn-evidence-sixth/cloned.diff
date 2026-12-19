@@ -1,0 +1,10 @@
+--- a/app/src/ask_input.rs
++++ b/app/src/ask_input.rs
+@@ -55,6 +55,7 @@
+         cx: &mut Cx,
+         event: &Event,
+     ) -> Result<Option<Event>, ()> {
++        let _copy = cx.fingers.clone();
+         let waiting = self.waiting_for_ask();
+         let mut filtered = None;
+         match event {

@@ -1,0 +1,11 @@
+--- a/app/src/editor_entry.rs
++++ b/app/src/editor_entry.rs
+@@ -268,7 +268,7 @@
+     }
+ 
+     pub(super) fn change_click_mode(&mut self, cx: &Cx) {
+-        self.entry_press.tree = None;
++        
+         self.ui.solid_viewport(cx, ids!(viewport)).forget_click_target();
+     }
+ 

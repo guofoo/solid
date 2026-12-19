@@ -1,0 +1,83 @@
+START operand-Extrude pid 75466 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Created Extrude 3. Edit Sketch cancelled. The part was edited FIELDS: [('name', 'Extrude 3'), ('param0', '10'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+released part BAR: Created Extrude 3. Edit Sketch cancelled. The part was edited. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '10'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+result part BAR: Created Extrude 3. Edit Sketch cancelled. The part was edited. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '10'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+save part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/operand-Extrude/part.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Extrude 3'), ('param0', '10'), ('param1', '0'), ('param2', 'Blind'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+FILE Extrude ['Sketch 1', 'Extrude 1', 'Sketch 2', 'Extrude 2', 'Cut 1', 'Sketch 3', 'Extrude 3']
+QUIT operand-Extrude pid 75466 exit 0 gone True
+START operand-Extrude Cut pid 75611 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Building Extrude Cut. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3')]
+released part BAR: The cut removes no material. Move the sketch onto the body. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: The cut removes no material. Move the sketch onto the body. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+save part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/operand-Extrude Cut/part.solid FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+FILE Extrude Cut ['Sketch 1', 'Extrude 1', 'Sketch 2', 'Extrude 2', 'Cut 1', 'Sketch 3']
+QUIT operand-Extrude Cut pid 75611 exit 0 gone True
+START operand-Revolve pid 75719 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Building revolve. Edit Sketch cancelled. Another tool is active FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released part BAR: The whole profile must lie on one side of the revolve axis. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+result part BAR: The whole profile must lie on one side of the revolve axis. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+save part BAR: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/w/operand-Revolve/part.solid FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+FILE Revolve ['Sketch 1', 'Extrude 1', 'Sketch 2', 'Extrude 2', 'Cut 1', 'Sketch 3']
+QUIT operand-Revolve pid 75719 exit 0 gone True
+START operand-Revolve Cut pid 75857 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. The whole profile must lie on one side of the revolve axis. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Revolve Cut pid 75857 exit 0 gone True
+START operand-Rib pid 76036 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Rib needs one open line or one connected chain of lines. FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Rib pid 76036 exit 0 gone True
+START operand-Hole pid 76192 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Sketch 3 has no points. Edit it and add points with the Point tool, or pick a flat face for a single hole FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Hole pid 76192 exit 0 gone True
+START operand-Loft pid 76321 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Loft needs two or more sketches: Shift-click them in the list FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Loft pid 76321 exit 0 gone True
+START operand-Sweep pid 76461 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. Sweep needs a profile sketch and a path sketch: Shift-click them in the list FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Sweep pid 76461 exit 0 gone True
+START operand-Linear Pattern pid 76605 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Linear Pattern, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Linear Pattern pid 76605 exit 0 gone True
+START operand-Circular Pattern pid 76684 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Circular Pattern, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Circular Pattern pid 76684 exit 0 gone True
+START operand-Mirror pid 76838 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+wait part BAR: Checking support edges for Sketch 3. Esc cancels FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+after part BAR: Checking support edges for Sketch 3. Esc cancels. For Mirror, select a part of its own FIELDS: [('name', 'Sketch 3'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '40'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+released inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+result inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+QUIT operand-Mirror pid 76838 exit 0 gone True

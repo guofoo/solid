@@ -1,0 +1,30 @@
+population	case	edge_count	convex	min_deg	max_deg	spread_deg
+constant	Q1 wedge 60 deg	1	true	60.000000000	60.000000000	0.000000000e0
+constant	Q1 wedge 90 deg	1	true	90.000000000	90.000000000	0.000000000e0
+constant	Q1 wedge 120 deg	1	true	120.000000000	120.000000000	0.000000000e0
+constant	Q1 wedge 135 deg	1	true	135.000000000	135.000000000	0.000000000e0
+constant	3.1 Frustum bottom rim	1	true	63.434948823	63.434948823	0.000000000e0
+constant	3.2 Frustum top rim	1	true	116.565051177	116.565051177	2.842170943e-14
+constant	Cylinder 90 deg rim	1	true	90.000000000	90.000000000	0.000000000e0
+constant	Filleted box top loop (lines+arcs)	8	true	90.000000000	90.000000000	0.000000000e0
+constant	3.7 Tapered loft bottom edge #0	1	true	59.036243468	59.036243468	0.000000000e0
+constant	3.7 Tapered loft bottom edge #1	1	true	95.710593137	95.710593137	0.000000000e0
+constant	3.7 Tapered loft bottom edge #2	1	true	84.289406863	84.289406863	0.000000000e0
+constant	3.7 Tapered loft bottom edge #3	1	true	95.710593137	95.710593137	0.000000000e0
+constant	Tracked parts (234 exact Chamfer rows, 1128 edges; max at enclosure.solid / seedfail.solid)	1128	mixed	90.000000000	90.000000000	1.563194019e-13
+varying	Small-var Cylinder cut by 0.1 deg plane (piece 0)	2	true	89.900000000	90.100000000	2.000000000e-1
+varying	Small-var Cylinder cut by 0.1 deg plane (piece 1)	2	true	89.900000000	90.100000000	2.000000000e-1
+varying	Small-var Twisted loft (1 deg)	1	true	89.394817113	90.594712325	1.199895212e0
+varying	Small-var Cylinder cut by 1 deg plane (piece 0)	2	true	89.000000000	91.000000000	2.000000000e0
+varying	Small-var Cylinder cut by 1 deg plane (piece 1)	2	true	89.000000000	91.000000000	2.000000000e0
+varying	3.5 Twisted loft (20 deg)	1	true	76.428634216	99.593890392	2.316525618e1
+varying	3.4 Cone cut by 15 deg plane (piece 0)	2	true	101.565051177	131.565051177	3.000000000e1
+varying	3.4 Cone cut by 15 deg plane (piece 1)	2	true	101.565051177	131.565051177	3.000000000e1
+varying	3.6 Perp cylinders union (r=15 & r=10) (piece 0)	3	false	90.000000000	131.810314898	4.181031490e1
+varying	3.6 Perp cylinders union (r=15 & r=10) (piece 1)	3	false	90.000000000	131.810314898	4.181031490e1
+varying	3.3 Cylinder cut by 30 deg plane (piece 0)	2	true	60.000000000	120.000000000	6.000000000e1
+varying	3.3 Cylinder cut by 30 deg plane (piece 1)	2	true	60.000000000	120.000000000	6.000000000e1
+varying	3.8 Equal perp cylinders union (r=15 & r=15) (piece 0)	7	false	90.000000000	180.000000000	9.000000000e1
+varying	3.8 Equal perp cylinders union (r=15 & r=15) (piece 1)	7	false	90.000000000	180.000000000	9.000000000e1
+varying	3.10 Cylinder cut by 50 deg plane (piece 0)	2	true	40.000000000	140.000000000	1.000000000e2
+varying	3.10 Cylinder cut by 50 deg plane (piece 1)	2	true	40.000000000	140.000000000	1.000000000e2

@@ -1,0 +1,13 @@
+diff --git a/app/src/dimensions/ask.rs b/app/src/dimensions/ask.rs
+index af77bf17..5db38157 100644
+--- a/app/src/dimensions/ask.rs
++++ b/app/src/dimensions/ask.rs
+@@ -496,7 +496,7 @@ impl App {
+             Event::KeyDown(k) if canvas && field.is_some() && k.key_code == KeyCode::KeyA
+                 && !k.modifiers.logo && !k.modifiers.control && !k.modifiers.alt => true,
+             Event::TextInput(t) if canvas && field.is_none() && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => self.reference_key(cx),
+-            Event::TextInput(t) if canvas && t.input.starts_with(crate::field_number::starts_value) => {
++            Event::TextInput(t) if canvas && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => {
+                 let Some((_, key)) = field else { return false };
+                 let input = self.ui.text_input(cx, &[key]);
+                 input.set_text(cx, &t.input);

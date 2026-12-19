@@ -1,0 +1,5 @@
+rejected 13 1 2 Vec3d { x: -2999999.8991666674, y: 3600000.000000001, z: -1799999.945 } Vec3d { x: -2999999.899166668, y: 3600000.0000000005, z: -1799999.9450000003 }
+shift	0.0000000019340365805938083	[3000000.0, 3600000.0, 1800000.0, 2999999.999999998, 3599999.9999999995, 1799999.9999999998]	0.0036000000000000016
+conflict operand 1 root 2 seam true in 53 out 0 area2 362879991815999.9 0
+report	BooleanReport { classes: 3, aliases: 0, refused: 1, cut: [0, 0, 1], refined_open: [0, 0], joined_open: 4, exact: 830, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 29, wall_exact: 3, ray_tests: 2, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+out

@@ -1,0 +1,15 @@
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/double-nano.step
+1 bodies [] []
+RESULT true 87253.333333333 13436.046329534 [0.000000000, 47.872860636, 0.000000000] 87253.333 13436.046 [0.000, 47.873, 0.000] err 1.16149e-5 1.34361e-5 2.77956e-8 None
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/double-micro.step
+1 bodies [] []
+RESULT true 87253.333333333 13436.046329534 [0.000000000, 47.872860636, 0.000000000] 87253.333 13436.046 [0.000, 47.873, 0.000] err 1.16155e-5 1.34360e-5 2.77971e-8 None
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/double-ten.step
+1 bodies [] []
+RESULT true 87253.333333333 13436.046329534 [0.000000000, 47.872860636, 0.000000000] 87253.333 13436.046 [0.000, 47.873, 0.000] err 1.16155e-5 1.34360e-5 2.77971e-8 None
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/double-twisted.step
+1 bodies [] []
+RESULT true 86965.872928497 13419.204929999 [0.000000000, 47.898883898, 0.000000000] 86965.873 13419.205 [0.000, 47.899, 0.000] err 1.21511e-5 1.34192e-5 3.05657e-8 None
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/double-large.step
+1 bodies [] []
+RESULT true 87253333.333333358 1343604.632953374 [0.000000000, 478.728606357, 0.000000000] 87253333.300 1343604.630 [0.000, 478.729, 0.000] err 1.16149e-2 1.34361e-3 2.77957e-7 None

@@ -362,14 +362,14 @@ fn file_dialog_replies_respect_the_rendered_name_field() {
     let place = crate::tests::temp_place::TempPlace::new("reply-field"); let path = place.join("reply-field.solid");
     let name = app.ui.text_input(&mut cx, ids!(name));
     name.set_key_focus(&mut cx);
-    name.set_text(&mut cx, "Before save");
+    app.type_into_field(&name, &mut cx, "Before save");
     app.s.asked = Some(Asked::Save);
     app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected { id: id!(dialog), path: path.clone() })]);
     tests::wait_for_file(&mut cx, &mut app);
     let saved = Document::open(&path).unwrap();
     std::fs::remove_file(&path).unwrap();
     assert_eq!(saved.item(id).unwrap().name, "Before save");
-    name.set_text(&mut cx, "After save");
+    app.type_into_field(&name, &mut cx, "After save");
     app.s.asked = Some(Asked::Open(app.s.doc.revision()));
     app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected { id: id!(dialog), paths: vec![path] })]);
     assert_eq!(app.s.doc.item(id).unwrap().name, "After save");

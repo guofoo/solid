@@ -1,0 +1,24 @@
+START pure 78861 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/eed457b2-pure.solid.unchecked
+initial
+#192 static_text "216 x 100 x 18 mm, volume 201536 mm3" 1083,480 217x38
+handled: #184 check_box "Whole body" off focusable 1080,431 99x28 [focus,toggle]
+
+after
+#1e2 static_text "Repeating the feature on its body. Chamfer 1 failed. Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. Linear Pattern 1: The repeated feature leaves pieces that do not touch" 11,872 1298x19
+#252 button "Chamfer 1 (failed)" focusable 70,386 154x23 [focus,press]
+#192 static_text "149 x 100 x 18 mm, volume 101536 mm3" 1083,530 217x38
+chamfer
+#1e2 static_text "Selected Chamfer 1. Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick. Linear Pattern 1: The repeated feature leaves pieces that do not touch" 11,853 1298x38
+#276 button "Chamfer 1 (failed)" focusable 70,386 154x23 [focus,press]
+#18e static_text "1 edge picked: Extrude 1 edge (Line 4 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails" 1083,485 224x80
+#192 static_text "149 x 100 x 18 mm, volume 101536 mm3" 1083,575 217x38
+#19c static_text "Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick" 1083,685 217x71
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/eed457b2-pure.solid.unchecked. Chamfer 1 failed. Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. Showing Linear Pattern 1. Linear Pattern 1: The repeated feature leaves pieces that do not touch" 11,853 1298x38
+#276 button "Chamfer 1 (failed)" focusable 70,386 154x23 [focus,press]
+#18e static_text "1 edge picked: Extrude 1 edge (Line 4 / end). How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails" 1083,485 224x80
+#192 static_text "149 x 100 x 18 mm, volume 101536 mm3" 1083,575 217x38
+#19c static_text "Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick" 1083,685 217x71
+QUIT 78861 {"ok":1}
+
+GONE 78861 0

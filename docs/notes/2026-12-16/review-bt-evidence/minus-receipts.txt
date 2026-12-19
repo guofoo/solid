@@ -1,0 +1,205 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/bytemuck)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/zune/zune-core)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/micro_serde/derive)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script/derive_impl)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/stack_budget)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax_api/macro)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax_api)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/regex)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/live_id)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/micro_serde)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/error_log)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/cpu_budget)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/key_code)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/math)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script/derive)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/shader)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/html)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/ttf-parser)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/core_util)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/simd-adler32)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/zune/zune-inflate)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/bitflags)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/fast_inflate)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/zune/zune-png)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/byteorder)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/smallvec)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/fxhash)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/rustybuzz)
+   Compiling makepad-remote-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/remote_core)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/gpu_trace)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/sdfer)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/shared_bytes)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax/session)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax/lex)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/font_core)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/a11y)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax/base)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/civil_time)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/lock_free)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/hal)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-network-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/network_api)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/relax/backend)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/strict_json)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/git_oid)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/base64)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/network)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/filesystem_watcher)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_exact)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/zune/zune-jpeg)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/byteorder-lite)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/gif/weezl)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/jobs)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/toml_parser)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/mp4_index)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/video)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/remote)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/gif)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/webp)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/live_reload_core)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script/compute)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/prof_stream)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script/std)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script/census)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/studio)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/tsdf)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/alloc_guard)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/futures)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/tween)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/image_decode)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/widgets/derive_widget_impl)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/svg)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/widgets/derive_widget)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/app_icons)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/draw)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/vendor/csg_brep)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/widgets/core)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/crates/worker)
+   Compiling solid-sketch-solver v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/vendor/csg_constrain)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/app)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/widgets/families/data)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/mp/makepad/widgets)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/crates/viewport)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/head/crates/model)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 53s
+     Running unittests src/main.rs (target/release/build/solid/c75644eeb8268f7a/out/solid-c75644eeb8268f7a)
+
+running 6 tests
+
+thread 'fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before' (252046623) panicked at app/src/fields/tests.rs:166:9:
+Length 1 = 19.988 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius' (252046622) panicked at app/src/dimensions/tests.rs:965:9:
+assertion `left == right` failed
+  left: "Corner rounded at 2.512 mm. Change Value to resize it"
+ right: "Corner rounded at 2.512346 mm. Change Value to resize it"
+test fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before ... FAILED
+test dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius ... FAILED
+[bar-longest] 90 chars, 1 lines at 1320: Union 1 of 2 bodies. Union 1 takes Box 1's density, 1 g/cm³; Box 2's 8 g/cm³ is not used
+
+thread 'mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders' (252046624) panicked at app/src/mass_properties.rs:516:9:
+assertion failed: app.s.combination_density_notice(id).unwrap().starts_with(&format!("Union 1 takes {base_name}'s density, 3.123457 g/cm³"))
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... FAILED
+[bar-longest] 92 chars, 1 lines at 1320: Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+[bar-longest] 111 chars, 1 lines at 1320: Picked: Box 1. Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.
+[bar-longest] 139 chars, 1 lines at 1320: Circular Pattern of Box 1: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z
+[bar-longest] 199 chars, 2 lines at 1320: Circular Pattern 1: 4 of Box 1 about Y through the world origin, over 120.123 degrees. Copies turn in place about the middle of Box 1. Move the body off the axis, or move the centre in the properties
+Linear Pattern 1: 3 of Box 1 along X, 0.000001 mm apart => Linear Pattern 1: 3 of Box 1 along X, 0.000001 mm apart, row Some("Linear Pattern 1"), spacing 0.000001
+
+thread 'refresh::tests::bar_answers::support::circular_sweep_beside_its_field' (252046625) panicked at app/src/refresh/tests/bar_answers/support.rs:703:5:
+Circular Pattern 1: 4 of Box 1 about Y through the world origin, over 120.123 degrees. Copies turn in place about the middle of Box 1. Move the body off the axis, or move the centre in the properties
+test refresh::tests::bar_answers::support::circular_sweep_beside_its_field ... FAILED
+
+thread 'refresh::tests::bar_answers::support::rib_thickness_beside_its_field' (252046629) panicked at app/src/refresh/tests/bar_answers/support.rs:731:5:
+assertion `left == right` failed
+  left: "Thickness 7.123 mm"
+ right: "Thickness 7.123457 mm"
+test refresh::tests::bar_answers::support::rib_thickness_beside_its_field ... FAILED
+Linear Pattern 1: 3 of Box 1 along X, 4.123457 mm apart => Linear Pattern 1: 3 of Box 1 along X, 4.123 mm apart, row Some("Linear Pattern 1"), spacing 4.123457
+Linear Pattern 1: 3 of Box 1 along the picked edge, 0.000001 mm apart => Linear Pattern 1: 3 of Box 1 along the picked edge, 0.000001 mm apart, row Some("Linear Pattern 1"), spacing 0.000001
+Linear Pattern 1: 3 of Box 1 along the picked edge, 4.123457 mm apart => Linear Pattern 1: 3 of Box 1 along the picked edge, 4.123 mm apart, row Some("Linear Pattern 1"), spacing 4.123457
+[bar-longest] 272 chars, 2 lines at 1320: Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 1 of 3 holes cut. Copy 2 is 0.000001 mm from copy 1, closer than two bores can be told apart: it is left out. Copy 3 is 0.000002 mm from copy 1, closer than two bores can be told apart: it is left out
+Linear Pattern 1: 3 of Hole 1 along the cylinder axis, 0.000001 mm apart => Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 1 of 3 holes cut. Copy 2 is 0.000001 mm from copy 1, closer than two bores can be told apart: it is left out. Copy 3 is 0.000002 mm from copy 1, closer than two bores can be told apart: it is left out, row Some("Linear Pattern 1 (1 of 3 cut)"), spacing 0.000001
+Linear Pattern 1: 3 of Hole 1 along the cylinder axis, 4.123457 mm apart => Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 3 of 3 holes cut, row Some("Linear Pattern 1 (3 of 3 cut)"), spacing 4.123457
+
+thread 'refresh::tests::bar_answers::support::nonzero_spacing_receipt' (252046628) panicked at app/src/refresh/tests/bar_answers/support.rs:127:5:
+Linear Pattern 1: 3 of Box 1 along X, 4.123457 mm apart: got None, Linear Pattern 1: 3 of Box 1 along X, 4.123 mm apart, Some("Linear Pattern 1"), spacing 4.123457
+Linear Pattern 1: 3 of Box 1 along the picked edge, 4.123457 mm apart: got None, Linear Pattern 1: 3 of Box 1 along the picked edge, 4.123 mm apart, Some("Linear Pattern 1"), spacing 4.123457
+Linear Pattern 1: 3 of Hole 1 along the cylinder axis, 4.123457 mm apart: got Some("Linear Pattern 1: 3 of Hole 1 along the cylinder axis, 4.123 mm apart"), Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 3 of 3 holes cut, Some("Linear Pattern 1 (3 of 3 cut)"), spacing 4.123457
+test refresh::tests::bar_answers::support::nonzero_spacing_receipt ... FAILED
+
+failures:
+
+failures:
+    dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius
+    fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before
+    mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders
+    refresh::tests::bar_answers::support::circular_sweep_beside_its_field
+    refresh::tests::bar_answers::support::nonzero_spacing_receipt
+    refresh::tests::bar_answers::support::rib_thickness_beside_its_field
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 1435 filtered out; finished in 12.76s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -370,7 +370,7 @@
+         if let Some(parts) = &mut pieces {
+             parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+         }
+-        std::borrow::Cow::Owned((join_status(&[&request.wait, &text]), pieces))
++        std::borrow::Cow::Owned((text, pieces))
+     }
+ 
+     /// A status write invalidates the fit. Installing the sketch readout

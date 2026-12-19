@@ -156,13 +156,23 @@ impl Solid {
 }
 
 impl SketchFrame {
-    /// Keep the first face's grid. The other face contributes only its signed height.
+    /// The first check of a proposed pair has no earlier plane to refer to.
+    pub fn midway(self, other: Self) -> Result<Self, BuildError> {
+        self.reference_frame(0., Some(other), "The two plane faces are not parallel.")
+    }
+
+    /// Resolve an existing reference after its supports have moved.
     pub fn reference(self, offset: f64, other: Option<Self>) -> Result<Self, BuildError> {
+        self.reference_frame(offset, other, "The two plane faces are no longer parallel.")
+    }
+
+    /// Keep the first face's grid. The other face contributes only its signed height.
+    fn reference_frame(self, offset: f64, other: Option<Self>, mismatch: &'static str) -> Result<Self, BuildError> {
         let (u, v, n) = self.axes();
         let distance = if let Some(other) = other {
             let (_, _, nn) = other.axes();
             if dot(n, nn).abs() < 1. - 1e-8 {
-                return Err(BuildError::new("The two plane faces are no longer parallel."));
+                return Err(BuildError::new(mismatch));
             }
             dot(n, sub(other.position, self.position)) * 0.5
         } else { offset };
@@ -235,7 +245,8 @@ impl Mesh {
     /// A sketch only consumes a plane. A stored piece may now be the single
     /// undivided face of the same generator (including its outline and copy).
     pub(crate) fn sketch_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
-        self.face_index(name, "Sketch face", "The saved pick needs a replacement.").or_else(|reason| {
+        let name = self.resolve_saved_pick(name);
+        self.face_index(&name, "Sketch face", "The saved pick needs a replacement.").or_else(|reason| {
             if !self.exact || name.ends.is_empty() { return Err(reason); }
             let mut same = self.face_names.iter().enumerate().filter_map(|(i, n)| {
                 let n = n.as_ref()?;
@@ -267,6 +278,7 @@ impl Mesh {
         plane: Plane,
         preview_normal: Option<P3>,
     ) -> Result<SketchFrame, BuildError> {
+        let name = self.resolve_saved_pick(name);
         let missing = || BuildError::stale_pick(format!("{} is gone. Pick a flat face.", name.description));
         let owner = name.faces.first().ok_or_else(missing)?.item;
         let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
@@ -275,7 +287,7 @@ impl Mesh {
         // A named piece can be the entire surface again. Unqualified surfaces
         // must agree in both orientation and height before they supply a plane.
         let piece = if self.exact && !name.ends.is_empty() {
-            Some(self.sketch_face_index(name)?)
+            Some(self.sketch_face_index(&name)?)
         } else { None };
         let mut support = None;
         for (i, face) in self.face_info.iter().enumerate() {
@@ -338,6 +350,7 @@ impl Solid {
     /// original cap. A changed line or another island can be parallel to the missing side.
     pub(crate) fn preview_plane_normal(&self, name: &PickName) -> Option<P3> {
         let [face] = name.faces.as_slice() else { return None };
+        let face = face.without_absent_originals(&|id| self.has_origin_item(id));
         let mut source = self;
         let mut owner = None;
         let mut pose = ([0.; 3], [0.; 3]);
@@ -398,4 +411,16 @@ impl Solid {
         let m = crate::placement_matrix([0.; 3], pose.1);
         Some(m.map(|r| dot([r[0], r[1], r[2]], normal)))
     }
+}
+
+#[test]
+fn only_an_existing_midplane_can_lose_parallelism() {
+    let a = SketchFrame { plane: Plane::Xy, position: [0.; 3], rotation: [0.; 3] };
+    let b = SketchFrame { position: [0., 0., 8.], ..a };
+    let mid = a.midway(b).unwrap();
+    assert_eq!(mid.position, [0., 0., 4.]);
+    assert_eq!(a.reference(0., Some(b)).unwrap().position, mid.position);
+    let turned = SketchFrame { plane: Plane::Xz, ..b };
+    assert_eq!(a.midway(turned).unwrap_err().message, "The two plane faces are not parallel.");
+    assert_eq!(a.reference(0., Some(turned)).unwrap_err().message, "The two plane faces are no longer parallel.");
 }

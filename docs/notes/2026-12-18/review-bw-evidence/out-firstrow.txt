@@ -1,0 +1,115 @@
+cargo test --release --offline -p solid --bin solid -- every_end_as_shown bar_fit:: endings:: --nocapture
+Fri Dec 18 17:22:04 PST 2026
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-bw/copy/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.00s
+     Running unittests src/main.rs (target/release/build/solid/9bf87cf74a897593/out/solid-9bf87cf74a897593)
+
+running 19 tests
+reply kinds [Model(Display), Model(Nested), Model(History), File("Save"), File("Open"), File("Import"), Rebuild("Rebuild"), Rebuild("RebuildSelected"), Writer("status"), Writer("field_answer"), Writer("cue_status"), Writer("replace_receipt"), Writer("hole_status_ready"), Writer("receipt"), Writer("build_status"), Writer("show_edit_status"), Writer("compose_status"), Writer("show_status"), Writer("show_status_keeping")]
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 3
+test refresh::tests::bar_fit::a_panel_sentence_of_more_than_two_lines_is_shown_whole ... ok
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 210 chars, 2 lines at 1320: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit step0 181 483 Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled
+BS fit step0 181 600 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit step0 181 760 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit step0 181 1000 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit step0 181 1320 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit next0 181 483 Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled
+BS fit next0 181 600 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit next0 181 760 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit next0 181 1000 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+BS fit next0 181 1320 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit Sketch cancelled
+[bar-longest] 233 chars, 2 lines at 1320: Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit step0 204 483 Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled
+BS fit step0 204 600 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit step0 204 760 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit step0 204 1000 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit step0 204 1320 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/step0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit next0 204 483 Saved /private/tmp/claude-501/s…/part.solid. Edit Sketch cancelled
+BS fit next0 204 600 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit next0 204 760 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit next0 204 1000 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+BS fit next0 204 1320 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement/part.solid. Edit Sketch cancelled
+test editor_entry::tests::endings::reviewers_paths_as_shown ... ok
+test refresh::tests::bar_fit::a_prompt_of_more_than_three_lines_keeps_its_beginning_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_receipt_of_more_than_three_lines_keeps_its_first_words_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_tree_caption_of_forty_letters_ends_with_an_ellipsis_on_its_one_line ... ok
+test refresh::tests::bar_fit::every_kind_of_status_takes_at_most_three_lines_at_every_width ... ok
+test refresh::tests::bar_fit::readout::dragging_the_constrained_corner_keeps_the_canvas_in_place ... ok
+first draw: 9 cells, 0 failed
+test refresh::tests::bar_fit::readout::first_draw_keeps_numbers_whole ... ok
+readout digits 9 cells, 0 failed
+test refresh::tests::bar_fit::readout::the_ellipsis_cannot_turn_fourteen_into_one ... ok
+[bar-longest] 317 chars, 3 lines at 1320: Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting: 1 closed outline. Extrude makes a body from it
+test refresh::tests::bar_fit::the_637_characters_take_three_lines_at_900_wide ... ok
+test refresh::tests::bar_fit::the_bar_leaves_out_whole_rows_pieces_and_never_cuts_inside_one ... ok
+test refresh::tests::bar_fit::the_hint_takes_what_the_status_leaves_of_the_bars_line ... ok
+readout fit 132 cells, 0 failed
+test refresh::tests::bar_fit::readout::finish_and_face_answer_share_at_most_three_rows ... ok
+[bar-longest] 503 chars, 4 lines at 1320: Count 9. Linear Pattern 1: 4 of 9 holes cut. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 7 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 8 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 9 lands off the part and removes nothing: check the pattern's spacing, count or plane
+[bar-longest] 512 chars, 4 lines at 1320: Selected Plane 1. Linear Pattern 1: 4 of 9 holes cut. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 7 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 8 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 9 lands off the part and removes nothing: check the pattern's spacing, count or plane
+test refresh::tests::bar_fit::the_linear_pattern_after_count_9_gives_its_notice_as_a_rows_piece_at_900 ... ok
+E replies 190, 0 red
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... ok
+test refresh::tests::bar_fit::the_status_keeps_grouped_numbers_whole ... ok
+E fit 1495 from 190, 8 red
+
+thread 'editor_entry::tests::endings::every_end_as_shown' (287755316) panicked at app/src/editor_entry/tests/endings.rs:343:5:
+483 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+600 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+760 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+1000 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+483 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+600 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+760 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+1000 118 "Edit Sketch cancelled" got "Edit Sketch cancelled. There is more: select a marked row in the tree to read it"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test editor_entry::tests::endings::every_end_as_shown ... FAILED
+test refresh::tests::bar_fit::the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails ... ok
+[bar-longest] 641 chars, 5 lines at 1320: Selected Sketch 4. The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. Union 1: The bodies do not touch. Mirror 1: The repeated feature leaves pieces that do not touch. Fillet 1: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now
+test refresh::tests::bar_fit::the_reversed_brackets_sketch_4_gives_its_notice_as_a_rows_piece_at_900 ... ok
+
+failures:
+
+failures:
+    editor_entry::tests::endings::every_end_as_shown
+
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 1443 filtered out; finished in 35.71s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+Fri Dec 18 17:22:51 PST 2026
+exit 101 seconds 47

@@ -1,0 +1,63 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.10s
+     Running unittests src/main.rs (target/release/build/solid/a90f96128f82fbaf/out/solid-a90f96128f82fbaf)
+
+running 1 test
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 23 chars, 1 lines at 1320: Position X 14.123457 mm
+[bar-longest] 95 chars, 1 lines at 1320: Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-bt-field-events-56550-0/bt-0.solid
+BT paste 14.12345678 saved 14.12345678
+BT cut 2.123457 saved 2.123457
+BT compose 2.123457 saved 2.123457
+BT escape 2.123457 saved 2.123456789
+BT samepaste 2.123457 saved 2.123457
+BT samereturn 2.123457 saved 2.123457
+BT rangereplace 2.123455 saved 2.123455
+test refresh::tests::field_numbers::intent::review_bt_clipboard_and_composition ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1446 filtered out; finished in 0.64s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/817992eb0541d37b/out/sketch_latency-817992eb0541d37b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/c946981b2d3bf153/out/sketch_parity-c946981b2d3bf153)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/c826218506891f57/out/step_exchange-c826218506891f57)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

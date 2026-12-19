@@ -1,0 +1,13 @@
+diff --git a/app/src/deferred_input.rs b/app/src/deferred_input.rs
+index 9b72d24b..ae62106b 100644
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -675,7 +675,7 @@ impl App {
+             // that click. Neither is a new input at the back of the queue.
+             Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus)
+                 && !self.waiting_for_ask()
+-                && !(self.deferred_input.settling_focus && self.ask().is_some()) => {
++                 => {
+                 // The platform applied the focus move already. Reapply it at this
+                 // position in the input sequence after earlier picks and Returns.
+                 self.hold_input(After::Focus(self.deferred_focus(cx, focus.focus)));

@@ -1,0 +1,51 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.69s
+     Running unittests src/main.rs (target/release/build/solid/a90f96128f82fbaf/out/solid-a90f96128f82fbaf)
+
+running 1 test
+0.000001 circle refused: The outline encloses no usable area
+0.0000009 circle refused: The outline encloses no usable area
+picked fields: 18 cells, 4 faults
+
+thread 'dimensions::tests::picked_point_and_circle_repeat_their_editable_numbers' (265428876) panicked at app/src/dimensions/tests.rs:1879:5:
+1in/3 field 8.466667: Point 1 at (8.467, -20)
+1rad field 57.29578: Point 1 at (57.296, -20)
+12.3456789 field 12.345679: Point 1 at (12.346, -20)
+2.123456789 field 2.123457: Point 1 at (2.123, -20)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::tests::picked_point_and_circle_repeat_their_editable_numbers ... FAILED
+
+failures:
+
+failures:
+    dimensions::tests::picked_point_and_circle_repeat_their_editable_numbers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1445 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid --bin solid`

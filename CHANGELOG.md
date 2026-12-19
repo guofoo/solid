@@ -97,7 +97,7 @@ says the same where its receipt of the creation had given a run. A radius edited
 afterwards that makes the feature fail gets the failure's own words on the bar
 (the width there and the radius it would need), and no run.
 
-**Where to read the rest of the status** (decision N-355)
+**Where to read the rest of the status** (decisions N-355, N-450)
 
 When the status bar runs out of room, it tells you which notices you can read
 in Properties and when to select another marked row in the tree. A Union of
@@ -113,14 +113,74 @@ A new Fillet or Chamfer gives its name once. At 760 points wide, the Chamfer
 on the part with three failed Fillets now leaves room to say what happened
 to all three.
 
+Sketch on Face now tells you what you picked. For example, if you click
+the wall of a cylinder, the bar says it is curved and asks for a flat face
+or a plane. You get the same explanation if you select the wall first.
+If a part changes while Solid rebuilds it, the bar asks you to pick again.
+If you need to show the part or roll forward, the bar tells you to
+press Sketch on Face again afterward.
+If a plane has lost its reference, the bar points you to Use Pick.
+A failed build still leaves the next pick on the bar. Long names give
+way in the middle so you can read the whole instruction.
+
+When a notice won’t fit and its row belongs to a hidden part, the bar names
+the part to show before you select the row. It also tells you when to leave
+a tool or read a notice already in Properties.
+
+Loft asks for the first section until you have picked one. Plane says two
+faces are not parallel when you first pick them.
+
+Fields show up to six decimal places. Type the displayed number over
+itself and press Return, Tab or click away to replace the more precise
+value with the number you typed. If you undo the typing in the field
+or erase what you added to get back to the original text, the stored
+value stays as it was, as long as you have not left the field in
+between. Backspace at the start and Delete at the end with nothing
+selected leave it alone too. Escape cancels the edit.
+A Hole on a cylinder stores From end and Angle to six decimal places.
+
+The bar gives the same spacing as the Linear Pattern field, even at
+0.000001 mm. Point coordinates and circle diameters in Properties agree
+with their fields. Measurements use three decimal places, or up to six
+when three would hide a small difference. Values smaller than 0.000001
+in either direction appear as zero.
+
+When a Circular Pattern reads 360 degrees, its creation and angle
+messages, tree caption and Properties say whether the copies run
+around a full circle or the sweep stops short with the last copy at
+its end. The bar shortens long names to make room for those words.
+The fields’ answers also distinguish full and partial turns, small
+drafts and cone shapes when rounding hides the difference.
+
 **Still open**
 
+- Directions shorten long names in the middle. Two hidden parts with
+  names alike at both ends can read alike there. Widen the tree to
+  read the full names before showing a part.
+- A Revolve Cut’s creation message can say “Cut 1 cuts 360 degrees
+  about Horizontal axis” without saying whether the turn is full.
+  A refused value can say “it stays 10” without saying which shape
+  that rounded number represents.
+- Bore spacings of 0.0001496 and 0.0001504 mm both read 0.00015 mm.
+  Check the count and notice to see how many holes were cut.
+- At the minimum width of 483 points, with two parts hidden and a
+  56-character part name, the last line can cut off the directions for
+  reading the remaining notices.
+- Hiding a part can make its notice disappear from the bar.
+- The bar can say “That face of Cone 1 is curved” until the exact
+  face name arrives.
+- If you select a failed Chamfer while Solid is rebuilding its inputs,
+  the bar can keep saying “Checking the input to Chamfer 1” after Properties
+  shows the failure. Select the row again to update the bar.
 - When you leave a sketch by starting a feature such as Extrude, the bar
   gives the feature’s instructions. Select the sketch to read its remaining
   degrees of freedom in Properties.
-- A marked row of a hidden part cannot be selected. Where the bar says to
-  select another marked row and that row's part is hidden, show the part
-  first. v0.34.5 does the same (review BL, decision N-369).
+- If you press Return for a 5.5 mm Fillet beside a 5 mm face, Solid refuses
+  the Fillet, puts the tool down and drops the edge. Pick the edge again
+  to try a smaller radius. Other refused features can also lose their picks.
+- Extrude on overlapping outlines and Hole at a sketch point off the part
+  can add a row that immediately fails. This happens whether you pick the
+  sketch point before or after pressing Hole. Undo removes the new row.
 - The edges of the run are not lit in the view before Return; only the picks are.
 - A feature put in earlier in the tree can make a later Fillet or Chamfer run
   further when the part is built again, and nothing says that it changed. Under
@@ -132,6 +192,19 @@ to all three.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
+- A field’s own Undo (Cmd-Z in the field) used after you have left the
+  field once brings back the rounded text the field showed before, and
+  leaving the field again writes it. A Circular Pattern’s Angle of
+  359.9999996, changed to 11 and undone that way, is saved as 360 and
+  the pattern closes: the reviewers’ part goes from 48000 to 72000 mm³.
+  The bar says “(full circle)” when it happens.
+- Messages about creating a feature shorten names to their first 14 and
+  last 6 characters even when the whole name would fit, and the cut can
+  fall inside an emoji.
+
+**Later**
+
+- Choose how many decimal places Solid displays.
 
 **Typing a size in a sketch keeps its constraints** (`rectsize1`, decisions N-352, N-358)
 
@@ -301,14 +374,35 @@ whatever another button does.
 - Section, and the Mirror, Plane and Delete questions, still bring a bar of their
   own under the toolbars and move the view down by its rows, as before.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343, N-348, N-360)
+**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403, N-414, N-429, N-452)
 
-When a sketch follows edges of the part and you open Edit Sketch right after opening the
-file or changing the part, the sketch is checked against the part first. The toolbar's hint
-says “Checking support edges” and Properties says “updating...” in place of figures. An input
-that would change the sketch during the check is refused whole, with “Checking support edges:
-the sketch can be changed when they are checked”, and the same input after the check does what
-it does when you wait. This holds in these cases, on the reviewers' part:
+Press Edit Sketch as soon as you open a file or change a part. If the sketch needs its
+edges checked, you stay in the part and the bar names the sketch. You can still turn the
+part, zoom or save. Pressing Edit Sketch again asks just once. Escape cancels. Selecting
+something else, changing the part, switching tools or opening another file ends the
+request. Edit points on a Hole waits the same way.
+
+The bar says which sketch is waiting until the wait ends. Start another tool and
+the bar tells you what to do with it and why Edit Sketch was cancelled. Escape
+closes a menu first, then puts back any text you were changing. Each takes one
+press. With neither in the way, Escape cancels Edit Sketch. If you're saving,
+the save goes ahead. The bar says “Edit Sketch cancelled” beside the save result
+or a message about the build, until your next action. In a narrow window a long
+path shortens in the middle so you can still read the file name and the cancellation.
+
+The sketch opens when its answer is ready and you've finished what you were doing.
+If a feature failed and the part was rebuilt without it, the sketch checks the
+edges of that rebuilt part, even if you cancelled Edit Sketch and asked again
+after the rebuild. A click you started in the part belongs to the part.
+The first click after entering or leaving a sketch always starts fresh. If the
+rows move under the pointer, a second click on another row selects it once.
+Double-click the same row or name to edit it. On the reviewers' part the first distance is 22.5 mm, the diameter across the
+centreline is 75 mm and releasing the reference leaves a solid of 3600 mm³.
+
+Inside a sketch an Undo or Redo can still start another check. While that check runs,
+the toolbar says “Checking support edges” and Properties says “updating...” in place of
+figures. An input that would change the sketch is refused with “Checking support edges:
+the sketch can be changed when they are checked”. The following checks cover that wait.
 
 - A pick that a relation is waiting for. Horizontal waiting, Line 7 clicked during the check
   and Line 10 after it makes Line 10 alone horizontal, as waiting does (an earlier build of
@@ -343,12 +437,31 @@ so Edit Sketch on it changes nothing and says “Roll forward to change Sketch 3
 edges are checked when it is built”. On v0.34.5 a distance added there took the file's place
 for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
 
-This way of waiting, which refuses input while the check runs, is being replaced: the next
-design opens the sketch for editing only once the check has answered (decision N-373). Until
-then the gaps below stay as they are.
-
 **Still open in Edit Sketch while the part's edges are being checked**
 
+- If a feature anywhere in the file has failed and was left out, the first Edit Sketch
+  on a sketch that follows edges checks those edges once more than it needs to, also
+  when the failed feature is on another body. The bar says “Checking support edges”
+  for a moment and the sketch then opens as usual. It happens once per sketch after
+  opening the file, and once more after a later failure. What is saved is right.
+- In a narrow window, when a save to another path fails while Edit Sketch is being
+  cancelled, the bar says that it could not save and where, but the reason can be cut
+  short (“Permission…”). A failed Save of the open file keeps its reason at every
+  width. (Seen with a made reply; Save As itself was not pressed.)
+- In a narrow window, when a sketch's own notice is all the bar has to say beside
+  “Edit Sketch cancelled”, the notice is cut short and the bar does not add “The rest
+  is in Properties”. The whole notice is in Properties.
+- A long name or path shortened in its middle can be cut inside an emoji or an
+  accented letter.
+- After a Fillet on one named edge or a Shell fails and the part is rebuilt
+  without it, Release Reference can say “The edit changed more than this sketch,
+  and was not made”. Nothing changes and the reference stays. Changing the part's
+  size first lets you release the reference.
+
+- If the worker checking the edges stops, Edit Sketch can keep waiting in the part.
+  Escape cancels the request. There is no Retry button.
+- Once inside, Undo and Redo still make a sketch that follows edges wait, even if you
+  changed only the sketch. While it waits, inputs that would change it are still refused.
 - A click or a key that is refused during the check can change which later click counts as
   a double click. With Dimension in hand, a dimension's Value box can open on a single click
   after the check, or need one click more than usual. Nothing is written until you type into
@@ -356,8 +469,6 @@ then the gaps below stay as they are.
 - Text put into a field by an accessibility "set value" (or the remote control's `ui type`)
   just after Undo, while Undo still has the focus, can be replaced by the old value when the
   check answers. Typing at the keyboard keeps it; read the field back before you press Return.
-- Every Undo and Redo in a sketch that follows the part's edges makes it wait for the check
-  again, also when only the sketch was edited.
 - A text written into a second field by the remote control's `ui type` while a value is in
   hand shows until the panel is refreshed; the value in hand stays and is taken after the
   check. A click or Tab into that field does not do it.
@@ -522,6 +633,29 @@ two flat end faces are its section caps, as before.
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
+
+**Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
+
+Removing or suppressing a Linear Pattern, a Circular Pattern or a Mirror no longer breaks a
+feature built on the original (rather than on a copy): a Chamfer, a Fillet, a sketch on a
+face and its projected edges, a Hole (flat, positioned from two edges, or on a cylinder),
+a Shell, an Extrude Up to Face, a reference Plane, or a second pattern or mirror on the
+original stays on the same face or edge and builds to the original's volume. Removing the
+outer repeat of a chained repeat (such as a Mirror of a Pattern) keeps features on the
+inner repeat's original and copies intact.
+
+Delete no longer asks whether to remove rows whose only picks are on the original; it takes
+the pattern or mirror directly, and still asks when a later row depends on a copy, naming
+only what is on copies. A part saved broken by an earlier build after removing a repeat
+alone builds again when opened, and Undo and Redo restore both states cleanly.
+
+**Still open** (features on the original)
+
+- Inserting a pattern or a mirror before a feature already made on its original still breaks
+  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
+  pick, which is not matched while the repeat is present).
+- A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
+  switched off, with its saved-pick notice.
 
 ## v0.34.5: repairs (2026-12-14)
 

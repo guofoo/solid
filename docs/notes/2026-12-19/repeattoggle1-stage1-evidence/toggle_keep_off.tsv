@@ -1,0 +1,30 @@
+stock	whole_body	plane_mode	kind	pre_insert_orig_pick	keep_off_copy_pick	copy_has_inst1	distinguishable	copy_survives_keep_on	copy_stays_on_copy	keep_on_err
+Boss	false	disjoint_xz0	MirroredFace	4:top[4:outline 2]	4:top[4:outline 2,6:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Boss	false	disjoint_xz0	MirroredEdge	4:side#c2|4:top[4:outline 2]	4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1]	true	true	true	true	
+Boss	false	disjoint_xz0	RestOfBodyFace	2:top[2:outline 1]	2:top[2:outline 1]	false	n/a_unrepeated	true	n/a	
+Boss	false	cutting_yz_m17	MirroredFace	4:top[4:outline 2]	4:top[4:outline 2,6:instance 1]	true	true	false	false	Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+Boss	false	cutting_yz_m17	MirroredEdge	4:side#c2|4:top[4:outline 2]	4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1]	true	true	false	false	Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+Boss	false	cutting_yz_m17	RestOfBodyFace	2:top[2:outline 1]	2:top[2:outline 1]	false	n/a_unrepeated	true	n/a	
+Boss	true	disjoint_yz60	MirroredFace	4:top[4:outline 2]	4:top[4:outline 2,6:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Boss	true	disjoint_yz60	MirroredEdge	4:side#c2|4:top[4:outline 2]	4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1]	true	true	true	true	
+Boss	true	cutting_yz_m17	MirroredFace	4:top[4:outline 2]	4:top[4:outline 2,6:instance 1]	true	true	false	false	Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+Boss	true	cutting_yz_m17	MirroredEdge	4:side#c2|4:top[4:outline 2]	4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1]	true	true	false	false	Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+Pocket	false	disjoint_xz0	MirroredFace	4:top[4:outline 2]	4:top[4:outline 2,6:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Pocket	false	disjoint_xz0	MirroredEdge	4:side#c2|4:top[4:outline 2]	4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1]	true	true	true	true	
+Pocket	false	disjoint_xz0	RestOfBodyFace	2:top[2:outline 1]	2:top[2:outline 1]	false	n/a_unrepeated	true	n/a	
+Pocket	true	disjoint_yz60	MirroredFace	4:top[4:outline 2]	4:top[4:outline 2,6:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Pocket	true	disjoint_yz60	MirroredEdge	4:side#c2|4:top[4:outline 2]	4:side#c2[6:instance 1]|4:top[4:outline 2,6:instance 1]	true	true	true	true	
+Hole	false	disjoint_xz0	MirroredFace	3:floor	3:floor[4:instance 1]	true	true	true	true	
+Hole	false	disjoint_xz0	MirroredEdge	3:floor|3:wall	3:floor[4:instance 1]|3:wall[4:instance 1]	true	true	true	true	
+Hole	false	disjoint_xz0	RestOfBodyFace	2:top[2:outline 1]	2:top[2:outline 1]	false	n/a_unrepeated	true	n/a	
+Hole	true	disjoint_yz60	MirroredFace	3:floor	3:floor[4:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Hole	true	disjoint_yz60	MirroredEdge	3:floor|3:wall	3:floor[4:instance 1]|3:wall[4:instance 1]	true	true	true	true	
+Rib	false	disjoint_xz0	MirroredFace	4:side#c2	4:side#c2[5:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Rib	false	disjoint_xz0	MirroredEdge	4:side#c2|4:top	4:side#c2[5:instance 1]|4:top[5:instance 1]	true	true	true	true	
+Rib	false	disjoint_xz0	RestOfBodyFace	2:top[2:outline 1]	2:top[2:outline 1]	false	n/a_unrepeated	true	n/a	
+Rib	true	disjoint_yz60	MirroredFace	4:side#c2	4:side#c2[5:instance 1]	true	true	false	false	The hole entry is outside its named face.
+Rib	true	disjoint_yz60	MirroredEdge	4:side#c2|4:top	4:side#c2[5:instance 1]|4:top[5:instance 1]	true	true	true	true	
+WholeBody	true	disjoint_xz0	MirroredFace	2:top[2:outline 1]	2:top[2:outline 1,3:instance 1]	true	true	false	false	The hole entry is outside its named face.
+WholeBody	true	disjoint_xz0	MirroredEdge	2:side#c2|2:top[2:outline 1]	2:side#c2[3:instance 1]|2:top[2:outline 1,3:instance 1]	true	true	true	true	
+WholeBody	true	cutting_yz_m17	MirroredFace	2:top[2:outline 1]	2:top[2:outline 1,3:instance 1]	true	true	false	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+WholeBody	true	cutting_yz_m17	MirroredEdge	2:side#c2|2:top[2:outline 1]	2:side#c2[3:instance 1]|2:top[2:outline 1,3:instance 1]	true	true	false	false	Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.

@@ -1,0 +1,71 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `entry_projection_changed` is never used
+   --> app/src/combine.rs:862:19
+    |
+147 | impl State {
+    | ---------- method in this implementation
+...
+862 |     pub(super) fn entry_projection_changed(&self, id: ItemId) -> bool {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.10s
+     Running unittests src/main.rs (target/release/build/solid/b000f5b085c8ef3a/out/solid-b000f5b085c8ef3a)
+
+running 1 test
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 3
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 3. Esc cancels
+[bar-longest] 108 chars, 1 lines at 1320: Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Edit Sketch cancelled
+[bar-longest] 559 chars, 4 lines at 1320: Fillet 1 failed. The triangle model could not verify the 200 mm fillet. Showing Cut 1. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+prior projection true pending false final true unchecked false
+point Some([-4.9999999999999964, -6.000000000000003]) Pick: click an outline to edit it
+
+thread 'editor_entry::tests::bs_reenter_after_cancelled_recovery' (264956334) panicked at app/src/editor_entry/tests.rs:686:5:
+assertion `left == right` failed
+  left: -4.9999999999999964
+ right: 22.5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test editor_entry::tests::bs_reenter_after_cancelled_recovery ... FAILED
+
+failures:
+
+failures:
+    editor_entry::tests::bs_reenter_after_cancelled_recovery
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1451 filtered out; finished in 1.02s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,24 @@
+START main-named-after pid 88412 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+stock part BAR: Selected Fillet 1. The face of Extrude 1 is 20 mm wide beside this edge, Extrude 1 edge (Line 2 / end). A 200 mm fillet needs 200 mm. Type a smaller radius. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Fillet 1'), ('param0', '200'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Fillet 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['1 closed outline, area 1200 mm2'] ['Replace Reference', 'Release Reference', 'Length 2 = 100 mm (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: The edit changed more than this sketch, and was not made. FIELDS: [('name', 'Sketch 3')]
+RECOVERY main-named-after {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} [[5, 5, 8], [6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0} equal sketch True
+BUILT main-named-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT main-named-after pid 88412 exit 0 gone True
+START main-shell-after pid 88620 width 1320 bin /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/main/target/release
+stock part BAR: Selected Shell 1. A 200 mm wall fills the body along a 100.000 mm span. Press Use Pick, then click the new opening faces. Shift-click to add a reference, then press Return or Use Pick. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow FIELDS: [('name', 'Shell 1'), ('param0', '200'), ('pos_x', '0'), ('pos_y', '0'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+STOCK ['Shell 1 (failed)'] ['100 x 40 x 20 mm, volume 77643.806 mm3']
+asked inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 3')]
+READOUT ['updating...'] ['Replace Reference', 'Release Reference', 'Length 2 = updating... (reference)']
+point2 inside BAR: Selected Point 2 FIELDS: [('name', 'Sketch 3'), ('param0', '22.5'), ('param1', '-6')]
+picked inside BAR: Selected Line 5. Press Delete to remove it FIELDS: [('name', 'Sketch 3')]
+release inside BAR: The edit changed more than this sketch, and was not made. FIELDS: [('name', 'Sketch 3')]
+RECOVERY main-shell-after {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} [[5, 5, 8], [6, 7, 8]] {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0} equal sketch True
+BUILT main-shell-after ['100 x 12 x 3 mm, volume 3600 mm3']
+QUIT main-shell-after pid 88620 exit 0 gone True

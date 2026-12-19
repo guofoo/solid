@@ -1,0 +1,13 @@
+diff --git a/app/src/deferred_input.rs b/app/src/deferred_input.rs
+index 9b72d24b..5b274c2d 100644
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -539,7 +539,7 @@ impl App {
+                     DeferredFocus::Field(_) => Area::Empty,
+                     DeferredFocus::Area(area) => area,
+                 };
+-                if clear || area.is_valid(cx) {
++                if area.is_valid(cx) {
+                     cx.set_key_focus(area);
+                 } else if text_field && !drawing {
+                     self.status(cx, "The focused control changed while solving the sketch");

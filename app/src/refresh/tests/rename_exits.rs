@@ -34,7 +34,7 @@ fn a_rename_through_every_exit_of_the_name_field_says_only_the_rename() {
             app.refresh_panels(cx);
             let name = app.ui.text_input(cx, ids!(name));
             name.set_key_focus(cx);
-            name.set_text(cx, "Corner holes");
+            app.type_into_field(&name, cx, "Corner holes");
             let uid = name.widget_uid();
             crate::tests::status::written();
             match exit {

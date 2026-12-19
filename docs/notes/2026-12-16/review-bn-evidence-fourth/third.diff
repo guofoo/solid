@@ -1,0 +1,1518 @@
+diff --git a/app/src/deferred_input.rs b/app/src/deferred_input.rs
+index 9b72d24b..ec019315 100644
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -99,8 +99,6 @@ fn a_held_rebuild_keeps_its_part_when_an_earlier_pick_changes_properties() {
+ pub(super) enum DeferredFocus {
+     Field(LiveId),
+     Viewport,
+-    Control(WidgetRef),
+-    Clear,
+     Area(Area),
+ }
+ 
+@@ -522,10 +520,7 @@ impl App {
+             }
+             After::Focus(target) => {
+                 let text_field = matches!(target, DeferredFocus::Field(_));
+-                let clear = matches!(target, DeferredFocus::Clear);
+                 let area = match target {
+-                    DeferredFocus::Clear => Area::Empty,
+-                    DeferredFocus::Control(widget) => widget.area(),
+                     DeferredFocus::Viewport => self.ui.widget(cx, ids!(viewport)).area(),
+                     DeferredFocus::Field(key)
+                         if self
+@@ -539,7 +534,7 @@ impl App {
+                     DeferredFocus::Field(_) => Area::Empty,
+                     DeferredFocus::Area(area) => area,
+                 };
+-                if clear || area.is_valid(cx) {
++                if area.is_valid(cx) {
+                     cx.set_key_focus(area);
+                 } else if text_field && !drawing {
+                     self.status(cx, "The focused control changed while solving the sketch");
+@@ -670,12 +665,7 @@ impl App {
+                     After::Event(Event::A11yAction(action))
+                 }
+             }
+-            // An ask's press already owns its focus move. The frame that
+-            // focuses a newly opened Value during replay also belongs to
+-            // that click. Neither is a new input at the back of the queue.
+-            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus)
+-                && !self.waiting_for_ask()
+-                && !(self.deferred_input.settling_focus && self.ask().is_some()) => {
++            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus) => {
+                 // The platform applied the focus move already. Reapply it at this
+                 // position in the input sequence after earlier picks and Returns.
+                 self.hold_input(After::Focus(self.deferred_focus(cx, focus.focus)));
+@@ -743,47 +733,6 @@ impl App {
+         true
+     }
+ 
+-    fn waiting_for_ask(&self) -> bool {
+-        self.dimension_edit.as_ref().is_some_and(|edit| edit.ask.is_some())
+-    }
+-
+-    // N-408. A press can take focus even when Makepad reports no change
+-    // (the canvas already has it), or a programmatic one (the viewport
+-    // uses set_key_focus). Record the widget's choice before its actions.
+-    // On replay ResumeInput delivers the real blur before the pick.
+-    pub(super) fn hold_press_focus(&mut self, cx: &Cx, event: &Event) {
+-        if !self.waiting_for_ask() { return; }
+-        let at = match event {
+-            Event::MouseDown(m) => Some(m.abs),
+-            Event::MouseUp(_) => None,
+-            Event::TouchUpdate(t) => {
+-                let Some(p) = t.touches.iter().find(|p| matches!(p.state, TouchState::Start | TouchState::Stop)) else { return };
+-                (p.state == TouchState::Start).then_some(p.abs)
+-            }
+-            _ => return,
+-        };
+-        let area = cx.next_key_focus();
+-        // Save, for example, leaves focus alone so it can take the field
+-        // itself. Only repeat unchanged focus for a press on its owner.
+-        if area == cx.key_focus() && !at.is_some_and(|p| area.rect(cx).contains(p)) { return; }
+-        let mut target = self.deferred_focus(cx, area);
+-        if area.is_empty() {
+-            target = DeferredFocus::Clear;
+-        } else if matches!(target, DeferredFocus::Area(_)) {
+-            // A queued placement redraws before keys or clicks resume.
+-            // Keep the control, not the draw area from the previous frame.
+-            let point = area.rect(cx).center();
+-            for path in layout::WRAPPING_BARS {
+-                let bar = self.ui.widget(cx, path);
+-                if !bar.area().rect(cx).contains(point) { continue; }
+-                bar.find_widgets_from_point(cx, point, &mut |w| {
+-                    if w.area() == area { target = DeferredFocus::Control(w.clone()); }
+-                });
+-            }
+-        }
+-        self.hold_input(After::Focus(target));
+-    }
+-
+     fn deferred_focus(&self, cx: &Cx, area: Area) -> DeferredFocus {
+         if self.ui.widget(cx, ids!(viewport)).area() == area {
+             return DeferredFocus::Viewport;
+diff --git a/app/src/dimensions/ask.rs b/app/src/dimensions/ask.rs
+index af77bf17..9af4b2fb 100644
+--- a/app/src/dimensions/ask.rs
++++ b/app/src/dimensions/ask.rs
+@@ -94,7 +94,7 @@ thread_local! {
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub(crate) enum Waiting {
+     Answer(Ask, Source),
+-    Said,
++    Said(Ask),
+ }
+ 
+ /// What a click elsewhere took from the ask, said at the head of the click's own answer.
+@@ -382,7 +382,7 @@ impl App {
+             FieldExit::Return(_) => Some(Waiting::Answer(ask, source)),
+             FieldExit::Blur(_) => {
+                 self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
+-                Some(Waiting::Said)
++                Some(Waiting::Said(ask))
+             }
+             FieldExit::Escape => None,
+         }
+@@ -402,9 +402,10 @@ impl App {
+                     self.retry_ask(cx, source, text);
+                 }
+             }
+-            // The click already ended the ask. Properties has refreshed
+-            // from the document. Only the receipt belongs to this reply.
+-            Waiting::Said => self.ask_said = Some(Said::new(message)),
++            Waiting::Said(ask) => {
++                self.ask_said = Some(Said::new(message));
++                self.show_stored(cx, ask);
++            }
+         }
+     }
+ 
+@@ -470,7 +471,7 @@ impl App {
+ 
+     /// The keys of an ask and of a reference dimension, as the window gets them and before the
+     /// drawing's keys: Tab in Value takes the text as Return does (law 3); Escape with the focus
+-    /// on the canvas ends the ask (law 4); a value begun on the canvas while the ask is open goes to
++    /// on the canvas ends the ask (law 4); digits typed on the canvas while the ask is open go to
+     /// Value, and Size shows them (laws 2 and B); digits or Return on the canvas after a reference
+     /// dimension say that it measures the part (law 7). A key ends the words a click took (law 5).
+     /// True when taken.
+@@ -491,13 +492,8 @@ impl App {
+         match event {
+             Event::KeyDown(k) if k.key_code == KeyCode::Tab && !k.modifiers.shift && matches!(source, Some(Source::Value | Source::Size)) => self.ask_take(cx),
+             Event::KeyDown(k) if k.key_code == KeyCode::Escape && canvas => self.ask_kept(cx),
+-            // N-408. While the label asks, plain A has no drawing to
+-            // extend with an arc. Leave the selection for the next digit.
+-            Event::KeyDown(k) if canvas && field.is_some() && k.key_code == KeyCode::KeyA
+-                && !k.modifiers.logo && !k.modifiers.control && !k.modifiers.alt => true,
+-            Event::TextInput(t) if canvas && field.is_none() && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => self.reference_key(cx),
+-            Event::TextInput(t) if canvas && t.input.starts_with(crate::field_number::starts_value) => {
+-                let Some((_, key)) = field else { return false };
++            Event::TextInput(t) if canvas && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => {
++                let Some((_, key)) = field else { return self.reference_key(cx) };
+                 let input = self.ui.text_input(cx, &[key]);
+                 input.set_text(cx, &t.input);
+                 self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, &t.input);
+diff --git a/app/src/dimensions/ask_ends.rs b/app/src/dimensions/ask_ends.rs
+index 16d772e8..baa7a330 100644
+--- a/app/src/dimensions/ask_ends.rs
++++ b/app/src/dimensions/ask_ends.rs
+@@ -852,5 +852,3 @@ fn review_bn_law_5_a_click_on_another_label_takes_the_text_and_selects_it() {
+         );
+     }
+ }
+-
+-mod wait;
+diff --git a/app/src/dimensions/ask_ends/product.rs b/app/src/dimensions/ask_ends/product.rs
+index df7a838a..c0484084 100644
+--- a/app/src/dimensions/ask_ends/product.rs
++++ b/app/src/dimensions/ask_ends/product.rs
+@@ -16,19 +16,7 @@ fn specimen(worker: bool, blocked: bool) -> Made {
+         doc.sketch_constrain_many(s, &[c]).unwrap();
+     }
+     if worker {
+-        // Keep the label clear of the line even at Fit on the larger sketch.
+-        let mut i = 0;
+-        while !crate::dimension_edit::large(crate::features::sketch(&doc, s).unwrap()) {
+-            doc.sketch_add(
+-                s,
+-                Outline::Circle {
+-                    center: [-36. + 3. * f64::from(i % 9), -36. + 3. * f64::from(i / 9)],
+-                    radius: 1.,
+-                },
+-            )
+-            .unwrap();
+-            i += 1;
+-        }
++        fill_to_worker(&mut doc, s);
+     }
+     Made {
+         json: doc.to_json(),
+@@ -55,6 +43,10 @@ fn open_specimen(m: &Made, blocked: bool, standing: bool) -> Win {
+     w
+ }
+ // N-405. Each receipt, independently of the implementation, on the same two sketches.
++// A digit on the canvas goes to Value. A minus or a letter does not start an edit there.
++// With a standing draft, leaving the fields for the canvas takes it (law 5), so there
++// is no such open ask. These are the only skipped combinations.
++
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ enum SendBy {
+     Return,
+@@ -165,17 +157,6 @@ fn state(path: Path, blocked: bool) -> &'static str {
+ // origin below 20 is possible. Its tip starts at (20,37), sqrt(1769) mm.
+ fn receipt(text: &str) -> (f64, &'static str, &'static str) {
+     match text {
+-       "3" | " 3" | "+3" | "(3)" | "03" => (3.,"3","Length 1 = 3 mm"),
+-       ".3" | ",3" => (0.3,"0.3","Length 1 = 0.3 mm"),
+-       "13" => (13.,"13","Length 1 = 13 mm"),
+-       "23" => (23.,"23","Length 1 = 23 mm"),
+-       "33" => (33.,"33","Length 1 = 33 mm"),
+-       "43" => (43.,"43","Length 1 = 43 mm"),
+-       "53" => (53.,"53","Length 1 = 53 mm"),
+-       "63" => (63.,"63","Length 1 = 63 mm"),
+-       "73" => (73.,"73","Length 1 = 73 mm"),
+-       "83" => (83.,"83","Length 1 = 83 mm"),
+-       "93" => (93.,"93","Length 1 = 93 mm"),
+        "14"=>(14.,"14","Length 1 = 14 mm"),
+        "18"=>(18.,"18","Length 1 = 18 mm"),
+        "0"=>(10.,"10","Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = 0 mm"),
+@@ -188,16 +169,13 @@ fn receipt(text: &str) -> (f64, &'static str, &'static str) {
+        _=>unreachable!()
+     }
+ }
+-fn refused(text: &str) -> bool {
+-    matches!(text, "0" | "-3" | "abc" | "1/0" | "12")
+-}
+ fn answer(text: &str, path: Path, by: SendBy, pick: bool) -> String {
+     let (_, stored, words) = receipt(text);
+     let tail=match by{
+         SendBy::Return|SendBy::Tab=>String::new(),
+         SendBy::Click if pick => ". No outline selected".into(),
+         SendBy::Click=>". Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.".into(),
+-        SendBy::Save|SendBy::Shortcut if refused(text)=>format!(". Kept {stored}. Saved <file>"),
++        SendBy::Save|SendBy::Shortcut if text!=stored=>format!(". Kept {stored}. Saved <file>"),
+         SendBy::Save|SendBy::Shortcut=>". Saved <file>".into(),
+         SendBy::Command=>". Close cancelled".into()
+     };
+@@ -263,7 +241,7 @@ fn submit(
+     super::ask::ENDS.with(|v| v.borrow_mut().clear());
+     by.send(w);
+     let (value, stored, _) = receipt(text);
+-    let retry = by.reason() == End::Answered && refused(text);
++    let retry = by.reason() == End::Answered && stored != text;
+     let expected = if retry { vec![] } else { vec![by.reason()] };
+     check(
+         f,
+@@ -313,139 +291,11 @@ fn submit(
+     check(f, "file", disk(w), vec![value]);
+ }
+ 
+-// A selected label in Pick leaves the canvas listening and the ask open.
+-fn label(m: &Made, standing: &str) -> Win {
+-    let mut w = placed_length(m, standing);
+-    w.press_label(2, false);
+-    w
+-}
+-fn placed_length(m: &Made, standing: &str) -> Win {
+-    let mut w = Win::open(m);
+-    w.click([25., 20.], None, false, false);
+-    if !standing.is_empty() {
+-        w.click_size();
+-        w.type_text(standing);
+-    }
+-    w.press(ids!(sketch_dimension));
+-    w.draw();
+-    w
+-}
+-
+-// Letters alone leave the ask untouched. The key or command that follows
+-// acts on the selection, with no edit to send to either solver.
+-fn letters(w: &mut Win, draft: &str, by: SendBy, f: &mut Vec<String>) {
+-    let label = "Length 1 = 10 mm";
+-    check(f, "before", w.value_text().as_deref(), Some("10"));
+-    check(f, "before Size", w.size_text(), draft);
+-    w.worker_seen = 0;
+-    ask::ENDS.with(|e| e.borrow_mut().clear());
+-    by.send(w);
+-    let ends = match by {
+-        SendBy::Save | SendBy::Shortcut => vec![End::TakenBySave],
+-        SendBy::Click => vec![End::Deselected],
+-        SendBy::Return | SendBy::Tab | SendBy::Command => vec![],
+-    };
+-    check(f, "ends", ask::ENDS.with(|e| e.borrow().clone()), ends);
+-    let words = match by {
+-        SendBy::Return => "A line outline needs at least three corners",
+-        SendBy::Tab => label,
+-        SendBy::Click => "No outline selected",
+-        SendBy::Save | SendBy::Shortcut => "Saved <file>",
+-        SendBy::Command => "Close cancelled",
+-    };
+-    check(f, "bar", bar(w), words);
+-    check(f, "focus", w.focus(), "view");
+-    check(
+-        f,
+-        "Value",
+-        w.value_text().as_deref(),
+-        (by != SendBy::Click).then_some("10"),
+-    );
+-    check(
+-        f,
+-        "Size",
+-        w.size_text(),
+-        if matches!(by, SendBy::Return | SendBy::Tab | SendBy::Command) {
+-            draft
+-        } else {
+-            ""
+-        },
+-    );
+-    check(f, "worker", w.worker_seen, 0);
+-    if !by.saves() {
+-        w.save();
+-    }
+-    check(f, "disk", disk(w), vec![10.]);
+-}
+-
+-fn canvas(m: &Made, path: Path, standing: bool, text: &str, by: SendBy) -> Vec<String> {
+-    let mut f = vec![];
+-    let blocked = text == "12";
+-    if standing {
+-        // Type immediately after placement, before the frame giving Value
+-        // the focus. These keys (even letters) belong to the selected Value.
+-        let mut w = Win::open(m);
+-        w.press(ids!(sketch_dimension));
+-        w.click_size();
+-        w.type_text("18");
+-        for p in if blocked {
+-            [[20., 37.], [0., 0.]]
+-        } else {
+-            [[25., 20.], [25., 12.]]
+-        } {
+-            w.click(p, None, false, false);
+-        }
+-        check(&mut f, "awaiting Value", w.app.dimension_value_focus, true);
+-        check(
+-            &mut f,
+-            "standing Value",
+-            w.value_text().as_deref(),
+-            Some("18"),
+-        );
+-        check(&mut f, "standing Size", w.size_text(), "18");
+-        let (name, stored, number) = if blocked {
+-            ("Distance", "42.059482", 42.059482)
+-        } else {
+-            ("Length", "10", 10.)
+-        };
+-        check(&mut f,"opening bar",bar(&w),format!("{name} 1 = {stored} mm. Size has “18”. Press Return to use it, or Escape to keep {stored}. {}",state(path,blocked)));
+-        check(
+-            &mut f,
+-            "stored before frame",
+-            now(&w).into_iter().map(|(_, v)| v).collect::<Vec<_>>(),
+-            vec![number],
+-        );
+-        check(&mut f, "focus at first key", w.focus(), "view");
+-        w.type_text(text);
+-        w.draw();
+-        submit(&mut w, path, Typed::Canvas, text, by, false, &mut f);
+-    } else {
+-        let mut w = if blocked {
+-            let mut w = open_specimen(m, true, false);
+-            opening(&w, path, true, false, &mut f);
+-            w.canvas();
+-            w
+-        } else {
+-            let mut w = placed_length(m, "");
+-            opening(&w, path, false, false, &mut f);
+-            w.press_label(2, false);
+-            w
+-        };
+-        check(&mut f, "canvas", w.focus(), "view");
+-        check(&mut f, "ask", w.app.ask().is_some(), true);
+-        w.type_text(text);
+-        if text == "abc" {
+-            letters(&mut w, "", by, &mut f);
+-        } else {
+-            submit(&mut w, path, Typed::Canvas, text, by, !blocked, &mut f);
+-        }
+-    }
+-    f
+-}
+ #[test]
+ fn every_opening_source_draft_send_and_path() {
+     let mut red = Vec::new();
+     let mut made = 0;
++    let mut omitted = 0;
+     for &path in Path::ALL {
+         let free = specimen(path == Path::Worker, false);
+         let held = specimen(path == Path::Worker, true);
+@@ -453,20 +303,37 @@ fn every_opening_source_draft_send_and_path() {
+             for &source in Typed::ALL {
+                 for text in INPUTS {
+                     for &by in End::ALL.iter().copied().flat_map(sends) {
++                        if source == Typed::Canvas && (standing || matches!(text, "abc" | "-3")) {
++                            omitted += 1;
++                            continue;
++                        }
+                         made += 1;
+                         catch(
+                             format!("{path:?} standing={standing} {source:?} {text} {by:?}"),
+                             &mut red,
+                             || {
+-                                let blocked = text == "12";
+-                                let m = if blocked { &held } else { &free };
+-                                if source == Typed::Canvas {
+-                                    return canvas(m, path, standing, text, by);
+-                                }
+                                 let mut f = vec![];
+-                                let mut w = open_specimen(m, blocked, standing);
++                                let blocked = text == "12";
++                                let mut w = open_specimen(
++                                    if blocked { &held } else { &free },
++                                    blocked,
++                                    standing,
++                                );
+                                 opening(&w, path, blocked, standing, &mut f);
+-                                type_in(&mut w, source, text);
++                                match source {
++                                    Typed::Size => w.click_size(),
++                                    Typed::Value => (),
++                                    Typed::Canvas => {
++                                        w.press(ids!(view_fit));
++                                        let view = w.app.ui.widget(&w.cx, ids!(viewport)).area();
++                                        let blur = w.focus_to(view);
++                                        if !blur.is_empty() {
++                                            w.event(Event::Actions(blur));
++                                        }
++                                        check(&mut f, "canvas before typing", w.focus(), "view");
++                                    }
++                                }
++                                w.type_text(text);
+                                 submit(&mut w, path, source, text, by, false, &mut f);
+                                 f
+                             },
+@@ -476,142 +343,10 @@ fn every_opening_source_draft_send_and_path() {
+             }
+         }
+     }
++    eprintln!("product omitted {omitted} canvas inputs");
+     report("product", made, red);
+ }
+ 
+-// The other reachable order: leaving an unchanged draft takes nothing.
+-// Even a single label click now leaves Size standing and the canvas free.
+-#[test]
+-fn equal_standing_draft() {
+-    let mut red = vec![];
+-    let mut made = 0;
+-    for &path in Path::ALL {
+-        let free = specimen(path == Path::Worker, false);
+-        let held = specimen(path == Path::Worker, true);
+-        for text in INPUTS {
+-            for &by in End::ALL.iter().copied().flat_map(sends) {
+-                made += 1;
+-                catch(format!("{path:?} {text} {by:?}"), &mut red, || {
+-                    let mut f = vec![];
+-                    let blocked = text == "12";
+-                    let mut w = if blocked {
+-                        let mut w = Win::open(&held);
+-                        w.press(ids!(sketch_dimension));
+-                        w.click_size();
+-                        w.type_text("42.059482");
+-                        w.click([20., 37.], None, false, false);
+-                        w.click([0., 0.], None, false, false);
+-                        w.draw();
+-                        w.canvas();
+-                        w
+-                    } else {
+-                        label(&free, "10")
+-                    };
+-                    let stored = if blocked { "42.059482" } else { "10" };
+-                    check(&mut f, "standing Size", w.size_text(), stored);
+-                    check(
+-                        &mut f,
+-                        "standing Value",
+-                        w.value_text().as_deref(),
+-                        Some(stored),
+-                    );
+-                    check(&mut f, "canvas", w.focus(), "view");
+-                    check(&mut f, "ask", w.app.ask().is_some(), true);
+-                    w.type_text(text);
+-                    if text == "abc" {
+-                        letters(&mut w, stored, by, &mut f);
+-                    } else {
+-                        submit(&mut w, path, Typed::Canvas, text, by, !blocked, &mut f);
+-                    }
+-                    f
+-                });
+-            }
+-        }
+-    }
+-    report("equal draft", made, red);
+-}
+-
+-#[test]
+-fn printable_starters() {
+-    use crate::field_number::{read_value, Quantity};
+-    let m = specimen(false, false);
+-    let mut red = vec![];
+-    for c in ' '..='~' {
+-        let mut w = label(&m, "");
+-        let event = Event::TextInput(TextInputEvent {
+-            input: c.to_string(),
+-            ..Default::default()
+-        });
+-        let took = w.app.ask_window_event(&mut w.cx, &event);
+-        let reads = ["3", "3)"]
+-            .iter()
+-            .any(|suffix| read_value(&format!("{c}{suffix}"), Quantity::Length).is_ok());
+-        if reads != took {
+-            red.push(format!(
+-                "RED first U+{:04X}: {c:?} reader {reads}, canvas {took}",
+-                c as u32
+-            ));
+-        }
+-    }
+-    report("printable", 95, red);
+-}
+-
+-#[test]
+-fn first_key() {
+-    let mut red = vec![];
+-    let mut made = 0;
+-    for &path in Path::ALL {
+-        let m = specimen(path == Path::Worker, false);
+-        for keys in [
+-            "03", "13", "23", "33", "43", "53", "63", "73", "83", "93", ".3", ",3", "-3", "+3",
+-            "(3)", " 3", "f3", "q3", "a3",
+-        ] {
+-            made += 1;
+-            catch(format!("{path:?} {keys:?}"), &mut red, || {
+-                let mut f = vec![];
+-                let mut w = label(&m, "");
+-                let letter = keys.starts_with(char::is_alphabetic);
+-                let mut typed = String::new();
+-                for c in keys.chars() {
+-                    w.type_text(&c.to_string());
+-                    if c.is_alphabetic() {
+-                        check(&mut f, "letter", w.size_text(), "");
+-                        check(
+-                            &mut f,
+-                            "command",
+-                            bar(&w),
+-                            match c {
+-                                'f' => "Fit to view",
+-                                'q' => "Pick: click an outline to edit it",
+-                                _ => "Length 1 = 10 mm",
+-                            },
+-                        );
+-                    } else {
+-                        typed.push(c);
+-                        check(
+-                            &mut f,
+-                            "prefix Value",
+-                            w.value_text().as_deref(),
+-                            Some(typed.as_str()),
+-                        );
+-                        check(&mut f, "prefix Size", w.size_text(), typed.as_str());
+-                    }
+-                }
+-                submit(
+-                    &mut w,
+-                    path,
+-                    Typed::Canvas,
+-                    if letter { "3" } else { keys },
+-                    SendBy::Return,
+-                    true,
+-                    &mut f,
+-                );
+-                f
+-            });
+-        }
+-    }
+-    report("first key", made, red);
+-}
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ enum Before {
+     LineTool,
+diff --git a/app/src/dimensions/ask_ends/wait.rs b/app/src/dimensions/ask_ends/wait.rs
+deleted file mode 100644
+index 91ec2edb..00000000
+--- a/app/src/dimensions/ask_ends/wait.rs
++++ /dev/null
+@@ -1,814 +0,0 @@
+-//! N-408. Each row is two independent windows. Only delivery of the
+-//! solver signal changes. Presses go through the drawn widgets, including
+-//! the Size and Value fields. No pick, focus change or action is injected.
+-//! KeyDown (including Escape) waits for a dimension answer. No key
+-//! cancels this solve. The Kept rows check that Escape still keeps 10.
+-use super::*;
+-
+-fn fixed(n: usize) -> Made {
+-    use solid_engine::{Plane, Segment};
+-    let mut doc = Document::new();
+-    let s = doc.add_sketch(Plane::Xy);
+-    let line = doc
+-        .sketch_add_path(s, [20., 20.], &[Segment::Line { to: [20., 37.] }], &[])
+-        .unwrap()[0];
+-    for constraint in [Constraint::Vertical(line), Constraint::Fix(1)] {
+-        doc.sketch_constrain_many(s, &[constraint]).unwrap();
+-    }
+-    for i in 0..n - 1 {
+-        doc.sketch_add(
+-            s,
+-            Outline::Circle {
+-                center: [-40. + 4. * (i % 12) as f64, -34. + 4. * (i / 12) as f64],
+-                radius: 1.,
+-            },
+-        )
+-        .unwrap();
+-    }
+-    Made {
+-        json: doc.to_json(),
+-        sketch: s,
+-        ids: Default::default(),
+-        part: false,
+-    }
+-}
+-fn hit(w: &mut Win, path: &[LiveId]) {
+-    let area = w.app.ui.widget(&w.cx, path).area();
+-    let rect = area.rect(&w.cx);
+-    assert!(rect.size.x > 0. && rect.size.y > 0., "{path:?} hidden");
+-    w.touch(rect.center(), false);
+-}
+-fn point(w: &mut Win, p: P2) {
+-    let view = w.app.ui.solid_viewport(&w.cx, ids!(viewport));
+-    let [x, y] = view.project_sketch_point(p).unwrap();
+-    let at = dvec2(x, y);
+-    assert!(
+-        w.app
+-            .ui
+-            .widget(&w.cx, ids!(viewport))
+-            .area()
+-            .rect(&w.cx)
+-            .contains(at),
+-        "{p:?} off screen {at:?}"
+-    );
+-    w.touch(at, false);
+-}
+-fn name_area(w: &Win) -> Area {
+-    let tree = w.app.ui.object_list(&w.cx, ids!(object_list));
+-    let list = tree.portal_list(&w.cx, ids!(list));
+-    let i = (0..10)
+-        .find(|&i| tree.target(i) == Some((w.sketch, false)))
+-        .unwrap();
+-    list.get_item(i).unwrap().1.button(&w.cx, ids!(name)).area()
+-}
+-fn row(w: &mut Win) {
+-    let at = name_area(w).rect(&w.cx).center();
+-    w.touch(at, false);
+-}
+-#[derive(Debug, PartialEq)]
+-struct Reading {
+-    value: Option<String>,
+-    size: String,
+-    focus: &'static str,
+-    picks: Vec<Pick>,
+-    bar: String,
+-    ends: Vec<End>,
+-}
+-fn observe(w: &Win) -> Reading {
+-    let focus = if w.focus() == "another widget" {
+-        if w.cx
+-            .has_key_focus(w.app.ui.widget(&w.cx, ids!(view_fit)).area())
+-        {
+-            "Fit"
+-        } else if w
+-            .cx
+-            .has_key_focus(w.app.ui.widget(&w.cx, ids!(undo)).area())
+-        {
+-            "Undo"
+-        } else if w
+-            .cx
+-            .has_key_focus(w.app.ui.widget(&w.cx, ids!(finish_sketch)).area())
+-        {
+-            "Finish"
+-        } else if w.cx.has_key_focus(name_area(w)) {
+-            "Sketch row"
+-        } else {
+-            let mut focus = "unknown";
+-            w.app
+-                .ui
+-                .widget(&w.cx, ids!(constraint_rows))
+-                .children(&mut |_, row| {
+-                    if w.cx.has_key_focus(row.area()) {
+-                        focus = "constraint";
+-                    }
+-                });
+-            focus
+-        }
+-    } else {
+-        w.focus()
+-    };
+-    Reading {
+-        value: w.value_text(),
+-        size: w.size_text(),
+-        focus,
+-        picks: w.picked(),
+-        bar: w.bar().replace(w.path.to_str().unwrap(), "<file>"),
+-        ends: ask::ENDS.with(|e| e.borrow().clone()),
+-    }
+-}
+-fn want(
+-    value: &str,
+-    size: &str,
+-    focus: &'static str,
+-    label: u32,
+-    bar: String,
+-    ends: Vec<End>,
+-) -> Reading {
+-    Reading {
+-        value: (!value.is_empty()).then(|| value.into()),
+-        size: size.into(),
+-        focus,
+-        picks: if label == 0 {
+-            vec![]
+-        } else {
+-            vec![Pick::Label(label)]
+-        },
+-        bar,
+-        ends,
+-    }
+-}
+-#[derive(Debug, PartialEq)]
+-struct Seen {
+-    screen: Vec<Reading>,
+-    disk: Vec<(u32, f64)>,
+-}
+-fn expected(r: Reading, disk: Vec<(u32, f64)>) -> Seen {
+-    Seen {
+-        screen: vec![r],
+-        disk,
+-    }
+-}
+-struct Trial(Seen, Vec<u8>);
+-
+-fn pair(want: Seen, run: impl Fn(bool) -> Trial) -> Vec<String> {
+-    let Trial(after, file) = run(false);
+-    let Trial(during, queued) = run(true);
+-    let mut f = vec![];
+-    check(&mut f, "after", &after, &want);
+-    check(&mut f, "during", &during, &want);
+-    check(&mut f, "orders", during, after);
+-    check(&mut f, "same file", file == queued, true);
+-    f
+-}
+-fn release(w: &mut Win) {
+-    w.withhold = false;
+-    w.after_input();
+-    w.draw();
+-    if w.app.s.file.is_some() {
+-        crate::tests::wait_for_file(&mut w.cx, &mut w.app);
+-    }
+-}
+-const BLANK: P2 = [34., -17.];
+-const ROUND: P2 = [-39., -34.];
+-fn edit(w: &mut Win, field: Typed, text: &str) {
+-    match field {
+-        Typed::Size => hit(w, ids!(sketch_size)),
+-        Typed::Value => hit(w, &[w.value_key().unwrap()]),
+-        Typed::Canvas => {
+-            w.type_text(text);
+-            return;
+-        }
+-    }
+-    w.key(KeyCode::KeyA, true);
+-    w.type_text(text);
+-}
+-fn distance(m: &Made) -> Win {
+-    let mut w = Win::open(m);
+-    hit(&mut w, ids!(sketch_dimension));
+-    point(&mut w, [20., 37.]);
+-    point(&mut w, [0., 0.]);
+-    w.draw();
+-    w
+-}
+-#[derive(Clone, Copy, Debug, PartialEq)]
+-enum Then {
+-    Nothing,
+-    Return,
+-    Tab,
+-    Empty,
+-    Circle,
+-    Save,
+-    Shortcut,
+-}
+-use Then::*;
+-const FOLLOW: [Then; 7] = [Nothing, Return, Tab, Empty, Circle, Save, Shortcut];
+-fn follow(w: &mut Win, then: Then) {
+-    match then {
+-        Nothing => (),
+-        Return => w.key(KeyCode::ReturnKey, false),
+-        Tab => w.key(KeyCode::Tab, false),
+-        Empty => point(w, BLANK),
+-        Circle => point(w, ROUND),
+-        Save => hit(w, ids!(save_doc)),
+-        Shortcut => w.key(KeyCode::KeyS, true),
+-    }
+-}
+-fn finish(w: &mut Win, save: bool) -> Trial {
+-    release(w);
+-    let obs = observe(w);
+-    if !save {
+-        w.save();
+-    }
+-    Trial(expected(obs, saved(w)), std::fs::read(&w.path).unwrap())
+-}
+-fn send(w: &mut Win, source: Typed, text: &str, held: bool, tab: bool) {
+-    if source == Typed::Canvas {
+-        w.canvas();
+-        assert_eq!(w.focus(), "view");
+-    }
+-    edit(w, source, text);
+-    assert_eq!(w.value_text().as_deref(), Some(text));
+-    assert_eq!(w.size_text(), text);
+-    w.worker_seen = 0;
+-    ask::ENDS.with(|e| e.borrow_mut().clear());
+-    w.withhold = held;
+-    follow(w, if tab { Tab } else { Return });
+-    assert!(w.worker_seen > 0 && w.app.dimension_edit.is_some() == held);
+-}
+-fn correction(
+-    m: &Made,
+-    held: bool,
+-    source: Typed,
+-    text: &str,
+-    where_to: Typed,
+-    then: Then,
+-) -> Trial {
+-    let mut w = distance(m);
+-    send(&mut w, source, text, held, false);
+-    edit(
+-        &mut w,
+-        where_to,
+-        if where_to == Typed::Canvas { "8" } else { "40" },
+-    );
+-    follow(&mut w, then);
+-    finish(&mut w, matches!(then, Save | Shortcut))
+-}
+-fn gesture(m: &Made, held: bool, field: Typed, typed: bool, end: Result<End, Target>) -> Trial {
+-    let undo = !typed && end == Ok(End::Undone);
+-    let mut w = if undo { distance(m) } else { Win::open(m) };
+-    if !undo {
+-        if !matches!(end,Err(t) if t!=Target::Curve) {
+-            hit(&mut w, ids!(sketch_dimension));
+-        }
+-        w.press_label(1, false);
+-        w.press_label(1, true);
+-        w.draw();
+-    }
+-    // A changed spelling of the stored number takes the worker without
+-    // adding an Undo step. Reopen with a double click, leave it untouched.
+-    send(
+-        &mut w,
+-        field,
+-        if typed {
+-            "0"
+-        } else if undo {
+-            "42.0594820"
+-        } else {
+-            "10.0"
+-        },
+-        held,
+-        false,
+-    );
+-    if typed {
+-        edit(&mut w, field, "14");
+-    } else {
+-        let label = if undo { 4 } else { 1 };
+-        w.press_label(label, false);
+-        w.press_label(label, true);
+-        if !held {
+-            w.draw();
+-        }
+-        if field == Typed::Size {
+-            hit(&mut w, ids!(sketch_size));
+-        }
+-    }
+-    match end {
+-        Ok(End::Answered) => follow(&mut w, if field == Typed::Size { Return } else { Tab }),
+-        Ok(End::Kept) => w.key(KeyCode::Escape, false),
+-        Ok(End::TakenByClick | End::Deselected) | Err(Target::Empty) => point(&mut w, BLANK),
+-        Ok(End::TakenBySave) => follow(&mut w, Shortcut),
+-        Ok(End::TakenByCommand) => {
+-            let window_id = w
+-                .app
+-                .ui
+-                .window(&w.cx, ids!(main_window))
+-                .window_id()
+-                .unwrap();
+-            w.event(Event::WindowCloseRequested(WindowCloseRequestedEvent {
+-                window_id,
+-                accept_close: std::rc::Rc::new(std::cell::Cell::new(true)),
+-            }));
+-            release(&mut w);
+-            if w.app.close_prompt.is_some() {
+-                hit(&mut w, ids!(close_cancel));
+-            }
+-            if !typed {
+-                w.key(KeyCode::Escape, false);
+-            }
+-        }
+-        Ok(End::Deleted) => {
+-            hit(&mut w, ids!(view_fit));
+-            w.key(KeyCode::Delete, false);
+-        }
+-        Ok(End::Undone) => hit(&mut w, ids!(undo)),
+-        Ok(End::SketchLeft) => hit(&mut w, ids!(finish_sketch)),
+-        Ok(End::AnotherAsk) | Err(Target::Curve) => point(&mut w, [42., -30.]),
+-        Err(Target::LabelOnce | Target::LabelTwice) => {
+-            w.press_label(2, false);
+-            if end == Err(Target::LabelTwice) {
+-                w.press_label(2, true);
+-            }
+-        }
+-        Err(Target::Button) => hit(&mut w, ids!(view_fit)),
+-        Err(Target::TreeRow) => row(&mut w),
+-    }
+-    finish(&mut w, end == Ok(End::TakenBySave))
+-}
+-const MISS:&str="Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.";
+-const LENGTH: &str = "Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius";
+-const DIST: &str = "Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius";
+-fn refused(value: &str, n: usize) -> String {
+-    format!("Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = {value} mm. Sketch 1 has {} degrees of freedom left. Circle 1 can still change radius",3*(n-1))
+-}
+-fn circle(n: usize, standing: bool) -> String {
+-    let action = if standing {
+-        "Size has “40”. Press Return to use it, or Escape to keep"
+-    } else {
+-        ASK
+-    };
+-    format!("Diameter 1 = 2 mm. {action} 2. Sketch 1 has {} degrees of freedom left. Circle 2 can still change radius",3*(n-1)-1)
+-}
+-
+-fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
+-    // A reached Return closes the ask. Size then belongs to the drawing,
+-    // Value edits the old selection, and a bare digit reaches neither.
+-    let size = dest == Typed::Size;
+-    let bare = dest == Typed::Canvas;
+-    let focus = if size || bare && source == Typed::Size {
+-        "Size"
+-    } else {
+-        "Value"
+-    };
+-    let mut disk = vec![(4, 40.)];
+-    let screen = if sent == "44" {
+-        if size || bare {
+-            disk[0].1 = 44.;
+-        }
+-        let value = if size || bare { "44" } else { "40" };
+-        let draft = if size { "40" } else { "" };
+-        let words = format!("Distance 1 = 44 mm. {DIST}");
+-        let ends = vec![End::Answered];
+-        match then {
+-            Nothing => want(
+-                value,
+-                draft,
+-                if bare { "view" } else { focus },
+-                4,
+-                words,
+-                ends,
+-            ),
+-            Return if size => want(
+-                value,
+-                draft,
+-                "none",
+-                4,
+-                "Click the first point before entering a size".into(),
+-                ends,
+-            ),
+-            Return | Tab => {
+-                let focus = if then == Tab && !bare {
+-                    if size {
+-                        "Finish"
+-                    } else {
+-                        "constraint"
+-                    }
+-                } else {
+-                    "view"
+-                };
+-                want(
+-                    value,
+-                    draft,
+-                    focus,
+-                    4,
+-                    format!("Distance 1 = {value} mm. {DIST}"),
+-                    ends,
+-                )
+-            }
+-            Empty => want("", draft, "view", 0, MISS.into(), ends),
+-            Circle => {
+-                disk.push((5, if size { 40. } else { 2. }));
+-                want(
+-                    if size { "40" } else { "2" },
+-                    draft,
+-                    "Value",
+-                    5,
+-                    circle(64, size),
+-                    ends,
+-                )
+-            }
+-            Save | Shortcut => {
+-                let words = if size || bare {
+-                    "Saved <file>".into()
+-                } else {
+-                    format!("Distance 1 = 40 mm. {DIST}. Saved <file>")
+-                };
+-                want(value, draft, "view", 4, words, ends)
+-            }
+-        }
+-    } else {
+-        // A refusal selects the sender. An unaddressed digit replaces
+-        // that selection. Eight is also too short for this fixed line.
+-        if bare {
+-            disk[0].1 = 42.059482;
+-        }
+-        let draft = if bare { "8" } else { "40" };
+-        let receipt = if bare {
+-            "Distance 1 stays 42.059482 mm"
+-        } else {
+-            "Distance 1 = 40 mm"
+-        };
+-        let words = if bare {
+-            refused("8", 64)
+-        } else {
+-            format!("{receipt}. {DIST}")
+-        };
+-        match then {
+-            Nothing => want(draft, draft, focus, 4, refused("12", 64), vec![]),
+-            Return | Tab if bare => want("8", "8", focus, 4, words, vec![]),
+-            Return | Tab => want("40", "", "view", 4, words, vec![End::Answered]),
+-            Empty => want(
+-                "",
+-                "",
+-                "view",
+-                0,
+-                format!("{words}. {MISS}"),
+-                vec![End::TakenByClick],
+-            ),
+-            Circle => {
+-                disk.push((5, 2.));
+-                want(
+-                    "2",
+-                    "",
+-                    "Value",
+-                    5,
+-                    format!("{receipt}. {}", circle(64, false)),
+-                    vec![End::TakenByClick],
+-                )
+-            }
+-            Save | Shortcut => {
+-                let kept = if bare { ". Kept 42.059482" } else { "" };
+-                want(
+-                    if bare { "42.059482" } else { "40" },
+-                    "",
+-                    "view",
+-                    4,
+-                    format!("{words}{kept}. Saved <file>"),
+-                    vec![End::TakenBySave],
+-                )
+-            }
+-        }
+-    };
+-    expected(screen, disk)
+-}
+-
+-#[test]
+-fn corrections() {
+-    let m = fixed(64);
+-    let mut red = vec![];
+-    let mut made = 0;
+-    for &source in Typed::ALL {
+-        for text in ["12", "44"] {
+-            for &dest in Typed::ALL {
+-                for then in FOLLOW {
+-                    made += 1;
+-                    catch(
+-                        format!("{source:?} {text} {dest:?} {then:?}"),
+-                        &mut red,
+-                        || {
+-                            pair(corrected(source, text, dest, then), |held| {
+-                                correction(&m, held, source, text, dest, then)
+-                            })
+-                        },
+-                    );
+-                }
+-            }
+-        }
+-    }
+-    report("corrections", made, red);
+-}
+-
+-fn gesture_result(field: Typed, typed: bool, end: Result<End, Target>) -> Seen {
+-    use End::*;
+-    let mut ends = if typed { vec![] } else { vec![Answered] };
+-    let value = if typed { "14" } else { "10" };
+-    let mut disk = vec![(1, if typed { 14. } else { 10. }), (2, 20.)];
+-    let receipt = format!("Length 1 = {value} mm. {LENGTH}");
+-    let prior = if typed {
+-        format!("{receipt}. ")
+-    } else {
+-        String::new()
+-    };
+-    let first = if typed { "Length 1 = 14 mm. " } else { "" };
+-    let (reason, v, focus, pick, words) = match end {
+-        Ok(Answered) => (Answered, value, "view", 1, receipt),
+-        Ok(Kept) => {
+-            disk[0].1 = 10.;
+-            (
+-                Kept,
+-                "10",
+-                "view",
+-                1,
+-                format!("Length 1 kept at 10 mm. {LENGTH}"),
+-            )
+-        }
+-        Ok(TakenByCommand) if !typed => (
+-            Kept,
+-            "10",
+-            "view",
+-            1,
+-            format!("Length 1 kept at 10 mm. {LENGTH}"),
+-        ),
+-        Ok(TakenByCommand) => (
+-            TakenByCommand,
+-            value,
+-            "view",
+-            1,
+-            format!("{prior}Close cancelled"),
+-        ),
+-        Ok(TakenBySave) => (
+-            TakenBySave,
+-            value,
+-            "view",
+-            1,
+-            format!("{prior}Saved <file>"),
+-        ),
+-        Ok(TakenByClick | Deselected) | Err(Target::Empty) => {
+-            let miss = if end.is_err() {
+-                "No outline selected"
+-            } else {
+-                MISS
+-            };
+-            (Deselected, "", "view", 0, format!("{prior}{miss}"))
+-        }
+-        Ok(Deleted) => {
+-            disk.remove(0);
+-            (Deleted,"","Fit",0,"Removed Length 1. Sketch 1 has 194 degrees of freedom left. Circle 2 can still change radius".into())
+-        }
+-        Ok(Undone) if !typed => {
+-            disk.clear();
+-            (
+-                Undone,
+-                "",
+-                "Undo",
+-                0,
+-                "Undo edit to Sketch 1. Selected Sketch 1".into(),
+-            )
+-        }
+-        Ok(Undone) => {
+-            disk[0].1 = 10.;
+-            (
+-                Undone,
+-                "10",
+-                "Undo",
+-                1,
+-                format!("{prior}Undo edit to Sketch 1. Selected Sketch 1"),
+-            )
+-        }
+-        Ok(SketchLeft) => (
+-            SketchLeft,
+-            "",
+-            "view",
+-            0,
+-            format!(
+-                "{prior}Sketch 1: 61 closed outlines and 3 paths. Extrude makes a body from it"
+-            ),
+-        ),
+-        Ok(AnotherAsk) | Err(Target::Curve) => {
+-            disk.push((3, 24.));
+-            (AnotherAsk,"24","Value",3,format!("{first}Diameter 2 = 24 mm. {ASK} 24. Sketch 1 has 192 degrees of freedom left. Circle 3 can still change radius"))
+-        }
+-        Err(Target::LabelOnce) => (
+-            TakenByClick,
+-            "20",
+-            "view",
+-            2,
+-            format!("{prior}Diameter 1 = 20 mm"),
+-        ),
+-        Err(Target::LabelTwice) => (
+-            TakenByClick,
+-            "20",
+-            "Value",
+-            2,
+-            format!("{first}Diameter 1 = 20 mm. {ASK} 20. {LENGTH}"),
+-        ),
+-        Err(Target::Button) => (TakenByClick, "14", "Fit", 1, format!("{prior}Fit to view")),
+-        Err(Target::TreeRow) => (
+-            TakenByClick,
+-            "14",
+-            if field == Typed::Size {
+-                "none"
+-            } else {
+-                "Sketch row"
+-            },
+-            1,
+-            receipt,
+-        ),
+-    };
+-    ends.push(
+-        if typed
+-            && matches!(
+-                reason,
+-                Deselected | Deleted | Undone | SketchLeft | AnotherAsk
+-            )
+-        {
+-            TakenByClick
+-        } else {
+-            reason
+-        },
+-    );
+-    expected(want(v, "", focus, pick, words, ends), disk)
+-}
+-
+-#[test]
+-fn gestures() {
+-    let m = labels(Path::Worker).0;
+-    let undo = fixed(64);
+-    let mut red = vec![];
+-    let mut made = 0;
+-    for field in fields() {
+-        for end in End::ALL
+-            .iter()
+-            .copied()
+-            .map(Ok)
+-            .chain(Target::ALL.iter().copied().map(Err))
+-        {
+-            for &typed in if end.is_ok() {
+-                &[true, false][..]
+-            } else {
+-                &[true][..]
+-            } {
+-                made += 1;
+-                let doc = if !typed && end == Ok(End::Undone) {
+-                    &undo
+-                } else {
+-                    &m
+-                };
+-                catch(format!("{field:?} {end:?} typed={typed}"), &mut red, || {
+-                    pair(gesture_result(field, typed, end), |held| {
+-                        gesture(doc, held, field, typed, end)
+-                    })
+-                });
+-            }
+-        }
+-    }
+-    report("gestures", made, red);
+-}
+-
+-// BN 2 and 3, including both sides of the second boundary (the 8 can
+-// itself be queued, or it can arrive after the queued click has settled).
+-#[derive(Clone, Copy, Debug)]
+-enum Sequence {
+-    Blank,
+-    EightAfter,
+-    EightHeld,
+-    FieldSpace,
+-    FieldCircle,
+-}
+-
+-fn sequence(m: &Made, held: bool, tab: bool, seq: Sequence) -> Trial {
+-    use Sequence::*;
+-    let mut w = distance(m);
+-    send(&mut w, Typed::Size, "12", held, tab);
+-    if matches!(seq, FieldSpace | FieldCircle) {
+-        edit(&mut w, Typed::Size, "40");
+-    }
+-    follow(
+-        &mut w,
+-        if matches!(seq, FieldCircle) {
+-            Circle
+-        } else {
+-            Empty
+-        },
+-    );
+-    if matches!(seq, EightHeld) {
+-        w.type_text("8");
+-    }
+-    release(&mut w);
+-    let mut screen = vec![observe(&w)];
+-    if matches!(seq, EightAfter) {
+-        w.type_text("8");
+-        screen.push(observe(&w));
+-    }
+-    if !matches!(seq, FieldCircle) {
+-        follow(&mut w, Circle);
+-        release(&mut w);
+-        screen.push(observe(&w));
+-    }
+-    w.save();
+-    Trial(
+-        Seen {
+-            screen,
+-            disk: saved(&w),
+-        },
+-        std::fs::read(&w.path).unwrap(),
+-    )
+-}
+-fn sequence_result(n: usize, seq: Sequence) -> Seen {
+-    use Sequence::*;
+-    let corrected = matches!(seq, FieldSpace | FieldCircle);
+-    let mut screen = vec![];
+-    if !matches!(seq, FieldCircle) {
+-        let words = if corrected {
+-            format!("Distance 1 = 40 mm. Sketch 1 has {} degrees of freedom left. Circle 1 can still change radius",3*(n-1))
+-        } else {
+-            refused("12", n)
+-        };
+-        let empty = || {
+-            want(
+-                "",
+-                "",
+-                "view",
+-                0,
+-                format!("{words}. {MISS}"),
+-                vec![End::TakenByClick],
+-            )
+-        };
+-        screen.push(empty());
+-        if matches!(seq, EightAfter) {
+-            screen.push(empty());
+-        }
+-    }
+-    let first = if matches!(seq, FieldCircle) {
+-        "Distance 1 = 40 mm. "
+-    } else {
+-        ""
+-    };
+-    screen.push(want(
+-        "2",
+-        "",
+-        "Value",
+-        5,
+-        format!("{first}{}", circle(n, false)),
+-        vec![End::TakenByClick],
+-    ));
+-    Seen {
+-        screen,
+-        disk: vec![(4, if corrected { 40. } else { 42.059482 }), (5, 2.)],
+-    }
+-}
+-#[test]
+-fn review_bn_three() {
+-    use Sequence::*;
+-    let mut made = 0;
+-    let mut red = vec![];
+-    for n in [64, 100, 200] {
+-        let m = fixed(n);
+-        for tab in [true, false] {
+-            for seq in [Blank, EightAfter, EightHeld, FieldSpace, FieldCircle] {
+-                made += 1;
+-                catch(format!("{n} tab={tab} {seq:?}"), &mut red, || {
+-                    pair(sequence_result(n, seq), |held| sequence(&m, held, tab, seq))
+-                });
+-            }
+-        }
+-    }
+-    report("BN wait", made, red);
+-}
+-
+-// Unit check of the receipt callback in isolation. Separate its delivery
+-// from the panel refresh so a write of the stored number cannot pass just
+-// because Properties happens to have published the same text.
+-#[test]
+-fn an_ended_ask_owns_only_its_receipt() {
+-    let mut w = distance(&fixed(64));
+-    edit(&mut w, Typed::Size, "40");
+-    w.withhold = true;
+-    hit(&mut w, ids!(view_fit));
+-    let receipt = w.app.dimension_edit.as_mut().unwrap().ask.take().unwrap();
+-    assert!(w.app.ask().is_none());
+-    release(&mut w);
+-    edit(&mut w, Typed::Value, "44");
+-    assert_eq!(w.value_text().as_deref(), Some("44"));
+-    let words = format!("Distance 1 = 40 mm. {DIST}");
+-    w.app.ask_worker_answer(&mut w.cx, receipt, &words, "40");
+-    assert_eq!(w.app.ask_said.as_ref().unwrap().words, words);
+-    assert_eq!(w.focus(), "Value");
+-    assert_eq!(
+-        w.value_text().as_deref(),
+-        Some("44"),
+-        "the receipt wrote over the next edit"
+-    );
+-    assert_eq!(w.size_text(), "");
+-    w.save();
+-    assert_eq!(saved(&w), [(4, 44.)]);
+-}
+diff --git a/app/src/dimensions/ask_table.rs b/app/src/dimensions/ask_table.rs
+index 97f11afc..a5e852fd 100644
+--- a/app/src/dimensions/ask_table.rs
++++ b/app/src/dimensions/ask_table.rs
+@@ -522,7 +522,6 @@ pub(super) struct Win {
+     pub(super) path: PathBuf,
+     pub(super) sketch: ItemId,
+     clock: f64,
+-    pub(super) withhold: bool,
+     /// Inputs after which the window held an edit solved on the sketch worker (N-393).
+     pub(super) worker_seen: usize,
+ }
+@@ -548,7 +547,7 @@ impl Win {
+         app.pick(&mut cx, Some(made.sketch), false);
+         assert!(app.command(&mut cx, crate::Command::Sketch(SketchCommand::Edit)));
+         if made.part { release_all(&mut app, &mut cx); }
+-        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, worker_seen: 0 };
++        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., worker_seen: 0 };
+         win.draw();
+         win
+     }
+@@ -587,10 +586,9 @@ impl Win {
+     /// After an input: an edit the window gave the sketch worker is counted and its answer waited
+     /// for, as the window waits for it (its signal, then the input it held given back), until
+     /// nothing is held; up to the gate's wait (N-078).
+-    pub(super) fn after_input(&mut self) {
++    fn after_input(&mut self) {
+         if self.app.dimension_edit.is_none() { return; }
+         self.worker_seen += 1;
+-        if self.withhold { return; }
+         let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+         while self.app.dimension_edit.is_some() || self.app.input_is_held() {
+             assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker's answer and the input it held");
+@@ -629,11 +627,9 @@ impl Win {
+                 '4' => KeyCode::Key4, '5' => KeyCode::Key5, '6' => KeyCode::Key6, '7' => KeyCode::Key7,
+                 '8' => KeyCode::Key8, '9' => KeyCode::Key9,
+                 '-' => KeyCode::Minus, '/' => KeyCode::Slash, 'a' => KeyCode::KeyA, 'b' => KeyCode::KeyB, 'c' => KeyCode::KeyC,
+-                'f' => KeyCode::KeyF, 'q' => KeyCode::KeyQ, ' ' => KeyCode::Space,
+-                '+' => KeyCode::Equals, '(' => KeyCode::Key9, ')' => KeyCode::Key0,
+-                ',' => KeyCode::Comma, '.' => KeyCode::Period, other => panic!("no key for {other}"),
++                '.' => KeyCode::Period, other => panic!("no key for {other}"),
+             };
+-            let press = KeyEvent { key_code, modifiers: KeyModifiers { shift: matches!(c, '+' | '(' | ')'), ..Default::default() }, is_repeat: false, time: 0. };
++            let press = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 0. };
+             self.event(Event::KeyDown(press.clone()));
+             self.event(Event::TextInput(TextInputEvent { input: c.to_string(), ..Default::default() }));
+             self.event(Event::KeyUp(press));
+@@ -691,20 +687,7 @@ impl Win {
+         self.draw();
+         let view = self.app.ui.solid_viewport(&self.cx, ids!(viewport));
+         let plate = view.label_plate(u64::from(id)).unwrap_or_else(|| panic!("label {id} is not drawn: {}", self.bar()));
+-        self.touch(plate.center(), quick);
+-    }
+-
+-    pub(super) fn touch(&mut self, at: DVec2, quick: bool) {
+-        self.stroke(at, at, quick);
+-    }
+-
+-    // A press in the canvas released outside it gives the view focus without picking.
+-    pub(super) fn canvas(&mut self) {
+-        let rect = self.app.ui.widget(&self.cx, ids!(viewport)).area().rect(&self.cx);
+-        self.stroke(rect.pos + dvec2(2., 30.), rect.pos + dvec2(-2., 30.), false);
+-    }
+-
+-    fn stroke(&mut self, at: DVec2, end: DVec2, quick: bool) {
++        let at = plate.center();
+         self.clock += if quick { 0.1 } else { 2. };
+         let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
+         // A press the platform delivers whole: a touch, whose finger it releases after its end
+@@ -712,7 +695,7 @@ impl Win {
+         use makepad_widgets::makepad_draw::event::TouchState;
+         for (state, time) in [(TouchState::Start, self.clock), (TouchState::Stop, self.clock + 0.01)] {
+             use makepad_widgets::makepad_draw::event::{TouchPoint, TouchUpdateEvent};
+-            let touch = || TouchPoint { state, abs: if state == TouchState::Start { at } else { end }, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
++            let touch = || TouchPoint { state, abs: at, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
+                 handled: std::cell::Cell::new(Area::Empty), sweep_lock: std::cell::Cell::new(Area::Empty) };
+             self.event(Event::TouchUpdate(TouchUpdateEvent { time, window_id, modifiers: Default::default(), touches: vec![touch()] }));
+             self.cx.fingers.process_touch_update_end(&[touch()]);
+diff --git a/app/src/field_number.rs b/app/src/field_number.rs
+index a86e3ef6..656a9ad0 100644
+--- a/app/src/field_number.rs
++++ b/app/src/field_number.rs
+@@ -57,12 +57,6 @@ struct Value {
+     dimension: Option<Dimension>,
+ }
+ 
+-/// The start of an expression in a numeric field, including leading
+-/// whitespace, either decimal separator, unary signs and grouping.
+-pub(super) fn starts_value(c: char) -> bool {
+-    c.is_ascii_digit() || c.is_whitespace() || matches!(c, '.' | ',' | '-' | '+' | '(')
+-}
+-
+ pub(super) fn read_value(text: &str, quantity: Quantity) -> Result<f64, NumberError<'_>> {
+     let expected = match quantity {
+         Quantity::Length => Dimension(1, 0),
+diff --git a/app/src/main.rs b/app/src/main.rs
+index a50ff84f..cdc11a3c 100644
+--- a/app/src/main.rs
++++ b/app/src/main.rs
+@@ -436,7 +436,6 @@ impl App {
+         }
+         self.match_event(cx, event);
+         self.ui.handle_event(cx, event, &mut Scope::empty());
+-        self.hold_press_focus(cx, event);
+         // The bar's width is known once it is drawn, and changes with the window's.
+         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
+         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
+diff --git a/app/src/sketch_ui.rs b/app/src/sketch_ui.rs
+index 36138e56..d54a4431 100644
+--- a/app/src/sketch_ui.rs
++++ b/app/src/sketch_ui.rs
+@@ -233,8 +233,7 @@ impl App {
+                 e.source_picks.clear();
+                 e.choosing_reference = false;
+                 e.drawing.choose(tool);
+-                // Q takes Pick. An open ask's label is already its pick.
+-                if tool != SketchTool::Pick || self.ask.is_none() { e.picked.clear(); }
++                e.picked.clear();
+                 e.drawing.status()
+             }
+             SketchCommand::Sections(command) => self.s.start_sections(command),

@@ -1,0 +1,12 @@
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -866,7 +866,8 @@
+         }
+         // No pick candidates in this query. The model includes all
+         // followed owners even when the visible-body list is empty.
+-        let current = self.doc.sketch_projection_query(id, &[], &self.rolled_rows(), &self.history.omitted_items());
++        let current = self.doc.item(id).and_then(|item| self.nested_recipe(item, &self.history.omitted_items()));
++        if true { return self.nested_builds.submitted.iter().flatten().find(|r| r.0 == id).map(|r| &r.1) != current.as_ref(); }
+         let submitted = self.nested_builds.submitted.iter().flatten().find(|r| r.0 == id).map(|r| &r.1);
+         match (submitted, current.as_ref()) {
+             (Some(Solid::OnPlane(old)), Some(Solid::OnPlane(now))) => {

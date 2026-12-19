@@ -1,0 +1,21 @@
+ae492320
+Sat Dec 19 01:46:13 PST 2026
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.83s
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/e60df2d8786097b2/out/sketch_file_roundtrip-e60df2d8786097b2)
+
+running 1 test
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 14.94s
+
+     Running tests/volumes.rs (target/release/build/solid-model/78d4da52c11ce859/out/volumes-78d4da52c11ce859)
+
+running 1 test
+test every_part_builds_to_the_recorded_table_of_volumes has been running for over 60 seconds
+test every_part_builds_to_the_recorded_table_of_volumes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 342.60s
+
+exit 0
+Sat Dec 19 01:52:13 PST 2026

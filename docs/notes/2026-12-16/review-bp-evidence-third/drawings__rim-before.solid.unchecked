@@ -1,0 +1,47 @@
+{
+  "format": "solid-document",
+  "version": 39,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 80.0, "height": 10.0, "depth": 60.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Hole 1",
+      "hole": {"source": 1, "diameter": 10.0, "depth": null, "at": {"point": [6.0, 5.0, 0.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 5.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Locating lugs",
+      "pattern": {"source": 2, "whole_body": false, "type": "linear", "axis": "x", "spacing": 16.0, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"top"}],"description":"the top of Box 1","curve_labels":[null]},{"faces":[{"item":1,"role":"top"},{"item":2,"role":"wall","parents":[{"item":4,"role":"instance 1","arity":0}]}],"description":"edge at Box 1 top / Hole 1, copy 2 of Linear Pattern 1 wall","curve_labels":[null,null]}],
+      "sketch": {"plane": "xz", "part_curves":[[1,null]], "support":{"body":4,"origin":[0.0, 5.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [3, 2, 2], "points": [{"id": 1, "at": [13.0, 0.0]}, {"id": 2, "at": [22.0, -2.087378832853087e-15]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 2, "radius": 5.0, "construction": true}], "constraints": [{"id": 1, "number": 1, "type": "distance_to_round", "point": 1, "rim": 1, "measure": "centre", "value": 9.0}], "outlines": []},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [168, 156, 200],
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare.step
+1 bodies [] []
+RESULT true 87190.501480262 13498.878182606 [-0.014799828, 47.878223479, -0.000000000] 87190.501 13498.878 [-0.015, 47.878, -0.000] err 2.01669e-6 1.34989e-5 4.82962e-9 None
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-taper.step
+1 bodies [] []
+RESULT true 87190.501480262 13498.878182608 [-0.014799828, 47.878223479, 0.000000000] 87190.000 13500.000 [-0.000, 47.900, 0.000] err 2.24142e0 1.12072e0 5.36780e-3 None
+SOURCE /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/parts/bare-straight.step
+1 bodies [] []
+RESULT true 87190.501480262 13498.878182608 [-0.014799828, 47.878223479, 0.000000000] 87190.000 13500.000 [-0.000, 47.900, 0.000] err 2.24142e0 1.12072e0 5.36780e-3 None

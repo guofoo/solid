@@ -24,6 +24,9 @@ pub(crate) const ANSWERS: [Answer; 3] = [Answer::Display, Answer::Nested, Answer
 
 #[derive(Default)]
 pub(crate) struct AnswerGate {
+    /// Actual worker submissions, independent of revisions and the number of bodies.
+    pub(crate) root_jobs: usize,
+    pub(crate) nested_jobs: usize,
     pub(crate) held: HashSet<Answer>,
     /// A kind let through for this many more messages, then held.
     budget: HashMap<Answer, usize>,

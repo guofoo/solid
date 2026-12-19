@@ -51,6 +51,18 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
         }
         return Ok(());
     }
+    // N-429 supersedes the trailing ellipsis only when retaining the
+    // entry end forces a shorter reply or would remove its first words.
+    if let Some(end) = app.entry_end.map(editor_entry::End::words).filter(|end| said.ends_with(end)) {
+        if !shown.contains(end) { return Err("cut inside the entry cancellation".into()); }
+        if fits.iter().any(|s| !s.starts_with(end) && app.bar_lines(cx, s, width) <= STATUS_LINES) {
+            return Err("shortened a reply that fits with the cancellation".into());
+        }
+        if !shown.starts_with(said.split_whitespace().next().unwrap_or("")) {
+            return Err("lost the beginning of the reply".into());
+        }
+        return Ok(());
+    }
     let Some(begun) = shown.strip_suffix(STATUS_CUT) else { return Err("cut, and not ended in \"…\"".into()) };
     if !fits.iter().any(|f| f.starts_with(begun)) { return Err("not the beginning of the status".into()); }
     // Cut only where the least the fit can show takes more than three lines.
@@ -59,7 +71,7 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
 }
 
 fn pieces(receipt: &str, rows: &[&str]) -> StatusPieces {
-    StatusPieces { receipt: receipt.into(), rows: rows.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, prompt: None, after: vec![] }
+    StatusPieces { receipt: receipt.into(), rows: rows.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), hidden: Default::default(), shown: None, picking: false, prompt: None, after: vec![] }
 }
 
 /// Three failing parts and a pattern's notice (by-hand 13's `s7-threefail` as it reads on this
@@ -174,7 +186,7 @@ fn every_kind_of_status_takes_at_most_three_lines_at_every_width() {
         ("a hover's tip", long("Under the pointer: Extrude 1 edge (Line 1 / top)."), None),
         ("a selected row with its notice", String::new(), Some(pieces("Selected Linear Pattern 1", &[&long("Linear Pattern 1: 7 of 9 copies are off the body:")]))),
         ("a receipt with rows' pieces", String::new(), Some(pieces(&long("Height 2 mm."), &ROWS))),
-        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, prompt: None, after: vec![long(&report)] })),
+        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), hidden: Default::default(), shown: None, picking: false, prompt: None, after: vec![long(&report)] })),
     ];
     for (kind, said, status) in &kinds {
         let said = status.as_ref().map_or_else(|| said.clone(), |p| p.joined(p.rows.len()));

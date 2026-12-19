@@ -1,0 +1,48 @@
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/remove-mode.diff:8: trailing whitespace.
+        
+warning: 1 line adds whitespace errors.
+remove-mode ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'two_presses_on_the_same_thing', '--nocapture']
+remove-mode	1797415516	1797415554	38	101	0/1/0	cargo test --release --offline -p solid --bin solid -- two_presses_on_the_same_thing --nocapture
+mode ['T tree 14, 6 red', "thread 'editor_entry::tests::transition::two_presses_on_the_same_thing' (251288736) panicked at app/src/editor_entry/tests/transition.r"]
+remove-identity ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'two_presses_on_the_same_thing', '--nocapture']
+remove-identity	1797415554	1797415567	13	101	0/1/0	cargo test --release --offline -p solid --bin solid -- two_presses_on_the_same_thing --nocapture
+identity ['T tree 14, 4 red', "thread 'editor_entry::tests::transition::two_presses_on_the_same_thing' (251290591) panicked at app/src/editor_entry/tests/transition.r"]
+remove-genuine ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'two_presses_on_the_same_thing', '--nocapture']
+remove-genuine	1797415567	1797415577	10	101	0/1/0	cargo test --release --offline -p solid --bin solid -- two_presses_on_the_same_thing --nocapture
+genuine ['T tree 14, 2 red', "thread 'editor_entry::tests::transition::two_presses_on_the_same_thing' (251292203) panicked at app/src/editor_entry/tests/transition.r"]
+remove-guard ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'every_reader_of_a_tap_count', '--nocapture']
+remove-guard	1797415577	1797415585	8	101	0/1/0	cargo test --release --offline -p solid --bin solid -- every_reader_of_a_tap_count --nocapture
+guard ["thread 'tests::sources::every_reader_of_a_tap_count_is_known' (251293729) panicked at app/src/tests/sources.rs:347:5:"]
+remove-view ['cargo', 'test', '--release', '--offline', '-p', 'solid-viewport', '--', 'two_presses', '--nocapture']
+remove-view	1797415585	1797415590	5	101	0/2/0	cargo test --release --offline -p solid-viewport -- two_presses --nocapture
+view ['T sketch 10, 4 red', "thread 'view::sketch::tests::two_presses_on_one_label_or_outline' (251294403) panicked at crates/viewport/src/view/sketch/tests.rs:1009", 'T inspect 5, 3 red', "thread 'view::parts::tests::two_presses_inspect_only_the_same_face' (251294402) panicked at crates/viewport/src/view/parts/tests.rs:814"]
+remove-document ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'two_presses_in_the_document_view', '--nocapture']
+remove-document	1797415590	1797415605	15	101	0/1/0	cargo test --release --offline -p solid --bin solid -- two_presses_in_the_document_view --nocapture
+document ['T document view 12, 3 red', "thread 'editor_entry::tests::transition::two_presses_in_the_document_view' (251295163) panicked at app/src/editor_entry/tests/transitio"]
+remove-receipt ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'waiting_words_last_exactly', '--nocapture']
+remove-receipt	1797415605	1797415617	12	101	0/1/0	cargo test --release --offline -p solid --bin solid -- waiting_words_last_exactly --nocapture
+receipt ['W 27, 4 red', "thread 'editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request' (251297183) panicked at app/src/editor_entr"]
+remove-reason ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'waiting_words_last_exactly', '--nocapture']
+remove-reason	1797415617	1797415628	11	101	0/1/0	cargo test --release --offline -p solid --bin solid -- waiting_words_last_exactly --nocapture
+reason ['W 27, 3 red', "thread 'editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request' (251298998) panicked at app/src/editor_entr"]
+remove-prefix ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'waiting_words_last_exactly', '--nocapture']
+remove-prefix	1797415628	1797415635	7	101	0/1/0	cargo test --release --offline -p solid --bin solid -- waiting_words_last_exactly --nocapture
+prefix ["thread 'editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request' (251300378) panicked at app/src/editor_entr"]
+remove-live ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'waiting_words_last_exactly', '--nocapture']
+remove-live	1797415635	1797415643	8	101	0/1/0	cargo test --release --offline -p solid --bin solid -- waiting_words_last_exactly --nocapture
+live ["thread 'editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request' (251301113) panicked at app/src/refresh/tes"]
+remove-fit ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'waiting_words_last_exactly', '--nocapture']
+remove-fit	1797415643	1797415653	10	101	0/1/0	cargo test --release --offline -p solid --bin solid -- waiting_words_last_exactly --nocapture
+fit ['W 27, 1 red', "thread 'editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request' (251301844) panicked at app/src/editor_entr"]
+remove-escape ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'escape_ends_only', '--nocapture']
+remove-escape	1797415653	1797415669	16	101	0/1/0	cargo test --release --offline -p solid --bin solid -- escape_ends_only --nocapture
+escape ['E 10, 8 red', "thread 'editor_entry::tests::transition::escape_ends_only_the_innermost' (251302906) panicked at app/src/editor_entry/tests/transition."]
+remove-recovery ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'a_recovered_projection', '--nocapture']
+remove-recovery	1797415670	1797415680	10	101	0/1/0	cargo test --release --offline -p solid --bin solid -- a_recovered_projection --nocapture
+recovery ["thread 'editor_entry::tests::a_recovered_projection_opens_at_the_built_point' (251304443) panicked at app/src/editor_entry/tests.rs:399"]
+remove-rim ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'the_rim_window', '--nocapture']
+remove-rim	1797415680	1797415689	9	101	0/1/0	cargo test --release --offline -p solid --bin solid -- the_rim_window --nocapture
+rim ["thread 'fields::tests::size::tools::poses::the_rim_window_is_editing_the_checked_cylinder_before_its_first_click' (251305245) panicked "]
+remove-repeat ['cargo', 'test', '--release', '--offline', '-p', 'solid', '--bin', 'solid', '--', 'entry_by_answer_by_input_order', '--nocapture']
+remove-repeat	1797415689	1797415941	252	101	0/1/0	cargo test --release --offline -p solid --bin solid -- entry_by_answer_by_input_order --nocapture
+repeat ["thread 'editor_entry::tests::entry_by_answer_by_input_order' (251306234) panicked at app/src/editor_entry/tests.rs:344:17:", "thread 'editor_entry::tests::entry_by_answer_by_input_order' (251306234) panicked at app/src/editor_entry/tests.rs:344:17:", "thread 'editor_entry::tests::entry_by_answer_by_input_order' (251306234) panicked at app/src/editor_entry/tests.rs:344:17:", "thread 'editor_entry::tests::entry_by_answer_by_input_order' (251306234) panicked at app/src/editor_entry/tests.rs:344:17:", "thread 'editor_entry::tests::entry_by_answer_by_input_order' (251306234) panicked at app/src/editor_entry/tests.rs:344:17:", "thread 'editor_entry::tests::entry_by_answer_by_input_order' (251306234) panicked at app/src/editor_entry/tests.rs:344:17:"]

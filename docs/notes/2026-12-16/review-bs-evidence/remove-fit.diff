@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -366,7 +366,7 @@
+     /// hover keeping its base can never keep a request alive in words.
+     fn bar_content(&self) -> std::borrow::Cow<'_, (String, Option<StatusPieces>)> {
+         let Some(request) = &self.s.entry else { return std::borrow::Cow::Borrowed(&self.status_said) };
+-        let (text, mut pieces) = self.status_said.clone();
++        if self.status_said.0.starts_with("Fit to view") { return std::borrow::Cow::Borrowed(&self.status_said); } let (text, mut pieces) = self.status_said.clone();
+         if let Some(parts) = &mut pieces {
+             parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+         }

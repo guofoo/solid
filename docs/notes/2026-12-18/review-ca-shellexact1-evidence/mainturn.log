@@ -1,0 +1,11 @@
+mainturn 96470
+handled: #20a removed
+
+['  #1e2 static_text "Selected Loft 1" 11,792 913x19', '    #22e button "Loft 1" focusable 70,206 154x23 [focus,press]', '  #108 static_text "Properties" 1083,132 71x30', '  #136 text_field ="Loft 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]', '  #192 static_text "about 60 x 80 x 30 mm, about 87253.317 mm3" 1083,256 217x38', '  #197 static_text "about 13436.045 mm2, centre (0, 47.873, 0) (approximate)" 1083,324 217x38']
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-shellexact1/mainturn/frame.png","w":0,"sz":[1320,820],"capture_ms":2.206,"encode_ms":17.803,"capture_kind":"pixels","frame":8,"patch":0}
+
+identical before quit True
+quit {"ok":1}
+
+exit 0
+pgrep match False identical after quit True

@@ -44,11 +44,11 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     app.document_changed(&mut cx);
     let name = app.ui.text_input(&mut cx, ids!(name));
     name.set_key_focus(&mut cx);
-    name.set_text(&mut cx, "Base plate");
+    app.type_into_field(&name, &mut cx, "Base plate");
     app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
     app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
     assert_eq!(app.s.props_item, Some(id));
-    name.set_text(&mut cx, "Typed after Mirror");
+    app.type_into_field(&name, &mut cx, "Typed after Mirror");
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_pattern.is_some() {
         assert!(std::time::Instant::now() < deadline, "the Mirror was not built");
@@ -66,7 +66,7 @@ fn a_feature_reply_waits_for_the_focused_property_to_be_committed() {
     app.pick(&mut cx, Some(body), false);
     let name = app.ui.text_input(&cx, ids!(name));
     name.set_key_focus(&mut cx);
-    name.set_text(&mut cx, "Base");
+    app.type_into_field(&name, &mut cx, "Base");
     let revision = app.s.doc.revision();
     let command = Command::Pattern(patterns::PatternTool::Mirror);
     assert!(!app.ready_for_reply(&mut cx, command));

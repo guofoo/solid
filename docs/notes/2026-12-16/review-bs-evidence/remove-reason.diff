@@ -1,0 +1,20 @@
+--- a/app/src/editor_entry.rs
++++ b/app/src/editor_entry.rs
+@@ -138,6 +138,8 @@
+             Some(End::Document)
+         } else if self.doc.revision() != request.revision {
+             Some(End::Edited)
++        } else if self.inputs().rows() != [request.id] || self.properties_row() != Some((request.id, false)) {
++            Some(End::Selection)
+         } else if self.editor.is_some()
+             || self.tool != request.tool
+             || self.visit.is_some()
+@@ -145,8 +147,6 @@
+             || self.pending_feature_name().is_some()
+         {
+             Some(End::Tool)
+-        } else if self.inputs().rows() != [request.id] || self.properties_row() != Some((request.id, false)) {
+-            Some(End::Selection)
+         } else {
+             None
+         }

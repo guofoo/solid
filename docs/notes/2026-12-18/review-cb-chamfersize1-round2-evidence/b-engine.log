@@ -1,0 +1,27 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chamfersize1-r2/br/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.32s
+     Running tests/chamfer_size.rs (target/release/build/solid-engine/e360f4c6b0ccedb8/out/chamfer_size-e360f4c6b0ccedb8)
+
+running 6 tests
+test box_three_edge_corner_and_mixed_angle_corners_through_engine ... ok
+test flat_faces_convex_and_concave_match_hand_figures_on_exact_and_mesh ... ok
+test narrow_60_degree_wedge_3_9_and_engine_envelope_assumptions ... ok
+test cone_rims_3_1_and_3_2_match_hand_figures_through_engine ... ok
+test varying_angle_edges_build_approximately_with_reason ... ok
+test bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure ... FAILED
+
+failures:
+
+---- bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure stdout ----
+
+thread 'bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure' (297839814) panicked at crates/engine/tests/chamfer_size.rs:587:5:
+bumped prism chamfer must NOT be exact
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.38s
+
+error: test failed, to rerun pass `-p solid-engine --test chamfer_size`

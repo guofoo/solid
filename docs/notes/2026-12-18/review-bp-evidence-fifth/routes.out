@@ -1,0 +1,98 @@
+   Compiling makepad-network-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/network_api)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/base64)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/thread_local)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/git_oid)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/filesystem_watcher)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/network)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/zune/zune-jpeg)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/toml_parser)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/mp4_index)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/byteorder-lite)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/gif/weezl)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/gif)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/webp)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/video)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/remote)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/live_reload_core)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/script/std)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/relax_api)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/prof_stream)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/studio)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/script/census)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/tsdf)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/alloc_guard)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/futures)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/tween)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/image_decode)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/live_id)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/widgets/derive_widget_impl)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/svg)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/widgets/derive_widget)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/libs/app_icons)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/cuts/app)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/draw)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/widgets/core)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/widgets/families/data)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/widgets)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/cuts/crates/viewport)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 53s
+     Running unittests src/main.rs (target/release/build/solid/3f8a8922cfd05558/out/solid-3f8a8922cfd05558)
+
+running 2 tests
+test dimension_edit::tests::bp_review_pending ... [bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 18 chars, 1 lines at 1320: Opened solve.solid
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 85 chars, 1 lines at 1320: Diameter 1 = 2.5 mm. Sketch 1 has 128 degrees of freedom left. Point 1 can still move
+[bar-longest] 91 chars, 1 lines at 1320: Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-bp-working-29902-0/solve.solid
+solve Diameter 1 = 2.5 mm edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+ok
+test disk::window_tests::bp_review_prompt_and_conflict ... {"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fifth/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+prompt close=true edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+prompt close=false edge at Base plate top / Ports at Point 4, copy 3 of Locating lugs (removed) wall
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1431 filtered out; finished in 0.50s
+

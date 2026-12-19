@@ -1,0 +1,38 @@
+menubranch-heldTrue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menubranch-heldTrue {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12'}
+menubranch-heldTrue {'step': 'pressed', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': '12'}
+menubranch-heldTrue {'step': 'answered', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menubranch-heldTrue {'step': 'fit', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Fit to view', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menubranch-heldTrue {'step': 'closed', 'bar': 'Picks cleared', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menubranch-heldTrue {'step': 'cmdsaved', 'bar': 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/menubranch-heldTrue/part.solid', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menubranch-heldTrue cmdsaved [[42.059482, 2.0]]
+menubranch-heldTrue saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+menubranch-heldFalse {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menubranch-heldFalse {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12'}
+menubranch-heldFalse {'step': 'settled', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '0..2', 'size': '12'}
+menubranch-heldFalse {'step': 'pressed', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+menubranch-heldFalse {'step': 'answered', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menubranch-heldFalse {'step': 'fit', 'bar': 'Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius. Fit to view', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menubranch-heldFalse {'step': 'closed', 'bar': 'Picks cleared', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menubranch-heldFalse {'step': 'cmdsaved', 'bar': 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/menubranch-heldFalse/part.solid', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menubranch-heldFalse cmdsaved [[42.059482, 2.0]]
+menubranch-heldFalse saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+menumain-heldTrue {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menumain-heldTrue {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+menumain-heldTrue {'step': 'pressed', 'bar': 'Solving sketch', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+menumain-heldTrue {'step': 'answered', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menumain-heldTrue {'step': 'fit', 'bar': 'Fit to view', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menumain-heldTrue {'step': 'closed', 'bar': 'Picks cleared', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menumain-heldTrue {'step': 'cmdsaved', 'bar': 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/menumain-heldTrue/part.solid', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menumain-heldTrue cmdsaved [[42.059482, 2.0]]
+menumain-heldTrue saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]
+menumain-heldFalse {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menumain-heldFalse {'step': 'typed', 'bar': 'Distance 1 = 42.059 mm', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': ''}
+menumain-heldFalse {'step': 'settled', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menumain-heldFalse {'step': 'pressed', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menumain-heldFalse {'step': 'answered', 'bar': 'Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menumain-heldFalse {'step': 'fit', 'bar': 'Fit to view', 'pick': 'Distance 1 = 42.059 mm', 'focus': 'viewport', 'value': '42.059482', 'sel': None, 'size': ''}
+menumain-heldFalse {'step': 'closed', 'bar': 'Picks cleared', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menumain-heldFalse {'step': 'cmdsaved', 'bar': 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/menumain-heldFalse/part.solid', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+menumain-heldFalse cmdsaved [[42.059482, 2.0]]
+menumain-heldFalse saved Saved <file> [[('distance', 42.059482), ('diameter', 2.0)]]

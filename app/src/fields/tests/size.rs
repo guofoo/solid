@@ -213,7 +213,7 @@ impl Case {
     fn type_value(self, app: &mut App, cx: &mut Cx) {
         let input = app.ui.text_input(cx, &[self.key()]);
         let text = self.input();
-        input.set_text(cx, &text);
+        app.type_into_field(&input, cx, &text);
         if self.row() {
             // The 24 recipe controls have their own Apply Row, outside Properties.
             let button = app.ui.button(cx, ids!(copy_apply));
@@ -472,7 +472,7 @@ impl Case {
 
     // N-358. A coordinate can move a corner away from an untied side,
     // just as a drag can. Check the actual panel shape on the reopened file.
-    fn check_point_outline(self, doc: &Document, id: ItemId, bar: &str) {
+    fn check_point_outline(self, doc: &Document, id: ItemId, bar: &str, first: bool) {
         let key = features::sketch(doc, id).unwrap().outlines[0].0;
         let outline = doc.sketch_outline(id, key).unwrap();
         if self.expected() == BecamePath {
@@ -484,7 +484,7 @@ impl Case {
             assert!(matches!(outline, Outline::Path { .. }), "{outline:?}");
             assert_eq!(sketch_ui::outline_fields(&outline), vec![("Corners", format!("{u},{v}; 50,10; 50,30; 10,30"))]);
             let receipt = format!("Point 1 at ({u}, {v}). The outline is no longer a rectangle, so Width and Height are gone from Properties.");
-            assert!(bar.contains(&receipt), "{bar}");
+            assert_eq!(bar.contains(&receipt), first, "{bar}");
         } else {
             assert!(matches!(outline, Outline::Rect { .. }), "{self:?} {outline:?}");
             assert!(!bar.contains("no longer a rectangle"), "{bar}");
@@ -535,9 +535,11 @@ impl Case {
                 assert_eq!(panel, self.input(), "{self:?} {bar}");
                 self.reached(&read.sketch_geometry(id).unwrap());
                 if matches!(self.field, PointU | PointV) {
-                    self.check_point_outline(&read, id, &bar);
+                    self.check_point_outline(&read, id, &bar, attempt == 1);
                 }
-                if self.expected() == Moved {
+                let repeated = attempt > 1 && app.s.shown_fields.iter().any(|(key, field, _)|
+                    *key == self.key() && matches!(field, Field::Outline(..)));
+                if self.expected() == Moved && !repeated {
                     let hold = match self.hold {
                         Origin | LooseOrigin => "Origin",
                         Held => "fixed",
@@ -563,6 +565,7 @@ impl Case {
                     );
                 }
                 let receipt = match self.field {
+                    _ if repeated => "Outline unchanged",
                     _ if self.expected() == Moved => "centre moved",
                     RowX | RowY if attempt > 1 => "already has these settings",
                     RowX | RowY => "Updated the sketch row",
@@ -632,16 +635,20 @@ fn by_hand_width_from_the_origin() {
     let cell = Case::new(Width, Origin);
     let (mut cx, mut app, id) = cell.open();
     let mut readings = vec![];
-    for _ in 0..3 {
+    for attempt in 0..3 {
         cell.type_value(&mut app, &mut cx);
+        let bar = app.ui.label(&cx, ids!(status)).text();
+        if attempt == 0 {
+            assert!(bar.contains("centre moved to (30, 10)") && bar.contains("Origin"), "{bar}");
+        } else {
+            assert_eq!(bar, "Outline unchanged");
+        }
         let read = Document::from_json(&app.s.doc.to_json()).unwrap();
         let g = read.sketch_geometry(id).unwrap();
         at(point(&g, 1), [0., 0.]);
         readings.push(point(&g, 2)[0]);
     }
     assert_eq!(readings, [60., 60., 60.]);
-    let bar = app.ui.label(&cx, ids!(status)).text();
-    assert!(bar.contains("centre moved to (30, 10)") && bar.contains("Origin"), "{bar}");
     assert!(app.s.doc.undo());
     assert!(!app.s.doc.can_undo());
 }
@@ -653,7 +660,7 @@ fn retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge() {
     let old = app.s.doc.sketch_geometry(id).unwrap();
     let mut enter = |text: &str| {
         let field = app.ui.text_input(&cx, ids!(param0));
-        field.set_text(&mut cx, text);
+        app.type_into_field(&field, &mut cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(field.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });
@@ -676,7 +683,7 @@ fn a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision() {
     let (mut cx, mut app, id) = cell.open();
     let before = app.s.doc.to_json();
     let field = app.ui.text_input(&cx, ids!(param0));
-    field.set_text(&mut cx, "20.000002");
+    app.type_into_field(&field, &mut cx, "20.000002");
     let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(), TextInputAction::KeyFocusLost));
     assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
     assert_eq!(before, app.s.doc.to_json(), "{id}");
@@ -788,7 +795,7 @@ impl Case {
         let input = app.ui.text_input(cx, &[self.key()]);
         input.set_key_focus(cx);
         let text = self.input();
-        input.set_text(cx, &text);
+        app.type_into_field(&input, cx, &text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text, Default::default()))
         });

@@ -30,8 +30,9 @@ impl LegacyPicks {
                     match saved.get(slot).and_then(Option::as_ref) {
                         None => mesh.unique_legacy_edge(p),
                         Some(name) if name.may_need_split_marker() => {
-                            let edge = mesh.named_edge_index(name).ok()?;
-                            mesh.edge_name(edge).filter(|n| n.split_junction && n.ends == name.ends && n.faces == name.faces)
+                            let resolved = mesh.resolve_saved_pick(name);
+                            let edge = mesh.named_edge_index(&resolved).ok()?;
+                            mesh.edge_name(edge).filter(|n| n.split_junction && n.ends == resolved.ends && n.faces == resolved.faces)
                         }
                         Some(_) => None,
                     }

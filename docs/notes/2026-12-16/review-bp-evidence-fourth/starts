@@ -1,0 +1,36 @@
+1797462628 build cargo build --release --offline -p solid -p solid-remote-client
+1797462629 app cargo test --release --offline -p solid -- patterns:: dimensions:: finish:: combine::tests:: history:: edge_edit:: tests::sources::copy_words:: refresh::tests::health_table:: file_commands:: working_files::
+1797462650 stray python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/straywin.py head main
+1797462663 touch-head python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/touch.py head
+1797462672 touch-main python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/touch.py main
+1797462682 touch-tag python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/touch.py tag
+1797462692 sample python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/extra.py legacy rename
+1797462714 names python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/confirm.py 0
+1797462726 records python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/records.py head,without plane part sketch noowner empty badowner badowner-name badowner-names owners-str ownerdupe parent end inside pair pairbad mixed3 staleplane stalesketch shortfirst shortlast longfirst longlast badfirst badlast badshape stringid floatid fraction repeat3 endname
+1797462761 nested python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/side.py double rev count rows
+1797462827 solidpick python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/solidpick.py 0
+1797462839 older python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/oldreader.py main tag
+1797462903 oldfields python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/records.py main badowner badowner-name badowner-names owners-str ownerdupe noowner endname
+1797462914 finish python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/replay.py linear mirror linear-fillet mirror-fillet
+1797462942 namesold python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/aliases.py
+1797462967 flow python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/flow.py again partial reopen two only together cascade inside outer
+1797463342 kinds python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/kinds.py mixedshort mixedlong wrongdup shortbad threebad dupe point sketch_points mirror circular uncounted linear_row
+1797463401 edits python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/borders.py edit replace second
+1797463415 fresh python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/fresh.py
+1797463450 frozen python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/borders.py freeze
+1797463535 aliasretry python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/fourth/rerun.py
+1797470858 model cargo test --release --offline -p solid-model --test copykept
+1797470871 files cargo test --release --offline -p solid-model --no-fail-fast -- every_tracked_part_round_trips round_trip roundtrip file::
+1797470902 tracked cargo test --release --offline -p solid-model -- every_tracked_part_round_trips
+1797470919 fileextra cargo test --release --offline -p solid-model --test sketch_file_roundtrip -- --skip every_tracked_part_round_trips
+1797470922 engine cargo test --release --offline -p solid-engine --no-fail-fast
+1797471254 guards cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+1797471310 demos tools/gate/demos.sh demos/v0.2.sh demos/v0.4.sh demos/v0.6.sh demos/v0.7.sh demos/v0.9.sh demos/v0.11.sh demos/v0.12.sh demos/v0.14.sh demos/v0.16.sh demos/v0.17.sh demos/v0.18.sh demos/v0.19.sh demos/v0.20.sh demos/v0.22.sh demos/v0.24.sh demos/v0.25.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh demos/v0.30.sh demos/v0.31.sh demos/v0.32.sh demos/v0.33.sh demos/v0.34.sh
+1797472181 cut-isolate cargo test --release --offline -p solid-model --test copykept a_bad_kind_cannot_move
+1797472332 cut-slot cargo test --release --offline -p solid-model --test copykept bad_entries_leave
+1797472340 cut-sync cargo test --release --offline -p solid-model --test copykept a_loss_replaces_stale
+1797472345 cut-whole cargo test --release --offline -p solid-model --test copykept older_builds_return
+1797472349 cut-border cargo test --release --offline -p solid-model --test copykept a_returned_piece
+1797472356 parts-head cargo test --release --offline -p solid-model --test bp4_parts -- --nocapture
+1797472481 parts-main cargo test --release --offline -p solid-model --test bp4_parts -- --nocapture
+1797472609 parts-tag cargo test --release --offline -p solid-model --test bp4_parts -- --nocapture

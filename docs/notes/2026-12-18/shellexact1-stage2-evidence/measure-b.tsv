@@ -1,0 +1,78 @@
+case	source	exact	vol	vol_err	shown_vol	area	area_err	shown_area	flat_not_plane	line_deg_gt1	stage1_vol_err	stage1_area_err	coarsened
+flat-1x-t2-open1	loft-shell	true	5012.094691704	1.680e-10	5012.094692	5191.430691887	5.191e-6	5191.430692	0	0	-	-	no
+flat-2x-t4-open1	loft-shell	true	40096.757533628	1.344e-9	40096.757534	20765.722767547	2.077e-5	20765.722768	0	0	-	-	no
+flat-5x-t20-open1	loft-shell	true	1065812.448909813	1.661e-8	1065812.448910	115446.328879804	1.154e-4	115446.328880	0	0	-	-	no
+flat-2x-t1-open1	loft-shell	true	11222.378922315	1.633e-9	11222.378922	22625.619585118	2.263e-5	22625.619585	0	0	-	-	no
+flat-2x-t4-closed	loft-shell	true	44522.878298535	1.300e-9	44522.878299	22392.534199854	2.239e-5	22392.534200	0	0	-	-	no
+flat-steep-t3-open1	loft-shell	true	21864.498756297	7.414e-10	21864.498756	15181.952119083	1.518e-5	15181.952119	0	0	-	-	no
+flat-square-t4-open1	loft-shell	true	56915.049843472	2.921e-9	56915.049843	29421.397192591	2.942e-5	29421.397193	0	0	-	-	no
+flat-const-t4-open1	loft-shell-ctrl	true	26368.000000000	5.555e-10	26368.000000	13568.000000000	1.357e-5	13568.000000	0	0	-	-	no
+round-taper-t4-open1	loft-shell-ctrl	true	44700.975616731	2.695e-5	44700.975617	23107.511319684	2.311e-5	23107.511320	0	0	-	-	no
+double-loft-bare	loft-bare	true	87253.333333333	8.725e-10	87253.333333	13436.046329534	1.344e-5	13436.046330	0	0	-	-	no
+double-cut-wall	loft-op	true	82053.333333333	8.205e-10	82053.333333	14212.989669017	1.421e-5	14212.989669	0	0	-	-	no
+double-cut-oblique	loft-op	true	83353.333333333	8.335e-10	83353.333333	14083.753834146	1.408e-5	14083.753834	0	0	-	-	no
+double-chamfer-corner	loft-op	true	87095.144373390	8.710e-10	87095.144373	13339.713064596	1.334e-5	13339.713065	0	0	-	-	no
+double-chamfer-rim	loft-op	true	87111.561519203	8.711e-10	87111.561519	13345.967237428	1.335e-5	13345.967237	0	0	-	-	no
+double-fillet-corner	loft-op	true	87185.772017124	2.184e-4	87185.772017	13366.795986150	3.212e-5	13366.795986	0	0	-	-	no
+double-fillet-rim	loft-op	true	87190.565935167	3.031e-4	87190.565935	13370.871938747	3.343e-5	13370.871939	0	0	-	-	no
+d-loft	engine-test-loft	true	3141.592653594	2.828e-7	3141.592654	1342.477796077	1.342e-6	1342.477796	0	0	-	-	no
+parallel-rot-loft	engine-test-loft	true	7200.000000000	7.200e-11	7200.000000	2400.000000000	2.400e-6	2400.000000	0	0	-	-	no
+oblique-rect-loft	engine-test-loft	true	4984.177263652	4.984e-11	4984.177264	1956.766313414	1.957e-6	1956.766313	0	0	-	-	no
+loft-names-taper	engine-test-loft	true	4240.000000000	4.240e-11	4240.000000	1617.457978731	1.617e-6	1617.457979	0	0	-	-	no
+digits-circle-loft	engine-test-loft	true	3665.191429190	4.727e-7	3665.191429	1364.182957456	1.364e-6	1364.182957	0	0	-	-	no
+digits-circle-loft-bore	engine-test-loft	true	3413.864016901	5.510e-7	3413.864017	1590.377628515	1.590e-6	1590.377629	0	0	-	-	no
+square-to-circle-loft	engine-test-loft	false	8887.251945618	NaN	8887.251946	2535.672874276	NaN	2535.672874	0	0	-	-	no
+sphere-r10	engine-digits	true	4188.790204786	4.354e-7	4188.790205	1256.637061436	1.257e-6	1256.637061	0	0	-	-	no
+revolved-ball-bore	engine-digits	true	3636.224576402	5.318e-7	3636.224576	1558.381961279	1.558e-6	1558.381961	0	0	-	-	no
+revolved-ball-cap-cut	engine-digits	true	3753.156023493	3.921e-7	3753.156023	1206.371578982	1.206e-6	1206.371579	0	0	-	-	no
+ball-0.5-cut	engine-digits	true	0.051312680	5.640e-12	0.051313	0.714712329	7.147e-10	0.714712	0	0	-	-	no
+ball-0.5	engine-digits	true	0.065449847	6.804e-12	0.065450	0.785398163	7.854e-10	0.785398	0	0	-	-	no
+pointed-cone	engine-digits	true	2094.395102394	3.522e-7	2094.395102	1016.640738464	1.017e-6	1016.640738	0	0	-	-	no
+frustum	engine-digits	true	19603.538158406	2.754e-6	19603.538158	4299.922016276	4.300e-6	4299.922016	0	0	-	-	no
+frustum-cut	engine-digits	true	18325.957145947	2.541e-6	18325.957146	4108.495456268	4.108e-6	4108.495456	0	0	-	-	no
+frustum-bore	engine-digits	true	18095.573684672	3.172e-6	18095.573685	4953.373288224	4.953e-6	4953.373288	0	0	-	-	no
+torus	engine-digits	true	9869.604401089	2.820e-6	9869.604401	3947.841760436	3.948e-6	3947.841760	0	0	-	-	no
+filleted-rim	engine-digits	true	46603.812436925	5.542e-6	46603.812437	7420.108156928	7.420e-6	7420.108157	0	0	-	-	no
+filleted-rim-bore	engine-digits	true	44718.856844759	5.988e-6	44718.856845	8017.010761111	8.017e-6	8017.010761	0	0	-	-	no
+shell-pointed-cone	engine-digits	true	2586.004490289	1.187e-6	2586.004490	2619.748693628	2.620e-6	2619.748694	0	0	-	-	no
+4m-cube-box-pocket	engine-digits	true	63999999990.000000000	6.400e-4	63999999990.000000	96000022.000000000	9.600e-2	96000022.000000	0	0	-	-	no
+4m-cube-round-pocket	engine-digits	true	63999999937.168144226	1.109e0	63999999940.000000	96000062.831853092	9.600e-2	96000063.000000	0	0	-	-	no
+crates/model/tests/fixtures/bracket-slots.solid | Cut 1 #11	volumes-txt	true	94200.398494760	2.344e-5	94200.398495	34806.030889535	3.481e-5	34806.030890	0	0	2.344e-5	3.481e-5	no
+crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16	volumes-txt	true	85877.942329914	1.870e-4	85877.942330	24683.324328421	1.001e-4	24683.324328	0	0	1.870e-4	1.001e-4	no
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15	volumes-txt	true	50774.977578170	4.561e-5	50774.977578	30627.980485562	3.063e-5	30627.980486	0	0	4.561e-5	3.063e-5	no
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15	volumes-txt	true	61755.921458135	6.337e-5	61755.921458	36645.776785141	3.665e-5	36645.776785	0	0	6.337e-5	3.665e-5	no
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15	volumes-txt	true	61755.921458135	6.337e-5	61755.921458	36645.776785141	3.665e-5	36645.776785	0	0	6.337e-5	3.665e-5	no
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13	volumes-txt	true	21954.234545849	4.627e-1	21954.000000	5722.127157403	3.281e-2	5722.100000	0	0	4.627e-1	3.281e-2	no
+crates/model/tests/fixtures/coincident-label.solid | Hole 1 #2	volumes-txt	true	23803.650459151	3.580e-6	23803.650459	6917.809724510	6.918e-6	6917.809725	0	0	3.580e-6	6.918e-6	no
+crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14	volumes-txt	true	90936.681205865	6.558e-5	90936.681206	38887.537914401	3.889e-5	38887.537914	0	0	6.558e-5	3.889e-5	no
+crates/model/tests/fixtures/cover-v1.solid | Mirror 2 #14	volumes-txt	true	50774.977578170	4.561e-5	50774.977578	30627.980485562	3.063e-5	30627.980486	0	0	4.561e-5	3.063e-5	no
+crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13	volumes-txt	true	22036.265481786	4.625e-1	22036.000000	5639.190757903	3.266e-2	5639.200000	0	0	4.625e-1	3.266e-2	no
+crates/model/tests/fixtures/m4-countersink-v0.30.6.solid | Hole 1 #2	volumes-txt	true	23649.213429492	1.422e-6	23649.213429	5439.897785878	5.440e-6	5439.897786	0	0	1.422e-6	5.440e-6	no
+crates/model/tests/fixtures/mirror-touch.solid | Hole 1 #2	volumes-txt	true	23803.650459149	3.580e-6	23803.650459	6917.809724510	6.918e-6	6917.809725	0	0	3.580e-6	6.918e-6	no
+crates/model/tests/fixtures/nested-save-window.solid | Union 1 #6	volumes-txt	true	47987.433629386	1.536e-6	47987.433629	10425.132741229	1.043e-5	10425.132741	0	0	1.536e-6	1.043e-5	no
+crates/model/tests/fixtures/pattern-checkpoint.solid | Linear Pattern 1 #3	volumes-txt	true	23981.150444079	6.668e-7	23981.150444	5237.699111843	5.238e-6	5237.699112	0	0	6.668e-7	5.238e-6	no
+crates/model/tests/fixtures/recheck-border.solid | Hole 3 #17	volumes-txt	true	163441.273437859	7.377e-5	163441.273438	40436.236383958	4.044e-5	40436.236384	0	0	7.377e-5	4.044e-5	no
+crates/model/tests/fixtures/review-missing-line.solid | Fillet 1 #3	volumes-txt	false							0	0	-	-	no
+samples/bracket.solid | Chamfer 1 #13	volumes-txt	true	116586.567629226	3.625e-5	116586.567629	27622.662847427	2.762e-5	27622.662847	0	0	3.625e-5	2.762e-5	no
+samples/flange.solid | Union 1 #10	volumes-txt	true	77851.393467763	2.291e-2	77851.400000	21652.789905228	2.309e-3	21652.790000	0	0	2.291e-2	2.309e-3	no
+samples/handle-and-funnel.solid | Extrude 1 #8	volumes-txt	true	5247.894567709	5.818e-7	5247.894568	1679.071423481	1.679e-6	1679.071423	0	0	5.818e-7	1.679e-6	no
+samples/handle-and-funnel.solid | Loft 1 #6	volumes-txt	false							0	0	-	-	no
+samples/handle-and-funnel.solid | Sweep 1 #3	volumes-txt	false							0	0	-	-	no
+samples/plate.solid | Union 1 #5	volumes-txt	true	39001.150323671	1.262e-5	39001.150324	13698.760921095	1.370e-5	13698.760921	0	0	1.262e-5	1.370e-5	no
+tools/gate/parts/bracket-session8.solid | Fillet 1 #13	volumes-txt	true	96115.920554558	2.791e-5	96115.920555	26732.821807955	2.673e-5	26732.821808	0	0	2.791e-5	2.673e-5	no
+tools/gate/parts/bracket.solid | Mirror 1 #7	volumes-txt	true	99074.203824304	5.324e-5	99074.203824	36509.395551592	3.651e-5	36509.395552	0	0	5.324e-5	3.651e-5	no
+tools/gate/parts/cover-6x4.solid | Mirror 2 #14	volumes-txt	true	90936.681205865	6.558e-5	90936.681206	38887.537914401	3.889e-5	38887.537914	0	0	6.558e-5	3.889e-5	no
+tools/gate/parts/cover-v1.solid | Mirror 2 #14	volumes-txt	true	50774.977578170	4.561e-5	50774.977578	30627.980485562	3.063e-5	30627.980486	0	0	4.561e-5	3.063e-5	no
+tools/gate/parts/cover.solid | Mirror 2 #14	volumes-txt	true	90936.681205865	6.558e-5	90936.681206	38887.537914401	3.889e-5	38887.537914	0	0	6.558e-5	3.889e-5	no
+tools/gate/parts/enclosure.solid | Chamfer 1 #17	volumes-txt	true	77973.774294073	3.994e-5	77973.774294	53416.500036930	5.342e-5	53416.500037	0	0	3.994e-5	5.342e-5	no
+tools/gate/parts/f1.solid | Hole 1 #8	volumes-txt	true	61265.376788371	1.356e-5	61265.376788	20986.710854653	2.099e-5	20986.710855	0	0	1.356e-5	2.099e-5	no
+tools/gate/parts/f9.solid | Cut 1 #5	volumes-txt	true	60000.000000000	6.000e-10	60000.000000	15200.000000000	1.520e-5	15200.000000	0	0	6.000e-10	1.520e-5	no
+tools/gate/parts/flange.solid | Cut 2 #15	volumes-txt	true	255840.376074184	8.048e-5	255840.376074	45479.377581671	4.548e-5	45479.377582	0	0	8.048e-5	4.548e-5	no
+tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2	volumes-txt	true	25564.710214141	3.224e-6	25564.710214	5246.459730766	5.246e-6	5246.459731	0	0	3.224e-6	5.246e-6	no
+tools/gate/parts/knob.solid | Revolve 1 #2	volumes-txt	true	25564.710214141	3.224e-6	25564.710214	5246.459730766	5.246e-6	5246.459731	0	0	3.224e-6	5.246e-6	no
+tools/gate/parts/knob2.solid | Circular Pattern 1 #13	volumes-txt	true	22036.265481786	4.625e-1	22036.000000	5639.190757903	3.266e-2	5639.200000	0	0	4.625e-1	3.266e-2	no
+tools/gate/parts/pb2.solid | Chamfer 1 #15	volumes-txt	true	248503.238908013	8.066e-4	248503.240000	42856.952292184	2.926e-4	42856.952292	0	0	8.066e-4	2.926e-4	no
+tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15	volumes-txt	true	215555.397846334	8.130e-4	215555.400000	37939.686992097	2.887e-4	37939.686992	0	0	8.130e-4	2.887e-4	no
+tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15	volumes-txt	true	222167.666255011	4.731e-5	222167.666255	36277.682516248	3.628e-5	36277.682516	0	0	4.731e-5	3.628e-5	no
+tools/gate/parts/pillow-v1.solid | Chamfer 1 #15	volumes-txt	true	191555.397845805	7.944e-4	191555.400000	32979.686992105	2.837e-4	32979.686992	0	0	7.944e-4	2.837e-4	no
+tools/gate/parts/pillow.solid | Chamfer 1 #15	volumes-txt	true	215555.397846334	8.130e-4	215555.400000	37939.686992097	2.887e-4	37939.686992	0	0	8.130e-4	2.887e-4	no

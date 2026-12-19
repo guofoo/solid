@@ -1,0 +1,36 @@
+START rimedge-toolbar pid 58348 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected Circle 1. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM toolbar 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rimedge-toolbar pid 58348 exit 0 gone True
+START rimedge-row pid 58392 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected Circle 1. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM row 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rimedge-row pid 58392 exit 0 gone True
+START rimedge-name pid 58436 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected Circle 1. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM name 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rimedge-name pid 58436 exit 0 gone True
+START rimedge-sketch pid 58496 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected Circle 1. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM sketch 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rimedge-sketch pid 58496 exit 0 gone True
+START rimedge-feature pid 58543 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Pick: click an outline to edit it FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Selected Circle 1. Press Delete to remove it FIELDS: [('name', 'Sketch 1')]
+RIM feature 6 {'id': 6, 'at': [-1.0, 11.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rimedge-feature pid 58543 exit 0 gone True
+START rimedge-points pid 58581 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+ask part BAR: Checking support edges for Sketch 1. Esc cancels FIELDS: [('name', 'Sketch 1'), ('pos_x', '0'), ('pos_y', '20'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0')]
+open inside BAR: Point: click to place a point. Each point is a hole position. Finish Sketch drills them FIELDS: [('name', 'Sketch 1')]
+click inside BAR: Point added: 2 coincident FIELDS: [('name', 'Sketch 1')]
+RIM points 10 {'id': 10, 'at': [1.0, 0.0]} {'body': 1, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False}
+QUIT rimedge-points pid 58581 exit 0 gone True

@@ -1,0 +1,14 @@
+Hole 1 (M4 custom countersink) [('name', 'Hole 1'), ('param0', '4.5'), ('param1', 'Through All'), ('param2', '0'), ('param3', '0'), ('param4', 'Countersink'), ('param5', 'M4 custom'), ('param6', '8.3'), ('param7', '90'), ('pos_x', '0'), ('pos_y', '10'), ('pos_z', '0'), ('rot_x', '0'), ('rot_y', '0'), ('rot_z', '0'), ('density', '1')]
+focus param6 True
+back True
+a11y True
+focus param7 True
+back True
+a11y True
+same False True True
+Nothing to undo
+Z 8.3
+R 19
+Z 90
+R 19
+end True

@@ -1,0 +1,80 @@
+diff --git a/app/src/dimensions.rs b/app/src/dimensions.rs
+index dd80d140..5d9e006e 100644
+--- a/app/src/dimensions.rs
++++ b/app/src/dimensions.rs
+@@ -874,8 +874,8 @@ impl State {
+         e.last_fillet = Some((k, radius));
+         e.picked = vec![Pick::Label(k)];
+         if corners.len() > 1 {
+-            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), crate::fields::field_number(radius));
++            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), crate::fields::show_number(radius));
+         }
+-        format!("Corner rounded at {} mm. Change Value to resize it", crate::fields::field_number(radius))
++        format!("Corner rounded at {} mm. Change Value to resize it", crate::fields::show_number(radius))
+     }
+ }
+diff --git a/app/src/fields.rs b/app/src/fields.rs
+index 34193be2..6a00db7d 100644
+--- a/app/src/fields.rs
++++ b/app/src/fields.rs
+@@ -191,7 +191,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
+     if let Field::Size(index) = field {
+         if let solid_model::Kind::Rib {flipped,..} = item.kind {
+             return match read_value(text,Quantity::Length) {
+-                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {} mm", field_number(t))}
++                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {} mm", show_number(t))}
+                 Ok(_) => "Rib thickness must be positive".into(), Err(e)=>e.message(text)
+             };
+         }
+diff --git a/app/src/mass_properties.rs b/app/src/mass_properties.rs
+index 5c90d8ad..4e48c48b 100644
+--- a/app/src/mass_properties.rs
++++ b/app/src/mass_properties.rs
+@@ -85,7 +85,7 @@ impl State {
+             .filter(|i| i.density != base.density)
+             .map(|i| format!("{}'s {} g/cm³ is not used", i.name, crate::fields::field_number(i.density))).collect();
+         (!others.is_empty()).then(|| format!("{} takes {}'s density, {} g/cm³; {}",
+-            result.name, base.name, crate::fields::field_number(base.density), others.join("; ")))
++            result.name, base.name, show_number(base.density), others.join("; ")))
+     }
+ 
+     /// The measures of the body the panel shows for `item`: the one its sizes and volume are
+diff --git a/app/src/patterns.rs b/app/src/patterns.rs
+index da3579dc..52225000 100644
+--- a/app/src/patterns.rs
++++ b/app/src/patterns.rs
+@@ -204,17 +204,17 @@ impl Creation {
+             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
+             Self::AboutPick { count, .. } => format!("{name}: {count} of {source} about the picked axis"),
+             Self::AlongCylinder { spacing, count, .. } => format!(
+-                "{name}: {count} of {source} along the cylinder axis, {} mm apart", crate::fields::field_number(spacing)
++                "{name}: {count} of {source} along the cylinder axis, {} mm apart", show_number(spacing)
+             ),
+             Self::LinearEdge { spacing, count, .. } => format!(
+-                "{name}: {count} of {source} along the picked edge, {} mm apart", crate::fields::field_number(spacing)
++                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
+             ),
+             Self::Linear { axis, spacing, count } => {
+-                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", crate::fields::field_number(spacing),)
++                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+             }
+             Self::Circular { axis, on_axis, angle, count } => {
+                 let mut message = format!(
+-                    "{name}: {count} of {source} about {axis:?} through the world origin, over {} degrees", crate::fields::field_number(angle),
++                    "{name}: {count} of {source} about {axis:?} through the world origin, over {} degrees", show_number(angle),
+                 );
+                 if on_axis {
+                     message.push_str(&format!(
+diff --git a/crates/model/src/document/sketch.rs b/crates/model/src/document/sketch.rs
+index 95c8075d..e3782743 100644
+--- a/crates/model/src/document/sketch.rs
++++ b/crates/model/src/document/sketch.rs
+@@ -654,7 +654,7 @@ impl Sketch {
+             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
+             TangentAt(a, b, p) => format!("Tangent: {}, {} at {}", curve(a), curve(b), point(p)),
+             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
+-            Length(_, v) => format!("Length {} = {} mm", number(), crate::field_number(v)),
++            Length(_, v) => format!("Length {} = {} mm", number(), format!("{v:.3}")),
+             Distance(_, _, v) => format!("Distance {} = {} mm", number(), crate::field_number(v)),
+             DistanceToLine(p, c, v) if self.is_construction(c) && !self.guides.contains(&c) && !self.is_part_curve(c) =>
+                 format!("Radius {} to {} = {} mm", point(p), curve(c), crate::field_number(v)),

@@ -1,0 +1,47 @@
+ M crates/engine/src/extrusion_end/cap.rs
+ M crates/engine/src/mesh_engine.rs
+ M crates/engine/tests/exact.rs
+ M crates/engine/tests/exact_limits.rs
+ M crates/engine/tests/names.rs
+ M crates/engine/tests/shell_offset.rs
+ M crates/engine/tests/shell_round.rs
+-pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
++pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(1);
+Fri Dec 18 18:04:46 PST 2026
+-- unittests src/lib.rs
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... FAILED
+thread 'extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop' (290760603) panicked at crates/engine/src/extrusion_end/cap.rs:149:5:
+assertion failed: input.exact && wrong.exact
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 147 filtered out; finished in 4.01s
+-- tests/exact.rs
+test cylinder_picks_belong_to_two_rims_two_caps_and_one_wall ... FAILED
+test the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces ... FAILED
+test a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals ... FAILED
+thread 'cylinder_picks_belong_to_two_rims_two_caps_and_one_wall' (290763313) panicked at crates/engine/tests/exact.rs:199:5:
+assertion failed: rounded.exact && rounded.edge_info.is_empty()
+thread 'the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces' (290763314) panicked at crates/engine/tests/exact.rs:131:9:
+thread 'a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals' (290763312) panicked at crates/engine/tests/exact.rs:514:9:
+assertion failed: mesh.exact && (mesh.volume - volume).abs() < 1e-5 * volume
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 33 filtered out; finished in 1.67s
+-- tests/shell_offset.rs
+test steep_draft_keeps_its_normal_offset ... FAILED
+test a_picked_small_cap_never_seals_the_cavity ... FAILED
+test the_same_frustum_as_a_primitive_has_the_same_offset_volume ... FAILED
+thread 'steep_draft_keeps_its_normal_offset' (290764888) panicked at crates/engine/tests/shell_offset.rs:40:13:
+thread 'a_picked_small_cap_never_seals_the_cavity' (290764887) panicked at crates/engine/tests/shell_offset.rs:67:13:
+assertion failed: mesh.approximation_reason().unwrap().contains("selected shell opening")
+thread 'the_same_frustum_as_a_primitive_has_the_same_offset_volume' (290764889) panicked at crates/engine/tests/shell_offset.rs:102:5:
+assertion failed: mesh.exact && (mesh.volume - 15698.06116418).abs() < 0.0005
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.30s
+-- tests/names.rs
+test placing_a_tagged_round_body_keeps_its_exact_surface_and_owner ... FAILED
+thread 'placing_a_tagged_round_body_keeps_its_exact_surface_and_owner' (290766574) panicked at crates/engine/tests/names.rs:415:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 1.22s
+-- tests/shell_round.rs
+test round_shell_keeps_outer_and_inner_face_owners_after_placement ... FAILED
+thread 'round_shell_keeps_outer_and_inner_face_owners_after_placement' (290768097) panicked at crates/engine/tests/shell_round.rs:71:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.80s
+-- tests/exact_limits.rs
+test ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 8.57s
+Fri Dec 18 18:05:23 PST 2026

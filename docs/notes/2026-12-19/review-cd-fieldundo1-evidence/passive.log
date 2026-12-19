@@ -1,0 +1,13 @@
+two ['name', 'param0', 'param1', 'param2', 'pos_x', 'pos_y', 'pos_z', 'rot_x', 'rot_y']
+unchanged True
+undo Nothing to undo False
+angle ['name', 'param0', 'param1', 'param2', 'param3', 'param4', 'param5']
+miss param0 click
+unchanged True
+undo Nothing to undo False
+length ['sketch_size', 'name', 'param0']
+unchanged True
+undo Sketch 1 is as it was opened. Nothing to undo False
+hole ['name']
+unchanged True
+undo Nothing to undo False

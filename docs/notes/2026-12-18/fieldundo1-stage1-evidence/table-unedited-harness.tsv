@@ -1,0 +1,25 @@
+set	source	kind	next_exit	shown_after_CmdZ	file_unchanged
+UNEDITED	harness	angle(rounded)	Return	shown="360"	same_file=true
+UNEDITED	harness	angle(rounded)	Tab	shown="360"	same_file=true
+UNEDITED	harness	angle(rounded)	Click	shown="360"	same_file=true
+UNEDITED	harness	angle(rounded)	Save	shown="360"	same_file=true
+UNEDITED	harness	count(whole)	Return	shown="3"	same_file=true
+UNEDITED	harness	count(whole)	Tab	shown="3"	same_file=true
+UNEDITED	harness	count(whole)	Click	shown="3"	same_file=true
+UNEDITED	harness	count(whole)	Save	shown="3"	same_file=true
+UNEDITED	harness	posx-9e-7(rounded)	Return	shown="0"	same_file=true
+UNEDITED	harness	posx-9e-7(rounded)	Tab	shown="0"	same_file=true
+UNEDITED	harness	posx-9e-7(rounded)	Click	shown="0"	same_file=true
+UNEDITED	harness	posx-9e-7(rounded)	Save	shown="0"	same_file=true
+UNEDITED	harness	name(text)	Return	shown="Box 1"	same_file=true
+UNEDITED	harness	name(text)	Tab	shown="Box 1"	same_file=true
+UNEDITED	harness	name(text)	Click	shown="Box 1"	same_file=true
+UNEDITED	harness	name(text)	Save	shown="Box 1"	same_file=true
+UNEDITED	harness	length(dimension value)	Return	shown="19.987654"	same_file=true
+UNEDITED	harness	length(dimension value)	Tab	shown="19.987654"	same_file=true
+UNEDITED	harness	length(dimension value)	Click	shown="19.987654"	same_file=true
+UNEDITED	harness	length(dimension value)	Save	shown="19.987654"	same_file=true
+UNEDITED	harness	diameter(dimension value, worker ask)	Return	shown="2.123457"	same_file=true
+UNEDITED	harness	diameter(dimension value, worker ask)	Tab	shown="2.123457"	same_file=true
+UNEDITED	harness	diameter(dimension value, worker ask)	Click	shown="2.123457"	same_file=true
+UNEDITED	harness	diameter(dimension value, worker ask)	Save	shown="2.123457"	same_file=true

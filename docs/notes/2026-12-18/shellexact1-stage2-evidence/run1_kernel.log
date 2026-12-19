@@ -1,0 +1,177 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+     Locking 58 packages to highest compatible versions
+   Compiling makepad-micro-proc-macro v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/thread_local)
+   Compiling simd-adler32 v0.3.9 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/simd-adler32)
+   Compiling unicode-script v0.5.8 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-script)
+   Compiling relax-api-phase v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/relax_api/phase)
+   Compiling relax-api-macro-impl v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/relax_api/macro_impl)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-zune-inflate v0.2.54 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-micro-serde-derive v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-api-macro v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-live-id-macros v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-zune-core v0.5.1 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/zune/zune-core)
+   Compiling relax-api v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/relax_api)
+   Compiling unicode-properties v0.1.4 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-properties)
+   Compiling makepad-live-id v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/live_id)
+   Compiling makepad-micro-serde v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/micro_serde)
+   Compiling makepad-fast-inflate v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/fast_inflate)
+   Compiling unicode-ccc v0.3.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling makepad-error-log v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/error_log)
+   Compiling unicode-bidi-mirroring v0.3.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling byteorder v1.5.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/byteorder)
+   Compiling bytemuck v1.25.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/bytemuck)
+   Compiling ttf-parser v0.24.1 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/ttf-parser)
+   Compiling bitflags v2.10.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/bitflags)
+   Compiling smallvec v1.15.1 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/smallvec)
+   Compiling fxhash v0.2.1 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/zune/zune-png)
+   Compiling rustybuzz v0.18.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/rustybuzz)
+   Compiling sdfer v0.2.1 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/sdfer)
+   Compiling makepad-shared-bytes v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-core-util v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/core_util)
+   Compiling makepad-objc-sys v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/apple_sys)
+   Compiling makepad-font-core v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/font_core)
+   Compiling makepad-remote-core v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/remote_core)
+   Compiling makepad-key-code v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/key_code)
+   Compiling makepad-a11y v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/a11y)
+   Compiling makepad-lock-free v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/gpu_trace)
+   Compiling makepad-hal v1.0.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/hal)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/shellexact1/kernel-test/csg_brep)
+    Finished `release` profile [optimized] target(s) in 5m 03s
+     Running unittests src/lib.rs (/private/tmp/claude-501/s/283008210176/scratchpad/agy/shellexact1/kernel-test/csg_brep/target/release/build/makepad-csg-brep/5d996ac6f49d78c9/out/makepad_csg_brep-5d996ac6f49d78c9)
+
+running 115 tests
+test nurbs::b_spline_surface_n_lib::p2::tests::skinned_surface_needs_sections ... ok
+test nurbs::srf_adv::p3::tests::skins ... ok
+test nurbs::srf_adv::p1::tests::skin_spine_ends_straight ... ok
+test offset::offset_executive::face::tests::null_surface_and_empty_ssi_transfer_without_inventing_geometry ... ok
+test offset::offset_executive::face::tests::offset_collapses_is_false_for_a_plane ... ok
+test offset::offset_executive::face::tests::owned_ssi_transfer_preserves_optional_slots_kinds_and_metadata ... ok
+test offset::offset_executive::face::tests::rejects_invalid_owned_slots_and_borrowed_source_outputs ... ok
+test offset::offset_executive::face::tests::rejects_repeated_owned_curve_handles_even_across_ssi_arrays ... ok
+test offset::offset_executive::face::tests::analytic_replacement_returns_the_last_owned_surface_not_the_first ... ok
+test offset::offset_executive::p1::tests::bubble_sort_preserves_ties_and_unordered_comparisons ... ok
+test offset::offset_executive::face::tests::signed_face_offsets_keep_source_geometry_kind_and_owner ... ok
+test offset::offset_executive::p1::tests::excess_face_collection_deduplicates_stably_and_skips_shell_incident_edges ... ok
+test offset::offset_executive::p1::tests::excess_face_collection_requires_one_solution_and_strict_distance ... ok
+test offset::offset_executive::p1::tests::break_insertion_skips_boundaries_and_continues_past_refused_splits ... ok
+test offset::offset_executive::p1::tests::extraction_uses_midpoint_inclusive_containment_and_preserves_existing_gaps ... ok
+test offset::offset_executive::face::tests::collapse_thresholds_of_the_analytic_surfaces ... ok
+test offset::offset_executive::p1::tests::face_prefix_drops_uv_trim_curve_before_domain_boolean ... ok
+test offset::offset_executive::p1::tests::extension_cache_hits_by_caller_identity_and_keeps_keys_distinct ... ok
+test offset::offset_executive::p1::tests::failed_extensions_are_not_cached_and_can_be_retried ... ok
+test offset::offset_executive::p1::tests::geometry_parameter_snapshot_preserves_custom_tangency_conversion_order ... ok
+test offset::offset_executive::p1::tests::excess_face_early_returns_and_actual_dependencies ... ok
+test offset::offset_executive::p1::tests::invalid_mapped_ids_return_errors_instead_of_panicking ... ok
+test offset::offset_executive::p1::tests::kernel_context_removal_uses_actual_editing_flag_and_releases_nested_mark ... ok
+test offset::offset_executive::p1::tests::implicit_offsets_are_replaced_by_approximations_of_their_base ... ok
+test offset::offset_executive::p1::tests::mapping_empty_faces_completes_orientation_selection ... ok
+test offset::offset_executive::p1::tests::mapping_kernel_context_is_bound_only_at_notification_boundary ... ok
+test offset::offset_executive::p1::tests::merge_clears_all_relations_and_preserves_upstream_transfer_order ... ok
+test offset::offset_executive::p1::tests::original_brep_cache_builds_through_the_brep_box ... ok
+test offset::offset_executive::p1::tests::notify_copies_edge_and_distinct_vertex_records_without_cross_arena_aliases ... ok
+test offset::offset_executive::p1::tests::face_prefix_handles_null_surface_and_selects_domain_constructor ... ok
+test offset::offset_executive::p1::tests::original_brep_query_calls_live_solver_and_propagates_its_status ... ok
+test offset::offset_executive::p1::tests::original_brep_query_keys_records_by_their_geometry_owners ... ok
+test offset::offset_executive::p1::tests::relations_deduplicate_but_do_not_choose_among_multiple_results ... ok
+test offset::offset_executive::p1::tests::relate_surface_pair_skips_destroyed_faces_without_surfaces ... ok
+test offset::offset_executive::p1::tests::settings_defaults_and_scalar_view ... ok
+test offset::offset_executive::p1::tests::setters_are_independent_and_copy_shell_faces_without_deduplication ... ok
+test offset::offset_executive::p1::tests::removed_offset_faces_leave_every_correspondence_in_both_directions ... ok
+test offset::offset_executive::p1::tests::shared_edge_preparation_preserves_shell_skip_and_validation_order ... ok
+test offset::offset_executive::p1::tests::shared_gap_tail_keeps_empty_success_deferred_errors_and_pipe_fallback ... ok
+test offset::offset_executive::p1::tests::synchronization_extracts_gaps_in_sorted_order ... ok
+test offset::offset_executive::p1::tests::strict_ten_percent_removal_then_null_padding ... ok
+test offset::offset_executive::p1::tests::synchronization_filtered_first_side_still_leaves_second_unfiltered ... ok
+test offset::offset_executive::p1::tests::synchronization_matches_intervals_without_requiring_splits ... ok
+test offset::offset_executive::p1::tests::sidewalls_handle_null_missing_ambiguous_and_single_mappings ... ok
+test offset::offset_executive::p1::tests::synchronization_null_original_and_empty_maps_do_not_need_a_brep ... ok
+test offset::offset_executive::p1::tests::synchronization_reports_split_dependency_without_changing_relations ... ok
+test offset::offset_executive::p1::tests::synchronization_second_side_is_filtered_before_its_empty_branch ... ok
+test offset::offset_executive::p1::tests::synchronization_without_editing_refuses_splits ... ok
+test offset::offset_executive::p1::tests::unmapped_first_side_sorts_but_does_not_filter_the_other_side ... ok
+test offset::offset_executive::p1::tests::uv_boolean_bounds_compute_converted_bspline_and_line_copies ... ok
+test offset::offset_executive::p1::tests::uv_boolean_bounds_ignore_ordinary_failures_and_keep_conversion_side_effects ... ok
+test offset::offset_executive::p1::tests::vertex_strut_missing_or_unmapped_mate_returns_empty_geometry ... ok
+test offset::offset_executive::p1::tests::vertex_null_is_rejected_and_isolated_vertex_uses_the_source_arena ... ok
+test offset::offset_executive::p1::tests::zero_length_and_ten_equal_pieces_are_all_removed ... ok
+test offset::offset_executive::p1::tests::vertex_strut_mate_mapping_builds_geometry_and_preserves_primary_precedence ... ok
+test offset::offset_executive::p2::tests::allocated_infinite_region_bypasses_p7_none_region_fallback ... ok
+test offset::offset_executive::p2::tests::boolean_scope_restores_on_success_ordinary_error_and_deferred_error ... ok
+test offset::offset_executive::p2::tests::both_offset_paths_stop_at_real_missing_surface_and_restore_boolean_context ... ok
+test offset::offset_executive::p2::tests::defaults_are_false_and_the_direct_skip_default_is_false ... ok
+test offset::offset_executive::p2::tests::copied_face_requests_real_curves_and_surface_before_p7_constructor ... ok
+test offset::offset_executive::p2::tests::api_validates_every_selection_and_keeps_duplicates_before_actual_copy ... ok
+test offset::offset_executive::p2::tests::empty_edge_synchronization_is_a_no_op_not_a_geometry_dependency ... ok
+test offset::offset_executive::p2::tests::empty_extended_uses_p1_stitch_choice_and_releases_its_mark_on_error ... ok
+test offset::offset_executive::p2::tests::empty_extended_merge_reaches_remove_faces_even_without_candidate_faces ... ok
+test offset::offset_executive::p2::tests::empty_solid_always_shrinks_before_skip_or_merge ... ok
+test offset::offset_executive::p2::tests::extended_dispatch_ignores_skip_and_never_enters_boolean_scope ... ok
+test offset::offset_executive::p2::tests::extended_domain_selection_preserves_native_branch_order_and_restore_status ... ok
+test offset::offset_executive::p2::tests::extended_face_is_marked_before_real_replace_surface ... ok
+test offset::offset_executive::p2::tests::extended_faces_skip_marked_before_geometry_or_notification ... ok
+test offset::offset_executive::p2::tests::extended_scope_preserves_an_outer_mark_lock_and_releases_its_own ... ok
+test offset::offset_executive::p2::tests::extension_reaches_real_replace_surface_with_result_identity_and_live_callback ... ok
+test offset::offset_executive::p2::tests::face_builder_kernel_scope_restores_callbacks_on_noop_and_early_error ... ok
+test offset::offset_executive::p2::tests::faces_are_processed_in_native_order_without_grouping_selected_faces_first ... ok
+test offset::offset_executive::p2::tests::face_geometry_error_precedes_builder_mutation_and_notifications ... ok
+test offset::offset_executive::p2::tests::faceuse_selection_returns_exact_extended_orientation_and_inset_use ... ok
+test offset::offset_executive::p2::tests::faceuse_selection_returns_exact_rounded_identity_and_inset_use ... ok
+test offset::offset_executive::p2::tests::foreign_face_zero_cannot_alias_source_face_zero ... ok
+test offset::offset_executive::p2::tests::edgeuses_are_ordered_by_their_brep_then_input_order ... ok
+test offset::offset_executive::p1::tests::forget_seconds_drops_removed_and_dead_edgeuses ... ok
+test offset::offset_executive::p2::tests::faceuse_offset_of_a_box_face_is_a_plane_at_the_distance ... ok
+test offset::offset_executive::p2::tests::issue_380_shell_with_no_cavity_fails_with_the_fix ... ok
+test offset::offset_executive::p2::tests::issue_469_extended_offset_mated_edges_not_intersected_again ... ok
+test offset::offset_executive::p2::tests::issue_854_offset_face_crossing_loops_resolved ... ok
+test offset::offset_executive::p2::tests::issue_403_hemisphere_rim_arcs_keep_their_own_trim ... ok
+test offset::offset_executive::p2::tests::kernel_context_synchronization_preserves_result_keys_on_post_split_error ... ok
+test offset::offset_executive::p2::tests::latent_shell_auto_tolerance_reaches_the_real_bounding_box_dependency ... ok
+test offset::offset_executive::p2::tests::latent_shell_boolean_orders_operands_and_reports_real_consumption_on_every_exit ... ok
+test offset::offset_executive::p2::tests::latent_shell_boolean_routes_region_attributes_and_real_callbacks_after_operand_swap ... ok
+test offset::offset_executive::p2::tests::malformed_face_error_restores_context_and_retains_allocated_temporary ... ok
+test offset::offset_executive::p2::tests::mapped_builder_notifies_real_kernel_and_copies_disjoint_records_and_attributes ... ok
+test offset::offset_executive::p2::tests::native_api_null_and_member_null_statuses_are_distinct ... ok
+test offset::offset_executive::p2::tests::nonempty_shell_list_skips_remove_faces_but_not_piecewise_merge_shrink ... ok
+test offset::offset_executive::p2::tests::null_and_invalid_selection_guards_do_not_touch_notification_capability ... ok
+test offset::offset_executive::p2::tests::offset_face_post_geometry_policy_matches_null_and_ssi_boundaries ... ok
+test offset::offset_executive::p2::tests::one_face_explicitly_sets_infinite_region_and_void_flag ... ok
+test offset::offset_executive::p2::tests::region_void_uses_native_truthiness_and_validates_the_region_id ... ok
+test offset::offset_executive::p2::tests::rounded_face_offset_uses_real_infinite_region_before_geometry_creation ... ok
+test offset::offset_executive::p2::tests::rounded_null_region_identity_is_not_an_extended_void_query ... ok
+test offset::offset_executive::p2::tests::shell_api_rejects_null_foreign_and_out_of_range_selection_before_copy ... ok
+test offset::offset_executive::p2::tests::shell_boolean_continuation_uses_the_production_dependency_not_self_deferral ... ok
+test offset::offset_executive::p2::tests::shell_distance_boundary_is_strict_without_extra_finite_checks ... ok
+test offset::offset_executive::p2::tests::shell_inner_ordinary_status_is_not_collapsed_like_static_offset ... ok
+test offset::offset_executive::p2::tests::shell_manifold_query_precedes_strict_distance_guard_and_retains_input ... ok
+test offset::offset_executive::p2::tests::shell_snapshot_keeps_all_flags_and_the_ordered_duplicate_face_list ... ok
+test offset::offset_executive::p2::tests::stale_mapped_edgeuse_is_not_silently_skipped_on_the_empty_extended_path ... ok
+test offset::offset_executive::p2::tests::static_and_api_offset_flags_select_the_real_empty_extended_path ... ok
+test offset::offset_executive::p2::tests::static_offset_collapses_only_ordinary_statuses ... ok
+test offset::offset_executive::p2::tests::static_snapshot_preserves_sign_absolute_distance_tolerance_and_flags ... ok
+test offset::offset_executive::p2::tests::trim_domain_failure_is_generic_sm_err ... ok
+test primitive::primitive_creation::p2::tests::a_skin_of_one_profile_fails_with_cleared_outputs_and_report ... ok
+test sweep::api_surfaces::tests::revolution_and_skin_primitive_validate_and_construct ... ok
+test sweep::api_surfaces::tests::skin_needs_two_profiles ... ok
+test offset::offset_executive::p2::tests::issue_978_thickened_sheet_coplanar_walls_are_one_face ... ok
+test offset::offset_executive::p2::tests::issue_977_closed_shell_excess_faces_after_merge ... ok
+test offset::offset_executive::p2::tests::issue_855_offset_stitch_keeps_the_bodys_tolerance ... ok
+
+test result: ok. 115 passed; 0 failed; 0 ignored; 0 measured; 2474 filtered out; finished in 0.32s
+
+   Doc-tests makepad_csg_brep
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
