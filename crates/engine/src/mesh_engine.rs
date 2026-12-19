@@ -165,7 +165,7 @@ impl MeshEngine {
         };
         #[cfg(feature = "testtime")]
         let timing = crate::testtime::Attempt::begin(&deadline.clock);
-        let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
+        let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), stop));
         let expired = deadline.expired();
         let timed_out = expired && stopped_for_time(&result);
         #[cfg(feature = "testtime")]
