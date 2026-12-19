@@ -1300,3 +1300,55 @@ fn a_part_already_in_two_pieces_is_reported_apart_only_for_a_piece_the_tools_add
         }
     }
 }
+
+#[test]
+fn non_plane_flat_face_uses_measured_trim_gap_and_falls_back_to_assumed_fit() {
+    use std::collections::{HashMap, HashSet};
+    let make_face = |id| makepad_csg_graph::BrepEntity {
+        id,
+        kind: "plane",
+        size: 100.,
+        at: [0., 0., 10.],
+        normal: Some([0., 0., 1.]),
+        convex: false,
+        smooth: false,
+        radius: None,
+        names: Vec::new(),
+        faces: Vec::new(),
+        points: Vec::new(),
+    };
+    let edge = makepad_csg_graph::BrepEntity {
+        id: 1,
+        kind: "line",
+        size: 50.,
+        at: [0., 0., 10.],
+        normal: None,
+        convex: true,
+        smooth: false,
+        radius: None,
+        names: Vec::new(),
+        faces: vec![10, 20],
+        points: vec![[0., 0., 10.], [50., 0., 10.]],
+    };
+    let faces = vec![make_face(10), make_face(20)];
+    let bounds = [[0., 0., 0.], [50., 50., 10.]]; // middle.z = 5, reach = 5
+    let cyls = HashMap::new();
+
+    // True kernel planes: straight line carries zero fitted trim error.
+    let f0 = crate::digits::fitted_trims(&[edge.clone()], &faces, &cyls, &HashSet::new(), &HashMap::new(), bounds);
+    assert_eq!(f0.area, 0.);
+    assert_eq!(f0.volume, 0.);
+
+    // Face 10 held as non-plane flat face with measured trim gap 3e-6 mm.
+    let non_plane: HashSet<u32> = [10].into_iter().collect();
+    let measured: HashMap<(u32, u32), Option<f64>> = [((1, 10), Some(3e-6))].into_iter().collect();
+    let f1 = crate::digits::fitted_trims(&[edge.clone()], &faces, &cyls, &non_plane, &measured, bounds);
+    assert!((f1.area - 50. * 3e-6).abs() < 1e-15);
+    assert!((f1.volume - 50. * 3e-6 * 5.).abs() < 1e-15);
+
+    // Same non-plane flat face when trim gap is unmeasured (None): falls back to ASSUMED_FIT.
+    let unmeasured: HashMap<(u32, u32), Option<f64>> = [((1, 10), None)].into_iter().collect();
+    let f2 = crate::digits::fitted_trims(&[edge], &faces, &cyls, &non_plane, &unmeasured, bounds);
+    assert!((f2.area - 50. * crate::digits::ASSUMED_FIT).abs() < 1e-15);
+    assert!((f2.volume - 50. * crate::digits::ASSUMED_FIT * 5.).abs() < 1e-15);
+}
