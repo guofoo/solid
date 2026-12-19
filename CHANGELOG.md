@@ -4,6 +4,19 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Thin walls with several faces open**
+
+When a body has no exact form, Shell now hollows a rectangular block with
+any combination of faces open, or a straight-sided prism with both ends
+open, in one piece. Previously a thin wall on a large body could come out
+at the wrong thickness, an opening could be covered, or the whole block
+could be left solid. At very large sizes Shell can still refuse a thin wall,
+as it did for 0.05 and 0.057 mm walls on a 120 km block.
+
+More complicated shapes, including a neck that closes between two cavities,
+still use the earlier method. We found seven examples across four shapes
+in the parts, tests and demos we checked. All seven had the expected volume.
+
 **Measurements on approximate bodies** (N-412)
 
 After a Fillet or Chamfer, Properties allows for how much material the
@@ -37,22 +50,11 @@ are useful. An exact centre keeps all three.
 - When a different part is selected, the failure summary can still say
   which body survived in the failed part.
 
-Still open on `main` too (review BU, third read; not repaired here):
-
-- A Shell of a three-section Loft, which is built of triangles, can have
-  the wrong area: open at both Y ends and +X with a 0.5 mm wall on a
-  740 × 888 × 444 mm Loft (`flat_3K37T0.5`), Properties reads “about
-  3516006.3 mm2” where 3418059 mm² is right. Its volume can be out by
-  1.8 to 8.6 of its last digit: “about 970367.9 mm3” for 970367.04
-  (`flat_3K72T0.15`). Tracked as `shellmesh1`.
-- A Shell built of triangles can move the outside of the body. A
-  100000000 × 120000000 × 60000000 mm Box open at both Y ends with a
-  0.057 mm wall reads “about 99999999.886 x 120000000.114 x 59999999.886
-  mm”; `main` builds the same material and writes the Box's sizes.
-- A Shell built of triangles can be the whole stock with no cavity: the
-  three-section Loft of 80000 × 96000 × 48000 mm open at both Y ends and
-  +X with a 0.49 mm wall reads “about 368640000000000 mm3”, the stock's
-  volume, where 9784273900.8 mm³ is right.
+- A Shell built of triangles on a very large block can be refused with
+  the advice to try a thinner wall where no thinner wall builds: on the
+  100000000 × 120000000 × 60000000 mm Box open at +X and both Y ends,
+  a 0.05 mm wall is refused with “Try a thinner wall”, a 0.06 mm wall
+  builds, and nothing thinner than 0.06 mm does. Tracked as `shellsay1`.
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
   the whole change the finish made. That can cost useful digits. An area
