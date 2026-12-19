@@ -271,7 +271,7 @@ const REFERENCE_LENGTH: u32 = 7;
 
 /// The plain sketch's geometry by name.
 #[derive(Clone, Copy, Default, Debug)]
-pub(super) struct Ids { pub(super) l1: u32, pub(super) l2: u32, l3: u32, l4: u32, pub(super) circle: u32, arc: u32, point: u32, centreline: u32 }
+pub(super) struct Ids { pub(super) l1: u32, pub(super) l2: u32, l3: u32, l4: u32, pub(super) circle: u32, pub(super) arc: u32, point: u32, centreline: u32 }
 
 /// A document and what the cell needs of it.
 pub(super) struct Made { pub(super) json: String, pub(super) sketch: ItemId, pub(super) ids: Ids, pub(super) part: bool }
