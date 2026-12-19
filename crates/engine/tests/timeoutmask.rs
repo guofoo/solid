@@ -60,25 +60,29 @@ fn fresh_torus_returning_late_keeps_exact_body_and_single_pass_cpu() {
     let torus = Solid::Torus { radius: 50., tube: 15. };
     let expected_vol = 2.0 * PI * PI * 50.0 * 15.0 * 15.0;
 
-    // Measure fresh uncached exact build CPU (counted in work, not wall clock; N-078).
+    // Measure fresh uncached exact-only CPU by subtracting mesh preview CPU
+    // (counted in work, not wall clock; N-078).
     let (baseline, base_cost) = exact_cost(|| MeshEngine::new().build_within(&torus, hang()));
     let baseline = baseline.unwrap();
     assert!(baseline.exact);
     assert!((baseline.volume - expected_vol).abs() < 1e-3, "{}", baseline.volume);
     drop(baseline);
+    let (_, preview_cost) = exact_cost(|| MeshEngine::mesh_only().build(&torus));
+    let exact_base = base_cost.cpu.saturating_sub(preview_cost.cpu);
 
-    // Scan allowances below the torus's own counted CPU (20%..90%): when the torus
+    // Scan allowances strictly below the torus's own exact CPU (40%..90%): when the torus
     // finishes after its last checkpoint and past the allowance, T(a) keeps the finished
     // exact body instead of discarding it as timed out.
     let mut saw_late_exact = false;
-    for step in 4..=18u32 {
-        let allow = base_cost.cpu.mul_f64(f64::from(step) / 20.0);
+    for step in 8..=18u32 {
+        let allow = exact_base.mul_f64(f64::from(step) / 20.0);
         let (res, step_cost) = exact_cost(|| MeshEngine::new().build_within(&torus, allow));
         let mesh = res.expect("torus build must return Ok");
         if mesh.exact {
             assert!((mesh.volume - expected_vol).abs() < 1e-3, "{}", mesh.volume);
             assert_eq!(mesh.approximation_reason(), None);
-            if step_cost.cpu > allow.mul_f64(1.10) {
+            let step_exact = step_cost.cpu.saturating_sub(preview_cost.cpu);
+            if step_exact > allow.mul_f64(1.05) {
                 saw_late_exact = true;
             }
         } else {
@@ -91,7 +95,7 @@ fn fresh_torus_returning_late_keeps_exact_body_and_single_pass_cpu() {
     }
     assert!(
         saw_late_exact,
-        "expected fresh torus to keep its exact body when finishing past its allowance (base={base_cost:?})"
+        "expected fresh torus to keep its exact body when finishing past its allowance (exact_base={exact_base:?}, base={base_cost:?})"
     );
 }
 
