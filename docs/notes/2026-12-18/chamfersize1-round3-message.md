@@ -112,8 +112,8 @@ Nothing under `vendor/csg_brep` changes. `ops::fillet` is untouched.
    the facade's `chamfer_size` and `chamfer_verdict_tests`; the facade's
    whole crate once (`-p makepad-csg-brep-model --no-fail-fast`; it holds a
    test that waits idle for 900 s by design); `cargo test --release --offline -p solid-engine --no-fail-fast`;
-   the tracked scan, byte for byte against `tracked_after.tsv` or with
-   every changed line explained; `tools/gate/volumes.sh`. The app's crate,
+   the tracked scan, byte for byte against `tracked_round2_final.tsv` (in
+   your report folder) or with every changed line explained; `tools/gate/volumes.sh`. The app's crate,
    its guards and the demos on the merged tree are the architect's.
 8. The changelog made true: what builds exact (both faces straight across
    the bevel and a constant angle, measured on the built body), what
