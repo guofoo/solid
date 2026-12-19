@@ -220,7 +220,7 @@ impl App {
         // A feature tool's words stand for this revision as an edit's receipt does.
         if picking::FeaturePicker::from_command(command).is_some()
             && (!matches!(command, Command::Finish(Finish::SketchOnFace)) || self.s.picking_sketch_support()) {
-            let shown = self.status_text();
+            let shown = self.status_said.0.clone();
             match self.edit_status.as_mut() {
                 Some(edit) if edit.edit => {}
                 // The tool's words are the receipt that stands (a whole status compared).

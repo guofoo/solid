@@ -113,7 +113,12 @@ fn cell(source: &str, first: Act, other: ItemId, press: ViewPress) {
                 result.words
             );
         }
-        words.push(result.words);
+        if !held && first == EditRow {
+            // The held view belongs to the part. Its receipt precedes
+            // the new sketch's opening cue, which is still said once.
+            assert_eq!(words, [OPEN, "Pick: click an outline to edit it"]);
+            words.insert(1, result.words);
+        } else { words.push(result.words); }
         // A move within the snap radius names the same target again.
         // A tool which names nothing (e.g. Pick) leaves the bar alone.
         let moved = if cue {

@@ -103,7 +103,7 @@ pub struct ObjectList {
     #[rust]
     deepest: usize,
     #[rust]
-    double_pressed: Option<u64>,
+    name_press: Option<(u64, u32)>,
 }
 
 impl Widget for ObjectList {
@@ -152,7 +152,7 @@ impl Widget for ObjectList {
         // PortalList reports taps on bare rows. The name button takes its own
         // press, so read the native tap count from its already captured area.
         if let Event::MouseDown(mouse) = event {
-            self.double_pressed = None;
+            self.name_press = None;
             let list = self.view.portal_list(cx, ids!(list));
             if let Some(index) = list.item_at(cx, mouse.abs) {
                 if let Some((_, row)) = list.get_item(index) {
@@ -160,8 +160,8 @@ impl Widget for ObjectList {
                     // The press's claim is not the button's draw area on the running app (seen
                     // on the window: the name never matched), so the area's own hit decides.
                     if mouse.button == MouseButton::PRIMARY && !area.is_empty() {
-                        if matches!(event.hits(cx, area), Hit::FingerDown(down) if down.tap_count == 2) {
-                            self.double_pressed = self.rows.get(index).map(|row| row.id);
+                        if let Hit::FingerDown(down) = event.hits(cx, area) {
+                            self.name_press = self.rows.get(index).map(|row| (row.id, down.tap_count));
                         }
                     }
                 }
@@ -184,4 +184,13 @@ fn a_ten_level_tree_leaves_room_for_names_and_keeps_depths_distinct() {
     assert!(indents[10] <= 64., "indent consumes {} points of the 230-point panel", indents[10]);
     assert!(indents.windows(2).all(|pair| pair[1] > pair[0]));
     assert_eq!(row_indent(3, 5), 48.);
+}
+
+#[cfg(test)]
+impl ObjectListRef {
+    // The platform's private tap counter isn't advanced in a windowless Cx.
+    // Supply its second press, leaving the name button and list dispatch intact.
+    pub(crate) fn second_name_press(&self, id: u64) {
+        self.borrow_mut().unwrap().name_press = Some((id, 2));
+    }
 }

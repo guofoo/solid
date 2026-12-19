@@ -157,6 +157,22 @@ fn release_all(app: &mut App, cx: &mut Cx) {
     crate::refresh::tests::round(app, cx);
 }
 
+/// N-382: these entries can no longer reach the inside gate. Check the
+/// part's side first, then retain the old, harsher gate probes as fixtures
+/// (including the pose never solved, without adding an Undo to the document).
+fn closed_fixture(app: &mut App, cx: &mut Cx, rolled: bool) {
+    assert!(app.s.editor.is_none() && !app.ui.view(cx,ids!(sketch_bar)).visible());
+    if rolled {
+        assert_eq!(app.status_text(), ROLL_FORWARD);
+    } else {
+        assert!(app.status_text().contains("Checking support edges for Sketch 3. Esc cancels"), "{}", app.status_text());
+    }
+    let status = app.s.edit_sketch();
+    app.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+    app.sketch_status(cx, &status, None);
+    app.document_changed(cx);
+}
+
 /// A window in the state, with Sketch 3 in Edit Sketch.
 fn reach(when: When) -> (Cx, App, Free) { reach_with(when, false) }
 
@@ -185,6 +201,7 @@ fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
     }
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    if when.closed() { closed_fixture(&mut app, &mut cx, when == Rolled); }
     assert_eq!(app.s.editor.as_ref().map(|e| e.id), Some(SKETCH), "{when:?}");
     if when == Rolled { OPENING.with(|o| *o.borrow_mut() = app.status_text()); }
     if !when.closed() { release_all(&mut app, &mut cx); }
@@ -813,6 +830,7 @@ fn a_sketch_edited_alone_finished_and_opened_again_does_not_wait() {
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     assert!(app.s.nested_builds.pending.contains(&SKETCH), "its own answer is still outstanding");
+    assert!(app.s.editor.is_some());
     assert!(app.s.unchecked_editor().is_none(), "opened again after an edit of itself alone");
     app.s.gate = None;
 }
@@ -993,6 +1011,7 @@ fn a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward() {
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     release_all(&mut app, &mut cx);
     let opening = app.status_text();
+    closed_fixture(&mut app, &mut cx, true);
     let before = app.s.doc.to_json();
     let dimension = |app: &mut App, cx: &mut Cx| {
         set_picks(app, vec![Pick::Point(CORNER), Pick::Datum(SketchDatum::VerticalAxis)]);

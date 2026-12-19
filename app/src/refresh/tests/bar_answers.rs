@@ -17,6 +17,7 @@ const FAILED: &str = part!("F");
 const THREE: &str = part!("FFF");
 
 fn click(app: &mut App, cx: &mut Cx, id: ItemId, heading: bool, shift: bool, taps: u32) {
+    if taps == 2 { click(app, cx, id, heading, shift, 1); }
     let tree = app.ui.object_list(cx, ids!(object_list));
     let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, heading))).unwrap();
     let uid = tree.portal_list(cx, ids!(list)).widget_uid();

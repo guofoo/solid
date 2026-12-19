@@ -75,7 +75,7 @@ impl State {
         }
         if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.select_result(vec![id]);
-        let message = self.enter_editor(id, SketchTool::Line, at.corners);
+        let message = self.fresh_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
         if let Some(reason) = fixed {
             let why = match reason {

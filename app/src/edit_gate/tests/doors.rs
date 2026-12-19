@@ -43,6 +43,7 @@ fn typed_at(place: &TempPlace, unsaved: bool, door: Door) -> (Cx, App, LiveId) {
     if unsaved { release_all(&mut app, &mut cx); }
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    if !unsaved { closed_fixture(&mut app, &mut cx, false); }
     label_click(&mut app, &mut cx, LENGTH_1);
     let mut key = length_field(&mut app, &mut cx);
     if unsaved {

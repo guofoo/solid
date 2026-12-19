@@ -28,7 +28,7 @@ pub(super) struct State {
     pub(super) taps: Taps,
     /// Whether the last press heard is the second of a double click.
     pub(super) last_press: Option<bool>,
-    pub(super) last_click_body: Option<u64>,
+    pub(super) last_target: Option<drag::Target>,
     pub(super) shown: Vec<Shown>,
     pub(super) selection: Vec<u64>,
     pub(super) marked: Vec<u64>,

@@ -176,12 +176,10 @@ mod question;
 impl App {
     fn open_hole_sketch(&mut self, cx: &mut Cx, sketch: ItemId, converted: Option<ItemId>) {
         self.s.select_result(vec![sketch]);
-        let status = self.s.enter_editor(sketch, SketchTool::Point, Vec::new());
-        let status = converted.map_or_else(
-            || format!("{status}. Finish Sketch drills them"),
-            |hole| format!("{} now drills at the points of {}. {status}. Finish Sketch drills them",
-                self.s.doc.item(hole).unwrap().name, self.s.doc.item(sketch).unwrap().name),
-        );
+        let Some(hole) = converted else { return self.request_editor(cx, SketchTool::Point) };
+        let status = self.s.fresh_editor(sketch, SketchTool::Point, Vec::new());
+        let status = format!("{} now drills at the points of {}. {status}. Finish Sketch drills them",
+            self.s.doc.item(hole).unwrap().name, self.s.doc.item(sketch).unwrap().name);
         self.sketch_status(cx, &status, None);
         self.document_changed(cx);
     }
@@ -190,11 +188,11 @@ impl App {
         if self.hold_input(deferred_input::After::HolePoints) { return; }
         self.end_visit(cx);
         let Some((hole, false)) = self.s.properties_row() else { self.status(cx, "Select a Hole"); return };
-        let Some(Kind::Hole { at, source, sketch, .. }) = self.s.doc.item(hole).map(|item| &item.kind) else {
+        let Some(Kind::Hole { at, source, .. }) = self.s.doc.item(hole).map(|item| &item.kind) else {
             self.status(cx, "Select a Hole");
             return;
         };
-        if let Some(id) = *sketch { self.open_hole_sketch(cx, id, None); return; }
+        if let Some(id) = editor_entry::Entry::Points.target(&self.s.doc, hole) { self.open_hole_sketch(cx, id, None); return; }
         let source = *source;
         let (mesh, point, face) = match self.s.hole_sketch_input(hole, source, *at) {
             Ok(input) => input,
