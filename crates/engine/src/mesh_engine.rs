@@ -167,12 +167,14 @@ impl MeshEngine {
         let timing = crate::testtime::Attempt::begin(&deadline.clock);
         let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
         let expired = deadline.expired();
+        let timed_out = expired && stopped_for_time(&result);
         #[cfg(feature = "testtime")]
         {
             let flags = [extrusion_next_faces, exact.reuse_kept, exact.exchange_steps.is_some()];
             let (mesh, kind, error) = match &result {
-                _ if expired => (None, "timeout", None),
+                _ if timed_out => (None, "timeout", None),
                 Ok(Refinement::Ready(mesh)) => (Some(mesh.as_ref()), "ok", None),
+                Ok(Refinement::Unsupported(Some(why))) if why.given_up().is_some() => (None, "timeout", None),
                 Ok(Refinement::Unsupported(_)) => (None, "unsupported", None),
                 Ok(Refinement::TimedOut) => (None, "timeout", None),
                 Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => (None, "cancelled", None),
@@ -181,7 +183,7 @@ impl MeshEngine {
             };
             timing.finish(&deadline.clock, solid, flags, mesh, kind, error);
         }
-        if expired {
+        if timed_out {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
             exact.reuse_kept = self.preview_first;
@@ -351,7 +353,12 @@ impl MeshEngine {
         let final_build = if command { Ok(None) } else {
             resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact))
         };
-        timed_out |= deadline.expired();
+        let resolve_timed_out = matches!(
+            &final_build,
+            Err(e) if e.gave_up_for_time()
+                || (matches!(e.kind, crate::BuildErrorKind::Cancelled) && deadline.expired() && !stop())
+        );
+        timed_out |= resolve_timed_out;
         let result = match final_build {
             Ok(None) if command => match self.build_preview(&prepared, stop) {
                 Ok(mesh) => mesh,
@@ -364,8 +371,19 @@ impl MeshEngine {
                 },
             },
             Ok(Some(mesh)) => mesh,
-            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty()).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { approximation::finish_error(e, reason.as_ref()) })?,
-            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
+            Ok(None) => verified_preview
+                .filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty())
+                .map_or_else(|| self.build_preview(&prepared, stop), Ok)
+                .map_err(|e| {
+                    if !matches!(e.kind, crate::BuildErrorKind::Cancelled) && timed_out && !stop() {
+                        timeout_error(deadline.timeout())
+                    } else {
+                        approximation::finish_error(e, reason.as_ref())
+                    }
+                })?,
+            Err(e) if resolve_timed_out || (!matches!(e.kind, crate::BuildErrorKind::Cancelled) && timed_out && !stop()) => {
+                return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout()))
+            }
             Err(e) => return Err(e),
         };
         let mut result = result;
@@ -535,7 +553,7 @@ impl Engine for MeshEngine {
                 trace(&mesh, started);
                 Ok(mesh)
             }
-            Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error(deadline.timeout())),
+            Err(e) if !matches!(e.kind, crate::BuildErrorKind::Cancelled) && matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error(deadline.timeout())),
             Err(e) if self.preview_first => self.refine(solid, Err(e), stop),
             Err(e) if let Refinement::Unsupported(why) = refinement => Err(approximation::finish_error(e, why.as_ref())),
             Err(e) => Err(e),
@@ -573,6 +591,17 @@ fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &d
             }
             Ok(Refinement::Unsupported(Some(reason)))
         }
+    }
+}
+
+/// Whether `result` from an exact attempt gave up for time or was cancelled, rather than
+/// returning a finished exact body, a refusal with a reason, or an input error (N-475, T(a)).
+fn stopped_for_time(result: &Result<Refinement, BuildError>) -> bool {
+    match result {
+        Ok(Refinement::TimedOut) => true,
+        Ok(Refinement::Unsupported(Some(why))) => why.given_up().is_some(),
+        Err(e) => matches!(e.kind, crate::BuildErrorKind::Cancelled) || e.gave_up_for_time(),
+        _ => false,
     }
 }
 
