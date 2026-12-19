@@ -1,0 +1,61 @@
+top	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/top.solid
+bottom	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/bottom.solid
+plain	2	input,save,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/plain.solid
+linear	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/linear.solid
+plane	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/plane.solid
+sketch-turned	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/sketch-turned.solid
+sketch-turnafter	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/sketch-turnafter.solid
+sketch-circle90	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/sketch-circle90.solid
+sketch-circle180	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/sketch-circle180.solid
+sketch-double	4	input,save,remove3,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/sketch-double.solid
+sketch-nested	4	input,save,remove3,save0,undo0,redo0,resave0,remove2,save1,undo1,redo1,resave1,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/sketch-nested.solid
+plane-turnafter	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/plane-turnafter.solid
+twice-extrude	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/twice-extrude.solid
+twice-first	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/twice-first.solid
+twice-second	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/twice-second.solid
+twicebottom-extrude	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/twicebottom-extrude.solid
+twicebottom-first	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/twicebottom-first.solid
+twicebottom-second	3	input,save,remove2,save0,undo0,redo0,resave0,reopen,again	/private/tmp/claude-501/s/283008210176/scratchpad/codex/copysay1-r5/r7/inputs/twicebottom-second.solid
+cause	4	input,remove3,fail,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/cause-head/before.solid
+repeat-low	4	input,remove3,fail,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/repeat-low-head/before.solid
+rename	5	input,rename,remove4,edit,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/rename-head/input.solid
+edge	5	input,edges,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/edge-head/initial.solid
+control-Chamfer	7	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Chamfer-head/input.solid	6
+control-Hole	7	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Hole-head/input.solid	6
+control-UpToFace	9	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-UpToFace-head/input.solid	6
+control-Fillet	7	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Fillet-head/input.solid	6
+control-SketchExtrude	5	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-SketchExtrude-head/input.solid	4
+control-Shell	4	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Shell-head/input.solid	3
+control-Plane	4	input,delete,undo,redo,reopen	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Plane-head/input.solid	3
+bp-cause-before	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/cause-head/before.solid
+bp-cause-failed	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/cause-head/failed.solid
+bp-cause-gone	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/cause-head/gone.solid
+bp-cause-hole	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/cause-head/hole.solid
+bp-cause-whole	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/cause-head/whole.solid
+bp-repeat-low-before	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/repeat-low-head/before.solid
+bp-repeat-low-failed	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/repeat-low-head/failed.solid
+bp-repeat-low-gone	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/repeat-low-head/gone.solid
+bp-repeat-low-hole	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/repeat-low-head/hole.solid
+bp-repeat-low-whole	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/repeat-low-head/whole.solid
+bp-rename-edited	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/rename-head/edited.solid
+bp-rename-input	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/rename-head/input.solid
+bp-rename-removed	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/rename-head/removed.solid
+bp-rename-renamed	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/rename-head/renamed.solid
+bp-edge-Redo	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/edge-head/Redo.solid
+bp-edge-Undo	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/edge-head/Undo.solid
+bp-edge-initial	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/edge-head/initial.solid
+bp-edge-saved	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/edge-head/saved.solid
+bp-ctrl-Chamfer-input	7	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Chamfer-head/input.solid
+bp-ctrl-Chamfer-removed	7	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Chamfer-head/removed.solid
+bp-ctrl-Hole-input	7	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Hole-head/input.solid
+bp-ctrl-Hole-removed	7	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Hole-head/removed.solid
+bp-ctrl-UpToFace-input	9	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-UpToFace-head/input.solid
+bp-ctrl-UpToFace-removed	9	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-UpToFace-head/removed.solid
+bp-ctrl-Fillet-input	7	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Fillet-head/input.solid
+bp-ctrl-Fillet-removed	7	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Fillet-head/removed.solid
+bp-ctrl-SketchExtrude-input	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-SketchExtrude-head/input.solid
+bp-ctrl-SketchExtrude-removed	5	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-SketchExtrude-head/removed.solid
+bp-ctrl-Shell-input	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Shell-head/input.solid
+bp-ctrl-Shell-removed	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Shell-head/removed.solid
+bp-ctrl-Plane-input	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Plane-head/input.solid
+bp-ctrl-Plane-removed	4	input	/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/ctrl-Plane-head/removed.solid

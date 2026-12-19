@@ -1,0 +1,308 @@
+main-n-200-value-none-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-none-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-none-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-none-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-200-value-none-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-200-value-none-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-stand-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-stand-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-200-value-stand-return open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-return beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-return answer part.solid - Solid 42.059482 42.059482 viewport None Distance 1 = 42.059482 mm
+main-n-200-value-stand-return end part.solid - Solid 42.059482 42.059482 viewport None Distance 1 = 42.059482 mm
+main-n-200-value-stand-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-standdiff-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-standdiff-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '44', 'sizeSel': '2..2'}
+main-n-200-value-standdiff-return open part.solid - Solid 42.059482 44 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-standdiff-return beforeexit part.solid - Solid 42.059482 44 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-standdiff-return answer part.solid - Solid 42.059482 44 viewport None Distance 1 = 42.059482 mm
+main-n-200-value-standdiff-return end part.solid - Solid 42.059482 44 viewport None Distance 1 = 42.059482 mm
+main-n-200-value-standdiff-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-type-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-type-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-type-return beforeexit part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-n-200-value-type-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-type-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-type-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-200-size-type-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-type-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-type-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-200-size-type-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-type-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-type-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-set-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-set-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+ACCESS main-n-200-value-set-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":7,"s
+main-n-200-value-set-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-set-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-set-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-set-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-200-size-set-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-set-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+ACCESS main-n-200-size-set-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"b6","updates":8,"si
+main-n-200-size-set-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-200-size-set-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-set-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-set-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-back-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-back-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-back-return extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-n-200-value-back-return beforeexit part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-n-200-value-back-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-200-value-back-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-200-value-back-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-size-back-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-back-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-back-return extra part.solid - Solid 42.059482 42.0594827 sketch_size 10..10 Distance 1 = 42.059482 mm
+main-n-200-size-back-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-200-size-back-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-back-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-back-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-undo-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-undo-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-undo-return insert part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-n-200-value-undo-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-undo-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-200-value-undo-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-200-value-undo-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-size-undo-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-undo-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-undo-return insert part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-n-200-size-undo-return beforeexit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-n-200-size-undo-return answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-200-size-undo-return end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-200-size-undo-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-acc-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-acc-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-acc-return before part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+ACCESS main-n-200-value-acc-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":7,"s
+main-n-200-value-acc-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-acc-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-acc-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-acc-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-200-size-acc-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-acc-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-acc-return before part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+ACCESS main-n-200-size-acc-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"b6","updates":9,"si
+main-n-200-size-acc-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-200-size-acc-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-acc-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-acc-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-equal-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-equal-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-equal-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '9..9', 'size': '', 'valueSel': '9..9', 'sizeSel': None}
+main-n-200-value-equal-return beforeexit part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-n-200-value-equal-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-equal-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+main-n-200-value-equal-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-200-size-equal-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-equal-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-equal-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '9..9', 'size': '42.059482', 'valueSel': '0..9', 'sizeSel': '9..9'}
+main-n-200-size-equal-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-200-size-equal-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-equal-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-200-size-equal-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-retry-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-retry-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-retry-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+main-n-200-value-retry-return refused part.solid - Solid 42.059482  viewport None Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 
+main-n-200-value-retry-return beforeexit part.solid - Solid 42.059482  viewport None Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 
+main-n-200-value-retry-return answer part.solid - Solid 42.059482  viewport None A line outline needs at least three corners
+main-n-200-value-retry-return end part.solid - Solid 42.059482  viewport None A line outline needs at least three corners
+main-n-200-value-retry-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-size-retry-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-retry-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-retry-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '12', 'valueSel': '0..9', 'sizeSel': '2..2'}
+main-n-200-size-retry-return refused part.solid - Solid 42.059482 12  None Click the first point before entering a size
+main-n-200-size-retry-return beforeexit part.solid - Solid 42.059482 12  None Click the first point before entering a size
+main-n-200-size-retry-return answer part.solid - Solid 42.059482 12  None A line outline needs at least three corners
+main-n-200-size-retry-return end part.solid - Solid 42.059482 12  None A line outline needs at least three corners
+main-n-200-size-retry-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-blank-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-blank-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-blank-return insert part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-n-200-value-blank-return beforeexit part.solid - Solid   Value 0..0 Distance 1 = 42.059482 mm
+main-n-200-value-blank-return answer part.solid - Solid 42.059482  viewport None "" is not a number. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-blank-return end part.solid - Solid 42.059482  viewport None "" is not a number. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-blank-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-size-blank-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-blank-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-blank-return insert part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-n-200-size-blank-return beforeexit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-n-200-size-blank-return answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-200-size-blank-return end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-200-size-blank-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-chain-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-chain-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-chain-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+main-n-200-value-chain-return beforeexit part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-n-200-value-chain-return answer part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-chain-return tab0 part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-chain-return tab1 part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-chain-return tab2 part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-chain-return end part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change radius
+main-n-200-value-chain-return saved Saved <file> [[('distance', 44.0), ('diameter', 2.000000268)]]
+main-n-200-size-chain-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-size-chain-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-size-chain-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '44', 'valueSel': '0..9', 'sizeSel': '2..2'}
+main-n-200-size-chain-return beforeexit part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-n-200-size-chain-return answer part.solid - Solid 42.059482 44  None Click the first point before entering a size
+main-n-200-size-chain-return tab0 part.solid - Solid 42.059482 44 new_doc None Click the first point before entering a size
+main-n-200-size-chain-return tab1 part.solid - Solid 42.059482 44 open_doc None Click the first point before entering a size
+main-n-200-size-chain-return tab2 part.solid - Solid 42.059482 44 recent_doc None Click the first point before entering a size
+main-n-200-size-chain-return end part.solid - Solid 42.059482 44 recent_doc None Click the first point before entering a size
+main-n-200-size-chain-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-none-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-none-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-none-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-none-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-2-value-none-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-2-value-none-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-stand-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-stand-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-2-value-stand-return open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-return beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-return answer part.solid - Solid 42.059482 42.059482 viewport None Distance 1 = 42.059482 mm
+main-n-2-value-stand-return end part.solid - Solid 42.059482 42.059482 viewport None Distance 1 = 42.059482 mm
+main-n-2-value-stand-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-standdiff-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-standdiff-return {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '2..2', 'size': '44', 'sizeSel': '2..2'}
+main-n-2-value-standdiff-return open part.solid - Solid 42.059482 44 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-standdiff-return beforeexit part.solid - Solid 42.059482 44 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-standdiff-return answer part.solid - Solid 42.059482 44 viewport None Distance 1 = 42.059482 mm
+main-n-2-value-standdiff-return end part.solid - Solid 42.059482 44 viewport None Distance 1 = 42.059482 mm
+main-n-2-value-standdiff-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-type-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-type-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-type-return beforeexit part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-n-2-value-type-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-type-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-type-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-2-size-type-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-type-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-type-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-2-size-type-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-type-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-type-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-set-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-set-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+ACCESS main-n-2-value-set-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":7,"s
+main-n-2-value-set-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-set-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-set-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-set-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-2-size-set-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-set-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+ACCESS main-n-2-size-set-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"b6","updates":8,"si
+main-n-2-size-set-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-2-size-set-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-set-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-set-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-back-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-back-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-back-return extra part.solid - Solid 42.0594827  Value 10..10 Distance 1 = 42.059482 mm
+main-n-2-value-back-return beforeexit part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-n-2-value-back-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-2-value-back-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-2-value-back-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-size-back-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-back-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-back-return extra part.solid - Solid 42.059482 42.0594827 sketch_size 10..10 Distance 1 = 42.059482 mm
+main-n-2-size-back-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-2-size-back-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-back-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-back-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-undo-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-undo-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-undo-return insert part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-n-2-value-undo-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-undo-return answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-2-value-undo-return end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm
+main-n-2-value-undo-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-size-undo-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-undo-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-undo-return insert part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-n-2-size-undo-return beforeexit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-n-2-size-undo-return answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-2-size-undo-return end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-2-size-undo-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-acc-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-acc-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-acc-return before part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+ACCESS main-n-2-value-acc-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"153","updates":7,"s
+main-n-2-value-acc-return beforeexit part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-acc-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-acc-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-acc-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-2-size-acc-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-acc-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-acc-return before part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+ACCESS main-n-2-size-acc-return {"result":"handled","trees":[{"window":"1:0","root":"47","focus":"b6","updates":9,"si
+main-n-2-size-acc-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-2-size-acc-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-acc-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-acc-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-equal-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-equal-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-equal-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '42.059482', 'sel': '9..9', 'size': '', 'valueSel': '9..9', 'sizeSel': None}
+main-n-2-value-equal-return beforeexit part.solid - Solid 42.059482  Value 9..9 Distance 1 = 42.059482 mm
+main-n-2-value-equal-return answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-equal-return end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-equal-return saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+main-n-2-size-equal-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-equal-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-equal-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '9..9', 'size': '42.059482', 'valueSel': '0..9', 'sizeSel': '9..9'}
+main-n-2-size-equal-return beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 9..9 Distance 1 = 42.059482 mm
+main-n-2-size-equal-return answer part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-equal-return end part.solid - Solid 42.059482 42.059482  None Click the first point before entering a size
+main-n-2-size-equal-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-retry-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-retry-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-retry-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+main-n-2-value-retry-return refused part.solid - Solid 42.059482  viewport None Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 
+main-n-2-value-retry-return beforeexit part.solid - Solid 42.059482  viewport None Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 
+main-n-2-value-retry-return answer part.solid - Solid 42.059482  viewport None A line outline needs at least three corners
+main-n-2-value-retry-return end part.solid - Solid 42.059482  viewport None A line outline needs at least three corners
+main-n-2-value-retry-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-size-retry-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-retry-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-retry-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '12', 'valueSel': '0..9', 'sizeSel': '2..2'}
+main-n-2-size-retry-return refused part.solid - Solid 42.059482 12  None Click the first point before entering a size
+main-n-2-size-retry-return beforeexit part.solid - Solid 42.059482 12  None Click the first point before entering a size
+main-n-2-size-retry-return answer part.solid - Solid 42.059482 12  None A line outline needs at least three corners
+main-n-2-size-retry-return end part.solid - Solid 42.059482 12  None A line outline needs at least three corners
+main-n-2-size-retry-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-blank-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-blank-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-blank-return insert part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-n-2-value-blank-return beforeexit part.solid - Solid   Value 0..0 Distance 1 = 42.059482 mm
+main-n-2-value-blank-return answer part.solid - Solid 42.059482  viewport None "" is not a number. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-blank-return end part.solid - Solid 42.059482  viewport None "" is not a number. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-blank-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-size-blank-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-blank-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-blank-return insert part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-n-2-size-blank-return beforeexit part.solid - Solid 42.059482  sketch_size 0..0 Distance 1 = 42.059482 mm
+main-n-2-size-blank-return answer part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-2-size-blank-return end part.solid - Solid 42.059482   None Click the first point before entering a size
+main-n-2-size-blank-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-chain-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-chain-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-chain-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'Value', 'value': '44', 'sel': '2..2', 'size': '', 'valueSel': '2..2', 'sizeSel': None}
+main-n-2-value-chain-return beforeexit part.solid - Solid 44  Value 2..2 Distance 1 = 42.059482 mm
+main-n-2-value-chain-return answer part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-chain-return tab0 part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-chain-return tab1 part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-chain-return tab2 part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-chain-return end part.solid * - Solid 44  viewport None Distance 1 = 44 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+main-n-2-value-chain-return saved Saved <file> [[('distance', 44.0), ('diameter', 2.000000268)]]
+main-n-2-size-chain-return {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-size-chain-return open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-size-chain-return {'step': 'typed', 'bar': 'Distance 1 = 42.059482 mm', 'pick': 'Distance 1 = 42.059482 mm', 'focus': 'sketch_size', 'value': '42.059482', 'sel': '2..2', 'size': '44', 'valueSel': '0..9', 'sizeSel': '2..2'}
+main-n-2-size-chain-return beforeexit part.solid - Solid 42.059482 44 sketch_size 2..2 Distance 1 = 42.059482 mm
+main-n-2-size-chain-return answer part.solid - Solid 42.059482 44  None Click the first point before entering a size
+main-n-2-size-chain-return tab0 part.solid - Solid 42.059482 44 new_doc None Click the first point before entering a size
+main-n-2-size-chain-return tab1 part.solid - Solid 42.059482 44 open_doc None Click the first point before entering a size
+main-n-2-size-chain-return tab2 part.solid - Solid 42.059482 44 recent_doc None Click the first point before entering a size
+main-n-2-size-chain-return end part.solid - Solid 42.059482 44 recent_doc None Click the first point before entering a size
+main-n-2-size-chain-return saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]

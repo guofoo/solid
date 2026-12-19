@@ -1,0 +1,17 @@
+windows 238 238
+pending []
+DIFF cap-bottom-head saved.solid ['Box 1, the copy of Mirror 1 (removed) edge (right / top)', 'Box 1 edge (bottom / left)'] ['Box 1 edge (right / top)', 'Box 1 edge (bottom / left)']
+DIFF cap-top-head saved.solid ['Box 1, the copy of Mirror 1 (removed) edge (bottom / right)', 'Box 1 edge (left / top)'] ['Box 1 edge (bottom / right)', 'Box 1 edge (left / top)']
+DIFF edge-head Redo.solid ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall', 'edge at Box 1 top / Hole 1 at Point 4 wall'] ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4 wall', 'edge at Box 1 top / Hole 1 at Point 4 wall']
+DIFF edge-head saved.solid ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall', 'edge at Box 1 top / Hole 1 at Point 4 wall'] ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4 wall', 'edge at Box 1 top / Hole 1 at Point 4 wall']
+DIFF edge-head-cold cold.solid ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall', 'edge at Box 1 top / Hole 1 at Point 4 wall'] ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4 wall', 'edge at Box 1 top / Hole 1 at Point 4 wall']
+Counter({'primary-paired': 154, 'primary-strip': 152, 'primary-descriptions': 152, 'primary-identical': 54, 'edge-paired': 5, 'edge-strip': 2, 'edge-descriptions': 2}) changed vs input ['/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/grid-rim-head/removed.solid']
+volume-list 390 144
+json 1127
+ASSERT ctrl-Chamfer-head True Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement. ['part.solid - Solid [remote]']
+ASSERT ctrl-Fillet-head True Fillet 1: edge at Extrude 1 end / Extrude 2, copy 2 of Circular Pattern 1 (removed) Line 2 is gone. The saved pick needs a replacement. ['part.solid - Solid [remote]']
+ASSERT ctrl-Hole-head True Hole 1: the end of Extrude 2, the copy in row 2, column 2 of Linear Pattern 1 (removed) is gone. The saved pick needs a replacement. ['part.solid - Solid [remote]']
+ASSERT ctrl-Plane-head True Plane 1: the end of Extrude 1, copy 2 of Circular Pattern 1 (removed) is gone. Pick a flat face. ['part.solid - Solid [remote]']
+ASSERT ctrl-Shell-head True Shell 1: the end of Extrude 1, the copy of Mirror 1 (removed) is gone. The saved pick needs a replacement. ['part.solid - Solid [remote]']
+ASSERT ctrl-SketchExtrude-head True Sketch 2: the floor of Hole 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face. ['part.solid - Solid [remote]']
+ASSERT ctrl-UpToFace-head True Up to Face: the end of Extrude 2, the copy of Mirror 1 (removed) is gone. Pick a flat face and set End to Up to Face again. ['part.solid - Solid [remote]']

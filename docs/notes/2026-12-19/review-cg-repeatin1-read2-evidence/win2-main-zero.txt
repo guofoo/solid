@@ -1,0 +1,21 @@
+START piece 60749 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/piece-main-zero.solid.unchecked
+before
+#192 static_text "200 x 100 x 10 mm, volume 182671.726 mm3" 1083,544 217x38
+mirror
+#1e2 static_text "Mirror 1: 1 copy of Cut 3. Tick Whole body to copy the part. Hole 1 failed. Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 2, the piece beside the start of Extrude 1 has split. The saved pick needs a replacement. Showing Mirror 1" 11,853 1298x38
+#2f5 button "Hole 1 (failed)" focusable 70,596 154x23 [focus,press]
+#192 static_text "200 x 100 x 10 mm, volume 182200 mm3" 1083,448 217x38
+['  #a4 button "Mirror" focusable 705,83 41x34 [focus,press]', '  #1e2 static_text "Mirror 1: 1 copy of Cut 3. Tick Whole body to copy the part. Hole 1 failed. Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 2, the piece beside the start of Extrude 1 has split. The saved pick needs a replacement. Showing Mirror 1" 11,853 1298x38', '    #2e8 button "Mirror 1" focusable 70,566 154x23 [focus,press]', '  #136 text_field ="Mirror 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]', '  #150 static_text "Mirror" 1083,216 224x30', '  #184 check_box "Whole body" off focusable 1080,317 99x28 [focus,toggle]', '  #1a1 static_text "Mirror 1 position in Part 1 (mm)" 1083,644 224x30']
+handled: #184 check_box "Whole body" on focusable 1080,317 99x28 [focus,toggle]
+
+whole
+#1e2 static_text "Copying the whole body. Hole 1 lost its face and failed. Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 2, the piece beside the start of Extrude 1 is gone. The saved pick needs a replacement" 11,872 1298x19
+#2f5 button "Hole 1 (failed)" focusable 70,596 154x23 [focus,press]
+#192 static_text "200 x 100 x 10 mm, volume 189600 mm3" 1083,448 217x38
+saved
+#1e2 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/piece-main-zero.solid.unchecked. Hole 1 lost its face and failed. Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 2, the piece beside the start of Extrude 1 is gone. The saved pick needs a replacement. Showing Mirror 1" 11,853 1298x38
+#2f5 button "Hole 1 (failed)" focusable 70,596 154x23 [focus,press]
+#192 static_text "200 x 100 x 10 mm, volume 189600 mm3" 1083,448 217x38
+QUIT 60749 {"ok":1}
+
+GONE 60749 0

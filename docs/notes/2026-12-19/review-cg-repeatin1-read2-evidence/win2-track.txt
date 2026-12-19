@@ -1,0 +1,5 @@
+START checkpoint0 61376 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5-oldtracked.solid.unchecked
+open
+QUIT 61376 {"ok":1}
+
+GONE 61376 0

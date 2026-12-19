@@ -1,0 +1,29 @@
+volumes 390 390 differences 0 refusals 0
+picks 390 390 shown differences 105 structure or stored differences 0
+DIFF cap-bottom-head saved.solid
+DIFF cap-top-head saved.solid
+DIFF edge-head Redo.solid
+DIFF edge-head saved.solid
+DIFF edge-head-cold cold.solid
+Counter({'regular': 148, ('regular', 'strip'): 148, ('regular', 'desc'): 148, ('regular', 'body'): 148, ('regular', 'byte'): 52, 'extra': 11, ('extra', 'body'): 11, ('extra', 'strip'): 6, ('extra', 'desc'): 6, ('extra', 'byte'): 2})
+TEST Chamfer-head-before.solid True True
+TEST Chamfer-head-gone.solid False True
+TEST Fillet-head-before.solid True True
+TEST Fillet-head-gone.solid False True
+TEST Hole-head-before.solid True True
+TEST Hole-head-gone.solid False True
+TEST Plane-head-before.solid True True
+TEST Plane-head-gone.solid False True
+TEST Shell-head-before.solid True True
+TEST Shell-head-gone.solid False True
+TEST SketchExtrude-head-before.solid True True
+TEST SketchExtrude-head-gone.solid False True
+TEST UpToFace-head-before.solid True True
+TEST UpToFace-head-gone.solid False True
+extra test files []
+extra test files []
+RESULT cause-head/before.solid [(4, [(1, false, None, Some((true, "24000.0000000"))), (2, false, None, Some((true, "23607.3009183"))), (3, false, None, Some((true, "47214.6018366"))), (4, false, None, Some((true, "47205.7006574")))])]
+RESULT cause-head/failed.solid [(4, [(1, false, None, Some((true, "24000.0000000"))), (2, true, None, Some((true, "24000.0000000"))), (4, true, None, Some((true, "24000.0000000")))])]
+RESULT repeat-low-head/failed.solid [(4, [(1, false, None, Some((true, "24000.0000000"))), (2, true, None, Some((true, "24000.0000000"))), (4, true, None, Some((true, "24000.0000000")))])]
+RESULT input-twice-head/input.solid [(5, [(1, false, None, Some((true, "24000.0000000"))), (2, false, None, Some((true, "48000.0000000"))), (4, false, None, Some((true, "502.6548246"))), (5, false, None, Some((true, "48502.6548246")))])]
+RESULT input-twice-head/removed.solid [(5, [(1, false, None, Some((true, "24000.0000000"))), (3, true, None, None), (4, true, Some(3), None), (5, true, None, Some((true, "24000.0000000")))])]

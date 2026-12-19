@@ -1,0 +1,34 @@
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -399,6 +399,31 @@
+         return Ok(Some(
+             "the inward offset does not reach the selected shell opening".into(),
+         ));
++    }
++    {
++        use makepad_csg_brep::query::api_queries::vertex_get_point;
++        let mut samples=Vec::new();
++        for v in p1::vertices(shell,None)?{
++            let touching=makepad_csg_brep::topology::vertex::faces(shell,v)?;
++            if touching.iter().any(|f|inner.contains(f)){samples.push(vertex_get_point(shell,v)?);}
++        }
++        for &f in &inner{samples.push(face_internal_point(k,shell,f)?);}
++        for p in samples{
++            let mut d=f64::INFINITY;
++            let mut outside=false;
++            for &(f,_) in &parents{
++                let carrier=source.face(f)?.surface.as_ref().unwrap();
++                let Ok(q)=surface_closest_point(k,carrier,p) else{continue};
++                if q.closest.distance>t+1e-5{continue}
++                if !q.uvs.into_iter().any(|uv|matches!(face_classify_uv(k,source,f,uv),Ok(PointClassType::Face))){continue}
++                if q.closest.distance <1e-5 {if !open.contains(&f){outside=true;break}continue}
++                if !open.contains(&f){d=d.min(q.closest.distance);}
++            }
++            if !outside && d<t-1e-5{
++                if std::env::var_os("DTRACE").is_some(){eprintln!("under {p:?} {d}");}
++                return Ok(Some(format!("The shell wall measures {d:.7} mm, below {t} mm.")));
++            }
++        }
+     }
+     Ok(if inner.is_empty() || unverified {
+         why()

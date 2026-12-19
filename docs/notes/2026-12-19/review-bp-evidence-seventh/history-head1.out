@@ -1,0 +1,23 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.55s
+     Running tests/bp_history.rs (target/release/build/solid-model/dc947daedf9078b0/out/bp_history-dc947daedf9078b0)
+
+running 1 test
+Y=50 "Chamfer 1: edge at Box 1, the copy of Mirror 1 (removed) bottom / Hole 1, the copy of Mirror 1 (removed) wall is not there because Hole 1 failed" expected top
+Y=-50 "Chamfer 1: edge at Box 1, the copy of Mirror 1 (removed) top / Hole 1, the copy of Mirror 1 (removed) wall is not there because Hole 1 failed" expected bottom
+
+thread 'copy_keeps_picked_side_when_hole_itself_fails' (305828661) panicked at crates/model/tests/bp_history.rs:26:2:
+assertion `left == right` failed: wrong sides of two picked rims
+  left: 2
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test copy_keeps_picked_side_when_hole_itself_fails ... FAILED
+
+failures:
+
+failures:
+    copy_keeps_picked_side_when_hole_itself_fails
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p solid-model --test bp_history`

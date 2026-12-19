@@ -1,0 +1,7 @@
+284 quit; distinct pids 282
+not confirmed set()
+remaining pids set()
+mainSolid remaining set()
+fourthSolid remaining set()
+Counter({'trial': 166, 'main': 110, 'repeat': 8})
+Counter({'fields': 2153, 'saves': 321}) no final save ['trial-n-2-value-none-return', 'trial-n-2-value-stand-return', 'trial-n-2-value-standdiff-return', 'trial-n-2-value-type-return', 'trial-remove'] verify []

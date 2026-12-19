@@ -1,0 +1,54 @@
+399e1b38 Check the original description in the direct removal and finish tests (N-512)
+54158c7a Keep the pick's own description when recording removed rows (N-512)
+7c078a05 Check the original pick sentence through turns, losses and older Saves (N-512)
+3b673aef Merge main into copysay1 and keep original and removed-copy controls together (N-512)
+f9e13511 Decision N-512 (review BP's sixth read of copysay1 not clean: the removal writes a false side into a stored description; law M (a) read as said, not stored: the removal writes the record only; the trial void: two tests break where the repairs meet; round 7 to the same engineer, the last on this subject), the reviewer's report with its evidence, and the round 7 message
+48309451 Decision N-511 (review CB's second read of chamfersize1 not clean: the measure refuses a right body and the triangle route's part is shown; law C (d): refuse on what was measured only; round 4 to a fresh engineer, a table through the engine's door first, the last round on the measure; chamfermid1 and chamferabout1 queued), the reviewer's report with its evidence, and the round 4 brief
+8dc13e17 Decision N-510 (mirrorframe1 stopped on its tables: my rule for old rows on open moves 15 saved results; law F (b) replaced: an unmarked row is read by main's code, only a new row on a copy is marked; mirrorframe2 queued), the engineer's stop report with its tables, and the ruling message
+187137c6 Decision N-509 (chamfersize1 round 3 whole: untargeted edges refused, continued bevels exact again; the two facade commits read by the architect; the trial with today's main; review CB's second read on the trial; the node runs), the engineer's report and tables, and the second-read message
+9510e756 The timeoutmask1 round 3 message: main is merged first (it now holds shellexact1, which changes the facade file the accessor goes into)
+1c38a535 Decision N-508 (copysay1 back with an older main merged; the trial with today's main made by the architect, gated; review BP's sixth read on the trial with the meeting of the two repairs as an item; the whole run to a node), the engineer's merge report with its evidence, and the sixth-read message
+61c62c8c The mirrorframe1 stage 2 message: the rule on kill is for what the engineer types, the demo scripts run as they are
+e0467695 Decisions N-506 (shellexact1 merged on its trial's green whole run with the kernel's tests; the merge's docs slip and its repair; trimgap1 on the changelog's still-open list) and N-507 (mirrorframe1's measurement in: 106 silent wrong placements on a copy; law F, the frame of a copy, with a mark in the file; stage 2 to the same engineer, tables first), the stage 2 message and the stage 1 evidence
+b23408e3 Restore docs/ as it stood before the merge of shellexact1: the merge commit carried the trial's older docs/ with the tested code (the architect's slip in building its tree; no note or decision is lost, every file is as in 2fac71da)
+1e6b8f4f Merge shellexact1: a tapered straight-sided Loft's flat walls are exact planes, and the digits count a flat face that is not a plane (decisions N-446, N-469, N-483, N-491)
+2fac71da The node's whole run of the exact-Shell trial (c3af94ff, green with the kernel's tests), and mirrorframe1's stage 1 report from its Codex engineer (106 silent wrong placements on main)
+4095ad34 Decision N-505 (review CF of timeoutmask1 not clean: a late answer can leave a dead exact worker on the engine; law T (c): what a fired stop makes is a stop, the facade says when its worker was given up on; round 3 to the same engineer, the sites table first; aboutdigits1's continuation sent) and the round 3 message
+b89dedbe Review CF of timeoutmask1: the Opus reviewer's report (not clean: a late answer can leave a dead exact worker on the engine), saved from its hand-back
+7e4e5c26 The review-items message: where the split-edge case is in the reviewer's probe
+b2b53be4 Review CG's probe with its split-edge case, as run on the head
+7653ac8c The message with review CG's two items for the toggle engineer (the ends of a pick as a permanent test; the changelog's words), to be sent when its stage 2 hands back
+15c51c93 Decision N-504 (review CG of repeatin1 not clean on the ten toggle cells N-502 rules, everything else held, one test gap to the engineer; mirrorframe1 starts as a measurement: a sketch on a mirrored copy moves with no word), the report, its evidence and the brief
+dd95d5af Decision N-503 (removealone1 merged: its trial's whole run green on the node, 2,886 passed, 39 volumes, 34 demos; the merged code is the tree that was run) and the node's note
+12804ea0 Merge removealone1: features on the original survive removing a pattern or mirror (decisions N-448, N-464, N-476; whole run of this tree green on the node, N-503)
+446b4cbb The resume message for repeattoggle1's stage 2 (its agy run ended while it waited on a background task; tables written, change uncommitted)
+88d97f6f Decision N-502 (repeattoggle1's measurement in: ten cells that end standing on main end failed on repeatin1's head when Whole body is unticked; law R (e) ruled in the engineer's formulation; the insert writes the mark whatever Keep original says; the toggle's repair is part of repeatin1's), the report, its tables and the stage 2 message
+b2c96559 Decision N-501 (chamfersize1's three tables in: no edge without a target in any population, the refusal goes in; no narrowing of the measure's cost here; the engineer's repair of the continued bevel accepted, table first), the stop report, its tables and the ruling message
+7ce4a2dc Decision N-500 (repeattoggle1 starts as a measurement: Whole body or Keep original changed on a repeat already in breaks later rows; law R (e) written as not ruled; the facade's whole crate on the stacked trial green on the Mac mini), the message and the node's note
+303c4911 Decision N-499 (review CC's second read of loftmatch1 not clean on one finding: a Chamfer on a leaning edge writes a figure out of its step; cause in main's cutter; law J (e): the repair is at the cutter; round 4 to the same engineer, table first), the report, its tables and the message
+b963972b Decision N-498 (repeatin1 stage 2 in: the insert writes the repeat's instance 0 in the same Undo step, seven conditions held; review CG started with a fresh Codex reviewer, its centre the unsafe direction by its own documents), the report, its evidence and the brief
+813679d5 Decision N-497 (chamfersize1 round 3 in: the built rails are measured, 1e-6 mm from a gap of seven decades; my read of the facade change: an edge without a target is bevelled unmeasured, ruled no target no exact Chamfer; the measure's cost and a continued bevel to be measured), the report, its tables and the message
+dda4fb83 The node's baseline whole run of loftmatch1 stage 2 with main: green but for the one test the node's old job script cannot run (2,852 passed, 39 volumes, 34 demos)
+e1d2db52 Decision N-496 (entryomit1 round 2 stopped on its tables: fifteen free sketches say a failure that is not one in every order; law V (g): an answer asked with an older left-out set is asked again; three changes in the app), the stop report, its tables and the ruling message
+3402f2d6 Decision N-495 (aboutdigits1 round 4 in on items 1 and 4; laws S1 and D (f) withdrawn on their tables: shellmesh1 repairs those faults at their cause; the branch takes main, shellexact1 and shellmesh1 in; review CF of timeoutmask1 started), the report, its tables and the ruling message
+8a369517 Decision N-494 (the MacBook stays a pool box: qualifying run green with the Mac mini's counts in 1.30 times its time; timeoutmask1 stage 2 in, review CF's brief with its own sweep at the centre; entryomit1 round 2 started), the reports, tables and the brief
+b56057c3 Decision N-493 (review CE of shellmesh1 clean: 167 of 170 right and three refused on each route; a stacked trial queued; main's misleading Shell advice and its flattened shallow arcs queued; CC's second read of loftmatch1 started), the report and its probes
+ad3b4423 Decision N-492 (loftmatch1 round 3 in: five items repaired, saved finishes carried; the Chamfer's end wedge goes to a table of main's figures in CC's second read; 198 crease picks not carried as ruled; fieldundo1 round 4 started), the engineer's report, its tables and the second-read message
+15877f2c Decision N-491 (review CA's second read of shellexact1 clean; its trial with main and removealone1 on the Mac mini with the kernel's tests, the facade's crate apart; a sampling limit of the trim gap queued as trimgap1; review CE of shellmesh1 started by a fresh Codex reviewer, no place of another kind being free), the report and its probes
+bb034674 Decision N-490 (two node baselines green in what they could run; the kernel's tests cannot start on a node: the job script gives the kernel's manifest a workspace table in the copy, tried here; the MacBook's first whole run: a quarter longer than the Mac mini, another compiler) and the shellexact1 baseline's result
+4c556271 The node's baseline whole run of chamfersize1 round 2 with main: green (1,939 passed, 39 volumes, 34 demos)
+ed51f950 Decision N-489 (review CD of fieldundo1 not clean on one finding: a refused draft loses its visit in the fields outside the panel; law U (e) as ruled; round 4 to the same engineer at the first Opus place, main merged in first), the report with its files and the round 4 message
+6d65471f csg_brep_model: exercise exact closed-circle rim in query::trim_gap test
+ee8c9a8c tests: add imported flat-spline STEP body with Hole regression test (shellexact1)
+4340ad10 csg_brep_model: test closed-rim query::trim_gap against dense distance
+7230daf1 csg_brep_model: search both ends of closed edges in query::trim_gap
+7f9ee8b8 changelog: note shellexact1 Loft plane promotion and non-plane flat face hold
+d4ac7a51 tests: add shellexact1 hand-figure tables, trim-gap fallback test, and switch guard
+b509c165 engine: count non-plane flat faces in integrated_area and their trim gaps in fitted_trims
+923d1974 csg_brep_model: report non-plane flat faces and UV trim gaps on DisplayProperties
+793bde96 csg_brep_model: promote planar Loft faces onto planes on a copy
+8be67f3f csg_brep: expose put_planar_face_on_its_plane for facade callers
+e787d107 Changelog: features on the original survive removing a pattern or mirror (removealone1, N-448)
+d9368cef Tests: hand-figure tables, main-saved fixtures and controls for N-448 (removealone1)
+d63352f3 Model: do not count instance 0 as a Delete dependency on a repeat (N-448)
+96392482 Engine: treat a saved instance 0 of an absent repeat as the original (N-448)

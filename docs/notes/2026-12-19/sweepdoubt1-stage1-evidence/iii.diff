@@ -1,0 +1,97 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -464,7 +464,7 @@
+                     continue;
+                 }
+             };
+-            let b = m.shown_volume(miss);
++            let b = alternatives(&solid,&m,miss)[1];
+             let text = if b.shown() < 0.0005 {
+                 "volume unavailable".into()
+             } else {
+@@ -582,3 +582,85 @@
+         }
+     }
+ }
++// Probe for these planar, tangent, +X-starting rails or centred replay and symmetric sections.
++// No truth or case names enter the options. d is signed left of the rail.
++fn alternatives(s: &Solid, m: &Mesh, miss: f64) -> [Bounded; 3] {
++    let old = m.shown_volume(miss);
++    let mut s = s;
++    while let Solid::Tagged { solid, .. } | Solid::Placed { solid, .. } = s {
++        s = solid
++    }
++    let Solid::Sweep {
++        profile: p,
++        path: q,
++    } = s
++    else {
++        return [old; 3];
++    };
++    if m.exact
++        || !q
++            .segments
++            .iter()
++            .any(|seg| matches!(seg, Segment::Arc { .. }))
++    {
++        return [old; 3];
++    }
++    let (mut a, mut d) = (0., 0.);
++    for (j, o) in p.profile.outlines.iter().enumerate() {
++        let (ar, c) = match o {
++            Outline::Rect { size, center } => (size[0] * size[1], center[1]),
++            Outline::Circle { radius, center } => (PI * radius * radius, center[1]),
++            _ => panic!("unsupported outline"),
++        };
++        if j == 0 {
++            d = c - q.start[1];
++            a = ar
++        } else {
++            assert_eq!(d, c - q.start[1]);
++            a -= ar
++        }
++    }
++    let mut from = q.start;
++    let mut l = 0.;
++    let diff = |p: P2, q: P2| [p[0] - q[0], p[1] - q[1]];
++    for seg in &q.segments {
++        match *seg {
++            Segment::Line { to } => {
++                let [x, y] = diff(to, from);
++                l += x.hypot(y);
++                from = to;
++            }
++            Segment::Arc { through, to } => {
++                // twice the signed angle from the first chord to the second
++                let [x, y] = diff(through, from);
++                let [u, v] = diff(to, through);
++                let theta = 2. * (x * v - y * u).atan2(x * u + y * v);
++                let radius =
++                    x.hypot(y) * u.hypot(v) * (x + u).hypot(y + v) / (2. * (x * v - y * u).abs());
++                l += radius * theta.abs() - d * theta;
++                from = to;
++            }
++        }
++    }
++    let spread = (old.error - m.shown_volume(0.).error).max(0.);
++    let round = 1e-12
++        * m.area
++        * (0..3)
++            .map(|i| ((m.max[i] - m.min[i]) as f64).powi(2))
++            .sum::<f64>()
++            .sqrt()
++        + spread;
++    let corrected = Bounded {
++        value: l * a,
++        error: round,
++    };
++    let bare = Bounded {
++        value: m.volume,
++        error: old.error.max((m.volume - l * a).abs() + round),
++    };
++    let retained = Bounded {
++        value: l * a,
++        error: old.error.max(round),
++    };
++    [corrected, bare, retained]
++}

@@ -1,0 +1,372 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086/crates/model)
+warning: unused imports: `Constraint`, `HolePlacement`, `MeshHit`, `MeshPart`, `PickName`, `Plane3`, `RepeatReferenceKind`, `RepeatReference`, and `Segment`
+    --> crates/model/examples/cgprobe.rs:1148:5
+     |
+1148 |     Constraint, FacePick, HolePlacement, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName,
+     |     ^^^^^^^^^^            ^^^^^^^^^^^^^                    ^^^^^^^  ^^^^^^^^           ^^^^^^^^
+1149 |     Plane, Plane3, RepeatReference, RepeatReferenceKind, Segment, P3,
+     |            ^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ExtrusionEnd`, `Kind`, `PatternDirection`, `PlaneFace`, `PlaneSupport`, and `ReferencePlane`
+    --> crates/model/examples/cgprobe.rs:1152:34
+     |
+1152 |     Axis, CombineMode, Document, ExtrusionEnd, ItemId, Kind, PatternDirection, PatternKind,
+     |                                  ^^^^^^^^^^^^          ^^^^  ^^^^^^^^^^^^^^^^
+1153 |     PlaneFace, PlaneSupport, ReferencePlane,
+     |     ^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashSet`
+    --> crates/model/examples/cgprobe.rs:1155:5
+     |
+1155 | use std::collections::HashSet;
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `FRAC_1_SQRT_2` and `PI`
+    --> crates/model/examples/cgprobe.rs:1156:24
+     |
+1156 | use std::f64::consts::{FRAC_1_SQRT_2, PI};
+     |                        ^^^^^^^^^^^^^  ^^
+
+warning: value assigned to `top` is never read
+   --> crates/model/examples/cgprobe.rs:215:17
+    |
+215 | /                 top[axis] += if right != foot && !label.starts_with("pocket")
+216 | |                     || label.starts_with("pocket")
+217 | |                 {
+218 | |                     -radius
+219 | |                 } else {
+220 | |                     radius
+221 | |                 };
+    | |_________________^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `side` is never read
+   --> crates/model/examples/cgprobe.rs:223:17
+    |
+223 |                 side[2] += if foot { radius } else { -radius };
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `e`
+   --> crates/model/examples/cgprobe.rs:471:11
+    |
+471 | fn corpus(e: &mut E) {
+    |           ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "cgprobe") generated 7 warnings (run `cargo fix --example "cgprobe" -p solid-model` to apply 5 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.57s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/bad73086/tools/gate/cargo-runner.sh target/release/examples/cgprobe sweep toggle isolated`
+CELL	sweep/X/left/Chamfer	false	102304.000000	false	102303.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/X/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/X/left/Fillet	false	102304.000000	false	102303.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/X/left/HoleFace	false	102304.000000	false	102275.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/X/left/SketchFaceExtrude	false	102304.000000	false	102325.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/X/left/UpToFace	false	102304.000000	false	102176.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/X/front/Chamfer	false	102304.000000	false	102302.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/X/front/Fillet	false	102304.000000	false	102303.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/X/plate/Chamfer	true	102291.500000	true	102291.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/X/plate/Fillet	true	102298.634954	true	102298.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/X/plate/HoleFace	true	102275.725666	true	102275.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/X/plate/SketchFaceExtrude	true	102325.205750	true	102325.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/X/plate/UpToFace	true	102233.314165	true	102233.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/X/junction/Chamfer	false	102304.000000	false	102305.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/X/junction/Fillet	false	102304.000000	false	102304.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Y/left/Chamfer	false	102304.000000	false	102303.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Y/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Y/left/Fillet	false	102304.000000	false	102303.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Y/left/HoleFace	false	102304.000000	false	102275.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/Y/left/SketchFaceExtrude	false	102304.000000	false	102325.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Y/left/UpToFace	false	102304.000000	false	102176.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Y/front/Chamfer	false	102304.000000	false	102302.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Y/front/Fillet	false	102304.000000	false	102303.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Y/plate/Chamfer	true	102291.500000	true	102291.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Y/plate/Fillet	true	102298.634954	true	102298.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Y/plate/HoleFace	true	102275.725666	true	102275.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Y/plate/SketchFaceExtrude	true	102325.205750	true	102325.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Y/plate/UpToFace	true	102233.314165	true	102233.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Y/junction/Chamfer	false	102304.000000	false	102305.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Y/junction/Fillet	false	102304.000000	false	102304.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Circle/left/Chamfer	false	101536.000000	false	101535.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Circle/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Circle/left/Fillet	false	101536.000000	false	101535.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Circle/left/HoleFace	false	101536.000000	false	101507.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/Circle/left/SketchFaceExtrude	false	101536.000000	false	101557.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Circle/left/UpToFace	false	101536.000000	false	101408.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Circle/front/Chamfer	false	101536.000000	false	101534.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Circle/front/Fillet	false	101536.000000	false	101535.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Circle/plate/Chamfer	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Circle/plate/Fillet	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Circle/plate/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Circle/plate/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Circle/plate/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Circle/junction/Chamfer	false	101536.000000	false	101537.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Circle/junction/Fillet	false	101536.000000	false	101536.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Mirror/left/Chamfer	false	101536.000000	false	101535.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Mirror/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Mirror/left/Fillet	false	101536.000000	false	101535.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Mirror/left/HoleFace	false	101536.000000	false	101507.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/Mirror/left/SketchFaceExtrude	false	101536.000000	false	101557.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Mirror/left/UpToFace	false	101536.000000	false	101408.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Mirror/front/Chamfer	false	101536.000000	false	101534.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Mirror/front/Fillet	false	101536.000000	false	101535.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Mirror/plate/Chamfer	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Mirror/plate/Fillet	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Mirror/plate/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Mirror/plate/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Mirror/plate/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Mirror/junction/Chamfer	false	101536.000000	false	101537.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Mirror/junction/Fillet	false	101536.000000	false	101536.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/left/Chamfer	false	201536.000000	false	201535.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Whole/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Whole/left/Fillet	false	201536.000000	false	201535.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/left/HoleFace	false	201536.000000	false	201507.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/left/SketchFaceExtrude	false	201536.000000	false	201557.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Whole/left/UpToFace	false	201536.000000	false	201408.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Whole/front/Chamfer	false	201536.000000	false	201534.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/front/Fillet	false	201536.000000	false	201535.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/plate/Chamfer	false	201536.000000	false	201523.500000		["6:Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/plate/Fillet	false	201536.000000	false	201530.634954		["6:Fillet 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/plate/HoleFace	false	201536.000000	false	201507.725666		["6:Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/plate/SketchFaceExtrude	false	201536.000000	false	201557.205750		["6:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Whole/plate/UpToFace	false	201536.000000	false	201465.314165		["8:Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Whole/junction/Chamfer	false	201536.000000	false	201537.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Whole/junction/Fillet	false	201536.000000	false	201536.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/left/Chamfer	false	201536.000000	false	201535.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/WholeMirror/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/WholeMirror/left/Fillet	false	201536.000000	false	201535.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/left/HoleFace	false	201536.000000	false	201507.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/left/SketchFaceExtrude	false	201536.000000	false	201557.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/WholeMirror/left/UpToFace	false	201536.000000	false	201408.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/WholeMirror/front/Chamfer	false	201536.000000	false	201534.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/front/Fillet	false	201536.000000	false	201535.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/plate/Chamfer	false	201536.000000	false	201523.500000		["6:Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/plate/Fillet	false	201536.000000	false	201530.634954		["6:Fillet 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/plate/HoleFace	false	201536.000000	false	201507.725666		["6:Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/plate/SketchFaceExtrude	false	201536.000000	false	201557.205750		["6:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/WholeMirror/plate/UpToFace	false	201536.000000	false	201465.314165		["8:Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/WholeMirror/junction/Chamfer	false	201536.000000	false	201537.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/WholeMirror/junction/Fillet	false	201536.000000	false	201536.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Join/left/Chamfer	false	101536.000000	false	101535.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Join/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Join/left/Fillet	false	101536.000000	false	101535.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Join/left/HoleFace	true	101507.725666	true	101507.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	sweep/Join/left/SketchFaceExtrude	true	101557.205750	true	101557.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	sweep/Join/left/UpToFace	true	101408.765498	true	101408.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	sweep/Join/front/Chamfer	true	101533.000000	true	101533.000000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Join/front/Fillet	true	101534.712389	true	101534.712389	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Join/plate/Chamfer	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Join/plate/Fillet	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Join/plate/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Join/plate/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Join/plate/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Join/junction/Chamfer	false	101536.000000	false	101537.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Join/junction/Fillet	false	101536.000000	false	101536.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Grid/left/Chamfer	false	103072.000000	false	103071.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Grid/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Grid/left/Fillet	false	103072.000000	false	103071.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Grid/left/HoleFace	false	103072.000000	false	103043.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/Grid/left/SketchFaceExtrude	false	103072.000000	false	103093.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Grid/left/UpToFace	false	103072.000000	false	102944.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Grid/front/Chamfer	false	103072.000000	false	103070.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Grid/front/Fillet	false	103072.000000	false	103071.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Grid/plate/Chamfer	true	103059.500000	true	103059.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Grid/plate/Fillet	true	103066.634954	true	103066.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Grid/plate/HoleFace	true	103043.725666	true	103043.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Grid/plate/SketchFaceExtrude	true	103093.205750	true	103093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Grid/plate/UpToFace	true	103001.314165	true	103001.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Grid/junction/Chamfer	false	103072.000000	false	103073.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Grid/junction/Fillet	false	103072.000000	false	103072.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Partial/left/Chamfer	false	103072.000000	false	103071.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Partial/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Partial/left/Fillet	false	103072.000000	false	103071.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Partial/left/HoleFace	false	103072.000000	false	103043.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+CELL	sweep/Partial/left/SketchFaceExtrude	false	103072.000000	false	103093.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+CELL	sweep/Partial/left/UpToFace	false	103072.000000	false	102944.765498		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+CELL	sweep/Partial/front/Chamfer	false	103072.000000	false	103070.500000		["6:Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Partial/front/Fillet	false	103072.000000	false	103071.356194		["6:Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Partial/plate/Chamfer	true	103059.500000	true	103059.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Partial/plate/Fillet	true	103066.634954	true	103066.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Partial/plate/HoleFace	true	103043.725666	true	103043.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Partial/plate/SketchFaceExtrude	true	103093.205750	true	103093.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Partial/plate/UpToFace	true	103001.314165	true	103001.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Partial/junction/Chamfer	false	103072.000000	false	103073.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Partial/junction/Fillet	false	103072.000000	false	103072.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Inside/left/Chamfer	false	101280.000000	false	101279.000000		["6:Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+MARK sweep/Inside/left/Chamfer 7 [Some(PickName { faces: [SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [SurfaceName { item: 4, role: "outline 2", curve: None, parents: [] }] }], description: "Extrude 2 edge (Line 4 / end)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 4"), None], location: None })]
+CELL	sweep/Inside/left/Fillet	false	101280.000000	false	101279.570796		["6:Fillet 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement."]
+CELL	sweep/Inside/left/HoleFace	true	101251.725666	true	101251.725666	[18.0000, 14.0000, 14.0000, 14.0000, 18.0000] [18.0000, 14.0000, 14.0000, 18.0000]	[]
+CELL	sweep/Inside/left/SketchFaceExtrude	true	101301.205750	true	101301.205750	[18.0000, 21.0000, 21.0000, 21.0000, 18.0000] [18.0000, 21.0000, 21.0000, 18.0000]	[]
+CELL	sweep/Inside/left/UpToFace	true	101152.765498	true	101152.765498	[18.0000, -1000.0000, -1000.0000, -1000.0000, 18.0000] [18.0000, -1000.0000, -1000.0000, 18.0000]	[]
+CELL	sweep/Inside/front/Chamfer	true	101277.500000	true	101277.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Inside/front/Fillet	true	101278.926991	true	101278.926991	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Inside/plate/Chamfer	true	101267.500000	true	101267.500000	[0.353553, 0.353553, 0.353553]	[]
+CELL	sweep/Inside/plate/Fillet	true	101274.634954	true	101274.634954	[0.207107, 0.207107, 0.207107]	[]
+CELL	sweep/Inside/plate/HoleFace	true	101251.725666	true	101251.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+CELL	sweep/Inside/plate/SketchFaceExtrude	true	101301.205750	true	101301.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+CELL	sweep/Inside/plate/UpToFace	true	101209.314165	true	101209.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+CELL	sweep/Inside/junction/Chamfer	false	101280.000000	false	101281.000000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	sweep/Inside/junction/Fillet	false	101280.000000	false	101280.429204		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 4 is gone. The saved pick needs a replacement."]
+CELL	toggle/1/whole_off_to_on/Boss/RepeatedOnly/Chamfer/Linear1D	false	202000.000000	false	201998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 1 false
+CELL	toggle/2/whole_off_to_on/Boss/RepeatedOnly/Chamfer/Mirror	false	202000.000000	false	201998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 2 false
+CELL	toggle/3/whole_off_to_on/Boss/RepeatedOnly/Fillet/Linear1D	false	202000.000000	false	201999.463495		["6:Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 3 false
+CELL	toggle/4/whole_off_to_on/Boss/RepeatedOnly/Fillet/Mirror	false	202000.000000	false	201999.463495		["6:Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 4 false
+CELL	toggle/5/whole_off_to_on/Boss/RepeatedOnly/HoleFace/Linear1D	false	202000.000000	false	201971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 5 false
+CELL	toggle/6/whole_off_to_on/Boss/RepeatedOnly/HoleFace/Mirror	false	202000.000000	false	201971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 6 false
+CELL	toggle/7/whole_off_to_on/Boss/RepeatedOnly/SketchFaceExtrude/Linear1D	false	202000.000000	false	202021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 7 false
+CELL	toggle/8/whole_off_to_on/Boss/RepeatedOnly/SketchFaceExtrude/Mirror	false	202000.000000	false	202021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 8 false
+CELL	toggle/9/whole_off_to_on/Boss/RepeatedOnly/UpToFace/Linear1D	false	202000.000000	false	201858.628331		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+BEFORE 9 false
+CELL	toggle/10/whole_off_to_on/Boss/RepeatedOnly/UpToFace/Mirror	false	202000.000000	false	201858.628331		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+BEFORE 10 false
+CELL	toggle/11/whole_off_to_on/Boss/RestOfBody/Chamfer/Linear1D	false	202000.000000	false	201987.500000		["6:Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 11 true
+CELL	toggle/12/whole_off_to_on/Boss/RestOfBody/Chamfer/Mirror	false	202000.000000	false	201987.500000		["6:Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 12 true
+CELL	toggle/13/whole_off_to_on/Boss/RestOfBody/Fillet/Linear1D	false	202000.000000	false	201994.634954		["6:Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 13 true
+CELL	toggle/14/whole_off_to_on/Boss/RestOfBody/Fillet/Mirror	false	202000.000000	false	201994.634954		["6:Fillet 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 14 true
+CELL	toggle/15/whole_off_to_on/Boss/RestOfBody/HoleFace/Linear1D	false	202000.000000	false	201971.725666		["6:Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement."]
+BEFORE 15 true
+CELL	toggle/16/whole_off_to_on/Boss/RestOfBody/HoleFace/Mirror	false	202000.000000	false	201971.725666		["6:Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement."]
+BEFORE 16 true
+CELL	toggle/17/whole_off_to_on/Boss/RestOfBody/SketchFaceExtrude/Linear1D	false	202000.000000	false	202021.205750		["6:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 17 true
+CELL	toggle/18/whole_off_to_on/Boss/RestOfBody/SketchFaceExtrude/Mirror	false	202000.000000	false	202021.205750		["6:Sketch 3: the end of Extrude 1 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 1 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 18 true
+CELL	toggle/19/whole_off_to_on/Boss/RestOfBody/UpToFace/Linear1D	false	202000.000000	false	201929.314165		["8:Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again."]
+BEFORE 19 true
+CELL	toggle/20/whole_off_to_on/Boss/RestOfBody/UpToFace/Mirror	false	202000.000000	false	201929.314165		["8:Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again."]
+BEFORE 20 true
+CELL	toggle/21/whole_off_to_on/Boss/BetweenTwo/Chamfer/Linear1D	false	202000.000000	false	202001.250000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 21 false
+CELL	toggle/22/whole_off_to_on/Boss/BetweenTwo/Chamfer/Mirror	false	202000.000000	false	202001.250000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 22 false
+CELL	toggle/23/whole_off_to_on/Boss/BetweenTwo/Fillet/Linear1D	false	202000.000000	false	202000.536505		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 23 false
+CELL	toggle/24/whole_off_to_on/Boss/BetweenTwo/Fillet/Mirror	false	202000.000000	false	202000.536505		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 24 false
+CELL	toggle/25/whole_on_to_off/Boss/RepeatedOnly/Chamfer/Linear1D	false	102000.000000	false	101998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 25 false
+CELL	toggle/26/whole_on_to_off/Boss/RepeatedOnly/Chamfer/Mirror	false	102000.000000	false	101998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 26 false
+CELL	toggle/27/whole_on_to_off/Boss/RepeatedOnly/Fillet/Linear1D	false	102000.000000	false	101999.463495		["6:Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 27 false
+CELL	toggle/28/whole_on_to_off/Boss/RepeatedOnly/Fillet/Mirror	false	102000.000000	false	101999.463495		["6:Fillet 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 28 false
+CELL	toggle/29/whole_on_to_off/Boss/RepeatedOnly/HoleFace/Linear1D	false	102000.000000	false	101971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 29 false
+CELL	toggle/30/whole_on_to_off/Boss/RepeatedOnly/HoleFace/Mirror	false	102000.000000	false	101971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 30 false
+CELL	toggle/31/whole_on_to_off/Boss/RepeatedOnly/SketchFaceExtrude/Linear1D	false	102000.000000	false	102021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 31 false
+CELL	toggle/32/whole_on_to_off/Boss/RepeatedOnly/SketchFaceExtrude/Mirror	false	102000.000000	false	102021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 32 false
+CELL	toggle/33/whole_on_to_off/Boss/RepeatedOnly/UpToFace/Linear1D	false	102000.000000	false	101858.628331		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+BEFORE 33 false
+CELL	toggle/34/whole_on_to_off/Boss/RepeatedOnly/UpToFace/Mirror	false	102000.000000	false	101858.628331		["8:Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again."]
+BEFORE 34 false
+CELL	toggle/35/whole_on_to_off/Boss/RestOfBody/Chamfer/Linear1D	true	101987.500000	true	101987.500000	[0.353553, 0.353553, 0.353553]	[]
+BEFORE 35 false
+CELL	toggle/36/whole_on_to_off/Boss/RestOfBody/Chamfer/Mirror	true	101987.500000	true	101987.500000	[0.353553, 0.353553, 0.353553]	[]
+BEFORE 36 false
+CELL	toggle/37/whole_on_to_off/Boss/RestOfBody/Fillet/Linear1D	true	101994.634954	true	101994.634954	[0.207107, 0.207107, 0.207107]	[]
+BEFORE 37 false
+CELL	toggle/38/whole_on_to_off/Boss/RestOfBody/Fillet/Mirror	true	101994.634954	true	101994.634954	[0.207107, 0.207107, 0.207107]	[]
+BEFORE 38 false
+CELL	toggle/39/whole_on_to_off/Boss/RestOfBody/HoleFace/Linear1D	true	101971.725666	true	101971.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+BEFORE 39 false
+CELL	toggle/40/whole_on_to_off/Boss/RestOfBody/HoleFace/Mirror	true	101971.725666	true	101971.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+BEFORE 40 false
+CELL	toggle/41/whole_on_to_off/Boss/RestOfBody/SketchFaceExtrude/Linear1D	true	102021.205750	true	102021.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+BEFORE 41 false
+CELL	toggle/42/whole_on_to_off/Boss/RestOfBody/SketchFaceExtrude/Mirror	true	102021.205750	true	102021.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+BEFORE 42 false
+CELL	toggle/43/whole_on_to_off/Boss/RestOfBody/UpToFace/Linear1D	true	101929.314165	true	101929.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+BEFORE 43 false
+CELL	toggle/44/whole_on_to_off/Boss/RestOfBody/UpToFace/Mirror	true	101929.314165	true	101929.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+BEFORE 44 false
+CELL	toggle/45/whole_on_to_off/Boss/BetweenTwo/Chamfer/Linear1D	false	102000.000000	false	102001.250000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 45 false
+CELL	toggle/46/whole_on_to_off/Boss/BetweenTwo/Chamfer/Mirror	false	102000.000000	false	102001.250000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 46 false
+CELL	toggle/47/whole_on_to_off/Boss/BetweenTwo/Fillet/Linear1D	false	102000.000000	false	102000.536505		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 47 false
+CELL	toggle/48/whole_on_to_off/Boss/BetweenTwo/Fillet/Mirror	false	102000.000000	false	102000.536505		["6:Fillet 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 48 false
+CELL	toggle/49/keep_on_to_off/Boss(whole=false)/RepeatedOnly/Chamfer/Mirror	false	101000.000000	false	100998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 49 false
+CELL	toggle/50/keep_on_to_off/Boss(whole=false)/RepeatedOnly/HoleFace/Mirror	false	101000.000000	false	100971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 50 false
+CELL	toggle/51/keep_on_to_off/Boss(whole=false)/RepeatedOnly/SketchFaceExtrude/Mirror	false	101000.000000	false	101021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 51 false
+CELL	toggle/52/keep_on_to_off/Boss(whole=false)/RestOfBody/Chamfer/Mirror	true	100987.500000	true	100987.500000	[0.353553, 0.353553, 0.353553]	[]
+BEFORE 52 true
+CELL	toggle/53/keep_on_to_off/Boss(whole=false)/RestOfBody/HoleFace/Mirror	true	100971.725666	true	100971.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+BEFORE 53 true
+CELL	toggle/54/keep_on_to_off/Boss(whole=false)/RestOfBody/SketchFaceExtrude/Mirror	true	101021.205750	true	101021.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+BEFORE 54 true
+CELL	toggle/55/keep_on_to_off/Boss(whole=false)/BetweenTwo/Chamfer/Mirror	false	101000.000000	false	101001.250000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 55 false
+CELL	toggle/56/keep_on_to_off/Boss(whole=true)/RepeatedOnly/Chamfer/Mirror	false	101000.000000	false	100998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 56 false
+CELL	toggle/57/keep_on_to_off/Boss(whole=true)/RepeatedOnly/HoleFace/Mirror	false	101000.000000	false	100971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 57 false
+CELL	toggle/58/keep_on_to_off/Boss(whole=true)/RepeatedOnly/SketchFaceExtrude/Mirror	false	101000.000000	false	101021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 58 false
+CELL	toggle/59/keep_off_to_on/Boss(whole=false)/RepeatedOnly/Chamfer/Mirror	false	102000.000000	false	101998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 59 false
+CELL	toggle/60/keep_off_to_on/Boss(whole=false)/RepeatedOnly/HoleFace/Mirror	false	102000.000000	false	101971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 60 false
+CELL	toggle/61/keep_off_to_on/Boss(whole=false)/RepeatedOnly/SketchFaceExtrude/Mirror	false	102000.000000	false	102021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 61 false
+CELL	toggle/62/keep_off_to_on/Boss(whole=false)/RestOfBody/Chamfer/Mirror	true	101987.500000	true	101987.500000	[0.353553, 0.353553, 0.353553]	[]
+BEFORE 62 true
+CELL	toggle/63/keep_off_to_on/Boss(whole=false)/RestOfBody/HoleFace/Mirror	true	101971.725666	true	101971.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+BEFORE 63 true
+CELL	toggle/64/keep_off_to_on/Boss(whole=false)/RestOfBody/SketchFaceExtrude/Mirror	true	102021.205750	true	102021.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+BEFORE 64 true
+CELL	toggle/65/keep_off_to_on/Boss(whole=false)/BetweenTwo/Chamfer/Mirror	false	102000.000000	false	102001.250000		["6:Chamfer 1: edge at Extrude 1 end / Extrude 2 Line 2 is gone. The saved pick needs a replacement."]
+BEFORE 65 false
+CELL	toggle/66/keep_off_to_on/Boss(whole=true)/RepeatedOnly/Chamfer/Mirror	false	202000.000000	false	201998.750000		["6:Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+BEFORE 66 false
+CELL	toggle/67/keep_off_to_on/Boss(whole=true)/RepeatedOnly/HoleFace/Mirror	false	202000.000000	false	201971.725666		["6:Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement."]
+BEFORE 67 false
+CELL	toggle/68/keep_off_to_on/Boss(whole=true)/RepeatedOnly/SketchFaceExtrude/Mirror	false	202000.000000	false	202021.205750		["6:Sketch 3: the end of Extrude 2 is gone. Pick a flat face.", "7:Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.", "8:Union 2: its tool Extrude 3 failed"]
+BEFORE 68 false
+PRE false Chamfer Some("Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.")
+CELL	pure/false/Chamfer	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+PRE false Fillet Some("Fillet 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.")
+CELL	pure/false/Fillet	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+PRE false HoleFace Some("Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.")
+CELL	pure/false/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+PRE false SketchFaceExtrude Some("Union 2: its tool Extrude 3 failed")
+CELL	pure/false/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+PRE false UpToFace Some("Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.")
+CELL	pure/false/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+PRE true Chamfer Some("Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.")
+CELL	pure/true/Chamfer	true	101523.500000	true	101523.500000	[0.353553, 0.353553, 0.353553]	[]
+PRE true Fillet Some("Fillet 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.")
+CELL	pure/true/Fillet	true	101530.634954	true	101530.634954	[0.207107, 0.207107, 0.207107]	[]
+PRE true HoleFace Some("Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.")
+CELL	pure/true/HoleFace	true	101507.725666	true	101507.725666	[10.0000, 6.0000, 6.0000, 6.0000, 10.0000] [10.0000, 6.0000, 6.0000, 10.0000]	[]
+PRE true SketchFaceExtrude Some("Union 2: its tool Extrude 3 failed")
+CELL	pure/true/SketchFaceExtrude	true	101557.205750	true	101557.205750	[10.0000, 13.0000, 13.0000, 13.0000, 10.0000] [10.0000, 13.0000, 13.0000, 10.0000]	[]
+PRE true UpToFace Some("Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.")
+CELL	pure/true/UpToFace	true	101465.314165	true	101465.314165	[10.0000, -1000.0000, -1000.0000, -1000.0000, 10.0000] [10.0000, -1000.0000, -1000.0000, 10.0000]	[]
+FORCED fail=Some("Mirror: the counterbore floor of Extrude 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.") later=Some("Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement.") volume=Some(101536.00000000001) place=Some(None)

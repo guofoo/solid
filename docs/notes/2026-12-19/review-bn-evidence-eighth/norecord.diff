@@ -1,0 +1,11 @@
+--- a/app/src/commands.rs
++++ b/app/src/commands.rs
+@@ -88,7 +88,7 @@
+             // batch's own entry, `refuse_field_entry`, asks first; this is for the other callers,
+             // which stop on the answer, N-360).
+             let typed = !matches!(exit, FieldExit::Escape);
+-            if typed && !self.s.panel_text.edited(key) {
++            if typed && !asking && !self.s.panel_text.edited(key) {
+                 if asking && exit.focuses_view() {
+                     // Return or Tab accepts the stored number. The rendered
+                     // text may have fewer digits and is never submitted.

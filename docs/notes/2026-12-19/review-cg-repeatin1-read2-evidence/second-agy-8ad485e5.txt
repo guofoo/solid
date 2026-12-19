@@ -1,0 +1,122 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/crates/model)
+warning: unused import: `std::collections::HashSet`
+  --> crates/model/examples/compare2.rs:17:5
+   |
+17 | use std::collections::HashSet;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `strip_next_id` is never used
+  --> crates/model/examples/compare2.rs:85:4
+   |
+85 | fn strip_next_id(s: &str) -> String {
+   |    ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `picks_equal` is never used
+   --> crates/model/examples/compare2.rs:120:4
+    |
+120 | fn picks_equal(a: &PickName, b: &PickName) -> bool {
+    |    ^^^^^^^^^^^
+
+warning: function `doc_picks_equal` is never used
+   --> crates/model/examples/compare2.rs:127:4
+    |
+127 | fn doc_picks_equal(a: &Document, b: &Document) -> bool {
+    |    ^^^^^^^^^^^^^^^
+
+warning: multiple variants are never constructed
+   --> crates/model/examples/compare2.rs:220:11
+    |
+219 | enum Stock {
+    |      ----- variants in this enum
+220 |     Boss, Pocket, Hole, Rib, WholeBody, BossInLinear, BossInMirror, HoleInLinear, WholeInLinear,
+    |           ^^^^^^  ^^^^  ^^^  ^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+    |
+    = note: `Stock` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: associated items `ALL`, `base_volume`, `copy_delta`, and `can_feature_repeat` are never used
+   --> crates/model/examples/compare2.rs:224:11
+    |
+223 | impl Stock {
+    | ---------- associated items in this implementation
+224 |     const ALL: [Self; 9] = [
+    |           ^^^
+...
+228 |     fn base_volume(self) -> f64 {
+    |        ^^^^^^^^^^^
+...
+240 |     fn copy_delta(self, whole_body: bool) -> f64 {
+    |        ^^^^^^^^^^
+...
+255 |     fn can_feature_repeat(self) -> bool {
+    |        ^^^^^^^^^^^^^^^^^^
+
+warning: method `extra_copies` is never used
+   --> crates/model/examples/compare2.rs:264:8
+    |
+263 | impl Rep {
+    | -------- method in this implementation
+264 |     fn extra_copies(self) -> f64 {
+    |        ^^^^^^^^^^^^
+
+warning: enum `TargetKind` is never used
+   --> crates/model/examples/compare2.rs:270:6
+    |
+270 | enum TargetKind { RepeatedOnly, RestOfBody, BetweenTwo }
+    |      ^^^^^^^^^^
+
+warning: enum `LaterRow` is never used
+   --> crates/model/examples/compare2.rs:273:6
+    |
+273 | enum LaterRow {
+    |      ^^^^^^^^
+
+warning: struct `StockGeom` is never constructed
+   --> crates/model/examples/compare2.rs:278:8
+    |
+278 | struct StockGeom {
+    |        ^^^^^^^^^
+
+warning: function `make_stock` is never used
+   --> crates/model/examples/compare2.rs:291:4
+    |
+291 | fn make_stock(doc: &mut Document, engine: &mut MeshEngine, stock: Stock) -> StockGeom {
+    |    ^^^^^^^^^^
+
+warning: function `hand_delta` is never used
+   --> crates/model/examples/compare2.rs:449:4
+    |
+449 | fn hand_delta(stock: Stock, tk: TargetKind, later: LaterRow) -> f64 {
+    |    ^^^^^^^^^^
+
+warning: function `hand_volume_after` is never used
+   --> crates/model/examples/compare2.rs:505:4
+    |
+505 | fn hand_volume_after(stock: Stock, tk: TargetKind, later: LaterRow, rep: Rep, whole_body: bool, keep: bool, wide: bool) -> f64 {
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: struct `BuiltLater` is never constructed
+   --> crates/model/examples/compare2.rs:536:8
+    |
+536 | struct BuiltLater {
+    |        ^^^^^^^^^^
+
+warning: function `build_later_on` is never used
+   --> crates/model/examples/compare2.rs:544:4
+    |
+544 | fn build_later_on(engine: &mut MeshEngine, doc: &mut Document, g: &StockGeom, stock: Stock, tk: TargetKind, later: LaterRow) -> Opt...
+    |    ^^^^^^^^^^^^^^
+
+warning: function `check_place_ok` is never used
+   --> crates/model/examples/compare2.rs:660:4
+    |
+660 | fn check_place_ok(m: &Mesh, stock: Stock, tk: TargetKind, later: LaterRow, b: &BuiltLater) -> bool {
+    |    ^^^^^^^^^^^^^^
+
+warning: `solid-model` (example "compare2") generated 16 warnings (run `cargo fix --example "compare2" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.47s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/tools/gate/cargo-runner.sh target/release/examples/compare2`
+stage2 made_after rows=230, nested_merged rows=157

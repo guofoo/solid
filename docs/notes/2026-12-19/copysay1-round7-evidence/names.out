@@ -1,0 +1,8 @@
+generated ['open', 'closed', 'rounded', 'chamfered', 'cone', 'square', 'pocket']
+f9e13511 3045 functions 3045 path/name pairs 3045 different names
+7f138edf 3058 functions 3058 path/name pairs 3058 different names
+HEAD 3073 functions 3073 path/name pairs 3073 different names
+missing from f9e13511 []
+missing from 7f138edf []
+missing from HEAD []
+extra [('crates/model/tests/copykept/records.rs', 'two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk')]

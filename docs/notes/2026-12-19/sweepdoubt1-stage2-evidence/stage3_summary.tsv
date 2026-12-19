@@ -1,0 +1,5 @@
+placing	state_changed	why_changed	stored_changed	described_changed	resolved_changed	stock_faces_changed	stock_edges_changed	faces_changed	edges_changed	counts_changed	right_to_wrong	wrong_to_right	wrong_to_wrong	saves_equal	line_changed	built	priced	later_half_lost	later_out_half	later_full_lost	later_out_full	later_in_est_lost	later_out_in_est	class_counts_changed	volume_in_out	volume_in_lost	vol_half_out	vol_half_lost	vol_full_out	vol_full_lost	area_in_out	area_in_lost	area_half_out	area_half_lost	area_full_out	area_full_lost	centre_in_out	centre_in_lost	centre_half_out	centre_half_lost	centre_full_out	centre_full_lost	area_larger_abs_written	centre_larger_abs_written	caps_equal	demos_failed	arms_equal
+ii	0	0	0	0	0	0	0	48	35	48	12	8	28	572	0	569	391	3	8	0	0	0	0	0	0	0	2	0	0	0	0	0	5	2	0	0	0	0	0	0	0	0	2	11	810	0	138
+ii-a	0	0	0	0	0	0	0	29	14	29	0	2	27	572	0	569	391	2	12	0	0	0	0	0	1	0	3	0	0	0	0	0	6	1	0	0	0	0	1	0	0	0	1	31	810	0	138
+ii-b	0	0	0	0	0	0	0	60	46	60	22	8	30	572	0	569	391	2	4	0	0	0	0	0	0	0	4	1	0	0	0	0	3	1	0	0	0	0	0	0	0	0	2	42	810	1	138
+ii-c	0	0	0	0	0	0	0	68	55	68	27	8	33	572	0	569	391	4	6	0	0	0	0	0	0	0	0	0	0	0	0	0	4	1	0	0	0	0	2	2	0	0	10	15	810	0	138

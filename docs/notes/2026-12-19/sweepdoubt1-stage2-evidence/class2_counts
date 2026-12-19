@@ -1,0 +1,25 @@
+new area_in outside main,ii;inside->outside 81 0 0
+new centre_in outside main,ii;inside->outside 13 0 0
+new volume_in outside main,ii;inside->outside 202 0 0
+new vol_half outside main,ii;inside->outside 137 2 0
+new vol_full outside main,ii;inside->outside 74 0 0
+faces/edges changed 0
+command area_in outside main,ii;inside->outside 81 0 0
+command centre_in outside main,ii;inside->outside 13 0 0
+command volume_in outside main,ii;inside->outside 202 0 0
+command vol_half outside main,ii;inside->outside 137 2 0
+command vol_full outside main,ii;inside->outside 74 0 0
+faces/edges changed 0
+mesh area_in outside main,ii;inside->outside 81 0 0
+mesh centre_in outside main,ii;inside->outside 13 0 0
+mesh volume_in outside main,ii;inside->outside 202 0 0
+mesh vol_half outside main,ii;inside->outside 137 2 0
+mesh vol_full outside main,ii;inside->outside 74 0 0
+faces/edges changed 0
+all area_in outside main,ii;inside->outside 243 0 0
+all centre_in outside main,ii;inside->outside 39 0 0
+all volume_in outside main,ii;inside->outside 606 0 0
+all vol_half outside main,ii;inside->outside 411 6 0
+all vol_full outside main,ii;inside->outside 222 0 0
+faces/edges changed 0
+arms 138 138

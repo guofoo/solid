@@ -1,0 +1,134 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid" test) generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 39.75s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 6 tests
+R4	form	exit	refused	entry before	status	focus after the refusal	form applied	field reads	Cmd+Z back in the field	written	written as by hand	law (e)
+[bar-longest] 14 chars, 1 lines at 1320: Selected Box 1
+[bar-longest] 106 chars, 1 lines at 1320: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+[bar-longest] 120 chars, 1 lines at 1320: Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 259 chars, 2 lines at 1320: Entry not applied. Kept 2 mm. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-0/case.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+LAW-U-G refused FilletRadius: "-1" refused by Return, focus kept false, the field reads "-1", back by a press Cmd+Z shows "-1", wrote no fillet
+LAW-U-G refused PatternCount: "1" refused by Return, focus kept false, the field reads "1", back by a press Cmd+Z shows "1", wrote no pattern
+LAW-U-G control FilletRadius: radius 2
+R4	FilletRadius	Return	"-1"	"2"	Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	nowhere	false	"-1"	"-1"	radius 2	true	broken
+LAW-U-B nothing to change: Cmd+Z back in Count shows "23"; the file as before
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_b_an_apply_with_nothing_to_change ... ok
+LAW-U-G refused RowDirection: "Q" refused by Button([copy_apply]), focus kept false, the field reads "Q", back by a press Cmd+Z shows "Q", wrote points (15.000, 10.000)
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry' (301420714) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:422:5:
+[
+    "FilletRadius: kept false, waiting \"-1\", undone \"-1\" for \"2\", wrote no fillet",
+    "PatternCount: kept false, waiting \"1\", undone \"1\" for \"3\", wrote no pattern",
+    "RowDirection: kept false, waiting \"Q\", undone \"Q\" for \"X\", wrote points (15.000, 10.000)",
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... FAILED
+R4	FilletRadius	Return	"abc"	"2"	"abc" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	nowhere	false	"abc"	"abc"	radius 2	true	broken
+R4	FilletRadius	Button(feature_pick_apply)	"-1"	"2"	Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	elsewhere	false	"-1"	"-1"	radius 2	true	broken
+R4	FilletRadius	Button(feature_pick_apply)	"abc"	"2"	"abc" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	elsewhere	false	"abc"	"abc"	radius 2	true	broken
+
+thread 'tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text' (301420873) panicked at app/src/tests/sources.rs:584:5:
+these read the text of a field outside the panel and neither answer through answer_fields nor are named: [("app/src/sketch_ui.rs", "peek_size")]
+test tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text ... FAILED
+R4	PatternCount	Return	"1"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	nowhere	false	"1"	"1"	count 3 spacing 70	true	broken
+R4	PatternCount	Return	"x"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	nowhere	false	"x"	"x"	count 3 spacing 70	true	broken
+R4	PatternCount	Button(feature_pick_apply)	"1"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"1"	"1"	count 3 spacing 70	true	broken
+R4	PatternCount	Button(feature_pick_apply)	"x"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"x"	"x"	count 3 spacing 70	true	broken
+R4	PatternSpacing	Button(feature_pick_apply)	"abc"	"90"	"abc" is not a number. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"abc"	"abc"	count 3 spacing 90	true	broken
+R4	PatternSpacing	Button(feature_pick_apply)	"0"	"90"	Enter nonzero spacing of at least 0.000001 mm. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"0"	"0"	count 3 spacing 90	true	broken
+R4	SketchSize	Return	"Q"	"7"	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45	nowhere	false	"Q"	"Q"	points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883)	true	broken
+R4	ConflictName	Return	""	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-43/copy.solid"	Enter a new filename or a full path	nowhere	false	""	""	copy true copy.solid1 false	true	broken
+R4	ConflictName	Return	"taken.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-47/copy.solid"	taken.solid already exists. Choose its full name to replace it.	nowhere	false	"taken.solid"	"taken.solid"	copy true copy.solid1 false	true	broken
+R4	ConflictName	Button(save_copy)	""	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-50/copy.solid"	Enter a new filename or a full path	elsewhere	false	""	""	copy true copy.solid1 false	true	broken
+R4	ConflictName	Button(save_copy)	"taken.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-54/copy.solid"	taken.solid already exists. Choose its full name to replace it.	elsewhere	false	"taken.solid"	"taken.solid"	copy true copy.solid1 false	true	broken
+R4	RowCount	Button(copy_apply)	"1"	"2"	Enter counts that give between 2 and 200 instances, including the original.	elsewhere	false	"1"	"1"	points (15.000, 10.000) (25.000, 10.000)	true	broken
+R4	RowCount	Button(copy_apply)	"x"	"2"	Count must be a whole number from 2 to 200	elsewhere	false	"x"	"x"	points (15.000, 10.000) (25.000, 10.000)	true	broken
+R4	RowSpacing	Button(copy_apply)	"abc"	"10"	Enter a length for Spacing	elsewhere	false	"abc"	"abc"	points (15.000, 10.000) (25.000, 10.000)	true	broken
+R4	RowSpacing	Button(copy_apply)	"0"	"10"	Enter a spacing of at least 0.000001 mm for the row: a smaller one puts the copies on the original.	elsewhere	false	"0"	"0"	points (15.000, 10.000) (25.000, 10.000)	true	broken
+LAW-U-G inside one visit: 10 forms, 0 faults
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+R4	RowDirection	Button(copy_apply)	"Q"	"X"	Enter X, Y or Line for the row direction	elsewhere	false	"Q"	"Q"	points (15.000, 10.000) (25.000, 10.000)	true	broken
+R4	RowDirection	Return	"Q"	"X"	Enter X, Y or Line for the row direction	nowhere	false	"Q"	"Q"	points (15.000, 10.000) (25.000, 10.000)	true	broken
+R4	RowSecondCount	Button(copy_apply)	"1"	"2"	Enter a Second Count of at least 2, or turn off Second direction.	elsewhere	false	"1"	"1"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	broken
+R4	RowSecondCount	Button(copy_apply)	"x"	"2"	Enter a whole number for Count.	elsewhere	false	"x"	"x"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	broken
+R4	RowSecondSpacing	Button(copy_apply)	"oops"	"10"	Enter a length for Second Spacing.	elsewhere	false	"oops"	"oops"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	broken
+R4	RowSecondSpacing	Return	"oops"	"10"	Enter a length for Second Spacing.	nowhere	false	"oops"	"oops"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	broken
+LAW-U-E refusals: 25 cells, 25 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit' (301420713) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:585:5:
+[
+    "FilletRadius | Return | \"-1\" | \"2\" | Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. | nowhere | false | \"-1\" | \"-1\" | radius 2 | true | broken",
+    "FilletRadius | Return | \"abc\" | \"2\" | \"abc\" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. | nowhere | false | \"abc\" | \"abc\" | radius 2 | true | broken",
+    "FilletRadius | Button(feature_pick_apply) | \"-1\" | \"2\" | Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. | elsewhere | false | \"-1\" | \"-1\" | radius 2 | true | broken",
+    "FilletRadius | Button(feature_pick_apply) | \"abc\" | \"2\" | \"abc\" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. | elsewhere | false | \"abc\" | \"abc\" | radius 2 | true | broken",
+    "PatternCount | Return | \"1\" | \"3\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | nowhere | false | \"1\" | \"1\" | count 3 spacing 70 | true | broken",
+    "PatternCount | Return | \"x\" | \"3\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | nowhere | false | \"x\" | \"x\" | count 3 spacing 70 | true | broken",
+    "PatternCount | Button(feature_pick_apply) | \"1\" | \"3\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | elsewhere | false | \"1\" | \"1\" | count 3 spacing 70 | true | broken",
+    "PatternCount | Button(feature_pick_apply) | \"x\" | \"3\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | elsewhere | false | \"x\" | \"x\" | count 3 spacing 70 | true | broken",
+    "PatternSpacing | Button(feature_pick_apply) | \"abc\" | \"90\" | \"abc\" is not a number. Pick a direction edge, or press Return or Apply to use the default direction. | elsewhere | false | \"abc\" | \"abc\" | count 3 spacing 90 | true | broken",
+    "PatternSpacing | Button(feature_pick_apply) | \"0\" | \"90\" | Enter nonzero spacing of at least 0.000001 mm. Pick a direction edge, or press Return or Apply to use the default direction. | elsewhere | false | \"0\" | \"0\" | count 3 spacing 90 | true | broken",
+    "SketchSize | Return | \"Q\" | \"7\" | Enter a positive length, or a length and angle from the horizontal axis, such as 20 45 | nowhere | false | \"Q\" | \"Q\" | points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883) | true | broken",
+    "ConflictName | Return | \"\" | \"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-43/copy.solid\" | Enter a new filename or a full path | nowhere | false | \"\" | \"\" | copy true copy.solid1 false | true | broken",
+    "ConflictName | Return | \"taken.solid\" | \"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-47/copy.solid\" | taken.solid already exists. Choose its full name to replace it. | nowhere | false | \"taken.solid\" | \"taken.solid\" | copy true copy.solid1 false | true | broken",
+    "ConflictName | Button(save_copy) | \"\" | \"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-50/copy.solid\" | Enter a new filename or a full path | elsewhere | false | \"\" | \"\" | copy true copy.solid1 false | true | broken",
+    "ConflictName | Button(save_copy) | \"taken.solid\" | \"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-43639-54/copy.solid\" | taken.solid already exists. Choose its full name to replace it. | elsewhere | false | \"taken.solid\" | \"taken.solid\" | copy true copy.solid1 false | true | broken",
+    "RowCount | Button(copy_apply) | \"1\" | \"2\" | Enter counts that give between 2 and 200 instances, including the original. | elsewhere | false | \"1\" | \"1\" | points (15.000, 10.000) (25.000, 10.000) | true | broken",
+    "RowCount | Button(copy_apply) | \"x\" | \"2\" | Count must be a whole number from 2 to 200 | elsewhere | false | \"x\" | \"x\" | points (15.000, 10.000) (25.000, 10.000) | true | broken",
+    "RowSpacing | Button(copy_apply) | \"abc\" | \"10\" | Enter a length for Spacing | elsewhere | false | \"abc\" | \"abc\" | points (15.000, 10.000) (25.000, 10.000) | true | broken",
+    "RowSpacing | Button(copy_apply) | \"0\" | \"10\" | Enter a spacing of at least 0.000001 mm for the row: a smaller one puts the copies on the original. | elsewhere | false | \"0\" | \"0\" | points (15.000, 10.000) (25.000, 10.000) | true | broken",
+    "RowDirection | Button(copy_apply) | \"Q\" | \"X\" | Enter X, Y or Line for the row direction | elsewhere | false | \"Q\" | \"Q\" | points (15.000, 10.000) (25.000, 10.000) | true | broken",
+    "RowDirection | Return | \"Q\" | \"X\" | Enter X, Y or Line for the row direction | nowhere | false | \"Q\" | \"Q\" | points (15.000, 10.000) (25.000, 10.000) | true | broken",
+    "RowSecondCount | Button(copy_apply) | \"1\" | \"2\" | Enter a Second Count of at least 2, or turn off Second direction. | elsewhere | false | \"1\" | \"1\" | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | true | broken",
+    "RowSecondCount | Button(copy_apply) | \"x\" | \"2\" | Enter a whole number for Count. | elsewhere | false | \"x\" | \"x\" | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | true | broken",
+    "RowSecondSpacing | Button(copy_apply) | \"oops\" | \"10\" | Enter a length for Second Spacing. | elsewhere | false | \"oops\" | \"oops\" | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | true | broken",
+    "RowSecondSpacing | Return | \"oops\" | \"10\" | Enter a length for Second Spacing. | nowhere | false | \"oops\" | \"oops\" | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | true | broken",
+]
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit ... FAILED
+LAW-U-G control PatternCount: count 3 spacing 70
+LAW-U-G control PatternSpacing: count 3 spacing 70
+LAW-U-G control SketchSize: points (0.000, 0.000) (0.000, 0.000) (30.000, 20.000)
+LAW-U-G control ConflictName: copy true copy.solid1 false
+LAW-U-G control RowCount: points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G control RowSpacing: points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G control RowDirection: points (15.000, 10.000) (25.000, 10.000)
+LAW-U-G control RowSecondCount: points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G control RowSecondSpacing: points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-G across visits: 160 cells, 0 faults
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... ok
+
+failures:
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit
+    refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry
+    tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 1510 filtered out; finished in 16.83s
+
+error: test failed, to rerun pass `-p solid --bin solid`

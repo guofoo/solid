@@ -1,0 +1,42 @@
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -345,7 +345,14 @@
+     // wall, so that the volume measures it against them (`display::cavity_walls`).
+     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
+     let inner = push(graph, Op::Tag { source: inner, tag })?;
+-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
++    let id=push(graph,Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] })?;
++    if planar {
++        let built=evaluator.mesh(graph,id,Some(stop)).map_err(|e|shell_error(e,t))?;
++        if !wall_pairs(mesh,&built,open,t) {
++            return Err(BuildError::new("The shell lost a wall or its inside face. Try a thicker wall."))
++        }
++    }
++    Ok(Some(id))
+ }
+ 
+ // Erode the source by a convex polyhedron tangent to each face normal at t.
+@@ -467,4 +474,23 @@
+     let material = volume(shell);
+     if material > 0. && material < volume(source) { return Ok(()); }
+     Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
++}
++
++fn wall_pairs(stock:&TriMesh,built:&TriMesh,open:&[(usize,FacePick)],t:f64)->bool{
++ let b=stock.bounding_box();
++ let eps=(64.*f64::EPSILON*b.size().length()).max(1e-8).min(t*0.125);
++ let mut seen:Vec<(makepad_csg_math::Vec3d,makepad_csg_math::Vec3d)>=vec![];
++ for (j,tri) in stock.triangles.iter().enumerate(){
++ let n=stock.triangle_normal(j);
++ let p=stock.vertices[tri[0] as usize];
++ if open.iter().any(|(k,_)| n.dot(stock.triangle_normal(*k))>1.-1e-10 && (stock.triangle_vertices(*k).0-p).dot(n).abs()<eps){continue}
++ if seen.iter().any(|&(a,m)|m.dot(n)>1.-1e-10 && (p-a).dot(n).abs()<eps){continue}
++ seen.push((p,n));
++ for (offset,sign) in [(0.,1.),(t,-1.)]{
++ if !built.triangles.iter().enumerate().any(|(i,c)|sign*built.triangle_normal(i).dot(n)>1.-1e-9 && c.iter().all(|v|((built.vertices[*v as usize]-p).dot(n)+offset).abs()<eps)){
++ return false
++ }
++ }
++ }
++ true
+ }

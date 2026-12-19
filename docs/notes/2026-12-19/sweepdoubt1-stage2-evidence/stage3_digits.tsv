@@ -1,0 +1,16 @@
+placing	measure	n	estimate_out	estimate_lost	half_out	half_lost	full_out	full_lost	larger_abs_corrected	larger_abs_written
+main	vol	270	202	0	137	0	74	0	0	0
+main	area	270	81	0	29	0	0	0	0	0
+main	centre	270	13	0	10	0	0	0	0	0
+ii	vol	270	0	0	2	0	0	0	2	13
+ii	area	270	0	0	5	2	0	0	0	2
+ii	centre	270	0	0	0	0	0	0	33	11
+ii-a	vol	270	1	0	3	0	0	0	5	27
+ii-a	area	270	0	0	6	1	0	0	0	1
+ii-a	centre	270	0	0	1	0	0	0	39	31
+ii-b	vol	270	0	0	4	1	0	0	2	38
+ii-b	area	270	0	0	3	1	0	0	0	2
+ii-b	centre	270	0	0	0	0	0	0	45	42
+ii-c	vol	270	0	0	0	0	0	0	0	18
+ii-c	area	270	0	0	4	1	0	0	0	10
+ii-c	centre	270	0	0	2	2	0	0	41	15

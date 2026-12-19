@@ -1,0 +1,12 @@
+--- a/app/src/save_hand.rs
++++ b/app/src/save_hand.rs
+@@ -381,3 +381,9 @@
+         }
+     }
+ }
++
++impl App {
++    fn bn_unlisted(&mut self, cx: &mut Cx, key: LiveId, id: ItemId, field: Field, exit: &FieldExit) -> bool {
++        self.enter_field(cx,key,id,field,exit,dimensions::ask::WorkerExit::Independent)
++    }
++}

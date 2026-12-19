@@ -1,0 +1,16 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/sixth/trial/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.85s
+     Running tests/removealone1.rs (target/release/build/solid-model/b0a818787b65982f/out/removealone1-b0a818787b65982f)
+
+running 1 test
+ctrl_copy/Boss/Linear1D/Chamfer ["Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement."]
+ctrl_copy/Boss/Linear2D/Hole ["Hole 1: the end of Extrude 2, the copy in row 2, column 2 of Linear Pattern 1 (removed) is gone. The saved pick needs a replacement."]
+ctrl_copy/Boss/Mirror/UpToFace ["Up to Face: the end of Extrude 2, the copy of Mirror 1 (removed) is gone. Pick a flat face and set End to Up to Face again."]
+ctrl_copy/Pocket/Circular/Fillet ["Fillet 1: edge at Extrude 1 end / Extrude 2, copy 2 of Circular Pattern 1 (removed) Line 2 is gone. The saved pick needs a replacement."]
+ctrl_copy/Hole/Linear1D/SketchExtrude ["Extrude 2 waits for Sketch 2, which failed: the floor of Hole 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face.", "Union 1: its tool Extrude 2 failed", "Sketch 2: the floor of Hole 1, copy 2 of Linear Pattern 1 (removed) is gone. Pick a flat face."]
+ctrl_copy/WholeBody/Mirror/Shell ["Shell 1: the end of Extrude 1, the copy of Mirror 1 (removed) is gone. The saved pick needs a replacement."]
+ctrl_copy/WholeBody/Circular/Plane Plane 1: the end of Extrude 1, copy 2 of Circular Pattern 1 (removed) is gone. Pick a flat face.
+test controls_copy_unqualified_and_recessed_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.83s
+

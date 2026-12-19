@@ -1,0 +1,36 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyF/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.30s
+     Running tests/removealone1.rs (target/release/build/solid-model/d2742fe60fac1e81/out/removealone1-d2742fe60fac1e81)
+
+running 5 tests
+test documents_saved_broken_by_main_build_cleanly_when_opened_here ... ok
+test controls_copy_unqualified_and_recessed_shell ... ok
+test added_pick_kinds_survive_removing_repeat_alone ... ok
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... ok
+test neighbours_suppress_with_unrelated_and_chained_repeats ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.53s
+
+     Running tests/repeatin1.rs (target/release/build/solid-model/df374aa6f7cec5dd/out/repeatin1-df374aa6f7cec5dd)
+
+running 6 tests
+test drafted_extrude_t5_has_origin_reports_could_not_verify ... ok
+test nested_72_cells_finding1_and_unsafe_controls ... ok
+test split_edge_ends_qualified_on_insert ... ok
+test split_face_piece_beside_reindexed_on_insert ... ok
+test merged_faces_overlapping_holes_partial_merge_derived_and_picked_refs ... ok
+test insert_repeat_writes_instance_zero_and_matches_engine_with_hand_volumes has been running for over 60 seconds
+test insert_repeat_writes_instance_zero_and_matches_engine_with_hand_volumes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.35s
+
+     Running tests/repeattoggle1.rs (target/release/build/solid-model/58917652f2025005/out/repeattoggle1-58917652f2025005)
+
+running 3 tests
+test nested_and_merged_whole_body_and_keep_toggles ... ok
+test mirror_keep_original_e2_e3_e4_and_copy_safety ... ok
+test whole_body_toggle_rewrites_delta_in_one_undo_step_with_hand_volumes_and_places has been running for over 60 seconds
+test whole_body_toggle_rewrites_delta_in_one_undo_step_with_hand_volumes_and_places ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 64.46s
+

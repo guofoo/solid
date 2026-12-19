@@ -1,0 +1,34 @@
+Trace of demos/fixtures/history-plate.solid, Shell #13, t=2. Local stock boss centre x=25,z=0.
+The stock chamfer joins r=12,y=28.5 to r=10.5,y=30. r+y=40.5.
+Offset r+y=37.67157287525381. Correct intersections (10,27.6715728753) and (9.6715728753,28).
+At (10,28), perpendicular gap (40.5-38)/sqrt(2)=1.767766953, short by 0.232233047.
+The extra cavity volume pi*b*b*(10-b/3), b=1.5-2*(2-sqrt(2)), is 3.35156173 mm3.
+Raw logs dtrace (offset surface midpoints and normals), regions0, regions1 and dreason.
+before_merge FaceId(13) [15.16421,27.83579,0.00000] ny 0.707107
+after_merge FaceId(33) [15.00000,27.83579,0.00000] ny 0.000000
+after_merge FaceId(34) [25.00000,28.00000,0.00000] ny 1.000000
+after_merge FaceId(37) [25.00000,28.00000,0.00000] ny 1.000000
+after_merge FaceId(38) [15.16421,27.83579,0.00000] ny 0.707107
+before_diff FaceId(33) [15.00000,27.83579,0.00000] ny 0.000000
+before_diff FaceId(34) [25.00000,28.00000,0.00000] ny 1.000000
+before_diff FaceId(37) [25.00000,28.00000,0.00000] ny 1.000000
+manifold FaceId(33) RegionId(1) RegionId(0) keeping [RegionId(0), RegionId(2)]
+manifold FaceId(34) RegionId(1) RegionId(0) keeping [RegionId(0), RegionId(2)]
+manifold FaceId(37) RegionId(1) RegionId(2) keeping [RegionId(0), RegionId(2)]
+manifold FaceId(38) RegionId(0) RegionId(2) keeping [RegionId(0), RegionId(2)]
+
+vendor/csg_brep_model/src/ops.rs:633-668 chooses unextended solid offset for the nonplanar plate.
+vendor/csg_brep/src/offset/offset_executive/p2.rs:560-576 merges, stitches, then calls make_manifold(None,false).
+vendor/csg_brep/src/topology/brep/p5.rs:1890-1931 takes all regions except infinite #1, here #0 (excess ring) and #2 (intended cavity).
+Face 38 separates two kept regions, so keep1 == keep2, keep_interior_faces=false. Line 1931 deletes it.
+The two adjoining excess patches 33 and 34 now lie on the boundary. The fault predates shell_difference (p2.rs:403).
+Option i identifies region 0 by projecting samples on the two excess faces into stock face 13. With only #2 kept face 38 survives.
+reject RegionId(0) FaceId(33) FaceId(13) Vec3 { x: 15.441367538930258, y: 27.68721226214649, z: -2.938119377115876 } d=1.9889412834745892
+reject RegionId(0) FaceId(34) FaceId(13) Vec3 { x: 15.95238095238095, y: 28.0, z: -3.880462249432819 } d=1.8776065075444768
+manifold FaceId(38) RegionId(1) RegionId(2) keeping [RegionId(2)]
+raw before verifier 20034.230804636733 Ok((20034.230822970945, 20737.471612394977))
+unread FaceId(30)
+Facade ops.rs:683-703 and 740-746 check solid, positive retained material less than stock, volume <= t*area, crossing and face validity.
+ops.rs:844-845,891 uses chord 0.2, slack 0.400001 and only flags a non-taper below 1.599999 mm. A 1.767767 mm wall passes.
+ops/shell_check.rs:294-406 reads carriers, checks each output against any parent, offset, roll or swept rim, and checks selected openings. The extra cap and cylinder strips satisfy those tests. There is no obligation for a surviving shifted and trimmed input bevel to have its own output patch.
+Option i alone restores volume in kernel but the facade cannot identify face 30 on the result. Option iii samples the unread surface against the original cone and the opposite normal. It is an experiment, not a proof on the whole trim.

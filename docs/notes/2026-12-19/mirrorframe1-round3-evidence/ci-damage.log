@@ -1,0 +1,123 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/law/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.08s
+     Running tests/ci_r3.rs (target/release/build/solid-model/cb1d0b905ba6a2f7/out/ci_r3-cb1d0b905ba6a2f7)
+
+running 1 test
+A-mirror-keep-Extrude--made.solid	as-saved	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[]	marks=1
+A-mirror-keep-Extrude--made.solid	emptied	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	not-a-repeat-1	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	absent-999	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	duplicate	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	string	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	negative	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	fraction	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	object	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	null	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	removed-field	OPENED	vol=102002.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) 	notes=[]	marks=0
+A-mirror-keep-Extrude--made.solid	version-45	OPENED	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-keep-Extrude--made.solid	instance-out-of-range	OPENED	BUILT-WITH-FAULTS vol=102000.0000  [7: Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]	notes=[]	marks=1
+A-mirror-keep-Hole--made.solid	as-saved	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[]	marks=1
+A-mirror-keep-Hole--made.solid	emptied	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	not-a-repeat-1	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	absent-999	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	duplicate	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	string	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	negative	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	fraction	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	object	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	null	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	removed-field	OPENED	BUILT-WITH-FAULTS vol=102000.0000  [7: The hole entry is outside its named face.]	notes=[]	marks=0
+A-mirror-keep-Hole--made.solid	version-45	OPENED	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+A-mirror-keep-Hole--made.solid	instance-out-of-range	OPENED	BUILT-WITH-FAULTS vol=102000.0000  [7: Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.]	notes=[]	marks=1
+A-mirror-keep-Plane--made.solid	as-saved	OPENED	vol=2.000000 dv=2.000000 at=(20.0000,-15.0000,24.0000) 	notes=[]	marks=1
+A-mirror-keep-Plane--made.solid	emptied	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	not-a-repeat-1	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	absent-999	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	duplicate	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	string	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	negative	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	fraction	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	object	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	null	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	removed-field	OPENED	vol=2.000000 dv=2.000000 at=(-20.0000,15.0000,24.0000) 	notes=[]	marks=0
+A-mirror-keep-Plane--made.solid	version-45	REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+A-mirror-keep-Plane--made.solid	instance-out-of-range	OPENED	FAILED [8: Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.]	notes=[]	marks=1
+A-mirror-nokeep-Extrude--made.solid	as-saved	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[]	marks=1
+A-mirror-nokeep-Extrude--made.solid	emptied	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	not-a-repeat-1	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	absent-999	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	duplicate	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	string	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	negative	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	fraction	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	object	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	null	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	removed-field	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[]	marks=0
+A-mirror-nokeep-Extrude--made.solid	version-45	OPENED	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+A-mirror-nokeep-Extrude--made.solid	instance-out-of-range	OPENED	BUILT-WITH-FAULTS vol=101000.0000  [7: Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]	notes=[]	marks=1
+C-nested-Extrude--made.solid	as-saved	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[]	marks=1
+C-nested-Extrude--made.solid	emptied	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	not-a-repeat-1	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	absent-999	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	duplicate	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	string	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	negative	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	fraction	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	object	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	null	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	removed-field	OPENED	vol=104002.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) 	notes=[]	marks=0
+C-nested-Extrude--made.solid	version-45	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	instance-out-of-range	OPENED	BUILT-WITH-FAULTS vol=104000.0000  [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 10 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 10 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]	notes=[]	marks=1
+C-nested-Extrude--made.solid	subset-inner-only	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	subset-outer-only	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+C-nested-Extrude--made.solid	reversed	OPENED	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) 	notes=[]	marks=1
+C-nested-Hole--made.solid	as-saved	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[]	marks=1
+C-nested-Hole--made.solid	emptied	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	not-a-repeat-1	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	absent-999	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	duplicate	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	string	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	negative	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	fraction	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	object	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	null	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	removed-field	OPENED	BUILT-WITH-FAULTS vol=104000.0000  [8: The hole entry is outside its named face.]	notes=[]	marks=0
+C-nested-Hole--made.solid	version-45	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	instance-out-of-range	OPENED	BUILT-WITH-FAULTS vol=104000.0000  [8: Hole 1: the end of Extrude 2, copy 10 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.]	notes=[]	marks=1
+C-nested-Hole--made.solid	subset-inner-only	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Hole--made.solid	subset-outer-only	OPENED	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) 	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=0
+C-nested-Plane--made.solid	as-saved	OPENED	vol=2.000000 dv=2.000000 at=(25.0000,-15.0000,24.0000) 	notes=[]	marks=1
+C-nested-Plane--made.solid	emptied	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	not-a-repeat-1	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	absent-999	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	duplicate	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	string	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	negative	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	fraction	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	object	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	null	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	removed-field	OPENED	vol=2.000000 dv=2.000000 at=(-20.0000,15.0000,24.0000) 	notes=[]	marks=0
+C-nested-Plane--made.solid	version-45	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	instance-out-of-range	OPENED	FAILED [10: Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2, copy 10 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Plane 1: the end of Extrude 2, copy 10 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]	notes=[]	marks=1
+C-nested-Plane--made.solid	subset-inner-only	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+C-nested-Plane--made.solid	subset-outer-only	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+G-hole-mirror-pattern-Extrude--made.solid	as-saved	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[]	marks=1
+G-hole-mirror-pattern-Extrude--made.solid	emptied	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	not-a-repeat-1	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	absent-999	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	duplicate	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	string	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	negative	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	fraction	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	object	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	null	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	removed-field	OPENED	NO-MATERIAL vol=197486.725877 	notes=[]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	version-45	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	instance-out-of-range	OPENED	BUILT-WITH-FAULTS vol=197486.7259  [7: Sketch 3: the floor of Hole 1 at Point 9, the copy of Mirror 1, copy 10 of Linear Pattern 1 is gone. Pick a flat face. | 8: Extrude 2 waits for Sketch 3, which failed: the floor of Hole 1 at Point 9, the copy of Mirror 1, copy 10 of Linear Pattern 1 is gone. Pick a flat face. | 9: Union 1: its tool Extrude 2 failed]	notes=[]	marks=1
+G-hole-mirror-pattern-Extrude--made.solid	subset-mirror-only	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	subset-pattern-only	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+G-hole-mirror-pattern-Extrude--made.solid	with-point	OPENED	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) 	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=0
+test ci_damage ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 14.28s
+

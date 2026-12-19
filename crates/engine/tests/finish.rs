@@ -674,6 +674,40 @@ fn each_inside_wall_of_a_shallow_sided_polygon_is_a_flat_pick() {
 }
 
 #[test]
+fn both_open_ends_of_an_l_leave_just_the_inset_walls() {
+    let m = mesh_only(&Solid::Shell {
+        solid: Box::new(l()),
+        thickness: 2.,
+        open: vec![pick([5., 5., 0.], [0., 0., -1.]), pick([5., 35., 10.], [0., 0., 1.])],
+    });
+    let rim = 80. * 20. + 20. * 20. - (76. * 16. + 16. * 20.);
+    near(m.volume, 10. * rim, 1e-7);
+    near(m.area, 2. * rim + 10. * (240. + 224.), 1e-7);
+}
+
+#[test]
+fn two_open_faces_follow_the_block_when_it_turns() {
+    let (s, c) = 37_f64.to_radians().sin_cos();
+    let turned = Solid::Placed {
+        solid: Box::new(block()),
+        position: [10., 20., 30.],
+        rotation: [0., 0., 37.],
+    };
+    let top = pick([10. - 20. * s, 20. + 20. * c, 30.], [-s, c, 0.]);
+    let right = pick([10. + 30. * c, 20. + 30. * s, 30.], [c, s, 0.]);
+    let shell = |second| Solid::Shell {
+        solid: Box::new(turned.clone()),
+        thickness: 2.,
+        open: vec![top, second],
+    };
+    let m = mesh_only(&shell(right));
+    near(m.volume, 60. * 40. * 20. - 58. * 38. * 16., 1e-7);
+    let other = pick([top.point[0], top.point[1], 34.], top.normal);
+    let error = MeshEngine::mesh_only().build(&shell(other)).unwrap_err();
+    assert!(error.message.contains("picked twice"), "{error}");
+}
+
+#[test]
 fn a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers() {
     let s = prism(&[
         [0., 0.],
@@ -693,15 +727,17 @@ fn a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chamb
     assert!(!m.exact);
     assert_eq!(m.approximation_reason(), Some("the exact kernel could not offset the shell walls inward by 2 mm"));
     near(m.volume, 8200. - 2. * 16. * 16. * 8., 1e-5);
-    assert_eq!(
-        m.face_info
-            .iter()
-            .filter(|f| f.normal == Some([0., 0., 1.])
-                && (f.middle[2] - 2.).abs() < 1e-6
-                && (f.area - 256.).abs() < 1e-6)
-            .count(),
-        2
-    );
+    let mut floors: Vec<_> = m.face_info.iter()
+        .filter(|f| f.normal == Some([0., 0., 1.]) && (f.middle[2] - 2.).abs() < 1e-6)
+        .collect();
+    floors.sort_by(|a, b| a.middle[0].total_cmp(&b.middle[0]));
+    assert_eq!(floors.len(), 2);
+    for (floor, x) in floors.into_iter().zip([10., 40.]) {
+        near(floor.area, 256., 1e-6);
+        // The representative point belongs to the face and can lie off centre.
+        assert!((floor.middle[0] - x).abs() <= 8.);
+        assert!((floor.middle[1] - 10.).abs() <= 8.);
+    }
     assert!(m.face_info.iter().all(|f| f.normal.is_some()));
 }
 
