@@ -1530,3 +1530,462 @@ fn drafted_extrude_t5_has_origin_reports_could_not_verify() {
     let utf_err = doc_utf.build_history(utf, &mut engine, &|| false).unwrap().rows[&utf].reason().unwrap().to_owned();
     assert_eq!(utf_err, "Could not verify the end of Extrude 1 on the input.");
 }
+
+/// Review CG (decision N-504): a plate with a front notch leaves two 44 mm collinear edges on the
+/// front-top line (`x = -28` and `x = +28`), distinguished only by `PickName::ends`.
+/// Inserting any repeat of the matrix (Linear 1D/2D, Circular, Mirror; whole-body and feature-mode)
+/// before a Chamfer on either piece must qualify `pick.ends` as well as `pick.faces`, building the
+/// exact hand volume with the bevel on the chosen side.
+#[test]
+fn split_edge_ends_qualified_on_insert() {
+    let mut engine = MeshEngine::new();
+    let mut checked = 0usize;
+
+    // 100×100×10 plate (100_000) with a 12×16×6 cut centered at (0, -50) -> 12×8×6 = 576 removed.
+    // Remaining single-plate volume: 99_424. Front-top edge splits into two 44 mm pieces:
+    //   left:  x in [-50, -6], midpoint [-28, -50, 10]
+    //   right: x in [  6, 50], midpoint [ 28, -50, 10]
+    // A 0.5 mm chamfer on one piece removes 0.5 * 0.5^2 * 44 = 5.5 -> 99_418.5.
+    const PLATE_VOL: f64 = 100_000.0;
+    const NOTCH_VOL: f64 = 12.0 * 8.0 * 6.0; // 576.0
+    const FULL_POCKET_VOL: f64 = 12.0 * 16.0 * 6.0; // 1152.0
+    const BASE_VOL: f64 = PLATE_VOL - NOTCH_VOL; // 99_424.0
+    const CHAMFER_VOL: f64 = 0.5 * 0.5 * 0.5 * 44.0; // 5.5
+    const VOL_BEFORE: f64 = BASE_VOL - CHAMFER_VOL; // 99_418.5
+
+    for (side_label, x) in [("left", -28.0_f64), ("right", 28.0_f64)] {
+        for whole_body in [true, false] {
+            for rep in [Rep::Linear1D, Rep::Linear2D, Rep::Circular, Rep::Mirror] {
+                let mut doc = Document::new();
+                let plate = make_plate(&mut doc, 10.);
+                let mp = build_exact(&mut engine, &doc, plate);
+                let top = mp.face_at([0., 0., 10.], [0., 0., 1.]).unwrap() as usize;
+                let (name, grid, plane) = mp.sketch_support(top).unwrap();
+                let fr = mp.resolve_sketch_plane(&name, &grid, plane).unwrap();
+                let sk = doc.add_sketch(plane);
+                doc.attach_sketch(sk, plate, name, grid, plane, (fr.position, fr.rotation)).unwrap();
+                doc.try_sketch_add(
+                    sk,
+                    Outline::Rect {
+                        center: to_local(fr, [0., -50., 10.]),
+                        size: [12., 16.],
+                    },
+                )
+                .unwrap();
+                let (notch, _) = doc.extrude_on_body(CombineMode::Cut, plate, sk, -6.).unwrap();
+
+                let edge_pt = [x, -50., 10.];
+                let ch = chamfer_at(&mut engine, &mut doc, notch, 0.5, edge_pt);
+                let pick_before = doc.item(ch).unwrap().pick_names[0].as_ref().unwrap();
+                assert_eq!(pick_before.ends.len(), 2, "split edge at {x} must carry two ends");
+                assert!(
+                    pick_before.ends.iter().any(|e| !e.is_empty()),
+                    "split edge at {x} must carry end faces"
+                );
+
+                let hb0 = doc.build_history(ch, &mut engine, &|| false).unwrap();
+                assert!(hb0.rows.values().all(|r| r.failure.is_none()));
+                near(hb0.rows[&ch].mesh.as_ref().unwrap().volume, VOL_BEFORE, 1e-2, "split pre-insert");
+
+                let before_json = doc.to_json();
+                let ctx = format!("split/{side_label}/{rep:?}/whole={whole_body}");
+
+                let (vol_after, wrapper) = if whole_body {
+                    let vol = match rep {
+                        Rep::Linear1D | Rep::Circular | Rep::Mirror => 2.0 * BASE_VOL - CHAMFER_VOL, // 198_842.5
+                        Rep::Linear2D => 4.0 * BASE_VOL - CHAMFER_VOL, // 397_690.5
+                    };
+                    let w = doc
+                        .wrap_body(notch, |d| match rep {
+                            Rep::Linear1D => Some(linear_x(d, notch, 120., 2, true)),
+                            Rep::Linear2D => {
+                                let p = d.pattern(
+                                    notch,
+                                    PatternKind::LinearGrid {
+                                        axis: Some(Axis::X),
+                                        spacing: 120.,
+                                        count: 2,
+                                        second: PatternDirection {
+                                            axis: Axis::Y,
+                                            spacing: 120.,
+                                            count: 2,
+                                        },
+                                    },
+                                )?;
+                                if d.item(p)?.kind.whole_body() != Some(true) {
+                                    d.set_whole_body(p, true);
+                                }
+                                Some(p)
+                            }
+                            Rep::Circular => {
+                                let p = d.pattern(
+                                    notch,
+                                    PatternKind::Circular {
+                                        axis: Axis::Z,
+                                        center: [0., -200., 0.],
+                                        angle: 90.,
+                                        count: 2,
+                                    },
+                                )?;
+                                if d.item(p)?.kind.whole_body() != Some(true) {
+                                    d.set_whole_body(p, true);
+                                }
+                                Some(p)
+                            }
+                            Rep::Mirror => d.mirror_with_mode(notch, Plane3::Yz, 60., true, true),
+                        })
+                        .unwrap();
+                    (vol, w)
+                } else {
+                    // Feature-mode repeats of the notch keep both front pieces intact while repeating
+                    // the notch (which appears ONLY in `pick.ends`, NOT in `pick.faces`!).
+                    let vol = match rep {
+                        Rep::Linear1D | Rep::Circular | Rep::Mirror => {
+                            PLATE_VOL - 2.0 * NOTCH_VOL - CHAMFER_VOL // 98_842.5
+                        }
+                        Rep::Linear2D => {
+                            // Copy (1,0) cuts opposite front side (+16 or -16): 576;
+                            // Copies (0,1) & (1,1) cut full pockets at y=0: 2 * 1152 = 2304.
+                            PLATE_VOL - 2.0 * NOTCH_VOL - 2.0 * FULL_POCKET_VOL - CHAMFER_VOL // 96_538.5
+                        }
+                    };
+                    let dx = if x < 0.0 { 16.0 } else { -16.0 };
+                    let w = doc
+                        .wrap_body(notch, |d| match rep {
+                            Rep::Linear1D => {
+                                let p = d.pattern(
+                                    notch,
+                                    PatternKind::Linear {
+                                        axis: Axis::Y,
+                                        spacing: 100.,
+                                        count: 2,
+                                    },
+                                )?;
+                                if d.item(p)?.kind.whole_body() != Some(false) {
+                                    d.set_whole_body(p, false);
+                                }
+                                Some(p)
+                            }
+                            Rep::Linear2D => {
+                                let p = d.pattern(
+                                    notch,
+                                    PatternKind::LinearGrid {
+                                        axis: Some(Axis::X),
+                                        spacing: dx,
+                                        count: 2,
+                                        second: PatternDirection {
+                                            axis: Axis::Y,
+                                            spacing: 50.,
+                                            count: 2,
+                                        },
+                                    },
+                                )?;
+                                if d.item(p)?.kind.whole_body() != Some(false) {
+                                    d.set_whole_body(p, false);
+                                }
+                                Some(p)
+                            }
+                            Rep::Circular => {
+                                let p = d.pattern(
+                                    notch,
+                                    PatternKind::Circular {
+                                        axis: Axis::Z,
+                                        center: [0., 0., 0.],
+                                        angle: 90.,
+                                        count: 2,
+                                    },
+                                )?;
+                                if d.item(p)?.kind.whole_body() != Some(false) {
+                                    d.set_whole_body(p, false);
+                                }
+                                Some(p)
+                            }
+                            Rep::Mirror => d.mirror_with_mode(notch, Plane3::Xz, 0., true, false),
+                        })
+                        .unwrap();
+                    (vol, w)
+                };
+
+                verify_round_trip(
+                    &mut engine,
+                    &mut doc,
+                    &before_json,
+                    wrapper,
+                    ch,
+                    None,
+                    VOL_BEFORE,
+                    vol_after,
+                    |m, pctx| {
+                        let bl = blends_of(m);
+                        assert_eq!(bl.len(), 1, "{pctx}: expected 1 blend, got {bl:?}");
+                        let n_bevel = [0.0, -FRAC_1_SQRT_2, FRAC_1_SQRT_2];
+                        let chosen = m
+                            .face_at([x, -49.75, 9.75], n_bevel)
+                            .and_then(|i| m.face_name(i as usize));
+                        assert!(
+                            chosen.is_some_and(|n| n.faces.iter().any(|f| f.role == "blend")),
+                            "{pctx}: bevel missing on chosen piece at x={x}: {chosen:?}"
+                        );
+                        let opposite = m
+                            .face_at([-x, -49.75, 9.75], n_bevel)
+                            .and_then(|i| m.face_name(i as usize));
+                        assert!(
+                            !opposite.is_some_and(|n| n.faces.iter().any(|f| f.role == "blend")),
+                            "{pctx}: bevel landed on opposite piece at x={}",
+                            -x
+                        );
+                        if x < 0.0 {
+                            assert!(
+                                (-50.0..=-6.0).contains(&bl[0][0]),
+                                "{pctx}: expected left bevel in [-50, -6], got {:?}",
+                                bl[0]
+                            );
+                        } else {
+                            assert!(
+                                (6.0..=50.0).contains(&bl[0][0]),
+                                "{pctx}: expected right bevel in [6, 50], got {:?}",
+                                bl[0]
+                            );
+                        }
+                    },
+                    &ctx,
+                );
+
+                // Written pick must also match engine's own edge name on `wrapper`, including `ends`.
+                let mw = build_exact(&mut engine, &doc, wrapper);
+                let eng = mw
+                    .edge_name_at(mw.edge_at(edge_pt).unwrap() as usize, edge_pt)
+                    .unwrap();
+                let written = doc.item(ch).unwrap().pick_names[0].as_ref().unwrap();
+                assert_eq!(written.faces, eng.faces, "{ctx}: faces mismatch");
+                assert_eq!(written.ends, eng.ends, "{ctx}: ends mismatch");
+                assert_eq!(written.piece_beside, eng.piece_beside, "{ctx}: piece_beside mismatch");
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 16, "expected 2 pieces × 2 modes × 4 repeats = 16 cells");
+}
+
+/// Review CG (decision N-504): a real document where `PickName::piece_beside` MUST be re-indexed
+/// when `qualify_for_inserted_repeat` sorts a split face piece's border (`ends[0]`).
+///
+/// Construction:
+/// 1. 100×100×10 plate with two bottom cuts (`z in [0, 2]`):
+///    - full-width northern strip (`y in [20, 50], x in [-50, 50]`)
+///    - partial-width southern strip (`y in [-50, -10], x in [-20, 50]`)
+/// 2. Whole-body Linear Pattern `R1` (`Axis::X`, `spacing = 100`, `count = 2`):
+///    - northern `Extrude 1 bottom` merges across both instances -> `parents = [outline]` (`u`).
+///    - southern `Extrude 1 bottom` of copy 1 stays separate -> `parents = [outline, R1 inst 1]` (`v`).
+///    - `u < v` before `R2` because `[outline] < [outline, R1 inst 1]`.
+/// 3. A vertical slot at `x = 150, y in [-35, -25]` splits `x = 150` (`Extrude 1 side`, `R1 inst 1`)
+///    into Piece A (`y in [-25, 50]`, bordering BOTH `u` [unique, uses=1] and `v` [shared, uses=2])
+///    and Piece B (`y in [-50, -35]`, bordering `v` only).
+///    Since `"bottom" < "side" < "top"`, `exact.rs` selects `u` as `piece_beside = Some(0)`.
+/// 4. Inserting an outer whole-body repeat `R2` (`R2 > R1`) qualifies both `u` and `v`:
+///    - `u'` gets `[outline, R2 inst 0]`
+///    - `v'` gets `[outline, R1 inst 1, R2 inst 0]`
+///    Because `R1 < R2`, `v' < u'`: sorting `ends[0]` swaps `u'` from index 0 to index 1!
+///    Re-indexing `piece_beside` moves it from `Some(0)` to `Some(1)` so it still points to `u'`
+///    (matching the engine's `piece_beside` and keeping `PickName::words` pointing at the unique
+///    border face rather than the shared copy-1 face `v'`).
+#[test]
+fn split_face_piece_beside_reindexed_on_insert() {
+    let mut engine = MeshEngine::new();
+    let mut checked = 0usize;
+
+    for rep in [Rep::Linear1D, Rep::Linear2D, Rep::Circular, Rep::Mirror] {
+        let mut doc = Document::new();
+        let plate = make_plate(&mut doc, 10.);
+        let mp = build_exact(&mut engine, &doc, plate);
+        let bot = mp.face_at([0., 0., 0.], [0., 0., -1.]).unwrap() as usize;
+        let (bn, bg, bp) = mp.sketch_support(bot).unwrap();
+        let bfr = mp.resolve_sketch_plane(&bn, &bg, bp).unwrap();
+
+        // Cut1: y in [-10, 20], full x in [-50, 50], depth 2 upward into plate (z in [0, 2]).
+        // Cut2: x in [-50, -20], y in [-50, -10], depth 2 upward into plate (z in [0, 2]).
+        let sk1 = doc.add_sketch(bp);
+        doc.attach_sketch(sk1, plate, bn.clone(), bg, bp, (bfr.position, bfr.rotation)).unwrap();
+        doc.try_sketch_add(
+            sk1,
+            Outline::Rect {
+                center: to_local(bfr, [0., 5., 0.]),
+                size: [100., 30.],
+            },
+        )
+        .unwrap();
+        let (cut1, _) = doc.extrude_on_body(CombineMode::Cut, plate, sk1, -2.).unwrap();
+
+        let mc1 = build_exact(&mut engine, &doc, cut1);
+        let bot2 = mc1.face_at([0., -30., 0.], [0., 0., -1.]).unwrap() as usize;
+        let (bn2, bg2, bp2) = mc1.sketch_support(bot2).unwrap();
+        let bfr2 = mc1.resolve_sketch_plane(&bn2, &bg2, bp2).unwrap();
+        let sk2 = doc.add_sketch(bp2);
+        doc.attach_sketch(sk2, cut1, bn2, bg2, bp2, (bfr2.position, bfr2.rotation)).unwrap();
+        doc.try_sketch_add(
+            sk2,
+            Outline::Rect {
+                center: to_local(bfr2, [-35., -30., 0.]),
+                size: [30., 40.],
+            },
+        )
+        .unwrap();
+        let (cut2, _) = doc.extrude_on_body(CombineMode::Cut, cut1, sk2, -2.).unwrap();
+
+        // R1: whole-body touching Linear Pattern in +X (spacing 100, count 2).
+        let r1 = linear_x(&mut doc, cut2, 100., 2, true);
+        let mr1 = build_exact(&mut engine, &doc, r1);
+
+        // Split x = 150 vertically with a slot y in [-35, -25], z in [0, 10], depth 5 inward.
+        let right = mr1.face_at([150., 0., 5.], [1., 0., 0.]).unwrap() as usize;
+        let (rn, rg, rp) = mr1.sketch_support(right).unwrap();
+        let rfr = mr1.resolve_sketch_plane(&rn, &rg, rp).unwrap();
+        let sk3 = doc.add_sketch(rp);
+        doc.attach_sketch(sk3, r1, rn, rg, rp, (rfr.position, rfr.rotation)).unwrap();
+        doc.try_sketch_add(
+            sk3,
+            Outline::Rect {
+                center: to_local(rfr, [150., -30., 5.]),
+                size: [10., 10.],
+            },
+        )
+        .unwrap();
+        let (slot, _) = doc.extrude_on_body(CombineMode::Cut, r1, sk3, -5.).unwrap();
+
+        // Place a Hole on Piece A of x = 150 (y in [-25, 50], pick at [150, 30, 5]).
+        let ms = build_exact(&mut engine, &doc, slot);
+        let piece_pt = [150., 30., 5.];
+        let pf = ms.face_at(piece_pt, [1., 0., 0.]).unwrap() as usize;
+        let pn = ms.face_name(pf).unwrap().clone();
+        assert_eq!(pn.ends.len(), 1, "expected split face piece border");
+        let idx_before = pn.piece_beside.expect("expected piece_beside on split piece");
+        let target_before = pn.ends[0][idx_before].clone();
+        assert_eq!(target_before.role, "bottom", "expected merged bottom as piece_beside, got {target_before:?}");
+        assert!(
+            target_before.slots().is_empty(),
+            "expected merged bottom (no R1 slot), got {target_before:?}"
+        );
+        assert!(
+            pn.ends[0].iter().any(|f| f.item == target_before.item && f.role == "bottom" && f.slots() == vec![(r1, 1)]),
+            "expected unmerged R1 copy-1 bottom in same border: {:?}",
+            pn.ends[0]
+        );
+
+        let at = FacePick { point: piece_pt, normal: [1., 0., 0.] };
+        let (at, hn) = ms.anchored_hole_entry(&pn, at).unwrap_or((at, pn));
+        let hole = doc.hole(slot, 3., Some(4.), at).unwrap();
+        doc.set_pick_names(hole, vec![Some(hn)]);
+
+        // Hand volumes:
+        // single plate = 100_000 - (100*30*2 = 6_000) - (30*40*2 = 2_400) = 91_600
+        // R1 (2 copies) = 183_200; vertical slot (5*10*10 = 500) -> 182_700
+        // Hole (d=3 -> r=1.5, depth=4): pi * 2.25 * 4 = 9*pi
+        let base_vol = 2.0 * (100_000. - 6_000. - 2_400.) - 500.; // 182_700.0
+        let hole_vol = 9.0 * PI;
+        let vol_before = base_vol - hole_vol;
+        let vol_after = match rep {
+            Rep::Linear1D | Rep::Circular | Rep::Mirror => 2.0 * base_vol - hole_vol,
+            Rep::Linear2D => 4.0 * base_vol - hole_vol,
+        };
+        let before_json = doc.to_json();
+        let ctx = format!("piece_beside/{rep:?}");
+
+        // Insert R2 (whole-body) around `slot` in Y so copies don't overlap.
+        let r2 = doc
+            .wrap_body(slot, |d| match rep {
+                Rep::Linear1D => {
+                    let p = d.pattern(slot, PatternKind::Linear { axis: Axis::Y, spacing: 120., count: 2 })?;
+                    if d.item(p)?.kind.whole_body() != Some(true) {
+                        d.set_whole_body(p, true);
+                    }
+                    Some(p)
+                }
+                Rep::Linear2D => {
+                    let p = d.pattern(
+                        slot,
+                        PatternKind::LinearGrid {
+                            axis: Some(Axis::Y),
+                            spacing: 120.,
+                            count: 2,
+                            second: PatternDirection { axis: Axis::X, spacing: 240., count: 2 },
+                        },
+                    )?;
+                    if d.item(p)?.kind.whole_body() != Some(true) {
+                        d.set_whole_body(p, true);
+                    }
+                    Some(p)
+                }
+                Rep::Circular => {
+                    let p = d.pattern(
+                        slot,
+                        PatternKind::Circular { axis: Axis::Z, center: [0., -260., 0.], angle: 90., count: 2 },
+                    )?;
+                    if d.item(p)?.kind.whole_body() != Some(true) {
+                        d.set_whole_body(p, true);
+                    }
+                    Some(p)
+                }
+                Rep::Mirror => d.mirror_with_mode(slot, Plane3::Xz, 70., true, true),
+            })
+            .unwrap();
+
+        let mr2 = build_exact(&mut engine, &doc, r2);
+        let eng = mr2
+            .face_name(mr2.face_at(piece_pt, [1., 0., 0.]).unwrap() as usize)
+            .unwrap();
+        let written = doc.item(hole).unwrap().pick_names[0].as_ref().unwrap();
+        let idx_after = written.piece_beside.expect("piece_beside after insert");
+        assert_ne!(
+            idx_after, idx_before,
+            "{ctx}: expected piece_beside index to shift when border reordered ({idx_before} -> {idx_after})"
+        );
+        assert_eq!(written.faces, eng.faces, "{ctx}: faces mismatch");
+        assert_eq!(written.ends, eng.ends, "{ctx}: ends mismatch");
+        assert_eq!(written.piece_beside, eng.piece_beside, "{ctx}: piece_beside mismatch");
+        // The indexed border surface must STILL be the merged bottom (no R1 copy slot), not copy 1 of R1!
+        let target_after = &written.ends[0][idx_after];
+        assert!(
+            target_after.slots().is_empty(),
+            "{ctx}: piece_beside drifted onto copy face {target_after:?}"
+        );
+        let label = doc.pick_description_on_face(written, [1., 0., 0.]);
+        assert!(
+            !label.contains("copy 1"),
+            "{ctx}: pick label drifted onto shared copy face: {label}"
+        );
+
+        verify_round_trip(
+            &mut engine,
+            &mut doc,
+            &before_json,
+            r2,
+            hole,
+            None,
+            vol_before,
+            vol_after,
+            |m, pctx| {
+                assert!(
+                    m.face_at([146., 30., 5.], [1., 0., 0.]).is_some(),
+                    "{pctx}: hole floor missing at x=146"
+                );
+            },
+            &ctx,
+        );
+
+        // Toggling Whole body off strips R2 from `plate` (`u'`, `v'`), swapping `ends[0]` back and
+        // re-indexing `piece_beside` back to `idx_before` (pointing at the merged bottom `u`).
+        doc.set_whole_body(r2, false);
+        let toggled = doc.item(hole).unwrap().pick_names[0].as_ref().unwrap();
+        assert_eq!(
+            toggled.piece_beside,
+            Some(idx_before),
+            "{ctx}: toggling Whole body off must shift piece_beside back to {idx_before}"
+        );
+        assert!(
+            toggled.ends[0][idx_before].slots().is_empty(),
+            "{ctx}: toggled piece_beside must still point to merged bottom"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
