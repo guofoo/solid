@@ -7,6 +7,10 @@ use std::time::Duration;
 
 const VARYING_REASON: &str =
     "an exact chamfer needs an edge whose angle stays the same along its length";
+const CURVED_FACE_REASON: &str =
+    "an exact chamfer needs both faces to stay straight across the bevel";
+const RAIL_SIZE_REASON: &str =
+    "an exact chamfer could not keep the requested size along both faces";
 
 fn hang() -> Duration {
     Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
@@ -598,4 +602,588 @@ fn bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure() {
         (written - hand_v1).abs() <= step_unit,
         "written {written} differs from hand {hand_v1:.6} by more than step {step_unit}"
     );
+}
+
+#[test]
+fn cut_cylinders_fall_back_to_mesh_with_curved_reason_and_doubt_holding_hand_figure() {
+    // Decision N-477 (F1, C(c)): a cylinder of radius 20, height 40 cut along its axis by a
+    // plane at x = h has constant dihedral angle (120°, 60°, 90°), yet the rolling-ball rails
+    // land at 2.131/2.345 mm rather than 2.000 mm because the cylinder curves across the bevel.
+    // The facade must refuse it and the engine must fall back to the approximate build whose
+    // shown doubt holds the exact hand volume (distance along cylinder taken as arc length).
+    let cases: &[(f64, f64, &str)] = &[
+        (10.0, 40366.027248, "cyl h=10 (120 deg)"),
+        (-10.0, 9758.456636, "cyl h=-10 (60 deg)"),
+        (0.0, 25051.541829, "cyl h=0 (90 deg)"),
+    ];
+    let mut eng = MeshEngine::new();
+    for &(h, hand_v, label) in cases {
+        let cyl = Solid::Cylinder { radius: 20.0, top_radius: 20.0, height: 40.0 };
+        let cutter = Solid::Placed {
+            solid: Box::new(Solid::Box { size: [160.0, 100.0, 160.0] }),
+            position: [80.0 + h, 0.0, 0.0],
+            rotation: [0.0; 3],
+        };
+        let base = Solid::Boolean {
+            mode: BoolMode::Difference,
+            a: Box::new(cyl),
+            tools: vec![cutter],
+        };
+        let z_edge = (400.0 - h * h).sqrt();
+        let ch = Solid::Chamfer {
+            solid: Box::new(base),
+            size: 2.0,
+            edges: vec![[h, 0.0, z_edge]],
+        };
+        let built = eng.build_within(&ch, hang()).expect(label);
+        let reason = built.approximation_reason().unwrap_or("");
+        let shown = built.shown_volume(0.0);
+        let written = rounded_within(shown.value, shown.error);
+        let step_unit = shown_step(shown.error);
+
+        assert!(!built.exact, "{label}: cut cylinder chamfer must NOT be exact");
+        assert!(
+            reason.contains(CURVED_FACE_REASON),
+            "{label}: expected curved-face reason, got {reason:?}"
+        );
+        assert!(shown.error > 0.0, "{label}: must report positive doubt");
+        assert!(
+            (shown.value - hand_v).abs() <= shown.error,
+            "{label}: shown {:.6} differs from hand {hand_v:.6} by {:.6} > doubt {:.6}",
+            shown.value,
+            (shown.value - hand_v).abs(),
+            shown.error
+        );
+        assert!(
+            (written - hand_v).abs() <= step_unit,
+            "{label}: written {written} differs from hand {hand_v:.6} by more than step {step_unit}"
+        );
+    }
+}
+
+/// Review CB's single-span degree-17 aliased prism as a Part 21 STEP text (F2):
+/// a 20x20x128 prism whose (-10, y, +10) edge carries a degree-17 polynomial perturbation
+/// that vanishes at all 17 evenly spaced samples `y = 128*k/16`, so the dihedral angle along
+/// the opposite (+10, y, +10) edge is 90.000000° at every early sample yet varies between them.
+fn aliased_degree17_prism_step(peak: f64) -> String {
+    use std::fmt::Write;
+    let n = 18usize;
+    let ctrl_y: Vec<f64> = (0..n).map(|i| 128.0 * i as f64 / 17.0).collect();
+    let extra: [f64; 18] = [
+        0.0,
+        9.276560300866516,
+        -44.16995213141997,
+        131.90868386064258,
+        -299.7919732816852,
+        554.7498706980767,
+        -863.429667087901,
+        1150.5181942182649,
+        -1325.222483686235,
+        1325.2224836863556,
+        -1150.5181942179483,
+        863.4296670881497,
+        -554.7498706981563,
+        299.79197328120364,
+        -131.9086838088852,
+        44.16995216592488,
+        -9.276560082940755,
+        0.0,
+    ];
+    let mut out = String::from(
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('aliased degree-17 prism'),'2;1');\n\
+         FILE_NAME('','2026-12-18T00:00:00',(''),(''),'test','test','');\n\
+         FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
+    );
+    let mut next = 1usize;
+    let mut emit = |body: &str| -> usize {
+        let id = next;
+        next += 1;
+        let _ = writeln!(out, "#{id}={body};");
+        id
+    };
+
+    let signs: [[f64; 2]; 4] = [[-10.0, -10.0], [10.0, -10.0], [10.0, 10.0], [-10.0, 10.0]];
+    let mut cols: [Vec<usize>; 4] = std::array::from_fn(|_| Vec::with_capacity(n));
+    for c in 0..4 {
+        for i in 0..n {
+            let x = signs[c][0];
+            let y = ctrl_y[i];
+            let z = signs[c][1] + if c == 3 { peak * extra[i] } else { 0.0 };
+            cols[c].push(emit(&format!("CARTESIAN_POINT('',({x:.15},{y:.15},{z:.15}))")));
+        }
+    }
+
+    let mut bot_v = [0usize; 4];
+    let mut top_v = [0usize; 4];
+    for c in 0..4 {
+        bot_v[c] = emit(&format!("VERTEX_POINT('',#{})", cols[c][0]));
+        top_v[c] = emit(&format!("VERTEX_POINT('',#{})", cols[c][n - 1]));
+    }
+
+    let id_list = |ids: &[usize]| ids.iter().map(|id| format!("#{id}")).collect::<Vec<_>>().join(",");
+    let mut v_edge = [0usize; 4];
+    for c in 0..4 {
+        let crv = emit(&format!(
+            "B_SPLINE_CURVE_WITH_KNOTS('',17,({}),.UNSPECIFIED.,.F.,.F.,(18,18),(0.,1.),.UNSPECIFIED.)",
+            id_list(&cols[c])
+        ));
+        v_edge[c] = emit(&format!("EDGE_CURVE('',#{},#{},#{crv},.T.)", bot_v[c], top_v[c]));
+    }
+
+    let dirs_xz: [[f64; 3]; 4] = [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, 0.0, -1.0]];
+    let mut bot_e = [0usize; 4];
+    let mut top_e = [0usize; 4];
+    for c in 0..4 {
+        let nxt = (c + 1) % 4;
+        let d = emit(&format!("DIRECTION('',({},{},{}))", dirs_xz[c][0], dirs_xz[c][1], dirs_xz[c][2]));
+        let vec_id = emit(&format!("VECTOR('',#{d},1.)"));
+        let bl = emit(&format!("LINE('',#{},#{vec_id})", cols[c][0]));
+        bot_e[c] = emit(&format!("EDGE_CURVE('',#{},#{},#{bl},.T.)", bot_v[c], bot_v[nxt]));
+        let tl = emit(&format!("LINE('',#{},#{vec_id})", cols[c][n - 1]));
+        top_e[c] = emit(&format!("EDGE_CURVE('',#{},#{},#{tl},.T.)", top_v[c], top_v[nxt]));
+    }
+
+    let mut faces = Vec::with_capacity(6);
+    for c in 0..4 {
+        let nxt = (c + 1) % 4;
+        let surf = emit(&format!(
+            "B_SPLINE_SURFACE_WITH_KNOTS('',1,17,(({}),({})),.UNSPECIFIED.,.F.,.F.,.F.,(2,2),(18,18),(0.,1.),(0.,1.),.UNSPECIFIED.)",
+            id_list(&cols[nxt]),
+            id_list(&cols[c])
+        ));
+        let oe0 = emit(&format!("ORIENTED_EDGE('',*,*,#{},.F.)", bot_e[c]));
+        let oe1 = emit(&format!("ORIENTED_EDGE('',*,*,#{},.T.)", v_edge[c]));
+        let oe2 = emit(&format!("ORIENTED_EDGE('',*,*,#{},.T.)", top_e[c]));
+        let oe3 = emit(&format!("ORIENTED_EDGE('',*,*,#{},.F.)", v_edge[nxt]));
+        let lp = emit(&format!("EDGE_LOOP('',(#{oe0},#{oe1},#{oe2},#{oe3}))"));
+        let fb = emit(&format!("FACE_OUTER_BOUND('',#{lp},.T.)"));
+        faces.push(emit(&format!("ADVANCED_FACE('',(#{fb}),#{surf},.T.)")));
+    }
+
+    let p_bot = emit("CARTESIAN_POINT('',(0.,0.,0.))");
+    let n_bot = emit("DIRECTION('',(0.,-1.,0.))");
+    let ref_x = emit("DIRECTION('',(1.,0.,0.))");
+    let ax_bot = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_bot},#{n_bot},#{ref_x})"));
+    let pl_bot = emit(&format!("PLANE('',#{ax_bot})"));
+    let bot_oes: Vec<usize> = (0..4).map(|c| emit(&format!("ORIENTED_EDGE('',*,*,#{},.T.)", bot_e[c]))).collect();
+    let bot_lp = emit(&format!("EDGE_LOOP('',({}))", id_list(&bot_oes)));
+    let bot_fb = emit(&format!("FACE_OUTER_BOUND('',#{bot_lp},.T.)"));
+    faces.push(emit(&format!("ADVANCED_FACE('',(#{bot_fb}),#{pl_bot},.T.)")));
+
+    let p_top = emit("CARTESIAN_POINT('',(0.,128.,0.))");
+    let n_top = emit("DIRECTION('',(0.,1.,0.))");
+    let ax_top = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_top},#{n_top},#{ref_x})"));
+    let pl_top = emit(&format!("PLANE('',#{ax_top})"));
+    let top_oes: Vec<usize> = (0..4).rev().map(|c| emit(&format!("ORIENTED_EDGE('',*,*,#{},.F.)", top_e[c]))).collect();
+    let top_lp = emit(&format!("EDGE_LOOP('',({}))", id_list(&top_oes)));
+    let top_fb = emit(&format!("FACE_OUTER_BOUND('',#{top_lp},.T.)"));
+    faces.push(emit(&format!("ADVANCED_FACE('',(#{top_fb}),#{pl_top},.T.)")));
+
+    let shell = emit(&format!("CLOSED_SHELL('',({}))", id_list(&faces)));
+    let solid = emit(&format!("MANIFOLD_SOLID_BREP('AliasedPrism',#{shell})"));
+    let u_len = emit("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))");
+    let u_ang = emit("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))");
+    let u_sol = emit("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())");
+    let ctx = emit(&format!(
+        "(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNIT_ASSIGNED_CONTEXT((#{u_len},#{u_ang},#{u_sol})) REPRESENTATION_CONTEXT('','3D'))"
+    ));
+    let rep = emit(&format!("ADVANCED_BREP_SHAPE_REPRESENTATION('',(#{solid}),#{ctx})"));
+    let ac = emit("APPLICATION_CONTEXT('mechanical')");
+    let pc = emit(&format!("PRODUCT_CONTEXT('',#{ac},'mechanical')"));
+    let prod = emit(&format!("PRODUCT('AliasedPrism','AliasedPrism','',(#{pc}))"));
+    let pdf = emit(&format!("PRODUCT_DEFINITION_FORMATION('','',#{prod})"));
+    let pdc = emit(&format!("PRODUCT_DEFINITION_CONTEXT('part definition',#{ac},'design')"));
+    let pd = emit(&format!("PRODUCT_DEFINITION('design','',#{pdf},#{pdc})"));
+    let pds = emit(&format!("PRODUCT_DEFINITION_SHAPE('','',#{pd})"));
+    let _ = emit(&format!("SHAPE_DEFINITION_REPRESENTATION(#{pds},#{rep})"));
+    out.push_str("ENDSEC;\nEND-ISO-10303-21;\n");
+    out
+}
+
+#[test]
+fn high_degree_aliased_step_prisms_fall_back_to_mesh() {
+    // Decision N-477 (F2): single-span degree-17 prisms (`high0.0005`..`high0.01`) whose
+    // bump vanishes at all 17 early angle samples must be refused by the post-blend rail
+    // measurement and fall back to the approximate build.
+    let mut eng = MeshEngine::new();
+    for (peak, hand_v) in [
+        (0.0005_f64, 50944.000000015),
+        (0.001, 50944.000000038),
+        (0.003, 50944.000000211),
+        (0.01, 50944.000001839),
+    ] {
+        let step = aliased_degree17_prism_step(peak);
+        let imported = import_step(&step).expect("import aliased prism STEP");
+        assert!(imported.omitted.is_empty(), "peak={peak} omitted: {:?}", imported.omitted);
+        let body = imported.bodies.into_iter().next().unwrap().1;
+        let base = Solid::Imported(body);
+
+        let e_base = eng.build_within(&base, hang()).expect("exact aliased base");
+        assert!(e_base.exact, "peak={peak}: aliased base must be exact");
+
+        let ch = Solid::Chamfer {
+            solid: Box::new(base),
+            size: 2.0,
+            edges: vec![[10.0, 20.0, 10.0]],
+        };
+        let built = eng.build_within(&ch, hang()).expect("aliased chamfer fallback");
+        let reason = built.approximation_reason().unwrap_or("");
+        let shown = built.shown_volume(0.0);
+        let written = rounded_within(shown.value, shown.error);
+        let step_unit = shown_step(shown.error);
+
+        assert!(!built.exact, "high{peak}: chamfer must NOT be exact");
+        assert!(
+            reason.contains(RAIL_SIZE_REASON),
+            "high{peak}: expected rail-size refusal, got {reason:?}"
+        );
+        assert!(
+            (written - hand_v).abs() <= step_unit,
+            "high{peak}: written {written} differs from hand {hand_v:.9} by more than step {step_unit}"
+        );
+    }
+}
+
+/// Part 21 STEP slab `[0..10] x [0..100] x [0..20]` whose `+x` face is Review CB's exact
+/// `SURFACE_OF_LINEAR_EXTRUSION` from probe (a) (tight knots 0.5..0.50008 with x-bump 0.0005).
+fn probe_a_extrusion_slab_step() -> String {
+    use std::fmt::Write;
+    let knots = [0.0_f64, 0.5, 0.50002, 0.50004, 0.50006, 0.50008, 1.0];
+    let full = [0.0_f64, 0.0, 0.0, 0.0, 0.5, 0.50002, 0.50004, 0.50006, 0.50008, 1.0, 1.0, 1.0, 1.0];
+    let mut out = String::from(
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('probe a extrusion slab'),'2;1');\n\
+         FILE_NAME('','2026-12-18T00:00:00',(''),(''),'test','test','');\n\
+         FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
+    );
+    let mut next = 1usize;
+    let mut emit = |body: &str| -> usize {
+        let id = next;
+        next += 1;
+        let _ = writeln!(out, "#{id}={body};");
+        id
+    };
+    let id_list = |ids: &[usize]| ids.iter().map(|id| format!("#{id}")).collect::<Vec<_>>().join(",");
+
+    // 9 control points along z = 0 (bottom) and z = 20 (top) for the +x bumped spline wall.
+    let mut bot_c = Vec::with_capacity(9);
+    let mut top_c = Vec::with_capacity(9);
+    for i in 0..9 {
+        let x = if i == 4 { 10.0005 } else { 10.0 };
+        let y = (full[i + 1] + full[i + 2] + full[i + 3]) * 100.0 / 3.0;
+        bot_c.push(emit(&format!("CARTESIAN_POINT('',({x:.15},{y:.15},0.))")));
+        top_c.push(emit(&format!("CARTESIAN_POINT('',({x:.15},{y:.15},20.))")));
+    }
+    let knot_str = knots.iter().map(|k| format!("{k:.10}")).collect::<Vec<_>>().join(",");
+
+    // 4 corners on x = 0 plane: (0,0,0), (0,100,0), (0,0,20), (0,100,20)
+    let p_000 = emit("CARTESIAN_POINT('',(0.,0.,0.))");
+    let p_010 = emit("CARTESIAN_POINT('',(0.,100.,0.))");
+    let p_001 = emit("CARTESIAN_POINT('',(0.,0.,20.))");
+    let p_011 = emit("CARTESIAN_POINT('',(0.,100.,20.))");
+
+    // 8 vertices
+    let v_000 = emit(&format!("VERTEX_POINT('',#{p_000})"));
+    let v_100 = emit(&format!("VERTEX_POINT('',#{})", bot_c[0]));
+    let v_110 = emit(&format!("VERTEX_POINT('',#{})", bot_c[8]));
+    let v_010 = emit(&format!("VERTEX_POINT('',#{p_010})"));
+    let v_001 = emit(&format!("VERTEX_POINT('',#{p_001})"));
+    let v_101 = emit(&format!("VERTEX_POINT('',#{})", top_c[0]));
+    let v_111 = emit(&format!("VERTEX_POINT('',#{})", top_c[8]));
+    let v_011 = emit(&format!("VERTEX_POINT('',#{p_011})"));
+
+    let dx = emit("DIRECTION('',(1.,0.,0.))");
+    let dy = emit("DIRECTION('',(0.,1.,0.))");
+    let dz = emit("DIRECTION('',(0.,0.,1.))");
+    let vx = emit(&format!("VECTOR('',#{dx},1.)"));
+    let vy = emit(&format!("VECTOR('',#{dy},1.)"));
+    let vz = emit(&format!("VECTOR('',#{dz},1.)"));
+    let vz20 = emit(&format!("VECTOR('',#{dz},20.)"));
+
+    let line_edge = |emit: &mut dyn FnMut(&str) -> usize, p: usize, v: usize, va: usize, vb: usize| -> usize {
+        let l = emit(&format!("LINE('',#{p},#{v})"));
+        emit(&format!("EDGE_CURVE('',#{va},#{vb},#{l},.T.)"))
+    };
+
+    // Bottom (z=0) edges: CCW looking from +z
+    let e_bot_y0 = line_edge(&mut emit, p_000, vx, v_000, v_100);
+    let crv_bot = emit(&format!(
+        "B_SPLINE_CURVE_WITH_KNOTS('',3,({}),.UNSPECIFIED.,.F.,.F.,(4,1,1,1,1,1,4),({knot_str}),.UNSPECIFIED.)",
+        id_list(&bot_c)
+    ));
+    let e_bot_x1 = emit(&format!("EDGE_CURVE('',#{v_100},#{v_110},#{crv_bot},.T.)"));
+    let e_bot_y1 = line_edge(&mut emit, p_010, vx, v_010, v_110);
+    let e_bot_x0 = line_edge(&mut emit, p_000, vy, v_000, v_010);
+
+    // Top (z=20) edges
+    let e_top_y0 = line_edge(&mut emit, p_001, vx, v_001, v_101);
+    let crv_top = emit(&format!(
+        "B_SPLINE_CURVE_WITH_KNOTS('',3,({}),.UNSPECIFIED.,.F.,.F.,(4,1,1,1,1,1,4),({knot_str}),.UNSPECIFIED.)",
+        id_list(&top_c)
+    ));
+    let e_top_x1 = emit(&format!("EDGE_CURVE('',#{v_101},#{v_111},#{crv_top},.T.)"));
+    let e_top_y1 = line_edge(&mut emit, p_011, vx, v_011, v_111);
+    let e_top_x0 = line_edge(&mut emit, p_001, vy, v_001, v_011);
+
+    // 4 vertical edges along +z
+    let e_z_00 = line_edge(&mut emit, p_000, vz, v_000, v_001);
+    let e_z_10 = line_edge(&mut emit, bot_c[0], vz, v_100, v_101);
+    let e_z_11 = line_edge(&mut emit, bot_c[8], vz, v_110, v_111);
+    let e_z_01 = line_edge(&mut emit, p_010, vz, v_010, v_011);
+
+    let mk_face = |emit: &mut dyn FnMut(&str) -> usize, surf: usize, edges: &[(usize, bool)]| -> usize {
+        let oes: Vec<usize> = edges
+            .iter()
+            .map(|&(e, s)| emit(&format!("ORIENTED_EDGE('',*,*,#{e},.{}.)", if s { "T" } else { "F" })))
+            .collect();
+        let lp = emit(&format!("EDGE_LOOP('',({}))", id_list(&oes)));
+        let fb = emit(&format!("FACE_OUTER_BOUND('',#{lp},.T.)"));
+        emit(&format!("ADVANCED_FACE('',(#{fb}),#{surf},.T.)"))
+    };
+
+    // +x face: SURFACE_OF_LINEAR_EXTRUSION (du=(0,+100,0), dv=(0,0,+20) => outward +x)
+    let s_x1 = emit(&format!("SURFACE_OF_LINEAR_EXTRUSION('',#{crv_bot},#{vz20})"));
+    let f_x1 = mk_face(&mut emit, s_x1, &[(e_bot_x1, true), (e_z_11, true), (e_top_x1, false), (e_z_10, false)]);
+
+    // -x face (x=0, normal (-1,0,0))
+    let nx = emit("DIRECTION('',(-1.,0.,0.))");
+    let ax_x0 = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_000},#{nx},#{dy})"));
+    let s_x0 = emit(&format!("PLANE('',#{ax_x0})"));
+    let f_x0 = mk_face(&mut emit, s_x0, &[(e_bot_x0, false), (e_z_00, true), (e_top_x0, true), (e_z_01, false)]);
+
+    // -y face (y=0, normal (0,-1,0))
+    let ny = emit("DIRECTION('',(0.,-1.,0.))");
+    let ax_y0 = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_000},#{ny},#{dx})"));
+    let s_y0 = emit(&format!("PLANE('',#{ax_y0})"));
+    let f_y0 = mk_face(&mut emit, s_y0, &[(e_bot_y0, true), (e_z_10, true), (e_top_y0, false), (e_z_00, false)]);
+
+    // +y face (y=100, normal (0,+1,0))
+    let ax_y1 = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_010},#{dy},#{dx})"));
+    let s_y1 = emit(&format!("PLANE('',#{ax_y1})"));
+    let f_y1 = mk_face(&mut emit, s_y1, &[(e_bot_y1, false), (e_z_01, true), (e_top_y1, true), (e_z_11, false)]);
+
+    // -z face (z=0, normal (0,0,-1))
+    let nz = emit("DIRECTION('',(0.,0.,-1.))");
+    let ax_z0 = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_000},#{nz},#{dx})"));
+    let s_z0 = emit(&format!("PLANE('',#{ax_z0})"));
+    let f_z0 = mk_face(&mut emit, s_z0, &[(e_bot_y0, false), (e_bot_x0, true), (e_bot_y1, true), (e_bot_x1, false)]);
+
+    // +z face (z=20, normal (0,0,+1))
+    let ax_z1 = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_001},#{dz},#{dx})"));
+    let s_z1 = emit(&format!("PLANE('',#{ax_z1})"));
+    let f_z1 = mk_face(&mut emit, s_z1, &[(e_top_y0, true), (e_top_x1, true), (e_top_y1, false), (e_top_x0, false)]);
+
+    let shell = emit(&format!("CLOSED_SHELL('',(#{f_x1},#{f_x0},#{f_y0},#{f_y1},#{f_z0},#{f_z1}))"));
+    let solid = emit(&format!("MANIFOLD_SOLID_BREP('ProbeASlab',#{shell})"));
+    let u_len = emit("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))");
+    let u_ang = emit("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))");
+    let u_sol = emit("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())");
+    let ctx = emit(&format!(
+        "(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNIT_ASSIGNED_CONTEXT((#{u_len},#{u_ang},#{u_sol})) REPRESENTATION_CONTEXT('','3D'))"
+    ));
+    let rep = emit(&format!("ADVANCED_BREP_SHAPE_REPRESENTATION('',(#{solid}),#{ctx})"));
+    let ac = emit("APPLICATION_CONTEXT('mechanical')");
+    let pc = emit(&format!("PRODUCT_CONTEXT('',#{ac},'mechanical')"));
+    let prod = emit(&format!("PRODUCT('ProbeASlab','ProbeASlab','',(#{pc}))"));
+    let pdf = emit(&format!("PRODUCT_DEFINITION_FORMATION('','',#{prod})"));
+    let pdc = emit(&format!("PRODUCT_DEFINITION_CONTEXT('part definition',#{ac},'design')"));
+    let pd = emit(&format!("PRODUCT_DEFINITION('design','',#{pdf},#{pdc})"));
+    let pds = emit(&format!("PRODUCT_DEFINITION_SHAPE('','',#{pd})"));
+    let _ = emit(&format!("SHAPE_DEFINITION_REPRESENTATION(#{pds},#{rep})"));
+    out.push_str("ENDSEC;\nEND-ISO-10303-21;\n");
+    out
+}
+
+/// Part 21 STEP parabolic cutter `y >= 50 + 40*(z/20 - 1/32)^2`, extruded along `x in [-5, 15]`,
+/// `z in [-2, 22]`. Intersecting `probe_a_extrusion_slab_step` with this cutter produces
+/// Review CB's exact returning trim `u(t) = 0.5 + 0.4*(t - 1/32)^2, v(t) = t` on the `+x` face.
+fn probe_a_parabolic_cutter_step() -> String {
+    use std::fmt::Write;
+    // Quadratic Bezier over s in [0, 1] mapping z = -2 + 24*s (so t = z/20 = -0.1 + 1.2*s):
+    // f(s) = 50 + 40 * (-0.13125 + 1.2*s)^2
+    let f = |s: f64| 50.0 + 40.0 * (-0.13125 + 1.2 * s).powi(2);
+    let df0 = 80.0 * (-0.13125) * 1.2;
+    let y0 = f(0.0);
+    let y1 = y0 + 0.5 * df0;
+    let y2 = f(1.0);
+    let zs = [-2.0_f64, 10.0, 22.0];
+    let ys = [y0, y1, y2];
+
+    let mut out = String::from(
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('probe a parabolic cutter'),'2;1');\n\
+         FILE_NAME('','2026-12-18T00:00:00',(''),(''),'test','test','');\n\
+         FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
+    );
+    let mut next = 1usize;
+    let mut emit = |body: &str| -> usize {
+        let id = next;
+        next += 1;
+        let _ = writeln!(out, "#{id}={body};");
+        id
+    };
+    let id_list = |ids: &[usize]| ids.iter().map(|id| format!("#{id}")).collect::<Vec<_>>().join(",");
+
+    let mut lx = Vec::with_capacity(3);
+    let mut rx = Vec::with_capacity(3);
+    for i in 0..3 {
+        lx.push(emit(&format!("CARTESIAN_POINT('',(-5.,{:.15},{:.15}))", ys[i], zs[i])));
+        rx.push(emit(&format!("CARTESIAN_POINT('',(15.,{:.15},{:.15}))", ys[i], zs[i])));
+    }
+    let p_l0b = emit("CARTESIAN_POINT('',(-5.,110.,-2.))");
+    let p_r0b = emit("CARTESIAN_POINT('',(15.,110.,-2.))");
+    let p_l1b = emit("CARTESIAN_POINT('',(-5.,110.,22.))");
+    let p_r1b = emit("CARTESIAN_POINT('',(15.,110.,22.))");
+
+    let v_l0 = emit(&format!("VERTEX_POINT('',#{})", lx[0]));
+    let v_r0 = emit(&format!("VERTEX_POINT('',#{})", rx[0]));
+    let v_l1 = emit(&format!("VERTEX_POINT('',#{})", lx[2]));
+    let v_r1 = emit(&format!("VERTEX_POINT('',#{})", rx[2]));
+    let v_l0b = emit(&format!("VERTEX_POINT('',#{p_l0b})"));
+    let v_r0b = emit(&format!("VERTEX_POINT('',#{p_r0b})"));
+    let v_l1b = emit(&format!("VERTEX_POINT('',#{p_l1b})"));
+    let v_r1b = emit(&format!("VERTEX_POINT('',#{p_r1b})"));
+
+    let dx = emit("DIRECTION('',(1.,0.,0.))");
+    let dy = emit("DIRECTION('',(0.,1.,0.))");
+    let dz = emit("DIRECTION('',(0.,0.,1.))");
+    let vx = emit(&format!("VECTOR('',#{dx},1.)"));
+    let vy = emit(&format!("VECTOR('',#{dy},1.)"));
+    let vz = emit(&format!("VECTOR('',#{dz},1.)"));
+
+    let line_edge = |emit: &mut dyn FnMut(&str) -> usize, p: usize, v: usize, va: usize, vb: usize| -> usize {
+        let l = emit(&format!("LINE('',#{p},#{v})"));
+        emit(&format!("EDGE_CURVE('',#{va},#{vb},#{l},.T.)"))
+    };
+
+    let crv_l = emit(&format!(
+        "B_SPLINE_CURVE_WITH_KNOTS('',2,({}),.UNSPECIFIED.,.F.,.F.,(3,3),(0.,1.),.UNSPECIFIED.)",
+        id_list(&lx)
+    ));
+    let crv_r = emit(&format!(
+        "B_SPLINE_CURVE_WITH_KNOTS('',2,({}),.UNSPECIFIED.,.F.,.F.,(3,3),(0.,1.),.UNSPECIFIED.)",
+        id_list(&rx)
+    ));
+    let e_par_l = emit(&format!("EDGE_CURVE('',#{v_l0},#{v_l1},#{crv_l},.T.)"));
+    let e_par_r = emit(&format!("EDGE_CURVE('',#{v_r0},#{v_r1},#{crv_r},.T.)"));
+    let e_x_0 = line_edge(&mut emit, lx[0], vx, v_l0, v_r0);
+    let e_x_1 = line_edge(&mut emit, lx[2], vx, v_l1, v_r1);
+    let e_x_0b = line_edge(&mut emit, p_l0b, vx, v_l0b, v_r0b);
+    let e_x_1b = line_edge(&mut emit, p_l1b, vx, v_l1b, v_r1b);
+    let e_y_l0 = line_edge(&mut emit, lx[0], vy, v_l0, v_l0b);
+    let e_y_r0 = line_edge(&mut emit, rx[0], vy, v_r0, v_r0b);
+    let e_y_l1 = line_edge(&mut emit, lx[2], vy, v_l1, v_l1b);
+    let e_y_r1 = line_edge(&mut emit, rx[2], vy, v_r1, v_r1b);
+    let e_z_lb = line_edge(&mut emit, p_l0b, vz, v_l0b, v_l1b);
+    let e_z_rb = line_edge(&mut emit, p_r0b, vz, v_r0b, v_r1b);
+
+    let mk_face = |emit: &mut dyn FnMut(&str) -> usize, surf: usize, edges: &[(usize, bool)]| -> usize {
+        let oes: Vec<usize> = edges
+            .iter()
+            .map(|&(e, s)| emit(&format!("ORIENTED_EDGE('',*,*,#{e},.{}.)", if s { "T" } else { "F" })))
+            .collect();
+        let lp = emit(&format!("EDGE_LOOP('',({}))", id_list(&oes)));
+        let fb = emit(&format!("FACE_OUTER_BOUND('',#{lp},.T.)"));
+        emit(&format!("ADVANCED_FACE('',(#{fb}),#{surf},.T.)"))
+    };
+
+    // Parabolic front face (normal roughly -y: du=(20,0,0), dv=(0,dy,24) => du x dv = (0, -480, 20*dy))
+    let s_par = emit(&format!(
+        "B_SPLINE_SURFACE_WITH_KNOTS('',1,2,(({}),({})),.UNSPECIFIED.,.F.,.F.,.F.,(2,2),(3,3),(0.,1.),(0.,1.),.UNSPECIFIED.)",
+        id_list(&lx),
+        id_list(&rx)
+    ));
+    let f_par = mk_face(&mut emit, s_par, &[(e_x_0, true), (e_par_r, true), (e_x_1, false), (e_par_l, false)]);
+
+    // Back plane (y=110, normal +y)
+    let ax_back = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_l0b},#{dy},#{dx})"));
+    let s_back = emit(&format!("PLANE('',#{ax_back})"));
+    let f_back = mk_face(&mut emit, s_back, &[(e_x_0b, false), (e_z_lb, true), (e_x_1b, true), (e_z_rb, false)]);
+
+    // Left plane (x=-5, normal -x)
+    let nx = emit("DIRECTION('',(-1.,0.,0.))");
+    let ax_l = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_l0b},#{nx},#{dy})"));
+    let s_l = emit(&format!("PLANE('',#{ax_l})"));
+    let f_l = mk_face(&mut emit, s_l, &[(e_par_l, true), (e_y_l1, true), (e_z_lb, false), (e_y_l0, false)]);
+
+    // Right plane (x=15, normal +x)
+    let ax_r = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_r0b},#{dx},#{dy})"));
+    let s_r = emit(&format!("PLANE('',#{ax_r})"));
+    let f_r = mk_face(&mut emit, s_r, &[(e_par_r, false), (e_y_r0, true), (e_z_rb, true), (e_y_r1, false)]);
+
+    // Bottom plane (z=-2, normal -z)
+    let nz = emit("DIRECTION('',(0.,0.,-1.))");
+    let ax_bot = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_l0b},#{nz},#{dx})"));
+    let s_bot = emit(&format!("PLANE('',#{ax_bot})"));
+    let f_bot = mk_face(&mut emit, s_bot, &[(e_x_0, false), (e_y_l0, true), (e_x_0b, true), (e_y_r0, false)]);
+
+    // Top plane (z=22, normal +z)
+    let ax_top = emit(&format!("AXIS2_PLACEMENT_3D('',#{p_l1b},#{dz},#{dx})"));
+    let s_top = emit(&format!("PLANE('',#{ax_top})"));
+    let f_top = mk_face(&mut emit, s_top, &[(e_x_1, true), (e_y_r1, true), (e_x_1b, false), (e_y_l1, false)]);
+
+    let shell = emit(&format!("CLOSED_SHELL('',(#{f_par},#{f_back},#{f_l},#{f_r},#{f_bot},#{f_top}))"));
+    let solid = emit(&format!("MANIFOLD_SOLID_BREP('ProbeACutter',#{shell})"));
+    let u_len = emit("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))");
+    let u_ang = emit("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))");
+    let u_sol = emit("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())");
+    let ctx = emit(&format!(
+        "(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNIT_ASSIGNED_CONTEXT((#{u_len},#{u_ang},#{u_sol})) REPRESENTATION_CONTEXT('','3D'))"
+    ));
+    let rep = emit(&format!("ADVANCED_BREP_SHAPE_REPRESENTATION('',(#{solid}),#{ctx})"));
+    let ac = emit("APPLICATION_CONTEXT('mechanical')");
+    let pc = emit(&format!("PRODUCT_CONTEXT('',#{ac},'mechanical')"));
+    let prod = emit(&format!("PRODUCT('ProbeACutter','ProbeACutter','',(#{pc}))"));
+    let pdf = emit(&format!("PRODUCT_DEFINITION_FORMATION('','',#{prod})"));
+    let pdc = emit(&format!("PRODUCT_DEFINITION_CONTEXT('part definition',#{ac},'design')"));
+    let pd = emit(&format!("PRODUCT_DEFINITION('design','',#{pdf},#{pdc})"));
+    let pds = emit(&format!("PRODUCT_DEFINITION_SHAPE('','',#{pd})"));
+    let _ = emit(&format!("SHAPE_DEFINITION_REPRESENTATION(#{pds},#{rep})"));
+    out.push_str("ENDSEC;\nEND-ISO-10303-21;\n");
+    out
+}
+
+#[test]
+fn returning_trim_extrusion_from_probe_a_is_not_exact() {
+    // Decision N-477 (F3 & probe (a)): Review CB's exact spline extrusion with tight knots
+    // 0.5..0.50008 and a returning parabolic cut `u(t) = 0.5 + 0.4*(t - 1/32)^2, v(t) = t`
+    // must never panic (F3 crossing helper is gone) and must not build an exact chamfer.
+    let slab_imp = import_step(&probe_a_extrusion_slab_step()).expect("import probe (a) slab");
+    assert!(slab_imp.omitted.is_empty(), "slab omitted: {:?}", slab_imp.omitted);
+    let cutter_imp = import_step(&probe_a_parabolic_cutter_step()).expect("import probe (a) cutter");
+    assert!(cutter_imp.omitted.is_empty(), "cutter omitted: {:?}", cutter_imp.omitted);
+
+    let base = Solid::Boolean {
+        mode: BoolMode::Difference,
+        a: Box::new(Solid::Imported(slab_imp.bodies.into_iter().next().unwrap().1)),
+        tools: vec![Solid::Imported(cutter_imp.bodies.into_iter().next().unwrap().1)],
+    };
+
+    let mut eng = MeshEngine::new();
+    let e_base = eng.build_within(&base, hang()).expect("exact probe (a) cut solid");
+    assert!(e_base.exact, "probe (a) cut base must be exact: {:?}", e_base.approximation_reason());
+
+    // Pick the returning parabolic intersection edge on the +x extrusion face (at z = 10, t = 0.5):
+    // y(0.5) = 50 + 40*(0.5 - 1/32)^2 = 58.7890625.
+    let y_mid = 50.0 + 40.0 * (0.5 - 1.0 / 32.0_f64).powi(2);
+    let ch = Solid::Chamfer {
+        solid: Box::new(base),
+        size: 1.0,
+        edges: vec![[10.0, y_mid, 10.0]],
+    };
+    match eng.build_within(&ch, hang()) {
+        Ok(built) => {
+            assert!(!built.exact, "probe (a) returning-trim chamfer must NOT be exact");
+            let reason = built.approximation_reason().unwrap_or("");
+            assert!(
+                reason.contains(CURVED_FACE_REASON) || reason.contains(RAIL_SIZE_REASON),
+                "probe (a) expected post-blend rail refusal, got {reason:?}"
+            );
+        }
+        Err(err) => {
+            assert!(
+                err.message.contains(CURVED_FACE_REASON) || err.message.contains(RAIL_SIZE_REASON),
+                "probe (a) expected post-blend rail refusal, got {:?}",
+                err.message
+            );
+        }
+    }
 }

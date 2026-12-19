@@ -3,6 +3,10 @@
 //! and the exact volume matches the hand-calculated figure; on an edge whose angle varies
 //! along its length, `ops::chamfer` refuses in plain words so the engine falls back to the
 //! triangle build.
+use makepad_csg_brep::geom::transform::Transform;
+use makepad_csg_brep::surface::srf_in_volume::SrfInVolume;
+use makepad_csg_brep::surface::surface::Surface;
+use makepad_csg_brep::surface::volume::{Volume, VolumeKind};
 use makepad_csg_brep::topology::{brep, edge, face, EdgeId};
 use makepad_csg_brep_model::ops::{self, Body, BoolMode};
 use makepad_csg_brep_model::profile::Frame;
@@ -11,6 +15,8 @@ use makepad_csg_cad::{Shape, Sketch};
 
 const VARYING_REFUSAL: &str =
     "an exact chamfer needs an edge whose angle stays the same along its length";
+const CURVED_FACE_REFUSAL: &str =
+    "an exact chamfer needs both faces to stay straight across the bevel";
 
 fn run(f: impl FnOnce() -> Result<(), BrepError> + Send + 'static) {
     std::thread::Builder::new()
@@ -248,6 +254,54 @@ fn cone_rims_put_both_rails_at_size_and_match_hand_volume() {
             }
             assert!(saw_plane_rail, "{label}: plane rail at r={want_plane_r}, y={rim_y} not found");
             assert!(saw_cone_rail, "{label}: cone rail at r={want_cone_r}, y={want_cone_y} not found");
+        }
+
+        // Cylinder rim (R=20, H=40, y in [-20, 20], Size=2):
+        //   plane rail:    r = 18, y = 20 (distance 2 along top plane)
+        //   cylinder rail: r = 20, y = 18 (distance 2 along cylinder wall)
+        //   Pappus dV = 2*pi*(20 - 2/3) * (1/2 * 2 * 2) = 232*pi/3 = 242.949831940
+        {
+            let mut b = ops::make_cylinder(&mut k, 20.0, 40.0)?;
+            let (v0, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let rim = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| (e.mid[1] - 20.0).abs() < 1e-6 && !e.smooth)
+                .expect("cylinder top rim")
+                .id;
+            ops::chamfer(&mut k, &mut b, &[rim], size)?;
+            let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let dv = v0 - v1;
+            let hand_dv = 232.0 * std::f64::consts::PI / 3.0;
+            assert!((dv - hand_dv).abs() < 1e-6, "cylinder rim: dV = {dv:.9}, want {hand_dv:.9}");
+
+            let mut saw_plane_rail = false;
+            let mut saw_wall_rail = false;
+            for eid in brep::p1::edges(&b, None)? {
+                let ivl = b.edge(eid)?.interval;
+                let Some(crv) = edge::curve(&b, eid)?.cloned() else { continue };
+                let mid = crv.evaluate_point(&k, ivl.mid())?;
+                let r = mid.x.hypot(mid.z);
+                if (mid.y - 20.0).abs() < 1e-6 && (r - 18.0).abs() < 1e-6 {
+                    for i in 0..=64 {
+                        let t = ivl.min() + (ivl.max() - ivl.min()) * i as f64 / 64.0;
+                        let p = crv.evaluate_point(&k, t)?;
+                        let d = (p.x.hypot(p.z) - 20.0).hypot(p.y - 20.0);
+                        assert!((d - size).abs() < 1e-6, "cylinder plane rail dist = {d:.9}");
+                    }
+                    saw_plane_rail = true;
+                }
+                if (mid.y - 18.0).abs() < 1e-6 && (r - 20.0).abs() < 1e-6 {
+                    for i in 0..=64 {
+                        let t = ivl.min() + (ivl.max() - ivl.min()) * i as f64 / 64.0;
+                        let p = crv.evaluate_point(&k, t)?;
+                        let d = (p.x.hypot(p.z) - 20.0).hypot(p.y - 20.0);
+                        assert!((d - size).abs() < 1e-6, "cylinder wall rail dist = {d:.9}");
+                    }
+                    saw_wall_rail = true;
+                }
+            }
+            assert!(saw_plane_rail, "cylinder rim: plane rail at r=18, y=20 not found");
+            assert!(saw_wall_rail, "cylinder rim: wall rail at r=20, y=18 not found");
         }
         Ok(())
     });
@@ -603,6 +657,168 @@ fn real_convex_to_concave_loft_edge_is_refused() {
             .id;
         let err = ops::chamfer(&mut k, &mut b, &[flipping], 2.0)
             .expect_err("convex-to-concave loft edge must refuse");
+        assert!(err.to_string().contains(VARYING_REFUSAL), "err = {err}");
+        Ok(())
+    });
+}
+
+#[test]
+fn curved_across_bevel_cuts_are_refused_by_rail_measure() {
+    run(|| {
+        // Decision N-477 (F1, C(c)): a face that curves across the bevel moves the rolling-ball
+        // rail away from Size even when the dihedral angle is constant along the edge.
+        // All three cut cylinders (h = 10 -> 120°, h = -10 -> 60°, h = 0 -> 90°), cut spheres,
+        // cut torus, and a bent sweep's start cap must be refused by the post-blend rail check.
+        for h in [10.0_f64, -10.0, 0.0] {
+            let mut k = new_kernel();
+            let cyl = ops::make_cylinder(&mut k, 20.0, 40.0)?;
+            let mut cutter = ops::make_box(&mut k, [160.0, 100.0, 160.0])?;
+            ops::place(&mut k, &mut cutter, [80.0 + h, 0.0, 0.0], [0.0; 3])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Difference, cyl, cutter)?;
+            let es: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| (e.mid[0] - h).abs() < 1e-6 && e.mid[1].abs() < 1e-6 && e.mid[2] > 0.0)
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(es.len(), 1, "cylinder cut h={h} straight axial edge");
+            let err = ops::chamfer(&mut k, &mut b, &es, 2.0)
+                .expect_err(&format!("cylinder cut h={h} must be refused by rail measure"));
+            assert!(
+                err.to_string().contains(CURVED_FACE_REFUSAL),
+                "cylinder cut h={h} err = {err}"
+            );
+        }
+
+        // Sphere (h = 10, -10) and Torus (h = 5) cut by a horizontal plane.
+        for (is_torus, h, label) in [
+            (false, 10.0_f64, "sphere h=10"),
+            (false, -10.0, "sphere h=-10"),
+            (true, 5.0, "torus h=5"),
+        ] {
+            let mut k = new_kernel();
+            let base = if is_torus {
+                ops::make_torus(&mut k, 30.0, 10.0)?
+            } else {
+                ops::make_sphere(&mut k, 20.0)?
+            };
+            let mut cutter = ops::make_box(&mut k, [160.0, 100.0, 160.0])?;
+            ops::place(&mut k, &mut cutter, [0.0, 50.0 + h, 0.0], [0.0; 3])?;
+            let mut b = ops::boolean(&mut k, BoolMode::Difference, base, cutter)?;
+            let ids: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| (e.mid[1] - h).abs() < 1e-5 && (e.start[1] - h).abs() < 1e-5)
+                .map(|e| e.id)
+                .collect();
+            assert!(!ids.is_empty(), "{label} cut edges");
+            let err = ops::chamfer(&mut k, &mut b, &ids, 2.0)
+                .expect_err(&format!("{label} must be refused by rail measure"));
+            assert!(
+                err.to_string().contains(CURVED_FACE_REFUSAL),
+                "{label} err = {err}"
+            );
+        }
+
+        // Bent sweep start cap: constant 90° dihedral angle along each edge, curved side across bevel.
+        {
+            let mut k = new_kernel();
+            let sk = Sketch::new(vec![Shape::Polygon {
+                points: vec![[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]],
+                fillet: 0.0,
+            }]);
+            let path = vec![[0.0, 0.0, 0.0], [0.0, 20.0, 5.0], [0.0, 40.0, 20.0]];
+            let mut b = ops::sweep(&mut k, &sk, &path, &[])?;
+            let es: Vec<EdgeId> = query::edges(&k, &mut b)?
+                .into_iter()
+                .filter(|e| e.start[1].abs() < 2.0 && e.end[1].abs() < 2.0)
+                .map(|e| e.id)
+                .collect();
+            assert_eq!(es.len(), 4, "bent sweep start cap loop");
+            let err = ops::chamfer(&mut k, &mut b, &es, 1.0)
+                .expect_err("bent sweep cap must be refused by rail measure");
+            assert!(err.to_string().contains(CURVED_FACE_REFUSAL), "bent sweep err = {err}");
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn unknown_piece_surface_is_not_refused_up_front() {
+    run(|| {
+        // Decision N-477 (b): a face whose surface pieces the kernel cannot report
+        // (`StepSurface`, `SrfInVolume` — both refused up front as `Unknown` by Round 2
+        // Law (c)) is no longer refused by the early angle check. It proceeds directly
+        // into `blend` (and would be verified by `verify_chamfer_rails` whenever `blend`
+        // produces a body; `vendor/csg_brep`'s `fillet_solver` currently rejects
+        // `StepSurface` and `SrfInVolume` inside `blend` itself).
+        use makepad_csg_brep::surface::surface::StepSurface;
+
+        for use_step in [true, false] {
+            let mut k = new_kernel();
+            let mut b = ops::make_box(&mut k, [20.0, 20.0, 20.0])?;
+            let e = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| (e.mid[0] - 10.0).abs() < 1e-6 && (e.mid[1] - 10.0).abs() < 1e-6)
+                .expect("box top-right edge")
+                .id;
+            let f = makepad_csg_brep_model::names::edge_faces(&b, e)?[0];
+            let s = b.face(f)?.surface.clone().unwrap();
+            let wrapped = if use_step {
+                Surface::from(StepSurface::new(s, true)?)
+            } else {
+                let vol = Volume::oriented(VolumeKind::Transform(Transform::IDENTITY), None);
+                Surface::from(SrfInVolume::new(&k, s, false, vol, 0, 3)?)
+            };
+            b.face_mut(f)?.surface = Some(wrapped);
+            match ops::chamfer(&mut k, &mut b, &[e], 2.0) {
+                Ok(()) => {
+                    let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+                    assert!((8000.0 - v1 - 40.0).abs() < 1e-6, "dV = {:.9}", 8000.0 - v1);
+                }
+                Err(err) => {
+                    let msg = err.to_string();
+                    assert!(
+                        !msg.contains(VARYING_REFUSAL),
+                        "unknown-piece surface (use_step={use_step}) must not be refused up front as varying angle; got {msg}"
+                    );
+                }
+            }
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn many_bump_sweep_exits_early_and_refuses() {
+    run(|| {
+        // Review CB probe (f): 1,041-station Sweep with 64 bumps (previously 28,747 angle samples
+        // with no early stop). Must refuse cleanly on the first differing angle.
+        let mut k = new_kernel();
+        let n = 1040usize;
+        let sk = Sketch::new(vec![Shape::Polygon {
+            points: vec![[-10.0, -10.0], [10.0, -10.0], [10.0, 10.0], [-10.0, 10.0]],
+            fillet: 0.0,
+        }]);
+        let path: Vec<[f64; 3]> = (0..=n).map(|i| [0.0, i as f64, 0.0]).collect();
+        let bumps: Vec<(f64, f64, f64)> = (1..=64).map(|i| (0.04, 16.0 * i as f64, 3.0)).collect();
+        let scale: Vec<f64> = (0..=n)
+            .map(|i| {
+                1.0 + bumps
+                    .iter()
+                    .map(|&(h, c, w)| {
+                        let t = ((i as f64 - c) / (w + 1.0)).abs().min(1.0);
+                        h * (std::f64::consts::FRAC_PI_2 * t).cos().powi(2)
+                    })
+                    .sum::<f64>()
+            })
+            .collect();
+        let mut b = ops::sweep(&mut k, &sk, &path, &scale)?;
+        let long_edge = query::edges(&k, &mut b)?
+            .into_iter()
+            .find(|e| e.length > 500.0)
+            .expect("long 1040mm sweep edge")
+            .id;
+        let err = ops::chamfer(&mut k, &mut b, &[long_edge], 2.0)
+            .expect_err("64-bump sweep must refuse");
         assert!(err.to_string().contains(VARYING_REFUSAL), "err = {err}");
         Ok(())
     });
