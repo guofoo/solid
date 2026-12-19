@@ -22,13 +22,20 @@ pub(super) fn closed(mesh: &TriMesh) -> bool {
             *ids.entry(key).or_insert(i)
         })
         .collect();
+    // Closure is asked of the triangles the display keeps (N-473): a triangle whose
+    // corners meet at one position is dropped there (`display::display_vertices`), as here.
+    let mut kept = Vec::with_capacity(mesh.triangles.len());
     let mut edges = Vec::with_capacity(mesh.triangles.len() * 3);
     for (i, t) in mesh.triangles.iter().enumerate() {
         let [a, b, c] = t.map(|v| exact[v as usize]);
         if a == b || b == c || c == a {
-            return false;
+            continue;
         }
+        kept.push([a, b, c]);
         edges.extend([(a, b, i), (b, c, i), (c, a, i)]);
+    }
+    if kept.is_empty() {
+        return false;
     }
     let mut sheets = Sheets {
         parent: (0..mesh.triangles.len()).collect(),
@@ -41,7 +48,7 @@ pub(super) fn closed(mesh: &TriMesh) -> bool {
         let bounds = mesh.bounding_box();
         let d = bounds.max - bounds.min;
         let reach = 5e-9 * d.x.max(d.y).max(d.z);
-        if !weld(mesh, &exact, &mut boundary, reach) {
+        if !weld(mesh, &kept, &mut boundary, reach) {
             return false;
         }
         let left = sheets.pair(boundary);
@@ -100,12 +107,11 @@ impl Sheets {
 
 // Search neighbouring cells as well: a cell boundary must not decide
 // whether two ends meet. Never discard an unmatched edge that collapses.
-fn weld(mesh: &TriMesh, exact: &[usize], edges: &mut [Edge], reach: f64) -> bool {
+fn weld(mesh: &TriMesh, kept: &[[usize; 3]], edges: &mut [Edge], reach: f64) -> bool {
     // Two ends of a real, paired edge might both be on the boundary
     // of a different seam. They must remain distinct there too.
     let mut distinct = HashSet::new();
-    for t in &mesh.triangles {
-        let [a, b, c] = t.map(|i| exact[i as usize]);
+    for &[a, b, c] in kept {
         for (u, v) in [(a, b), (b, c), (c, a)] {
             if mesh.vertices[u].distance(mesh.vertices[v]) <= reach {
                 distinct.insert((u.min(v), u.max(v)));

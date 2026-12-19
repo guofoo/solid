@@ -364,3 +364,44 @@ fn ordinary_shell_walls() {
     }
     assert_eq!(count, 376);
 }
+
+/// N-473, review BU's third read, the fourth refusal: `flat_3K500100T0.05`, the three-section
+/// Loft of 10002000 x 12002400 x 6001200 mm open at both Y ends and +X with a 0.05 mm wall.
+/// The Boolean leaves two triangles whose corners meet at one position; the display drops
+/// them, and closure is asked of what the display keeps. Built on both routes, its volume and
+/// area are within their written step of the hand figures (U section S = WD - (W-t)(D-2t),
+/// volume HS, area 2S + H(4W + 2D - 2t)), where the branch said the walls did not close.
+#[test]
+fn a_right_shell_with_collapsed_triangles_is_built() {
+    let (k, t): (f64, f64) = (500100., 0.05);
+    let (w, h, d) = (20. * k, 24. * k, 12. * k);
+    // WD - (W-t)(D-2t), expanded so that nothing cancels.
+    let s = t * (2. * w + d - 2. * t);
+    let truth: [f64; 2] = [h * s, 2. * s + h * (4. * w + 2. * d - 2. * t)];
+    assert!((truth[0] - 15606240563988.).abs() < 1. && (truth[1] - 624249626360279.99).abs() < 1.);
+    let (doc, id) = part(Loft, 3, k, t);
+    let mut bad = vec![];
+    for forced in [false, true] {
+        let mut engine = if forced { MeshEngine::mesh_only() } else { MeshEngine::new() };
+        let m = match engine.build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT) {
+            Ok(m) => m,
+            Err(e) => {
+                bad.push(format!("forced {forced}: {}", e.message));
+                continue;
+            }
+        };
+        let miss = doc.sketch_miss(id);
+        let steps = [shown_step(m.shown_volume(miss).error), shown_step(m.shown_area(miss).error)];
+        let [line, _, note] = read(Document::from_json(&doc.to_json()).unwrap(), id, m);
+        let number = |s: &str| s.split([' ', ',']).find_map(|v| v.parse::<f64>().ok());
+        let got = [number(line.split(", ").last().unwrap()), number(note.split(',').next().unwrap())];
+        for j in 0..2 {
+            match got[j] {
+                Some(value) if (value - truth[j]).abs() <= steps[j] => {}
+                _ => bad.push(format!("forced {forced} {} {:?} vs {} step {}: {line} | {note}",
+                    ["volume", "area"][j], got[j], truth[j], steps[j])),
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

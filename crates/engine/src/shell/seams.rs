@@ -156,6 +156,65 @@ fn closure_belongs_to_the_triangles() {
     assert!(bad.is_empty(), "mesh, scale, wrong orders: {bad:?}");
 }
 
+// N-473. A triangle whose corners meet at one position is not on the display: closure is
+// asked of the triangles the display keeps. Review BU's weld probes still fail with one
+// added, and a closed skin with one added stays closed.
+#[test]
+fn closure_is_asked_of_the_kept_triangles() {
+    let mut bad = vec![];
+    for k in [0.01, 1., 100., 1000., 4000.] {
+        let r = k * 5e-9;
+        for (name, expected) in [
+            ("closed", true),
+            ("T", true),
+            ("missing triangle", false),
+            ("gapped T", false),
+            ("reversed face", false),
+            ("fin", false),
+            ("open third sheet", false),
+            ("duplicate", false),
+        ] {
+            let mut m = tetra(k);
+            match name {
+                "missing triangle" => { m.triangles.pop(); }
+                "T" | "gapped T" => {
+                    let gap = if name == "T" { 0. } else { 1.1 * r };
+                    m.vertices.push(dvec3(0., gap, 0.5 * k));
+                    m.triangles[0] = [0, 2, 4];
+                    m.triangles.push([4, 2, 1]);
+                }
+                "reversed face" => m.triangles[0].swap(1, 2),
+                "fin" => {
+                    m.vertices.push(dvec3(-k, 0., 0.));
+                    m.triangles.push([0, 1, 4]);
+                }
+                "open third sheet" => {
+                    m.vertices.extend([dvec3(-k, 0., 0.), dvec3(0., -k, 0.)]);
+                    m.triangles.extend([[0, 4, 1], [0, 1, 5], [1, 4, 5], [0, 5, 4]]);
+                    m.vertices.extend([dvec3(-k, 2. * k, 0.), dvec3(-2. * k, k, 0.)]);
+                    m.triangles.extend([[0, 6, 1], [0, 1, 7], [1, 6, 7]]);
+                }
+                "duplicate" => m.triangles.push(m.triangles[0]),
+                _ => {}
+            }
+            if closed(&m) != expected {
+                bad.push(format!("{name} at {k}: closed {}", !expected));
+            }
+            // A collapsed triangle, as the Boolean returned at flat_3K500100T0.05 ([65, 82, 65]),
+            // by index and by a second index at the same position.
+            let mut collapsed = m.clone();
+            collapsed.triangles.insert(1, [1, 2, 1]);
+            let twin = collapsed.vertices.len() as u32;
+            collapsed.vertices.push(collapsed.vertices[3]);
+            collapsed.triangles.push([3, 0, twin]);
+            if closed(&collapsed) != expected {
+                bad.push(format!("{name} with collapsed triangles at {k}: closed {}", !expected));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 #[test]
 fn wall_range_includes_both_endpoints() {
     let block = Solid::Box { size: [300000.; 3] };
