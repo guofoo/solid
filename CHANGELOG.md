@@ -468,6 +468,30 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
+**A tapered straight-sided Loft's flat walls are exact planes** (`shellexact1`, decision N-446)
+
+A Shell on a tapered straight-sided Loft wrote its volume one to four units low in the
+third decimal place and its area high: the double-size flat Loft shelled to 4 mm with the
+top open wrote 40096.756 mm³ and 20765.723 mm² against 40096.758 and 20765.723 by hand
+(40096.7575 and 20765.7228), because the Loft kept its flat side walls as bilinear splines
+whose inner Shell corner trims bowed up to 3.1 × 10⁻⁶ mm off the straight edges. A Cut,
+Chamfer or Fillet across such a wall had the same drift. The Loft now puts every flat face
+onto its exact plane (on a copy, keeping the Loft intact if any face does not go), so the
+double-size Shell writes 40096.758 mm³ and 20765.723 mm², its Cut across a wall writes
+82053.333 mm³ and 14212.99 mm², and the Shell draws with 28 triangles instead of 7,264
+(12 instead of 5,236 for the Loft alone). The displayed-digits check also no longer treats
+a flat face as exact unless the kernel holds it as a plane: any non-plane flat face still
+seen by a later operation counts its area and the measured gap between its UV trim curves
+and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
+
+**Still open** (`shellexact1`)
+
+- A Shell of a tapered rectangular Loft with only the bottom face open, or both top and
+  bottom open, is still refused by the exact offsetter ("the exact kernel could not offset
+  the shell walls inward by 4 mm") and falls back to triangles.
+- A flat face kept as a non-plane surface by some other operation (not a Loft) is held
+  honest by coarsening its displayed digits rather than promoted onto a plane.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
