@@ -1,0 +1,4 @@
+force	part	torus	box	part_again	all_after_exact
+None	truth: Ok(exact vol=59996.130435 faces=47 edges=94)	Ok(exact vol=222066.099025 faces=1 edges=0)	Ok(exact vol=6000.000000 faces=6 edges=12)	Ok(exact vol=59996.130435 faces=47 edges=94)	true
+Some((1, false))	timeout: Ok(approx reason="the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" given_up=true vol=59996.977952)	Ok(exact vol=222066.099025 faces=1 edges=0)	Ok(exact vol=6000.000000 faces=6 edges=12)	Ok(exact vol=59996.130435 faces=47 edges=94)	true
+Some((1, true))	timeout: Ok(approx reason="the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" given_up=true vol=59996.977952)	Ok(exact vol=222066.099025 faces=1 edges=0)	Ok(exact vol=6000.000000 faces=6 edges=12)	Ok(exact vol=59996.130435 faces=47 edges=94)	true
