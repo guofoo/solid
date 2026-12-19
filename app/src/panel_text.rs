@@ -414,12 +414,12 @@ impl App {
 
     /// The exit now owns the edit. A later keystroke, even on the
     /// same binding while the first one solves, starts a fresh edit.
-    /// Law U (b): the exit ends the visit and empties the field's history, also when the focus
-    /// stays (Save, Cmd+S); nothing typed before it can be brought back to be written again.
+    /// Law U (b): the exit empties the field's history, also when the focus stays (Save,
+    /// Cmd+S, where the door sees no new visit); nothing typed before it can be brought back to
+    /// be written again.
     pub(crate) fn end_panel_input(&self, cx: &mut Cx, key: LiveId) {
         if let Some(value) = self.s.panel_text.texts.get(&key) { value.edited.set(false); }
         break_history(cx, &self.ui.text_input(cx, &[key]));
-        if self.s.panel_text.visit.get() == Some(key) { self.s.panel_text.visit.set(None); }
     }
 
     pub(crate) fn start_field_edit(
