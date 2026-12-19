@@ -243,6 +243,15 @@ fn a_point_and_a_repeat_can_both_name_a_drill_floor() {
     assert!(slots.iter().any(|&(item, _)| item == holes), "{slots:?}");
     assert_eq!(name.fixed_to, [mirror]);
     let root = square(&mut doc, mirror, [20., -15., 12.], 1., 2.);
+    let damaged = doc.to_json().replace(
+        &format!(r#""fixed_to":[{mirror}]"#),
+        &format!(r#""fixed_to":[{holes}, {mirror}]"#),
+    );
+    let recovered = Document::from_json(&damaged).unwrap();
+    assert_eq!(
+        recovered.open_notes(),
+        ["Sketch 3 uses its saved plane because its face name could not be read"]
+    );
     assert!(doc.set_mirror(mirror, Plane3::Yz, 1., true));
     material(
         &doc,
@@ -352,4 +361,255 @@ fn the_hole_anchor_uses_the_resolved_face_mirror() {
         -2. * PI,
         [23., -15., 19.],
     );
+}
+
+fn attach(doc: &mut Document, body: ItemId, sketch: ItemId, at: P3) {
+    let m = mesh(doc, body);
+    let i = m.face_at(at, [0., 0., 1.]).unwrap();
+    let (name, grid, plane) = m.sketch_support(i as usize).unwrap();
+    let frame = m.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    doc.attach_sketch(
+        sketch,
+        body,
+        name,
+        grid,
+        plane,
+        (frame.position, frame.rotation),
+    )
+    .unwrap();
+}
+
+#[test]
+fn removing_the_last_copy_reference_restores_the_old_file_bytes() {
+    let old = include_str!("copy_frames/boss-keep-true.solid");
+    let mut control = Document::from_json(old).unwrap();
+    let mut updated = Document::from_json(old).unwrap();
+    attach(&mut updated, 6, 7, [20., -15., 20.]);
+    assert!(updated.to_json().contains(r#""version": 46,"#));
+    for doc in [&mut control, &mut updated] {
+        attach(doc, 6, 7, [-20., -15., 20.]);
+    }
+    let bytes = updated.to_json();
+    assert!(bytes.contains(r#""version": 16,"#) && !bytes.contains("fixed_to"));
+    assert_eq!(bytes, control.to_json());
+
+    // A new Hole on the copy versus a hole made without a captured name.
+    // Delete the Hole on both sides so next_id and the surviving tree agree.
+    let (mut seed, b) = boss();
+    let r = seed
+        .mirror_with_mode(b, Plane3::Yz, 0., true, false)
+        .unwrap();
+    let make = |named| {
+        let mut d = Document::from_json(&seed.to_json()).unwrap();
+        let m = mesh(&d, r);
+        let at = solid_engine::FacePick {
+            point: [20., -15., 20.],
+            normal: [0., 0., 1.],
+        };
+        let f = m.face_at(at.point, at.normal).unwrap();
+        let h = d.hole(r, 2., Some(2.), at).unwrap();
+        if named {
+            let (_, n) = m
+                .anchored_hole_entry(m.face_name(f as usize).unwrap(), at)
+                .unwrap();
+            d.set_pick_names(h, vec![Some(n)]);
+            assert!(d.to_json().contains(r#""version": 46,"#));
+        }
+        assert!(d.release(h));
+        d.to_json()
+    };
+    let bytes = make(true);
+    assert_eq!(bytes, make(false));
+    assert!(!bytes.contains("fixed_to") && bytes.contains(r#""version": 16,"#));
+}
+
+#[test]
+fn damaged_copy_marks_report_an_unreadable_name() {
+    use solid_model::{PlaneFace, PlaneSupport, ReferencePlane};
+    let (mut seed, b) = boss();
+    let inner = seed
+        .pattern(
+            b,
+            PatternKind::Linear {
+                axis: Axis::X,
+                spacing: 15.,
+                count: 2,
+            },
+        )
+        .unwrap();
+    let outer = seed
+        .mirror_with_mode(inner, Plane3::Yz, 10., true, false)
+        .unwrap();
+    let p = [25., -15., 20.];
+    let m = mesh(&seed, outer);
+    let face = m.face_at(p, [0., 0., 1.]).unwrap() as usize;
+    let mark = format!(r#""fixed_to":[{inner}, {outer}]"#);
+    for row in ["Sketch", "Hole", "Plane"] {
+        let mut doc = Document::from_json(&seed.to_json()).unwrap();
+        let (n, grid, plane) = m.sketch_support(face).unwrap();
+        let root = match row {
+            "Sketch" => square(&mut doc, outer, p, 1., 2.),
+            "Hole" => {
+                let at = solid_engine::FacePick {
+                    point: p,
+                    normal: [0., 0., 1.],
+                };
+                let (_, name) = m
+                    .anchored_hole_entry(m.face_name(face).unwrap(), at)
+                    .unwrap();
+                let h = doc.hole(outer, 2., Some(2.), at).unwrap();
+                doc.set_pick_names(h, vec![Some(name)]);
+                h
+            }
+            _ => doc
+                .add_reference_plane(
+                    ReferencePlane {
+                        support: PlaneSupport::Face(PlaneFace {
+                            target: outer,
+                            grid,
+                            plane,
+                        }),
+                        offset: 3.,
+                    },
+                    vec![n],
+                )
+                .unwrap(),
+        };
+        let text = doc.to_json();
+        assert!(text.contains(&mark));
+        let reversed = text.replace(&mark, &format!(r#""fixed_to":[{outer}, {inner}]"#));
+        let good = Document::from_json(&reversed).unwrap();
+        assert!(good.open_notes().is_empty());
+        assert_eq!(good.to_json(), reversed);
+        for bad in [
+            "[6]", "[7]", "[1,6,7]", "[]", "[1]", "[999]", "[6,6]", "[6,7,7]", r#"["6"]"#, "[-1]",
+            "[6.5]", "{}", "null", "v45",
+        ] {
+            let damaged = if bad == "v45" {
+                text.replace(r#""version": 46"#, r#""version": 45"#)
+            } else {
+                text.replace(&mark, &format!(r#""fixed_to":{bad}"#))
+            };
+            let result = Document::from_json(&damaged);
+            if row == "Plane" {
+                let refusal = format!(
+                    "This Solid document is damaged: item {root} needs a name for each of its plane faces."
+                );
+                assert_eq!(result.err(), Some(refusal), "{bad}");
+            } else {
+                let opened = result.unwrap();
+                let notice = if row == "Sketch" {
+                    "Sketch 3 uses its saved plane because its face name could not be read"
+                } else {
+                    "Hole 1 uses its stored point for a pick whose name could not be read"
+                };
+                assert_eq!(opened.open_notes(), [notice], "{row} {bad}");
+                assert!(!opened.to_json().contains("fixed_to"));
+                if row == "Sketch" {
+                    material(&opened, outer, root, 104002., 2., [25., -15., 21.])
+                } else {
+                    material(
+                        &opened,
+                        outer,
+                        root,
+                        104000. - 2. * PI,
+                        -2. * PI,
+                        [25., -15., 19.],
+                    )
+                }
+            }
+        }
+    }
+}
+
+// Exercise a repeat beneath a later feature. Resolution lowers SketchHoles
+// to Holes and ExtrudeUntil to Boolean before the final mesh is named.
+#[test]
+fn the_copy_grid_reaches_through_later_features() {
+    let (mut seed, b) = boss();
+    let mirror = seed
+        .mirror_with_mode(b, Plane3::Yz, 0., true, false)
+        .unwrap();
+    for kind in [
+        "Hole",
+        "SketchHoles",
+        "ExtrudeUntil",
+        "Chamfer",
+        "Fillet",
+        "Shell",
+    ] {
+        let mut doc = Document::from_json(&seed.to_json()).unwrap();
+        let body = match kind {
+            "Hole" => doc
+                .hole(
+                    mirror,
+                    3.,
+                    Some(3.),
+                    solid_engine::FacePick {
+                        point: [0., 25., 10.],
+                        normal: [0., 0., 1.],
+                    },
+                )
+                .unwrap(),
+            "SketchHoles" => {
+                let s = doc
+                    .add_sketch_placed(Plane::Xy, [0., 0., 10.], [0.; 3])
+                    .unwrap();
+                for x in [0., 10.] {
+                    doc.sketch_add_point(s, [x, 25.], &[]).unwrap();
+                }
+                doc.hole_at_sketch_points(mirror, s, Default::default(), 3., Some(3.))
+                    .unwrap()
+            }
+            "ExtrudeUntil" => {
+                let s = doc
+                    .add_sketch_placed(Plane::Xy, [0., 0., 10.], [0.; 3])
+                    .unwrap();
+                doc.try_sketch_add(
+                    s,
+                    Outline::Rect {
+                        center: [0., 25.],
+                        size: [4.; 2],
+                    },
+                )
+                .unwrap();
+                let cut = doc
+                    .extrude_on_body(CombineMode::Cut, mirror, s, -3.)
+                    .unwrap()
+                    .0;
+                doc.set_extrusion_end(cut, solid_model::ExtrusionEnd::ThroughAll, None)
+                    .unwrap();
+                cut
+            }
+            "Chamfer" => doc.chamfer(mirror, 1., vec![[50., 50., 5.]]).unwrap(),
+            "Fillet" => doc.fillet(mirror, 1., vec![[50., 50., 5.]]).unwrap(),
+            "Shell" => doc
+                .shell(
+                    mirror,
+                    2.5,
+                    Some(solid_engine::FacePick {
+                        point: [0.; 3],
+                        normal: [0., 0., -1.],
+                    }),
+                )
+                .unwrap(),
+            _ => unreachable!(),
+        };
+        let expected = match kind {
+            "Hole" => 101000. - 6.75 * PI,
+            "SketchHoles" => 101000. - 13.5 * PI,
+            "ExtrudeUntil" => 101000. - 160.,
+            "Chamfer" => 101000. - 5.,
+            "Fillet" => 101000. - 10. * (1. - PI / 4.),
+            "Shell" => 101000. - 95. * 95. * 7.5 - 5. * 5. * 10.,
+            _ => unreachable!(),
+        };
+        let root = square(&mut doc, body, [20., -15., 20.], 1., 2.);
+        assert!(
+            doc.to_json().contains("fixed_to"),
+            "{kind} lost the repeat path"
+        );
+        assert!(doc.set_mirror(mirror, Plane3::Yz, 1., false));
+        material(&doc, body, root, expected + 2., 2., [22., -15., 21.]);
+    }
 }
