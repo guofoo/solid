@@ -1187,3 +1187,210 @@ fn returning_trim_extrusion_from_probe_a_is_not_exact() {
         }
     }
 }
+
+#[test]
+fn fillet_tangent_chain_chamfer_under_at_and_over_radius_through_engine() {
+    // Decision N-511 (Law C (d1)): Box [0,20]^3 with Fillet R on (10, 0, 20) and Chamfer
+    // picked at (20, 10, 20) through `MeshEngine` (expanded to its 3-edge tangent chain:
+    // straight + fillet arc + straight). At Size == R the arc's flat-side rail shrinks to a
+    // vertex; it must be measured (`chamfer_unmeasured == 0`) and stay exact at hand volume.
+    let pi = std::f64::consts::PI;
+    let cube = || Solid::Placed {
+        solid: Box::new(Solid::Box { size: [20.0, 20.0, 20.0] }),
+        position: [10.0, 10.0, 10.0],
+        rotation: [0.0; 3],
+    };
+    let mut eng = MeshEngine::new();
+
+    let cases: &[(f64, &[f64])] = &[
+        (1.0, &[0.5, 1.0, 1.5]),
+        (2.0, &[1.0, 2.0, 3.0]),
+        (3.0, &[1.0, 2.0, 3.0, 4.0]),
+        (5.0, &[2.0, 3.0, 5.0, 6.0]),
+    ];
+    for &(r, sizes) in cases {
+        let fil = Solid::Fillet { solid: Box::new(cube()), radius: r, edges: vec![[10.0, 0.0, 20.0]] };
+        let v_fil = 8000.0 - 20.0 * r * r * (1.0 - 0.25 * pi);
+        for &s in sizes {
+            let ch = Solid::Chamfer {
+                solid: Box::new(fil.clone()),
+                size: s,
+                edges: vec![[20.0, 10.0, 20.0]],
+            };
+            let built = eng.build_within(&ch, hang()).unwrap_or_else(|e| panic!("R={r} S={s}: {e}"));
+            if s > r {
+                assert!(!built.exact, "R={r} S={s} (over R): must not be exact");
+                let reason = built.approximation_reason().unwrap_or("");
+                assert!(
+                    reason.contains("does not fit"),
+                    "R={r} S={s} (over R): expected fit refusal, got {reason:?}"
+                );
+            } else if (r - 2.0).abs() < 1e-9 && (s - 2.0).abs() < 1e-9 {
+                // On main, R=2 S=2 passes ops::chamfer and fails the engine's triangle check.
+                assert!(!built.exact, "R=2 S=2 matches main triangle check fallback");
+                let reason = built.approximation_reason().unwrap_or("");
+                assert!(
+                    !reason.contains(RAIL_SIZE_REASON) && !reason.contains(CURVED_FACE_REASON),
+                    "R=2 S=2 must not be refused by chamfer rail measure, got {reason:?}"
+                );
+            } else {
+                let hand = v_fil - s * s * (20.0 - r) - 0.25 * pi * (r * s * s - s * s * s / 3.0);
+                assert!(
+                    built.exact,
+                    "R={r} S={s}: must stay exact (got {:?})",
+                    built.approximation_reason()
+                );
+                assert_eq!(
+                    built.chamfer_unmeasured, 0,
+                    "R={r} S={s}: shrunk-vertex arc rail must be measured (unmeasured=0)"
+                );
+                assert!(
+                    (built.volume - hand).abs() < 1e-6,
+                    "R={r} S={s}: vol={:.9}, hand={hand:.9}",
+                    built.volume
+                );
+            }
+        }
+    }
+
+    // Two parallel Fillets R=3 -> 5-edge tangent chain at Size = 3, plus both-sides 6-edge pick,
+    // plus Pattern and Mirror over fil3_3.
+    let fil2 = Solid::Fillet {
+        solid: Box::new(cube()),
+        radius: 3.0,
+        edges: vec![[10.0, 0.0, 20.0], [10.0, 20.0, 20.0]],
+    };
+    let ch5 = Solid::Chamfer { solid: Box::new(fil2), size: 3.0, edges: vec![[20.0, 10.0, 20.0]] };
+    let m5 = eng.build_within(&ch5, hang()).unwrap();
+    let hand5 = (8000.0 - 40.0 * 9.0 * (1.0 - 0.25 * pi)) - 0.5 * 9.0 * (14.0 + 34.0) - 0.5 * pi * 18.0;
+    assert!(m5.exact && m5.chamfer_unmeasured == 0, "5-edge chain: exact={} unm={}", m5.exact, m5.chamfer_unmeasured);
+    assert!((m5.volume - hand5).abs() < 1e-6, "5-edge chain vol={:.9}, hand={hand5:.9}", m5.volume);
+
+    let fil3 = Solid::Fillet { solid: Box::new(cube()), radius: 3.0, edges: vec![[10.0, 0.0, 20.0]] };
+    let ch_fil3 = Solid::Chamfer { solid: Box::new(fil3.clone()), size: 3.0, edges: vec![[20.0, 10.0, 20.0]] };
+    let hand_fil3 = 7667.0 + 40.5 * pi;
+    let pat = Solid::Pattern {
+        solid: Box::new(ch_fil3.clone()),
+        step: PatternStep::Linear([30.0, 0.0, 0.0]),
+        count: 2,
+    };
+    let m_pat = eng.build_within(&pat, hang()).unwrap();
+    assert!(m_pat.exact && m_pat.chamfer_unmeasured == 0);
+    assert!((m_pat.volume - 2.0 * hand_fil3).abs() < 1e-6);
+
+    let mir = Solid::Mirror { solid: Box::new(ch_fil3), plane: Plane3::Yz, offset: -5.0, keep: true };
+    let m_mir = eng.build_within(&mir, hang()).unwrap();
+    assert!(m_mir.exact && m_mir.chamfer_unmeasured == 0);
+    assert!((m_mir.volume - 2.0 * hand_fil3).abs() < 1e-6);
+}
+
+#[test]
+fn split_edge_and_consumed_face_chamfers_stay_exact_through_engine() {
+    // Decision N-511 (Law C (d2) and (d3)):
+    // (d2) Picking one segment of a vertex-split edge through `MeshEngine` expands to BOTH
+    //      collinear pieces; `blend` merges them into one bevel, which must be measured as one
+    //      (`chamfer_unmeasured == 0`) and stay exact at hand volume.
+    // (d3) When Size == face_width consumes an adjacent face, the missing rail stands
+    //      unmeasured (`chamfer_unmeasured == 1`) without refusing the exact Chamfer.
+    let pi = std::f64::consts::PI;
+    let extrude_xy = |pts: &[[f64; 2]], h: f64| {
+        let start = pts[0];
+        let mut segs: Vec<Segment> = pts[1..].iter().map(|&to| Segment::Line { to }).collect();
+        segs.push(Segment::Line { to: start });
+        Solid::Extrude {
+            profile: Profile { outlines: vec![Outline::Path { start, segments: segs }] },
+            plane: Plane::Xy,
+            height: h,
+            both: false,
+        }
+    };
+    let mut eng = MeshEngine::new();
+
+    // (d2) Symmetric split at x = 10 (Sizes 1, 2, 5) and split + back edge
+    let split_sym = extrude_xy(&[[0.0, 0.0], [10.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]], 20.0);
+    for &s in &[1.0_f64, 2.0, 5.0] {
+        let ch = Solid::Chamfer { solid: Box::new(split_sym.clone()), size: s, edges: vec![[5.0, 0.0, 20.0]] };
+        let m = eng.build_within(&ch, hang()).unwrap();
+        let hand = 8000.0 - 10.0 * s * s;
+        assert!(m.exact, "split_sym s={s}: {:?}", m.approximation_reason());
+        assert_eq!(m.chamfer_unmeasured, 0, "split_sym s={s}: merged bevel must be measured (unmeasured=0)");
+        assert!((m.volume - hand).abs() < 1e-6, "split_sym s={s}: vol={:.9}, hand={hand:.9}", m.volume);
+    }
+    {
+        let ch = Solid::Chamfer {
+            solid: Box::new(split_sym),
+            size: 2.0,
+            edges: vec![[5.0, 0.0, 20.0], [10.0, 20.0, 20.0]],
+        };
+        let m = eng.build_within(&ch, hang()).unwrap();
+        assert!(m.exact && m.chamfer_unmeasured == 0);
+        assert!((m.volume - 7920.0).abs() < 1e-6);
+    }
+
+    // (d2) Asymmetric split at x = 2
+    let split_asym = extrude_xy(&[[0.0, 0.0], [2.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]], 20.0);
+    let ch_asym = Solid::Chamfer { solid: Box::new(split_asym), size: 2.0, edges: vec![[1.0, 0.0, 20.0]] };
+    let m_asym = eng.build_within(&ch_asym, hang()).unwrap();
+    assert!(m_asym.exact, "split_asym: {:?}", m_asym.approximation_reason());
+    assert_eq!(m_asym.chamfer_unmeasured, 0, "split_asym: merged bevel must be measured (unmeasured=0)");
+    assert!((m_asym.volume - 7960.0).abs() < 1e-6);
+
+    // (d3) Consumed-face exact cases at Size == face_width
+    let thin = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [20.0, 4.0, 20.0] }),
+        position: [10.0, 2.0, 10.0],
+        rotation: [0.0; 3],
+    };
+    let m_thin = eng
+        .build_within(&Solid::Chamfer { solid: Box::new(thin), size: 4.0, edges: vec![[10.0, 0.0, 20.0]] }, hang())
+        .unwrap();
+    assert!(m_thin.exact, "thin_box_w4_s4: {:?}", m_thin.approximation_reason());
+    assert_eq!(m_thin.chamfer_unmeasured, 1, "thin_box_w4_s4: consumed face must count unmeasured=1");
+    assert!((m_thin.volume - 1440.0).abs() < 1e-6);
+
+    let l_stock = extrude_xy(
+        &[[0.0, 0.0], [20.0, 0.0], [20.0, 10.0], [10.0, 10.0], [10.0, 20.0], [0.0, 20.0]],
+        20.0,
+    );
+    let m_l = eng
+        .build_within(&Solid::Chamfer { solid: Box::new(l_stock), size: 10.0, edges: vec![[10.0, 10.0, 10.0]] }, hang())
+        .unwrap();
+    assert!(m_l.exact, "L_concave_s10: {:?}", m_l.approximation_reason());
+    assert_eq!(m_l.chamfer_unmeasured, 1, "L_concave_s10: consumed faces must count unmeasured=1");
+    assert!((m_l.volume - 7000.0).abs() < 1e-6);
+
+    let thin_cyl = Solid::Cylinder { radius: 10.0, top_radius: 10.0, height: 3.0 };
+    let m_cyl = eng
+        .build_within(&Solid::Chamfer { solid: Box::new(thin_cyl), size: 3.0, edges: vec![[10.0, 1.5, 0.0]] }, hang())
+        .unwrap();
+    assert!(m_cyl.exact, "cyl_thin_h3_s3: {:?}", m_cyl.approximation_reason());
+    assert_eq!(m_cyl.chamfer_unmeasured, 1, "cyl_thin_h3_s3: consumed wall must count unmeasured=1");
+    assert!((m_cyl.volume - 219.0 * pi).abs() < 1e-6);
+}
+
+#[test]
+fn mixed_good_and_bad_edges_in_one_feature_still_refuse_through_engine() {
+    // Decision N-511: two good circular rims + one bad axial edge on a cut cylinder in one
+    // feature must still be refused by positive curved-face evidence on the bad edge.
+    let cyl = Solid::Cylinder { radius: 20.0, top_radius: 20.0, height: 40.0 };
+    let cutter = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [160.0, 100.0, 160.0] }),
+        position: [90.0, 0.0, 0.0],
+        rotation: [0.0; 3],
+    };
+    let shaft = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(cyl), tools: vec![cutter] };
+    let z_edge = 300.0_f64.sqrt();
+    let ch = Solid::Chamfer {
+        solid: Box::new(shaft),
+        size: 2.0,
+        edges: vec![[10.0, 0.0, z_edge], [-20.0, 20.0, 0.0], [-20.0, -20.0, 0.0]],
+    };
+    let mut eng = MeshEngine::new();
+    let built = eng.build_within(&ch, hang()).unwrap();
+    assert!(!built.exact, "good rims + bad axial edge must NOT be exact");
+    let reason = built.approximation_reason().unwrap_or("");
+    assert!(
+        reason.contains(CURVED_FACE_REASON),
+        "expected curved-face refusal, got {reason:?}"
+    );
+}

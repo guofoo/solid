@@ -361,6 +361,7 @@ impl Exact {
         if !named_faces.is_empty() {
             mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
         }
+        mesh.chamfer_unmeasured = properties.chamfer_unmeasured;
         mesh.fitted = crate::digits::fitted_trims(
             &properties.edges,
             &properties.faces,
