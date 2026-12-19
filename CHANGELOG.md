@@ -625,6 +625,11 @@ and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
   the shell walls inward by 4 mm") and falls back to triangles.
 - A flat face kept as a non-plane surface by some other operation (not a Loft) is held
   honest by coarsening its displayed digits rather than promoted onto a plane.
+- The gap between such a face's trim curves and its edges is measured at samples along
+  the edge. A trim that strays between two samples can be counted smaller than it is:
+  three trims built by hand in review were counted at 5 × 10⁻⁶ mm where the gap is
+  9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
+  N-491).
 
 ## v0.34.5: repairs (2026-12-14)
 
