@@ -631,6 +631,20 @@ and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
   9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
   N-491).
 
+**Sketches, Holes and Planes on copies** (decision N-510)
+
+Put a sketch, Hole or Plane on a mirrored copy and it stays there when you
+tick or untick Keep original. Move the mirror plane or edit a pattern and
+the new row travels with the copy you picked. A file with one of these new
+references needs a version of Solid that reads file version 46.
+
+**Still open**
+
+- A row placed on a copy in an earlier version still opens where that version
+  drew it. It can jump when you change Keep original or stay behind when you
+  edit the repeat. Pick its face again in this version before changing the
+  repeat to make the row follow its copy.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
