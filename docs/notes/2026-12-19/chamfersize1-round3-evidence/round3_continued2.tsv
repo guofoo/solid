@@ -1,0 +1,25 @@
+case	hand_V	1540_exact	1540_V	head_exact	head_V	fix_exact	fix_V	fix_dV	fix_max_rail_err	fix_max_mid_gap	note
+notch_w6_long_same_2_2	15716.000000	true	15716.000000	true	15716.000000	true	15716.000000	-1.818989e-12	0.000e+00	0.000e+00	group_a
+notch_w6_long_diff_2_3	15673.500000	true	15673.500000	true	15673.500000	true	15673.500000	+0.000000e0	0.000e+00	0.000e+00	group_a
+notch_w2_long_same_2_2	15852.000000	true	15852.000000	true	15852.000000	true	15852.000000	-1.818989e-12	3.997e-15	3.553e-15	group_a
+notch_w2_long_diff_2_3	15804.500000	true	15804.500000	true	15804.500000	true	15804.500000	-1.818989e-12	3.997e-15	3.553e-15	group_a
+notch_w2_short2_same_2_2	9882.000000	true	9882.000000	false	9882.000000	true	9882.000000	+0.000000e0	0.000e+00	0.000e+00	group_a
+notch_w2_short2_diff_2_3	9872.000000	true	9872.000000	true	9872.000000	true	9872.000000	+0.000000e0	0.000e+00	0.000e+00	group_a
+notch_w2_short2_diff_2_1	9888.000000	true	9888.000000	true	9888.000000	true	9888.000000	-1.818989e-12	0.000e+00	0.000e+00	group_a
+notch_w1_short_same_2_2	4742.000000	true	4742.000000	false	4742.000000	true	4742.000000	+9.094947e-13	0.000e+00	0.000e+00	group_a
+notch_w1_short_diff_2_3	4728.250000	true	4728.250000	true	4728.250000	true	4728.250000	+0.000000e0	3.997e-15	3.553e-15	group_a
+notch_w1_short_diff_2_1	4750.250000	true	4750.250000	true	4750.250000	true	4750.250000	-9.094947e-13	7.105e-15	3.553e-15	group_a
+b1_split_no_notch_same_2_2	7960.000000	true	7960.000000	true	7960.000000	true	7960.000000	+9.094947e-13	1.110e-15	0.000e+00	ch1_propagated_across_vertex;faces_init=7;bevels_after_1=1;v1=7960.000000
+b2_notch_narrow_w0.5_long_s2	7943.000000	true	7943.000000	true	7943.000000	true	7943.000000	+0.000000e0	0.000e+00	0.000e+00	notch_w<size
+b2_notch_narrow_w0.5_short_s2	3963.000000	true	3963.000000	false	3963.000000	true	3963.000000	+0.000000e0	3.997e-15	3.553e-15	notch_w<size
+b3_three_collinear_pieces_s2	7892.000000	true	7892.000000	false	7904.000000	true	7892.000000	-9.094947e-13	0.000e+00	0.000e+00	3_features
+b4_corner_ortho_same_2_2	7922.666667	true	7922.666667	true	7922.666667	true	7922.666667	-9.094947e-13	3.997e-15	3.553e-15	ortho_corner
+b4_corner_ortho_diff_2_3	7874.666667	true	7874.666667	true	7874.666667	true	7874.666667	+0.000000e0	0.000e+00	0.000e+00	ortho_corner
+b5a_circular_rim_2arc_noslot_s2	6165.899181	false	6283.185377	false	6283.185377	false	6283.185377	+1.172862e2	-	-	the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge) (e2_len=1;faces_end=4)
+b5b_circular_rim_slotted_two_halves_s2	6049.951131	true	6049.950356	true	6049.950356	true	6049.950356	-7.755222e-4	1.110e-14	2.463e-14	v_pre_err=+5.610e-5;dv1=56.642484;half_rem=56.642097
+b5c_circular_rim_R3_slotted_halves_s1.5	514.249042	true	514.249420	true	514.249420	true	514.249420	+3.783194e-4	7.105e-15	1.019e-14	small_slotted_rim
+b5d_circular_rim_R5_adj_quads_s2	1433.778797	true	1433.779333	true	1433.779333	true	1433.779333	+5.355096e-4	7.105e-15	5.617e-15	adj_quads_same_cone
+b6_concave_L_web_w2_s2	3124.000000	true	3124.000000	true	3124.000000	true	3124.000000	+0.000000e0	2.220e-15	0.000e+00	concave_grow
+b6b_concave_L_web_w1_s2	3110.000000	true	3110.000000	false	3110.000000	true	3110.000000	+0.000000e0	2.220e-15	0.000e+00	concave_grow
+b7_chamfer_beside_fillet_w1_s2	4748.278760	true	4748.278759	true	4748.278759	true	4748.278759	-1.652988e-7	0.000e+00	0.000e+00	beside_fillet
+b7b_chamfer_beside_fillet_w2_s2	9903.690260	true	9903.690259	true	9903.690259	true	9903.690259	-1.402894e-6	0.000e+00	0.000e+00	beside_fillet
