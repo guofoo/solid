@@ -1,0 +1,141 @@
+build	route	stock	bend_deg	tool	size	hand_expected	status	exact	closed	mid_dist	ratio	raw_vol	shown_vol	shown_err	msg
+head	app	prism_60deg_bend	60.0000	Chamfer	1e-7	5.000000000e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	1e-7	5.000000000e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Chamfer	1e-6	5.000000000e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	1e-6	5.000000000e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Chamfer	1e-5	5.000000000e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	1e-5	5.000000000e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Chamfer	2e-5	1.000000000e-5	err	-	-	-	-	-	-	-	The 0.00002 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	2e-5	1.000000000e-5	err	-	-	-	-	-	-	-	The 0.00002 mm chamfer did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Chamfer	5e-5	2.500000000e-5	ok	false	true	2.500000000e-5	1.0000	20784.609691	20784.609691	0.000000	
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	5e-5	2.500000000e-5	ok	false	true	2.500000000e-5	1.0000	20784.609691	20784.609691	0.000000	
+head	app	prism_60deg_bend	60.0000	Chamfer	1e-4	5.000000000e-5	ok	false	true	5.000000000e-5	1.0000	20784.609691	20784.609691	0.000000	
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	1e-4	5.000000000e-5	ok	false	true	5.000000000e-5	1.0000	20784.609691	20784.609691	0.000000	
+head	app	prism_60deg_bend	60.0000	Chamfer	1e-3	5.000000000e-4	ok	false	true	5.000000000e-4	1.0000	20784.609682	20784.609683	0.000010	
+head	mesh_only	prism_60deg_bend	60.0000	Chamfer	1e-3	5.000000000e-4	ok	false	true	5.000000000e-4	1.0000	20784.609682	20784.609683	0.000010	
+head	app	prism_60deg_bend	60.0000	Fillet	1e-7	1.547005384e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	1e-7	1.547005384e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Fillet	1e-6	1.547005384e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	1e-6	1.547005384e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Fillet	1e-5	1.547005384e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	1e-5	1.547005384e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Fillet	2e-5	3.094010768e-6	err	-	-	-	-	-	-	-	The 0.00002 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	2e-5	3.094010768e-6	err	-	-	-	-	-	-	-	The 0.00002 mm fillet did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Fillet	5e-5	7.735026919e-6	err	-	-	-	-	-	-	-	The 0.00005 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	5e-5	7.735026919e-6	err	-	-	-	-	-	-	-	The 0.00005 mm fillet did not change one of the selected edges.
+head	app	prism_60deg_bend	60.0000	Fillet	1e-4	1.547005384e-5	ok	false	true	1.555115402e-5	1.0052	20784.609691	20784.609691	0.000000	
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	1e-4	1.547005384e-5	ok	false	true	1.555115402e-5	1.0052	20784.609691	20784.609691	0.000000	
+head	app	prism_60deg_bend	60.0000	Fillet	1e-3	1.547005384e-4	ok	false	true	1.555115402e-4	1.0052	20784.609690	20784.609690	0.000001	
+head	mesh_only	prism_60deg_bend	60.0000	Fillet	1e-3	1.547005384e-4	ok	false	true	1.555115402e-4	1.0052	20784.609690	20784.609690	0.000001	
+head	app	box_90deg_bend	90.0000	Chamfer	1e-7	7.071067812e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	1e-7	7.071067812e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Chamfer	1e-6	7.071067812e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	1e-6	7.071067812e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Chamfer	1e-5	7.071067812e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	1e-5	7.071067812e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Chamfer	2e-5	1.414213562e-5	ok	false	true	1.414213562e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	2e-5	1.414213562e-5	ok	false	true	1.414213562e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	app	box_90deg_bend	90.0000	Chamfer	5e-5	3.535533906e-5	ok	false	true	3.535533906e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	5e-5	3.535533906e-5	ok	false	true	3.535533906e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	app	box_90deg_bend	90.0000	Chamfer	1e-4	7.071067812e-5	ok	false	true	7.071067812e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	1e-4	7.071067812e-5	ok	false	true	7.071067812e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	app	box_90deg_bend	90.0000	Chamfer	1e-3	7.071067812e-4	ok	false	true	7.071067812e-4	1.0000	7999.999990	7999.999990	0.000010	
+head	mesh_only	box_90deg_bend	90.0000	Chamfer	1e-3	7.071067812e-4	ok	false	true	7.071067812e-4	1.0000	7999.999990	7999.999990	0.000010	
+head	app	box_90deg_bend	90.0000	Fillet	1e-7	4.142135624e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Fillet	1e-7	4.142135624e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Fillet	1e-6	4.142135624e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Fillet	1e-6	4.142135624e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Fillet	1e-5	4.142135624e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Fillet	1e-5	4.142135624e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Fillet	2e-5	8.284271247e-6	err	-	-	-	-	-	-	-	The 0.00002 mm fillet did not change one of the selected edges.
+head	mesh_only	box_90deg_bend	90.0000	Fillet	2e-5	8.284271247e-6	err	-	-	-	-	-	-	-	The 0.00002 mm fillet did not change one of the selected edges.
+head	app	box_90deg_bend	90.0000	Fillet	5e-5	2.071067812e-5	ok	false	true	2.071077318e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	mesh_only	box_90deg_bend	90.0000	Fillet	5e-5	2.071067812e-5	ok	false	true	2.071077318e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	app	box_90deg_bend	90.0000	Fillet	1e-4	4.142135624e-5	ok	false	true	4.142154635e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	mesh_only	box_90deg_bend	90.0000	Fillet	1e-4	4.142135624e-5	ok	false	true	4.142154635e-5	1.0000	8000.000000	8000.000000	0.000000	
+head	app	box_90deg_bend	90.0000	Fillet	1e-3	4.142135624e-4	ok	false	true	4.150678040e-4	1.0021	7999.999996	7999.999996	0.000005	
+head	mesh_only	box_90deg_bend	90.0000	Fillet	1e-3	4.142135624e-4	ok	false	true	4.150678040e-4	1.0021	7999.999996	7999.999996	0.000005	
+head	app	prism_120deg_bend	120.0000	Chamfer	1e-7	8.660254038e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	1e-7	8.660254038e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	app	prism_120deg_bend	120.0000	Chamfer	1e-6	8.660254038e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	1e-6	8.660254038e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	app	prism_120deg_bend	120.0000	Chamfer	1e-5	8.660254038e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	1e-5	8.660254038e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	app	prism_120deg_bend	120.0000	Chamfer	2e-5	1.732050808e-5	ok	false	true	1.732050807e-5	1.0000	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	2e-5	1.732050808e-5	ok	false	true	1.732050807e-5	1.0000	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Chamfer	5e-5	4.330127019e-5	ok	false	true	4.330127019e-5	1.0000	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	5e-5	4.330127019e-5	ok	false	true	4.330127019e-5	1.0000	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Chamfer	1e-4	8.660254038e-5	ok	false	true	8.660254038e-5	1.0000	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	1e-4	8.660254038e-5	ok	false	true	8.660254038e-5	1.0000	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Chamfer	1e-3	8.660254038e-4	ok	false	true	8.660254038e-4	1.0000	10392.304837	10392.304837	0.000009	
+head	mesh_only	prism_120deg_bend	120.0000	Chamfer	1e-3	8.660254038e-4	ok	false	true	8.660254038e-4	1.0000	10392.304837	10392.304837	0.000009	
+head	app	prism_120deg_bend	120.0000	Fillet	1e-7	1.000000000e-7	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	1e-7	1.000000000e-7	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	app	prism_120deg_bend	120.0000	Fillet	1e-6	1.000000000e-6	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	1e-6	1.000000000e-6	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	app	prism_120deg_bend	120.0000	Fillet	1e-5	1.000000000e-5	ok	false	true	1.000877171e-5	1.0009	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	1e-5	1.000000000e-5	ok	false	true	1.000877171e-5	1.0009	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Fillet	2e-5	2.000000000e-5	ok	false	true	2.001754340e-5	1.0009	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	2e-5	2.000000000e-5	ok	false	true	2.001754340e-5	1.0009	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Fillet	5e-5	5.000000000e-5	ok	false	true	5.004385854e-5	1.0009	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	5e-5	5.000000000e-5	ok	false	true	5.004385854e-5	1.0009	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Fillet	1e-4	1.000000000e-4	ok	false	true	1.000877171e-4	1.0009	10392.304845	10392.304845	0.000000	
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	1e-4	1.000000000e-4	ok	false	true	1.000877171e-4	1.0009	10392.304845	10392.304845	0.000000	
+head	app	prism_120deg_bend	120.0000	Fillet	1e-3	1.000000000e-3	ok	false	true	1.000877170e-3	1.0009	10392.304832	10392.304832	0.000014	
+head	mesh_only	prism_120deg_bend	120.0000	Fillet	1e-3	1.000000000e-3	ok	false	true	1.000877170e-3	1.0009	10392.304832	10392.304832	0.000014	
+head	app	loft_3sec_cap	101.3099	Chamfer	1e-7	7.733421413e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	1e-7	7.733421413e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	app	loft_3sec_cap	101.3099	Chamfer	1e-6	7.733421413e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	1e-6	7.733421413e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	app	loft_3sec_cap	101.3099	Chamfer	1e-5	7.733421413e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	1e-5	7.733421413e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	app	loft_3sec_cap	101.3099	Chamfer	2e-5	1.546684283e-5	ok	false	true	1.546684283e-5	1.0000	6506.666667	5864.190650	642.476017	
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	2e-5	1.546684283e-5	ok	false	true	1.546684283e-5	1.0000	6506.666667	5864.190650	642.476017	
+head	app	loft_3sec_cap	101.3099	Chamfer	5e-5	3.866710707e-5	ok	false	true	3.866710707e-5	1.0000	6506.666667	5864.191356	642.475311	
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	5e-5	3.866710707e-5	ok	false	true	3.866710707e-5	1.0000	6506.666667	5864.191356	642.475311	
+head	app	loft_3sec_cap	101.3099	Chamfer	1e-4	7.733421413e-5	ok	false	true	7.733421413e-5	1.0000	6506.666667	5955.974459	550.692208	
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	1e-4	7.733421413e-5	ok	false	true	7.733421413e-5	1.0000	6506.666667	5955.974459	550.692208	
+head	app	loft_3sec_cap	101.3099	Chamfer	1e-3	7.733421413e-4	ok	false	true	7.733421413e-4	1.0000	6506.666657	5955.991548	550.675118	
+head	mesh_only	loft_3sec_cap	101.3099	Chamfer	1e-3	7.733421413e-4	ok	false	true	7.733421413e-4	1.0000	6506.666657	5955.991548	550.675118	
+head	app	loft_3sec_cap	101.3099	Fillet	1e-7	5.773146677e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	1e-7	5.773146677e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_cap	101.3099	Fillet	1e-6	5.773146677e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	1e-6	5.773146677e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_cap	101.3099	Fillet	1e-5	5.773146677e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	1e-5	5.773146677e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_cap	101.3099	Fillet	2e-5	1.154629335e-5	ok	false	true	1.156401470e-5	1.0015	6506.666667	6038.523647	654.862735	
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	2e-5	1.154629335e-5	ok	false	true	1.156401470e-5	1.0015	6506.666667	6038.523647	654.862735	
+head	app	loft_3sec_cap	101.3099	Fillet	5e-5	2.886573339e-5	ok	false	true	2.891003669e-5	1.0015	6506.666667	6038.523894	654.861099	
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	5e-5	2.886573339e-5	ok	false	true	2.891003669e-5	1.0015	6506.666667	6038.523894	654.861099	
+head	app	loft_3sec_cap	101.3099	Fillet	1e-4	5.773146677e-5	ok	false	true	5.782007352e-5	1.0015	6506.666667	5854.960699	838.421978	
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	1e-4	5.773146677e-5	ok	false	true	5.782007352e-5	1.0015	6506.666667	5854.960699	838.421978	
+head	app	loft_3sec_cap	101.3099	Fillet	1e-3	5.773146677e-4	ok	false	true	5.782007337e-4	1.0015	6506.666660	5952.012360	568.290002	
+head	mesh_only	loft_3sec_cap	101.3099	Fillet	1e-3	5.773146677e-4	ok	false	true	5.782007337e-4	1.0015	6506.666660	5952.012360	568.290002	
+head	app	loft_3sec_side	87.7958	Chamfer	1e-7	6.933752453e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	1e-7	6.933752453e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm chamfer did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Chamfer	1e-6	6.933752453e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	1e-6	6.933752453e-7	err	-	-	-	-	-	-	-	The 0.000001 mm chamfer did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Chamfer	1e-5	6.933752453e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	1e-5	6.933752453e-6	err	-	-	-	-	-	-	-	The 0.00001 mm chamfer did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Chamfer	2e-5	1.386750491e-5	ok	false	true	1.386750490e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	2e-5	1.386750491e-5	ok	false	true	1.386750490e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	app	loft_3sec_side	87.7958	Chamfer	5e-5	3.466876226e-5	ok	false	true	3.466876226e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	5e-5	3.466876226e-5	ok	false	true	3.466876226e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	app	loft_3sec_side	87.7958	Chamfer	1e-4	6.933752453e-5	ok	false	true	6.933752453e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	1e-4	6.933752453e-5	ok	false	true	6.933752453e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	app	loft_3sec_side	87.7958	Chamfer	1e-3	6.933752453e-4	ok	false	true	6.933752453e-4	1.0000	5226.666656	5226.666656	0.000010	
+head	mesh_only	loft_3sec_side	87.7958	Chamfer	1e-3	6.933752453e-4	ok	false	true	6.933752453e-4	1.0000	5226.666656	5226.666656	0.000010	
+head	app	loft_3sec_side	87.7958	Fillet	1e-7	3.877773330e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Fillet	1e-7	3.877773330e-8	err	-	-	-	-	-	-	-	The 0.0000001 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Fillet	1e-6	3.877773330e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Fillet	1e-6	3.877773330e-7	err	-	-	-	-	-	-	-	The 0.000001 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Fillet	1e-5	3.877773330e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Fillet	1e-5	3.877773330e-6	err	-	-	-	-	-	-	-	The 0.00001 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Fillet	2e-5	7.755546660e-6	err	-	-	-	-	-	-	-	The 0.00002 mm fillet did not change one of the selected edges.
+head	mesh_only	loft_3sec_side	87.7958	Fillet	2e-5	7.755546660e-6	err	-	-	-	-	-	-	-	The 0.00002 mm fillet did not change one of the selected edges.
+head	app	loft_3sec_side	87.7958	Fillet	5e-5	1.938886665e-5	ok	false	true	1.938899747e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	mesh_only	loft_3sec_side	87.7958	Fillet	5e-5	1.938886665e-5	ok	false	true	1.938899747e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	app	loft_3sec_side	87.7958	Fillet	1e-4	3.877773330e-5	ok	false	true	3.877799502e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	mesh_only	loft_3sec_side	87.7958	Fillet	1e-4	3.877773330e-5	ok	false	true	3.877799502e-5	1.0000	5226.666667	5226.666667	0.000000	
+head	app	loft_3sec_side	87.7958	Fillet	1e-3	3.877773330e-4	ok	false	true	3.877773330e-4	1.0000	5226.666663	5226.666663	0.000004	
+head	mesh_only	loft_3sec_side	87.7958	Fillet	1e-3	3.877773330e-4	ok	false	true	3.877773330e-4	1.0000	5226.666663	5226.666663	0.000004	
