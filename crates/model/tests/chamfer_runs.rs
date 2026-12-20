@@ -630,3 +630,32 @@ fn the_hand_figure_on_square_walls_is_elementary() {
         }
     }
 }
+
+/// Properties says how far a Chamfer built "about" runs on, as `main` said of it built exact
+/// (review CU: "3 edges, 48.054 mm in all"): links 2 and 3 walk the run on the exact stock and
+/// hand it to the part's history as the feature's run, through the engine's own interface.
+#[test]
+fn properties_say_how_far_a_chamfer_built_about_runs_on() {
+    for size in [1., 1.99] {
+        let mut d = Document::new();
+        let loft = LOFT.make(&mut d, &PLACES[0]);
+        let body = d.fillet(loft, RADIUS, vec![[0., 0., LOFT.d0 / 2.]]).unwrap();
+        let stock = built(&d, body).unwrap();
+        let side = (run(LOFT, Fillet::Bottom).pieces[0].1)(0.5).0;
+        let edge = stock.edge_at(side).unwrap();
+        let chamfer = d.chamfer(body, size, vec![stock.edge(edge).unwrap().middle]).unwrap();
+        let root = d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+        let history = d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
+        let edges = d.finish_edges(chamfer).unwrap();
+        let input = history.rows.get(&edges.input).and_then(|r| r.mesh.as_deref());
+        let row = &history.rows[&chamfer];
+        let mesh = row.mesh.as_deref().unwrap_or_else(|| panic!("size {size}: no body ({:?})", row.reason()));
+        let run = mesh.finish_runs.iter().find(|r| r.owner == chamfer).copied();
+        println!("SAID size={size} exact={} reason={:?} run={run:?}", mesh.exact, mesh.approximation_reason());
+        assert!(!mesh.exact, "size {size}: exact");
+        let run = run.unwrap_or_else(|| panic!("size {size}: no run in {:?}", mesh.finish_runs));
+        let said = edges.stored_words(input, solid_model::FinishAnswer::Ran(run));
+        println!("SAID size={size} {said}");
+        assert!(said.ends_with("3 edges, 48.054 mm in all"), "size {size}: {said}");
+    }
+}
