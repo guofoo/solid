@@ -568,6 +568,10 @@ fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
         ("enter_form", "Save gives a form back its last applied texts (set_text empties the history)"),
         ("sync_pattern_fields", "gives the row's fields the pattern's settings"),
         ("complete_sketch_pick", "asks whether Offset waits for a distance"),
+        ("commit_fields", "the panel's door: Size's Return is the open ask's exit, taken as its Value field's (law B); the ask's end empties Size (end_ask)"),
+        ("open_ask", "the ask takes a standing Size as its draft (law B); its end empties Size, and set_text empties Size's history"),
+        ("ask_exit", "law B's one text: Size mirrors Value and Value mirrors Size by set_text, which empties the mirror's history; the exit is the panel door's"),
+        ("clear_size", "the ask's end empties Size; set_text empties its history"),
     ];
     let unheld = ["sketch_size", "feature_pick_value", "feature_pick_count", "conflict_name", "copy_count",
         "copy_spacing", "copy_direction", "copy_second_count", "copy_second_spacing"];
@@ -580,10 +584,28 @@ fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
     door.sort();
     assert_eq!(listed, door, "the fields read here are the door's list but the placement");
     let mut readers = Vec::new();
-    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+    let files: Vec<_> = rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))).collect();
+    // A module declared for tests alone (`#[cfg(test)] mod name;`, as `dimensions::ask_table`
+    // and `dimensions::ask_ends`) is left out with every file under it.
+    let mut test_only = Vec::new();
+    for path in &files {
+        let code = code_alone(&std::fs::read_to_string(path).unwrap());
+        let compact = code.split_whitespace().collect::<Vec<_>>().join(" ");
+        let stem = path.file_stem().unwrap().to_string_lossy().into_owned();
+        let dir = if ["main", "mod", "lib"].contains(&stem.as_str()) { path.parent().unwrap().to_path_buf() } else { path.with_extension("") };
+        for (at, attr) in compact.match_indices("#[cfg(test)] ") {
+            let mut rest = &compact[at + attr.len()..];
+            for vis in ["pub(crate) ", "pub(super) ", "pub "] { rest = rest.strip_prefix(vis).unwrap_or(rest); }
+            let Some(rest) = rest.strip_prefix("mod ") else { continue };
+            let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            if rest[name.len()..].starts_with(';') { test_only.push(dir.join(name)); }
+        }
+    }
+    for path in files {
         let relative = path.strip_prefix(root()).unwrap().to_string_lossy().into_owned();
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         if relative.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
+        if test_only.iter().any(|m| path == m.with_extension("rs") || path.starts_with(m)) { continue; }
         let code = code_alone(&std::fs::read_to_string(&path).unwrap());
         let mut compact = code.split_whitespace().collect::<Vec<_>>().join(" ");
         // A test module written in the file is left out.

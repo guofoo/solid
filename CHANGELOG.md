@@ -221,6 +221,10 @@ Radius of -1 refused, then Cmd+S, shows 2 again).
 
 - Cmd+Z in a field with nothing to undo does nothing. The document’s Undo is
   the toolbar’s, or Cmd+Z outside a field.
+- A new dimension’s value that its ask refuses (0 typed over Length 1’s 10:
+  “Length 1 stays 10 mm”) stays in Value and in Size, selected, but Cmd+Z there
+  does not bring back the text before it: the 0 stays. Escape keeps 10, and
+  nothing refused is written.
 
 **Still open**
 
