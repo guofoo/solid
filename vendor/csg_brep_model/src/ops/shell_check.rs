@@ -133,6 +133,25 @@ impl Carrier {
         }))
     }
 
+    // Exact Euclidean lower bound from `p` to the infinite supporting surface.
+    fn min_distance(self, p: Point3) -> f64 {
+        let d = p - self.origin;
+        match self.kind {
+            SurfaceType::Plane => d.dot(self.axis).abs(),
+            SurfaceType::Sphere { radius } => (d.length() - radius).abs(),
+            SurfaceType::Cone { radius, slope } => {
+                let z = d.dot(self.axis);
+                let r = (d - self.axis * z).length();
+                ((r - (radius + slope * z)) / slope.hypot(1.0)).abs()
+            }
+            SurfaceType::Torus { major, minor } => {
+                let z = d.dot(self.axis);
+                let r = (d - self.axis * z).length();
+                ((r - major).hypot(z) - minor).abs()
+            }
+        }
+    }
+
     // The outer skin keeps its material normal. The cavity skin reverses it.
     fn matches(self, result: Self, wall: f64) -> bool {
         let inner = wall > 0.;
@@ -588,11 +607,123 @@ pub(super) fn verify(
             "the inward offset does not reach the selected shell opening".into(),
         ));
     }
-    Ok(if inner.is_empty() || unverified {
-        why()
-    } else {
-        None
-    })
+    if inner.is_empty() || unverified {
+        return Ok(why());
+    }
+    // Every sample on an inside face must lie at least `t - DIST` from every non-opening
+    // stock face inside that stock face's trim (N-552 / N-567).
+    if let Some(thin) = wall_too_thin(k, source, open, &parents, shell, &inner, t)? {
+        return Ok(Some(thin));
+    }
+    Ok(None)
+}
+
+/// Measure whether any sample of an inside shell face (interior point plus 5 stations
+/// along every edge of every inside face) lies nearer than `t - DIST` to a non-opening
+/// stock face, strictly inside that stock face's trim.
+fn wall_too_thin(
+    k: &Kernel,
+    source: &mut Body,
+    open: &[FaceId],
+    parents: &[(FaceId, Option<Carrier>)],
+    shell: &mut Body,
+    inner: &HashSet<FaceId>,
+    t: f64,
+) -> Result<Option<String>, BrepError> {
+    let mut samples: Vec<Point3> = Vec::new();
+    let mut push_unique = |pt: Point3| {
+        if !samples.iter().any(|&q| (q - pt).length() <= 1e-9) {
+            samples.push(pt);
+        }
+    };
+    let mut seen_edges = HashSet::new();
+    for &id in inner {
+        if let Ok(p) = face_internal_point(k, shell, id) {
+            push_unique(p);
+        }
+        for e in face::p4::edges(shell, id, None, false, None)? {
+            if !seen_edges.insert(e) {
+                continue;
+            }
+            let Some(curve) = edge::curve(shell, e)? else {
+                continue;
+            };
+            let range = edge_parameter_range(shell, e)?;
+            let (a, b) = (range.min(), range.max());
+            for step in 0..=4 {
+                let param = a + (b - a) * (step as f64 / 4.0);
+                if let Ok(p) = curve.evaluate_point(k, param) {
+                    push_unique(p);
+                }
+            }
+        }
+    }
+
+    // Only use analytic carrier culling for exact analytic surfaces on `source`
+    // (never for refitted NURBS/extrusion carriers whose centre can drift).
+    let kept_parents: Vec<(FaceId, Option<Carrier>)> = parents
+        .iter()
+        .filter(|&&(parent, _)| !open.contains(&parent))
+        .map(|&(parent, carrier)| {
+            let exact_analytic = source
+                .face(parent)
+                .ok()
+                .and_then(|f| f.surface.as_ref())
+                .is_some_and(|s| {
+                    matches!(
+                        s.kind(),
+                        SurfaceKind::Plane(_)
+                            | SurfaceKind::Cone(_)
+                            | SurfaceKind::Sphere(_)
+                            | SurfaceKind::Torus(_)
+                    )
+                });
+            (parent, exact_analytic.then_some(carrier).flatten())
+        })
+        .collect();
+
+    let cull_limit = t - 0.5 * DIST;
+    for p in samples {
+        for &(parent, analytic) in &kept_parents {
+            if let Some(c) = analytic {
+                if c.min_distance(p) >= cull_limit {
+                    continue;
+                }
+            }
+            let Some(surface) = source.face(parent)?.surface.as_ref() else {
+                continue;
+            };
+            let proj = match surface_closest_point(k, surface, p) {
+                Ok(proj) => proj,
+                Err(e) if e.is_unported() => return Err(e.into()),
+                Err(_) => continue,
+            };
+            if proj.closest.distance >= t - DIST {
+                continue;
+            }
+            let mut inside_trim = false;
+            for uv in proj.uvs {
+                if matches!(face_classify_uv(k, source, parent, uv), Ok(PointClassType::Face)) {
+                    inside_trim = true;
+                    break;
+                }
+            }
+            if inside_trim {
+                let d = proj.closest.distance;
+                let measured = if (t - d).abs() < 1e-3 {
+                    format!("{d:.6} mm")
+                } else {
+                    super::mm(d)
+                };
+                return Ok(Some(format!(
+                    "the shell wall measures {measured} at {}, thinner than {}",
+                    super::point([p.x, p.y, p.z]),
+                    super::mm(t)
+                )));
+            }
+        }
+    }
+    Ok(None)
 }
 
 // Near the apex the general offset can clamp the radius at the two cap
@@ -1050,6 +1181,61 @@ mod tests {
                 .expect("bad inner cone face");
             let bc_samples = face_samples(k, &mut bad_cone, bc_inner)?;
             assert!(!matches_parent_sampled(k, &cone, cone_side, &bc_samples, t)?);
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn wall_check_refuses_dropped_inside_bevel_and_accepts_full_wall() {
+        run_guarded(|k| {
+            let t = 2.0;
+            let c = 1.5;
+            let sk = Sketch::new(vec![Shape::Path {
+                start: [0., 0.],
+                segs: vec![
+                    Seg::Line([10., 0.]),
+                    Seg::Line([10., 10. - c]),
+                    Seg::Line([10. - c, 10.]),
+                    Seg::Line([0., 10.]),
+                ],
+            }]);
+            let mut src = ops::extrude(k, &sk, &xy_frame(), [0., 0., 1.], 10.0)?;
+            let mut open = Vec::new();
+            for fid in p1::faces(&src, None)? {
+                let p = face_internal_point(k, &mut src, fid)?;
+                if p.z.abs() < 1e-5 {
+                    open.push(fid);
+                }
+            }
+            assert_eq!(open.len(), 1);
+
+            // Synthetic shell with the surviving inside bevel omitted: corner wall is 1.768 mm < 2 mm.
+            let cav_sk = Sketch::new(vec![Shape::Path {
+                start: [t, t],
+                segs: vec![
+                    Seg::Line([10. - t, t]),
+                    Seg::Line([10. - t, 10. - t]),
+                    Seg::Line([t, 10. - t]),
+                ],
+            }]);
+            let cav_frame = Frame {
+                origin: [0., 0., -1.0],
+                u: [1., 0., 0.],
+                v: [0., 1., 0.],
+            };
+            let cav = ops::extrude(k, &cav_sk, &cav_frame, [0., 0., 1.], 10.0 - t + 1.0)?;
+            let stock = ops::copy_body(k, &src, 1)?;
+            let mut dropped = ops::boolean(k, ops::BoolMode::Difference, stock, cav)?;
+            let err = verify(k, &mut src, &open, &mut dropped, t)?
+                .expect("dropped inside bevel (wall 1.768 mm < 2 mm) must be refused");
+            assert!(
+                err.contains("thinner than 2 mm") && err.contains("1.768 mm"),
+                "unexpected wall refusal sentence: {err}"
+            );
+
+            // Real shell from ops::shell keeps the bevel (wall 2 mm everywhere) and passes.
+            let mut good = ops::shell(k, &src, t, &open)?;
+            assert!(verify(k, &mut src, &open, &mut good, t)?.is_none());
             Ok(())
         });
     }
