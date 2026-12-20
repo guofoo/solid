@@ -319,8 +319,9 @@ the part, and Escape closes the list.
 
 **Still open** (`focusheld1`)
 
-- Tab stops on a choice field’s ▾ button before the field. A key there
-  no longer reaches the part: a letter, Backspace or Cmd+Z does nothing.
+- Tab stops on a choice field’s ▾ button as well as on the field (in a
+  feature’s panel the button comes first). A key there no longer reaches
+  the part: a letter, Backspace or Cmd+Z does nothing.
 
 **A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
 
