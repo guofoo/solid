@@ -974,6 +974,8 @@ fn nurb_bound_against_cylinder_with_depth(
 /// curve clipped strictly inside its knot range into Bezier segments and checking every
 /// control point's radial-axial offset plus that axis-mismatch term and the 1D meridian
 /// hodograph bounds distance and normal tilt over the whole revolved surface by convex hull.
+/// The two axes enter the angle as well: the normal turned about the other axis
+/// (`2 ang_axis`) and the cone's normal at the moved point (`delta / (x_min - delta)`).
 #[allow(clippy::too_many_arguments)]
 fn rev_bound_against_cone(
     k: &Kernel,
@@ -1197,7 +1199,40 @@ fn rev_bound_against_cone(
             return Ok(None);
         }
         let a_round = 128.0 * UNIT_ROUND * (t_max / t_min + 1.0);
-        let a_bound = t_mer_max / t_min + t_y_max / t_min + y_max / x_min + ang_axis + a_round;
+        // Two axes in the angle (review CQ's second read, finding 2, N-629). The terms above
+        // bound the angle between the cone's normal and the generator's normal when the
+        // generator is turned about the cone's axis (`origin`, `axis`); the face turns it
+        // about its own (`r_origin`, `r_axis`), with `ang_axis = sin(alpha)` between the two
+        // directions and `shift_axis` the part of `r_origin - origin` perpendicular to `axis`.
+        // At every turn `theta` of the face:
+        // (a) the face's normal is the generator's normal turned about `r_axis`, not `axis`.
+        //     For a unit `v`, `|R(r_axis, theta) v - R(axis, theta) v| <= 2 sin(alpha)`, so
+        //     the normal turns by at most `2 alpha = 2 asin(ang_axis) <= 2 ang_axis (1 +
+        //     ang_axis)` (`asin(x) <= x (1 + x)` for `0 <= x <= 1/2`): `axis_turn`.
+        // (b) the face's point is `r_origin + R(r_axis)(g - r_origin)`, the point turned about
+        //     the cone's axis is `origin + R(axis)(g - origin)`; their difference is
+        //     `(I - R(axis))(r_origin - origin) + (R(r_axis) - R(axis))(g - r_origin)`, at
+        //     most `delta = 2 shift_axis + 2 ang_axis |g - r_origin|`, where over the span's
+        //     convex hull `|g - r_origin| <= z_max + r_max + shift_axis` (`z_max` along
+        //     `axis` from `r_origin`, `r_max` from `axis`, `shift_axis` between the axes).
+        //     The point turned about `axis` is at least `x_min` from it; moved by
+        //     `delta < x_min` its bearing about `axis` turns by at most
+        //     `asin(delta / x_min) <= delta / (x_min - delta)`, and the cone's normal, a
+        //     function of that bearing alone with radial part `1 / hyp <= 1`, turns by no
+        //     more: `bearing_turn`. This is the shift the distance bound carries and the
+        //     angle bound did not (a shift `s` turns the radial normal by up to `2 s / r`).
+        let delta = 2.0 * shift_axis + 2.0 * ang_axis * (z_max + r_max + shift_axis);
+        if !(delta < 0.5 * x_min) {
+            return Ok(None);
+        }
+        let axis_turn = 2.0 * ang_axis * (1.0 + ang_axis);
+        let bearing_turn = delta / (x_min - delta);
+        let a_bound = t_mer_max / t_min
+            + t_y_max / t_min
+            + y_max / x_min
+            + axis_turn
+            + bearing_turn
+            + a_round;
         if a_bound > budget_a {
             return Ok(None);
         }
@@ -3924,5 +3959,199 @@ mod tests {
             }
             Ok(())
         });
+    }
+
+    /// Review CQ's second read, finding 2 (`review_cq2_closed.rs`): a cylinder of radius
+    /// `r`, height 20, its top edge chamfered 1.5, hollowed with no opening by a Boolean
+    /// with a cylinder of radius `r - 2`, height 16, from `z = 2`, its top edge chamfered
+    /// `1.5 - 2 (2 - sqrt 2)` (the stock's bevel moved in by the wall of 2), the whole cutter
+    /// moved by `shift`, the cutter's bevel then written as three spans. Returns `verify`'s
+    /// answer and, at 33 turns across the cutter's bevel at its middle height, the largest
+    /// angle between the face's normal and the stock bevel's reference cone's normal
+    /// line.
+    fn shifted_closed_bevel(
+        k: &mut Kernel,
+        r: f64,
+        shift: [f64; 3],
+    ) -> Result<(Option<String>, f64), BrepError> {
+        let mut src = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+            k,
+            Point3::new(0., 0., 0.),
+            r,
+            20.,
+        )?;
+        let top = |k: &Kernel, b: &Body, z: f64| {
+            p1::edges(b, None)
+                .unwrap()
+                .into_iter()
+                .find(|&e| {
+                    crate::query::sampled(k, b, e, 4)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|pts| pts.iter().all(|p| (p[2] - z).abs() < 1e-4))
+                })
+                .expect("top circular edge")
+        };
+        let e = top(k, &src, 20.);
+        ops::chamfer(k, &mut src, &[e], 1.5)?;
+        let mut cut = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+            k,
+            Point3::new(0., 0., 0.),
+            r - 2.,
+            16.,
+        )?;
+        let e = top(k, &cut, 16.);
+        ops::chamfer(k, &mut cut, &[e], 1.5 - 2. * (2. - 2f64.sqrt()))?;
+        ops::place(k, &mut cut, [shift[0], shift[1], 2. + shift[2]], [0.; 3])?;
+        let copy = ops::copy_body(k, &src, 1)?;
+        let mut out = ops::boolean(k, ops::BoolMode::Difference, copy, cut)?;
+        let is_rev = |b: &Body, f: FaceId| {
+            matches!(
+                b.face(f).unwrap().surface.as_ref().unwrap().kind(),
+                SurfaceKind::SurfOfRevolution(_)
+            )
+        };
+        let parent = p1::faces(&src, None)?
+            .into_iter()
+            .find(|&f| is_rev(&src, f))
+            .expect("stock bevel");
+        let mut cand = None;
+        for f in p1::faces(&out, None)? {
+            if is_rev(&out, f) && face_internal_point(k, &mut out, f)?.z < 18.2 {
+                cand = Some(f);
+            }
+        }
+        let cand = cand.expect("cutter's bevel");
+        // As the reviewer did: the same straight bevel written as three degree-4 spans
+        // (breaks at 0.317 and 0.347), which the carrier cannot read, so the face takes the
+        // bounded route (`rev_bound_against_cone`) about its own, moved, axis.
+        let even = |a: f64, b: f64| -> [f64; 5] { std::array::from_fn(|j| a + (b - a) * j as f64 / 4.) };
+        walked_bevel(k, &mut out, cand, 0.317, 0.347, [even(0., 0.317), even(0.317, 0.347), even(0.347, 1.)])?;
+        assert!(Carrier::read(k, &out, cand)?.is_none(), "the three-span bevel must miss the carrier");
+        let pref = build_parent_ref(k, &src, parent, Carrier::read(k, &src, parent)?)?
+            .expect("the stock bevel's reference cone");
+        let RefSurface::Cone { origin, axis, slope, sign, .. } = pref.surface else {
+            panic!("expected a cone reference, got {pref:?}");
+        };
+        let mat = if crate::tess::material_use(&out, cand)?.1 { 1. } else { -1. };
+        let d = out.face(cand)?.uv_domain;
+        let mut angle = 0.0_f64;
+        for j in 0..=32 {
+            let u = d.min().x + (d.max().x - d.min().x) * j as f64 / 32.;
+            let (pt, n) = face_point_normal(k, &out, cand, Point2::new(u, d.mid().y), mat)?
+                .expect("bevel point");
+            let rel = pt - origin;
+            let radial = (rel - axis * rel.dot(axis)).unitize()?;
+            let cone_n = (radial - axis * slope) * (sign / slope.hypot(1.));
+            angle = angle.max(n.cross(cone_n).length());
+        }
+        let verdict = verify(k, &mut src, &[], &mut out, 2.)?;
+        Ok((verdict, angle))
+    }
+
+    /// Law V, two axes in the cone's angle bound (review CQ's second read, finding 2,
+    /// N-629). The reviewer's cutter moved 2.5e-7 mm in X (1.797e-8 rad measured where the
+    /// bound certified 3.9e-13) and 1e-8 mm in X are refused, as are 2.5e-7 mm in Y and a
+    /// cutter of radius 2 (its bevel's least radius 1.67 mm) moved 1e-8 mm; the unmoved
+    /// cutters pass.
+    #[test]
+    fn law_v_cone_axis_shift_is_in_the_angle_bound() {
+        run_guarded(|k| {
+            let cases: [(&str, f64, [f64; 3], bool); 6] = [
+                ("review_cq2_shift_x_2_5e-7", 12., [2.5e-7, 0., 0.], false),
+                ("shift_x_1e-8", 12., [1e-8, 0., 0.], false),
+                ("shift_y_2_5e-7", 12., [0., 2.5e-7, 0.], false),
+                ("control_unshifted", 12., [0.; 3], true),
+                ("least_radius_shift_x_1e-8", 4., [1e-8, 0., 0.], false),
+                ("control_least_radius_unshifted", 4., [0.; 3], true),
+            ];
+            let mut wrong = Vec::new();
+            for (name, r, shift, right) in cases {
+                let (verdict, angle) = shifted_closed_bevel(k, r, shift)?;
+                // Each case is what its name says: a control's normal within ANGLE of the
+                // cone's everywhere measured, a moved cutter's beyond it somewhere.
+                assert_eq!(angle <= ANGLE, right, "{name}: measured angle {angle:e} against ANGLE");
+                if verdict.is_none() != right {
+                    wrong.push(format!("{name} (angle {angle:e}): {verdict:?}"));
+                }
+            }
+            assert!(wrong.is_empty(), "cone axis shift, wrong answers (a control refused or a case passed): {wrong:?}");
+            Ok(())
+        });
+    }
+
+    /// Replace the bevel generator of `body`'s revolved face `f` by a degree-4 spline of
+    /// three spans with breaks at fractions `lo`, `hi` of the face's generator range, each
+    /// span's five control points at the fractions `spans[i]` of the way from the old
+    /// generator's start to its end (a straight bevel walked as the fractions say). Returns
+    /// the normals at the face's middle turn at the middle of the middle span and at the
+    /// face's middle (on one generator line of a cone, so equal on a right face).
+    fn walked_bevel(
+        k: &mut Kernel,
+        body: &mut Body,
+        f: FaceId,
+        lo: f64,
+        hi: f64,
+        spans: [[f64; 5]; 3],
+    ) -> Result<(Vec3, Vec3), BrepError> {
+        use makepad_csg_brep::{
+            curve::curve::Curve, nurbs::b_spline_curve::BSplineCurve,
+            surface::surf_of_revolution::SurfOfRevolution,
+        };
+        let dom = body.face(f)?.uv_domain;
+        let orig = body.face(f)?.surface.as_ref().unwrap().clone();
+        let SurfaceKind::SurfOfRevolution(rev) = orig.kind() else {
+            panic!("expected SurfOfRevolution");
+        };
+        let pos = rev.position();
+        let swap = rev.swap_uv();
+        let (g0, g1) = if swap {
+            (dom.min().x, dom.max().x)
+        } else {
+            (dom.min().y, dom.max().y)
+        };
+        let gen = rev.gen_curve().expect("generator");
+        let (a0, a1) = (gen.evaluate_point(k, g0)?, gen.evaluate_point(k, g1)?);
+        let mut cp = Vec::new();
+        for (i, span) in spans.iter().enumerate() {
+            if i > 0 {
+                assert_eq!(span[0], spans[i - 1][4], "spans must join");
+            }
+            for (j, &s) in span.iter().enumerate() {
+                if i > 0 && j == 0 {
+                    continue;
+                }
+                let v = a0 + (a1 - a0) * s;
+                cp.push(CPoint::new(v.x, v.y, v.z, NOW));
+            }
+        }
+        let mut knots = Vec::new();
+        for (u, m) in [(0., 5), (lo, 4), (hi, 4), (1., 5)] {
+            knots.extend(std::iter::repeat_n(g0 + (g1 - g0) * u, m));
+        }
+        let curve = BSplineCurve::from_data(3, cp.len() - 1, knots.len() - 1, 4, &cp, &knots)?;
+        let mut new = SurfOfRevolution::new(
+            k,
+            Curve::from(curve),
+            pos.origin(),
+            pos.x_axis(),
+            pos.y_axis(),
+            rev.step_uv_domain(),
+            swap,
+        )?;
+        new.make_nurb(k)?;
+        install_surface(body, f, Surface::from(new))?;
+        let at = |g: f64| {
+            let g = g0 + (g1 - g0) * g;
+            if swap {
+                Point2::new(g, dom.mid().y)
+            } else {
+                Point2::new(dom.mid().x, g)
+            }
+        };
+        let mat = if crate::tess::material_use(body, f)?.1 { 1. } else { -1. };
+        let (_, n_span) = face_point_normal(k, body, f, at(0.5 * (lo + hi)), mat)?.expect("normal");
+        let (_, n_mid) = face_point_normal(k, body, f, at(0.5), mat)?.expect("normal");
+        Ok((n_span, n_mid))
     }
 }
