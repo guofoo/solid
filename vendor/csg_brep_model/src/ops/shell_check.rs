@@ -1,17 +1,32 @@
 //! Certify the supporting surfaces of a Shell before publishing it. Trimmed
 //! faces on the same analytic support obey the offset equation everywhere.
+#[path = "bernstein.rs"]
+mod bernstein;
+
+use bernstein::{
+    bern1_clip, bern1_deriv, bern1_eval, bern1_mul, Bern2, VecBern2, MAX_BERN_DEG,
+};
 use super::{Body, BrepError, FaceId, Kernel, Point3, Vec3};
 use makepad_csg_brep::{
     curve::curve::CurveKind,
     intersect::point_class::PointClassType,
-    query::api_queries::{face_classify_uv, face_internal_point, surface_closest_point},
+    math::Point2,
+    nurbs::{
+        math::{CPoint, NOW},
+        nurbs_srf::decompose_srf,
+        srf_basic::Surface as NurbSurface,
+    },
+    query::api_queries::{
+        edge_parameter_range, face_classify_uv, face_internal_point, surface_closest_point,
+    },
     surface::{
         cone::Cone,
         sphere::Sphere,
+        surf_of_revolution::SurfOfRevolution,
         surface::{Surface, SurfaceKind},
         torus::Torus,
     },
-    topology::{brep::p1, edge},
+    topology::{brep::p1, edge, face},
 };
 use std::collections::HashSet;
 
@@ -128,6 +143,25 @@ impl Carrier {
             axis,
             sign: normal.dot(increasing).signum(),
         }))
+    }
+
+    // Exact Euclidean lower bound from `p` to the infinite supporting surface.
+    fn min_distance(self, p: Point3) -> f64 {
+        let d = p - self.origin;
+        match self.kind {
+            SurfaceType::Plane => d.dot(self.axis).abs(),
+            SurfaceType::Sphere { radius } => (d.length() - radius).abs(),
+            SurfaceType::Cone { radius, slope } => {
+                let z = d.dot(self.axis);
+                let r = (d - self.axis * z).length();
+                ((r - (radius + slope * z)) / slope.hypot(1.0)).abs()
+            }
+            SurfaceType::Torus { major, minor } => {
+                let z = d.dot(self.axis);
+                let r = (d - self.axis * z).length();
+                ((r - major).hypot(z) - minor).abs()
+            }
+        }
     }
 
     // The outer skin keeps its material normal. The cavity skin reverses it.
@@ -291,6 +325,1221 @@ fn swept_rim(
     Ok(false)
 }
 
+/// Maximum recursive de Casteljau subdivision depth (`2^4 x 2^4 = 256` sub-patches max per
+/// Bezier span) to tighten a Bernstein hull when evaluated points already satisfy the budget.
+/// Where `depth == MAX_SUBDIV_DEPTH` ends without a convex-hull proof, the face is refused (v2).
+const MAX_SUBDIV_DEPTH: usize = 4;
+
+/// IEEE-754 binary64 unit roundoff (`2^-53 ≈ 1.11e-16`), used to pad every Bernstein convex-hull
+/// bound outward so floating-point rounding in sums/products can never accept a face past the edge.
+const UNIT_ROUND: f64 = 0.5 * f64::EPSILON;
+
+/// Conservative operation-count factor for outward rounding in `Bern2::mul`, `clip`, and up to
+/// `MAX_SUBDIV_DEPTH` de Casteljau splits at degree `<= MAX_BERN_DEG` (`(8+1)^2 = 81` product
+/// terms + at most `4 * 8` split stages + dot/sum steps < 256).
+const ROUND_OPS: f64 = 256.0;
+
+/// Verified analytic reference surface for a stock parent face (Law V, N-587).
+#[derive(Clone, Copy, Debug)]
+struct ParentRef {
+    surface: RefSurface,
+    /// Whole-face upper bound on |dist(parent, surface)| (0 for analytic primitives).
+    dist_bound: f64,
+    /// Whole-face upper bound on ||n_parent x n_surface|| (0 for analytic primitives).
+    ang_bound: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum RefSurface {
+    /// Plane through `origin` with unit outward material normal `normal`.
+    Plane { origin: Point3, normal: Vec3 },
+    /// Circular cylinder in cancellation-free curvature form: passes through `mid`
+    /// with unit outward material normal `normal` at `mid`, unit `axis` perp to `normal`,
+    /// and signed curvature `kappa` (positive when `normal` points away from the centre;
+    /// `kappa == 0` reduces smoothly to `Plane`).
+    Cylinder {
+        mid: Point3,
+        normal: Vec3,
+        axis: Vec3,
+        kappa: f64,
+    },
+    /// Analytic cone (non-zero slope) with origin, unit axis, base radius, slope, and
+    /// outward radial sign (+1 away from axis, -1 towards axis).
+    Cone {
+        origin: Point3,
+        axis: Vec3,
+        radius: f64,
+        slope: f64,
+        sign: f64,
+    },
+}
+
+impl RefSurface {
+    /// Point-and-normal check at a single point `(p, n_s)` for fast early rejection before
+    /// running a whole-face Bernstein proof.
+    fn point_within(self, p: Point3, n_s: Vec3, wall: f64) -> bool {
+        let inner = wall > 0.0;
+        let sign_out = if inner { -1.0 } else { 1.0 };
+        match self {
+            RefSurface::Plane { origin, normal } => {
+                let d = (p - origin).dot(normal) + wall;
+                d.abs() <= DIST
+                    && normal.cross(n_s).length() <= ANGLE
+                    && (normal.dot(n_s) * sign_out > 0.0)
+            }
+            RefSurface::Cylinder {
+                mid,
+                normal,
+                axis,
+                kappa,
+            } => {
+                let denom = 1.0 - kappa * wall;
+                if denom <= 1e-6 {
+                    return false;
+                }
+                let kappa_w = kappa / denom;
+                let m_w = mid - normal * wall;
+                let r = p - m_w;
+                let r_perp = r - axis * r.dot(axis);
+                let g = r_perp.dot(normal) + 0.5 * kappa_w * r_perp.length_squared();
+                let disc = 1.0 + 2.0 * kappa_w * g;
+                if disc <= 0.0 {
+                    return false;
+                }
+                let d = 2.0 * g / (1.0 + disc.sqrt());
+                if d.abs() > DIST {
+                    return false;
+                }
+                let v = normal + r_perp * kappa_w;
+                let vlen = v.length();
+                if vlen <= 1e-12 {
+                    return false;
+                }
+                let n_cyl = v * (1.0 / vlen);
+                n_cyl.cross(n_s).length() <= ANGLE && (n_cyl.dot(n_s) * sign_out > 0.0)
+            }
+            RefSurface::Cone {
+                origin,
+                axis,
+                radius,
+                slope,
+                sign,
+            } => {
+                let rel = p - origin;
+                let z = rel.dot(axis);
+                let rad_vec = rel - axis * z;
+                let r = rad_vec.length();
+                if r <= DIST {
+                    return false;
+                }
+                let hyp = slope.hypot(1.0);
+                let d = (r - (radius + slope * z)) / hyp + sign * wall;
+                if d.abs() > DIST {
+                    return false;
+                }
+                let u_rad = rad_vec * (1.0 / r);
+                let n_cone = (u_rad - axis * slope) * (sign / hyp);
+                n_cone.cross(n_s).length() <= ANGLE && (n_cone.dot(n_s) * sign_out > 0.0)
+            }
+        }
+    }
+}
+
+/// Extract a face's underlying NURBS surface (if it is a NURB-backed kind).
+fn face_nurb(k: &Kernel, body: &Body, id: FaceId) -> Result<Option<NurbSurface>, BrepError> {
+    let Some(surf) = body.face(id)?.surface.as_ref() else {
+        return Ok(None);
+    };
+    let nurb = match surf.kind_with_nurb(k)? {
+        SurfaceKind::BSpline(s) => s.gw_nurb().cloned(),
+        SurfaceKind::SurfOfExtrusion(s) => s.base().gw_nurb().cloned(),
+        SurfaceKind::SurfOfRevolution(s) => s.base().gw_nurb().cloned(),
+        SurfaceKind::Cone(s) => s.rev().base().gw_nurb().cloned(),
+        SurfaceKind::Plane(s) => s.base().gw_nurb().cloned(),
+        _ => None,
+    };
+    Ok(nurb)
+}
+
+/// Bound one clipped Bezier sub-patch `(w, r_vec)` against offset cylinder `(normal, axis, kappa_w)`
+/// (or plane when `kappa_w == 0`). Returns `Some((max_dist, max_ang, leaves))` if proven within
+/// `(budget_d, budget_a)` everywhere on `[0, 1]^2` with IEEE-754 outward rounding, or `None` if
+/// violated or not provable within `max_depth` subdivisions.
+///
+/// Law V whole-face proof (plane / circular cylinder): on every Bezier patch covering the
+/// face's UV domain, the algebraic signed-distance numerator `Q = W*(R_perp . n0) + (kappa_w/2)*||R_perp||^2`
+/// (or `R . n0` for a plane) and the normal-orthogonality numerators `T_s . V` and `T_t . V` are exact
+/// Bernstein polynomials whose outward-rounded convex hull and Euclidean Lagrange norm bound distance
+/// and normal tilt over the whole patch, tightened only by exact de Casteljau subdivision when
+/// evaluated points already pass; reaching `max_depth` without a hull proof refuses the face (v2).
+#[allow(clippy::too_many_arguments)]
+fn check_cylinder_bezier_patch(
+    w: &Bern2,
+    r: &VecBern2,
+    rational: bool,
+    pt_scale: f64,
+    normal: Vec3,
+    axis: Vec3,
+    kappa_w: f64,
+    orient: f64,
+    budget_d: f64,
+    budget_a: f64,
+    depth: usize,
+    max_depth: usize,
+) -> Option<(f64, f64, usize)> {
+    let w_min = w.min_val();
+    let w_max = w.max_val();
+    if !(w_min > 1e-12 && w_max.is_finite()) {
+        return None;
+    }
+    let w_min_safe = w_min * (1.0 - 64.0 * UNIT_ROUND);
+    if !(w_min_safe > 1e-12) {
+        return None;
+    }
+    let is_plane = kappa_w == 0.0;
+    // Project R perpendicular to cylinder axis (for plane, R . normal needs no projection).
+    let r_perp = if is_plane {
+        r.clone()
+    } else {
+        let r_ax = r.dot_const(axis);
+        VecBern2 {
+            x: r.x.sub(&r_ax.scale(axis.x)),
+            y: r.y.sub(&r_ax.scale(axis.y)),
+            z: r.z.sub(&r_ax.scale(axis.z)),
+        }
+    };
+    let r_max = r_perp.max_norm();
+    let rn = r_perp.dot_const(normal);
+    let (q_poly, g_bound) = if is_plane {
+        let q_round = ROUND_OPS * UNIT_ROUND * (w_max * pt_scale + r_max);
+        let gb = (rn.max_abs() + q_round) / w_min_safe;
+        (rn, gb)
+    } else {
+        let q = w.mul(&rn).add(&r_perp.norm_sq().scale(0.5 * kappa_w));
+        let q_round = ROUND_OPS
+            * UNIT_ROUND
+            * (w_max * (w_max * pt_scale + r_max) + 0.5 * kappa_w.abs() * r_max * r_max);
+        let gb = (q.max_abs() + q_round) / (w_min_safe * w_min_safe);
+        (q, gb)
+    };
+
+    // Exact Euclidean distance upper bound from |g| <= g_bound (outward-rounded).
+    let disc_lo = 1.0 - 2.0 * kappa_w.abs() * g_bound;
+    let d_bound = if disc_lo > 0.0 {
+        (2.0 * g_bound / (1.0 + disc_lo.sqrt())) * (1.0 + 16.0 * UNIT_ROUND)
+    } else {
+        f64::INFINITY
+    };
+    let dist_ok = disc_lo > 0.0 && d_bound <= budget_d;
+
+    // Tangents T_s = W R_s - W_s R, T_t = W R_t - W_t R (for non-rational, W=1 so T_s = R_s).
+    let (t_s, t_t) = if rational {
+        let rs = r.deriv_u();
+        let rt = r.deriv_v();
+        let ws = w.deriv_u();
+        let wt = w.deriv_v();
+        (
+            rs.scale_bern(w).sub(&r.scale_bern(&ws)),
+            rt.scale_bern(w).sub(&r.scale_bern(&wt)),
+        )
+    } else {
+        (r.deriv_u(), r.deriv_v())
+    };
+
+    // Unnormalized cylinder normal V = W n0 + kappa_w R_perp (constant n0 for plane).
+    let v_poly = if is_plane {
+        VecBern2 {
+            x: Bern2::constant(normal.x),
+            y: Bern2::constant(normal.y),
+            z: Bern2::constant(normal.z),
+        }
+    } else {
+        VecBern2 {
+            x: w.scale(normal.x).add(&r_perp.x.scale(kappa_w)),
+            y: w.scale(normal.y).add(&r_perp.y.scale(kappa_w)),
+            z: w.scale(normal.z).add(&r_perp.z.scale(kappa_w)),
+        }
+    };
+
+    // Exact lower bound on ||T_s x T_t|| and signed orientation (T_s x T_t) . (orient * V) > 0.
+    let ts_mid = t_s.eval(0.5, 0.5);
+    let tt_mid = t_t.eval(0.5, 0.5);
+    let v_mid = v_poly.eval(0.5, 0.5);
+    let ds = t_s.max_dist_from(ts_mid);
+    let dt = t_t.max_dist_from(tt_mid);
+    let dv = v_poly.max_dist_from(v_mid);
+    let j_mid = ts_mid.cross(tt_mid);
+    let j_mid_len = j_mid.length();
+    let delta_j = ds * tt_mid.length() + ts_mid.length() * dt + ds * dt;
+    let ts_max = t_s.max_norm();
+    let tt_max = t_t.max_norm();
+    let v_max = v_poly.max_norm();
+    let j_min = j_mid_len - delta_j - 64.0 * UNIT_ROUND * ts_max * tt_max;
+    let orient_min = j_mid.dot(v_mid * orient)
+        - delta_j * v_mid.length()
+        - (j_mid_len + delta_j) * dv
+        - 64.0 * UNIT_ROUND * ts_max * tt_max * v_max;
+
+    let mut ang_bound = f64::INFINITY;
+    if dist_ok && j_min > 1e-16 && orient_min > 0.0 {
+        let a_s = t_s.dot(&v_poly);
+        let a_t = t_t.dot(&v_poly);
+        let v_min = if is_plane {
+            1.0 - 64.0 * UNIT_ROUND
+        } else {
+            w_min_safe * disc_lo.sqrt() * (1.0 - 64.0 * UNIT_ROUND)
+        };
+        if v_min > 1e-12 {
+            let as_max = a_s.max_abs() + ROUND_OPS * UNIT_ROUND * ts_max * v_max;
+            let at_max = a_t.max_abs() + ROUND_OPS * UNIT_ROUND * tt_max * v_max;
+            let dot_st = t_s.dot(&t_t).max_abs() + ROUND_OPS * UNIT_ROUND * ts_max * tt_max;
+            let num = (as_max * as_max * tt_max * tt_max
+                + at_max * at_max * ts_max * ts_max
+                + 2.0 * as_max * at_max * dot_st)
+                .sqrt();
+            ang_bound = (num / (j_min * v_min)) * (1.0 + 16.0 * UNIT_ROUND);
+        }
+    }
+
+    if dist_ok && ang_bound <= budget_a {
+        return Some((d_bound, ang_bound, 1));
+    }
+
+    // Immediate witness check at 3x3 patch stations: if any actual point fails, refuse at once.
+    for &su in &[0.0, 0.5, 1.0] {
+        for &tv in &[0.0, 0.5, 1.0] {
+            let wv = w.eval(su, tv);
+            if !(wv > 1e-12) {
+                return None;
+            }
+            let qv = q_poly.eval(su, tv);
+            let gv = if is_plane { qv / wv } else { qv / (wv * wv) };
+            let disc = 1.0 + 2.0 * kappa_w * gv;
+            if disc <= 0.0 {
+                return None;
+            }
+            let d = (2.0 * gv / (1.0 + disc.sqrt())).abs();
+            if d > budget_d {
+                return None;
+            }
+            let ts = t_s.eval(su, tv);
+            let tt = t_t.eval(su, tv);
+            let j = ts.cross(tt);
+            let jl = j.length();
+            let vv = v_poly.eval(su, tv);
+            let vl = vv.length();
+            if !(jl > 1e-16 && vl > 1e-12) {
+                return None;
+            }
+            if j.dot(vv * orient) <= 0.0 {
+                return None;
+            }
+            let sin_a = j.cross(vv).length() / (jl * vl);
+            if sin_a > budget_a {
+                return None;
+            }
+        }
+    }
+
+    // Never accept on stations when the subdivision cap is reached without a hull proof (v2).
+    if depth >= max_depth {
+        return None;
+    }
+
+    // Exact de Casteljau 2x2 subdivision (only reached when evaluated points pass but hull is loose).
+    let (wl, wr) = w.split_u(0.5);
+    let (rl, rr) = r.split_u(0.5);
+    let mut max_d = 0.0_f64;
+    let mut max_a = 0.0_f64;
+    let mut leaves = 0usize;
+    for (wu, ru) in [(wl, rl), (wr, rr)] {
+        let (w0, w1) = wu.split_v(0.5);
+        let (r0, r1) = ru.split_v(0.5);
+        for (ws, rs) in [(w0, r0), (w1, r1)] {
+            let (sd, sa, sl) = check_cylinder_bezier_patch(
+                &ws,
+                &rs,
+                rational,
+                pt_scale,
+                normal,
+                axis,
+                kappa_w,
+                orient,
+                budget_d,
+                budget_a,
+                depth + 1,
+                max_depth,
+            )?;
+            max_d = max_d.max(sd);
+            max_a = max_a.max(sa);
+            leaves += sl;
+        }
+    }
+    Some((max_d, max_a, leaves))
+}
+
+/// Prove over every Bezier patch overlapping `body`'s face `id`'s UV domain that the face lies
+/// within `(budget_d, budget_a)` of the offset plane/cylinder `(mid, normal, axis, kappa)` at
+/// signed inward distance `wall`. Returns exact whole-face `(max_dist, max_ang)` on success.
+#[allow(clippy::too_many_arguments)]
+fn nurb_bound_against_cylinder(
+    k: &Kernel,
+    body: &Body,
+    id: FaceId,
+    mid: Point3,
+    normal: Vec3,
+    axis: Vec3,
+    kappa: f64,
+    wall: f64,
+    budget_d: f64,
+    budget_a: f64,
+) -> Result<Option<(f64, f64)>, BrepError> {
+    Ok(nurb_bound_against_cylinder_with_depth(
+        k,
+        body,
+        id,
+        mid,
+        normal,
+        axis,
+        kappa,
+        wall,
+        budget_d,
+        budget_a,
+        MAX_SUBDIV_DEPTH,
+    )?
+    .map(|(d, a, _)| (d, a)))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn nurb_bound_against_cylinder_with_depth(
+    k: &Kernel,
+    body: &Body,
+    id: FaceId,
+    mid: Point3,
+    normal: Vec3,
+    axis: Vec3,
+    kappa: f64,
+    wall: f64,
+    budget_d: f64,
+    budget_a: f64,
+    max_depth: usize,
+) -> Result<Option<(f64, f64, usize)>, BrepError> {
+    let denom = 1.0 - kappa * wall;
+    if denom <= 1e-6 || budget_d <= 0.0 || budget_a <= 0.0 {
+        return Ok(None);
+    }
+    let kappa_w = kappa / denom;
+    let m_w = mid - normal * wall;
+    let mat_sign = if crate::tess::material_use(body, id)?.1 {
+        1.0
+    } else {
+        -1.0
+    };
+    let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
+    let orient = mat_sign * sign_out;
+
+    let Some(surf) = body.face(id)?.surface.as_ref() else {
+        return Ok(None);
+    };
+    // `Cone::evaluate_point` evaluates via polar STEP conversion rather than `nurb.eval(u, v)`,
+    // so bound a `Cone` over its NURB's whole knot box (a superset of any trimmed face on it)
+    // and pad for polar-evaluation rounding (`origin + R * cos/sin`). Other NURB-backed kinds
+    // (`BSpline`, `SurfOfExtrusion`, `SurfOfRevolution`) evaluate directly on the NURB itself.
+    let (whole_knot_box, eval_round) = match surf.kind() {
+        SurfaceKind::Cone(c) => (
+            true,
+            16.0 * UNIT_ROUND * (c.rev().position().origin().length() + c.base_radius().abs()),
+        ),
+        _ => (false, 0.0),
+    };
+    let Some(nurb) = face_nurb(k, body, id)? else {
+        return Ok(None);
+    };
+    let (p, q) = nurb.degrees();
+    if p == 0 || q == 0 || p > MAX_BERN_DEG || q > MAX_BERN_DEG {
+        return Ok(None);
+    }
+    let uk = nurb.u_knots();
+    let vk = nurb.v_knots();
+    let (n_idx, m_idx, _, _) = nurb.array_sizes();
+    if uk.len() <= n_idx + 1 || vk.len() <= m_idx + 1 {
+        return Ok(None);
+    }
+    let (u_lo, u_hi) = (uk[p], uk[n_idx + 1]);
+    let (v_lo, v_hi) = (vk[q], vk[m_idx + 1]);
+    let (u0, u1, v0, v1) = if whole_knot_box {
+        if !(u_hi > u_lo && v_hi > v_lo) {
+            return Ok(None);
+        }
+        (u_lo, u_hi, v_lo, v_hi)
+    } else {
+        let dom = body.face(id)?.uv_domain;
+        let (u0, u1) = (dom.min().x, dom.max().x);
+        let (v0, v1) = (dom.min().y, dom.max().y);
+        if !(u1 > u0 && v1 > v0) {
+            return Ok(None);
+        }
+        // Face UV domain must stay inside the NURB's own knot domain (no unverified extrapolation).
+        let tol_u = 1e-9 * (u_hi - u_lo).max(1.0);
+        let tol_v = 1e-9 * (v_hi - v_lo).max(1.0);
+        if u0 < u_lo - tol_u || u1 > u_hi + tol_u || v0 < v_lo - tol_v || v1 > v_hi + tol_v {
+            return Ok(None);
+        }
+        (u0, u1, v0, v1)
+    };
+    let effective_budget_d = budget_d - eval_round;
+    if effective_budget_d <= 0.0 {
+        return Ok(None);
+    }
+
+    let patches = match decompose_srf(&nurb) {
+        Ok(p) => p,
+        Err(e) if e.is_unported() => return Err(e.into()),
+        Err(_) => return Ok(None),
+    };
+    let rational = nurb.is_rational();
+    let mut covered = false;
+    let mut max_d = 0.0_f64;
+    let mut max_a = 0.0_f64;
+    let mut total_leaves = 0usize;
+
+    for row in &patches {
+        for patch in row {
+            let pu = patch.u_knots();
+            let pv = patch.v_knots();
+            let (ua, ub) = (pu[0], *pu.last().unwrap());
+            let (va, vb) = (pv[0], *pv.last().unwrap());
+            if ub <= u0 + 1e-14 || ua >= u1 - 1e-14 || vb <= v0 + 1e-14 || va >= v1 - 1e-14 {
+                continue;
+            }
+            if !(ub > ua && vb > va) {
+                return Ok(None);
+            }
+            covered = true;
+            let s0 = ((u0 - ua) / (ub - ua)).clamp(0.0, 1.0);
+            let s1 = ((u1 - ua) / (ub - ua)).clamp(0.0, 1.0);
+            let t0 = ((v0 - va) / (vb - va)).clamp(0.0, 1.0);
+            let t1 = ((v1 - va) / (vb - va)).clamp(0.0, 1.0);
+            if s1 <= s0 + 1e-14 || t1 <= t0 + 1e-14 {
+                continue;
+            }
+
+            let count = (p + 1) * (q + 1);
+            let mut wc = Vec::with_capacity(count);
+            let mut rx = Vec::with_capacity(count);
+            let mut ry = Vec::with_capacity(count);
+            let mut rz = Vec::with_capacity(count);
+            let mut pt_scale = m_w.length();
+            for i in 0..=p {
+                for j in 0..=q {
+                    let cp: CPoint = patch.cpt(i, j)?;
+                    let wi = if rational && cp.w != NOW { cp.w } else { 1.0 };
+                    if !(wi > 1e-12 && wi.is_finite()) {
+                        return Ok(None);
+                    }
+                    let pt = cp.to_euclid();
+                    pt_scale = pt_scale.max(pt.length() + m_w.length());
+                    let d = (pt - m_w) * wi;
+                    wc.push(wi);
+                    rx.push(d.x);
+                    ry.push(d.y);
+                    rz.push(d.z);
+                }
+            }
+            let w_bern = Bern2::new(p, q, wc).clip(s0, s1, t0, t1);
+            let r_bern = VecBern2 {
+                x: Bern2::new(p, q, rx),
+                y: Bern2::new(p, q, ry),
+                z: Bern2::new(p, q, rz),
+            }
+            .clip(s0, s1, t0, t1);
+
+            let Some((pd, pa, leaves)) = check_cylinder_bezier_patch(
+                &w_bern,
+                &r_bern,
+                rational,
+                pt_scale,
+                normal,
+                axis,
+                kappa_w,
+                orient,
+                effective_budget_d,
+                budget_a,
+                0,
+                max_depth,
+            ) else {
+                return Ok(None);
+            };
+            max_d = max_d.max(pd + eval_round);
+            max_a = max_a.max(pa);
+            total_leaves += leaves;
+        }
+    }
+    Ok(covered.then_some((max_d, max_a, total_leaves)))
+}
+
+/// Law V whole-face proof (surface of revolution against a cone): when the revolution axis
+/// and cone axis differ by lateral shift `shift_axis` and angle `ang_axis`, revolving a
+/// generator point at height `z` and radius `r` moves against the cone by at most
+/// `2 * (shift_axis + (z_max + |slope| * r_max) * ang_axis)`; decomposing the 1D generator
+/// curve clipped strictly inside its knot range into Bezier segments and checking every
+/// control point's radial-axial offset plus that axis-mismatch term and the 1D meridian
+/// hodograph bounds distance and normal tilt over the whole revolved surface by convex hull.
+#[allow(clippy::too_many_arguments)]
+fn rev_bound_against_cone(
+    k: &Kernel,
+    body: &Body,
+    id: FaceId,
+    rev: &SurfOfRevolution,
+    origin: Point3,
+    axis: Vec3,
+    radius: f64,
+    slope: f64,
+    sign: f64,
+    wall: f64,
+    budget_d: f64,
+    budget_a: f64,
+) -> Result<Option<(f64, f64)>, BrepError> {
+    if budget_d <= 0.0 || budget_a <= 0.0 {
+        return Ok(None);
+    }
+    let pos = rev.position();
+    let r_origin = pos.origin();
+    let r_axis = pos.z_axis();
+    let ang_axis = r_axis.cross(axis).length();
+    let shift_axis = (r_origin - origin).cross(axis).length();
+    if ang_axis > budget_a || shift_axis > budget_d {
+        return Ok(None);
+    }
+    let Some(gen_curve) = rev.gen_curve() else {
+        return Ok(None);
+    };
+    let dom = body.face(id)?.uv_domain;
+    let (g0, g1) = if rev.swap_uv() {
+        (dom.min().x, dom.max().x)
+    } else {
+        (dom.min().y, dom.max().y)
+    };
+
+    // Extract 1D Bezier segments of the generator curve: each is `(vec_pts, weights, rational)`.
+    let clip_nurb_curve = |nurb: &makepad_csg_brep::nurbs::crv_basic::Curve| -> Result<Option<Vec<(Vec<Point3>, Vec<f64>, bool)>>, BrepError> {
+        let p = nurb.degree() as usize;
+        if p == 0 || p > MAX_BERN_DEG {
+            return Ok(None);
+        }
+        let bez = match nurb.decompose_bez() {
+            Ok(v) => v,
+            Err(e) if e.is_unported() => return Err(e.into()),
+            Err(_) => return Ok(None),
+        };
+        let k_all = nurb.knots();
+        let k_lo = k_all[p];
+        let k_hi = k_all[nurb.n() + 1];
+        let tol_g = 1e-9 * (k_hi - k_lo).max(1.0);
+        // Refuse if the face's generator range is empty or leaves the curve's knot range (v2).
+        if !(g1 > g0) || g0 < k_lo - tol_g || g1 > k_hi + tol_g {
+            return Ok(None);
+        }
+        let rat = nurb.is_rational();
+        let mut out = Vec::new();
+        for seg in bez {
+            let ks = seg.knots();
+            let (ka, kb) = (ks[0], *ks.last().unwrap());
+            if kb <= g0 + 1e-14 || ka >= g1 - 1e-14 {
+                continue;
+            }
+            if !(kb > ka) {
+                return Ok(None);
+            }
+            let (s0, s1) = (
+                ((g0 - ka) / (kb - ka)).clamp(0.0, 1.0),
+                ((g1 - ka) / (kb - ka)).clamp(0.0, 1.0),
+            );
+            if s1 <= s0 + 1e-14 {
+                continue;
+            }
+            let cpts = seg.cpts();
+            let w_of = |c: &CPoint| if rat && c.w != NOW { c.w } else { 1.0 };
+            let xs = bern1_clip(&cpts.iter().map(|c| c.to_euclid().x * w_of(c)).collect::<Vec<_>>(), s0, s1);
+            let ys = bern1_clip(&cpts.iter().map(|c| c.to_euclid().y * w_of(c)).collect::<Vec<_>>(), s0, s1);
+            let zs = bern1_clip(&cpts.iter().map(|c| c.to_euclid().z * w_of(c)).collect::<Vec<_>>(), s0, s1);
+            let ws = bern1_clip(&cpts.iter().map(w_of).collect::<Vec<_>>(), s0, s1);
+            if ws.iter().any(|&w| !(w > 1e-12)) {
+                return Ok(None);
+            }
+            let pts = (0..ws.len())
+                .map(|i| Point3::new(xs[i] / ws[i], ys[i] / ws[i], zs[i] / ws[i]))
+                .collect();
+            out.push((pts, ws, rat));
+        }
+        Ok(Some(out))
+    };
+    let segs = match gen_curve.kind() {
+        CurveKind::Line(l) => {
+            if let Some(nurb) = l.base().gw_nurb() {
+                let Some(v) = clip_nurb_curve(nurb)? else { return Ok(None) };
+                v
+            } else {
+                if !(g1 > g0) {
+                    return Ok(None);
+                }
+                vec![(vec![l.evaluate_point(g0), l.evaluate_point(g1)], vec![1.0, 1.0], false)]
+            }
+        }
+        CurveKind::BSpline(b) => {
+            let Some(nurb) = b.gw_nurb() else { return Ok(None) };
+            let Some(v) = clip_nurb_curve(nurb)? else { return Ok(None) };
+            v
+        }
+        _ => return Ok(None),
+    };
+    if segs.is_empty() {
+        return Ok(None);
+    }
+
+    // Check normal orientation once at the face midpoint; once angle <= budget_a << pi/2
+    // everywhere on the connected surface, the midpoint sign holds across the whole face.
+    let mat_sign = if crate::tess::material_use(body, id)?.1 {
+        1.0
+    } else {
+        -1.0
+    };
+    let Some((p_mid, n_mid)) = face_point_normal(k, body, id, dom.mid(), mat_sign)? else {
+        return Ok(None);
+    };
+    let cone_ref = RefSurface::Cone {
+        origin,
+        axis,
+        radius,
+        slope,
+        sign,
+    };
+    if !cone_ref.point_within(p_mid, n_mid, wall) {
+        return Ok(None);
+    }
+
+    let hyp = slope.hypot(1.0);
+    let mut max_d = 0.0_f64;
+    let mut max_a = 0.0_f64;
+
+    for (pts, ws, rat) in &segs {
+        // Choose meridian half-plane from the control point farthest from the axis.
+        let mut best_rad = Vec3::ZERO;
+        let mut best_r = 0.0_f64;
+        for &p in pts {
+            let rel = p - origin;
+            let rv = rel - axis * rel.dot(axis);
+            let rl = rv.length();
+            if rl > best_r {
+                best_r = rl;
+                best_rad = rv;
+            }
+        }
+        if best_r <= DIST {
+            return Ok(None);
+        }
+        let u_perp = best_rad * (1.0 / best_r);
+        let w_perp = axis.cross(u_perp);
+
+        let mut x_min = f64::INFINITY;
+        let mut y_max = 0.0_f64;
+        let mut r_max = 0.0_f64;
+        let mut e_max = 0.0_f64;
+        let mut z_max = 0.0_f64;
+        let mut p_scale = origin.length() + radius.abs() + wall.abs();
+        let mut hx = Vec::with_capacity(pts.len());
+        let mut hy = Vec::with_capacity(pts.len());
+        let mut hz = Vec::with_capacity(pts.len());
+        for (&p, &w) in pts.iter().zip(ws) {
+            let rel = p - origin;
+            let x = rel.dot(u_perp);
+            let y = rel.dot(w_perp);
+            let z = rel.dot(axis);
+            p_scale = p_scale.max(p.length() + origin.length() + radius.abs() + (slope * z).abs() + wall.abs());
+            x_min = x_min.min(x);
+            y_max = y_max.max(y.abs());
+            r_max = r_max.max(x.hypot(y));
+            z_max = z_max.max((p - r_origin).dot(axis).abs());
+            let e = (x - (radius + slope * z)) / hyp + sign * wall;
+            e_max = e_max.max(e.abs());
+            hx.push(x * w);
+            hy.push(y * w);
+            hz.push(z * w);
+        }
+        if x_min <= DIST {
+            return Ok(None);
+        }
+        // Revolving a point at axial distance `z` and radius `r` about a shifted/tilted axis
+        // can move it by up to `2 * (shift_axis + z_max * ang_axis)` radially and
+        // `2 * r_max * ang_axis` axially (projected by `|slope|` into cone normal distance).
+        let axis_err = 2.0 * (shift_axis + (z_max + slope.abs() * r_max) * ang_axis);
+        let d_round = 128.0 * UNIT_ROUND * p_scale;
+        let d_bound = e_max + (y_max * y_max) / (2.0 * x_min * hyp) + axis_err + d_round;
+        if d_bound > budget_d {
+            return Ok(None);
+        }
+
+        // Exact 1D hodograph tangent T = W H' - W' H in meridian coordinates.
+        let (tx, ty, tz) = if *rat {
+            let wd = bern1_deriv(ws);
+            let sub = |h: &[f64]| {
+                let a = bern1_mul(ws, &bern1_deriv(h));
+                let b = bern1_mul(&wd, h);
+                a.into_iter().zip(b).map(|(u, v)| u - v).collect::<Vec<_>>()
+            };
+            (sub(&hx), sub(&hy), sub(&hz))
+        } else {
+            (bern1_deriv(&hx), bern1_deriv(&hy), bern1_deriv(&hz))
+        };
+        let t_mid = Vec3::new(bern1_eval(&tx, 0.5), bern1_eval(&ty, 0.5), bern1_eval(&tz, 0.5));
+        let mut t_dev = 0.0_f64;
+        let mut t_max = 0.0_f64;
+        let mut t_mer_max = 0.0_f64;
+        let mut t_y_max = 0.0_f64;
+        for i in 0..tx.len() {
+            let tv = Vec3::new(tx[i], ty[i], tz[i]);
+            t_max = t_max.max(tv.length());
+            t_dev = t_dev.max((tv - t_mid).length());
+            t_mer_max = t_mer_max.max(((tx[i] - slope * tz[i]) / hyp).abs());
+            t_y_max = t_y_max.max(ty[i].abs());
+        }
+        let t_min = t_mid.length() - t_dev - 64.0 * UNIT_ROUND * t_max;
+        if t_min <= 1e-16 {
+            return Ok(None);
+        }
+        let a_round = 128.0 * UNIT_ROUND * (t_max / t_min + 1.0);
+        let a_bound = t_mer_max / t_min + t_y_max / t_min + y_max / x_min + ang_axis + a_round;
+        if a_bound > budget_a {
+            return Ok(None);
+        }
+        max_d = max_d.max(d_bound);
+        max_a = max_a.max(a_bound);
+    }
+    Ok(Some((max_d, max_a)))
+}
+
+/// Build and verify a `ParentRef` for stock face `parent`, proving the parent itself stays
+/// within `(dist_bound, ang_bound)` of that analytic reference over its whole UV domain (v3).
+fn build_parent_ref(
+    k: &Kernel,
+    source: &Body,
+    parent: FaceId,
+    carrier: Option<Carrier>,
+) -> Result<Option<ParentRef>, BrepError> {
+    let face = source.face(parent)?;
+    let Some(surface) = face.surface.as_ref() else {
+        return Ok(None);
+    };
+    let mat_sign = if crate::tess::material_use(source, parent)?.1 {
+        1.0
+    } else {
+        -1.0
+    };
+    match surface.kind() {
+        SurfaceKind::Plane(_) => {
+            let Some(c) = carrier else { return Ok(None) };
+            Ok(Some(ParentRef {
+                surface: RefSurface::Plane {
+                    origin: c.origin,
+                    normal: c.axis,
+                },
+                dist_bound: 0.0,
+                ang_bound: 0.0,
+            }))
+        }
+        SurfaceKind::Cone(cone) => {
+            let Some(c) = carrier else { return Ok(None) };
+            let SurfaceType::Cone { radius, slope } = c.kind else {
+                return Ok(None);
+            };
+            if slope.abs() < ANGLE {
+                let Some((mid, normal)) =
+                    face_point_normal(k, source, parent, face.uv_domain.mid(), mat_sign)?
+                else {
+                    return Ok(None);
+                };
+                let axis = cone.rev().position().z_axis();
+                let n_perp = normal - axis * normal.dot(axis);
+                if n_perp.length() <= 1e-12 || radius <= DIST {
+                    return Ok(None);
+                }
+                Ok(Some(ParentRef {
+                    surface: RefSurface::Cylinder {
+                        mid,
+                        normal: n_perp * (1.0 / n_perp.length()),
+                        axis,
+                        kappa: c.sign / radius,
+                    },
+                    dist_bound: 0.0,
+                    ang_bound: 0.0,
+                }))
+            } else {
+                Ok(Some(ParentRef {
+                    surface: RefSurface::Cone {
+                        origin: c.origin,
+                        axis: c.axis,
+                        radius,
+                        slope,
+                        sign: c.sign,
+                    },
+                    dist_bound: 0.0,
+                    ang_bound: 0.0,
+                }))
+            }
+        }
+        SurfaceKind::SurfOfRevolution(rev) => {
+            if let Some(c) = carrier {
+                match c.kind {
+                    SurfaceType::Plane => {
+                        let Some((pd, pa)) = nurb_bound_against_cylinder(
+                            k, source, parent, c.origin, c.axis, Vec3::ZERO, 0.0, 0.0, DIST, ANGLE,
+                        )?
+                        else {
+                            return Ok(None);
+                        };
+                        return Ok(Some(ParentRef {
+                            surface: RefSurface::Plane {
+                                origin: c.origin,
+                                normal: c.axis,
+                            },
+                            dist_bound: pd,
+                            ang_bound: pa,
+                        }));
+                    }
+                    SurfaceType::Cone { radius, slope } => {
+                        let Some((pd, pa)) = rev_bound_against_cone(
+                            k, source, parent, rev, c.origin, c.axis, radius, slope, c.sign, 0.0,
+                            DIST, ANGLE,
+                        )?
+                        else {
+                            return Ok(None);
+                        };
+                        return Ok(Some(ParentRef {
+                            surface: RefSurface::Cone {
+                                origin: c.origin,
+                                axis: c.axis,
+                                radius,
+                                slope,
+                                sign: c.sign,
+                            },
+                            dist_bound: pd,
+                            ang_bound: pa,
+                        }));
+                    }
+                    _ => return Ok(None),
+                }
+            }
+            // A revolved cone parent whose generator is multi-span or higher-degree misses
+            // `Carrier::read`; fit the cone from its axis and generator endpoints and verify
+            // the whole parent generator with `rev_bound_against_cone` (v3).
+            let Some(gen_curve) = rev.gen_curve() else {
+                return Ok(None);
+            };
+            let dom = face.uv_domain;
+            let (g0, g1) = if rev.swap_uv() {
+                (dom.min().x, dom.max().x)
+            } else {
+                (dom.min().y, dom.max().y)
+            };
+            if !(g1 > g0) {
+                return Ok(None);
+            }
+            let p0 = gen_curve.evaluate_point(k, g0)?;
+            let p1 = gen_curve.evaluate_point(k, g1)?;
+            let pos = rev.position();
+            let origin = pos.origin();
+            let axis = pos.z_axis();
+            let rz = |p: Point3| {
+                let d = p - origin;
+                let z = d.dot(axis);
+                let r = (d - axis * z).length();
+                (r, z)
+            };
+            let (r0, z0) = rz(p0);
+            let (r1, z1) = rz(p1);
+            let dz = z1 - z0;
+            if dz.abs() <= DIST {
+                return Ok(None);
+            }
+            let slope = (r1 - r0) / dz;
+            let radius = r0 - slope * z0;
+            let Some((p_mid, n_mid)) = face_point_normal(k, source, parent, dom.mid(), mat_sign)?
+            else {
+                return Ok(None);
+            };
+            let d_mid = p_mid - origin;
+            let rad_mid = d_mid - axis * d_mid.dot(axis);
+            if rad_mid.length() <= DIST {
+                return Ok(None);
+            }
+            let sign = n_mid.dot(rad_mid).signum();
+            if sign == 0.0 {
+                return Ok(None);
+            }
+            let Some((pd, pa)) = rev_bound_against_cone(
+                k, source, parent, rev, origin, axis, radius, slope, sign, 0.0, DIST, ANGLE,
+            )?
+            else {
+                return Ok(None);
+            };
+            Ok(Some(ParentRef {
+                surface: RefSurface::Cone {
+                    origin,
+                    axis,
+                    radius,
+                    slope,
+                    sign,
+                },
+                dist_bound: pd,
+                ang_bound: pa,
+            }))
+        }
+        SurfaceKind::SurfOfExtrusion(ext) => {
+            let ev = ext.extrusion_vector();
+            let ev_len = ev.length();
+            if !(ev_len > 1e-12 && ev_len.is_finite()) {
+                return Ok(None);
+            }
+            let axis = ev * (1.0 / ev_len);
+            let dom = face.uv_domain;
+            let mid_uv = dom.mid();
+            let (at, du, dv) = surface.evaluate_1st_derivatives(k, mid_uv, false, false)?;
+            let cross = du.cross(dv);
+            let clen = cross.length();
+            if !(clen > 1e-16 && clen.is_finite()) {
+                return Ok(None);
+            }
+            let n_eval = cross * (mat_sign / clen);
+            // Determine which parameter runs along the cross-section (perpendicular to axis).
+            let du_perp = (du - axis * du.dot(axis)).length();
+            let dv_perp = (dv - axis * dv.dot(axis)).length();
+            let (uv0, uv1) = if du_perp >= dv_perp {
+                (
+                    Point2::new(dom.min().x, mid_uv.y),
+                    Point2::new(dom.max().x, mid_uv.y),
+                )
+            } else {
+                (
+                    Point2::new(mid_uv.x, dom.min().y),
+                    Point2::new(mid_uv.x, dom.max().y),
+                )
+            };
+            let p0 = surface.evaluate_point(k, uv0)?;
+            let p1 = surface.evaluate_point(k, uv1)?;
+            let proj = |q: Point3| {
+                let d = q - at;
+                d - axis * d.dot(axis)
+            };
+            let u = proj(p0);
+            let v = proj(p1);
+            let u2 = u.length_squared();
+            let v2 = v.length_squared();
+            if !(u2 > 1e-12 && v2 > 1e-12) {
+                return Ok(None);
+            }
+            // Exact circumcircle tangent and curvature at `at` through (p0, at, p1) in the
+            // plane perp to `axis` (zero catastrophic cancellation for arbitrarily large R).
+            let tang = v * (1.0 / v2) - u * (1.0 / u2);
+            let n_raw = axis.cross(tang);
+            let n_len = n_raw.length();
+            if !(n_len > 1e-16 && n_len.is_finite()) {
+                return Ok(None);
+            }
+            let mut normal = n_raw * (1.0 / n_len);
+            if normal.dot(n_eval) < 0.0 {
+                normal = -normal;
+            }
+            let kappa = -(u.dot(normal) / u2 + v.dot(normal) / v2);
+            // Tighten the parent bound first when possible so an exact circular arc parent
+            // does not spend the candidate's tolerance budget on a coarse depth-0 hull.
+            let bounded = nurb_bound_against_cylinder(
+                k,
+                source,
+                parent,
+                at,
+                normal,
+                axis,
+                kappa,
+                0.0,
+                DIST * 1e-2,
+                ANGLE * 1e-2,
+            )?;
+            let bounded = match bounded {
+                Some(b) => Some(b),
+                None => nurb_bound_against_cylinder(
+                    k, source, parent, at, normal, axis, kappa, 0.0, DIST, ANGLE,
+                )?,
+            };
+            let Some((pd, pa)) = bounded else {
+                return Ok(None);
+            };
+            let surf_ref = if kappa == 0.0 {
+                RefSurface::Plane { origin: at, normal }
+            } else {
+                RefSurface::Cylinder {
+                    mid: at,
+                    normal,
+                    axis,
+                    kappa,
+                }
+            };
+            Ok(Some(ParentRef {
+                surface: surf_ref,
+                dist_bound: pd,
+                ang_bound: pa,
+            }))
+        }
+        SurfaceKind::BSpline(_) => {
+            if let Some(c) = carrier {
+                if matches!(c.kind, SurfaceType::Plane) {
+                    let Some((pd, pa)) = nurb_bound_against_cylinder(
+                        k, source, parent, c.origin, c.axis, Vec3::ZERO, 0.0, 0.0, DIST, ANGLE,
+                    )?
+                    else {
+                        return Ok(None);
+                    };
+                    return Ok(Some(ParentRef {
+                        surface: RefSurface::Plane {
+                            origin: c.origin,
+                            normal: c.axis,
+                        },
+                        dist_bound: pd,
+                        ang_bound: pa,
+                    }));
+                }
+            }
+            // Also check a flat B-spline parent within (DIST*0.01, DIST] against its midpoint plane;
+            // any bumped parent fails the convex-hull check across its Bezier patches (v3).
+            let Some((at, normal)) =
+                face_point_normal(k, source, parent, face.uv_domain.mid(), mat_sign)?
+            else {
+                return Ok(None);
+            };
+            let Some((pd, pa)) = nurb_bound_against_cylinder(
+                k, source, parent, at, normal, Vec3::ZERO, 0.0, 0.0, DIST, ANGLE,
+            )?
+            else {
+                return Ok(None);
+            };
+            Ok(Some(ParentRef {
+                surface: RefSurface::Plane { origin: at, normal },
+                dist_bound: pd,
+                ang_bound: pa,
+            }))
+        }
+        _ => Ok(None),
+    }
+}
+
+/// Law V whole-face offset verification: prove that `shell`'s face `id` lies within `DIST`
+/// and `ANGLE` of the inward offset by `wall` (`0` for outer skin, `t` for cavity skin) of
+/// `parent_ref` over its entire UV domain, combining the parent's own bound (`parent_ref`)
+/// and the candidate's bound by the triangle inequality. Refuses any surface without a bound.
+fn matches_parent_bounded(
+    k: &Kernel,
+    shell: &Body,
+    id: FaceId,
+    mid_sample: (Point3, Vec3),
+    parent_ref: ParentRef,
+    wall: f64,
+) -> Result<bool, BrepError> {
+    // Fast early reject on the face's midpoint before any Bezier decomposition.
+    if !parent_ref.surface.point_within(mid_sample.0, mid_sample.1, wall) {
+        return Ok(false);
+    }
+    let Some(cand_surface) = shell.face(id)?.surface.as_ref() else {
+        return Ok(false);
+    };
+    let budget_d = DIST - parent_ref.dist_bound;
+    if budget_d <= 0.0 {
+        return Ok(false);
+    }
+    match parent_ref.surface {
+        RefSurface::Plane { origin, normal } => {
+            let budget_a = ANGLE - parent_ref.ang_bound;
+            if budget_a <= 0.0 {
+                return Ok(false);
+            }
+            if matches!(cand_surface.kind(), SurfaceKind::Plane(_)) {
+                let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
+                let d = ((mid_sample.0 - origin).dot(normal) + wall).abs();
+                let a = normal.cross(mid_sample.1).length();
+                return Ok(d <= budget_d && a <= budget_a && mid_sample.1.dot(normal) * sign_out > 0.0);
+            }
+            Ok(nurb_bound_against_cylinder(
+                k, shell, id, origin, normal, Vec3::ZERO, 0.0, wall, budget_d, budget_a,
+            )?
+            .is_some())
+        }
+        RefSurface::Cylinder {
+            mid,
+            normal,
+            axis,
+            kappa,
+        } => {
+            let kw = kappa.abs() * (wall + DIST);
+            if kw >= 0.5 {
+                return Ok(false);
+            }
+            let lateral_ang = if wall > 0.0 && parent_ref.ang_bound > 0.0 {
+                kw * parent_ref.ang_bound / (1.0 - kw)
+            } else {
+                0.0
+            };
+            let budget_a = ANGLE - parent_ref.ang_bound - lateral_ang;
+            if budget_a <= 0.0 {
+                return Ok(false);
+            }
+            Ok(nurb_bound_against_cylinder(
+                k, shell, id, mid, normal, axis, kappa, wall, budget_d, budget_a,
+            )?
+            .is_some())
+        }
+        RefSurface::Cone {
+            origin,
+            axis,
+            radius,
+            slope,
+            sign,
+        } => {
+            let budget_a = ANGLE - parent_ref.ang_bound;
+            if budget_a <= 0.0 {
+                return Ok(false);
+            }
+            let rev = match cand_surface.kind() {
+                SurfaceKind::SurfOfRevolution(r) => r.as_ref(),
+                SurfaceKind::Cone(c) => c.rev(),
+                _ => return Ok(false),
+            };
+            Ok(rev_bound_against_cone(
+                k, shell, id, rev, origin, axis, radius, slope, sign, wall, budget_d, budget_a,
+            )?
+            .is_some())
+        }
+    }
+}
+
+/// Unit outward material normal and 3D point on `body`'s face `id` at `uv`.
+fn face_point_normal(
+    k: &Kernel,
+    body: &Body,
+    id: FaceId,
+    uv: Point2,
+    mat_sign: f64,
+) -> Result<Option<(Point3, Vec3)>, BrepError> {
+    let face = body.face(id)?;
+    let Some(surface) = face.surface.as_ref() else {
+        return Ok(None);
+    };
+    let (at, du, dv) = surface.evaluate_1st_derivatives(k, uv, false, false)?;
+    let cross = du.cross(dv);
+    let len = cross.length();
+    if !(len > 1e-16 && len.is_finite()) {
+        return Ok(None);
+    }
+    Ok(Some((at, cross * (mat_sign / len))))
+}
+
 pub(super) fn verify(
     k: &Kernel,
     source: &mut Body,
@@ -306,62 +1555,130 @@ pub(super) fn verify(
     };
     let mut parents = Vec::new();
     for id in p1::faces(source, None)? {
-        let Some(s) = Carrier::read(k, source, id)? else {
-            return Ok(why());
-        };
-        if open.contains(&id) && !matches!(s.kind, SurfaceType::Plane) {
+        let carrier = Carrier::read(k, source, id)?;
+        if open.contains(&id) && !matches!(carrier, Some(Carrier { kind: SurfaceType::Plane, .. })) {
             return Ok(Some("the selected shell opening is not a flat face".into()));
         }
-        parents.push((id, s));
+        parents.push((id, carrier));
     }
+    // Lazily verified parent references (built only if a shell face misses the fast path).
+    let mut parent_refs: Vec<Option<Option<ParentRef>>> = vec![None; parents.len()];
     let mut outer = HashSet::new();
     let mut inner = HashSet::new();
     let mut swept = Vec::new();
     let mut rims = Vec::new();
     let mut unverified = false;
     for id in p1::faces(shell, None)? {
-        let Some(surface) = Carrier::read(k, shell, id)? else {
-            unverified = true;
-            continue;
-        };
+        let surface = Carrier::read(k, shell, id)?;
+        // Fast path: analytic carrier comparison may accept a face, never refuse one (N-523).
         let mut outside = false;
-        for &(parent, s) in &parents {
-            if s.matches(surface, 0.) {
-                outside = true;
-                if open.contains(&parent) {
-                    let p = face_internal_point(k, shell, id)?;
-                    let carrier = source.face(parent)?.surface.as_ref().unwrap();
-                    let projected = surface_closest_point(k, carrier, p)?;
-                    for uv in projected.uvs {
-                        if face_classify_uv(k, source, parent, uv)? == PointClassType::Face {
-                            rims.push((parent, id));
-                            break;
+        if let Some(surface) = surface {
+            for &(parent, s) in &parents {
+                if s.is_some_and(|s| s.matches(surface, 0.)) {
+                    outside = true;
+                    if open.contains(&parent) {
+                        let p = face_internal_point(k, shell, id)?;
+                        let carrier = source.face(parent)?.surface.as_ref().unwrap();
+                        let projected = surface_closest_point(k, carrier, p)?;
+                        for uv in projected.uvs {
+                            if face_classify_uv(k, source, parent, uv)? == PointClassType::Face {
+                                rims.push((parent, id));
+                                break;
+                            }
                         }
                     }
                 }
             }
+            if outside {
+                outer.insert(id);
+                continue;
+            }
+            if parents
+                .iter()
+                .any(|&(parent, s)| !open.contains(&parent) && s.is_some_and(|s| s.matches(surface, t)))
+                || surface.rolls_about(k, source, t)?
+            {
+                inner.insert(id);
+                continue;
+            }
         }
-        if outside {
-            outer.insert(id);
-            continue;
-        }
-        if parents
-            .iter()
-            .any(|(id, s)| !open.contains(id) && s.matches(surface, t))
-            || surface.rolls_about(k, source, t)?
-        {
-            inner.insert(id);
+        // Fallback (Law V, N-587): whole-face bounded verification over every Bezier patch.
+        let mat_sign = if crate::tess::material_use(shell, id)?.1 {
+            1.0
         } else {
-            let p = face_internal_point(k, shell, id)?;
-            let mut rim = false;
-            for &(parent, plane) in &parents {
-                if open.contains(&parent) && swept_rim(k, source, parent, plane, surface, p, t)? {
-                    swept.push((parent, plane, id));
-                    rim = true;
+            -1.0
+        };
+        let mid_uv = shell.face(id)?.uv_domain.mid();
+        let mid_sample = face_point_normal(k, shell, id, mid_uv, mat_sign)?;
+        if let Some(mid_sample) = mid_sample {
+            for (idx, &(parent, p_car)) in parents.iter().enumerate() {
+                let pref = match parent_refs[idx] {
+                    Some(cached) => cached,
+                    None => {
+                        let built = build_parent_ref(k, source, parent, p_car)?;
+                        parent_refs[idx] = Some(built);
+                        built
+                    }
+                };
+                if let Some(pref) = pref {
+                    if matches_parent_bounded(k, shell, id, mid_sample, pref, 0.)? {
+                        outside = true;
+                        if open.contains(&parent) {
+                            let p = face_internal_point(k, shell, id)?;
+                            let carrier = source.face(parent)?.surface.as_ref().unwrap();
+                            let projected = surface_closest_point(k, carrier, p)?;
+                            for uv in projected.uvs {
+                                if face_classify_uv(k, source, parent, uv)? == PointClassType::Face {
+                                    rims.push((parent, id));
+                                    break;
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            unverified |= !rim;
+            if outside {
+                outer.insert(id);
+                continue;
+            }
+            let mut matched_inner = false;
+            for (idx, &(parent, p_car)) in parents.iter().enumerate() {
+                if open.contains(&parent) {
+                    continue;
+                }
+                let pref = match parent_refs[idx] {
+                    Some(cached) => cached,
+                    None => {
+                        let built = build_parent_ref(k, source, parent, p_car)?;
+                        parent_refs[idx] = Some(built);
+                        built
+                    }
+                };
+                if let Some(pref) = pref {
+                    if matches_parent_bounded(k, shell, id, mid_sample, pref, t)? {
+                        matched_inner = true;
+                        break;
+                    }
+                }
+            }
+            if matched_inner {
+                inner.insert(id);
+                continue;
+            }
         }
+        let mut rim = false;
+        if let Some(surface) = surface {
+            let p = face_internal_point(k, shell, id)?;
+            for &(parent, plane) in &parents {
+                if let Some(plane) = plane {
+                    if open.contains(&parent) && swept_rim(k, source, parent, plane, surface, p, t)? {
+                        swept.push((parent, plane, id));
+                        rim = true;
+                    }
+                }
+            }
+        }
+        unverified |= !rim;
     }
     // Each selected face must itself meet the cavity along an edge. A
     // coincident plane elsewhere, or an untouched cap over a void, cannot pass.
@@ -400,11 +1717,123 @@ pub(super) fn verify(
             "the inward offset does not reach the selected shell opening".into(),
         ));
     }
-    Ok(if inner.is_empty() || unverified {
-        why()
-    } else {
-        None
-    })
+    if inner.is_empty() || unverified {
+        return Ok(why());
+    }
+    // Every sample on an inside face must lie at least `t - DIST` from every non-opening
+    // stock face inside that stock face's trim (N-552 / N-567).
+    if let Some(thin) = wall_too_thin(k, source, open, &parents, shell, &inner, t)? {
+        return Ok(Some(thin));
+    }
+    Ok(None)
+}
+
+/// Measure whether any sample of an inside shell face (interior point plus 5 stations
+/// along every edge of every inside face) lies nearer than `t - DIST` to a non-opening
+/// stock face, strictly inside that stock face's trim.
+fn wall_too_thin(
+    k: &Kernel,
+    source: &mut Body,
+    open: &[FaceId],
+    parents: &[(FaceId, Option<Carrier>)],
+    shell: &mut Body,
+    inner: &HashSet<FaceId>,
+    t: f64,
+) -> Result<Option<String>, BrepError> {
+    let mut samples: Vec<Point3> = Vec::new();
+    let mut push_unique = |pt: Point3| {
+        if !samples.iter().any(|&q| (q - pt).length() <= 1e-9) {
+            samples.push(pt);
+        }
+    };
+    let mut seen_edges = HashSet::new();
+    for &id in inner {
+        if let Ok(p) = face_internal_point(k, shell, id) {
+            push_unique(p);
+        }
+        for e in face::p4::edges(shell, id, None, false, None)? {
+            if !seen_edges.insert(e) {
+                continue;
+            }
+            let Some(curve) = edge::curve(shell, e)? else {
+                continue;
+            };
+            let range = edge_parameter_range(shell, e)?;
+            let (a, b) = (range.min(), range.max());
+            for step in 0..=4 {
+                let param = a + (b - a) * (step as f64 / 4.0);
+                if let Ok(p) = curve.evaluate_point(k, param) {
+                    push_unique(p);
+                }
+            }
+        }
+    }
+
+    // Only use analytic carrier culling for exact analytic surfaces on `source`
+    // (never for refitted NURBS/extrusion carriers whose centre can drift).
+    let kept_parents: Vec<(FaceId, Option<Carrier>)> = parents
+        .iter()
+        .filter(|&&(parent, _)| !open.contains(&parent))
+        .map(|&(parent, carrier)| {
+            let exact_analytic = source
+                .face(parent)
+                .ok()
+                .and_then(|f| f.surface.as_ref())
+                .is_some_and(|s| {
+                    matches!(
+                        s.kind(),
+                        SurfaceKind::Plane(_)
+                            | SurfaceKind::Cone(_)
+                            | SurfaceKind::Sphere(_)
+                            | SurfaceKind::Torus(_)
+                    )
+                });
+            (parent, exact_analytic.then_some(carrier).flatten())
+        })
+        .collect();
+
+    let cull_limit = t - 0.5 * DIST;
+    for p in samples {
+        for &(parent, analytic) in &kept_parents {
+            if let Some(c) = analytic {
+                if c.min_distance(p) >= cull_limit {
+                    continue;
+                }
+            }
+            let Some(surface) = source.face(parent)?.surface.as_ref() else {
+                continue;
+            };
+            let proj = match surface_closest_point(k, surface, p) {
+                Ok(proj) => proj,
+                Err(e) if e.is_unported() => return Err(e.into()),
+                Err(_) => continue,
+            };
+            if proj.closest.distance >= t - DIST {
+                continue;
+            }
+            let mut inside_trim = false;
+            for uv in proj.uvs {
+                if matches!(face_classify_uv(k, source, parent, uv), Ok(PointClassType::Face)) {
+                    inside_trim = true;
+                    break;
+                }
+            }
+            if inside_trim {
+                let d = proj.closest.distance;
+                let measured = if (t - d).abs() < 1e-3 {
+                    format!("{d:.6} mm")
+                } else {
+                    super::mm(d)
+                };
+                return Ok(Some(format!(
+                    "the shell wall measures {measured} at {}, thinner than {}",
+                    super::point([p.x, p.y, p.z]),
+                    super::mm(t)
+                )));
+            }
+        }
+    }
+    Ok(None)
 }
 
 // Near the apex the general offset can clamp the radius at the two cap
@@ -501,4 +1930,1679 @@ pub(super) fn closed_cone(k: &mut Kernel, b: &Body, t: f64) -> Result<Option<Bod
         stock,
         cavity,
     )?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{guard, new_kernel, ops, profile::Frame, stack_size, CancelToken};
+    use makepad_csg_cad::{Seg, Shape, Sketch};
+
+    fn run_guarded(f: impl FnOnce(&mut Kernel) -> Result<(), BrepError> + Send + 'static) {
+        std::thread::Builder::new()
+            .stack_size(stack_size())
+            .spawn(move || {
+                guard::guarded(stack_size(), &CancelToken::new(), None, || {
+                    let mut k = new_kernel();
+                    f(&mut k)
+                })
+            })
+            .unwrap()
+            .join()
+            .unwrap()
+            .unwrap();
+    }
+
+    fn xy_frame() -> Frame {
+        Frame {
+            origin: [0., 0., 0.],
+            u: [1., 0., 0.],
+            v: [0., 1., 0.],
+        }
+    }
+
+    fn shallow_arc_stock(k: &mut Kernel, w: f64, h: f64, d: f64, sag: f64) -> Result<Body, BrepError> {
+        let sk = Sketch::new(vec![Shape::Path {
+            start: [0., 0.],
+            segs: vec![
+                Seg::Line([w, 0.]),
+                Seg::Line([w, h]),
+                Seg::ArcThrough {
+                    through: [w * 0.5, h + sag],
+                    to: [0., h],
+                },
+            ],
+        }]);
+        ops::extrude(k, &sk, &xy_frame(), [0., 0., 1.], d)
+    }
+
+    fn open_z_top(k: &Kernel, body: &mut Body, d: f64) -> Result<Vec<FaceId>, BrepError> {
+        let mut open = Vec::new();
+        for fid in p1::faces(body, None)? {
+            let p = face_internal_point(k, body, fid)?;
+            if (p.z - d).abs() < 1e-5 {
+                open.push(fid);
+            }
+        }
+        assert_eq!(open.len(), 1);
+        Ok(open)
+    }
+
+    fn cavity_body(
+        k: &mut Kernel,
+        x0: f64,
+        x1: f64,
+        y0: f64,
+        y_end: f64,
+        top: Seg,
+        z0: f64,
+        z1: f64,
+    ) -> Result<Body, BrepError> {
+        let sk = Sketch::new(vec![Shape::Path {
+            start: [x0, y0],
+            segs: vec![Seg::Line([x1, y0]), Seg::Line([x1, y_end]), top],
+        }]);
+        let frame = Frame {
+            origin: [0., 0., z0],
+            u: [1., 0., 0.],
+            v: [0., 1., 0.],
+        };
+        ops::extrude(k, &sk, &frame, [0., 0., 1.], z1 - z0)
+    }
+
+    #[test]
+    fn shallow_arc_shell_is_accepted_and_wrong_offsets_are_refused() {
+        run_guarded(|k| {
+            let (w, h, d, sag, t) = (40.0, 20.0, 10.0, 0.001, 2.0);
+            let mut src = shallow_arc_stock(k, w, h, d, sag)?;
+            let open = open_z_top(k, &mut src, d)?;
+            let mut good = ops::shell(k, &src, t, &open)?;
+            assert!(
+                verify(k, &mut src, &open, &mut good, t)?.is_none(),
+                "exact shallow-arc shell must pass sampled verification"
+            );
+
+            // 1. Wall off by 2e-6, 1e-5, and 1e-3 mm (both signs): every one refused.
+            for &delta in &[2e-6, 1e-5, 1e-3] {
+                for &sign in &[-1.0, 1.0] {
+                    let wrong_t = t + sign * delta;
+                    assert!(
+                        verify(k, &mut src, &open, &mut good, wrong_t)?.is_some(),
+                        "wall off by {:+.1e} mm must be refused",
+                        sign * delta
+                    );
+                }
+            }
+
+            // Concentric inner arc geometry for constructing synthetic bad cavities.
+            let r_out = (w * w * 0.25 + sag * sag) / (2.0 * sag);
+            let r_in = r_out - t;
+            let yc = h + sag - r_out;
+            let x0 = t;
+            let x1 = w - t;
+            let u = w * 0.5 - t;
+            let y_end = yc + (r_in * r_in - u * u).sqrt();
+            let y_mid = yc + r_in; // = h + sag - t
+
+            // Sanity: a synthetically constructed concentric cavity at exact wall t passes.
+            {
+                let cav = cavity_body(
+                    k,
+                    x0,
+                    x1,
+                    t,
+                    y_end,
+                    Seg::ArcThrough {
+                        through: [w * 0.5, y_mid],
+                        to: [x0, y_end],
+                    },
+                    t,
+                    d + 1.0,
+                )?;
+                let stock = ops::copy_body(k, &src, 1)?;
+                let mut cand = ops::boolean(k, ops::BoolMode::Difference, stock, cav)?;
+                assert!(
+                    verify(k, &mut src, &open, &mut cand, t)?.is_none(),
+                    "exact synthetic concentric cavity must pass"
+                );
+            }
+
+            // 2. Synthetic cavities with inner wall shifted by 2e-6, 1e-5, 1e-3 mm: refused.
+            for (idx, &delta) in [2e-6, 1e-5, 1e-3].iter().enumerate() {
+                let r_bad = r_out - (t - delta);
+                let y_end_bad = yc + (r_bad * r_bad - u * u).sqrt();
+                let y_mid_bad = yc + r_bad;
+                let cav = cavity_body(
+                    k,
+                    x0,
+                    x1,
+                    t,
+                    y_end_bad,
+                    Seg::ArcThrough {
+                        through: [w * 0.5, y_mid_bad],
+                        to: [x0, y_end_bad],
+                    },
+                    t,
+                    d + 1.0,
+                )?;
+                let stock = ops::copy_body(k, &src, 10 + idx as u64)?;
+                let mut cand = ops::boolean(k, ops::BoolMode::Difference, stock, cav)?;
+                assert!(
+                    verify(k, &mut src, &open, &mut cand, t)?.is_some(),
+                    "synthetic inner wall shifted by {delta:e} mm must be refused"
+                );
+            }
+
+            // 3. Inner face tilted: both a large tilt (0.05 deg) and a tiny tilt (5e-6 deg)
+            //    whose point displacement over the 8 mm cavity depth stays under DIST (1e-6 mm)
+            //    so only the ANGLE check catches it.
+            for (idx, &tilt_deg) in [0.05_f64, 5e-6_f64].iter().enumerate() {
+                let mut cav = cavity_body(
+                    k,
+                    x0,
+                    x1,
+                    t,
+                    y_end,
+                    Seg::ArcThrough {
+                        through: [w * 0.5, y_mid],
+                        to: [x0, y_end],
+                    },
+                    t,
+                    d + 1.0,
+                )?;
+                // Rotate about X through (w/2, y_mid, (t + d)/2).
+                let pivot_y = y_mid;
+                let pivot_z = 0.5 * (t + d);
+                ops::place(k, &mut cav, [0.0, -pivot_y, -pivot_z], [0.0; 3])?;
+                ops::place(k, &mut cav, [0.0; 3], [tilt_deg, 0.0, 0.0])?;
+                ops::place(k, &mut cav, [0.0, pivot_y, pivot_z], [0.0; 3])?;
+                let stock = ops::copy_body(k, &src, 20 + idx as u64)?;
+                let mut cand = ops::boolean(k, ops::BoolMode::Difference, stock, cav)?;
+                assert!(
+                    verify(k, &mut src, &open, &mut cand, t)?.is_some(),
+                    "inner face tilted by {tilt_deg} deg must be refused"
+                );
+            }
+
+            // 4. Offset right at the ends (x = t and x = w - t) and wrong in the middle:
+            //    (a) flattened to a straight chord between the true inner endpoints (off by 0.00081 mm at midspan),
+            //    (b) bowed with half the true inner sagitta (off by 0.000405 mm at midspan).
+            let mid_variants = [
+                ("flat chord between true endpoints", Seg::Line([x0, y_end])),
+                (
+                    "half-sagitta arc between true endpoints",
+                    Seg::ArcThrough {
+                        through: [w * 0.5, 0.5 * (y_end + y_mid)],
+                        to: [x0, y_end],
+                    },
+                ),
+            ];
+            for (idx, (label, top_seg)) in mid_variants.into_iter().enumerate() {
+                let cav = cavity_body(k, x0, x1, t, y_end, top_seg, t, d + 1.0)?;
+                let stock = ops::copy_body(k, &src, 30 + idx as u64)?;
+                let mut cand = ops::boolean(k, ops::BoolMode::Difference, stock, cav)?;
+                assert!(
+                    verify(k, &mut src, &open, &mut cand, t)?.is_some(),
+                    "offset right at ends and wrong in middle ({label}) must be refused"
+                );
+            }
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn sampled_check_refuses_wrong_cylinder_and_cone_offsets() {
+        run_guarded(|k| {
+            let t = 2.0;
+            let bounded_match = |k: &Kernel, src: &Body, parent: FaceId, cand: &Body, id: FaceId, wall: f64| -> Result<bool, BrepError> {
+                let p_car = Carrier::read(k, src, parent)?;
+                let Some(pref) = build_parent_ref(k, src, parent, p_car)? else {
+                    return Ok(false);
+                };
+                let mat_sign = if crate::tess::material_use(cand, id)?.1 { 1.0 } else { -1.0 };
+                let Some(mid) = face_point_normal(k, cand, id, cand.face(id)?.uv_domain.mid(), mat_sign)? else {
+                    return Ok(false);
+                };
+                matches_parent_bounded(k, cand, id, mid, pref, wall)
+            };
+
+            // Cylinder of radius 10, height 20: find its lateral face.
+            let cyl = ops::make_cylinder(k, 10.0, 20.0)?;
+            let cyl_side = p1::faces(&cyl, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &cyl, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { .. },
+                            ..
+                        })
+                    )
+                })
+                .expect("cylinder lateral face");
+
+            // Good offset cavity of radius 8.0 passes matches_parent_bounded.
+            let good_cyl = ops::shell(k, &cyl, t, &[])?;
+            let good_inner = p1::faces(&good_cyl, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &good_cyl, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { radius, .. },
+                            sign,
+                            ..
+                        }) if sign < 0. && (radius - 8.0).abs() < 1e-3
+                    )
+                })
+                .expect("inner cylinder face");
+            assert!(bounded_match(k, &cyl, cyl_side, &good_cyl, good_inner, t)?);
+
+            // Wrong wall by 2e-6, 1e-5, 1e-3 mm on cylinder: all refused.
+            for &delta in &[2e-6, 1e-5, 1e-3] {
+                assert!(!bounded_match(k, &cyl, cyl_side, &good_cyl, good_inner, t + delta)?);
+                assert!(!bounded_match(k, &cyl, cyl_side, &good_cyl, good_inner, t - delta)?);
+            }
+
+            // Shifted cylinder cavity (by 2e-6 mm in X) and tilted cylinder cavity (by 5e-6 deg): refused.
+            let mut shifted_cav = ops::make_cylinder(k, 8.0, 16.0)?;
+            ops::place(k, &mut shifted_cav, [2e-6, 0.0, 0.0], [0.0; 3])?;
+            let stock = ops::copy_body(k, &cyl, 1)?;
+            let shifted = ops::boolean(k, ops::BoolMode::Difference, stock, shifted_cav)?;
+            let sh_inner = p1::faces(&shifted, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &shifted, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { radius, .. },
+                            sign,
+                            ..
+                        }) if sign < 0. && (radius - 8.0).abs() < 1e-3
+                    )
+                })
+                .expect("shifted inner cylinder");
+            assert!(!bounded_match(k, &cyl, cyl_side, &shifted, sh_inner, t)?);
+
+            let mut tilted_cav = ops::make_cylinder(k, 8.0, 16.0)?;
+            ops::place(k, &mut tilted_cav, [0.0; 3], [5e-6, 0.0, 0.0])?;
+            let stock = ops::copy_body(k, &cyl, 2)?;
+            let tilted = ops::boolean(k, ops::BoolMode::Difference, stock, tilted_cav)?;
+            let ti_inner = p1::faces(&tilted, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &tilted, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { radius, .. },
+                            sign,
+                            ..
+                        }) if sign < 0. && (radius - 8.0).abs() < 1e-3
+                    )
+                })
+                .expect("tilted inner cylinder");
+            assert!(!bounded_match(k, &cyl, cyl_side, &tilted, ti_inner, t)?);
+
+            // Frustum cone (base r=12, top r=6, h=20): wrong slope and wrong offset refused.
+            let cone = ops::make_cone(k, 12.0, 6.0, 20.0)?;
+            let cone_side = p1::faces(&cone, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &cone, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { slope, .. },
+                            ..
+                        }) if slope.abs() > ANGLE
+                    )
+                })
+                .expect("cone lateral face");
+            let good_cone = ops::shell(k, &cone, t, &[])?;
+            let gc_inner = p1::faces(&good_cone, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &good_cone, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { slope, .. },
+                            sign,
+                            ..
+                        }) if sign < 0. && slope.abs() > ANGLE
+                    )
+                })
+                .expect("inner cone face");
+            assert!(bounded_match(k, &cone, cone_side, &good_cone, gc_inner, t)?);
+            assert!(!bounded_match(k, &cone, cone_side, &good_cone, gc_inner, t + 2e-6)?);
+            assert!(!bounded_match(k, &cone, cone_side, &good_cone, gc_inner, t - 2e-6)?);
+
+            // Cone cavity with slightly wrong top radius (right at bottom, wrong slope/top).
+            let slope = -6.0_f64 / 20.0;
+            let shift_r = t * slope.hypot(1.0);
+            let r_bot_in = 12.0 + slope * t - shift_r;
+            let r_top_in = 6.0 - slope * t - shift_r;
+            let bad_cone_cav = ops::make_cone(k, r_bot_in, r_top_in + 1e-4, 20.0 - 2.0 * t)?;
+            let stock = ops::copy_body(k, &cone, 3)?;
+            let bad_cone = ops::boolean(k, ops::BoolMode::Difference, stock, bad_cone_cav)?;
+            let bc_inner = p1::faces(&bad_cone, None)?
+                .into_iter()
+                .find(|&f| {
+                    matches!(
+                        Carrier::read(k, &bad_cone, f).ok().flatten(),
+                        Some(Carrier {
+                            kind: SurfaceType::Cone { slope, .. },
+                            sign,
+                            ..
+                        }) if sign < 0. && slope.abs() > ANGLE
+                    )
+                })
+                .expect("bad inner cone face");
+            assert!(!bounded_match(k, &cone, cone_side, &bad_cone, bc_inner, t)?);
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn wall_check_refuses_dropped_inside_bevel_and_accepts_full_wall() {
+        run_guarded(|k| {
+            let t = 2.0;
+            let c = 1.5;
+            let sk = Sketch::new(vec![Shape::Path {
+                start: [0., 0.],
+                segs: vec![
+                    Seg::Line([10., 0.]),
+                    Seg::Line([10., 10. - c]),
+                    Seg::Line([10. - c, 10.]),
+                    Seg::Line([0., 10.]),
+                ],
+            }]);
+            let mut src = ops::extrude(k, &sk, &xy_frame(), [0., 0., 1.], 10.0)?;
+            let mut open = Vec::new();
+            for fid in p1::faces(&src, None)? {
+                let p = face_internal_point(k, &mut src, fid)?;
+                if p.z.abs() < 1e-5 {
+                    open.push(fid);
+                }
+            }
+            assert_eq!(open.len(), 1);
+
+            // Synthetic shell with the surviving inside bevel omitted: corner wall is 1.768 mm < 2 mm.
+            let cav_sk = Sketch::new(vec![Shape::Path {
+                start: [t, t],
+                segs: vec![
+                    Seg::Line([10. - t, t]),
+                    Seg::Line([10. - t, 10. - t]),
+                    Seg::Line([t, 10. - t]),
+                ],
+            }]);
+            let cav_frame = Frame {
+                origin: [0., 0., -1.0],
+                u: [1., 0., 0.],
+                v: [0., 1., 0.],
+            };
+            let cav = ops::extrude(k, &cav_sk, &cav_frame, [0., 0., 1.], 10.0 - t + 1.0)?;
+            let stock = ops::copy_body(k, &src, 1)?;
+            let mut dropped = ops::boolean(k, ops::BoolMode::Difference, stock, cav)?;
+            let err = verify(k, &mut src, &open, &mut dropped, t)?
+                .expect("dropped inside bevel (wall 1.768 mm < 2 mm) must be refused");
+            assert!(
+                err.contains("thinner than 2 mm") && err.contains("1.768 mm"),
+                "unexpected wall refusal sentence: {err}"
+            );
+
+            // Real shell from ops::shell keeps the bevel (wall 2 mm everywhere) and passes.
+            let mut good = ops::shell(k, &src, t, &open)?;
+            assert!(verify(k, &mut src, &open, &mut good, t)?.is_none());
+            Ok(())
+        });
+    }
+
+    #[derive(Clone, Copy, Debug)]
+    enum BumpMode {
+        /// Isolated bump on `[ua, ub] x [va, vb]` on the whole 40x40 floor.
+        Whole { ua: f64, ub: f64, va: f64, vb: f64 },
+        /// Isolated bump on `[ua, ub] x [va, vb]` with a centred through bore of radius 15.5.
+        Bore { ua: f64, ub: f64, va: f64, vb: f64 },
+        /// Full-width ridge across the floor along one axis, with both crossing edges bowed to match.
+        RidgeBowedEdges { along_v: bool, a: f64, b: f64 },
+    }
+
+    /// Build a 40x40x10 box (optionally with a centred r=15.5 through bore), shell 2 mm open +Z,
+    /// and replace either the cavity floor (`z = -3`, `on_parent = false`) or the parent underside
+    /// (`z = -5`, `on_parent = true`) with a 3-span degree-`deg` B-spline raised by `height` mm on
+    /// a span holding no 5x5 grid sample. Returns `(verify_result, volume_of_out, actual_peak_dz)`.
+    fn run_bump_case(
+        k: &mut Kernel,
+        deg: usize,
+        height: f64,
+        on_parent: bool,
+        mode: BumpMode,
+    ) -> Result<(Option<String>, f64, f64), BrepError> {
+        use makepad_csg_brep::{
+            curve::curve::Curve,
+            nurbs::{
+                b_spline_curve::BSplineCurve,
+                b_spline_surface::{BSplineSurface, CanonicalSurfaceData},
+                math::CPoint,
+            },
+        };
+
+        let hole = matches!(mode, BumpMode::Bore { .. });
+        let mut src = ops::make_box(k, [40., 40., 10.])?;
+        if hole {
+            let tool = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+                k,
+                Point3::new(0., 0., -7.),
+                15.5,
+                14.,
+            )?;
+            src = ops::boolean(k, ops::BoolMode::Difference, src, tool)?;
+        }
+        let open = open_z_top(k, &mut src, 5.)?;
+        let mut out = ops::shell(k, &src, 2., &open)?;
+        let z_base = if on_parent { -5. } else { -3. };
+        let body = if on_parent { &mut src } else { &mut out };
+        let f = p1::faces(body, None)?
+            .into_iter()
+            .find(|&fid| {
+                face_internal_point(k, body, fid)
+                    .map(|p| (p.z - z_base).abs() < 1e-6)
+                    .unwrap_or(false)
+            })
+            .expect("target horizontal face");
+
+        let dom = body.face(f)?.uv_domain;
+        let (lo, hi) = (dom.min(), dom.max());
+        let uv_at = |x: f64, y: f64| Point2::new(lo.x + (hi.x - lo.x) * x, lo.y + (hi.y - lo.y) * y);
+        let (origin, du, dv) = body
+            .face(f)?
+            .surface
+            .as_ref()
+            .unwrap()
+            .evaluate_1st_derivatives(k, lo, false, false)?;
+        let at = |u: f64, v: f64| origin + du * ((hi.x - lo.x) * u) + dv * ((hi.y - lo.y) * v);
+
+        // Span knots and interior lifted control indices on span 1 (`deg..=2*deg`).
+        let (u_knots_01, v_knots_01, ridge_u, ridge_v) = match mode {
+            BumpMode::Whole { ua, ub, va, vb } | BumpMode::Bore { ua, ub, va, vb } => {
+                ([0., ua, ub, 1.], [0., va, vb, 1.], false, false)
+            }
+            BumpMode::RidgeBowedEdges { along_v, a, b } => {
+                if along_v {
+                    ([0., a, b, 1.], [0., 0.3, 0.7, 1.], true, false)
+                } else {
+                    ([0., 0.3, 0.7, 1.], [0., a, b, 1.], false, true)
+                }
+            }
+        };
+        let mult = [deg + 1, deg, deg, deg + 1];
+        let build_params = |ks: [f64; 4]| {
+            let mut ps = vec![0.0];
+            for pair in ks.windows(2) {
+                for j in 1..=deg {
+                    ps.push(pair[0] + (pair[1] - pair[0]) * (j as f64 / deg as f64));
+                }
+            }
+            ps
+        };
+        let u_params = build_params(u_knots_01);
+        let v_params = build_params(v_knots_01);
+        // Interior control indices in span 1 (`deg..=2*deg`) and their Bernstein sum at s = 0.5.
+        let (lifted_idx, mid_basis): (Vec<usize>, f64) = match deg {
+            3 => (vec![deg + 1, deg + 2], 0.75),
+            4 => (vec![deg + 2], 0.375),
+            5 => (vec![deg + 2, deg + 3], 0.625),
+            _ => unreachable!(),
+        };
+        let lift = if ridge_u || ridge_v {
+            height / mid_basis
+        } else {
+            height / (mid_basis * mid_basis)
+        };
+
+        let mut cp = Vec::with_capacity(u_params.len() * v_params.len());
+        for (i, &u) in u_params.iter().enumerate() {
+            for (j, &v) in v_params.iter().enumerate() {
+                let mut p = at(u, v);
+                let hit = if ridge_u {
+                    lifted_idx.contains(&i)
+                } else if ridge_v {
+                    lifted_idx.contains(&j)
+                } else {
+                    lifted_idx.contains(&i) && lifted_idx.contains(&j)
+                };
+                if hit {
+                    p.z += lift;
+                }
+                cp.push(p);
+            }
+        }
+        let u_knots = u_knots_01.map(|x| uv_at(x, 0.).x);
+        let v_knots = v_knots_01.map(|y| uv_at(0., y).y);
+        let spline = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: deg,
+            v_degree: deg,
+            control_points: &cp,
+            weights: None,
+            u_knots: &u_knots,
+            v_knots: &v_knots,
+            u_multiplicities: &mult,
+            v_multiplicities: &mult,
+            form: Default::default(),
+            knot_type: Default::default(),
+            uv_domain: None,
+        })?;
+
+        if ridge_u || ridge_v {
+            let (ridge_ks, ridge_ps, ridge_dir) = if ridge_u {
+                (u_knots_01, &u_params, du)
+            } else {
+                (v_knots_01, &v_params, dv)
+            };
+            let mut replaced = 0;
+            for e in face::p4::edges(body, f, None, false, None)? {
+                let r = edge_parameter_range(body, e)?;
+                let curve = edge::curve(body, e)?.unwrap();
+                let a_pt = curve.evaluate_point(k, r.min())?;
+                let b_pt = curve.evaluate_point(k, r.max())?;
+                let dir = ridge_dir.dot(b_pt - a_pt);
+                if dir.abs() < 1e-8 {
+                    continue;
+                }
+                let mut pts = Vec::with_capacity(ridge_ps.len());
+                for (idx, &t_frac) in ridge_ps.iter().enumerate() {
+                    let mut p = a_pt + (b_pt - a_pt) * t_frac;
+                    if lifted_idx.contains(&idx) {
+                        p.z += lift;
+                    }
+                    pts.push(CPoint::new(p.x, p.y, p.z, 1.0));
+                }
+                let mut knots = Vec::new();
+                for (ki, &x) in ridge_ks.iter().enumerate() {
+                    let frac = if dir > 0. { x } else { 1.0 - ridge_ks[3 - ki] };
+                    knots.extend(std::iter::repeat_n(
+                        r.min() + (r.max() - r.min()) * frac,
+                        mult[ki],
+                    ));
+                }
+                let n = pts.len() - 1;
+                let m = knots.len() - 1;
+                body.edge_mut(e)?.curve = Some(Curve::from(BSplineCurve::from_data(
+                    3, n, m, deg, &pts, &knots,
+                )?));
+                replaced += 1;
+            }
+            assert_eq!(replaced, 2, "expected 2 bowed bounding edges for ridge");
+        }
+
+        let owner = body.face(f)?.surface.as_ref().unwrap().owner().unwrap();
+        let mut replace = Surface::from(spline);
+        let _ = replace.set_owner(Some(owner));
+        replace.set_owner_zone_tol_3d(Some(body.face(f)?.tolerance));
+        body.face_mut(f)?.surface = Some(replace);
+
+        let peak_uv = uv_at(
+            0.5 * (u_knots_01[1] + u_knots_01[2]),
+            0.5 * (v_knots_01[1] + v_knots_01[2]),
+        );
+        let cls = face_classify_uv(k, body, f, peak_uv)?;
+        assert_eq!(
+            cls,
+            PointClassType::Face,
+            "bump peak must lie strictly inside trimmed face"
+        );
+        let peak_pt = body
+            .face(f)?
+            .surface
+            .as_ref()
+            .unwrap()
+            .evaluate_point(k, peak_uv)?;
+        let actual_dz = peak_pt.z - z_base;
+        assert!(
+            (actual_dz - height).abs() <= 1e-8,
+            "expected bump peak {height}, got {actual_dz}"
+        );
+
+        let verdict = verify(k, &mut src, &open, &mut out, 2.0)?;
+        let vol = crate::query::volume(k, &mut out, 1e-9)?;
+        Ok((verdict, vol, actual_dz))
+    }
+
+    #[test]
+    fn law_v_refuses_review_cq_four_synthetic_bumps() {
+        run_guarded(|k| {
+            // Review CQ's 4 blocking cases by name (synthetic5.rs, N-587).
+            let cq_cases = [
+                (
+                    "cq_case1_floor_bump_at_corner_span",
+                    false,
+                    BumpMode::Whole { ua: 0.10, ub: 0.15, va: 0.10, vb: 0.15 },
+                    5632.073728_f64,
+                ),
+                (
+                    "cq_case2_floor_bump_with_through_bore",
+                    false,
+                    BumpMode::Bore { ua: 0.10, ub: 0.15, va: 0.10, vb: 0.15 },
+                    5781.299379_f64,
+                ),
+                (
+                    "cq_case3_ridge_across_floor_with_bowed_edges",
+                    false,
+                    BumpMode::RidgeBowedEdges { along_v: true, a: 0.10, b: 0.15 },
+                    5634.764800_f64,
+                ),
+                (
+                    "cq_case4_bump_on_parent_underside_flat_candidate",
+                    true,
+                    BumpMode::Whole { ua: 0.10, ub: 0.15, va: 0.10, vb: 0.15 },
+                    5632.0_f64,
+                ),
+            ];
+            for (name, on_parent, mode, expected_vol) in cq_cases {
+                let (verdict, vol, dz) = run_bump_case(k, 4, 0.08, on_parent, mode)?;
+                assert!(
+                    (vol - expected_vol).abs() < 1e-3,
+                    "{name}: built volume {vol:.6} differs from {expected_vol:.6} (peak dz={dz})"
+                );
+                let msg = verdict.unwrap_or_else(|| {
+                    panic!("{name} (vol={vol:.6}, dz={dz}): Law V must refuse hidden bump")
+                });
+                assert!(
+                    msg.contains("could not verify a normal offset of 2 mm"),
+                    "{name}: unexpected refusal message: {msg}"
+                );
+            }
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn law_v_generated_class_table_refuses_every_hidden_bump() {
+        run_guarded(|k| {
+            let degrees = [3_usize, 4, 5];
+            let heights = [2e-6_f64, 1e-5, 1e-3, 0.08];
+            let sides = [("candidate", false), ("parent", true)];
+            let modes = [
+                ("whole_u_span", BumpMode::Whole { ua: 0.10, ub: 0.15, va: 0.30, vb: 0.45 }),
+                ("whole_v_span", BumpMode::Whole { ua: 0.30, ub: 0.45, va: 0.10, vb: 0.15 }),
+                ("whole_corner", BumpMode::Whole { ua: 0.10, ub: 0.15, va: 0.10, vb: 0.15 }),
+                ("bore_corner", BumpMode::Bore { ua: 0.10, ub: 0.15, va: 0.10, vb: 0.15 }),
+                ("ridge_u_bowed_edges", BumpMode::RidgeBowedEdges { along_v: true, a: 0.10, b: 0.15 }),
+                ("ridge_v_bowed_edges", BumpMode::RidgeBowedEdges { along_v: false, a: 0.10, b: 0.15 }),
+            ];
+
+            // Control: flat (height = 0) multi-span degree-3/4/5 B-splines on either side pass.
+            for &deg in &degrees {
+                for &(side_name, on_parent) in &sides {
+                    let (verdict, _, _) = run_bump_case(
+                        k,
+                        deg,
+                        0.0,
+                        on_parent,
+                        BumpMode::Whole { ua: 0.10, ub: 0.15, va: 0.10, vb: 0.15 },
+                    )?;
+                    assert!(
+                        verdict.is_none(),
+                        "flat multi-span deg={deg} on {side_name} must pass, got {verdict:?}"
+                    );
+                }
+            }
+
+            // Generated class: 6 modes x 2 sides x 3 degrees x 4 heights = 144 bumped cells.
+            let mut tested = 0usize;
+            for &(mode_name, mode) in &modes {
+                for &(side_name, on_parent) in &sides {
+                    for &deg in &degrees {
+                        for &height in &heights {
+                            let (verdict, vol, dz) =
+                                run_bump_case(k, deg, height, on_parent, mode)?;
+                            assert!(
+                                verdict.is_some(),
+                                "cell {mode_name} side={side_name} deg={deg} height={height:e} (vol={vol:.6}, dz={dz:e}) must be refused"
+                            );
+                            tested += 1;
+                        }
+                    }
+                }
+            }
+            assert_eq!(tested, 144);
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn law_v_refuses_degree_above_cap_and_depth_above_cap() {
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+
+        run_guarded(|k| {
+            // 1. Degree cap (MAX_BERN_DEG = 8): on a 3000x3000x10 box open +Z (wall 2, floor
+            //    width L = 2996 mm), replace the floor with z(s) = -3 + 6e-8 * 4*s*(1-s).
+            //    Max height is 6e-8 mm (> DIST*0.01 so Carrier::read returns None, < DIST) and
+            //    max slope is 2.4e-7 / 2996 = 8.01e-11 rad < ANGLE. Exact degree elevation to
+            //    u_degree = 8 passes verify(); elevating one step further to u_degree = 9 on
+            //    the identical geometric surface is refused under Law V (v2).
+            let mut dsrc = ops::make_box(k, [3000., 3000., 10.])?;
+            let dopen = open_z_top(k, &mut dsrc, 5.)?;
+            // Degree-2 Bernstein coeffs of 6e-8 * 4*s*(1-s) are [0, 12e-8, 0]; elevate exactly.
+            let elevate_1d = |target_p: usize| -> Vec<f64> {
+                let mut b = vec![0.0, 12e-8, 0.0];
+                while b.len() - 1 < target_p {
+                    let p = b.len();
+                    let mut next = vec![0.0; p + 1];
+                    for i in 0..=p {
+                        let a = i as f64 / p as f64;
+                        let prev = if i > 0 { b[i - 1] } else { 0.0 };
+                        let curr = if i < b.len() { b[i] } else { 0.0 };
+                        next[i] = a * prev + (1.0 - a) * curr;
+                    }
+                    b = next;
+                }
+                b
+            };
+            for (deg, expect_ok) in [(8_usize, true), (9_usize, false)] {
+                let mut cand = ops::shell(k, &dsrc, 2., &dopen)?;
+                let floor = p1::faces(&cand, None)?
+                    .into_iter()
+                    .find(|&fid| {
+                        face_internal_point(k, &mut cand, fid)
+                            .map(|p| (p.z + 3.).abs() < 1e-6)
+                            .unwrap_or(false)
+                    })
+                    .expect("cavity floor");
+                let dom = cand.face(floor)?.uv_domain;
+                let (lo, hi) = (dom.min(), dom.max());
+                let (origin, du, dv) = cand
+                    .face(floor)?
+                    .surface
+                    .as_ref()
+                    .unwrap()
+                    .evaluate_1st_derivatives(k, lo, false, false)?;
+                let bz = elevate_1d(deg);
+                let mut cp = Vec::with_capacity((deg + 1) * 2);
+                for i in 0..=deg {
+                    let su = i as f64 / deg as f64;
+                    for j in 0..=1 {
+                        let tv = j as f64;
+                        let mut p =
+                            origin + du * ((hi.x - lo.x) * su) + dv * ((hi.y - lo.y) * tv);
+                        p.z += bz[i];
+                        cp.push(p);
+                    }
+                }
+                let surf = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+                    u_degree: deg,
+                    v_degree: 1,
+                    control_points: &cp,
+                    weights: None,
+                    u_knots: &[lo.x, hi.x],
+                    v_knots: &[lo.y, hi.y],
+                    u_multiplicities: &[deg + 1, deg + 1],
+                    v_multiplicities: &[2, 2],
+                    form: Default::default(),
+                    knot_type: Default::default(),
+                    uv_domain: None,
+                })?;
+                let owner = cand.face(floor)?.surface.as_ref().unwrap().owner().unwrap();
+                let mut repl = Surface::from(surf);
+                let _ = repl.set_owner(Some(owner));
+                repl.set_owner_zone_tol_3d(Some(cand.face(floor)?.tolerance));
+                cand.face_mut(floor)?.surface = Some(repl);
+                assert!(
+                    Carrier::read(k, &cand, floor)?.is_none(),
+                    "degree-{deg} surface should enter fallback"
+                );
+                let verdict = verify(k, &mut dsrc, &dopen, &mut cand, 2.0)?;
+                assert_eq!(
+                    verdict.is_none(),
+                    expect_ok,
+                    "degree-{deg} floor: expected ok={expect_ok}, got {verdict:?}"
+                );
+            }
+
+            // 2. Subdivision cap (MAX_SUBDIV_DEPTH = 4): a 1000x1000x10 box open +Z, wall 2,
+            //    floor replaced by a single-span cubic z(s) = -3 + alpha * (s - 3/4*(s-1/3)^3 - 1/36)
+            //    with alpha = 0.998e-10 * L (L = 996 mm). Everywhere on [0,1], |dz| <= 7.5e-8 mm
+            //    (above DIST*0.01 so Carrier::read returns None, below DIST) and |dz/dx| <= 0.998e-10
+            //    rad < ANGLE, peaking at the non-dyadic point s = 1/3. At depth 4 the Bernstein
+            //    quadratic overshoot of dz/ds exceeds ANGLE so verify() refuses (v2); at depth 5
+            //    the exact Bernstein hull drops below ANGLE and proves it.
+            let mut bsrc = ops::make_box(k, [1000., 1000., 10.])?;
+            let bopen = open_z_top(k, &mut bsrc, 5.)?;
+            let mut bout = ops::shell(k, &bsrc, 2., &bopen)?;
+            let floor_id = p1::faces(&bout, None)?
+                .into_iter()
+                .find(|&fid| {
+                    face_internal_point(k, &mut bout, fid)
+                        .map(|p| (p.z + 3.).abs() < 1e-6)
+                        .unwrap_or(false)
+                })
+                .expect("cavity floor");
+            let dom = bout.face(floor_id)?.uv_domain;
+            let (lo, hi) = (dom.min(), dom.max());
+            let (origin, du, dv) = bout
+                .face(floor_id)?
+                .surface
+                .as_ref()
+                .unwrap()
+                .evaluate_1st_derivatives(k, lo, false, false)?;
+            let u_len = (du * (hi.x - lo.x)).length();
+            let alpha = 0.998e-10 * u_len;
+            // Cubic f(s) = s - 0.75*(s - 1/3)^3 - 1/36 = 0.75*s + 0.75*s^2 - 0.75*s^3,
+            // so f'(s) = 1 - 2.25*(s - 1/3)^2 <= 1 with peak 1 at s = 1/3.
+            // In degree-3 Bernstein form on [0, 1]: [0, 0.25, 0.75, 0.75].
+            let b_u = [0.0, 0.25, 0.75, 0.75];
+            let mut cp = Vec::with_capacity(8);
+            for i in 0..=3 {
+                let su = i as f64 / 3.0;
+                for j in 0..=1 {
+                    let tv = j as f64;
+                    let mut p = origin + du * ((hi.x - lo.x) * su) + dv * ((hi.y - lo.y) * tv);
+                    p.z += alpha * b_u[i];
+                    cp.push(p);
+                }
+            }
+            let wave = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+                u_degree: 3,
+                v_degree: 1,
+                control_points: &cp,
+                weights: None,
+                u_knots: &[lo.x, hi.x],
+                v_knots: &[lo.y, hi.y],
+                u_multiplicities: &[4, 4],
+                v_multiplicities: &[2, 2],
+                form: Default::default(),
+                knot_type: Default::default(),
+                uv_domain: None,
+            })?;
+            let owner = bout.face(floor_id)?.surface.as_ref().unwrap().owner().unwrap();
+            let mut repl = Surface::from(wave);
+            let _ = repl.set_owner(Some(owner));
+            repl.set_owner_zone_tol_3d(Some(bout.face(floor_id)?.tolerance));
+            bout.face_mut(floor_id)?.surface = Some(repl);
+            assert!(
+                Carrier::read(k, &bout, floor_id)?.is_none(),
+                "depth-5 wave must miss Carrier::read planar fast path"
+            );
+            // verify() (MAX_SUBDIV_DEPTH = 4) must refuse per v2.
+            assert!(
+                verify(k, &mut bsrc, &bopen, &mut bout, 2.0)?.is_some(),
+                "face needing depth 5 must be refused at MAX_SUBDIV_DEPTH = 4 (v2)"
+            );
+            // Confirm it really is depth-5 (not geometrically invalid): depth 5 proves it!
+            let proven_d5 = nurb_bound_against_cylinder_with_depth(
+                k,
+                &bout,
+                floor_id,
+                Point3::new(0., 0., -5.),
+                Vec3::new(0., 0., -1.),
+                Vec3::ZERO,
+                0.0,
+                2.0,
+                DIST,
+                ANGLE,
+                5,
+            )?;
+            assert!(
+                proven_d5.is_some(),
+                "same face must be proven when max_depth = 5"
+            );
+            Ok(())
+        });
+    }
+
+    /// Item C (N-608): verify over real bodies across every bounded surface kind that:
+    /// - for `BSpline`, `SurfOfExtrusion`, and `SurfOfRevolution`, `surface.evaluate_point(uv)`
+    ///   agrees with `nurb.eval(uv)` to `<= 1e-9 mm` at the 7x7 thirds/sevenths grid and every
+    ///   edge trim projects within `<= 1e-9` of `uv_domain`;
+    /// - for `Cone`, every edge trim projects within `<= 1e-9` of `uv_domain` and `uv_domain`
+    ///   lies inside the NURB's whole knot box (which the Cone proof bounds in full).
+    #[test]
+    fn law_v_nurb_map_and_trims_match_uv_domain_across_real_kinds() {
+        use makepad_csg_brep::nurbs::knots::Side;
+
+        run_guarded(|k| {
+            let fracs = [
+                1.0 / 7.0,
+                2.0 / 7.0,
+                1.0 / 3.0,
+                4.0 / 7.0,
+                2.0 / 3.0,
+                5.0 / 7.0,
+                6.0 / 7.0,
+            ];
+            let check_face = |k: &Kernel, body: &Body, id: FaceId, label: &str| -> Result<&'static str, BrepError> {
+                let face = body.face(id)?;
+                let surf = face.surface.as_ref().expect("surface");
+                let kind = match surf.kind() {
+                    SurfaceKind::BSpline(_) => "BSpline",
+                    SurfaceKind::SurfOfExtrusion(_) => "SurfOfExtrusion",
+                    SurfaceKind::SurfOfRevolution(_) => "SurfOfRevolution",
+                    SurfaceKind::Cone(_) => "Cone",
+                    _ => return Ok("Other"),
+                };
+                let nurb = face_nurb(k, body, id)?.expect("nurb");
+                let dom = face.uv_domain;
+                let (u0, u1) = (dom.min().x, dom.max().x);
+                let (v0, v1) = (dom.min().y, dom.max().y);
+                let du = (u1 - u0).max(1e-15);
+                let dv = (v1 - v0).max(1e-15);
+
+                if kind != "Cone" {
+                    let mut max_diff = 0.0_f64;
+                    for &fu in &fracs {
+                        let u = u0 + (u1 - u0) * fu;
+                        for &fv in &fracs {
+                            let v = v0 + (v1 - v0) * fv;
+                            let ps = surf.evaluate_point(k, Point2::new(u, v))?;
+                            let pn = nurb.eval(u, v, Side::Right, Side::Right)?;
+                            max_diff = max_diff.max((ps - pn).length());
+                        }
+                    }
+                    assert!(
+                        max_diff <= 1e-9,
+                        "{label} ({kind} {id:?}): |surface(uv) - nurb(uv)| = {max_diff:e} > 1e-9 mm"
+                    );
+                } else {
+                    // Cone is bounded over its NURB's whole knot box; verify uv_domain lies inside it.
+                    let (p, q) = nurb.degrees();
+                    let (n_idx, m_idx, _, _) = nurb.array_sizes();
+                    let (u_lo, u_hi) = (nurb.u_knots()[p], nurb.u_knots()[n_idx + 1]);
+                    let (v_lo, v_hi) = (nurb.v_knots()[q], nurb.v_knots()[m_idx + 1]);
+                    let tu = 1e-9 * (u_hi - u_lo).max(1.0);
+                    let tv = 1e-9 * (v_hi - v_lo).max(1.0);
+                    assert!(
+                        u0 >= u_lo - tu && u1 <= u_hi + tu && v0 >= v_lo - tv && v1 <= v_hi + tv,
+                        "{label} (Cone {id:?}): uv_domain leaves NURB whole knot box"
+                    );
+                }
+
+                // 9 stations along every edge of the face: projection UV must stay inside uv_domain.
+                let mut max_rel_excess = 0.0_f64;
+                for e in face::p4::edges(body, id, None, false, None)? {
+                    let Some(curve) = edge::curve(body, e)? else {
+                        continue;
+                    };
+                    let range = edge_parameter_range(body, e)?;
+                    let (a, b) = (range.min(), range.max());
+                    for s in 0..=8 {
+                        let p = curve.evaluate_point(k, a + (b - a) * (s as f64 / 8.0))?;
+                        let proj = surface_closest_point(k, surf, p)?;
+                        let mut best: Option<f64> = None;
+                        for uv in proj.uvs {
+                            if let Ok(q) = surf.evaluate_point(k, uv) {
+                                if (q - p).length() <= 1e-4 {
+                                    let ex_u = (u0 - uv.x).max(uv.x - u1).max(0.0);
+                                    let ex_v = (v0 - uv.y).max(uv.y - v1).max(0.0);
+                                    let rel = (ex_u / du).max(ex_v / dv);
+                                    best = Some(best.map_or(rel, |cur| cur.min(rel)));
+                                }
+                            }
+                        }
+                        if let Some(rel) = best {
+                            max_rel_excess = max_rel_excess.max(rel);
+                        }
+                    }
+                }
+                assert!(
+                    max_rel_excess <= 1e-9,
+                    "{label} ({kind} {id:?}): edge trim UV excess = {max_rel_excess:e} > 1e-9 of box"
+                );
+                Ok(kind)
+            };
+
+            let mut seen = HashSet::new();
+            // 1. Shallow arcs covering SurfOfExtrusion, BSpline, and Cone.
+            for (label, w, h, d, sag, t) in [
+                ("shallow_mid", 40.0, 20.0, 10.0, 0.001, 2.0),
+                ("shallow_nonrat", 20.0, 10.0, 10.0, 1e-5, 1.0),
+                ("shallow_bspline", 5.0, 5.0, 5.0, -1e-5, 0.5),
+            ] {
+                let mut src = shallow_arc_stock(k, w, h, d, sag)?;
+                let open = open_z_top(k, &mut src, d)?;
+                let sh = ops::shell(k, &src, t, &open)?;
+                for f in p1::faces(&src, None)? {
+                    if !matches!(src.face(f)?.surface.as_ref().unwrap().kind(), SurfaceKind::Plane(_)) {
+                        seen.insert(check_face(k, &src, f, label)?);
+                    }
+                }
+                for f in p1::faces(&sh, None)? {
+                    if !matches!(sh.face(f)?.surface.as_ref().unwrap().kind(), SurfaceKind::Plane(_)) {
+                        seen.insert(check_face(k, &sh, f, label)?);
+                    }
+                }
+            }
+            // 2. Chamfered cylinder bevel covering SurfOfRevolution (candidate & parent).
+            let mut cyl = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+                k,
+                Point3::new(0., 0., 0.),
+                12.0,
+                20.0,
+            )?;
+            let top_edge = p1::edges(&cyl, None)?
+                .into_iter()
+                .find(|&e| {
+                    crate::query::sampled(k, &cyl, e, 4)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|pts| pts.iter().all(|p| (p[2] - 20.0).abs() < 1e-4))
+                })
+                .expect("top circular edge");
+            ops::chamfer(k, &mut cyl, &[top_edge], 1.5)?;
+            let mut open_z0 = Vec::new();
+            for f in p1::faces(&cyl, None)? {
+                if face_internal_point(k, &mut cyl, f)?.z.abs() < 1e-4 {
+                    open_z0.push(f);
+                }
+            }
+            let sh_cyl = ops::shell(k, &cyl, 2.0, &open_z0)?;
+            for (tag, body) in [("cyl_parent", &cyl), ("cyl_cand", &sh_cyl)] {
+                for f in p1::faces(body, None)? {
+                    if matches!(
+                        body.face(f)?.surface.as_ref().unwrap().kind(),
+                        SurfaceKind::SurfOfRevolution(_)
+                    ) {
+                        seen.insert(check_face(k, body, f, tag)?);
+                    }
+                }
+            }
+            for req in ["BSpline", "SurfOfExtrusion", "SurfOfRevolution", "Cone"] {
+                assert!(seen.contains(req), "expected to verify kind {req}, saw {seen:?}");
+            }
+            Ok(())
+        });
+    }
+
+    /// Exact 1D homogeneous Bezier degree elevation by one step.
+    fn elevate_bez_1d(pts: &[(Vec3, f64)]) -> Vec<(Vec3, f64)> {
+        let p = pts.len(); // new degree
+        (0..=p)
+            .map(|i| {
+                let a = i as f64 / p as f64;
+                let (p_prev, w_prev) = if i > 0 { pts[i - 1] } else { (Vec3::ZERO, 0.0) };
+                let (p_curr, w_curr) = if i < pts.len() { pts[i] } else { (Vec3::ZERO, 0.0) };
+                (p_prev * a + p_curr * (1.0 - a), w_prev * a + w_curr * (1.0 - a))
+            })
+            .collect()
+    }
+
+    /// Build a 3-span `BSplineCurve` from a 1-span Bezier curve `(euclid_pts, weights, rat)` on
+    /// `[k0, k1]`, split exactly at fractions `[a, b]`, optionally degree-elevated by `elev`, and
+    /// displaced on span 1 (`[a, b]`) along unit `normal` so the exact peak at `(a+b)/2` is `height`.
+    #[allow(clippy::too_many_arguments)]
+    fn make_3span_bumped_curve(
+        k0: f64,
+        k1: f64,
+        orig_pts: &[Vec3],
+        orig_ws: &[f64],
+        rat: bool,
+        a: f64,
+        b: f64,
+        elev: usize,
+        normal: Vec3,
+        height: f64,
+    ) -> Result<makepad_csg_brep::nurbs::b_spline_curve::BSplineCurve, BrepError> {
+        use makepad_csg_brep::nurbs::b_spline_curve::BSplineCurve;
+
+        let to_hom = |pts: &[Vec3], ws: &[f64]| -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
+            (
+                pts.iter().zip(ws).map(|(p, &w)| p.x * w).collect(),
+                pts.iter().zip(ws).map(|(p, &w)| p.y * w).collect(),
+                pts.iter().zip(ws).map(|(p, &w)| p.z * w).collect(),
+                ws.to_vec(),
+            )
+        };
+        let (hx, hy, hz, hw) = to_hom(orig_pts, orig_ws);
+        let spans_01 = [(0.0, a), (a, b), (b, 1.0)];
+        let mut span_hom: Vec<Vec<(Vec3, f64)>> = Vec::with_capacity(3);
+        for &(s0, s1) in &spans_01 {
+            let cx = bern1_clip(&hx, s0, s1);
+            let cy = bern1_clip(&hy, s0, s1);
+            let cz = bern1_clip(&hz, s0, s1);
+            let cw = bern1_clip(&hw, s0, s1);
+            let mut seg: Vec<(Vec3, f64)> = (0..cw.len())
+                .map(|i| (Vec3::new(cx[i], cy[i], cz[i]), cw[i]))
+                .collect();
+            for _ in 0..elev {
+                seg = elevate_bez_1d(&seg);
+            }
+            span_hom.push(seg);
+        }
+        let p = span_hom[0].len() - 1;
+        // Lift interior control point(s) of span 1 so the rational shift at s = 0.5 equals `height`.
+        let lifted: Vec<usize> = match p {
+            1 => panic!("cannot bump interior of degree-1 span"),
+            2 => vec![1],
+            3 => vec![1, 2],
+            4 => vec![2],
+            5 => vec![2, 3],
+            _ => vec![p / 2],
+        };
+        if height != 0.0 {
+            let seg = &mut span_hom[1];
+            let mut denom = 0.0_f64;
+            let mut numer = 0.0_f64;
+            let scale = 0.5_f64.powi(p as i32);
+            for (i, &(_, wi)) in seg.iter().enumerate() {
+                let bi = bernstein::binom(p, i) * scale;
+                denom += wi * bi;
+                if lifted.contains(&i) {
+                    numer += wi * bi;
+                }
+            }
+            let lift = height * denom / numer;
+            for &idx in &lifted {
+                let wi = seg[idx].1;
+                seg[idx].0 = seg[idx].0 + normal * (lift * wi);
+            }
+        }
+        // Join the 3 Bezier spans into one C^0 B-spline with multiplicities [p+1, p, p, p+1].
+        let mut cpts: Vec<CPoint> = Vec::with_capacity(3 * p + 1);
+        for (si, seg) in span_hom.iter().enumerate() {
+            let start = if si == 0 { 0 } else { 1 };
+            for &(hp, wi) in &seg[start..] {
+                if rat {
+                    cpts.push(CPoint::new(hp.x, hp.y, hp.z, wi));
+                } else {
+                    cpts.push(CPoint::new(hp.x / wi, hp.y / wi, hp.z / wi, NOW));
+                }
+            }
+        }
+        let ks = [k0, k0 + (k1 - k0) * a, k0 + (k1 - k0) * b, k1];
+        let mult = [p + 1, p, p, p + 1];
+        let mut knots = Vec::new();
+        for (i, &kv) in ks.iter().enumerate() {
+            knots.extend(std::iter::repeat_n(kv, mult[i]));
+        }
+        let n = cpts.len() - 1;
+        let m = knots.len() - 1;
+        Ok(BSplineCurve::from_data(3, n, m, p, &cpts, &knots)?)
+    }
+
+    /// Item D — cylinder reference (N-608): generated table on two real `matrix60` shallow-arc
+    /// Shells (middle `w=40, s=0.001` and shallowest `w=40, s=1e-5`), replacing either the
+    /// candidate inner arc or the parent outer arc with a 3-span spline bumped on `[0.10, 0.15]`
+    /// (between the old 5x5 stations), at heights `2e-6, 1e-5, 1e-3, 0.08` mm and at both native
+    /// degree and +1 elevated degree. All 32 bumped cells are refused; all 8 unbumped controls pass.
+    #[test]
+    fn law_v_cylinder_class_refuses_hidden_bumps() {
+        use makepad_csg_brep::{
+            curve::curve::Curve,
+            geom::extent2d::Extent2d,
+            nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData},
+            surface::surf_of_extrusion::SurfOfExtrusion,
+        };
+
+        run_guarded(|k| {
+            let cases = [
+                ("mid_40_1e-3", 40.0, 20.0, 10.0, 0.001, 2.0),
+                ("shallowest_40_1e-5", 40.0, 20.0, 10.0, 1e-5, 2.0),
+            ];
+            let sides = [("candidate", false), ("parent", true)];
+            let elevs = [("native_deg", 0_usize), ("elevated_deg", 1_usize)];
+            let heights = [0.0_f64, 2e-6, 1e-5, 1e-3, 0.08];
+
+            let mut bumped_tested = 0usize;
+            let mut control_tested = 0usize;
+
+            for &(case_name, w, h, d, sag, t) in &cases {
+                for &(side_name, on_parent) in &sides {
+                    for &(deg_name, elev) in &elevs {
+                        for &height in &heights {
+                            let mut src = shallow_arc_stock(k, w, h, d, sag)?;
+                            let open = open_z_top(k, &mut src, d)?;
+                            let mut out = ops::shell(k, &src, t, &open)?;
+
+                            let body = if on_parent { &mut src } else { &mut out };
+                            let fid = p1::faces(body, None)?
+                                .into_iter()
+                                .find(|&f| {
+                                    let face = body.face(f).unwrap();
+                                    let s = face.surface.as_ref().unwrap();
+                                    if matches!(s.kind(), SurfaceKind::Plane(_)) {
+                                        return false;
+                                    }
+                                    let pt = s.evaluate_point(k, face.uv_domain.mid()).unwrap();
+                                    if on_parent { pt.y > h - 0.5 } else { pt.y < h - 0.5 }
+                                })
+                                .expect("target curved shallow-arc face");
+
+                            let dom = body.face(fid)?.uv_domain;
+                            let (u0, u1) = (dom.min().x, dom.max().x);
+                            let (v0, v1) = (dom.min().y, dom.max().y);
+                            let orig_surf = body.face(fid)?.surface.as_ref().unwrap().clone();
+                            let orig_nurb = face_nurb(k, body, fid)?.expect("nurb");
+                            let (p0, q0) = orig_nurb.degrees();
+                            let rat = orig_nurb.is_rational();
+                            let uk = orig_nurb.u_knots();
+                            let vk = orig_nurb.v_knots();
+                            let (n_idx, m_idx, _, _) = orig_nurb.array_sizes();
+                            let (u_lo, u_hi) = (uk[p0], uk[n_idx + 1]);
+                            let (v_lo, v_hi) = (vk[q0], vk[m_idx + 1]);
+                            let su0 = ((u0 - u_lo) / (u_hi - u_lo)).clamp(0.0, 1.0);
+                            let su1 = ((u1 - u_lo) / (u_hi - u_lo)).clamp(0.0, 1.0);
+                            let sv0 = ((v0 - v_lo) / (v_hi - v_lo)).clamp(0.0, 1.0);
+                            let sv1 = ((v1 - v_lo) / (v_hi - v_lo)).clamp(0.0, 1.0);
+
+                            // Peak UV sits inside span [0.10, 0.15] (between 0 and 0.25).
+                            let (a, b) = (0.10, 0.15);
+                            let peak_uv = Point2::new(
+                                u0 + (u1 - u0) * (0.5 * (a + b)),
+                                v0 + (v1 - v0) * 0.5,
+                            );
+                            let mat_sign = if crate::tess::material_use(body, fid)?.1 {
+                                1.0
+                            } else {
+                                -1.0
+                            };
+                            let (orig_peak_pt, orig_peak_n) =
+                                face_point_normal(k, body, fid, peak_uv, mat_sign)?
+                                    .expect("peak point normal");
+                            let owner = orig_surf.owner().or_else(|| {
+                                p1::faces(body, None)
+                                    .ok()?
+                                    .into_iter()
+                                    .find_map(|f| body.face(f).ok()?.surface.as_ref()?.owner())
+                            });
+                            let tol = body.face(fid)?.tolerance;
+
+                            let mut repl = if on_parent {
+                                // Rebuild SurfOfExtrusion with 3-span bumped generator curve.
+                                let SurfaceKind::SurfOfExtrusion(ext) = orig_surf.kind() else {
+                                    panic!("expected SurfOfExtrusion parent");
+                                };
+                                let ev = ext.extrusion_vector();
+                                let mut pts_u = Vec::with_capacity(p0 + 1);
+                                let mut ws_u = Vec::with_capacity(p0 + 1);
+                                for i in 0..=p0 {
+                                    let cp = orig_nurb.cpt(i, 0)?;
+                                    let wi = if rat && cp.w != NOW { cp.w } else { 1.0 };
+                                    pts_u.push(cp.to_euclid());
+                                    ws_u.push(wi);
+                                }
+                                // Clip original 1D U curve to [su0, su1], then build 3-span curve on [u0, u1].
+                                let hx = bern1_clip(&pts_u.iter().zip(&ws_u).map(|(p, &w)| p.x * w).collect::<Vec<_>>(), su0, su1);
+                                let hy = bern1_clip(&pts_u.iter().zip(&ws_u).map(|(p, &w)| p.y * w).collect::<Vec<_>>(), su0, su1);
+                                let hz = bern1_clip(&pts_u.iter().zip(&ws_u).map(|(p, &w)| p.z * w).collect::<Vec<_>>(), su0, su1);
+                                let hw = bern1_clip(&ws_u, su0, su1);
+                                let clip_pts: Vec<Vec3> = (0..hw.len())
+                                    .map(|i| Vec3::new(hx[i] / hw[i], hy[i] / hw[i], hz[i] / hw[i]))
+                                    .collect();
+                                let gen = make_3span_bumped_curve(
+                                    u0,
+                                    u1,
+                                    &clip_pts,
+                                    &hw,
+                                    rat,
+                                    a,
+                                    b,
+                                    elev,
+                                    orig_peak_n,
+                                    height,
+                                )?;
+                                let anal_dom = Extent2d::from_bounds(u0, v0, u1, v1);
+                                let mut new_ext = SurfOfExtrusion::new(
+                                    k,
+                                    Curve::from(gen),
+                                    ext.origin(),
+                                    ev,
+                                    anal_dom,
+                                    false,
+                                )?;
+                                new_ext.make_nurb(k)?;
+                                Surface::from(new_ext)
+                            } else {
+                                // Rebuild candidate as 3-span U BSplineSurface clipped to [su0..su1] x [sv0..sv1].
+                                let count = (p0 + 1) * (q0 + 1);
+                                let mut wc = Vec::with_capacity(count);
+                                let mut xc = Vec::with_capacity(count);
+                                let mut yc = Vec::with_capacity(count);
+                                let mut zc = Vec::with_capacity(count);
+                                for i in 0..=p0 {
+                                    for j in 0..=q0 {
+                                        let cp = orig_nurb.cpt(i, j)?;
+                                        let wi = if rat && cp.w != NOW { cp.w } else { 1.0 };
+                                        let pt = cp.to_euclid();
+                                        wc.push(wi);
+                                        xc.push(pt.x * wi);
+                                        yc.push(pt.y * wi);
+                                        zc.push(pt.z * wi);
+                                    }
+                                }
+                                let wb = Bern2::new(p0, q0, wc).clip(su0, su1, sv0, sv1);
+                                let xb = Bern2::new(p0, q0, xc).clip(su0, su1, sv0, sv1);
+                                let yb = Bern2::new(p0, q0, yc).clip(su0, su1, sv0, sv1);
+                                let zb = Bern2::new(p0, q0, zc).clip(su0, su1, sv0, sv1);
+                                // For each V column j, build the 3-span bumped U curve.
+                                let mut col_curves = Vec::with_capacity(q0 + 1);
+                                for j in 0..=q0 {
+                                    let pts_u: Vec<Vec3> = (0..=p0)
+                                        .map(|i| {
+                                            let w = wb.get(i, j);
+                                            Vec3::new(xb.get(i, j) / w, yb.get(i, j) / w, zb.get(i, j) / w)
+                                        })
+                                        .collect();
+                                    let ws_u: Vec<f64> = (0..=p0).map(|i| wb.get(i, j)).collect();
+                                    col_curves.push(make_3span_bumped_curve(
+                                        u0,
+                                        u1,
+                                        &pts_u,
+                                        &ws_u,
+                                        rat,
+                                        a,
+                                        b,
+                                        elev,
+                                        orig_peak_n,
+                                        height,
+                                    )?);
+                                }
+                                let new_p = p0 + elev;
+                                let nu = 3 * new_p + 1;
+                                let mut cpts = Vec::with_capacity(nu * (q0 + 1));
+                                let mut ws = Vec::with_capacity(nu * (q0 + 1));
+                                for i in 0..nu {
+                                    for j in 0..=q0 {
+                                        let cp = col_curves[j].gw_nurb().unwrap().cpts()[i];
+                                        let wi = if rat && cp.w != NOW { cp.w } else { 1.0 };
+                                        cpts.push(cp.to_euclid());
+                                        ws.push(wi);
+                                    }
+                                }
+                                let uk_new = [u0, u0 + (u1 - u0) * a, u0 + (u1 - u0) * b, u1];
+                                let mult_u = [new_p + 1, new_p, new_p, new_p + 1];
+                                let surf = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+                                    u_degree: new_p,
+                                    v_degree: q0,
+                                    control_points: &cpts,
+                                    weights: if rat { Some(&ws) } else { None },
+                                    u_knots: &uk_new,
+                                    v_knots: &[v0, v1],
+                                    u_multiplicities: &mult_u,
+                                    v_multiplicities: &[q0 + 1, q0 + 1],
+                                    form: Default::default(),
+                                    knot_type: Default::default(),
+                                    uv_domain: None,
+                                })?;
+                                Surface::from(surf)
+                            };
+                            if let Some(o) = owner {
+                                let _ = repl.set_owner(Some(o));
+                            }
+                            repl.set_owner_zone_tol_3d(Some(tol));
+                            body.face_mut(fid)?.surface = Some(repl);
+
+                            let cls = face_classify_uv(k, body, fid, peak_uv)?;
+                            assert_eq!(
+                                cls,
+                                PointClassType::Face,
+                                "{case_name} {side_name} {deg_name} h={height:e}: peak must be on Face"
+                            );
+                            let new_peak = body
+                                .face(fid)?
+                                .surface
+                                .as_ref()
+                                .unwrap()
+                                .evaluate_point(k, peak_uv)?;
+                            let measured_h = (new_peak - orig_peak_pt).dot(orig_peak_n);
+                            assert!(
+                                (measured_h - height).abs() <= 1e-8,
+                                "{case_name} {side_name} {deg_name}: expected bump {height:e}, measured {measured_h:e}"
+                            );
+
+                            let verdict = verify(k, &mut src, &open, &mut out, t)?;
+                            if height == 0.0 {
+                                assert!(
+                                    verdict.is_none(),
+                                    "cylinder control {case_name} {side_name} {deg_name} must pass, got {verdict:?}"
+                                );
+                                control_tested += 1;
+                            } else {
+                                assert!(
+                                    verdict.is_some(),
+                                    "cylinder bump {case_name} {side_name} {deg_name} h={height:e} (measured={measured_h:e}) must be refused"
+                                );
+                                bumped_tested += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(control_tested, 8);
+            assert_eq!(bumped_tested, 32);
+            Ok(())
+        });
+    }
+
+    /// Build the chamfered cylinder (`r = 12, h = 20, c = 1.5`, open at `z = 0`, shelled `t = 2.0`)
+    /// whose surviving inside bevel cone is kept by K, returning `(stock, open, shell, parent_bevel, cand_bevel)`.
+    fn chamfered_cylinder_bevel_bodies(
+        k: &mut Kernel,
+    ) -> Result<(Body, Vec<FaceId>, Body, FaceId, FaceId), BrepError> {
+        let mut src = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+            k,
+            Point3::new(0., 0., 0.),
+            12.0,
+            20.0,
+        )?;
+        let top_edge = p1::edges(&src, None)?
+            .into_iter()
+            .find(|&e| {
+                crate::query::sampled(k, &src, e, 4)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|pts| pts.iter().all(|p| (p[2] - 20.0).abs() < 1e-4))
+            })
+            .expect("top circular edge");
+        ops::chamfer(k, &mut src, &[top_edge], 1.5)?;
+        let mut open = Vec::new();
+        for f in p1::faces(&src, None)? {
+            if face_internal_point(k, &mut src, f)?.z.abs() < 1e-4 {
+                open.push(f);
+            }
+        }
+        let mut out = ops::shell(k, &src, 2.0, &open)?;
+        let parent_bevel = p1::faces(&src, None)?
+            .into_iter()
+            .find(|&f| {
+                matches!(
+                    src.face(f).unwrap().surface.as_ref().unwrap().kind(),
+                    SurfaceKind::SurfOfRevolution(_)
+                )
+            })
+            .expect("parent bevel cone");
+        let cand_bevel = p1::faces(&out, None)?
+            .into_iter()
+            .find(|&f| {
+                let s = out.face(f).unwrap().surface.as_ref().unwrap();
+                matches!(s.kind(), SurfaceKind::SurfOfRevolution(_))
+                    && face_internal_point(k, &mut out, f)
+                        .map(|p| p.z < 18.2)
+                        .unwrap_or(false)
+            })
+            .expect("surviving inside bevel cone");
+        Ok((src, open, out, parent_bevel, cand_bevel))
+    }
+
+    /// Item D — cone reference (N-608): surviving inside bevel of the `shelldrop1` chamfered
+    /// cylinder (`r = 12, h = 20, c = 1.5, t = 2.0`), replacing either the candidate or parent
+    /// `SurfOfRevolution`'s 1D generator curve with a 3-span spline bumped on `[0.10, 0.15]`
+    /// (leaving endpoints and midpoint untouched) at heights `2e-6, 1e-5, 1e-3, 0.08` mm.
+    /// All 8 bumped cells are refused; both unbumped controls pass.
+    #[test]
+    fn law_v_cone_class_refuses_hidden_bumps() {
+        use makepad_csg_brep::{
+            curve::curve::Curve,
+            surface::surf_of_revolution::SurfOfRevolution,
+        };
+
+        run_guarded(|k| {
+            let sides = [("candidate", false), ("parent", true)];
+            let heights = [0.0_f64, 2e-6, 1e-5, 1e-3, 0.08];
+            let (a, b) = (0.10, 0.15);
+
+            let mut bumped_tested = 0usize;
+            let mut control_tested = 0usize;
+
+            for &(side_name, on_parent) in &sides {
+                for &height in &heights {
+                    let (mut src, open, mut out, parent_bevel, cand_bevel) =
+                        chamfered_cylinder_bevel_bodies(k)?;
+                    let (body, fid) = if on_parent {
+                        (&mut src, parent_bevel)
+                    } else {
+                        (&mut out, cand_bevel)
+                    };
+                    let dom = body.face(fid)?.uv_domain;
+                    let orig_surf = body.face(fid)?.surface.as_ref().unwrap().clone();
+                    let SurfaceKind::SurfOfRevolution(rev) = orig_surf.kind() else {
+                        panic!("expected SurfOfRevolution");
+                    };
+                    let pos = rev.position();
+                    let swap_uv = rev.swap_uv();
+                    let (g0, g1) = if swap_uv {
+                        (dom.min().x, dom.max().x)
+                    } else {
+                        (dom.min().y, dom.max().y)
+                    };
+                    let gen_curve = rev.gen_curve().expect("generator curve");
+                    let CurveKind::BSpline(gen_bs) = gen_curve.kind() else {
+                        panic!("expected BSpline generator");
+                    };
+                    let gen_nurb = gen_bs.gw_nurb().expect("generator nurb");
+                    let rat = gen_nurb.is_rational();
+                    let p0 = gen_nurb.degree() as usize;
+                    let orig_pts: Vec<Vec3> =
+                        gen_nurb.cpts().iter().map(|c| c.to_euclid()).collect();
+                    let orig_ws: Vec<f64> = gen_nurb
+                        .cpts()
+                        .iter()
+                        .map(|c| if rat && c.w != NOW { c.w } else { 1.0 })
+                        .collect();
+
+                    // Elevate a degree-1 generator to degree 2 so span 1 ([a, b]) has an interior
+                    // control point to lift while leaving endpoints and midpoint on the cone.
+                    let peak_g = g0 + (g1 - g0) * (0.5 * (a + b));
+                    let peak_uv = if swap_uv {
+                        Point2::new(peak_g, dom.mid().y)
+                    } else {
+                        Point2::new(dom.mid().x, peak_g)
+                    };
+                    let mat_sign = if crate::tess::material_use(body, fid)?.1 {
+                        1.0
+                    } else {
+                        -1.0
+                    };
+                    // Outward meridian normal of the generator in its meridian plane.
+                    let p_start = orig_pts[0];
+                    let p_end = *orig_pts.last().unwrap();
+                    let axis = pos.z_axis();
+                    let rel0 = p_start - pos.origin();
+                    let u_rad = (rel0 - axis * rel0.dot(axis)).unitize()?;
+                    let tang_g = (p_end - p_start).unitize()?;
+                    // Meridian normal perpendicular to generator tangent in (u_rad, axis) plane.
+                    let n_mer = (u_rad - tang_g * u_rad.dot(tang_g)).unitize()?;
+                    let (orig_peak_pt, orig_peak_n) =
+                        face_point_normal(k, body, fid, peak_uv, mat_sign)?
+                            .expect("peak point normal");
+                    let bump_dir_gen = if n_mer.dot(u_rad) >= 0.0 { n_mer } else { -n_mer };
+
+                    let new_gen = make_3span_bumped_curve(
+                        g0,
+                        g1,
+                        &orig_pts,
+                        &orig_ws,
+                        rat,
+                        a,
+                        b,
+                        if p0 < 2 { 2 - p0 } else { 0 },
+                        bump_dir_gen,
+                        height,
+                    )?;
+
+                    let mut new_rev = SurfOfRevolution::new(
+                        k,
+                        Curve::from(new_gen),
+                        pos.origin(),
+                        pos.x_axis(),
+                        pos.y_axis(),
+                        rev.step_uv_domain(),
+                        swap_uv,
+                    )?;
+                    new_rev.make_nurb(k)?;
+                    let owner = orig_surf.owner();
+                    let tol = body.face(fid)?.tolerance;
+                    let mut repl = Surface::from(new_rev);
+                    if let Some(o) = owner {
+                        let _ = repl.set_owner(Some(o));
+                    }
+                    repl.set_owner_zone_tol_3d(Some(tol));
+                    body.face_mut(fid)?.surface = Some(repl);
+
+                    let cls = face_classify_uv(k, body, fid, peak_uv)?;
+                    assert_eq!(
+                        cls,
+                        PointClassType::Face,
+                        "cone {side_name} h={height:e}: peak must lie on Face"
+                    );
+                    let new_peak = body
+                        .face(fid)?
+                        .surface
+                        .as_ref()
+                        .unwrap()
+                        .evaluate_point(k, peak_uv)?;
+                    let measured_h = (new_peak - orig_peak_pt).dot(orig_peak_n).abs();
+                    assert!(
+                        (measured_h - height).abs() <= 1e-8,
+                        "cone {side_name}: expected bump {height:e}, measured {measured_h:e}"
+                    );
+
+                    let verdict = verify(k, &mut src, &open, &mut out, 2.0)?;
+                    if height == 0.0 {
+                        assert!(
+                            verdict.is_none(),
+                            "cone control {side_name} must pass, got {verdict:?}"
+                        );
+                        control_tested += 1;
+                    } else {
+                        assert!(
+                            verdict.is_some(),
+                            "cone bump {side_name} h={height:e} (measured={measured_h:e}) must be refused"
+                        );
+                        bumped_tested += 1;
+                    }
+                }
+            }
+            assert_eq!(control_tested, 2);
+            assert_eq!(bumped_tested, 8);
+            Ok(())
+        });
+    }
+
+    /// Item A (N-608): a revolved face whose generator UV range extends past its generator
+    /// curve's knot bounds has an unbounded extrapolated region and must be refused (v2).
+    #[test]
+    fn law_v_cone_refuses_face_range_past_generator_knots() {
+        use makepad_csg_brep::geom::extent2d::Extent2d;
+
+        run_guarded(|k| {
+            let (mut src, open, mut out, _, cand_bevel) = chamfered_cylinder_bevel_bodies(k)?;
+            // Control: unchanged surviving inside bevel passes verify().
+            assert!(verify(k, &mut src, &open, &mut out, 2.0)?.is_none());
+
+            // Extend the revolved face's generator UV domain past the generator curve's knot range.
+            let dom = out.face(cand_bevel)?.uv_domain;
+            let expanded = Extent2d::from_bounds(
+                dom.min().x,
+                dom.min().y - 0.05,
+                dom.max().x,
+                dom.max().y + 0.05,
+            );
+            out.face_mut(cand_bevel)?.uv_domain = expanded;
+
+            let verdict = verify(k, &mut src, &open, &mut out, 2.0)?;
+            assert!(
+                verdict.is_some(),
+                "revolved face with uv_domain past generator knots must be refused (Item A, v2)"
+            );
+            Ok(())
+        });
+    }
 }

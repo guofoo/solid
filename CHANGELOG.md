@@ -51,14 +51,29 @@ More complicated shapes, including a neck that closes between two cavities,
 still use the earlier method. We found seven examples across four shapes
 in the parts, tests and demos we checked. All seven had the expected volume.
 
+- **Inside bevels in Shell** (`shelldrop1`, decisions N-552, N-567) — An exact Shell on a
+  chamfered part now keeps the inside bevel whenever it survives the wall thickness, and
+  Solid checks that every inside wall stays at least the requested thickness from the
+  outside faces instead of publishing a thin exact wall. On the plate of the version 0.16
+  demo, Shell 1 now reads 20034.231 mm³ and 20737.472 mm² with a 2 mm wall (where it read
+  20030.879 mm³ and 20749.7 mm² with a 1.768 mm wall at the boss bevel), and 19688.656 mm³
+  and 20354.197 mm² after moving Union 1 to X = −8; `demos/v0.16.sh` now checks those
+  figures.
 - **Still open, as before this version** — Some Shell refusals end "Try a thinner
   wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
   faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
   builds; with every face open no wall can build (`shellsay1`, decision N-493).
-- **Still open, as before this version** — An outline with an edge that bows out by
-  0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
-  2 mm wall and its top open is written as 3392 mm³, where the body by hand is
-  3392.056427 mm³ (`shallowarc1`, decision N-493).
+- **Shallow arcs in Shell** (`shallowarc1`, decisions N-493, N-523, N-587) — Shell now
+  keeps the slight curve of a shallow arc instead of falling back to a flattened copy,
+  checking that the whole curved surface stays at the requested wall thickness rather
+  than testing only isolated points. In a 40 × 20 × 10 mm outline whose upper edge bows
+  out by 0.001 mm with a 2 mm wall, Shell now builds exact with one face open
+  (3392.06 mm³, matching 3392.056 mm³ by hand) and with both ends open (2240 mm³,
+  matching 2240.004 mm³ by hand), keeping the slight curve on the inside wall. **Still
+  open:** with three faces open, some parts still fall back to triangles and lose the
+  slight curve (showing "about 1920 mm3"); approximate triangle builds can still flatten
+  a very slight curve; and an extremely shallow arc (a bow below roughly 1.25 × 10⁻⁷ of
+  its chord) can still become straight.
 
 **Measurements on approximate bodies** (N-412)
 
@@ -126,11 +141,6 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   by hand; the build before this change wrote “about 51580000000”, eight
   steps of its last digit away, with every wall there (`slabtilt1`,
   decision N-548).
-- An exact Shell can leave out an inside bevel that should be there, so
-  the wall beside a chamfered edge is thinner than asked. The plate of
-  the version 0.16 demo reads 20030.879 mm³ where the body by hand is
-  20034.231, with a wall of 1.768 mm where 2 mm was asked. As before
-  this change (`shelldrop1`, decision N-552).
 - An exact Shell on a part 20 m across or more can show a volume whose
   last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
   three sides, read 119999600.003 mm³ on the build before this change,
