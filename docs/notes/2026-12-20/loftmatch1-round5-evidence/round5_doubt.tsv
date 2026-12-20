@@ -1,0 +1,61 @@
+# round5_doubt.tsv (loftmatch1 round 5, N-549, N-594). before = 279cee0a (ae492320 code); after = the merged head f02c54e8 (main 9c9bd668 in, no term of this branch: main's FinishSpread). tri = the preview from triangles; final = the final answer (exact only for the control). holds = written within one step of the hand figure.
+table	part	hand	tri_volume_before	tri_volume_after	equal	final_written_before	final_step_before	holds_before	final_written_after	final_step_after	doubt_after	holds_after	tri_written_after	tri_step_after	tri_holds_after	doubt_over_wedge
+(a)	A-broken-bare	14996.634272	14996.642605	14996.642605329	True	14996.642605328872	0.001	False	15000	10	3.357394864	True	15000	10	True	403
+(b)	A-broken-bare-F	14998.555417	14998.551810	14998.551809702	True	14998.6	0.1	True	15000	10	1.455694276	True	15000	10	True	603
+(a)	A-broken-cut	14896.634272	14896.642605	14896.642605329	True	14896.642605328874	0.001	False	14900	10	3.357394874	True	14900	10	True	403
+(b)	A-broken-cut-F	14898.555417	14898.551810	14898.551809703	True	14898.6	0.1	True	14900	10	1.455275287	True	14900	10	True	603
+(a)	A-control	9996.634272	9996.642605	9996.642605329	True	9996.634271995541	0.001	True	9996.634271995546	0.001	0.000000000	True	10000	10	True	403
+(b)	A-control-F	9998.555417	9998.551810	9998.551809703	True	9998.555419810886	0.001	True	9998.555419810898	0.001	0.000061555	True	10000	10	True	603
+(a)	A-slope-bare	14996.634272	14996.642605	14996.642605329	True	14996.642605328869	0.001	False	15000	10	3.357394864	True	15000	10	True	403
+(b)	A-slope-bare-F	14998.555417	14998.551810	14998.551809702	True	14998.6	0.1	True	15000	10	1.455693771	True	15000	10	True	603
+(a)	A-slope-cut	14896.634272	14896.642605	14896.642605329	True	14896.642605328872	0.001	False	14900	10	3.357394874	True	14900	10	True	403
+(b)	A-slope-cut-F	14898.555417	14898.551810	14898.551809703	True	14898.6	0.1	True	14900	10	1.455274782	True	14900	10	True	603
+(a)	A-tilt-bare	14996.634272	14996.642604	14996.642604426	True	14996.642604426235	0.001	False	15000	10	3.357395767	True	15000	10	True	403
+(b)	A-tilt-bare-F	14998.555417	14998.551809	14998.551809097	True	14998.6	0.1	True	15000	10	1.455744027	True	15000	10	True	603
+(a)	A-tilt-cut	14896.634272	14896.642604	14896.642604232	True	14896.642604232491	0.001	False	14900	10	3.357395970	True	14900	10	True	403
+(b)	A-tilt-cut-F	14898.555417	14898.551809	14898.551809097	True	14898.6	0.1	True	14900	10	1.455324417	True	14900	10	True	603
+(a)	broken-chamfer	14996.634272	14996.642605	14996.642605329	True	14996.642605328872	0.001	False	15000	10	3.357394864	True	15000	10	True	403
+(b)	broken-fillet	14998.555417	14998.551810	14998.551809703	True	14998.6	0.1	True	15000	10	1.455903296	True	15000	10	True	603
+(a)	slope-chamfer	14996.634272	14996.642605	14996.642605329	True	14996.642605328872	0.001	False	15000	10	3.357394864	True	15000	10	True	403
+(b)	slope-fillet	14998.555417	14998.551810	14998.551809703	True	14998.6	0.1	True	15000	10	1.455902790	True	15000	10	True	603
+(a)	tilt-chamfer	14996.634272	14996.642605	14996.642604975	True	14996.642604974573	0.001	False	15000	10	3.357395218	True	15000	10	True	403
+(b)	tilt-fillet	14998.555417	14998.551809	14998.551809097	True	14998.6	0.1	True	15000	10	1.455953692	True	15000	10	True	603
+# (c) side cases: tri = preview from triangles, final = final answer. before = 279cee0a, after = merged head. Two-feature/one-feature corner Fillet hand lies in [19979.0244, 19979.0956]; flat-h* hands are the picked edge alone (the exact answer agrees); the triangle route there finishes a chain of three edges (chainend1).
+table	case	finish	hand	tri_before(written,step,doubt)	tri_after(written,step,doubt)	tri_holds_before	tri_holds_after	final_route	final_before(written,step)	final_after(written,step)	final_holds_before	final_holds_after
+(c)	narrow-top	chamfer	14996.634272	14996.642605328872,0.001,0.000000	15000,10,3.357395	False	True	exact	14996.634271995532,0.001	14996.634271995545,0.001	True	True
+(c)	narrow-bottom	chamfer	14996.634272	14996.642605328874,0.001,0.000000	15000,10,3.357395	False	True	exact	14996.634271995543,0.001	14996.634271995543,0.001	True	True
+(c)	concave	chamfer	-	refused	refused	-	-	-	-	-	-	-
+(c)	concave-straight-loft	chamfer	15003.125000	15003.125,0.001,0.000000	15000,10,3.125000	True	True	exact	15003.124999999998,0.001	15003.124999999998,0.001	True	True
+(c)	concave-lean-1	chamfer	-	refused	refused	-	-	-	-	-	-	-
+(c)	corner-cut-edge1	chamfer	19978.430600	19979,1,0.309422	19980,10,1.023920	True	True	triangles	19979,1	19980,10	True	True
+(c)	corner-cut-edge2	chamfer	19978.430600	19979,1,0.307904	19980,10,1.022403	True	True	triangles	19979,1	19980,10	True	True
+(c)	corner-both-one-feature	chamfer	-	refused	refused	-	-	-	-	-	-	-
+(c)	corner-both-two-features	chamfer	19977.733817	19978,1,0.460808	19980,10,1.880912	True	True	triangles	19978,1	19980,10	True	True
+(c)	top-edge-first	chamfer	-	14997.5,0.001,0.000000	15000,10,2.500000	-	-	exact	14997.48333333333,0.001	14997.483333333334,0.001	-	-
+(c)	top-edge-then-side	chamfer	-	14994.170815035599,0.001,0.000000	15000,100,5.829185	-	-	exact	14994.16248170216,0.001	14994.16248170227,0.001	-	-
+(c)	boss-on-plate	chamfer	26996.634272	26996.600000000002,0.1,0.013805	27000,10,3.404533	True	True	exact	26996.63427199567,0.001	26996.63427199553,0.001	True	True
+(c)	curved-top	chamfer	-	14900,100,33.900451	14900,100,37.198021	-	-	exact	14962.810676002695,0.001	14962.810676024585,0.001	-	-
+(c)	narrow-top	fillet	14998.555417	14998.6,0.1,0.007713	15000,10,1.455903	True	True	exact	14998.555419812801,0.001	14998.555419812808,0.001	True	True
+(c)	narrow-bottom	fillet	14998.555417	14998.6,0.1,0.007778	15000,10,1.455968	True	True	exact	14998.555419813954,0.001	14998.55541981395,0.001	True	True
+(c)	concave	fillet	-	refused	refused	-	-	-	-	-	-	-
+(c)	concave-straight-loft	fillet	15001.341262	15001.341411339165,0.001,0.000327	15000,10,1.347178	True	True	exact	15001.34126147666,0.001	15001.34126147666,0.001	True	True
+(c)	concave-lean-1	fillet	-	refused	refused	-	-	-	-	-	-	-
+(c)	corner-cut-edge1	fillet	19979.095537	19979.100000000002,0.01,0.001006	19979,1,0.072417	True	True	triangles	19979.100000000002,0.01	19979,1	True	True
+(c)	corner-cut-edge2	fillet	19979.095537	19979.100000000002,0.01,0.001005	19979,1,0.072416	True	True	triangles	19979.100000000002,0.01	19979,1	True	True
+(c)	corner-both-one-feature	fillet	19979.060000	19979,1,0.161690	19979,1,0.303467	True	True	triangles	19979,1	19979,1	True	True
+(c)	corner-both-two-features	fillet	19979.060000	19980,10,0.559991	19980,10,0.661131	True	True	triangles	19980,10	19980,10	True	True
+(c)	top-edge-first	fillet	-	14998.926898103275,0.001,0.000355	15000,10,1.077836	-	-	exact	14998.922169201456,0.001	14998.922204377084,0.001	-	-
+(c)	top-edge-then-side	fillet	-	15000,100,6.243597	15000,100,8.761100	-	-	triangles	15000,100	15000,100	-	-
+(c)	boss-on-plate	fillet	26998.555417	26998.5,0.1,0.009601	27000,10,1.485204	True	True	exact	26998.55541981628,0.001	26998.555419816264,0.001	True	True
+(c)	curved-top	fillet	-	14900,100,33.907676	14900,100,35.330082	-	-	exact	14964.712970673503,0.001	14964.712970705177,0.001	-	-
+(c)	flat-h1	chamfer	598.743766	595.4,0.1,0.013451	600,10,4.604658	False	True	exact	598.7437653944919,0.001	598.7437655473595,0.001	True	True
+(c)	flat-h2	chamfer	1198.725245	1195.2,0.1,0.027099	1200,10,4.858309	False	True	exact	1198.7252451216016,0.001	1198.7252451216018,0.001	True	True
+(c)	flat-h5	chamfer	2998.602458	2995,1,0.061081	3000,100,5.244237	False	True	exact	2998.6024575140686,0.001	2998.6024575140623,0.001	True	True
+(c)	flat-h1	fillet	599.460820	598.4,0.1,0.021606	600,10,1.605136	False	True	triangles	598.4,0.1	600,10	False	True
+(c)	flat-h2	fillet	1199.452870	1198,1,0.054731	1200,10,1.689666	False	True	triangles	1198,1	1200,10	False	True
+(c)	flat-h5	fillet	2999.400170	2998,1,0.146753	3000,10,1.882788	False	True	exact	2999.4001757057176,0.001	2999.400175705717,0.001	True	True
+# (c) corner notes part on the merged head: corner-upto3 final exact 47181.106171933 (+-0.000311) written 47181.10617193317 step 0.001, hand 47181.106172, holds; its triangle preview 47182.118691326, doubt 818.252250, written 50000 step 10000, holds; true wedge 1.012519, doubt/wedge 808. corner-C5R3-chain-r2 final exact 47153.666830220 written 47153.7 step 0.1; its triangle preview refused ("The triangle model could not verify the 2 mm fillet.") as before.
+# (c) generated set (r5/gen_merged/picks.tsv against r4/gen_before): 84 Chamfers whose written figure failed (step 0.001) now hold (step 10), mesh volume identical; 264 Chamfers hold on both (step 100); 348 Fillets hold on both, mesh identical (84 go from step 0.1 to 10, 264 stay at 100); 242 refused on both.
+# (d) the 1345 tracked parts, triangle route: main 9c9bd668 against the merged head: 0 lines differ (volume, shown, doubt, written, step). 279cee0a against the merged head: 41 rows differ, all in the doubt only (volume and shown equal), every one main's FinishSpread on a box, cylinder or plate finish (r5/d_before_vs_merged.tsv); no Loft among them. Final answers of the 1345: not run.
+# (e) doubt over true wedge, cells with a hand figure: smallest 47 (corner-cut-edge1 Chamfer, 1.023920 / 0.021568), largest 808 (corner-upto3, 818.252 / 1.012519); the sqrt(725) Chamfers 403, Fillets 603, two-feature corner Chamfer 148, corner-cut Fillet 92. No true wedge exceeds its doubt.
+# (f) terms of this branch: 0 (none added; law J (f) is met by main's FinishSpread, which adds the whole removed volume of every finish built with uncertain = true, at ends with or without a wedge alike: main's choice, N-412).
