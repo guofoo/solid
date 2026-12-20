@@ -1,6 +1,6 @@
-#[path = "support/display_final.rs"]
-mod display_final;
-use display_final::FinalSession;
+#[path = "support/last_allowance.rs"]
+mod last_allowance;
+use last_allowance::LastAllowance;
 #[path = "support/temp_place.rs"]
 mod temp_place;
 #[path = "support/child.rs"]
@@ -126,41 +126,31 @@ fn historical_kinds(version: usize) -> Document {
 }
 
 fn name_edge(doc: &mut Document, id: u64) {
-    let mesh = display_final::final_solid(
-        doc.tagged_solid_of(id).unwrap(),
-        &format!("name_edge item {id}"),
-    )
-    .unwrap();
+    let mesh = LastAllowance::new()
+        .build(&doc.tagged_solid_of(id).unwrap())
+        .unwrap();
     let p = mesh.edge_info[0].middle;
     let finish = doc.fillet(id, 1., vec![p]).unwrap();
     doc.set_pick_names(finish, vec![Some(mesh.edge_name(0).unwrap())]);
 }
 
 fn bodies(doc: &Document) -> String {
-    let mut ids = Vec::new();
-    let mut items = Vec::new();
-    for item in doc.roots() {
-        if let Some(solid) = doc.solid_of(item.id) {
-            ids.push(item.id);
-            items.push((format!("{} #{}", item.name, item.id), solid));
-        }
-    }
-    let mut session = FinalSession::new();
-    session
-        .build_batch(items)
-        .into_iter()
-        .zip(ids)
-        .map(|(result, id)| {
-            let mesh = result.unwrap();
+    let mut engine = LastAllowance::new();
+    doc.roots()
+        .iter()
+        .filter_map(|item| {
+            let solid = doc.solid_of(item.id)?;
+            let mesh = engine.build(&solid).unwrap();
             assert!(
                 mesh.exact_given_up().is_none(),
-                "item {id}: {:?}",
+                "item {}: {:?}",
+                item.id,
                 mesh.approximation_reason()
             );
-            format!(
+            Some(format!(
                 "{} {} {:.5} {:.5} {:.5?} {:?} {:?}",
-                id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
-            )
+                item.id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
+            ))
         })
         .collect::<Vec<_>>()
         .join("\n")
