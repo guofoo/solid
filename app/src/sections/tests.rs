@@ -449,7 +449,8 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     s.set_input_rows(vec![rim, path]);
     assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 1 along Sketch 2");
     let handle = s.inputs().rows()[0];
-    near(volume(&s, handle), 699.3);
+    // The exact tube encloses 700.047 mm3. Its 72-gon on the 18-station bend encloses 698.950 mm3.
+    near(volume(&s, handle), 698.950);
 
     let square = drawn_section(&mut s, Plane::Xy, SketchTool::Rectangle, [-10., -10.], [10., 10.]);
     let top = drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [4., 0.]);
@@ -477,7 +478,7 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     let rebuilt = volume(&s, handle);
     println!("Handle after the path length edit: {rebuilt:.3} mm3");
     assert!(
-        (rebuilt - 699.3 - 40. * std::f64::consts::PI).abs() < 0.5,
+        (rebuilt - 698.950 - 40. * std::f64::consts::PI).abs() < 0.5,
         "{rebuilt}"
     );
     assert_eq!(s.doc.roots().len(), 3);
