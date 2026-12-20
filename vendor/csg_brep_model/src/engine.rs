@@ -353,6 +353,11 @@ impl Engine {
             .map_err(|_| "the B-rep worker is gone".to_string())
     }
 
+    /// Whether this worker was abandoned for time and can accept no more asks (N-505).
+    pub fn timed_out(&self) -> bool {
+        self.timed_out.load(Ordering::Acquire)
+    }
+
     fn ask(&self, steps: Vec<BrepStep>, want: Want, cancelled: Option<&dyn Fn() -> bool>) -> Result<Answer, Diagnostic> {
         if self.timed_out.load(Ordering::Acquire) {
             return Err(gone());
@@ -372,8 +377,11 @@ impl Engine {
             let mut abandoned = self.abandoned.lock().unwrap();
             if let Some(previous) = abandoned.as_ref() {
                 while matches!(previous.recv_timeout(Duration::from_millis(5)), Err(RecvTimeoutError::Timeout)) {
-                    if cancelled.is_some_and(|c| c()) || expired() {
-                        return Err(Diagnostic::new(DiagnosticKind::General, "The previous exact operation is still stopping."));
+                    if cancelled.is_some_and(|c| c()) {
+                        return Err(Diagnostic::new(DiagnosticKind::Cancelled, "The previous exact operation is still stopping."));
+                    }
+                    if expired() {
+                        return Err(Diagnostic::new(DiagnosticKind::TimedOut, "The previous exact operation is still stopping."));
                     }
                 }
                 *abandoned = None;
@@ -1867,5 +1875,43 @@ mod deadline_tests {
         let second = engine.ask(Vec::new(), Want::Display, None).err().unwrap();
         assert_eq!(second.message, gone().message);
         assert!(receiver.try_recv().is_err());
+    }
+
+    #[test]
+    fn still_stopping_carries_stop_kind_and_timed_out_tracks_abandoned_worker() {
+        let engine = Engine::default();
+        let (sender, receiver) = channel();
+        assert!(engine.jobs.set(Mutex::new(sender)).is_ok());
+        assert!(!engine.timed_out());
+
+        // Cancel a first ask so its job remains in `abandoned`.
+        let cancelled = engine.ask(Vec::new(), Want::Display, Some(&|| true)).err().unwrap();
+        assert_eq!(cancelled.kind, DiagnosticKind::Cancelled);
+        let stuck = receiver.recv().unwrap();
+
+        // While the abandoned job is still stopping, a cancelled ask returns Cancelled
+        // and an expired ask with no cancel closure returns TimedOut (not General).
+        let still_cancelled = engine.ask(Vec::new(), Want::Display, Some(&|| true)).err().unwrap();
+        assert_eq!(still_cancelled.kind, DiagnosticKind::Cancelled);
+        assert_eq!(still_cancelled.message, "The previous exact operation is still stopping.");
+
+        let expired_clock = crate::work_time::WorkTime::new(Duration::ZERO);
+        let still_timed_out = expired_clock
+            .run(|| engine.ask(Vec::new(), Want::Display, None))
+            .err()
+            .unwrap();
+        assert_eq!(still_timed_out.kind, DiagnosticKind::TimedOut);
+        assert_eq!(still_timed_out.message, "The previous exact operation is still stopping.");
+        assert!(!engine.timed_out());
+
+        drop(stuck);
+        // An expired ask with no cancel closure times out and marks the worker timed_out.
+        let timed_out = expired_clock
+            .run(|| engine.ask(Vec::new(), Want::Display, None))
+            .err()
+            .unwrap();
+        assert_eq!(timed_out.kind, DiagnosticKind::TimedOut);
+        assert!(engine.timed_out());
+        let _ = receiver.recv().unwrap();
     }
 }

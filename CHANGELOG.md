@@ -4,6 +4,40 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Volume of a bent Sweep**
+
+A bent Sweep now shows volume, area and centre within one step of the
+last digit shown in the bends we checked, including short arcs and chains
+of tangent arcs. The figures can show fewer digits where the tangent legs
+matter. A quarter bend made of fifteen 6° arcs with a 5 mm bend radius
+and a 2.5 mm round bar now reads “about 38.6” for 38.553 mm³, previously
+“about 38.57”. The volume after a Hole also held one step in the drilled
+bend we checked.
+
+A 20 mm square swept around
+a quarter circle of radius 30 mm has a volume of 18,849.556 mm³. It used
+to read “about 18,870”, off by more than two steps of 10. It now reads
+“about 18,900”, to the nearest 100. The sections follow the arc except
+for the tangent legs at each end (ii-a), so an end stays square to the
+wall for a Fillet or Chamfer.
+
+Still open, also present before this change
+
+- A drafted round Extrude from radius 5 to 2.5 mm over 10 mm reads
+  “about 457.9” in triangles for 458.149 mm³. At four times the size
+  it reads “about 29,310” for 29,321.531 mm³. The exact readings are
+  right (`draftdoubt1`).
+- Shell can split a bent Sweep into too many selectable faces and
+  edges. A hollowed round bar on a 5 mm quarter bend offers 25 faces
+  and 7 edges (previously 26 and 5) for 5 faces and 4 edges (`sweepfaces1`).
+- A wall Fillet or Chamfer can do the same. On an off-centre rectangular
+  section swept round a full circle of radius 30 mm, the Fillet offers
+  92 faces and 179 edges (previously 58 and 111), the Chamfer 69 and 196
+  (previously 67 and 190). Each should have 5 faces and 5 edges (`sweepfaces1`).
+- A Fillet smaller than about 0.05 mm on the end rim of a bent round bar
+  or tube is shown as built though it did not run, or ran only a fraction
+  of its radius (decisions N-601, N-605).
+
 **Thin walls with several faces open**
 
 When a body has no exact form, Shell now hollows a rectangular block with
@@ -684,6 +718,11 @@ two flat end faces are its section caps, as before.
   where it is off the part: on a cylinder of radius 40 with a copy at (30, 30), 42.43 mm from
   the axis. The count ("3 of 4 holes cut") and the body are right (`offround1`, decision
   N-561).
+- **Still open, as before this version** — Finishing Edges with an edge kept from before
+  writes that edge's stored description again: "… Hole 1 at Point 4, copy 3 of Linear
+  Pattern 1 wall" becomes "… Hole 1 at Point 4 wall", and on a mirrored Box edge
+  "(top / right)" becomes "(bottom / right)". The pick, the body and the numbers do not
+  change, and Undo restores the sentence (`edgesrewrite1`, decision N-520).
 
 **Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
 
@@ -888,6 +927,72 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   show 109 and Save writes 109. Select the whole number to replace it.
 - A diameter across a centreline is made with the Dimension tool, its label placed across the
   line (N-391); a dimension across a centreline made from picks is a radius.
+
+**Sketches, Holes and Planes on copies** (decision N-510)
+
+Put a sketch, Hole or Plane on a mirrored copy and it stays there when you
+tick or untick Keep original. Move the mirror plane or edit a pattern and
+the new row travels with the copy you picked. A file with one of these new
+references needs a version of Solid that reads file version 46.
+
+**Still open**
+
+- A row placed on a copy in an earlier version still opens where that version
+  drew it. It can jump when you change Keep original or stay behind when you
+  edit the repeat. Pick its face again in this version before changing the
+  repeat to make the row follow its copy. This also applies when Solid converts
+  an older Hole entry saved as an offset, an anchor or the face centre.
+- When you mirror across a face and the two halves fuse, Solid can merge
+  their flat faces and name a pick on the copy after the original. Untick
+  Keep original and a later sketch can say “the end of Extrude 2 is gone”
+  even though the copy’s face is still there (`mirrorfuse1`).
+
+**Sketches following a body with a failed feature** (decisions N-459, N-496, N-524, N-533, N-534)
+
+A sketch that follows an edge no longer says the edge is gone when the feature
+that failed after it is left out, whether or not a feature uses the sketch, nor
+do the features built on that sketch fail. A sketch no feature uses reads as one
+a feature uses: when an earlier built feature removed the edge under a failing
+finish that is left out, it says the edge is gone with the Delete advice; when a
+failing feature cannot pass its body on, it waits for that feature rather than
+saying its edge is gone or naming an omitted feature below it.
+
+**Still open**
+
+- A sketch that follows a stock which is rolled back can read at rest what it
+  does not read in Edit Sketch, and a feature in another part reads that stock
+  as if nothing were rolled back, so it can name a rolled-back row as what it
+  waits for (`rollwalk1`).
+
+**A late answer keeps its own reason, and a finished exact body is not thrown away** (`timeoutmask1`, decision N-475)
+
+When an exact build finishes after its processor-time allowance has run out, Solid now keeps
+the finished exact body instead of throwing it away and reporting a timeout (at both the
+first five-second allowance and the display's two-minute final allowance). A refusal with a
+reason in plain words, or an input error that the exact attempt returns after the allowance,
+is now reported in its own words instead of "Exact geometry timed out", and a finishing or
+radial-hole pattern command whose refusal comes back late is refused instead of inserting a
+broken row. A build cancelled by a newer edit stays cancelled even when its exact attempt
+had already timed out.
+
+**Still open** (`timeoutmask1`)
+
+- If the exact attempt genuinely stops at a checkpoint for time (or defers while an earlier
+  timed-out worker is still retiring) before reaching validation, and the triangle preview
+  also returns an error, Solid still reports the timeout's words (2 of 6 timeout cases in
+  the `timeoutmask1` table: early-stopped refusals/input errors where preview fails, and
+  early-stopped exact-only refusals where preview succeeds; the display's two-minute final
+  pass normally reaches the refusal).
+- If writing a part's exact body into a STEP file takes more than five seconds, the export
+  stops with "Could not export <part>: exact worker timed out" and no file is written.
+  Exporting again may succeed (as before this version; decisions N-505, N-535).
+- If the exact worker's thread ever ended by itself, every later part in that window would
+  be shown approximate, with no Rebuild offered, until Solid is restarted. No case is known
+  that causes it (as before this version; decisions N-505, N-535).
+- After a late answer Solid asks the exact kernel once. A test holds that against a second
+  attempt that would do the kernel's work again. A second attempt that the kernel answers
+  from what it has kept, which costs nothing and gives the same body, is not yet held by a
+  test (`doorbudget1`, decision N-593).
 
 ## v0.34.5: repairs (2026-12-14)
 

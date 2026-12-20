@@ -129,7 +129,7 @@ impl MeasureReadout {
 enum FailureNote<'a> {
     CheckingHistory,
     CheckingInput(&'a str),
-    Waiting { item: &'a str, input: &'a str, error: &'a BuildError },
+    Waiting { item: &'a str, input: &'a str, error: Option<&'a BuildError> },
     Reported(&'a BuildError),
 }
 
@@ -138,7 +138,7 @@ impl FailureNote<'_> {
         match self {
             Self::CheckingHistory => BuildError::new("Checking feature history"),
             Self::CheckingInput(item) => BuildError::new(format!("Checking the input to {item}")),
-            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, Some(error)),
+            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, error),
             Self::Reported(error) => error.clone(),
         }
     }
@@ -260,8 +260,9 @@ impl State {
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
         // A sketch's face or plane and a plane's faces are supports: a failure under one is
-        // waited for, not the sketch's or the plane's own (review I, finding 7).
-        for support in self.doc.support_ids(id).into_iter().filter_map(|s| self.doc.item(s)) {
+        // waited for, not the sketch's or the plane's own (review I, finding 7; Law V (a), (c)).
+        let rolled = self.rolled_rows();
+        for support in self.doc.evaluated_support_ids(id, &rolled).into_iter().filter_map(|s| self.doc.item(s)) {
             if !inputs.iter().any(|i| i.id == support.id) { inputs.push(support); }
         }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
@@ -271,11 +272,34 @@ impl State {
     pub(super) fn failed_input(&self, id: ItemId) -> Option<&Item> {
         if let Some(row) = self.history.row(id) { return self.doc.item(row.waiting_for?); }
         if self.failures.is_empty() { return None; }
+        let item = self.doc.item(id)?;
+        // Law V (h) (N-524): what a sketch or reference plane waits for is answered in one
+        // place, the model's, from the installed histories (their rows and left-out sets).
+        if matches!(item.kind, Kind::Sketch(_)) || item.reference_plane().is_some() {
+            let rolled = self.rolled_rows();
+            let cause = self.doc.failed_support_in(
+                id,
+                &rolled,
+                |k| self.history.row(k),
+                |k| self.history.is_omitted(k),
+                |k| self.failures.contains_key(&k),
+            )?;
+            return self.doc.item(cause).filter(|c| self.failures.contains_key(&c.id));
+        }
         let mut input = self.evaluated_inputs(id).into_iter().find(|i| self.failures.contains_key(&i.id))?;
-        while let Some(next) = self.evaluated_inputs(input.id).into_iter().find(|i| self.failures.contains_key(&i.id)) {
+        loop {
+            if let Some(row) = self.history.row(input.id) {
+                return self.doc.item(row.waiting_for.unwrap_or(input.id))
+                    .filter(|c| self.failures.contains_key(&c.id));
+            }
+            if matches!(input.kind, Kind::Sketch(_)) || input.reference_plane().is_some() {
+                return Some(self.failed_input(input.id).unwrap_or(input));
+            }
+            let Some(next) = self.evaluated_inputs(input.id).into_iter().find(|i| self.failures.contains_key(&i.id)) else {
+                return Some(input);
+            };
             input = next;
         }
-        Some(input)
     }
 
     /// An input of this feature, at any depth, is still being built in this round. The nested
@@ -311,12 +335,18 @@ impl State {
         let Some((revision, document, roots)) = &self.history.request else { return false };
         if *revision != self.root_builds.revision || *document != self.doc.revision()
             || self.history.row(id).is_some() || self.failed_input(id).is_none() { return false; }
-        let mut next = Some(id);
-        while let Some(item) = next {
-            if roots.contains(&item) && !self.history.parts.contains_key(&item) { return true; }
-            next = self.doc.parent_of(item);
-        }
-        false
+        let pending = |id| {
+            let mut next = Some(id);
+            while let Some(item) = next {
+                if roots.contains(&item) && !self.history.parts.contains_key(&item) { return true; }
+                next = self.doc.parent_of(item);
+            }
+            false
+        };
+        if pending(id) { return true; }
+        // A free sketch or plane has no owning part. Ask the same support walk
+        // (including planes and walked-up edges) only about outstanding requests.
+        self.doc.failed_support_in(id, &self.rolled_rows(), |_| None, |_| false, pending).is_some()
     }
 
     pub(super) fn build_failure(&self, id: ItemId) -> Option<BuildError> {
@@ -332,9 +362,12 @@ impl State {
             return Some(FailureNote::CheckingInput(&item.name));
         }
         if let Some(cause) = self.failed_input(id) {
-            return Some(FailureNote::Waiting {
-                item: &item.name, input: &cause.name, error: &self.failures[&cause.id],
-            });
+            // A repair preview can replace the display error with another row's.
+            let error = match self.history.row(cause.id) {
+                Some(row) => row.failure.as_ref(),
+                None => self.failures.get(&cause.id),
+            };
+            return Some(FailureNote::Waiting { item: &item.name, input: &cause.name, error });
         }
         Some(FailureNote::Reported(own))
     }

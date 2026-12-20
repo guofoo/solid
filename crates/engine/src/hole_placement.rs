@@ -55,10 +55,10 @@ impl HolePlacement {
             normal,
         };
         let index = face as usize;
-        let frame = name.and_then(|n| mesh.item_frames.get(&n.faces.first()?.item));
+        let frame = name.and_then(|n| mesh.datum_frame(n));
         let (origin, centre, u, v) = if let Some((_, origin)) = frame {
             let (centre,u,v) = mesh.grid_for_name(index, name)?;
-            (apply(matrix,*origin),apply(matrix,centre),turn(matrix,u),turn(matrix,v))
+            (apply(matrix,origin),apply(matrix,centre),turn(matrix,u),turn(matrix,v))
         } else {
             // A point-only hole stores its point in the enclosing feature's frame.
             let (plane, position, rotation) = crate::sketch_placement_on_face(entry);
@@ -91,7 +91,7 @@ impl HolePlacement {
         let normal = mesh.face_info.get(face)?.normal?;
         let (entry, _) = mesh.replacement_entry(face,Some((local(matrix,at.point),old_name)),
             FacePick {point:click,normal});
-        let name = mesh.face_name(face).and_then(|n|mesh.name_at_entry(face,n,entry.point));
+        let name = mesh.face_name(face).and_then(|n|mesh.name_at_entry(face,&mesh.datum_name(n),entry.point));
         let placed = FacePick {point:apply(matrix,entry.point),normal:turn(matrix,normal)};
         let mut grid = Self::new(mesh,matrix,placed,name.as_ref())?;
         if grid.face as usize != face { return None; }

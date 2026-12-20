@@ -34,15 +34,17 @@
 #     (6^2 + 8^2 = 10^2), a line up to (30,30). The path's first leg leaves the origin along +X, so
 #     the circle (in the YZ plane) is square to it and the tube is centred on the drawn path.
 #     Along 20 + 5 pi + 20 = 55.708 the exact tube encloses 4 pi * 55.708 = 700.047; the circle is
-#     a 72-sided polygon (12.550 mm2), so about 699.16; the engine reports 699.284 (its bend is
-#     mitred ring by ring), checked to within 1 (the measure line gives whole mm3 for meshes).
+#     a 72-sided polygon (12.550 mm2), so about 699.16; the engine reports 698.950 (its sections
+#     stand on the arc, 18 to the quarter turn, the first and last widened by sec 2.5 degrees for
+#     the straight legs, so the bend lies a little inside the arc), checked to within 2 (the
+#     measure line gives whole mm3 for meshes).
 #     Bounds: X 0..32, Y -2..30, Z -2..2: 32 x 32 x 4.
 #   The path's relations by themselves: the first leg horizontal, the last vertical, the arc
 #     tangent at both ends (4). Its points (start, two joints, the end, the arc's centre: 10
 #     coordinates) less those 4 and the arc's own rule (1): 5 degrees of freedom; Fix on the joint
 #     (30,10) (2) and the last leg's length 20 (1) leave 2.
 #   Path dimension 20 -> 30: the joint (30,10) is fixed, so the last leg grows up to (30,40): along
-#     65.708, about 824.66 for the polygon; the engine reports 824.788. Bounds 32 x 42 x 4.
+#     65.708, about 824.66 for the polygon; the engine reports 824.455. Bounds 32 x 42 x 4.
 #   Funnel: a 20 x 20 square on Top and a circle of radius 4 on Top 40 above it (Position Y 40),
 #     both moved to X -40. Loft matches the two outlines at equal fractions of their perimeters
 #     from the point straight right of each middle, so the square's corners meet the circle at 45
@@ -54,8 +56,8 @@
 #     radius is 10 - 20 tan 5 = 8.250; a frustum of 20 pi / 3 (100 + 82.502 + 68.066) = 5247.895,
 #     checked against the exact body (within 2).
 #     Draft 45 would close the outline after 10 mm: refused, the body kept as it was.
-#   STL: X -50..70, Y -2..40, Z -10..10: 120 x 42 x 20; enclosed 824.788 + 7922.145 + 5247.895 =
-#     13994.828, checked to within 1%.
+#   STL: X -50..70, Y -2..40, Z -10..10: 120 x 42 x 20; enclosed 824.455 + 7922.145 + 5247.895 =
+#     13994.495, checked to within 1%.
 
 set -u
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
@@ -464,8 +466,8 @@ expect_outlines() {
 }
 
 
-V_HANDLE=699.284
-V_HANDLE30=824.788
+V_HANDLE=698.950
+V_HANDLE30=824.455
 V_FUNNEL=7922.145
 V_BOSS=5247.895
 if [ "${SOLID_ENGINE:-}" = mesh ]; then V_BOSS=5240.312; fi
