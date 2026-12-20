@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-timeoutmask1/t3take/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.74s
+     Running tests/timeoutmask.rs (target/release/build/solid-engine/393eff801bf78b92/out/timeoutmask-393eff801bf78b92)
+
+running 4 tests
+test fresh_torus_across_allowances_returns_exact_body_or_timeout ... ok
+test named_chamfer_refusal_across_allowances_returns_own_words_or_timeout ... ok
+test kept_torus_reused_at_zero_allowance_keeps_exact_body_and_spends_no_kernel_work ... ok
+test chamfer_refusal_across_allowances_returns_own_words_or_timeout ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
