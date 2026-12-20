@@ -1,0 +1,54 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.86s
+     Running tests/review_cu_probe.rs (target/release/build/solid-model/4ac042a535f9be4c/out/review_cu_probe-4ac042a535f9be4c)
+
+running 1 test
+BEGIN Pair o=[0.0, 0.0, 0.0] k=1 mid=false
+UNCUT Pair o=[0.0, 0.0, 0.0] k=1 mid=false exact=true helper_passes=false max_x=7.1598029136657715 back=false fillet_end=false setback=0
+BEGIN Pair o=[0.0, 0.0, 0.0] k=1 mid=true
+UNCUT Pair o=[0.0, 0.0, 0.0] k=1 mid=true exact=false helper_passes=true max_x=8 back=true fillet_end=true setback=0
+BEGIN Trio o=[0.0, 0.0, 0.0] k=1 mid=false
+UNCUT Trio o=[0.0, 0.0, 0.0] k=1 mid=false exact=true helper_passes=false max_x=7.1598029136657715 back=false fillet_end=false setback=0
+BEGIN Trio o=[0.0, 0.0, 0.0] k=1 mid=true
+UNCUT Trio o=[0.0, 0.0, 0.0] k=1 mid=true exact=false helper_passes=true max_x=8 back=true fillet_end=true setback=0
+BEGIN Pair o=[0.0, 0.0, 0.0] k=2 mid=false
+UNCUT Pair o=[0.0, 0.0, 0.0] k=2 mid=false exact=true helper_passes=false max_x=14.319605827331543 back=false fillet_end=false setback=0
+BEGIN Pair o=[0.0, 0.0, 0.0] k=2 mid=true
+UNCUT Pair o=[0.0, 0.0, 0.0] k=2 mid=true exact=false helper_passes=true max_x=16 back=true fillet_end=true setback=0
+BEGIN Trio o=[0.0, 0.0, 0.0] k=2 mid=false
+UNCUT Trio o=[0.0, 0.0, 0.0] k=2 mid=false exact=true helper_passes=false max_x=14.319605827331543 back=false fillet_end=false setback=0
+BEGIN Trio o=[0.0, 0.0, 0.0] k=2 mid=true
+UNCUT Trio o=[0.0, 0.0, 0.0] k=2 mid=true exact=false helper_passes=true max_x=16 back=true fillet_end=true setback=0
+BEGIN Pair o=[0.0, 0.0, 0.0] k=0.37 mid=false
+UNCUT Pair o=[0.0, 0.0, 0.0] k=0.37 mid=false exact=true helper_passes=false max_x=2.6491270065307617 back=false fillet_end=false setback=0
+BEGIN Pair o=[0.0, 0.0, 0.0] k=0.37 mid=true
+UNCUT Pair o=[0.0, 0.0, 0.0] k=0.37 mid=true exact=false helper_passes=true max_x=2.9600000381469727 back=true fillet_end=true setback=0
+BEGIN Trio o=[0.0, 0.0, 0.0] k=0.37 mid=false
+UNCUT Trio o=[0.0, 0.0, 0.0] k=0.37 mid=false exact=true helper_passes=false max_x=2.6491270065307617 back=false fillet_end=false setback=0
+BEGIN Trio o=[0.0, 0.0, 0.0] k=0.37 mid=true
+UNCUT Trio o=[0.0, 0.0, 0.0] k=0.37 mid=true exact=false helper_passes=true max_x=2.9600000381469727 back=true fillet_end=true setback=0
+BEGIN Pair o=[1000.0, -700.0, 2500.0] k=1 mid=false
+UNCUT Pair o=[1000.0, -700.0, 2500.0] k=1 mid=false exact=true helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Pair o=[1000.0, -700.0, 2500.0] k=1 mid=true
+UNCUT Pair o=[1000.0, -700.0, 2500.0] k=1 mid=true exact=false helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Trio o=[1000.0, -700.0, 2500.0] k=1 mid=false
+UNCUT Trio o=[1000.0, -700.0, 2500.0] k=1 mid=false exact=true helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Trio o=[1000.0, -700.0, 2500.0] k=1 mid=true
+UNCUT Trio o=[1000.0, -700.0, 2500.0] k=1 mid=true exact=false helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Pair o=[-3000.0, 1500.0, 400.0] k=2 mid=false
+UNCUT Pair o=[-3000.0, 1500.0, 400.0] k=2 mid=false exact=true helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Pair o=[-3000.0, 1500.0, 400.0] k=2 mid=true
+UNCUT Pair o=[-3000.0, 1500.0, 400.0] k=2 mid=true exact=false helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Trio o=[-3000.0, 1500.0, 400.0] k=2 mid=false
+UNCUT Trio o=[-3000.0, 1500.0, 400.0] k=2 mid=false exact=true helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+BEGIN Trio o=[-3000.0, 1500.0, 400.0] k=2 mid=true
+UNCUT Trio o=[-3000.0, 1500.0, 400.0] k=2 mid=true exact=false helper_passes=false max_x=-inf back=false fillet_end=false setback=0
+UNCUT B#6 full exact=true helper_passes=false max_x=7.1598029136657715 back=false fillet_end=false setback=0
+UNCUT B#6 tris exact=false helper_passes=true max_x=8 back=true fillet_end=true setback=0
+UNCUT B#7 full exact=true helper_passes=false max_x=7.1598029136657715 back=false fillet_end=false setback=0
+UNCUT B#7 tris exact=false helper_passes=true max_x=8 back=true fillet_end=true setback=0
+test review_cu_uncut ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.47s
+

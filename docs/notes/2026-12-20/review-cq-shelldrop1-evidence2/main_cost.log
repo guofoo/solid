@@ -1,0 +1,204 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+warning: multiple fields are never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_cost_main.rs:20:16
+   |
+18 | pub(super) struct BodyMeasures {
+   |                   ------------ fields in this struct
+19 |     pub(super) exact: bool,
+20 |     pub(super) hole_counts: Vec<solid_engine::HoleCount>,
+   |                ^^^^^^^^^^^
+21 |     pub(super) finish_runs: Vec<solid_engine::FinishRun>,
+   |                ^^^^^^^^^^^
+22 |     pub(super) combination: Option<solid_engine::CombinationReport>,
+   |                ^^^^^^^^^^^
+23 |     /// Hole entries left out of this body's history because they have nothing to cut.
+24 |     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+   |                ^^^^^^^^
+...
+27 |     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
+   |                ^^^^^^^^^^^
+28 |     pub(super) reason: Option<String>,
+   |                ^^^^^^
+...
+34 |     centre: (P3, f64),
+   |     ^^^^^^
+35 |     // A cached nested measure may be turned after evaluation.
+36 |     approximate: Option<std::sync::Arc<Mesh>>,
+   |     ^^^^^^^^^^^
+   |
+   = note: `BodyMeasures` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `has_volume` and `has_area` are never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_cost_main.rs:57:8
+   |
+39 | impl BodyMeasures {
+   | ----------------- methods in this implementation
+...
+57 |     fn has_volume(&self) -> bool {
+   |        ^^^^^^^^^^
+...
+72 |     fn has_area(&self) -> bool {
+   |        ^^^^^^^^
+
+warning: `solid-model` (test "review_cq2_cost") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.94s
+     Running tests/review_cq2_cost.rs (target/release/build/solid-model/e3027abf9b1b1da3/out/review_cq2_cost-e3027abf9b1b1da3)
+
+running 1 test
+test cost::tracked ... PART	app/src/export/seedfail.solid	4
+CPU	91417	3644
+ROW	app/src/export/seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/enclosure-utn.solid	4
+CPU	79972	1443
+ROW	crates/model/tests/seed_off/enclosure-utn.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-m1sup.solid	4
+CPU	81226	1460
+ROW	crates/model/tests/seed_off/review_ab/C-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-on.solid	4
+CPU	78226	203
+ROW	crates/model/tests/seed_off/review_ab/C-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-seedfail.solid	4
+CPU	77848	257
+ROW	crates/model/tests/seed_off/review_ab/C-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-seedsup.solid	4
+CPU	79379	409
+ROW	crates/model/tests/seed_off/review_ab/C-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	4
+CPU	84321	203
+ROW	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-on.solid	4
+CPU	93342	246
+ROW	crates/model/tests/seed_off/review_ab/CM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	4
+CPU	115777	823
+ROW	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	4
+CPU	133016	1026
+ROW	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/D6-allsup.solid	4
+CPU	131730	1049
+ROW	crates/model/tests/seed_off/review_ab/D6-allsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	4
+CPU	110174	464
+ROW	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70n-on.solid	4
+CPU	116986	3607
+ROW	crates/model/tests/seed_off/review_ab/F70n-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	4
+CPU	126114	675
+ROW	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70p-on.solid	4
+CPU	96096	236
+ROW	crates/model/tests/seed_off/review_ab/F70p-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	4
+CPU	91601	3467
+ROW	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-m1sup.solid	4
+CPU	127804	757
+ROW	crates/model/tests/seed_off/review_ab/L-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-on.solid	4
+CPU	130617	723
+ROW	crates/model/tests/seed_off/review_ab/L-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-seedfail.solid	4
+CPU	131604	868
+ROW	crates/model/tests/seed_off/review_ab/L-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-seedsup.solid	4
+CPU	131654	847
+ROW	crates/model/tests/seed_off/review_ab/L-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	4
+CPU	128446	725
+ROW	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-on.solid	4
+CPU	104555	1313
+ROW	crates/model/tests/seed_off/review_ab/LL-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	4
+CPU	150898	803
+ROW	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	4
+CPU	109562	658
+ROW	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	4
+CPU	118922	1034
+ROW	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-on.solid	4
+CPU	138924	1265
+ROW	crates/model/tests/seed_off/review_ab/LM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	4
+CPU	137520	1190
+ROW	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	4
+CPU	111917	623
+ROW	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-m1sup.solid	4
+CPU	112822	803
+ROW	crates/model/tests/seed_off/review_ab/M-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-on.solid	4
+CPU	133181	962
+ROW	crates/model/tests/seed_off/review_ab/M-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-seedfail.solid	4
+CPU	113078	537
+ROW	crates/model/tests/seed_off/review_ab/M-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-seedsup.solid	4
+CPU	116631	716
+ROW	crates/model/tests/seed_off/review_ab/M-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	4
+CPU	127165	707
+ROW	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-on.solid	4
+CPU	134783	1279
+ROW	crates/model/tests/seed_off/review_ab/ML-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	4
+CPU	112113	553
+ROW	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	4
+CPU	108605	445
+ROW	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	4
+CPU	115453	899
+ROW	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-on.solid	4
+CPU	131502	842
+ROW	crates/model/tests/seed_off/review_ab/MM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	4
+CPU	117377	934
+ROW	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	4
+CPU	112053	627
+ROW	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RP-on.solid	4
+CPU	113678	797
+ROW	crates/model/tests/seed_off/review_ab/RP-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	4
+CPU	116941	654
+ROW	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RPxy-on.solid	4
+CPU	98176	485
+ROW	crates/model/tests/seed_off/review_ab/RPxy-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	4
+CPU	105319	4501
+ROW	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	4
+CPU	121523	672
+ROW	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/Y-on.solid	4
+CPU	131844	900
+ROW	crates/model/tests/seed_off/review_ab/Y-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	4
+CPU	105301	361
+ROW	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/allsup.solid	4
+CPU	101943	3544
+ROW	crates/model/tests/seed_off/review_ab/allsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/none.solid	4
+CPU	133772	1052
+ROW	crates/model/tests/seed_off/review_ab/none.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/step_round/tour.solid	13
+CPU	46304	495
+ROW	crates/model/tests/step_round/tour.solid	13	false	true	7152.000000000000000	7431.999999999999091	40 x 20 x 30 mm, volume 7152 mm3	Some("7432")	None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 32.24s
+

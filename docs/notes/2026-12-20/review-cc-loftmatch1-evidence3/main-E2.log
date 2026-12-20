@@ -1,0 +1,416 @@
+BEGIN main-E2
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.67s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/trialB/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe E2`
+BEGIN	worker-E-2-2-0-2
+ROW	E-2-2-0-2	worker	false	698.731160578190	698.327533479606	4.184875245317	700.000000	10	593716	689	Some("the exact kernel could not offset the shell walls inward by 0.2 mm")
+BEGIN	worker-E-2-2-0-3
+ROW	E-2-2-0-3	worker	false	1041.326041565245	1040.850949895168	7.360762719103	1000.000000	100	592214	1455	Some("the exact kernel could not offset the shell walls inward by 0.3 mm")
+BEGIN	worker-E-2-2-0-4
+ROW	E-2-2-0-4	worker	false	1379.815176370530	1379.057213291368	11.913414176973	1400.000000	100	570826	666	Some("the exact kernel could not offset the shell walls inward by 0.4 mm")
+BEGIN	worker-E-2-2-0-5
+ROW	E-2-2-0-5	worker	false	1713.505303691639	1713.135765848163	24.237986985299	1700.000000	100	558940	652	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+BEGIN	worker-E-2-2-0-6
+ROW	E-2-2-0-6	worker	false	2042.809296927944	2042.713837304110	30.462575116568	2000.000000	100	547214	590	Some("the exact kernel could not offset the shell walls inward by 0.6 mm")
+BEGIN	worker-E-2-2-0-7
+ROW	E-2-2-0-7	worker	false	2367.624970634567	2367.804922184500	29.694073319266	2400.000000	100	542936	512	Some("the exact kernel could not offset the shell walls inward by 0.7 mm")
+BEGIN	worker-E-2-2-0-8
+ROW	E-2-2-0-8	worker	false	2688.650919006689	2688.907034528296	38.013840694928	2700.000000	100	529668	527	Some("the exact kernel could not offset the shell walls inward by 0.8 mm")
+BEGIN	worker-E-2-2-0-9
+ROW	E-2-2-0-9	worker	false	3005.392230637203	3005.865994391584	47.013300709094	3000.000000	100	519672	491	Some("the exact kernel could not offset the shell walls inward by 0.9 mm")
+BEGIN	worker-E-2-2-0-10
+ROW	E-2-2-0-10	worker	false	3320.949813213947	3320.275564939172	91.451715961512	3000.000000	1000	127356	146	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+BEGIN	worker-E-2-2-0-11
+ROW	E-2-2-0-11	worker	false	3628.103170667569	3627.907294358200	70.953681801563	4000.000000	1000	126326	165	Some("the exact kernel could not offset the shell walls inward by 1.1 mm")
+BEGIN	worker-E-2-2-0-12
+ROW	E-2-2-0-12	worker	false	3932.778023472171	3933.813577048284	116.576713698217	4000.000000	1000	122034	137	Some("the exact kernel could not offset the shell walls inward by 1.2 mm")
+BEGIN	worker-E-2-2-0-13
+ROW	E-2-2-0-13	worker	false	4232.439777348635	4233.269045440277	98.241892789569	4000.000000	1000	120502	133	Some("the exact kernel could not offset the shell walls inward by 1.3 mm")
+BEGIN	worker-E-2-2-0-14
+ROW	E-2-2-0-14	worker	false	4527.785154465938	4529.586712485445	110.407915123089	5000.000000	1000	119584	131	Some("the exact kernel could not offset the shell walls inward by 1.4 mm")
+BEGIN	worker-E-2-2-0-15
+ROW	E-2-2-0-15	worker	false	4821.016360164663	4822.743380822627	150.816666297843	5000.000000	1000	115634	136	Some("the exact kernel could not offset the shell walls inward by 1.5 mm")
+BEGIN	worker-E-2-2-0-16
+ROW	E-2-2-0-16	worker	false	5108.117267883971	5110.672007688574	142.853110633333	5000.000000	1000	114784	129	Some("the exact kernel could not offset the shell walls inward by 1.6 mm")
+BEGIN	worker-E-2-2-0-17
+ROW	E-2-2-0-17	worker	false	5393.255322994554	5395.792691843195	199.343004358048	5000.000000	1000	109406	127	Some("the exact kernel could not offset the shell walls inward by 1.7 mm")
+BEGIN	worker-E-2-2-0-18
+ROW	E-2-2-0-18	worker	false	5672.546291165879	5674.776293822189	175.178217613364	6000.000000	1000	109426	133	Some("the exact kernel could not offset the shell walls inward by 1.8 mm")
+BEGIN	worker-E-2-2-0-19
+ROW	E-2-2-0-19	worker	false	5949.697974168003	5951.665064991652	198.919455471466	6000.000000	1000	28176	89	Some("the exact kernel could not offset the shell walls inward by 1.9 mm")
+BEGIN	worker-E-2-2-0-20
+ROW	E-2-2-0-20	worker	false	6232.660363379323	6228.736031172272	318.413441893020	6000.000000	1000	26532	69	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN	worker-E-2-2-0-21
+ROW	E-2-2-0-21	worker	false	6499.262591445763	6493.732443455640	283.823219768742	6000.000000	1000	25880	73	Some("the exact kernel could not offset the shell walls inward by 2.1 mm")
+BEGIN	worker-E-2-2-0-22
+ROW	E-2-2-0-22	worker	false	6759.803032643275	6755.782744857880	265.328231556822	7000.000000	1000	25824	73	Some("the exact kernel could not offset the shell walls inward by 2.2 mm")
+BEGIN	worker-E-2-2-0-23
+ROW	E-2-2-0-23	worker	false	7015.648160860641	7014.381523182478	283.769563485278	7000.000000	1000	25506	79	Some("the exact kernel could not offset the shell walls inward by 2.3 mm")
+BEGIN	worker-E-2-2-0-24
+ROW	E-2-2-0-24	worker	false	7268.815154046247	7269.912895145882	308.333144829988	7000.000000	1000	25476	70	Some("the exact kernel could not offset the shell walls inward by 2.4 mm")
+BEGIN	worker-E-2-2-0-25
+ROW	E-2-2-0-25	worker	false	7526.466741943179	7526.028739195871	444.820821831857	8000.000000	1000	23844	76	Some("the exact kernel could not offset the shell walls inward by 2.5 mm")
+BEGIN	worker-E-2-2-0-26
+ROW	E-2-2-0-26	worker	false	7771.511028069192	7771.621711457843	402.705625214676	8000.000000	1000	23518	66	Some("the exact kernel could not offset the shell walls inward by 2.6 mm")
+BEGIN	worker-E-2-2-0-27
+ROW	E-2-2-0-27	worker	false	8017.346610304939	8015.168600114745	389.517190392847	8000.000000	1000	23146	70	Some("the exact kernel could not offset the shell walls inward by 2.7 mm")
+BEGIN	worker-E-2-2-0-28
+ROW	E-2-2-0-28	worker	false	8255.985769116249	8254.250175744262	415.591441205044	8000.000000	1000	22838	71	Some("the exact kernel could not offset the shell walls inward by 2.8 mm")
+BEGIN	worker-E-2-2-0-29
+ROW	E-2-2-0-29	worker	false	8489.342028322922	8490.119310087719	443.039849987733	8000.000000	1000	22800	63	Some("the exact kernel could not offset the shell walls inward by 2.9 mm")
+BEGIN	worker-E-2-2-0-30
+ROW	E-2-2-0-30	worker	false	8726.928189815271	8726.715684689298	596.672486508243	10000.000000	10000	20806	63	Some("the exact kernel could not offset the shell walls inward by 3 mm")
+BEGIN	worker-E-2-2-0-31
+ROW	E-2-2-0-31	worker	false	8955.269199229910	8953.849927229221	596.613414472123	10000.000000	10000	21192	75	Some("the exact kernel could not offset the shell walls inward by 3.1 mm")
+BEGIN	worker-E-2-2-10-2
+ROW	E-2-2-10-2	worker	false	712.911961781795	712.352861391551	6.060183117017	700.000000	100	506840	1202	Some("the exact kernel could not offset the shell walls inward by 0.2 mm")
+BEGIN	worker-E-2-2-10-3
+ROW	E-2-2-10-3	worker	false	1062.549380975330	1061.800842521022	10.322123118571	1100.000000	100	485652	520	Some("the exact kernel could not offset the shell walls inward by 0.3 mm")
+BEGIN	worker-E-2-2-10-4
+ROW	E-2-2-10-4	worker	false	1406.988497667540	1406.735449133006	21.242365791424	1400.000000	100	492672	1920	Some("the exact kernel could not offset the shell walls inward by 0.4 mm")
+BEGIN	worker-E-2-2-10-5
+ROW	E-2-2-10-5	worker	false	1746.878126693457	1746.859828155649	23.883092871709	1700.000000	100	470138	466	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+BEGIN	worker-E-2-2-10-6
+ROW	E-2-2-10-6	worker	false	2082.318349516569	2082.724601940063	33.364794064424	2100.000000	100	458768	434	Some("the exact kernel could not offset the shell walls inward by 0.6 mm")
+BEGIN	worker-E-2-2-10-7
+ROW	E-2-2-10-7	worker	false	2413.806632082911	2415.037562980532	48.083700837786	2400.000000	100	447004	482	Some("the exact kernel could not offset the shell walls inward by 0.7 mm")
+BEGIN	worker-E-2-2-10-8
+ROW	E-2-2-10-8	worker	false	2740.318190527079	2742.201503510767	55.221981209251	3000.000000	1000	443524	423	Some("the exact kernel could not offset the shell walls inward by 0.8 mm")
+BEGIN	worker-E-2-2-10-9
+ROW	E-2-2-10-9	worker	false	3062.593924560420	3064.877261553872	69.390837230813	3000.000000	1000	432370	407	Some("the exact kernel could not offset the shell walls inward by 0.9 mm")
+BEGIN	worker-E-2-2-10-10
+ROW	E-2-2-10-10	worker	false	3380.529310710765	3382.751310982708	84.629883241872	3000.000000	1000	423796	346	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+BEGIN	worker-E-2-2-10-11
+ROW	E-2-2-10-11	worker	false	3697.533258821812	3699.473120243730	121.236373826431	4000.000000	1000	103964	120	Some("the exact kernel could not offset the shell walls inward by 1.1 mm")
+BEGIN	worker-E-2-2-10-12
+ROW	E-2-2-10-12	worker	false	4005.251670518059	4007.757521406837	128.092229091731	4000.000000	1000	103302	124	Some("the exact kernel could not offset the shell walls inward by 1.2 mm")
+BEGIN	worker-E-2-2-10-13
+ROW	E-2-2-10-13	worker	false	4309.716701156374	4313.283680236957	143.586673172482	4000.000000	1000	102396	126	Some("the exact kernel could not offset the shell walls inward by 1.3 mm")
+BEGIN	worker-E-2-2-10-14
+ROW	E-2-2-10-14	worker	false	4612.257709681669	4616.055826402826	184.501186665347	5000.000000	1000	98524	118	Some("the exact kernel could not offset the shell walls inward by 1.4 mm")
+BEGIN	worker-E-2-2-10-15
+ROW	E-2-2-10-15	worker	false	4908.270386721196	4912.808210224640	184.445032220744	5000.000000	1000	95590	123	Some("the exact kernel could not offset the shell walls inward by 1.5 mm")
+BEGIN	worker-E-2-2-10-16
+ROW	E-2-2-10-16	worker	false	5199.825049551454	5205.655724586609	205.375331583594	5000.000000	1000	95834	127	Some("the exact kernel could not offset the shell walls inward by 1.6 mm")
+BEGIN	worker-E-2-2-10-17
+ROW	E-2-2-10-17	worker	false	5489.067477629308	5494.684393700200	253.779240331347	5000.000000	1000	92508	120	Some("the exact kernel could not offset the shell walls inward by 1.7 mm")
+BEGIN	worker-E-2-2-10-18
+ROW	E-2-2-10-18	worker	false	5771.419489605068	5777.945414404603	253.581176230263	6000.000000	1000	92088	123	Some("the exact kernel could not offset the shell walls inward by 1.8 mm")
+BEGIN	worker-E-2-2-10-19
+ROW	E-2-2-10-19	worker	false	6052.644235864768	6059.691280976744	349.914555243680	6000.000000	1000	86996	158	Some("the exact kernel could not offset the shell walls inward by 1.9 mm")
+BEGIN	worker-E-2-2-10-20
+ROW	E-2-2-10-20	worker	false	6326.903541629440	6333.933566765788	311.363160688701	6000.000000	1000	86384	114	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN	worker-E-2-2-10-21
+ROW	E-2-2-10-21	worker	false	6597.362016112541	6604.677204490033	339.946602490110	7000.000000	1000	85986	165	Some("the exact kernel could not offset the shell walls inward by 2.1 mm")
+BEGIN	worker-E-2-2-10-22
+ROW	E-2-2-10-22	worker	false	6879.249495723229	6878.975079011519	450.262747438667	7000.000000	1000	21278	67	Some("the exact kernel could not offset the shell walls inward by 2.2 mm")
+BEGIN	worker-E-2-2-10-23
+ROW	E-2-2-10-23	worker	false	7142.554924216650	7141.404666561396	480.391045177272	7000.000000	1000	21158	65	Some("the exact kernel could not offset the shell walls inward by 2.3 mm")
+BEGIN	worker-E-2-2-10-24
+ROW	E-2-2-10-24	worker	false	7395.607097336298	7397.957098854423	448.657089399394	7000.000000	1000	23680	265	Some("the exact kernel could not offset the shell walls inward by 2.4 mm")
+BEGIN	worker-E-2-2-10-25
+ROW	E-2-2-10-25	worker	false	7645.470088405446	7650.696854184185	469.986706031335	8000.000000	1000	20748	71	Some("the exact kernel could not offset the shell walls inward by 2.5 mm")
+BEGIN	worker-E-2-2-10-26
+ROW	E-2-2-10-26	worker	false	7894.018814222655	7901.119244329664	519.947459548340	10000.000000	10000	20376	65	Some("the exact kernel could not offset the shell walls inward by 2.6 mm")
+BEGIN	worker-E-2-2-10-27
+ROW	E-2-2-10-27	worker	false	8143.952232249291	8144.591168395116	459.200213211595	8000.000000	1000	19794	70	Some("the exact kernel could not offset the shell walls inward by 2.7 mm")
+BEGIN	worker-E-2-2-10-28
+ROW	E-2-2-10-28	worker	false	8393.807242967910	8396.422904593797	735.555509163488	10000.000000	10000	18510	64	Some("the exact kernel could not offset the shell walls inward by 2.8 mm")
+BEGIN	worker-E-2-2-10-29
+ROW	E-2-2-10-29	worker	false	8631.141926978606	8633.122098929733	687.147107048968	10000.000000	10000	18426	71	Some("the exact kernel could not offset the shell walls inward by 2.9 mm")
+BEGIN	worker-E-2-2-10-30
+ROW	E-2-2-10-30	worker	false	8859.723410827030	8865.699827873559	668.546318533684	10000.000000	10000	18106	74	Some("the exact kernel could not offset the shell walls inward by 3 mm")
+BEGIN	worker-E-2-2-10-31
+ROW	E-2-2-10-31	worker	false	9087.056459553638	9095.118841261181	707.849831488310	10000.000000	10000	17792	69	Some("the exact kernel could not offset the shell walls inward by 3.1 mm")
+BEGIN main-E2
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.66s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/trialB/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe E2`
+BEGIN	worker-E-2-3-0-2
+ROW	E-2-3-0-2	worker	false	658.307136190848	658.090943917975	5.035616153656	700.000000	100	582402	644	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-3
+ROW	E-2-3-0-3	worker	false	980.366139101207	980.230786367134	8.806741359538	1000.000000	100	582410	2060	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-4
+ROW	E-2-3-0-4	worker	false	1297.746927036807	1297.687971597891	13.841039212520	1300.000000	100	559284	658	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-5
+ROW	E-2-3-0-5	worker	false	1610.146451478492	1610.641249843961	26.880983189206	1600.000000	100	545320	627	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-6
+ROW	E-2-3-0-6	worker	false	1917.878743371531	1918.831450799209	33.724352199184	1900.000000	100	534098	615	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-7
+ROW	E-2-3-0-7	worker	false	2220.787195056431	2222.169178254036	33.953813371751	2200.000000	100	527618	536	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-8
+ROW	E-2-3-0-8	worker	false	2519.521084017694	2521.209193121393	43.078274273965	2500.000000	100	514050	522	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-9
+ROW	E-2-3-0-9	worker	false	2813.505107432073	2815.956535370774	53.002954808544	3000.000000	1000	504726	495	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-10
+ROW	E-2-3-0-10	worker	false	3105.898771722778	3108.114479267370	98.175957621761	3000.000000	1000	123492	153	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-11
+ROW	E-2-3-0-11	worker	false	3389.947053036948	3392.716975752984	79.871400359388	3000.000000	1000	122514	148	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-12
+ROW	E-2-3-0-12	worker	false	3671.442571280351	3675.432742647898	123.737911512675	4000.000000	1000	118240	146	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-13
+ROW	E-2-3-0-13	worker	false	3947.302379446584	3951.592550171448	114.266630922090	4000.000000	1000	116616	142	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-14
+ROW	E-2-3-0-14	worker	false	4218.671397557634	4224.326593848958	121.432203076979	4000.000000	1000	115962	145	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-15
+ROW	E-2-3-0-15	worker	false	4488.013349380636	4493.468745894871	150.396261826362	4000.000000	1000	111938	147	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-16
+ROW	E-2-3-0-16	worker	false	4750.164137790785	4757.546315699090	154.699438812625	5000.000000	1000	110232	136	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-17
+ROW	E-2-3-0-17	worker	false	5010.720112915247	5018.439573696012	195.717030679237	5000.000000	1000	105734	136	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-18
+ROW	E-2-3-0-18	worker	false	5264.343689601938	5273.155497306017	190.316758980866	5000.000000	1000	104682	125	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-19
+ROW	E-2-3-0-19	worker	false	5517.571772083102	5526.246293680756	216.502199257353	6000.000000	1000	27266	73	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-20
+ROW	E-2-3-0-20	worker	false	5773.561120572530	5778.649281272541	322.299874116133	6000.000000	1000	25490	73	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-21
+ROW	E-2-3-0-21	worker	false	6013.575800132488	6018.498188948699	296.715507975173	6000.000000	1000	24894	71	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-22
+ROW	E-2-3-0-22	worker	false	6249.147791528987	6255.189956673416	283.083836947497	6000.000000	1000	24798	71	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-23
+ROW	E-2-3-0-23	worker	false	6480.264177194382	6488.276124537007	303.844732568129	6000.000000	1000	24580	77	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-24
+ROW	E-2-3-0-24	worker	false	6708.212524043088	6718.045361873527	331.043518155267	7000.000000	1000	24478	70	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-25
+ROW	E-2-3-0-25	worker	false	6939.392904531553	6948.518641518628	460.890050932372	7000.000000	1000	22860	74	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-26
+ROW	E-2-3-0-26	worker	false	7158.946595139496	7168.557797281651	427.505621937970	7000.000000	1000	22472	72	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-27
+ROW	E-2-3-0-27	worker	false	7376.952868329064	7385.450472312394	421.080365008472	7000.000000	1000	21880	64	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-28
+ROW	E-2-3-0-28	worker	false	7589.499547856773	7598.336564732301	445.778785414646	8000.000000	1000	21786	67	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-29
+ROW	E-2-3-0-29	worker	false	7796.160292879057	7808.213521078612	477.759447968420	8000.000000	1000	21362	69	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-30
+ROW	E-2-3-0-30	worker	false	8006.223880078319	8017.399579850780	603.340540925708	10000.000000	10000	19866	61	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-0-31
+ROW	E-2-3-0-31	worker	false	8208.312576644346	8218.254974703790	580.994999190403	10000.000000	10000	20042	65	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-2
+ROW	E-2-3-10-2	worker	false	670.514841427255	670.379896975649	5.360948953569	700.000000	100	584236	804	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-3
+ROW	E-2-3-10-3	worker	false	998.317406753760	998.139375072300	8.895991729747	1000.000000	100	586162	1860	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-4
+ROW	E-2-3-10-4	worker	false	1321.490497570343	1321.603208549133	13.831436001854	1300.000000	100	559542	820	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-5
+ROW	E-2-3-10-5	worker	false	1639.350356244835	1639.612741372081	26.445292488548	1600.000000	100	545898	778	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-6
+ROW	E-2-3-10-6	worker	false	1952.467637772461	1953.005782982336	31.738566080600	2000.000000	100	534572	737	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-7
+ROW	E-2-3-10-7	worker	false	2260.404128618405	2261.560790812642	33.747121427162	2300.000000	100	529904	637	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-8
+ROW	E-2-3-10-8	worker	false	2564.157028188568	2565.736425416068	42.624457554467	2600.000000	100	515236	635	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-9
+ROW	E-2-3-10-9	worker	false	2863.149679178174	2865.332858357668	52.749371017687	3000.000000	1000	504884	613	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-10
+ROW	E-2-3-10-10	worker	false	3160.512156009128	3162.107638002876	96.734870127846	3000.000000	1000	123450	199	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-11
+ROW	E-2-3-10-11	worker	false	3448.834259059500	3451.149007153110	78.661654423735	3000.000000	1000	122768	214	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-12
+ROW	E-2-3-10-12	worker	false	3734.761118430519	3738.129295428108	120.900910598344	4000.000000	1000	118226	188	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-13
+ROW	E-2-3-10-13	worker	false	4014.887076232516	4018.835947742518	110.764125349263	4000.000000	1000	116434	185	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-14
+ROW	E-2-3-10-14	worker	false	4290.500998886313	4295.488661114838	120.484276263406	4000.000000	1000	115688	189	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-15
+ROW	E-2-3-10-15	worker	false	4563.629678444956	4568.824704938008	156.344292934757	5000.000000	1000	111500	210	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-16
+ROW	E-2-3-10-16	worker	false	4829.281313144609	4836.220270869749	153.144884752451	5000.000000	1000	110560	203	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-17
+ROW	E-2-3-10-17	worker	false	5093.796383791498	5100.830088125857	214.211103053002	5000.000000	1000	104550	215	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-18
+ROW	E-2-3-10-18	worker	false	5351.037695975937	5358.841341583484	188.904475891241	5000.000000	1000	104778	229	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-19
+ROW	E-2-3-10-19	worker	false	5605.794246371418	5613.783582435241	214.436657215790	6000.000000	1000	27320	123	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-20
+ROW	E-2-3-10-20	worker	false	5867.648217943778	5872.658006425776	398.270505740871	6000.000000	1000	24918	128	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-21
+ROW	E-2-3-10-21	worker	false	6110.457477393804	6112.656565351215	276.695649354355	6000.000000	1000	24700	125	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-22
+ROW	E-2-3-10-22	worker	false	6347.624459530110	6352.215746786743	281.312976050214	6000.000000	1000	24594	124	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-23
+ROW	E-2-3-10-23	worker	false	6580.453878961413	6587.842812960940	300.304689981989	7000.000000	1000	24328	128	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-24
+ROW	E-2-3-10-24	worker	false	6810.179554503154	6820.275767239938	327.869928282340	7000.000000	1000	24400	129	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-25
+ROW	E-2-3-10-25	worker	false	7047.928657784291	7054.958283563297	456.242021831069	7000.000000	1000	22574	125	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-26
+ROW	E-2-3-10-26	worker	false	7267.686910189633	7276.187614308972	414.311041567494	7000.000000	1000	22254	122	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-27
+ROW	E-2-3-10-27	worker	false	7486.859163853626	7494.885653229974	429.309567485404	7000.000000	1000	21772	120	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-28
+ROW	E-2-3-10-28	worker	false	7701.254724991423	7709.473454054345	440.135794837251	8000.000000	1000	21598	129	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-29
+ROW	E-2-3-10-29	worker	false	7910.129739301163	7920.847124579947	468.049342435690	8000.000000	1000	21632	119	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-30
+ROW	E-2-3-10-30	worker	false	8124.185072546611	8133.482791965195	639.586733292672	10000.000000	10000	19416	113	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-3-10-31
+ROW	E-2-3-10-31	worker	false	8326.551007183052	8335.411657286024	623.017776561975	10000.000000	10000	19818	118	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-2
+ROW	E-2-4-0-2	worker	false	659.662982392943	659.463999609211	7.054989548978	700.000000	100	603524	506	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-3
+ROW	E-2-4-0-3	worker	false	983.005323747439	982.343312060385	16.549750354643	1000.000000	100	613478	2229	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-4
+ROW	E-2-4-0-4	worker	false	1301.338470754687	1301.008109471683	23.200888689799	1300.000000	100	576906	389	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-5
+ROW	E-2-4-0-5	worker	false	1615.026025572991	1615.243376211431	35.642848035958	1600.000000	100	563044	313	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-6
+ROW	E-2-4-0-6	worker	false	1924.710535588952	1925.242004967494	52.272116066806	2000.000000	1000	549776	325	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-7
+ROW	E-2-4-0-7	worker	false	2229.500748446868	2230.713287996984	57.799521998608	2000.000000	1000	541740	470	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-8
+ROW	E-2-4-0-8	worker	false	2530.504311771257	2532.110098927739	73.961208900973	3000.000000	1000	527398	203	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-9
+ROW	E-2-4-0-9	worker	false	2827.043324987203	2829.265627983849	93.439149133037	3000.000000	1000	513308	206	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-10
+ROW	E-2-4-0-10	worker	false	3121.863304643554	3123.729721427351	124.502736830956	3000.000000	1000	128144	46	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-11
+ROW	E-2-4-0-11	worker	false	3408.902476931812	3411.208397235317	131.167714291268	3000.000000	1000	125808	53	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-12
+ROW	E-2-4-0-12	worker	false	3693.148506173100	3696.987311267919	191.316969997145	4000.000000	1000	121512	45	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-13
+ROW	E-2-4-0-13	worker	false	3972.259148409594	3976.663890823609	184.671269913912	4000.000000	1000	119644	42	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-14
+ROW	E-2-4-0-14	worker	false	4246.673805743198	4252.022859138086	198.562685998396	4000.000000	1000	117472	44	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-15
+ROW	E-2-4-0-15	worker	false	4518.871130628766	4525.119183680035	258.930897120655	5000.000000	1000	112700	47	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-16
+ROW	E-2-4-0-16	worker	false	4785.083669118104	4791.903913120154	255.259463389482	5000.000000	1000	111652	43	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-17
+ROW	E-2-4-0-17	worker	false	5047.501892022148	5055.789008187695	294.920573680310	5000.000000	1000	107626	44	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-18
+ROW	E-2-4-0-18	worker	false	5305.928497173242	5315.613404107779	331.340738161490	5000.000000	1000	104588	51	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-19
+ROW	E-2-4-0-19	worker	false	5568.111720234288	5574.010169739146	365.639815292231	6000.000000	1000	27544	47	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-20
+ROW	E-2-4-0-20	worker	false	5820.803680889773	5826.605867985581	432.959184154201	6000.000000	1000	26586	45	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-21
+ROW	E-2-4-0-21	worker	false	6064.198576743148	6071.102746028563	453.463039712105	6000.000000	1000	25700	38	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-22
+ROW	E-2-4-0-22	worker	false	6303.879797242357	6310.867225244916	460.950967329953	6000.000000	1000	25710	41	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-23
+ROW	E-2-4-0-23	worker	false	6541.276678115239	6548.243328387710	495.287883309803	7000.000000	1000	25562	56	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-24
+ROW	E-2-4-0-24	worker	false	6771.310262730749	6781.932927586728	555.865262690192	10000.000000	10000	24926	126	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-25
+ROW	E-2-4-0-25	worker	false	7007.261533743065	7014.693797392199	682.069354817374	10000.000000	10000	23522	41	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-26
+ROW	E-2-4-0-26	worker	false	7230.519919834864	7238.833437697865	664.427777253347	10000.000000	10000	23368	38	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-27
+ROW	E-2-4-0-27	worker	false	7448.279149192272	7458.393935125203	664.274430680676	10000.000000	10000	22506	42	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-28
+ROW	E-2-4-0-28	worker	false	7664.894905590384	7675.551874291037	712.087851963801	10000.000000	10000	22302	42	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-29
+ROW	E-2-4-0-29	worker	false	7876.108789470319	7887.522242280041	749.105821551891	10000.000000	10000	21982	51	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-30
+ROW	E-2-4-0-30	worker	false	8087.699045453418	8099.927906341138	859.353236896030	10000.000000	10000	20266	87	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-0-31
+ROW	E-2-4-0-31	worker	false	8291.780176422790	8305.016948813141	938.033556416774	10000.000000	10000	19762	39	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-2
+ROW	E-2-4-10-2	worker	false	672.328005444007	670.917904087147	10.090615444990	700.000000	100	628266	449	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-3
+ROW	E-2-4-10-3	worker	false	1001.699854000981	999.870532643563	21.208478640332	1000.000000	100	635386	2430	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-4
+ROW	E-2-4-10-4	worker	false	1325.870720976875	1323.925386357012	32.318555258686	1300.000000	100	599920	422	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-5
+ROW	E-2-4-10-5	worker	false	1645.220578155136	1643.837975187004	49.500419006444	1600.000000	100	585932	363	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-6
+ROW	E-2-4-10-6	worker	false	1960.477687661335	1959.579291549196	72.488429280673	2000.000000	1000	569538	334	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-7
+ROW	E-2-4-10-7	worker	false	2270.473430799542	2270.354202171668	80.875658691531	2000.000000	1000	561556	511	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-8
+ROW	E-2-4-10-8	worker	false	2576.506297626018	2575.632523205395	102.017963322626	3000.000000	1000	545630	259	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-9
+ROW	E-2-4-10-9	worker	false	2877.981870185269	2878.055234919178	131.394152632097	3000.000000	1000	532614	217	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-10
+ROW	E-2-4-10-10	worker	false	3177.733532396080	3176.901986277912	167.122063568746	3000.000000	1000	133152	41	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-11
+ROW	E-2-4-10-11	worker	false	3469.817628308757	3469.082257290697	183.553163397944	3000.000000	1000	130480	40	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-12
+ROW	E-2-4-10-12	worker	false	3758.680777124059	3760.986595586765	253.021108864161	4000.000000	1000	125192	42	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-13
+ROW	E-2-4-10-13	worker	false	4041.000062864570	4042.203290472155	252.859528297481	4000.000000	1000	123094	36	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-14
+ROW	E-2-4-10-14	worker	false	4319.582401956563	4321.941632834139	272.281700869729	4000.000000	1000	122014	38	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-15
+ROW	E-2-4-10-15	worker	false	4595.880523615640	4601.428205803628	342.214750468040	5000.000000	1000	116730	41	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-16
+ROW	E-2-4-10-16	worker	false	4865.652050379572	4872.963923387233	358.912035028441	5000.000000	1000	114518	44	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-17
+ROW	E-2-4-10-17	worker	false	5130.953225337782	5137.754230125247	400.105821849029	5000.000000	1000	111556	38	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-18
+ROW	E-2-4-10-18	worker	false	5392.738581702379	5402.336447381736	458.391431113131	5000.000000	1000	108114	44	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-19
+ROW	E-2-4-10-19	worker	false	5660.015895162429	5662.924854538205	508.204055695754	10000.000000	10000	28500	43	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-20
+ROW	E-2-4-10-20	worker	false	5914.608727871713	5919.150876792298	541.615443708215	10000.000000	10000	27818	44	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-21
+ROW	E-2-4-10-21	worker	false	6162.640287349586	6168.805506201134	590.537161004740	10000.000000	10000	26456	31	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-22
+ROW	E-2-4-10-22	worker	false	6405.414726510274	6415.255207147940	612.930393229861	10000.000000	10000	26382	35	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-23
+ROW	E-2-4-10-23	worker	false	6641.126850986922	6649.980042211530	655.523589435645	10000.000000	10000	25962	47	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-24
+ROW	E-2-4-10-24	worker	false	6876.613826183224	6887.224993993767	724.835958844552	10000.000000	10000	25560	114	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-25
+ROW	E-2-4-10-25	worker	false	7113.081808074643	7125.954973970434	879.588287216214	10000.000000	10000	23800	33	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-26
+ROW	E-2-4-10-26	worker	false	7335.903107661384	7355.368524382277	891.499336675114	10000.000000	10000	23532	32	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-27
+ROW	E-2-4-10-27	worker	false	7556.189812974549	7578.002643177548	881.115732476368	10000.000000	10000	23084	34	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-28
+ROW	E-2-4-10-28	worker	false	7774.406169246834	7799.739080015109	918.793658383448	10000.000000	10000	22658	45	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-29
+ROW	E-2-4-10-29	worker	false	7987.505688786848	8015.797740565065	978.350511157079	10000.000000	10000	22202	34	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-30
+ROW	E-2-4-10-30	worker	false	8199.352374439595	8239.443328003079	1089.992779780912	10000.000000	10000	20982	78	Some("an exact loft needs two sections")
+BEGIN	worker-E-2-4-10-31
+ROW	E-2-4-10-31	worker	false	8406.556019491711	8447.695524146833	1172.987104715522	10000.000000	10000	20320	51	Some("an exact loft needs two sections")

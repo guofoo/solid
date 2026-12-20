@@ -257,6 +257,31 @@ impl Repeat {
                         _ => return None,
                     };
                     if !tag.instance_kinds.iter().any(|(id, _)| *id == item) { tag.instance_kinds.push((item, self.name.clone())); }
+                    // The drill entries below lose their recipe nodes. Retain
+                    // the same resolved poses for later picks on their faces.
+                    let copies = indices.clone().filter(|&i| i != 0).map(|i| {
+                        let m = match self.operation {
+                            RepeatOperation::Pattern { step, .. } => {
+                                let (p, r) = step.placement(i);
+                                placement_matrix(p, r)
+                            }
+                            RepeatOperation::Mirror { plane, offset, .. } =>
+                                crate::names::frames::reflection(plane, offset),
+                            RepeatOperation::Across { face, .. } => {
+                                let n = face.normal;
+                                let h = crate::display::dot(face.point, n);
+                                std::array::from_fn(|j| std::array::from_fn(|k| {
+                                    if k == 3 { 2. * h * n[j] }
+                                    else { f64::from(j == k) - 2. * n[j] * n[k] }
+                                }))
+                            }
+                            _ => unreachable!("only resolved repeats place drills"),
+                        };
+                        (step.map_or(i, |step| step.slot(i)), m)
+                    });
+                    tag.drill_steps.push(crate::names::frames::DrillStep::new(
+                        item, placement_matrix(self.position, self.rotation), copies,
+                    ));
                     let previous = std::mem::take(&mut tag.hole_instances);
                     let previous = if previous.is_empty() { vec![vec![]] } else { previous };
                     for i in indices {
@@ -445,7 +470,7 @@ fn reflected_solid(solid: Solid, face: FacePick, keep: bool) -> Solid {
     Solid::Placed { solid: Box::new(image), position, rotation }
 }
 
-fn mirror_axis(plane: Plane3) -> usize {
+pub(crate) fn mirror_axis(plane: Plane3) -> usize {
     match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 }
 }
 

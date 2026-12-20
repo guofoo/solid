@@ -1,0 +1,216 @@
+warning: function `cpu` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:1:4
+  |
+1 | fn cpu()->(i64,i64) {
+  |    ^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Clock` is never constructed
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:7:8
+  |
+7 | struct Clock((i64,i64));
+  |        ^^^^^
+
+warning: function `getrusage` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:2:27
+  |
+2 |     unsafe extern "C" {fn getrusage(who:i32, usage:*mut i64)->i32;}
+  |                           ^^^^^^^^^
+
+warning: `makepad-csg-brep-model` (lib) generated 3 warnings
+warning: multiple fields are never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_trial.rs:20:16
+   |
+18 | pub(super) struct BodyMeasures {
+   |                   ------------ fields in this struct
+19 |     pub(super) exact: bool,
+20 |     pub(super) hole_counts: Vec<solid_engine::HoleCount>,
+   |                ^^^^^^^^^^^
+21 |     pub(super) finish_runs: Vec<solid_engine::FinishRun>,
+   |                ^^^^^^^^^^^
+22 |     pub(super) combination: Option<solid_engine::CombinationReport>,
+   |                ^^^^^^^^^^^
+23 |     /// Hole entries left out of this body's history because they have nothing to cut.
+24 |     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+   |                ^^^^^^^^
+...
+27 |     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
+   |                ^^^^^^^^^^^
+28 |     pub(super) reason: Option<String>,
+   |                ^^^^^^
+...
+34 |     centre: (P3, f64),
+   |     ^^^^^^
+35 |     // A cached nested measure may be turned after evaluation.
+36 |     approximate: Option<std::sync::Arc<Mesh>>,
+   |     ^^^^^^^^^^^
+   |
+   = note: `BodyMeasures` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `has_volume` and `has_area` are never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_trial.rs:57:8
+   |
+39 | impl BodyMeasures {
+   | ----------------- methods in this implementation
+...
+57 |     fn has_volume(&self) -> bool {
+   |        ^^^^^^^^^^
+...
+72 |     fn has_area(&self) -> bool {
+   |        ^^^^^^^^
+
+warning: `solid-model` (test "review_cq2_replay") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.11s
+     Running tests/review_cq2_replay.rs (target/release/build/solid-model/911ce1e35f288e90/out/review_cq2_replay-911ce1e35f288e90)
+
+running 1 test
+test replay::matrix ... CELL	5	1.00e-5	1
+BUILD	5	5	5	0.5	1.00e-5	1	false	53.000000000000	53	0.001	4.500000000000	about 5 x 5 x 5 mm, about 53 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-5	2
+BUILD	5	5	5	0.5	1.00e-5	2	false	45.000000000000	45	0.001	4.500000000000	about 5 x 5 x 5 mm, about 45 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-5	3
+BUILD	5	5	5	0.5	1.00e-5	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	-1.00e-5	1
+BUILD	5	5	5	0.5	-1.00e-5	1	false	53.000000000000	53	0.001	4.500000000000	about 5 x 5 x 5 mm, about 53 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	-1.00e-5	2
+BUILD	5	5	5	0.5	-1.00e-5	2	false	45.000000000000	45	0.001	4.500000000000	about 5 x 5 x 5 mm, about 45 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	-1.00e-5	3
+BUILD	5	5	5	0.5	-1.00e-5	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-4	1
+BUILD	5	5	5	0.5	1.00e-4	1	false	53.000000000000	53	0.001	4.500000000000	about 5 x 5 x 5 mm, about 53 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-4	2
+BUILD	5	5	5	0.5	1.00e-4	2	false	45.000000000000	45	0.001	4.500000000000	about 5 x 5 x 5 mm, about 45 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-4	3
+BUILD	5	5	5	0.5	1.00e-4	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-4	1
+BUILD	5	5	5	0.5	-1.00e-4	1	false	53.000000000000	53	0.001	4.500000000000	about 5 x 5 x 5 mm, about 53 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	-1.00e-4	2
+BUILD	5	5	5	0.5	-1.00e-4	2	false	45.000000000000	45	0.001	4.500000000000	about 5 x 5 x 5 mm, about 45 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	-1.00e-4	3
+BUILD	5	5	5	0.5	-1.00e-4	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-3	1
+BUILD	5	5	5	0.5	1.00e-3	1	false	53.000000000000	53	0.001	4.500000000000	about 5 x 5 x 5 mm, about 53 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-3	2
+BUILD	5	5	5	0.5	1.00e-3	2	false	45.000000000000	45	0.001	4.500000000000	about 5 x 5 x 5 mm, about 45 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	5	1.00e-3	3
+BUILD	5	5	5	0.5	1.00e-3	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-3	1
+BUILD	5	5	5	0.5	-1.00e-3	1	true	52.997493947480	52.997	0.001	4.498999999999	5 x 5 x 5 mm, volume 52.997 mm3	None
+CELL	5	-1.00e-3	2
+BUILD	5	5	5	0.5	-1.00e-3	2	true	44.999067349113	44.999	0.001	4.498999999999	5 x 5 x 5 mm, volume 44.999 mm3	None
+CELL	5	-1.00e-3	3
+BUILD	5	5	5	0.5	-1.00e-3	3	true	34.999534341119	35	0.001	4.499034994410	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	20	1.00e-5	1
+BUILD	20	10	10	1	1.00e-5	1	false	704.000000000000	704	0.001	9.000000000000	about 20 x 10 x 10 mm, about 704 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-5	2
+BUILD	20	10	10	1	1.00e-5	2	false	560.000000000000	560	0.001	9.000000000000	about 20 x 10 x 10 mm, about 560 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-5	3
+BUILD	20	10	10	1	1.00e-5	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-5	1
+BUILD	20	10	10	1	-1.00e-5	1	false	704.000000000000	704	0.001	9.000000000000	about 20 x 10 x 10 mm, about 704 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-5	2
+BUILD	20	10	10	1	-1.00e-5	2	false	560.000000000000	560	0.001	9.000000000000	about 20 x 10 x 10 mm, about 560 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-5	3
+BUILD	20	10	10	1	-1.00e-5	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-4	1
+BUILD	20	10	10	1	1.00e-4	1	false	704.000000000000	704	0.001	9.000000000000	about 20 x 10 x 10 mm, about 704 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-4	2
+BUILD	20	10	10	1	1.00e-4	2	false	560.000000000000	560	0.001	9.000000000000	about 20 x 10 x 10 mm, about 560 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-4	3
+BUILD	20	10	10	1	1.00e-4	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-4	1
+BUILD	20	10	10	1	-1.00e-4	1	false	704.000000000000	704	0.001	9.000000000000	about 20 x 10 x 10 mm, about 704 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-4	2
+BUILD	20	10	10	1	-1.00e-4	2	false	560.000000000000	560	0.001	9.000000000000	about 20 x 10 x 10 mm, about 560 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-4	3
+BUILD	20	10	10	1	-1.00e-4	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-3	1
+BUILD	20	10	10	1	1.00e-3	1	false	704.000000000000	704	0.001	9.000000000000	about 20 x 10 x 10 mm, about 704 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-3	2
+BUILD	20	10	10	1	1.00e-3	2	false	560.000000000000	560	0.001	9.000000000000	about 20 x 10 x 10 mm, about 560 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	1.00e-3	3
+BUILD	20	10	10	1	1.00e-3	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-3	1
+BUILD	20	10	10	1	-1.00e-3	1	false	704.000000000000	704	0.001	9.000000000000	about 20 x 10 x 10 mm, about 704 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-3	2
+BUILD	20	10	10	1	-1.00e-3	2	false	560.000000000000	560	0.001	9.000000000000	about 20 x 10 x 10 mm, about 560 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	20	-1.00e-3	3
+BUILD	20	10	10	1	-1.00e-3	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-5	1
+BUILD	40	20	10	2	1.00e-5	1	false	3392.000000000000	3392	0.001	18.000000000000	about 40 x 20 x 10 mm, about 3392 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-5	2
+BUILD	40	20	10	2	1.00e-5	2	false	2240.000000000000	2240	0.001	18.000000000000	about 40 x 20 x 10 mm, about 2240 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-5	3
+BUILD	40	20	10	2	1.00e-5	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-5	1
+BUILD	40	20	10	2	-1.00e-5	1	false	3392.000000000000	3392	0.001	18.000000000000	about 40 x 20 x 10 mm, about 3392 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-5	2
+BUILD	40	20	10	2	-1.00e-5	2	false	2240.000000000000	2240	0.001	18.000000000000	about 40 x 20 x 10 mm, about 2240 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-5	3
+BUILD	40	20	10	2	-1.00e-5	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-4	1
+BUILD	40	20	10	2	1.00e-4	1	false	3392.000000000000	3392	0.001	18.000000000000	about 40 x 20 x 10 mm, about 3392 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-4	2
+BUILD	40	20	10	2	1.00e-4	2	false	2240.000000000000	2240	0.001	18.000000000000	about 40 x 20 x 10 mm, about 2240 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-4	3
+BUILD	40	20	10	2	1.00e-4	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-4	1
+BUILD	40	20	10	2	-1.00e-4	1	false	3392.000000000000	3392	0.001	18.000000000000	about 40 x 20 x 10 mm, about 3392 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-4	2
+BUILD	40	20	10	2	-1.00e-4	2	false	2240.000000000000	2240	0.001	18.000000000000	about 40 x 20 x 10 mm, about 2240 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-4	3
+BUILD	40	20	10	2	-1.00e-4	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	1.00e-3	1
+BUILD	40	20	10	2	1.00e-3	1	false	3392.000000000000	3392	0.001	18.000000000000	about 40 x 20 x 10 mm, about 3392 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-3	2
+BUILD	40	20	10	2	1.00e-3	2	false	2240.000000000000	2240	0.001	18.000000000000	about 40 x 20 x 10 mm, about 2240 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	1.00e-3	3
+BUILD	40	20	10	2	1.00e-3	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-3	1
+BUILD	40	20	10	2	-1.00e-3	1	false	3392.000000000000	3392	0.001	18.000000000000	about 40 x 20 x 10 mm, about 3392 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-3	2
+BUILD	40	20	10	2	-1.00e-3	2	false	2240.000000000000	2240	0.001	18.000000000000	about 40 x 20 x 10 mm, about 2240 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	40	-1.00e-3	3
+BUILD	40	20	10	2	-1.00e-3	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-4	1
+BUILD	200	100	50	5	1.00e-4	1	false	230500.000000000000	230500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 230500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-4	2
+BUILD	200	100	50	5	1.00e-4	2	false	145000.000000000000	145000	0.001	95.000000000000	about 200 x 100 x 50 mm, about 145000 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-4	3
+BUILD	200	100	50	5	1.00e-4	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-4	1
+BUILD	200	100	50	5	-1.00e-4	1	false	230500.000000000000	230500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 230500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-4	2
+BUILD	200	100	50	5	-1.00e-4	2	false	145000.000000000000	145000	0.001	95.000000000000	about 200 x 100 x 50 mm, about 145000 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-4	3
+BUILD	200	100	50	5	-1.00e-4	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-3	1
+BUILD	200	100	50	5	1.00e-3	1	false	230500.000000000000	230500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 230500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-3	2
+BUILD	200	100	50	5	1.00e-3	2	false	145000.000000000000	145000	0.001	95.000000000000	about 200 x 100 x 50 mm, about 145000 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-3	3
+BUILD	200	100	50	5	1.00e-3	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-3	1
+BUILD	200	100	50	5	-1.00e-3	1	false	230500.000000000000	230500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 230500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-3	2
+BUILD	200	100	50	5	-1.00e-3	2	false	145000.000000000000	145000	0.001	95.000000000000	about 200 x 100 x 50 mm, about 145000 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-3	3
+BUILD	200	100	50	5	-1.00e-3	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-2	1
+BUILD	200	100	50	5	1.00e-2	1	false	230500.000000000000	230500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 230500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-2	2
+BUILD	200	100	50	5	1.00e-2	2	false	145000.000000000000	145000	0.001	95.000000000000	about 200 x 100 x 50 mm, about 145000 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	1.00e-2	3
+BUILD	200	100	50	5	1.00e-2	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-2	1
+BUILD	200	100	50	5	-1.00e-2	1	false	230500.000000000000	230500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 230500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-2	2
+BUILD	200	100	50	5	-1.00e-2	2	false	145000.000000000000	145000	0.001	95.000000000000	about 200 x 100 x 50 mm, about 145000 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+CELL	200	-1.00e-2	3
+BUILD	200	100	50	5	-1.00e-2	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact shell could not be verified. Try a thinner wall")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 23.02s
+

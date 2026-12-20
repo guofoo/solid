@@ -1,0 +1,23 @@
+case	step	detail
+3f_pat_of_pat_centre	join_10	vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+3f_pat_of_pat_centre	part_20	vol=103993.716815	dv=-6.283185	at=(-0.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_centre	rejoin_8	vol=103600.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+3f_pat_of_pat_offset	join_10	vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+3f_pat_of_pat_offset	part_20	vol=103993.716815	dv=-6.283185	at=(1.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_offset	rejoin_8	vol=103600.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+3f_pat_of_pat_anchor	join_10	vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+3f_pat_of_pat_anchor	part_20	vol=103993.716815	dv=-6.283185	at=(-0.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_anchor	rejoin_8	vol=103600.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+3f_mirror_of_pat_centre	join_10	vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+3f_mirror_of_pat_centre	part_15	vol=103993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_centre	rejoin_8	vol=103600.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+3f_mirror_of_pat_offset	join_10	vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+3f_mirror_of_pat_offset	part_15	vol=103993.716815	dv=-6.283185	at=(21.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_offset	rejoin_8	vol=103600.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+3f_mirror_of_pat_anchor	join_10	vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+3f_mirror_of_pat_anchor	part_15	vol=103993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_anchor	rejoin_8	vol=103600.000000	dv=0.000000	at=NONE	exact=true	faults=8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+3f_second_hole	h1_after_join	vol=103000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+3f_h2_anchor_on_copy2	MAKE_ERR	hole None
+3f_h2_centre_on_joined	MAKE_ERR	hole None
+3f_h2_anchor_on_copy1	MAKE_ERR	hole None

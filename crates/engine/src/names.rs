@@ -1,6 +1,8 @@
 //! Document-owned identities. Labels explain a saved pick but do not participate in matching.
 use crate::Solid;
 
+pub(crate) mod frames;
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SurfaceName {
     pub item: u64,
@@ -11,6 +13,9 @@ pub struct SurfaceName {
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PickName {
+    /// Repeats carrying the saved face coordinates, from seed to outer copy.
+    /// Empty preserves the original single-frame convention (N-510).
+    pub fixed_to: Vec<u64>,
     /// One surface for a face, the two incident surfaces for an edge (in canonical order).
     pub faces: Vec<SurfaceName>,
     pub description: String,
@@ -61,6 +66,17 @@ impl SurfaceName {
         }
         out.sort_by_key(|&(item, _)| item);
         out
+    }
+
+    /// Only the instances of this maker carry its coordinates. A drill
+    /// point is named by the Hole itself. Slots deeper in the lineage
+    /// belong to the faces that generated this one (e.g. a blend).
+    /// A deleted repeat still has its slot, even after its row is gone.
+    pub(crate) fn placement_slots(&self) -> impl Iterator<Item = (u64, u32)> + '_ {
+        self.parents.iter().filter_map(|p| {
+            let slot = p.role.strip_prefix("instance ")?.parse().ok()?;
+            (slot > 0 && p.item != self.item).then_some((p.item, slot))
+        })
     }
 
     /// `owner` followed by the instances it lies in: "Hole 1, copy 3 of Circular Pattern 1",
@@ -213,6 +229,16 @@ impl SurfaceName {
 }
 
 impl PickName {
+    /// A present mark must cover the entire path, in any order (N-542).
+    /// Absence is the earlier coordinate convention, handled separately.
+    pub fn has_complete_copy_mark(&self) -> bool {
+        let [face] = self.faces.as_slice() else { return false };
+        let mut expected: std::collections::HashSet<_> =
+            face.placement_slots().map(|(item, _)| item).collect();
+        !expected.is_empty() && self.fixed_to.len() == expected.len()
+            && self.fixed_to.iter().all(|id| expected.remove(id))
+    }
+
     /// An older file may already have ends on an edge. Only the exact input
     /// distinguishes a split shared generator from an ordinary end-qualified edge.
     pub fn may_need_split_marker(&self) -> bool {
@@ -230,6 +256,7 @@ impl PickName {
             piece_beside: None,
             curve_labels: vec![],
             location: PickLocation::None,
+            fixed_to: vec![],
         }
     }
     /// Which authored endpoint carries a corner relation. Its other incident surfaces are in ends[0].
@@ -412,6 +439,7 @@ pub struct NodeTag {
     prior_hole: Option<std::sync::Arc<([u64; 3], Option<PickName>)>>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
+    pub(crate) drill_steps: Vec<frames::DrillStep>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
     /// The name and kind of each row an entry of `hole_instances` lies in (the Hole's own, for
     /// its sketch's points, and each repeat's), by which its notices name it (copysay1).
@@ -499,6 +527,7 @@ impl NodeTag {
             hits: None,
             prior_hole: None,
             copy_axes: vec![],
+            drill_steps: vec![],
             hole_instances: vec![],
             instance_kinds: vec![],
             repeat_tool: false,
@@ -628,7 +657,7 @@ fn translated(axes: Axes, origin: crate::P3, p: crate::P3) -> crate::P3 {
 }
 
 impl Solid {
-    pub(crate) fn item_frames(&self) -> std::collections::HashMap<u64, (Axes, crate::P3)> {
+    fn legacy_frames(&self) -> std::collections::HashMap<u64, (Axes, crate::P3)> {
         let mut frames = std::collections::HashMap::new();
         let mut todo = vec![(self, IDENTITY, [0.;3], None)];
         while let Some((solid, axes, origin, item)) = todo.pop() {

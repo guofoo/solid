@@ -1,0 +1,755 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: unused variable: `y`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_rev.rs:22:6
+   |
+22 |  let y=z.cross(x);
+   |      ^ help: if this is intentional, prefix it with an underscore: `_y`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_cyl.rs:19:17
+   |
+19 |             let mut bumped_tested = 0usize;
+   |                 ----^^^^^^^^^^^^^
+   |                 |
+   |                 help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_cyl.rs:20:17
+   |
+20 |             let mut control_tested = 0usize;
+   |                 ----^^^^^^^^^^^^^^
+   |                 |
+   |                 help: remove this `mut`
+
+warning: unused variable: `bumped_tested`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_cyl.rs:19:17
+   |
+19 |             let mut bumped_tested = 0usize;
+   |                 ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_bumped_tested`
+
+warning: unused variable: `control_tested`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_cyl.rs:20:17
+   |
+20 |             let mut control_tested = 0usize;
+   |                 ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_control_tested`
+
+warning: unused variable: `y`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_repeat.rs:14:6
+   |
+14 |  let y=z.cross(x);
+   |      ^ help: if this is intentional, prefix it with an underscore: `_y`
+
+warning: variable does not need to be mutable
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_ext.rs:19:17
+   |
+19 |             let mut bumped_tested = 0usize;
+   |                 ----^^^^^^^^^^^^^
+   |                 |
+   |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_ext.rs:20:17
+   |
+20 |             let mut control_tested = 0usize;
+   |                 ----^^^^^^^^^^^^^^
+   |                 |
+   |                 help: remove this `mut`
+
+warning: unused variable: `bumped_tested`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_ext.rs:19:17
+   |
+19 |             let mut bumped_tested = 0usize;
+   |                 ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_bumped_tested`
+
+warning: unused variable: `control_tested`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_ext.rs:20:17
+   |
+20 |             let mut control_tested = 0usize;
+   |                 ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_control_tested`
+
+warning: `makepad-csg-brep-model` (lib test) generated 10 warnings (run `cargo fix --lib -p makepad-csg-brep-model --tests` to apply 10 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.91s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 10 tests
+test ops::shell_check::review_cq2_d::review_cq2_trim ... START trim 10 100 false
+TRIM	10	100	10	false	9.999999999999993	1105.8406140636068	Ok(1105.840614082219)
+START trim 10 100 true
+TRIM	10	100	10	true	9.999999999999993	851.3716091228334	Ok(851.3716091400331)
+START trim 10.00001 100 false
+TRIM	10.00001	100	10	false	9.999999999999986	1105.8414937097098	Ok(1105.8414937283178)
+START trim 10.00001 100 true
+TRIM	10.00001	100	10	true	9.999999999999986	851.3721805786045	Ok(851.372180595801)
+START trim 30 100 false
+TRIM	30	100	10	false	10	3517.4650996863074	Ok(3517.46509976008)
+START trim 30 100 true
+TRIM	30	100	10	true	10	2275.827477499808	Ok(2275.827477547051)
+START trim 10 10000 false
+TRIM	10	10000	10	false	1000.000000000091	1105.8406140636068	Ok(1105.840614082219)
+START trim 10 10000 true
+TRIM	10	10000	10	true	1000.000000000091	851.3716091228334	Ok(851.3716091400331)
+START trim 10.00001 10000 false
+TRIM	10.00001	10000	10	false	1000.000000000091	1105.8414937097073	Ok(1105.841493728314)
+START trim 10.00001 10000 true
+TRIM	10.00001	10000	10	true	1000.000000000091	851.3722057710474	Ok(851.372205788244)
+START trim 30 10000 false
+TRIM	30	10000	10	false	999.999999999909	3493.4534519105764	Ok(3493.4534519699564)
+START trim 30 10000 true
+TRIM	30	10000	10	true	999.999999999909	2358.2640626348184	Ok(2358.264062665272)
+START trim 10 1000000 false
+TRIM	10	1000000	10	false	99999.99999883585	1105.8406140636068	Ok(1105.840614082219)
+START trim 10 1000000 true
+TRIM	10	1000000	10	true	99999.99999883585	851.3716091228334	Ok(851.3716091400332)
+START trim 10.00001 1000000 false
+TRIM	10.00001	1000000	10	false	99999.99999883585	1105.8414937097082	Ok(1105.8414937283133)
+START trim 10.00001 1000000 true
+TRIM	10.00001	1000000	10	true	99999.99999883585	851.3722060229729	Ok(851.3722060401669)
+START trim 30 1000000 false
+TRIM	30	1000000	10	false	99999.99999825377	3493.451031033961	Ok(3493.451031093139)
+START trim 30 1000000 true
+TRIM	30	1000000	10	true	99999.99999825377	2359.325338839495	Ok(2359.3253387378127)
+ok
+test ops::shell_check::tests::review_cq2::law_v_cylinder_class_refuses_hidden_bumps ... START mid_40_1e-3 candidate native_deg 0
+CYL	mid_40_1e-3	candidate	2	0e0	-3.8053116411103106e-11	true
+START mid_40_1e-3 candidate native_deg 0.000002
+CYL	mid_40_1e-3	candidate	2	2e-6	1.999961946301288e-6	false
+START mid_40_1e-3 candidate native_deg 0.00001
+CYL	mid_40_1e-3	candidate	2	1e-5	9.999961947524583e-6	false
+START mid_40_1e-3 candidate native_deg 0.001
+CYL	mid_40_1e-3	candidate	2	1e-3	9.999999619505961e-4	false
+START mid_40_1e-3 candidate native_deg 0.08
+CYL	mid_40_1e-3	candidate	2	8e-2	7.999999996194904e-2	false
+START mid_40_1e-3 candidate deg4 0
+CYL	mid_40_1e-3	candidate	4	0e0	-3.805311651853824e-11	true
+START mid_40_1e-3 candidate deg4 0.000002
+CYL	mid_40_1e-3	candidate	4	2e-6	1.9999619463011805e-6	false
+START mid_40_1e-3 candidate deg4 0.00001
+CYL	mid_40_1e-3	candidate	4	1e-5	9.999961943971762e-6	false
+START mid_40_1e-3 candidate deg4 0.001
+CYL	mid_40_1e-3	candidate	4	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate deg4 0.08
+CYL	mid_40_1e-3	candidate	4	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 candidate cap 0
+CYL	mid_40_1e-3	candidate	8	0e0	-3.8060222053327734e-11	true
+START mid_40_1e-3 candidate cap 0.000002
+CYL	mid_40_1e-3	candidate	8	2e-6	1.9999619391955384e-6	false
+START mid_40_1e-3 candidate cap 0.00001
+CYL	mid_40_1e-3	candidate	8	1e-5	9.999961940419049e-6	false
+START mid_40_1e-3 candidate cap 0.001
+CYL	mid_40_1e-3	candidate	8	1e-3	9.999999619434905e-4	false
+START mid_40_1e-3 candidate cap 0.08
+CYL	mid_40_1e-3	candidate	8	8e-2	7.999999996194193e-2	false
+START mid_40_1e-3 candidate past 0
+CYL	mid_40_1e-3	candidate	9	0e0	-3.8056669339650556e-11	false
+START mid_40_1e-3 candidate past 0.000002
+CYL	mid_40_1e-3	candidate	9	2e-6	1.999961946301073e-6	false
+START mid_40_1e-3 candidate past 0.00001
+CYL	mid_40_1e-3	candidate	9	1e-5	9.99996194397187e-6	false
+START mid_40_1e-3 candidate past 0.001
+CYL	mid_40_1e-3	candidate	9	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate past 0.08
+CYL	mid_40_1e-3	candidate	9	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 parent native_deg 0
+CYL	mid_40_1e-3	parent	2	0e0	0e0	true
+START mid_40_1e-3 parent native_deg 0.000002
+CYL	mid_40_1e-3	parent	2	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent native_deg 0.00001
+CYL	mid_40_1e-3	parent	2	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent native_deg 0.001
+CYL	mid_40_1e-3	parent	2	1e-3	1.0000000000043733e-3	false
+START mid_40_1e-3 parent native_deg 0.08
+CYL	mid_40_1e-3	parent	2	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent deg4 0
+CYL	mid_40_1e-3	parent	4	0e0	0e0	true
+START mid_40_1e-3 parent deg4 0.000002
+CYL	mid_40_1e-3	parent	4	2e-6	1.9999999996321445e-6	false
+START mid_40_1e-3 parent deg4 0.00001
+CYL	mid_40_1e-3	parent	4	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent deg4 0.001
+CYL	mid_40_1e-3	parent	4	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent deg4 0.08
+CYL	mid_40_1e-3	parent	4	8e-2	7.999999999999814e-2	false
+START mid_40_1e-3 parent cap 0
+CYL	mid_40_1e-3	parent	8	0e0	3.552594305615822e-15	true
+START mid_40_1e-3 parent cap 0.000002
+CYL	mid_40_1e-3	parent	8	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent cap 0.00001
+CYL	mid_40_1e-3	parent	8	1e-5	1.0000000001713438e-5	false
+START mid_40_1e-3 parent cap 0.001
+CYL	mid_40_1e-3	parent	8	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent cap 0.08
+CYL	mid_40_1e-3	parent	8	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent past 0
+CYL	mid_40_1e-3	parent	9	0e0	-1.1937117924299907e-19	false
+START mid_40_1e-3 parent past 0.000002
+CYL	mid_40_1e-3	parent	9	2e-6	1.9999999996320255e-6	false
+START mid_40_1e-3 parent past 0.00001
+CYL	mid_40_1e-3	parent	9	1e-5	9.999999998160604e-6	false
+START mid_40_1e-3 parent past 0.001
+CYL	mid_40_1e-3	parent	9	1e-3	9.999999999972676e-4	false
+START mid_40_1e-3 parent past 0.08
+CYL	mid_40_1e-3	parent	9	8e-2	7.999999999999814e-2	false
+START shallowest_40_1e-5 candidate native_deg 0
+CYL	shallowest_40_1e-5	candidate	2	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate native_deg 0.000002
+CYL	shallowest_40_1e-5	candidate	2	2e-6	2.0000000020560013e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.00001
+CYL	shallowest_40_1e-5	candidate	2	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.001
+CYL	shallowest_40_1e-5	candidate	2	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate native_deg 0.08
+CYL	shallowest_40_1e-5	candidate	2	8e-2	8.000000000000194e-2	false
+START shallowest_40_1e-5 candidate deg4 0
+CYL	shallowest_40_1e-5	candidate	4	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate deg4 0.000002
+CYL	shallowest_40_1e-5	candidate	4	2e-6	1.9999999985032876e-6	false
+START shallowest_40_1e-5 candidate deg4 0.00001
+CYL	shallowest_40_1e-5	candidate	4	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate deg4 0.001
+CYL	shallowest_40_1e-5	candidate	4	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate deg4 0.08
+CYL	shallowest_40_1e-5	candidate	4	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate cap 0
+CYL	shallowest_40_1e-5	candidate	8	0e0	-4.29760143832638e-21	true
+START shallowest_40_1e-5 candidate cap 0.000002
+CYL	shallowest_40_1e-5	candidate	8	2e-6	1.9999999985032868e-6	false
+START shallowest_40_1e-5 candidate cap 0.00001
+CYL	shallowest_40_1e-5	candidate	8	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate cap 0.001
+CYL	shallowest_40_1e-5	candidate	8	1e-3	1.0000000000012679e-3	false
+START shallowest_40_1e-5 candidate cap 0.08
+CYL	shallowest_40_1e-5	candidate	8	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate past 0
+CYL	shallowest_40_1e-5	candidate	9	0e0	-3.552717976401776e-15	false
+START shallowest_40_1e-5 candidate past 0.000002
+CYL	shallowest_40_1e-5	candidate	9	2e-6	1.9999999985032855e-6	false
+START shallowest_40_1e-5 candidate past 0.00001
+CYL	shallowest_40_1e-5	candidate	9	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate past 0.001
+CYL	shallowest_40_1e-5	candidate	9	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate past 0.08
+CYL	shallowest_40_1e-5	candidate	9	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 parent native_deg 0
+CYL	shallowest_40_1e-5	parent	2	0e0	-1.1937780581072797e-21	true
+START shallowest_40_1e-5 parent native_deg 0.000002
+CYL	shallowest_40_1e-5	parent	2	2e-6	2.000000002056026e-6	false
+START shallowest_40_1e-5 parent native_deg 0.00001
+CYL	shallowest_40_1e-5	parent	2	1e-5	9.999999999621987e-6	false
+START shallowest_40_1e-5 parent native_deg 0.001
+CYL	shallowest_40_1e-5	parent	2	1e-3	9.99999999997726e-4	false
+START shallowest_40_1e-5 parent native_deg 0.08
+CYL	shallowest_40_1e-5	parent	2	8e-2	7.999999999999927e-2	false
+START shallowest_40_1e-5 parent deg4 0
+CYL	shallowest_40_1e-5	parent	4	0e0	-7.105429745156717e-15	true
+START shallowest_40_1e-5 parent deg4 0.000002
+CYL	shallowest_40_1e-5	parent	4	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent deg4 0.00001
+CYL	shallowest_40_1e-5	parent	4	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent deg4 0.001
+CYL	shallowest_40_1e-5	parent	4	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent deg4 0.08
+CYL	shallowest_40_1e-5	parent	4	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent cap 0
+CYL	shallowest_40_1e-5	parent	8	0e0	-7.10542855137866e-15	true
+START shallowest_40_1e-5 parent cap 0.000002
+CYL	shallowest_40_1e-5	parent	8	2e-6	1.9999999913978835e-6	false
+START shallowest_40_1e-5 parent cap 0.00001
+CYL	shallowest_40_1e-5	parent	8	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent cap 0.001
+CYL	shallowest_40_1e-5	parent	8	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent cap 0.08
+CYL	shallowest_40_1e-5	parent	8	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent past 0
+CYL	shallowest_40_1e-5	parent	9	0e0	-7.105429745156717e-15	false
+START shallowest_40_1e-5 parent past 0.000002
+CYL	shallowest_40_1e-5	parent	9	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent past 0.00001
+CYL	shallowest_40_1e-5	parent	9	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent past 0.001
+CYL	shallowest_40_1e-5	parent	9	1e-3	9.999999999906206e-4	false
+START shallowest_40_1e-5 parent past 0.08
+CYL	shallowest_40_1e-5	parent	9	8e-2	7.999999999999216e-2	false
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_c ... START rounding 1000000 1000000
+ROUND	1000000	1000000	1	Vec3 { x: 0.0, y: 0.0, z: 0.0 }	1.7763568394002505e-15	1.008186260918666e-9	5.762267325981736e-10	3.292724186275278e-10	[true, false, false, false]
+START rounding 10000000 10000000
+ROUND	10000000	10000000	1	Vec3 { x: 0.0, y: 0.0, z: 0.0 }	1.7763568394002505e-15	9.900094766853983e-9	5.268356327279564e-9	3.951267245459673e-9	[true, false, false, false]
+START rounding 2 10000000
+ROUND	2	10000000	1	Vec3 { x: 0.0, y: 0.0, z: 0.0 }	1.7763568394002505e-15	3.725290298461974e-9	8.881784197001209e-16	3.3306690738754534e-16	[true, false, false, false]
+START rounding 2 100000000
+ROUND	2	100000000	1	Vec3 { x: 0.0, y: 0.0, z: 0.0 }	1.7763568394002505e-15	2.9802322387695346e-8	8.881784197001252e-16	3.3306690738754696e-16	[false, false, false, false]
+START rounding 2 1000000000
+ROUND	2	1000000000	1	Vec3 { x: 0.0, y: 0.0, z: 0.0 }	1.7763568394002505e-15	3.5762786865234375e-7	7.771561172376096e-16	3.3306690738754696e-16	[false, false, false, false]
+START rounding 1 100000000
+ROUND	1	100000000	1	Vec3 { x: 0.0, y: 0.0, z: 0.0 }	1.7763568394002505e-15	2.980232238769532e-8	3.3306690738754696e-16	1.1102230246251565e-16	[false, false, false, false]
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_c2 ... START rounding2 1000000 1000000
+ROUND2	1000000	1000000	1	999999	None
+ROUND2	1000000	1000000	500000.5	499999.5	None
+ROUND2	1000000	1000000	500000.49999925	499999.50000075	None
+ROUND2	1000000	1000000	500000.499998999	499999.500001001	None
+START rounding2 10000000 10000000
+ROUND2	10000000	10000000	1	9999999	None
+ROUND2	10000000	10000000	5000000.5	4999999.5	None
+ROUND2	10000000	10000000	5000000.49999925	4999999.50000075	None
+ROUND2	10000000	10000000	5000000.499998999	4999999.500001001	None
+START rounding2 2 10000000
+ROUND2	2	10000000	1	1	None
+ROUND2	2	10000000	1.5	0.5	None
+ROUND2	2	10000000	1.49999925	0.5000007500000001	None
+ROUND2	2	10000000	1.499998999	0.500001001	None
+START rounding2 2 100000000
+ROUND2	2	100000000	1	1	None
+ROUND2	2	100000000	1.5	0.5	None
+ROUND2	2	100000000	1.49999925	0.5000007500000001	None
+ROUND2	2	100000000	1.499998999	0.500001001	None
+START rounding2 2 1000000000
+ROUND2	2	1000000000	1	1	None
+ROUND2	2	1000000000	1.5	0.5	None
+ROUND2	2	1000000000	1.49999925	0.5000007500000001	None
+ROUND2	2	1000000000	1.499998999	0.500001001	None
+START rounding2 1 100000000
+ROUND2	1	100000000	1	0	None
+ROUND2	1	100000000	1	0	None
+ROUND2	1	100000000	0.99999925	0.0000007499999999938112	None
+ROUND2	1	100000000	0.999998999	0.0000010010000000004737	None
+START rounding2 1.0000008 1000000
+ROUND2	1.0000008	1000000	1	0.0000008000000000230045	Some((9.457264747974561e-7, 1.805764285936527e-12))
+ROUND2	1.0000008	1000000	1.0000004	0.00000040000000001150227	Some((5.406680952057957e-7, 1.8057623856062745e-12))
+ROUND2	1.0000008	1000000	0.99999965	0.0000011500000000053134	None
+ROUND2	1.0000008	1000000	0.999999399	0.000001401000000011976	None
+START rounding2 1.0000008 100000
+ROUND2	1.0000008	100000	1	0.0000008000000000230045	Some((9.165248688701832e-7, 1.7488280637429004e-11))
+ROUND2	1.0000008	100000	1.0000004	0.00000040000000001150227	Some((5.083867323462617e-7, 1.7488267567545754e-11))
+ROUND2	1.0000008	100000	0.99999965	0.0000011500000000053134	None
+ROUND2	1.0000008	100000	0.999999399	0.000001401000000011976	None
+START rounding2 1 10
+ROUND2	1	10	1	0	Some((5.436480682427337e-13, 8.819157498214629e-14))
+ROUND2	1	10	1	0	Some((5.436480682427337e-13, 8.819157498214629e-14))
+ROUND2	1	10	0.99999925	0.0000007499999999938112	Some((9.46500418669112e-7, 8.826787228767029e-14))
+ROUND2	1	10	0.999998999	0.0000010010000000004737	None
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_depth ... START depth 0.99
+DEPTH	0.99	7.395300016810324e-8	3	true	true
+DEPTH	0.99	7.395300016810324e-8	4	true	true
+DEPTH	0.99	7.395300016810324e-8	5	true	true
+DEPTH	0.99	7.395300016810324e-8	6	true	true
+START depth 0.994
+DEPTH	0.994	7.425179981979113e-8	3	false	true
+DEPTH	0.994	7.425179981979113e-8	4	true	true
+DEPTH	0.994	7.425179981979113e-8	5	true	true
+DEPTH	0.994	7.425179981979113e-8	6	true	true
+START depth 0.998
+DEPTH	0.998	7.455059991556823e-8	3	false	false
+DEPTH	0.998	7.455059991556823e-8	4	false	false
+DEPTH	0.998	7.455059991556823e-8	5	true	false
+DEPTH	0.998	7.455059991556823e-8	6	true	false
+START depth 1.002
+DEPTH	1.002	7.484940001134532e-8	3	false	false
+DEPTH	1.002	7.484940001134532e-8	4	false	false
+DEPTH	1.002	7.484940001134532e-8	5	false	false
+DEPTH	1.002	7.484940001134532e-8	6	false	false
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_extruded ... START mid_40_1e-3 candidate native_deg 0
+EXT	mid_40_1e-3	candidate	2	0e0	-3.8053116411103106e-11	true
+START mid_40_1e-3 candidate native_deg 0.000002
+EXT	mid_40_1e-3	candidate	2	2e-6	1.999961946301288e-6	false
+START mid_40_1e-3 candidate native_deg 0.00001
+EXT	mid_40_1e-3	candidate	2	1e-5	9.999961947524583e-6	false
+START mid_40_1e-3 candidate native_deg 0.001
+EXT	mid_40_1e-3	candidate	2	1e-3	9.999999619505961e-4	false
+START mid_40_1e-3 candidate native_deg 0.08
+EXT	mid_40_1e-3	candidate	2	8e-2	7.999999996194904e-2	false
+START mid_40_1e-3 candidate deg4 0
+EXT	mid_40_1e-3	candidate	4	0e0	-3.805311651853824e-11	true
+START mid_40_1e-3 candidate deg4 0.000002
+EXT	mid_40_1e-3	candidate	4	2e-6	1.9999619463011805e-6	false
+START mid_40_1e-3 candidate deg4 0.00001
+EXT	mid_40_1e-3	candidate	4	1e-5	9.999961943971762e-6	false
+START mid_40_1e-3 candidate deg4 0.001
+EXT	mid_40_1e-3	candidate	4	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate deg4 0.08
+EXT	mid_40_1e-3	candidate	4	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 candidate cap 0
+EXT	mid_40_1e-3	candidate	8	0e0	-3.8060222053327734e-11	true
+START mid_40_1e-3 candidate cap 0.000002
+EXT	mid_40_1e-3	candidate	8	2e-6	1.9999619391955384e-6	false
+START mid_40_1e-3 candidate cap 0.00001
+EXT	mid_40_1e-3	candidate	8	1e-5	9.999961940419049e-6	false
+START mid_40_1e-3 candidate cap 0.001
+EXT	mid_40_1e-3	candidate	8	1e-3	9.999999619434905e-4	false
+START mid_40_1e-3 candidate cap 0.08
+EXT	mid_40_1e-3	candidate	8	8e-2	7.999999996194193e-2	false
+START mid_40_1e-3 candidate past 0
+EXT	mid_40_1e-3	candidate	9	0e0	-3.8056669339650556e-11	false
+START mid_40_1e-3 candidate past 0.000002
+EXT	mid_40_1e-3	candidate	9	2e-6	1.999961946301073e-6	false
+START mid_40_1e-3 candidate past 0.00001
+EXT	mid_40_1e-3	candidate	9	1e-5	9.99996194397187e-6	false
+START mid_40_1e-3 candidate past 0.001
+EXT	mid_40_1e-3	candidate	9	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate past 0.08
+EXT	mid_40_1e-3	candidate	9	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 parent native_deg 0
+EXT	mid_40_1e-3	parent	2	0e0	0e0	false
+START mid_40_1e-3 parent native_deg 0.000002
+EXT	mid_40_1e-3	parent	2	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent native_deg 0.00001
+EXT	mid_40_1e-3	parent	2	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent native_deg 0.001
+EXT	mid_40_1e-3	parent	2	1e-3	1.0000000000043733e-3	false
+START mid_40_1e-3 parent native_deg 0.08
+EXT	mid_40_1e-3	parent	2	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent deg4 0
+EXT	mid_40_1e-3	parent	4	0e0	0e0	false
+START mid_40_1e-3 parent deg4 0.000002
+EXT	mid_40_1e-3	parent	4	2e-6	1.9999999996321445e-6	false
+START mid_40_1e-3 parent deg4 0.00001
+EXT	mid_40_1e-3	parent	4	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent deg4 0.001
+EXT	mid_40_1e-3	parent	4	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent deg4 0.08
+EXT	mid_40_1e-3	parent	4	8e-2	7.999999999999814e-2	false
+START mid_40_1e-3 parent cap 0
+EXT	mid_40_1e-3	parent	8	0e0	3.552594305615822e-15	false
+START mid_40_1e-3 parent cap 0.000002
+EXT	mid_40_1e-3	parent	8	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent cap 0.00001
+EXT	mid_40_1e-3	parent	8	1e-5	1.0000000001713438e-5	false
+START mid_40_1e-3 parent cap 0.001
+EXT	mid_40_1e-3	parent	8	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent cap 0.08
+EXT	mid_40_1e-3	parent	8	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent past 0
+EXT	mid_40_1e-3	parent	9	0e0	-1.1937117924299907e-19	false
+START mid_40_1e-3 parent past 0.000002
+EXT	mid_40_1e-3	parent	9	2e-6	1.9999999996320255e-6	false
+START mid_40_1e-3 parent past 0.00001
+EXT	mid_40_1e-3	parent	9	1e-5	9.999999998160604e-6	false
+START mid_40_1e-3 parent past 0.001
+EXT	mid_40_1e-3	parent	9	1e-3	9.999999999972676e-4	false
+START mid_40_1e-3 parent past 0.08
+EXT	mid_40_1e-3	parent	9	8e-2	7.999999999999814e-2	false
+START shallowest_40_1e-5 candidate native_deg 0
+EXT	shallowest_40_1e-5	candidate	2	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate native_deg 0.000002
+EXT	shallowest_40_1e-5	candidate	2	2e-6	2.0000000020560013e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.00001
+EXT	shallowest_40_1e-5	candidate	2	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.001
+EXT	shallowest_40_1e-5	candidate	2	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate native_deg 0.08
+EXT	shallowest_40_1e-5	candidate	2	8e-2	8.000000000000194e-2	false
+START shallowest_40_1e-5 candidate deg4 0
+EXT	shallowest_40_1e-5	candidate	4	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate deg4 0.000002
+EXT	shallowest_40_1e-5	candidate	4	2e-6	1.9999999985032876e-6	false
+START shallowest_40_1e-5 candidate deg4 0.00001
+EXT	shallowest_40_1e-5	candidate	4	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate deg4 0.001
+EXT	shallowest_40_1e-5	candidate	4	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate deg4 0.08
+EXT	shallowest_40_1e-5	candidate	4	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate cap 0
+EXT	shallowest_40_1e-5	candidate	8	0e0	-4.29760143832638e-21	true
+START shallowest_40_1e-5 candidate cap 0.000002
+EXT	shallowest_40_1e-5	candidate	8	2e-6	1.9999999985032868e-6	false
+START shallowest_40_1e-5 candidate cap 0.00001
+EXT	shallowest_40_1e-5	candidate	8	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate cap 0.001
+EXT	shallowest_40_1e-5	candidate	8	1e-3	1.0000000000012679e-3	false
+START shallowest_40_1e-5 candidate cap 0.08
+EXT	shallowest_40_1e-5	candidate	8	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate past 0
+EXT	shallowest_40_1e-5	candidate	9	0e0	-3.552717976401776e-15	false
+START shallowest_40_1e-5 candidate past 0.000002
+EXT	shallowest_40_1e-5	candidate	9	2e-6	1.9999999985032855e-6	false
+START shallowest_40_1e-5 candidate past 0.00001
+EXT	shallowest_40_1e-5	candidate	9	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate past 0.001
+EXT	shallowest_40_1e-5	candidate	9	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate past 0.08
+EXT	shallowest_40_1e-5	candidate	9	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 parent native_deg 0
+EXT	shallowest_40_1e-5	parent	2	0e0	-1.1937780581072797e-21	false
+START shallowest_40_1e-5 parent native_deg 0.000002
+EXT	shallowest_40_1e-5	parent	2	2e-6	2.000000002056026e-6	false
+START shallowest_40_1e-5 parent native_deg 0.00001
+EXT	shallowest_40_1e-5	parent	2	1e-5	9.999999999621987e-6	false
+START shallowest_40_1e-5 parent native_deg 0.001
+EXT	shallowest_40_1e-5	parent	2	1e-3	9.99999999997726e-4	false
+START shallowest_40_1e-5 parent native_deg 0.08
+EXT	shallowest_40_1e-5	parent	2	8e-2	7.999999999999927e-2	false
+START shallowest_40_1e-5 parent deg4 0
+EXT	shallowest_40_1e-5	parent	4	0e0	-7.105429745156717e-15	false
+START shallowest_40_1e-5 parent deg4 0.000002
+EXT	shallowest_40_1e-5	parent	4	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent deg4 0.00001
+EXT	shallowest_40_1e-5	parent	4	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent deg4 0.001
+EXT	shallowest_40_1e-5	parent	4	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent deg4 0.08
+EXT	shallowest_40_1e-5	parent	4	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent cap 0
+EXT	shallowest_40_1e-5	parent	8	0e0	-7.10542855137866e-15	false
+START shallowest_40_1e-5 parent cap 0.000002
+EXT	shallowest_40_1e-5	parent	8	2e-6	1.9999999913978835e-6	false
+START shallowest_40_1e-5 parent cap 0.00001
+EXT	shallowest_40_1e-5	parent	8	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent cap 0.001
+EXT	shallowest_40_1e-5	parent	8	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent cap 0.08
+EXT	shallowest_40_1e-5	parent	8	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent past 0
+EXT	shallowest_40_1e-5	parent	9	0e0	-7.105429745156717e-15	false
+START shallowest_40_1e-5 parent past 0.000002
+EXT	shallowest_40_1e-5	parent	9	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent past 0.00001
+EXT	shallowest_40_1e-5	parent	9	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent past 0.001
+EXT	shallowest_40_1e-5	parent	9	1e-3	9.999999999906206e-4	false
+START shallowest_40_1e-5 parent past 0.08
+EXT	shallowest_40_1e-5	parent	9	8e-2	7.999999999999216e-2	false
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_feet ... START foot -0.1
+FOOT	-0.1	Some("the shell wall measures 1 mm at [39.9 -2.0 19.0], thinner than 2 mm")
+START foot 0
+FOOT	0	None
+START foot 0.1
+FOOT	0.1	None
+START open 1
+LIP	1	5	None	Some("the shell wall measures 0 mm at [38.0 -28.0 20.0], thinner than 2 mm")
+START open 2
+LIP	2	4	None	Some("the shell wall measures 1.905 mm at [38.0 -2.8 -18.1], thinner than 2 mm")
+START open 3
+LIP	3	3	None	Some("the shell wall measures 1.905 mm at [38.0 -2.8 -18.1], thinner than 2 mm")
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_plane ... START plane 40000 0.65 0.65 0.1
+PLANE	40000	0.65	0.65	0.1	Vec3 { x: 0.0, y: -18000.0, z: -5.0000013160000005 }	Face	Face	2.0000013160000005	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.0000006500000005 }, normal: Vec3 { x: 0.0, y: 3.250000000566168e-11, z: -1.0 } }, dist_bound: 1.016079170792508e-7, ang_bound: 1.0028461993837272e-11 })	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	None
+START plane 40000 0.65 0 0.1
+PLANE	40000	0.65	0	0.1	Vec3 { x: 0.0, y: -18000.0, z: -5.000000731 }	Face	Face	2.000000731	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000065 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.016079170792508e-7, ang_bound: 1.0028461968293572e-11 })	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	None
+START plane 100000 0.6 0.9 0.18
+PLANE	100000	0.6	0.9	0.18	Vec3 { x: 0.0, y: -45000.0, z: -5.0000015558 }	Face	Face	2.0000015558	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.000000599999999 }, normal: Vec3 { x: 0.0, y: 1.7999999995838185e-11, z: -1.0 } }, dist_bound: 1.8401957955767e-7, ang_bound: 7.2284775785911615e-12 })	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	None
+START plane 40000 0.4 0.9 0.12
+PLANE	40000	0.4	0.9	0.12	Vec3 { x: 0.0, y: -18000.0, z: -5.0000013072 }	Face	Face	2.0000013072	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.000000399999999 }, normal: Vec3 { x: 0.0, y: 4.500000003702931e-11, z: -1.0 } }, dist_bound: 1.2160791783893397e-7, ang_bound: 1.2028455303604614e-11 })	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	None
+START plane 40000 0.65 0.65 0
+PLANE	40000	0.65	0.65	0	Vec3 { x: 0.0, y: -18000.0, z: -5.000001235 }	Face	Face	2.000001235	true	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000065 }, normal: Vec3 { x: 0.0, y: 3.250000000566168e-11, z: -1.0 } }, dist_bound: 1.607917309694636e-9, ang_bound: 4.019438500450636e-14 })	None	None
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_repeat ... START shift_b parent=false degree=4 height=0 shift=0.00000018469903125906464 tilt=0
+AXIS	shift_b	false	1.8469903125906464e-7	0e0	8	Vec3 { x: 1.8469903363768973e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -6.585601975372112e-16, y: -0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: -1.3278240632080116e-8, y: -0.7071067811865455, z: -0.7071067811865495 }	0.9999999999999999	1.3278239973522778e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	shift_b	false	1.8469903125906464e-7	0e0	24	Vec3 { x: 1.8469902767590317e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: 6.585601975372109e-16, y: 0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: -1.3278240203479949e-8, y: 0.7071067811865476, z: -0.7071067811865474 }	1	1.3278240862041379e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	shift_b	false	4	0e0	1.8469903295681434e-7	1.8469903125906464e-7	0e0	false	true	Some((5.000008034211004e-7, 3.900047002866198e-13))	1.3278240862041379e-8	1.3060193926328623e-7	30	true	3314.982917760012	false
+START tilt_b parent=false degree=4 height=0 shift=0 tilt=0.000000000025
+AXIS	tilt_b	false	0e0	2.5e-11	8	Vec3 { x: -1.6602960434269187e-11, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -1.767846578116896e-11, y: -0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: 1.1936112315577775e-12, y: -0.7071067811865457, z: -0.7071067811865495 }	1	1.8872078974162758e-11	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	tilt_b	false	0e0	2.5e-11	24	Vec3 { x: -1.6608922220823574e-11, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -1.767732926217781e-11, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: 1.1940398317238474e-12, y: 0.7071067811865478, z: -0.7071067811865474 }	1.0000000000000002	1.887136994333127e-11	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	tilt_b	false	4	0e0	2.4792553403424555e-10	0e0	2.5e-11	false	true	Some((7.336172621342997e-10, 5.0271178737516987e-11))	2.5007274061657616e-11	1.856197417993144e-10	0	true	3314.982917760012	false
+START both_b parent=false degree=4 height=0 shift=0.00000018469903125906464 tilt=0.000000000025
+AXIS	both_b	false	1.8469903125906464e-7	2.5e-11	8	Vec3 { x: 1.8468242829863042e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -1.767846578116896e-11, y: -0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: -1.3277046853837044e-8, y: -0.7071067811865455, z: -0.7071067811865495 }	0.9999999999999999	1.325936838805874e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	both_b	false	1.8469903125906464e-7	2.5e-11	24	Vec3 { x: 1.846824223368439e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -1.7677329262177806e-11, y: 0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: -1.3277046425236879e-8, y: 0.7071067811865476, z: -0.7071067811865474 }	1	1.3259369095975933e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	both_b	false	4	0e0	1.8468121643496505e-7	1.8469903125906464e-7	2.5e-11	false	true	Some((5.003544569057364e-7, 5.0271178737516974e-11))	1.3259369095975933e-8	1.3041632418442362e-7	30	true	3314.982917760012	false
+START shift_b parent=false degree=4 height=0 shift=0.00000033245825626631634 tilt=0
+AXIS	shift_b	false	3.3245825626631634e-7	0e0	8	Vec3 { x: 3.3245825864494146e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -6.585601975372112e-16, y: -0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: -2.3900833004134986e-8, y: -0.7071067811865452, z: -0.7071067811865495 }	0.9999999999999998	2.3900832345576442e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	shift_b	false	3.3245825626631634e-7	0e0	24	Vec3 { x: 3.324582526831549e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: 6.585601975372111e-16, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.3900832575534823e-8, y: 0.7071067811865474, z: -0.7071067811865474 }	0.9999999999999998	2.3900833234095756e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	shift_b	false	4	0e0	3.324582582564517e-7	3.3245825626631634e-7	0e0	false	true	Some((9.000008037360114e-7, 3.900047002866035e-13))	2.3900833234095756e-8	2.3508349200618284e-7	30	true	3314.982917760012	false
+START tilt_b parent=false degree=4 height=0 shift=0 tilt=0.000000000045
+AXIS	tilt_b	false	0e0	4.5e-11	8	Vec3 { x: -2.988723168173118e-11, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.1820278114576656e-11, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: 2.148633826016243e-12, y: -0.7071067811865457, z: -0.7071067811865495 }	1	3.3968913058609197e-11	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	tilt_b	false	0e0	4.5e-11	24	Vec3 { x: -2.989319346828558e-11, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.181914159558551e-11, y: 0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: 2.1490624261823136e-12, y: 0.7071067811865478, z: -0.7071067811865474 }	1	3.396820447535199e-11	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	tilt_b	false	4	0e0	4.4626664416237406e-10	0e0	4.5e-11	false	true	Some((1.319890961228231e-9, 9.046357971280095e-11))	4.499628449726042e-11	3.341129595213488e-10	0	true	3314.982917760012	false
+START both_b parent=false degree=4 height=0 shift=0.00000033245825626631634 tilt=0.000000000045
+AXIS	both_b	false	3.3245825626631634e-7	4.5e-11	8	Vec3 { x: 3.324283690346347e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.1820278114576656e-11, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.3898684203297456e-8, y: -0.7071067811865452, z: -0.7071067811865495 }	0.9999999999999999	2.386686392518457e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	both_b	false	3.3245825626631634e-7	4.5e-11	24	Vec3 { x: 3.324283630728481e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.181914159558552e-11, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.3898683774697292e-8, y: 0.7071067811865474, z: -0.7071067811865474 }	0.9999999999999998	2.3866864633102446e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	both_b	false	4	0e0	3.324261838995517e-7	3.3245825626631634e-7	4.5e-11	false	true	Some((9.006374015787987e-7, 9.046357971280093e-11))	2.3866864633102446e-8	2.3474938259937517e-7	30	true	3314.982917760012	false
+START shift_b parent=false degree=4 height=0 shift=0.0000003693980625181293 tilt=0
+AXIS	shift_b	false	3.693980625181293e-7	0e0	8	Vec3 { x: 3.693980648967544e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -6.585601975372114e-16, y: -0.7071067811865517, z: -0.7071067811865435 }	Vec3 { x: -2.6556481097148704e-8, y: -0.7071067811865451, z: -0.7071067811865495 }	0.9999999999999998	2.6556480438589995e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	shift_b	false	3.693980625181293e-7	0e0	24	Vec3 { x: 3.693980589349678e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: 6.585601975372108e-16, y: 0.7071067811865517, z: -0.7071067811865434 }	Vec3 { x: -2.655648066854853e-8, y: 0.7071067811865471, z: -0.7071067811865474 }	0.9999999999999996	2.655648132710941e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	shift_b	false	4	0e0	3.6939806413727183e-7	3.693980625181293e-7	0e0	false	true	None	2.6556481327109405e-8	2.6120387808248324e-7	30	false	0	false
+START tilt_b parent=false degree=4 height=0 shift=0 tilt=0.00000000005
+AXIS	tilt_b	false	0e0	5e-11	8	Vec3 { x: -3.3208299493596716e-11, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.5355731197928584e-11, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: 2.3873894746308623e-12, y: -0.7071067811865457, z: -0.7071067811865495 }	1	3.7743121678777175e-11	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	tilt_b	false	0e0	5e-11	24	Vec3 { x: -3.32142612801511e-11, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.5354955881745294e-11, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: 2.3878180747969315e-12, y: 0.7071067811865478, z: -0.7071067811865474 }	1.0000000000000002	3.774277438125663e-11	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	tilt_b	false	4	0e0	4.95854611423337e-10	0e0	5e-11	false	true	None	5.001588035558139e-11	3.7123482066192537e-10	0	false	0	false
+START both_b parent=false degree=4 height=0 shift=0.0000003693980625181293 tilt=0.00000000005
+AXIS	both_b	false	3.693980625181293e-7	5e-11	8	Vec3 { x: 3.693648542186357e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.5355731197928584e-11, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.6554093540662554e-8, y: -0.7071067811865451, z: -0.7071067811865495 }	0.9999999999999998	2.6518737809466192e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	both_b	false	3.693980625181293e-7	5e-11	24	Vec3 { x: 3.6936484825684917e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.5354955881745294e-11, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.655409311206239e-8, y: 0.7071067811865471, z: -0.7071067811865474 }	0.9999999999999998	2.651873815618135e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	both_b	false	4	0e0	3.6936242576926593e-7	3.693980625181293e-7	5e-11	false	true	None	2.651873815618135e-8	2.6083264903498105e-7	30	false	0	false
+START shift_b parent=false degree=4 height=0 shift=0.0000004063378687699422 tilt=0
+AXIS	shift_b	false	4.063378687699422e-7	0e0	8	Vec3 { x: 4.063378711485673e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -6.585601975372112e-16, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.9212129190162412e-8, y: -0.707106781186545, z: -0.7071067811865495 }	0.9999999999999997	2.9212128531603656e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	shift_b	false	4.063378687699422e-7	0e0	24	Vec3 { x: 4.063378651867808e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: 6.585601975372111e-16, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.9212128761562246e-8, y: 0.7071067811865471, z: -0.7071067811865474 }	0.9999999999999998	2.9212129420123076e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	shift_b	false	4	0e0	4.0633787001809196e-7	4.063378687699422e-7	0e0	false	true	None	2.921212942012308e-8	2.8732426526900667e-7	30	false	0	false
+START tilt_b parent=false degree=4 height=0 shift=0 tilt=0.000000000055000000000000004
+AXIS	tilt_b	false	0e0	5.5000000000000004e-11	8	Vec3 { x: -3.6529367305462225e-11, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.889136488268443e-11, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: 2.6261451232454793e-12, y: -0.7071067811865457, z: -0.7071067811865495 }	1	4.15175109206716e-11	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	tilt_b	false	0e0	5.5000000000000004e-11	24	Vec3 { x: -3.653532909201661e-11, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.889040896509722e-11, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: 2.6265737234115486e-12, y: 0.7071067811865478, z: -0.7071067811865474 }	1.0000000000000002	4.151698307461341e-11	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	tilt_b	false	4	0e0	5.454390353295918e-10	0e0	5.5000000000000004e-11	false	true	None	5.4999560475259033e-11	4.0835823611473643e-10	0	false	0	false
+START both_b parent=false degree=4 height=0 shift=0.0000004063378687699422 tilt=0.000000000055000000000000004
+AXIS	both_b	false	4.063378687699422e-7	5.5000000000000004e-11	8	Vec3 { x: 4.0630133940263676e-7, y: 9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.889136488268443e-11, y: -0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.920950287802765e-8, y: -0.707106781186545, z: -0.7071067811865495 }	0.9999999999999997	2.9170611513146405e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	both_b	false	4.063378687699422e-7	5.5000000000000004e-11	24	Vec3 { x: 4.063013334408503e-7, y: -9.83578643762691, z: 17.8357864376269 }	Vec3 { x: -3.889040896509723e-11, y: 0.7071067811865518, z: -0.7071067811865434 }	Vec3 { x: -2.920950244942749e-8, y: 0.7071067811865471, z: -0.7071067811865474 }	0.9999999999999998	2.917061204046303e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5000000000000011 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	both_b	false	4	0e0	4.062986676342234e-7	4.063378687699422e-7	5.5000000000000004e-11	false	true	None	2.9170612040463034e-8	2.8691591302809627e-7	30	false	0	false
+START reverse parent=false degree=4 height=0 shift=0 tilt=0
+AXIS	reverse	false	0e0	0e0	8	Vec3 { x: 2.272538471952948e-15, y: 9.881766235091373, z: 17.789806640162436 }	Vec3 { x: 2.0223120004889896e-16, y: 0.707106781186514, z: 0.707106781186581 }	Vec3 { x: -1.5669503543397868e-16, y: -0.7071067811865457, z: -0.7071067811865495 }	-1	3.1415926535897487e0	Ok(Face)	Vec2 { x: 0.25, y: 0.4632161620284278 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	reverse	false	0e0	0e0	24	Vec3 { x: -3.482705810925652e-15, y: -9.881766235091373, z: 17.789806640162436 }	Vec3 { x: -2.0223120004889894e-16, y: -0.707106781186514, z: 0.707106781186581 }	Vec3 { x: 2.551313691774765e-16, y: 0.7071067811865478, z: -0.7071067811865474 }	-1	3.1415926535897456e0	Ok(Face)	Vec2 { x: 0.75, y: 0.4632161620284278 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	reverse	false	4	0e0	1.3005050633886944e-2	0e0	0e0	false	true	Some((8.03972076612061e-13, 1.2203831993382846e-13))	4.7684108251061285e-14	1.7541523789077473e-14	33	true	3314.982917760018	false
+START reverse parent=true degree=4 height=0 shift=0 tilt=0
+AXIS	reverse	true	0e0	0e0	8	Vec3 { x: 1.9806995402796142e-15, y: 11.46, z: 19.04 }	Vec3 { x: -3.003221096280963e-16, y: -0.7071067811865425, z: -0.7071067811865525 }	Vec3 { x: 1.2221344471420498e-16, y: 0.7071067811865459, z: 0.7071067811865492 }	-1	3.1415926535897887e0	Ok(Face)	Vec2 { x: 0.25, y: 0.33199999999999996 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }
+AXIS	reverse	true	0e0	0e0	24	Vec3 { x: -3.384144772102481e-15, y: -11.46, z: 19.04 }	Vec3 { x: 3.003221096280963e-16, y: 0.7071067811865425, z: -0.7071067811865525 }	Vec3 { x: -2.088090503377541e-16, y: -0.7071067811865459, z: 0.7071067811865492 }	-1	3.1415926535897887e0	Ok(Face)	Vec2 { x: 0.75, y: 0.33199999999999996 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }	Vec3 { x: 0.0, y: 0.0, z: 18.5 }
+VALID Ok(Face)
+REV	reverse	true	4	0e0	5.939696961966847e-2	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	1.647409738915086e-14	4.440892098500626e-15	0	true	3314.982917760012	false
+START closed parent=false degree=4 height=0 shift=0 tilt=0
+AXIS	closed	false	0e0	0e0	8	Vec3 { x: 1.490446638596962e-15, y: 9.835786437626904, z: 17.8357864376269 }	Vec3 { x: -5.294584126959563e-16, y: -0.707106781186553, z: -0.7071067811865419 }	Vec3 { x: -1.0315927659835526e-16, y: -0.7071067811865457, z: -0.7071067811865495 }	1	1.0500264788231195e-14	Ok(Face)	Vec2 { x: 0.25, y: 0.5 }	Vec3 { x: 0.0, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	closed	false	0e0	0e0	24	Vec3 { x: -2.6949830763906353e-15, y: -9.835786437626904, z: 17.8357864376269 }	Vec3 { x: 6.197591146614236e-16, y: 0.707106781186553, z: -0.707106781186542 }	Vec3 { x: 1.9773641206011604e-16, y: 0.7071067811865478, z: -0.7071067811865474 }	1	7.505879051772864e-15	Ok(Face)	Vec2 { x: 0.75, y: 0.5 }	Vec3 { x: 0.0, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	closed	false	4	0e0	3.944304526105059e-31	0e0	0e0	false	true	Some((8.020749036709696e-13, 3.9208084979511565e-13))	2.9465292144147034e-14	1.2434497875801753e-14	0	true	3943.3014484960613	false
+START closed parent=false degree=4 height=0 shift=0.000000001 tilt=0
+AXIS	closed	false	1e-9	0e0	8	Vec3 { x: 1.0000014904466385e-9, y: 9.835786437626904, z: 17.8357864376269 }	Vec3 { x: -5.294584126959562e-16, y: -0.707106781186553, z: -0.707106781186542 }	Vec3 { x: -7.189133276970229e-11, y: -0.7071067811865457, z: -0.7071067811865495 }	1	7.189080406877249e-11	Ok(Face)	Vec2 { x: 0.25, y: 0.5 }	Vec3 { x: 1e-9, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	closed	false	1e-9	0e0	24	Vec3 { x: 9.999973050169234e-10, y: -9.835786437626904, z: 17.8357864376269 }	Vec3 { x: 6.197591146614237e-16, y: 0.707106781186553, z: -0.7071067811865419 }	Vec3 { x: -7.189103187401362e-11, y: 0.7071067811865478, z: -0.7071067811865474 }	1	7.189165202952478e-11	Ok(Face)	Vec2 { x: 0.75, y: 0.5 }	Vec3 { x: 1e-9, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	closed	false	4	0e0	1.7763568394002505e-15	1e-9	0e0	false	true	Some((2.707908888450805e-9, 3.920808497951131e-13))	7.189165202952478e-11	7.07107483677305e-10	0	true	3943.3014484960613	false
+START closed parent=false degree=4 height=0 shift=0.00000001 tilt=0
+AXIS	closed	false	1e-8	0e0	8	Vec3 { x: 1.0000001490446637e-8, y: 9.835786437626904, z: 17.8357864376269 }	Vec3 { x: -5.294584126959563e-16, y: -0.707106781186553, z: -0.7071067811865419 }	Vec3 { x: -7.189123992635334e-10, y: -0.7071067811865457, z: -0.7071067811865495 }	1	7.189118698816766e-10	Ok(Face)	Vec2 { x: 0.25, y: 0.5 }	Vec3 { x: 1e-8, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	closed	false	1e-8	0e0	24	Vec3 { x: 9.999997305016926e-9, y: -9.835786437626904, z: 17.8357864376269 }	Vec3 { x: 6.197591146614237e-16, y: 0.707106781186553, z: -0.7071067811865419 }	Vec3 { x: -7.189120983678451e-10, y: 0.7071067811865478, z: -0.7071067811865474 }	1	7.189127181665995e-10	Ok(Face)	Vec2 { x: 0.75, y: 0.5 }	Vec3 { x: 1e-8, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	closed	false	4	0e0	1.7763568394002505e-15	1e-8	0e0	false	true	Some((2.7071871134616724e-8, 3.920808497950897e-13))	7.189127181665995e-10	7.071070173836347e-9	30	true	3943.3014484960613	false
+START closed parent=false degree=4 height=0 shift=0.00000025 tilt=0
+AXIS	closed	false	2.5e-7	0e0	8	Vec3 { x: 2.500000014904466e-7, y: 9.835786437626904, z: 17.8357864376269 }	Vec3 { x: -5.294584126959562e-16, y: -0.707106781186553, z: -0.707106781186542 }	Vec3 { x: -1.797280750576569e-8, y: -0.7071067811865455, z: -0.7071067811865495 }	1	1.7972806976310367e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5 }	Vec3 { x: 2.5e-7, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	closed	false	2.5e-7	0e0	24	Vec3 { x: 2.499999973050169e-7, y: -9.835786437626904, z: 17.8357864376269 }	Vec3 { x: 6.197591146614236e-16, y: 0.707106781186553, z: -0.707106781186542 }	Vec3 { x: -1.7972807204870006e-8, y: 0.7071067811865475, z: -0.7071067811865474 }	0.9999999999999999	1.7972807824630775e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5 }	Vec3 { x: 2.5e-7, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	closed	false	4	0e0	3.944304526105059e-31	2.5e-7	0e0	false	true	Some((6.767774975750941e-7, 3.9208084979446805e-13))	1.7972807824630775e-8	1.7677669550408837e-7	30	true	3943.3014484960613	false
+START closed parent=false degree=4 height=0 shift=0.0000004 tilt=0
+AXIS	closed	false	4e-7	0e0	8	Vec3 { x: 4.0000000149044657e-7, y: 9.835786437626904, z: 17.8357864376269 }	Vec3 { x: -5.294584126959562e-16, y: -0.707106781186553, z: -0.707106781186542 }	Vec3 { x: -2.8756491947329524e-8, y: -0.7071067811865451, z: -0.7071067811865495 }	0.9999999999999998	2.875649141787315e-8	Ok(Face)	Vec2 { x: 0.25, y: 0.5 }	Vec3 { x: 4e-7, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+AXIS	closed	false	4e-7	0e0	24	Vec3 { x: 3.999999973050169e-7, y: -9.835786437626904, z: 17.8357864376269 }	Vec3 { x: 6.197591146614236e-16, y: 0.707106781186553, z: -0.707106781186542 }	Vec3 { x: -2.875649164643384e-8, y: 0.7071067811865471, z: -0.7071067811865474 }	0.9999999999999996	2.8756492266194054e-8	Ok(Face)	Vec2 { x: 0.75, y: 0.5 }	Vec3 { x: 4e-7, y: 0.0, z: 17.67157287525381 }	Vec3 { x: -3.0531133177191805e-15, y: -1.3322676295501878e-15, z: 18.499999999999996 }
+VALID Ok(Face)
+REV	closed	false	4	0e0	1.7763568394002505e-15	4e-7	0e0	false	true	None	2.875649226619405e-8	2.828427139167644e-7	30	false	0	false
+ok
+test ops::shell_check::tests::review_cq2::review_cq2_rev ... START shift parent=false degree=4 height=0 shift=0.00000025 tilt=0
+REV	shift	false	4	0e0	2.500000011451675e-7	2.5e-7	0e0	false	true	Some((6.767774982539969e-7, 3.9000470028661257e-13))	1.797280779957891e-8	1.7677669794657902e-7	30	true	3314.982917760012	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.00000000005
+REV	tilt	false	4	0e0	4.95854611423337e-10	0e0	5e-11	false	true	None	5.001588035558139e-11	3.7123482066192537e-10	0	false	0	false
+START both parent=false degree=4 height=0 shift=0.00000025 tilt=0.00000000005
+REV	both	false	4	0e0	2.49964522698032e-7	2.5e-7	5e-11	false	true	None	1.7935064628297937e-8	1.7640546912112143e-7	30	false	0	false
+START shift parent=false degree=4 height=0 shift=0.00000045 tilt=0
+REV	shift	false	4	0e0	4.5000000170603016e-7	4.5e-7	0e0	false	true	None	3.235105372166366e-8	3.1819805590416195e-7	30	false	0	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.00000000009
+REV	tilt	false	4	0e0	8.92540503886089e-10	0e0	9e-11	false	true	None	9.000628021717284e-11	6.682197017937597e-10	0	false	0	false
+START both parent=false degree=4 height=0 shift=0.00000045 tilt=0.00000000009
+REV	both	false	4	0e0	4.4993613766323895e-7	4.5e-7	9e-11	false	true	None	3.228311651967703e-8	3.1752983953303726e-7	30	false	0	false
+START shift parent=false degree=4 height=0 shift=0.0000005 tilt=0
+REV	shift	false	4	0e0	5.00000002290335e-7	5e-7	0e0	false	true	None	3.594561520218488e-8	3.535533941168012e-7	30	false	0	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.0000000001
+REV	tilt	false	4	0e0	9.917093516993773e-10	0e0	1e-10	false	true	None	1.00007446769669e-10	7.424663106547769e-10	3	false	0	false
+START both parent=false degree=4 height=0 shift=0.0000005 tilt=0.0000000001
+REV	both	false	4	0e0	4.99929040067004e-7	5e-7	1e-10	false	true	None	3.587012944763603e-8	3.5281093380135076e-7	33	false	0	false
+START shift parent=false degree=4 height=0 shift=0.00000055 tilt=0
+REV	shift	false	4	0e0	5.500000028746399e-7	5.5e-7	0e0	false	true	None	3.9540176682706125e-8	3.8890873232944045e-7	30	false	0	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.00000000011000000000000001
+REV	tilt	false	4	0e0	1.0908781995131452e-9	0e0	1.1000000000000001e-10	false	true	None	1.1001538569899183e-10	8.167126974711891e-10	15	false	0	false
+START both parent=false degree=4 height=0 shift=0.00000055 tilt=0.00000000011000000000000001
+REV	both	false	4	0e0	5.499219460234756e-7	5.5e-7	1.1000000000000001e-10	false	true	None	3.9457142081413306e-8	3.8809202429490597e-7	33	false	0	false
+START reverse parent=false degree=4 height=0 shift=0 tilt=0
+REV	reverse	false	4	0e0	1.3005050633886944e-2	0e0	0e0	false	true	Some((8.03972076612061e-13, 1.2203831993382846e-13))	4.7684108251061285e-14	1.7541523789077473e-14	33	true	3314.982917760018	false
+START reverse parent=true degree=4 height=0 shift=0 tilt=0
+REV	reverse	true	4	0e0	5.939696961966847e-2	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	1.647409738915086e-14	4.440892098500626e-15	0	true	3314.982917760012	false
+START level parent=true degree=4 height=0 shift=0 tilt=0
+REV	level	true	4	0e0	4.9799983399999803e-1	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START middle parent=true degree=4 height=0.01 shift=0 tilt=0
+REV	middle	true	4	1e-2	1.0000000000000986e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START fold parent=true degree=4 height=0 shift=0 tilt=0
+REV	fold	true	4	0e0	2.4e1	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=false degree=2 height=0 shift=0 tilt=0
+REV	cone	false	2	0e0	3.552713678800501e-15	0e0	0e0	false	true	Some((8.036169628272586e-13, 2.0971540569048927e-13))	1.8041748381128972e-14	1.6653345369377348e-14	0	true	3314.982917760012	false
+START cone parent=false degree=2 height=0.000002 shift=0 tilt=0
+REV	cone	false	2	2e-6	1.9999999998348975e-6	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START cone parent=false degree=2 height=0.00001 shift=0 tilt=0
+REV	cone	false	2	1e-5	9.99999999917449e-6	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START cone parent=false degree=2 height=0.001 shift=0 tilt=0
+REV	cone	false	2	1e-3	9.999999999978377e-4	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START cone parent=false degree=2 height=0.08 shift=0 tilt=0
+REV	cone	false	2	8e-2	7.999999999999784e-2	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0 shift=0 tilt=0
+REV	curved_rev	false	4	0e0	1.7763568394002505e-15	0e0	0e0	false	true	Some((8.03972076612061e-13, 3.900047002866402e-13))	2.1348359356769887e-14	1.4210854715202004e-14	0	true	3314.982917760012	false
+START curved_rev parent=false degree=4 height=0.000002 shift=0 tilt=0
+REV	curved_rev	false	4	2e-6	1.99999999732275e-6	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0.00001 shift=0 tilt=0
+REV	curved_rev	false	4	1e-5	9.99999999666234e-6	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0.001 shift=0 tilt=0
+REV	curved_rev	false	4	1e-3	9.999999999978377e-4	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0.08 shift=0 tilt=0
+REV	curved_rev	false	4	8e-2	7.999999999999784e-2	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0 shift=0 tilt=0
+REV	curved_rev	false	8	0e0	1.7763568394002505e-15	0e0	0e0	false	true	Some((8.049492304568088e-13, 7.505832894792458e-13))	2.04465738792619e-14	1.532107773982716e-14	0	true	3314.982917760012	false
+START curved_rev parent=false degree=8 height=0.000002 shift=0 tilt=0
+REV	curved_rev	false	8	2e-6	1.9999999998348975e-6	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0.00001 shift=0 tilt=0
+REV	curved_rev	false	8	1e-5	9.99999999917449e-6	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0.001 shift=0 tilt=0
+REV	curved_rev	false	8	1e-3	9.999999999990936e-4	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0.08 shift=0 tilt=0
+REV	curved_rev	false	8	8e-2	7.999999999999657e-2	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0 shift=0 tilt=0
+REV	curved_rev	false	9	0e0	1.7763568394002505e-15	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.000002 shift=0 tilt=0
+REV	curved_rev	false	9	2e-6	1.9999999998348975e-6	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.00001 shift=0 tilt=0
+REV	curved_rev	false	9	1e-5	9.99999999917449e-6	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.001 shift=0 tilt=0
+REV	curved_rev	false	9	1e-3	1.0000000000003498e-3	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.08 shift=0 tilt=0
+REV	curved_rev	false	9	8e-2	8.000000000000035e-2	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START cone parent=true degree=2 height=0 shift=0 tilt=0
+REV	cone	true	2	0e0	3.552713678800501e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+START cone parent=true degree=2 height=0.000002 shift=0 tilt=0
+REV	cone	true	2	2e-6	1.999999998578824e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=true degree=2 height=0.00001 shift=0 tilt=0
+REV	cone	true	2	1e-5	9.99999999917449e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=true degree=2 height=0.001 shift=0 tilt=0
+REV	cone	true	2	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=true degree=2 height=0.08 shift=0 tilt=0
+REV	cone	true	2	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0 shift=0 tilt=0
+REV	curved_rev	true	4	0e0	5.0242958677880805e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+START curved_rev parent=true degree=4 height=0.000002 shift=0 tilt=0
+REV	curved_rev	true	4	2e-6	2.0000000036031197e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0.00001 shift=0 tilt=0
+REV	curved_rev	true	4	1e-5	1.0000000004198784e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0.001 shift=0 tilt=0
+REV	curved_rev	true	4	1e-3	1.000000000004118e-3	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0.08 shift=0 tilt=0
+REV	curved_rev	true	4	8e-2	8.000000000000412e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0 shift=0 tilt=0
+REV	curved_rev	true	8	0e0	3.972054645195637e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+START curved_rev parent=true degree=8 height=0.000002 shift=0 tilt=0
+REV	curved_rev	true	8	2e-6	2.0000000010909716e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0.00001 shift=0 tilt=0
+REV	curved_rev	true	8	1e-5	1.0000000000430563e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0.001 shift=0 tilt=0
+REV	curved_rev	true	8	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0.08 shift=0 tilt=0
+REV	curved_rev	true	8	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0 shift=0 tilt=0
+REV	curved_rev	true	9	0e0	3.944304526105059e-31	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.000002 shift=0 tilt=0
+REV	curved_rev	true	9	2e-6	2.0000000023470456e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.00001 shift=0 tilt=0
+REV	curved_rev	true	9	1e-5	1.0000000001686637e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.001 shift=0 tilt=0
+REV	curved_rev	true	9	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.08 shift=0 tilt=0
+REV	curved_rev	true	9	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 55.47s
+

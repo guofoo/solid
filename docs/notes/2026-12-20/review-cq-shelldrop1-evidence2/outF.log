@@ -1,0 +1,51 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: unreachable statement
+    --> vendor/csg_brep_model/src/ops/shell_check.rs:1725:22
+     |
+1725 |       return Ok(None); if let Some(thin) = wall_too_thin(k, source, open, &parents, shell, &inner, t)? {
+     |  _____---------------__^
+     | |     |
+     | |     any code following this expression is unreachable
+1726 | |         return Ok(Some(thin));
+1727 | |     }
+     | |_____^ unreachable statement
+     |
+     = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+warning: `makepad-csg-brep-model` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.90s
+     Running tests/shelldrop.rs (target/release/build/solid-engine/df08f4870497899b/out/shelldrop-df08f4870497899b)
+
+running 3 tests
+
+thread 'thin_kernel_shells_are_refused_and_never_published_as_exact' (323693836) panicked at crates/engine/tests/shelldrop.rs:636:9:
+boss t=1 r=0.8 n=1: thin shell must not be published as exact (volume=30758.971953088912)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test thin_kernel_shells_are_refused_and_never_published_as_exact ... FAILED
+test history_plate_keeps_inside_bevel_and_full_wall ... ok
+test generated_bevel_shell_table_holds_hand_figures_and_wall_thickness has been running for over 60 seconds
+
+thread 'generated_bevel_shell_table_holds_hand_figures_and_wall_thickness' (323693834) panicked at crates/engine/tests/shelldrop.rs:605:5:
+failures:
+boss t=1 r=0.59 n=1: exact volume 30786.161787194666/62052.95624818884 vs hand 30786.163/62052.506
+boss t=1 r=0.59 n=1: exact wall thin 0.997021 < 1
+boss t=1 r=0.6 n=1: exact volume 30785.051360863086/62051.83658141298 vs hand 30785.070/62050.319
+boss t=1 r=0.6 n=1: exact wall thin 0.989949 < 1
+boss t=1 r=0.7 n=1: exact volume 30772.932143618644/62040.625599461404 vs hand 30774.119/62028.418
+boss t=1 r=0.7 n=1: exact wall thin 0.919239 < 1
+boss t=1 r=0.8 n=1: exact volume 30758.971953088912/62029.38859170446 vs hand 30763.142/62006.464
+boss t=1 r=0.8 n=1: exact wall thin 0.848528 < 1
+cone t=1 r=0.58 n=1: exact volume 10488.629169768596/21167.974047282194 vs hand 10488.636/21167.356
+cone t=1 r=0.58 n=1: exact wall thin 0.992996 < 1
+test generated_bevel_shell_table_holds_hand_figures_and_wall_thickness ... FAILED
+
+failures:
+
+failures:
+    generated_bevel_shell_table_holds_hand_figures_and_wall_thickness
+    thin_kernel_shells_are_refused_and_never_published_as_exact
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 118.03s
+
+error: test failed, to rerun pass `-p solid-engine --test shelldrop`

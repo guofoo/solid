@@ -107,7 +107,7 @@ pub(crate) fn validate(sketch: &Sketch, height: f64, degrees: f64, stop: &dyn Fn
     }
     for (i, &p) in vertices.iter().enumerate() {
         if stop() {
-            return Err(BuildError::new("Build cancelled."));
+            return Err(BuildError::cancelled());
         }
         if edges
             .iter()

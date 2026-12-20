@@ -1,0 +1,51 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: value assigned to `slope` is never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_long.rs:12:16
+   |
+12 |  let mut slope=0.;let mut drift=0.;
+   |                ^^ this value is reassigned later and never used
+...
+21 |  slope=c.semi_angle_deg().to_radians().tan();
+   |  ------------------------------------------- `slope` is overwritten here before the previous value is read
+   |
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `makepad-csg-brep-model` (lib test) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.68s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+test ops::shell_check::review_cq2_long::review_cq2_long ... START long 10000 0
+LONG	10000	0e0	[(625.0, 10.0, 0.0, 0.0)]	4021.2385966904067	4021.238596594935	None
+START long 10000 0.000000000025
+LONG	10000	2.5e-11	[(625.0, 9.999999875, 2.4999999936881067e-11, 2.000000165480742e-10)]	4021.238596690408	4021.238596594935	None
+START long 10000 0.00000000005
+LONG	10000	5e-11	[(624.9999999999645, 9.99999975, 4.9999999873762133e-11, 4.000000330961484e-10)]	4021.2385966904058	4021.238596594935	None
+START long 10000 0.00000000009
+LONG	10000	9e-11	[(625.0, 9.99999955, 8.999999998593466e-11, 7.200000595730671e-10)]	4021.2385966904058	4021.238596594935	None
+START long 10000 0.00000000011
+LONG	10000	1.1e-10	[(624.9999999999645, 9.99999945, 1.0999999986438525e-10, 8.800000728115265e-10)]	4021.2385966904076	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 100000 0
+LONG	100000	0e0	[(6250.0, 10.0, 0.0, 0.0)]	4021.2385966904067	4021.238596594935	None
+START long 100000 0.000000000025
+LONG	100000	2.5e-11	[(6250.0, 9.99999875, 2.5000000007935342e-11, 2.000000165480742e-10)]	4021.238596690408	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 100000 0.00000000005
+LONG	100000	5e-11	[(6250.0, 9.9999975, 5.0000000015870683e-11, 4.000000330961484e-10)]	4021.2385966904058	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 100000 0.00000000009
+LONG	100000	9e-11	[(6250.0, 9.9999955, 8.999999998593466e-11, 7.200000595730671e-10)]	4021.2385966904058	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 100000 0.00000000011
+LONG	100000	1.1e-10	[(6250.0, 9.9999945, 1.1000000000649379e-10, 8.800000728115265e-10)]	4021.2385966904076	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 1000000 0
+LONG	1000000	0e0	[(62499.999999772626, 10.0, 0.0, 0.0)]	4021.2385966904067	4021.238596594935	None
+START long 1000000 0.000000000025
+LONG	1000000	2.5e-11	[(62499.999999772626, 9.9999875, 2.5000000000829915e-11, 2.000000165480742e-10)]	4021.238596690408	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 1000000 0.00000000005
+LONG	1000000	5e-11	[(62499.999999772626, 9.999975, 5.000000000165983e-11, 4.000000330961484e-10)]	4021.2385966904058	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 1000000 0.00000000009
+LONG	1000000	9e-11	[(62499.999999772626, 9.999955, 9.000000000014552e-11, 7.200000595730671e-10)]	4021.2385966904058	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+START long 1000000 0.00000000011
+LONG	1000000	1.1e-10	[(62499.999999772626, 9.999945, 1.0999999999938836e-10, 8.800000728115265e-10)]	4021.2385966904076	4021.238596594935	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.12s
+

@@ -1,0 +1,26 @@
+claim	result	evidence
+01 straight equal corners, cyclic least square turn, whole side	holds on samples	sections.rs, measure.tsv, checkties.txt
+02 30 square, 20 degrees, hand 22047.695, written 22000 and 20000	holds	measure.tsv. The 615 difference is continuous old perimeter interpolation. The actual main mesh is 22503.080.
+03 tie and near-tie direction	needs qualification	checkties.txt. +0.00000001 degree still takes the positive turn. +0.0000001 takes the negative one.
+04 seam near corner, 22954.951 before, multiple sections	holds on samples	measure.tsv, compare.txt
+05 0.02 mm on twisted parts through about 1.7 m	fails	large.tsv, nearest.txt. 1200 by 120 and 1300 by 130 exceed 0.02.
+06 30 square 44 degrees, 1 mm rise, about 0.005 now	holds	chord.txt. Earlier 0.049 was a pre-repair build.
+07 64 pieces maximum per side	needs qualification	cut_counts.tsv. Each seam-delimited piece has its own cap.
+08 large square errors 0.021, 0.034 and 0.34 and written volumes	holds on samples	large.tsv
+09 slight twist volume, planar ends and sides	holds on changed, all-line samples	measure.tsv, replay.tsv. Old-rule tags stay absent.
+10 thin Loft and side Hole final answers	holds	replay.tsv. The old 3386.9 and 14998.428 are historical intermediate answers.
+11 identical triangles always built as before	fails at rule boundary	class.tsv, threshold.tsv
+12 earlier problem walls 0.8 and 1.8 and three squares	holds	limit_walls.tsv, faces.tsv
+13 40 by 20 to 20 by 20 preview equals exact	holds for measured volumes	measure.tsv. Picture needs a window.
+14 saved part changes shape, recorded Lofts unchanged	holds in engine	tracked_lofts.tsv, all_parts.tsv, replay.tsv, volumes.log
+15 no word in window, Save unchanged	needs window	Reopening and serializing checked separately.
+16 saved Fillet or Chamfer moves with old corner, 15000 for 0.5 Fillet	holds	replay.tsv, boundary.tsv
+17 no old corner, 33 creases, same point on disk	holds	boundary.tsv. File bytes and reserialization checked.
+18 Pattern and Mirror not followed	source only	loft_before.rs lofts
+19 arcs or unequal counts use the perimeter rule	holds on samples	class.tsv, measure.tsv
+20 three circles	holds	final.tsv
+21 square tool stop leaves wedge, spread covers 0.5 example and control	holds	chamfer_end.tsv, chamfer_class.tsv, replay.tsv
+22 changing cutter would cut unpicked edge	historical	No round 4 cutter on this trial.
+23 1e-5-degree Shell trial figure	holds	shell_hole.tsv. Internal doubt misses limit, written step holds.
+24 same part on main with 55.224 doubt	fails	shell_hole.tsv. Main has a different stock and 106.459 doubt.
+25 1e-4-degree Shell 3100 with 37.889 doubt	fails	head-B.log tilt4. Worker gives 3000 and 89.124 doubt.

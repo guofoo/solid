@@ -1,0 +1,62 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/app)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.86s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+test mass_properties::about::interpolated_lofts_and_exact_twins ... FAILED
+test mass_properties::about::review_bq_saved_files ... ok
+
+failures:
+
+---- mass_properties::about::interpolated_lofts_and_exact_twins stdout ----
+TWIN Stock 30 x 40 x 15 mm, volume 10906.667 mm3 | Mass 10.907 g | area 3359.012 mm2, centre (0, 23.936, 0)
+CASE F1Stock about 30 x 40 x 15 mm, about 10906.667 mm3 | Mass about 10.907 g | about 3359.012 mm2, centre (0, 23.936, 0) (approximate)
+TWIN Fillet 30 x 40 x 15 mm, volume 10895.396 mm3 | Mass 10.895 g | area 3346.519 mm2, centre (0, 23.961, -0.004)
+CASE F1Fillet about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+TWIN Chamfer 30 x 40 x 14.905 mm, volume 10888.945 mm3 | Mass 10.889 g | area 3336.492 mm2, centre (0, 23.911, -0.012)
+
+thread 'mass_properties::about::interpolated_lofts_and_exact_twins' (323895182) panicked at app/src/mass_properties/about.rs:355:21:
+Chamfer 30 x 40 x 14.905 mm, volume 10888.945 mm3 vs 10891.781651016387
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mass_properties::about::interpolated_lofts_and_exact_twins
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1632 filtered out; finished in 0.48s
+
+error: test failed, to rerun pass `-p solid --bin solid`

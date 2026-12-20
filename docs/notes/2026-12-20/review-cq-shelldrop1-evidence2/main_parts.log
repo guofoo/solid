@@ -1,0 +1,294 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep_model)
+warning: function `cpu` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:1:4
+  |
+1 | fn cpu()->(i64,i64) {
+  |    ^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Clock` is never constructed
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:7:8
+  |
+7 | struct Clock((i64,i64));
+  |        ^^^^^
+
+warning: function `getrusage` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:2:27
+  |
+2 |     unsafe extern "C" {fn getrusage(who:i32, usage:*mut i64)->i32;}
+  |                           ^^^^^^^^^
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+warning: `makepad-csg-brep-model` (lib) generated 3 warnings
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+warning: multiple fields are never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_main.rs:20:16
+   |
+18 | pub(super) struct BodyMeasures {
+   |                   ------------ fields in this struct
+19 |     pub(super) exact: bool,
+20 |     pub(super) hole_counts: Vec<solid_engine::HoleCount>,
+   |                ^^^^^^^^^^^
+21 |     pub(super) finish_runs: Vec<solid_engine::FinishRun>,
+   |                ^^^^^^^^^^^
+22 |     pub(super) combination: Option<solid_engine::CombinationReport>,
+   |                ^^^^^^^^^^^
+23 |     /// Hole entries left out of this body's history because they have nothing to cut.
+24 |     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+   |                ^^^^^^^^
+...
+27 |     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
+   |                ^^^^^^^^^^^
+28 |     pub(super) reason: Option<String>,
+   |                ^^^^^^
+...
+34 |     centre: (P3, f64),
+   |     ^^^^^^
+35 |     // A cached nested measure may be turned after evaluation.
+36 |     approximate: Option<std::sync::Arc<Mesh>>,
+   |     ^^^^^^^^^^^
+   |
+   = note: `BodyMeasures` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `has_volume` and `has_area` are never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_main.rs:57:8
+   |
+39 | impl BodyMeasures {
+   | ----------------- methods in this implementation
+...
+57 |     fn has_volume(&self) -> bool {
+   |        ^^^^^^^^^^
+...
+72 |     fn has_area(&self) -> bool {
+   |        ^^^^^^^^
+
+warning: `solid-model` (test "review_cq2_replay") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 24.12s
+     Running tests/review_cq2_replay.rs (target/release/build/solid-model/911ce1e35f288e90/out/review_cq2_replay-911ce1e35f288e90)
+
+running 1 test
+test replay::tracked ... PART	app/src/export/seedfail.solid	4
+ROW	app/src/export/seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/fixtures/recheck-border.solid	13
+ROW	crates/model/tests/fixtures/recheck-border.solid	13	true	true	166037.622978694096673	39898.426659457902133	200 x 30 x 80 mm, volume 166037.623 mm3	Some("39898.427")	None
+PART	crates/model/tests/seed_off/enclosure-utn.solid	4
+ROW	crates/model/tests/seed_off/enclosure-utn.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/C-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/C-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/C-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/C-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/C-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/CM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/CM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/CM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/CM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/D6-allsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/D6-allsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/D6-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70n-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/F70n-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70p-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/F70p-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/L-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/L-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/L-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/L-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/L-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LL-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LL-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LL-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LL-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/LM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/M-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/M-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/M-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/M-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/M-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/ML-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/ML-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/ML-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/ML-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/MM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/MM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/MM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/MM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RP-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/RP-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/RP-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RPxy-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/RPxy-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	4
+ROW	crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/Y-on.solid	4
+ROW	crates/model/tests/seed_off/review_ab/Y-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/Y-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/allsup.solid	4
+ROW	crates/model/tests/seed_off/review_ab/allsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/seed_off/review_ab/none.solid	4
+ROW	crates/model/tests/seed_off/review_ab/none.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	crates/model/tests/step_round/tour.solid	13
+ROW	crates/model/tests/step_round/tour.solid	13	false	true	7152.000000000000000	7431.999999999999091	40 x 20 x 30 mm, volume 7152 mm3	Some("7432")	None
+PART	demos/fixtures/history-plate.solid	13
+ROW	demos/fixtures/history-plate.solid	13	false	true	20030.879242908467859	20749.700067937017593	100 x 30 x 60 mm, volume 20030.879 mm3	Some("20749.7")	None
+PART	docs/notes/2026-12-02/by-hand-4/enclosure.solid	4
+ROW	docs/notes/2026-12-02/by-hand-4/enclosure.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-02/by-hand-5/encl-f9.solid	4
+ROW	docs/notes/2026-12-02/by-hand-5/encl-f9.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	4
+ROW	docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-02/by-hand-5/enclosure.solid	4
+ROW	docs/notes/2026-12-02/by-hand-5/enclosure.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-03/by-hand-7/tray-v1.solid	3
+ROW	docs/notes/2026-12-03/by-hand-7/tray-v1.solid	3	false	true	21311.999999999992724	21912.000000000000000	90 x 20 x 60 mm, volume 21312 mm3	Some("21912")	None
+PART	docs/notes/2026-12-03/by-hand-7/tray.solid	3
+ROW	docs/notes/2026-12-03/by-hand-7/tray.solid	3	false	true	35062.499999999927240	28900.000000000000000	110 x 25 x 60 mm, volume 35062.5 mm3	Some("28900")	None
+PART	docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	3
+ROW	docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	3	false	true	2337.569250765818197	4679.327291709714700	26 x 22 x 18 mm, volume 2337.569 mm3	Some("4679.327")	None
+PART	docs/notes/2026-12-06/by-hand-11/parts/enc.solid	4
+ROW	docs/notes/2026-12-06/by-hand-11/parts/enc.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	4
+ROW	docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	4
+ROW	docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+PART	tools/gate/parts/enclosure.solid	4
+ROW	tools/gate/parts/enclosure.solid	4	false	true	73737.743068025520188	50387.592713903868571	140 x 40 x 70 mm, volume 73737.743 mm3	Some("50387.593")	None
+TOTAL	109
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 80.84s
+

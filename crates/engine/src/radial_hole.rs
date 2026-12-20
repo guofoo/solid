@@ -87,7 +87,47 @@ pub(crate) struct CylinderFrame {
     ends: [Option<usize>; 2],
 }
 
+fn orientation(frame: crate::names::Axes, mut axis: P3) -> Option<(P3, P3, &'static str)> {
+    let axes: [P3; 3] = std::array::from_fn(|k| frame.map(|row| row[k]));
+    let direction = axes
+        .map(|local| dot(local, axis))
+        .into_iter()
+        .max_by(|a, b| a.abs().total_cmp(&b.abs()))?;
+    if direction < 0. {
+        axis = axis.map(|v| -v);
+    }
+    let (zero, direction) = [(axes[2].map(|v| -v), "local −Z"), (axes[0], "local +X")]
+        .into_iter()
+        .find_map(|(v, label)| {
+            let d = dot(v, axis);
+            (d.abs() < 1. - 1e-10).then(|| {
+                (
+                    unit(std::array::from_fn(|i| v[i] - d * axis[i])).unwrap(),
+                    label,
+                )
+            })
+        })?;
+    Some((axis, zero, direction))
+}
+
 impl CylinderFrame {
+    // The exact limits were measured once in the legacy axis direction.
+    // A marked pick can use the other end as its lower end.
+    fn for_pick(&self, mesh: &Mesh, name: &PickName) -> Option<Self> {
+        let mut out = self.clone();
+        if name.fixed_to.is_empty() { return Some(out); }
+        let (axes, _) = mesh.datum_frame(name)?;
+        (out.axis, out.zero, out.direction) = orientation(axes, self.axis)?;
+        if dot(out.axis, self.axis) < 0. {
+            let reverse = |[a,b]: [f64;2]| [-b,-a];
+            [out.low,out.high] = reverse([self.low,self.high]);
+            out.datum = reverse(self.datum);
+            out.exact_datum = self.exact_datum.map(reverse);
+            out.ends.reverse();
+        }
+        Some(out)
+    }
+
     pub(crate) fn missing_limits(&self) -> Option<(P3, P3)> {
         self.ends.contains(&None).then_some((self.axis, self.center))
     }
@@ -192,6 +232,8 @@ impl Mesh {
                 "The cylinder has no lasting name. {ROUND_HOLE_HELP}"
             ))
         })?;
+        let name = self.datum_name(name);
+        let frame = frame.for_pick(self, &name).ok_or_else(|| BuildError::stale_pick("Pick the cylinder again."))?;
         let radial = frame.radial(hit.point);
         if dot(radial, hit.normal) <= 0. {
             return Err(BuildError::new("A Hole straight on a cylinder starts on its outside. To drill from the inside of a bore, make a plane in the bore and use Extrude Cut."));
@@ -208,7 +250,7 @@ impl Mesh {
         }
         .rounded();
         Ok(Some(CylinderHolePick {
-            face: name.clone(),
+            face: name,
             location,
             guide: frame.guide(self, location),
         }))
@@ -220,7 +262,7 @@ impl Mesh {
     /// round here: then nobody can say which row makes it.
     pub fn cylinder_end_name(&self, face: &PickName, upper: bool) -> Option<&PickName> {
         let i = self.named_face_index(face).ok()?;
-        let frame = self.cylinder_frames.get(i)?.as_ref()?;
+        let frame = self.cylinder_frames.get(i)?.as_ref()?.for_pick(self, face)?;
         self.face_name(frame.ends[usize::from(upper)]?)
     }
 
@@ -233,6 +275,7 @@ impl Mesh {
         self.cylinder_frames
             .get(i)?
             .as_ref()
+            .and_then(|f| f.for_pick(self, face))
             .map(|f| f.guide(self, location))
     }
 }
@@ -245,6 +288,7 @@ impl RadialHole {
             .cylinder_frames
             .get(i)
             .and_then(Option::as_ref)
+            .and_then(|f| f.for_pick(mesh, &self.face))
             .ok_or_else(|| {
                 BuildError::stale_pick(format!("{} is no longer cylindrical. {help}", self.face.description))
                     .with_feature(&self.label)
@@ -332,26 +376,7 @@ pub(crate) fn frames(
             }
             let owner = mesh.face_owner(i)?;
             let (frame, _) = mesh.item_frames.get(&owner)?;
-            let axes: [P3; 3] = std::array::from_fn(|k| frame.map(|row| row[k]));
-            let mut axis = round.axis;
-            let direction = axes
-                .map(|local| dot(local, axis))
-                .into_iter()
-                .max_by(|a, b| a.abs().total_cmp(&b.abs()))?;
-            if direction < 0. {
-                axis = axis.map(|v| -v);
-            }
-            let (zero, direction) = [(axes[2].map(|v| -v), "local −Z"), (axes[0], "local +X")]
-                .into_iter()
-                .find_map(|(v, label)| {
-                    let d = dot(v, axis);
-                    (d.abs() < 1. - 1e-10).then(|| {
-                        (
-                            unit(std::array::from_fn(|i| v[i] - d * axis[i])).unwrap(),
-                            label,
-                        )
-                    })
-                })?;
+            let (axis, zero, direction) = orientation(*frame, round.axis)?;
             Some(CylinderFrame {
                 axis,
                 center: round.center,
