@@ -34,6 +34,9 @@ Still open, also present before this change
   section swept round a full circle of radius 30 mm, the Fillet offers
   92 faces and 179 edges (previously 58 and 111), the Chamfer 69 and 196
   (previously 67 and 190). Each should have 5 faces and 5 edges (`sweepfaces1`).
+- A Fillet smaller than about 0.05 mm on the end rim of a bent round bar
+  or tube is shown as built though it did not run, or ran only a fraction
+  of its radius (decisions N-601, N-605).
 
 **Thin walls with several faces open**
 
@@ -715,6 +718,11 @@ two flat end faces are its section caps, as before.
   where it is off the part: on a cylinder of radius 40 with a copy at (30, 30), 42.43 mm from
   the axis. The count ("3 of 4 holes cut") and the body are right (`offround1`, decision
   N-561).
+- **Still open, as before this version** — Finishing Edges with an edge kept from before
+  writes that edge's stored description again: "… Hole 1 at Point 4, copy 3 of Linear
+  Pattern 1 wall" becomes "… Hole 1 at Point 4 wall", and on a mirrored Box edge
+  "(top / right)" becomes "(bottom / right)". The pick, the body and the numbers do not
+  change, and Undo restores the sentence (`edgesrewrite1`, decision N-520).
 
 **Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
 
@@ -975,6 +983,16 @@ had already timed out.
   the `timeoutmask1` table: early-stopped refusals/input errors where preview fails, and
   early-stopped exact-only refusals where preview succeeds; the display's two-minute final
   pass normally reaches the refusal).
+- If writing a part's exact body into a STEP file takes more than five seconds, the export
+  stops with "Could not export <part>: exact worker timed out" and no file is written.
+  Exporting again may succeed (as before this version; decisions N-505, N-535).
+- If the exact worker's thread ever ended by itself, every later part in that window would
+  be shown approximate, with no Rebuild offered, until Solid is restarted. No case is known
+  that causes it (as before this version; decisions N-505, N-535).
+- After a late answer Solid asks the exact kernel once. A test holds that against a second
+  attempt that would do the kernel's work again. A second attempt that the kernel answers
+  from what it has kept, which costs nothing and gives the same body, is not yet held by a
+  test (`doorbudget1`, decision N-593).
 
 ## v0.34.5: repairs (2026-12-14)
 
