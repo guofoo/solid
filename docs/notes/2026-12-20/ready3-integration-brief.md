@@ -4,8 +4,11 @@ You are an engineer on a Rust CAD application (`solid`, on Makepad).
 Read the common rules first:
 `/Users/edwardtan/git/solid-new/.worktrees/keep/common-rules.md`.
 
-**Your worktree:** `/Users/edwardtan/git/solid-new/.worktrees/new/ready3`,
-on the branch `ready3`, which I made for you at `1f86f11a`: today's
+**Your worktree:** `/Users/edwardtan/git/solid-new/.worktrees/new/ready2`
+(the folder keeps the name of the batch before, so that its build is
+reused; `target/` there was built from that batch's head and cargo
+rebuilds what differs), on the branch `ready3`, which I made for you
+at `1f86f11a`: today's
 `main` with two branches already in it, `mirrorframe1` and
 `entryomit1`, exactly as the engineer of the batch before merged them
 (`c5518839`). You wrote none of the five branches. You integrate the
@@ -35,7 +38,9 @@ is run once (N-069).
    `tools/gate/volumes.txt`.
 3. `freeread1` (`b1fa2792`): what the window reads while a feature is
    being edited does not change the document. It holds `entryomit1`
-   (`e403bc58`) whole, which is already in your base.
+   (`e403bc58`) whole, which is already in your base, and an older
+   `main`: what it brings of its own is three commits and four files
+   (below).
 
 `git merge --no-ff` each, one merge commit per branch.
 
@@ -94,16 +99,21 @@ that the result has both:
   `tools/gate/volumes.txt`, which is `sweepdoubt1`'s:
   `git rev-parse HEAD:tools/gate/volumes.txt` equals
   `git rev-parse 45c89db1:tools/gate/volumes.txt`.
-- **No side's file is lost.** For each of the three, list the files it
-  changed since its merge base with your base
-  (`git diff --name-only $(git merge-base 1f86f11a X) X`). A file that
-  only that branch changed (neither the base since that merge base
-  nor either of the other two) is on `ready3` the branch's blob, byte
-  for byte (`git rev-parse HEAD:<file>` equals
-  `git rev-parse X:<file>`). Give the count per branch and name every
-  file that is not, with the sides that changed it: those are the
-  files to read, and they should be the ones listed above and the
-  changelog and no other.
+- **Outside the changelog each merge is git's own: no file is lost
+  and none is chosen by hand.** For each of your three merge commits
+  `M` and its branch `X`:
+  `T=$(git merge-tree --write-tree M^1 X | head -1)` (git reports a
+  conflict in `CHANGELOG.md`, or none, and nothing else), and
+  `git diff --quiet $T M -- . ':!CHANGELOG.md'` holds. Give the three
+  tree ids and the three exit statuses. Then what each merge brings,
+  `git diff --stat M^1 M -- . ':!CHANGELOG.md'`: I count 5 files for
+  `timeoutmask1`, 11 for `sweepdoubt1` and 4 for `freeread1`
+  (`app/src/combine.rs`, `app/src/editor_entry/tests.rs`,
+  `app/src/editor_entry/tests/law_v.rs`, `app/src/tests/sources.rs`).
+  A different count is reported with the files. (Do not list a
+  branch's files with `git merge-base`: `freeread1` and your base have
+  two merge bases, `f9182407` and `e403bc58`, and a diff from either
+  one alone shows `entryomit1`'s or `main`'s files as the branch's.)
 
 ## No side's test is dropped
 
@@ -118,10 +128,10 @@ the report: file, side, tests, present.
 1. The engine's whole crate (`--no-fail-fast`).
 2. The facade, one filter:
    `cargo test --release --offline -p makepad-csg-brep-model --lib -- deadline_tests`.
-3. In the model's crate, by `--test`, every test file under
-   `crates/model/tests` that any of the three adds or changes
-   (`sweep_measures`, `loftnames` and `projection_history` among them;
-   list them from the three diffs and show the list).
+3. In the model's crate, by `--test`: `sweep_measures` and
+   `loftnames` (the test files `sweepdoubt1` brings; the other two
+   bring none), and `projection_history` (it is `entryomit1`'s, in
+   your base, and `freeread1` was read on top of it).
 4. `tools/gate/volumes.sh`.
 5. The seven guards:
    `cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::`
@@ -129,12 +139,12 @@ the report: file, side, tests, present.
    filters together**: `mass_properties::` (the module that reads
    every kind of body's figures through Properties: a branch here
    moves a Sweep's figures, and the batch before went red in this
-   module); every module in which `sweepdoubt1` adds or changes a test
-   (`sections::`); every module in which `freeread1` adds or changes a
-   test since `e403bc58` (I count `dimensions::`, `editor_entry::`,
-   `fields::` and `refresh::tests::`; list them from the diff and show
-   the list); and `combine::`, where the base's tests meet
-   `freeread1`'s change. `timeoutmask1` changes nothing under `app/`.
+   module); `sections::` (the one app file `sweepdoubt1` brings is
+   `app/src/sections/tests.rs`); `editor_entry::` (`freeread1`'s new
+   tests are `interim_read` and `selection_read` in
+   `editor_entry/tests/law_v.rs`); and `combine::`, where the base's
+   tests meet `freeread1`'s change. `timeoutmask1` changes nothing
+   under `app/`.
 
 The app's test binary is heavy and others run it on this machine
 today: runs 5 and 6 are made once each and last, never repeated to
