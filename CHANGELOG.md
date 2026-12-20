@@ -103,7 +103,7 @@ are useful. An exact centre keeps all three.
   body widens at the end of the edge, leaving a corner uncut.
 - A Shell on a round approximate body can be thicker at the open rim.
 
-**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511, N-522, N-529)
+**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511, N-522, N-529, N-609)
 
 A Chamfer's Size is the distance from the edge along each adjacent face on both
 the exact and triangle builds. Previously the exact build used the rolling-ball
@@ -138,18 +138,21 @@ gives no word of the change on opening (the title gets no star, and Properties
 shows the new exact figures with no "about"), and Save rewrites the same bytes
 once the file is in the writer's own form (a hand-authored file may still be
 normalised on its first save), so an older build opens the same file as the old
-shape. A saved part whose Chamfer bordered a face curving across the bevel
-(such as a flat cut along a cylinder) now opens as "about" with the reason in
-Properties.
+shape. A saved part whose Chamfer bordered a face curving across the bevel (such as a
+flat cut along a cylinder) or ran on round a Fillet on a tapered or slanted
+wall (where the dihedral angle varies along the Fillet arc, such as a Chamfer
+on the side edge of a tapered Loft after a Fillet on its bottom edge) now
+opens as "about" with the reason in Properties.
 
 **Still open**
 
 - A Chamfer on an edge where either face curves across the bevel (such as a
   flat cut along a cylinder, a cut sphere or torus, a bent Sweep's cap, or a
   one-sided bumped Loft) or where the bevel cannot stay at Size along its whole
-  length (such as an edge whose angle varies along its length, turns from an
-  outside to an inside corner, or has a hidden single-span bump) has no exact
-  equal-distance cut yet. The exact kernel refuses it in plain words and Solid
+  length (such as an edge whose angle varies along its length — including a
+  side-edge Chamfer that runs on round a Fillet on a tapered Loft wall — turns
+  from an outside to an inside corner, or has a hidden single-span bump) has no
+  exact equal-distance cut yet. The exact kernel refuses it in plain words and Solid
   falls back to the triangle route — unless the chamfer does not fit, the kernel
   itself cannot build on that surface kind, or the triangle route cannot build
   the cut either, in which case the refusal is shown directly. (A twisted Loft
