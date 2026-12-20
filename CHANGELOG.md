@@ -889,6 +889,42 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 - A diameter across a centreline is made with the Dimension tool, its label placed across the
   line (N-391); a dimension across a centreline made from picks is a radius.
 
+**Sketches, Holes and Planes on copies** (decision N-510)
+
+Put a sketch, Hole or Plane on a mirrored copy and it stays there when you
+tick or untick Keep original. Move the mirror plane or edit a pattern and
+the new row travels with the copy you picked. A file with one of these new
+references needs a version of Solid that reads file version 46.
+
+**Still open**
+
+- A row placed on a copy in an earlier version still opens where that version
+  drew it. It can jump when you change Keep original or stay behind when you
+  edit the repeat. Pick its face again in this version before changing the
+  repeat to make the row follow its copy. This also applies when Solid converts
+  an older Hole entry saved as an offset, an anchor or the face centre.
+- When you mirror across a face and the two halves fuse, Solid can merge
+  their flat faces and name a pick on the copy after the original. Untick
+  Keep original and a later sketch can say “the end of Extrude 2 is gone”
+  even though the copy’s face is still there (`mirrorfuse1`).
+
+**Sketches following a body with a failed feature** (decisions N-459, N-496, N-524, N-533, N-534)
+
+A sketch that follows an edge no longer says the edge is gone when the feature
+that failed after it is left out, whether or not a feature uses the sketch, nor
+do the features built on that sketch fail. A sketch no feature uses reads as one
+a feature uses: when an earlier built feature removed the edge under a failing
+finish that is left out, it says the edge is gone with the Delete advice; when a
+failing feature cannot pass its body on, it waits for that feature rather than
+saying its edge is gone or naming an omitted feature below it.
+
+**Still open**
+
+- A sketch that follows a stock which is rolled back can read at rest what it
+  does not read in Edit Sketch, and a feature in another part reads that stock
+  as if nothing were rolled back, so it can name a rolled-back row as what it
+  waits for (`rollwalk1`).
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
