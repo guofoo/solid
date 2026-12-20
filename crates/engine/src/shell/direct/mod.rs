@@ -1,19 +1,13 @@
 //! Flat stock. Rebuild a convex shell from the two sets of supporting
 //! planes, or a rectilinear one from the cells between wall coordinates.
 //! An unsupported construction leaves the original route available.
-use super::{known_planar, FacePick, Solid, TriMesh};
+use super::{FacePick, TriMesh};
 use makepad_csg_math::{dvec3, Vec3d};
 
 mod cells;
 mod convex;
 
 type Pick = (usize, FacePick);
-
-pub(super) fn supported(stock: &Solid) -> bool {
-    known_planar(stock)
-        || matches!(stock, Solid::DraftedExtrude { profile, .. }
-        if profile.outlines.iter().all(super::straight))
-}
 
 pub(super) fn build(
     stock: &TriMesh,

@@ -20,7 +20,7 @@ pub(crate) fn fallback(
     stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
     if !sampled {
-        if !direct::supported(solid) {
+        if !super::known_planar(solid) {
             return Ok(());
         }
         // A cap can disappear at the inset. Its closed reference still
