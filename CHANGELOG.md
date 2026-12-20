@@ -59,6 +59,13 @@ cut. It checks the result. If it detects
 missing material or a missing cavity it tells you “The shell did not
 leave the requested walls and cavity. Try another thickness.”
 
+A Shell inside a part that a Shell has already hollowed could run
+without end, or come back solid or with the wrong inside and no word. An
+800 × 600 × 400 mm block drafted 25 mm, hollowed to a tube with 120 mm
+walls and then shelled again at 58 mm with one end open, was stopped
+unfinished after 105 minutes before this version. It now builds in about
+a second, and its volume, 103661401.55 mm³, is the figure by hand.
+
 - **Still open** — A selected opening can stay covered. On an L with
   a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
   arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
@@ -70,6 +77,14 @@ leave the requested walls and cavity. Try another thickness.”
 - **Still open** — Some Shell refusals suggest a thinner wall even
   where that cannot help, such as when no face is left to form a wall
   (`shellsay1`, decision N-493).
+- **Still open, as before this version** — A Shell on a drafted 80 × 60
+  mm block with a Rib reads 8006.971 mm³ with 0.5 mm walls, where our
+  figure by hand is 8007.189. Which of the two is right is not yet known
+  (`ribdraft1`).
+- **Still open, as before this version** — A second Shell on a round
+  part still uses the earlier method, which took 40 to 140 times longer
+  on smaller copies of the drafted tube above. Whether it can run
+  without end on a round part has not been measured (`shellend1`).
 - **Still open, as before this version** — An outline with an edge that bows out by
   0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
   2 mm wall and its top open is written as 3392 mm³, where the body by hand is
