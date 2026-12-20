@@ -109,6 +109,9 @@ enum Route {
     Return,
     /// The field's choice button, reached by Tab: a key there does what a button does.
     Button,
+    /// The field's choice button pressed with the mouse while the keys are the view's: its list
+    /// opens, and while it is open no key reaches the document.
+    Pressed,
 }
 
 /// The forms that show text fields.
@@ -615,6 +618,13 @@ fn make(row: Row) -> Result<Win, String> {
             }
             if !w.holds(button) { return Err(format!("{button} is not reached by Tab: {}", w.focus())); }
         }
+        Route::Pressed => {
+            let button = button_of(row.field).unwrap();
+            if !w.shown(button) { return Err(format!("{button} is not shown")); }
+            w.focus_to(live_id!(viewport));
+            w.click(button);
+            if w.app.open_menu_target(&w.cx).is_none() { return Err(format!("{button} opened no list: {}", w.app.status_text())); }
+        }
         Route::Request(_) => unreachable!(),
     }
     Ok(w)
@@ -713,6 +723,7 @@ fn strays(state: State) -> Vec<Key> {
 fn run(row: Row) -> Result<Vec<String>, String> {
     let mut wrong = Vec::new();
     let is_button = row.route == Route::Button;
+    let is_pressed = row.route == Route::Pressed;
     let is_bar = row.form == Form::Bars;
     let target = if is_button { button_of(row.field).unwrap() } else { row.field };
     // The stray keys, first as a fast hand gives them, before the window's next frame.
@@ -726,7 +737,9 @@ fn run(row: Row) -> Result<Vec<String>, String> {
     let changed = before.changed(&after);
     if !changed.is_empty() { wrong.push(format!("keys before the frame changed {}", changed.join(", "))); }
     // A bar's button asks for no text: what matters there is that no key reaches the document.
-    if is_bar {}
+    // An open list asks for no focus of its own either: what matters is that no key reaches the
+    // document while it is open.
+    if is_bar || is_pressed {}
     else if !w.holds(target) { wrong.push(format!("focus: on {}", w.focus())); }
     else if !is_button && !w.cx.key_focus_takes_text() { wrong.push("focus: on the field, taking no text".into()); }
     // Then one at a time, a frame after each.
@@ -741,7 +754,7 @@ fn run(row: Row) -> Result<Vec<String>, String> {
         }
     }
     drop(w);
-    if is_button || is_bar { return Ok(wrong); }
+    if is_button || is_bar || is_pressed { return Ok(wrong); }
     // Return and Escape: what the field does with them, against the window whose field was given
     // the focus by hand after the route.
     for key in [Key::Return, Key::Escape] {
@@ -784,7 +797,7 @@ fn rows() -> Vec<Row> {
                     if showing != Showing::Undrawn && !matches!(form, Form::Ask | Form::GateRow | Form::AskLarge | Form::Bars) {
                         routes.extend([Route::Click, Route::Tab]);
                         if form.chained(field).is_some() { routes.push(Route::Return); }
-                        if button_of(field).is_some() { routes.push(Route::Button); }
+                        if button_of(field).is_some() { routes.extend([Route::Button, Route::Pressed]); }
                     }
                     for route in routes {
                         out.push(Row { form, state, showing, field, route });

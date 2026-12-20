@@ -288,23 +288,21 @@ impl App {
     }
 
     /// N-633: a click in a choice field opens its list and gives the field the keys, as a click
-    /// in any field does: what is typed goes in the field, not to the document. While the list
-    /// is open the keys stay with it (`keys_held_by_choice`).
+    /// in any field does: what is typed goes in the field, not to the document, while the list is
+    /// open and after.
     fn choice_field_takes_keys(&mut self, cx: &mut Cx, key: LiveId) {
         if self.tree_menu_open(cx) {
             self.give_field_keys_from_user(cx, key, crate::field_keys::Caret::Keep);
         }
     }
 
-    /// N-633: a key goes to the panel alone (the field or the button it is pressed on) while a
-    /// choice field's list is open, or while the key focus is on a choice field's button: a key
-    /// there does what the field or the button does with it, and nothing to the document.
-    pub(super) fn keys_held_by_choice(&self, cx: &Cx) -> bool {
-        let list = matches!(self.open_menu(cx),
-            Some(tree_menu::Target::Choice(..) | tree_menu::Target::SectionPlane | tree_menu::Target::CopyDirection));
+    /// N-633: the key focus is on a choice field's button (Tab stops there before the field, and
+    /// a press on it opens the list): a key goes to the panel alone, so it does what a button does
+    /// and nothing to the document.
+    pub(super) fn keys_held_by_choice_button(&self, cx: &Cx) -> bool {
         // A button never drawn has no area, and the focus on nothing is not on it.
         let focus = cx.key_focus();
-        list || !focus.is_empty() && CHOICE_BUTTONS.iter().any(|b| self.ui.widget(cx, &[*b]).area() == focus)
+        !focus.is_empty() && CHOICE_BUTTONS.iter().any(|b| self.ui.widget(cx, &[*b]).area() == focus)
     }
 }
 

@@ -329,10 +329,10 @@ impl App {
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }
         if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
-        // N-633: while a choice field's list is open, and on a choice field's button, a key does
-        // what the field or the button does with it and nothing else.
+        // N-633: on a choice field's button a key does what the button does with it and nothing
+        // else.
         if let Event::KeyDown(key) = event {
-            if self.keys_held_by_choice(cx) {
+            if self.keys_held_by_choice_button(cx) {
                 self.dispatch_panel_event(cx, event);
                 // As in a field: Cmd+S still saves.
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, true) { self.command(cx, cmd); }
