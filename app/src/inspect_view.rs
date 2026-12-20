@@ -319,7 +319,7 @@ impl App {
             let text = self.ui.text_input(cx, path).text();
             let shown = self.s.section.field_text(field);
             if !self.s.panel_text.edited(path[0]) { continue; }
-            self.end_panel_input(path[0]);
+            self.end_panel_input(cx, path[0]);
             let answer = self.s.section.edit(field, &text)
                 .unwrap_or_else(|_| crate::save_hand::kept(&shown));
             self.sync_section(cx);
@@ -358,7 +358,7 @@ impl App {
                 continue;
             };
             let edited = self.s.panel_text.edited(path[0]);
-            self.end_panel_input(path[0]);
+            self.end_panel_input(cx, path[0]);
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }

@@ -54,7 +54,7 @@ impl PickCommand {
         }
     }
 
-    fn pattern(self) -> Option<CopyTool> {
+    pub(crate) fn pattern(self) -> Option<CopyTool> {
         match self {
             Self::Copy(tool @ (CopyTool::Row | CopyTool::Ring)) => Some(tool),
             _ => None,
@@ -232,18 +232,47 @@ impl App {
     }
 
     pub(crate) fn complete_sketch_pick(&mut self, cx: &mut Cx, message: String, picked: bool) {
-        let current = self.s.editor.as_ref().and_then(|e| Some((e, e.pick_session.as_ref()?.command)));
-        if let Some((e, command)) = current {
+        let Some(command) = self.s.editor.as_ref().and_then(|e| e.pick_session.as_ref()).map(|s| s.command) else {
+            self.status(cx, &message);
+            self.document_changed(cx);
+            return;
+        };
+        self.pick_exit(cx, command, Some((message, picked)));
+    }
+
+    pub(crate) fn apply_sketch_picks(&mut self, cx: &mut Cx) -> bool {
+        let Some(command) = self.s.editor.as_ref().and_then(|e| e.pick_session.as_ref()).map(|s| s.command) else {
+            return false;
+        };
+        self.pick_exit(cx, command, None);
+        true
+    }
+
+    /// One answer for a press of Apply, Return, or a pick that can apply
+    /// the command. Row and Ring have their own form and answer there.
+    fn pick_exit(&mut self, cx: &mut Cx, command: PickCommand, pick: Option<(String, bool)>) {
+        if command.pattern().is_some() {
+            // No Size submission here. Apply uses the pattern fields.
+            self.pick_result(cx, command, pick, "");
+        } else {
+            let size = self.ui.text_input(cx, ids!(sketch_size)).text();
+            let answer = self.pick_result(cx, command, pick, &size);
+            self.answer_fields(cx, SIZE, answer);
+        }
+    }
+
+    fn pick_result(&mut self, cx: &mut Cx, command: PickCommand, pick: Option<(String, bool)>, size: &str) -> Answer {
+        if let Some((message, picked)) = pick {
+            let e = self.s.editor.as_ref().unwrap();
             let sketch = features::sketch(&self.s.doc, e.id).unwrap();
             let rejected = matches!(e.picked.as_slice(), [first] if !command.accepts_first(*first, sketch));
             if rejected {
                 self.s.editor.as_mut().unwrap().picked.clear();
             } else if picked && command.ready_on_pick(e, sketch) {
                 let waiting_distance = command == PickCommand::Copy(CopyTool::Offset)
-                    && self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+                    && size.trim().is_empty();
                 if !waiting_distance {
-                    self.apply_sketch_picks(cx);
-                    return;
+                    return self.apply_pick_session(cx, size);
                 }
                 self.ui.text_input(cx, ids!(sketch_size)).set_key_focus(cx);
             }
@@ -251,16 +280,15 @@ impl App {
             let message = if rejected { "That pick does not fit this command" }
                 else { message.split(". Press Delete").next().unwrap_or(&message).trim_end_matches('.') };
             self.status(cx, &format!("{message}. {prompt}"));
-        } else {
-            self.status(cx, &message);
+            self.document_changed(cx);
+            return Answer::Refused;
         }
-        self.document_changed(cx);
+        self.apply_pick_session(cx, size)
     }
 
-    pub(crate) fn apply_sketch_picks(&mut self, cx: &mut Cx) -> bool {
-        if self.s.editor.as_ref().is_some_and(|e| e.pick_session.is_some())
-            && self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return true; }
-        let Some(mut session) = self.s.editor.as_mut().and_then(|e| e.pick_session.take()) else { return false; };
+    fn apply_pick_session(&mut self, cx: &mut Cx, size: &str) -> Answer {
+        if self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return Answer::Refused; }
+        let mut session = self.s.editor.as_mut().unwrap().pick_session.take().unwrap();
         let revision = self.s.doc.revision();
         if session.revision != revision {
             let e = self.s.editor.as_mut().unwrap();
@@ -269,9 +297,8 @@ impl App {
             e.source_picks.clear();
             self.status(cx, "The sketch changed. Start the command and pick its geometry again.");
             self.document_changed(cx);
-            return true;
+            return Answer::Closed;
         }
-        let size = self.ui.text_input(cx, ids!(sketch_size)).text();
         let command = session.command;
         let e = self.s.editor.as_ref().unwrap();
         if command.immediate() && command.needs_picks(e) {
@@ -279,13 +306,13 @@ impl App {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             let prompt = self.sketch_pick_prompt().unwrap();
             self.status(cx, prompt);
-            return true;
+            return Answer::Refused;
         }
         let message = match command {
-            PickCommand::Fillet => self.s.sketch_fillet(&size),
+            PickCommand::Fillet => self.s.sketch_fillet(size),
             PickCommand::Copy(tool) if command.pattern().is_some() => self.apply_pattern_fields(cx, tool, true),
-            PickCommand::Copy(CopyTool::Offset) => self.s.offset_picked_chain(&size),
-            PickCommand::Copy(tool) => self.s.copy_sketch_picks(tool, &size),
+            PickCommand::Copy(CopyTool::Offset) => self.s.offset_picked_chain(size),
+            PickCommand::Copy(tool) => self.s.copy_sketch_picks(tool, size),
             PickCommand::Convert => self.s.part_command(part_sketch::Action::Convert),
             PickCommand::Relation(Relation::Fix) => {
                 // A curve clicked with Fix pressed first is fixed by its points (N-087, N-093).
@@ -335,15 +362,22 @@ impl App {
         }
         if edited { self.ui.widget(cx, ids!(viewport)).set_key_focus(cx); }
         self.document_changed(cx);
-        true
+        // Convert and relations may edit the sketch but never with Size.
+        match command {
+            PickCommand::Fillet | PickCommand::Copy(_) if edited => Answer::Took,
+            _ => Answer::Refused,
+        }
     }
 
     pub(crate) fn cancel_sketch_picks(&mut self, cx: &mut Cx) -> bool {
         let Some(e) = self.s.editor.as_mut() else { return false; };
         if e.pick_session.take().is_none() { return false; }
+        let pattern = matches!(e.pending_copy, Some(CopyTool::Row | CopyTool::Ring));
         e.pending_copy = None;
         e.picked.clear();
         e.source_picks.clear();
+        // A Row or a Ring gathering its picks closes its form: a draft it refused goes with it.
+        if pattern { self.answer_fields(cx, crate::panel_text::COPY_FIELDS, Answer::Closed); }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, "Sketch command cancelled");
