@@ -37,7 +37,13 @@ Set by the owner on 2026-11-30.
   is then about six on the load: at a reading, six is added to both averages for every
   worker started and not yet seen in a run (decision N-586: three starts in fifteen
   minutes, five minutes apart and each on a reading under 18, and the load was 33 twelve
-  minutes after the last). Above
+  minutes after the last). A run of the app's
+  test binary is about nine on the load and a run of the model's about four: no start
+  is made that would put a third run of the app's tests on the machine, the architect's
+  own and the demos counted, and a worker whose first step is one waits for a place
+  (decision N-590: two starts six minutes apart, each on a reading under 18 with the
+  first already in a run, and the load was 31 five minutes after the second, with three
+  runs of the app's tests and the demos at once). Above
   one and a half times the cores (27) on the five-minute average
   nothing is started, and a worker that has only just begun and is furthest from a merge
   is paused, to go on later in its own session; its branch's head is read first, since
