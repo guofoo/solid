@@ -35,13 +35,36 @@ Asked, on the head your round 3 leaves:
    it with its allowance and say what the figure and the comment
    would be on your head. Do not change a file under `demos/`: a
    demo's figure is moved by the architect at the merge (N-552 c).
-4. **Runs:** the app's `sections::` module
+4. **Your 29 Fillets, under the check that is on its way.** Round 3
+   found 29 Fillets on the end rim of a bent round bar or tube that
+   no combination of doubts covers: 21 leave exactly the stock's
+   triangles, eight remove 0.24% to 3.29% of the Fillet's volume, and
+   a 22nd unchanged one happens to pass. You are right that no doubt
+   makes that cut: a finish that did not run is not a figure to widen
+   but a body to refuse, and that is the law of another branch,
+   `chamferabout1` (a Fillet or a Chamfer from triangles is shown
+   only if every picked chain changed; its round 3 came in tonight,
+   `657968e6`, not yet on `main`). I have put your head and that
+   branch on one tree for a measurement, with no conflict:
+   `probe/sweepdoubt1-chamferabout1` = `43b53d34` (parents `cc6b8021`
+   and `657968e6`). It is not a trial for a merge and nothing is
+   committed on it. Take it into a private copy in your folder
+   (`git -C /Users/edwardtan/git/solid-new archive 43b53d34 | tar -x -C <folder>`),
+   build your finished-Sweep probe there, and replay the 29, the
+   22nd and, as controls, twenty of the 1,259 that held (ten Fillets,
+   ten Chamfers, your choice by a rule you state): for each, on each
+   route, what the tree answers: the refusal word for word, or the
+   figures with their steps against your hand figures. A table with
+   the counts: refused / right within the written step / still
+   wrong. Do not stop on what it shows and change nothing for it.
+5. **Runs:** the app's `sections::` module
    (`cargo test --release --offline -p solid -- sections::`), and
    the seven guards again, since a file under `app/` changes (N-551).
    `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`, one at a time, in the
    foreground.
 
-Commit on `sweepdoubt1`. `report8b.md` in your folder and as your last
-message: item 1's arithmetic, the diff of the test, item 3's list,
-the runs with exit, passed, failed, ignored, seconds, times from
-`date`, what you did not run.
+Commit on `sweepdoubt1` (items 1 to 3; item 4 commits nothing).
+`report8b.md` in your folder and as your last message: item 1's
+arithmetic, the diff of the test, item 3's list, item 4's table and
+counts, the runs with exit, passed, failed, ignored, seconds, times
+from `date`, what you did not run.
