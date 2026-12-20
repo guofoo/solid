@@ -190,32 +190,38 @@ drafts and cone shapes when rounding hides the difference.
 
 **A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
 
-Cmd+Z in a field you have come back to no longer brings back an older text
-that the next Return then wrote as if it had been typed: a rounded number in
-place of the stored one (a Circular Pattern’s Angle of 359.9999996, changed
-to 11 and undone that way, was saved as 360 and the reviewers’ part went from
-48000 to 72000 mm³), or a text erased in another row. Cmd+Z and Cmd+Shift+Z
-in a field undo and redo what you typed there since you last came to it, as
-before; once Return, Tab, a click elsewhere, Escape, Save or Cmd+S has taken
-the field’s text, or the field shows another row or another meaning, there is
-nothing left in it to undo.
+Cmd+Z and Cmd+Shift+Z in a field undo and redo what you typed during
+this visit. An older entry could come back and the next Return would
+write it into the part. For example, a Circular Pattern’s Angle of
+359.9999996 showed as 360. After you changed it to 11 and came back,
+Cmd+Z and Return could save 360, taking the part from 48000 to 72000 mm³.
 
-The same holds in the fields outside the Properties panel: the sketch bar’s
-size, the value and count of the form a command opens before its picks
-(Fillet’s Radius, a Cut’s Depth, a pattern’s Spacing and Count), a Sketch Row’s
-fields while you make it, and the name for a copy when the file changed on
-disk. Coming back to one of them, Cmd+Z no longer brings back what you typed
-and erased there before, which the form’s Return or Apply then used (a Fillet
-of 3 mm when the field read 2, 13 copies when it read 3). A value the form
-refuses (a Radius of -1, a Count of 1, a row Direction of Q) stays in its
-field with the sentence that says why. Return lets the focus go, and a press
-on Apply or Apply Row takes it to the button, but the refused value is still
-the same visit: back in the field, Cmd+Z brings back the text before it. An
-Apply that finds nothing to change (“The sketch pattern already has these
-settings”) has taken the text like any other. A text you typed and have not
-applied stays in the field until you save: Save or Cmd+S with a form open
-gives the form back its last applied values and says “Entry not applied” (a
-Radius of -1 refused, then Cmd+S, shows 2 again).
+When a field’s entry is taken, its Undo history ends, even if the cursor
+stays there. Apply counts even when it says “The sketch pattern already
+has these settings”. Changing rows or changing what a field means also
+starts a new visit. Simply leaving a field ends the visit too. For
+example, if you type in Size and then Tab away, press Fit or Undo on
+the toolbar, or select a row in the tree, you still see your entry
+when you come back, but Cmd+Z won’t bring back the previous one.
+
+If the drawing or form asks for your entry and leaves it waiting, you
+can go back to that field and undo the typing. This works for Size, a
+command’s value and count, the fields of a new Sketch Row and the name
+for a copy when a file has changed on disk. Try a Radius of −1, a Count
+of 1 or “oops” for Spacing. Return may let the focus go and Apply may
+take it to the button. Go back to the field you were editing and Cmd+Z
+brings back the entry before it. This also works when a click can’t use
+a length, a command still needs a pick or the sketch is checking support
+edges. A drawing click that leaves Size unused, like placing a free
+corner of a Path, keeps that entry’s history too. Selecting a line with
+Select or making the first pick for Dimension leaves Size behind.
+
+Save or Cmd+S leaves an open form out of the file. For example, type 3
+for Fillet’s Radius and save without pressing Apply. The field still
+shows 3 and the bar says “Radius 3 mm” and tells you the Fillet is
+still open. Now type −1 and save again. The bar says “Entry not applied.
+Kept 3 mm” and the field shows 3 again. Before the first such save the
+fallback is the value the form opened with.
 
 **Still open** (a field’s Cmd+Z)
 
