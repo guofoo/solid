@@ -1,13 +1,16 @@
 //! A part that can be exact stays exact (decision N-081): a dimensioned profile resized
 //! through its dimensions, and a Revolve whose profile touches its axis. The fixtures are
 //! the fourth by-hand session's own saved parts, kept under tools/gate/parts.
+#[path = "support/display_final.rs"]
+mod display_final;
+use display_final::FinalSession;
 #[path = "support/trim_check.rs"]
 mod trim_check;
 #[allow(unused_imports)]
 use trim_check::Checked;
 #[path = "support/temp_place.rs"]
 mod temp_place;
-use solid_engine::{Constraint::*, Engine, Mesh, MeshEngine, Outline, Plane, Segment};
+use solid_engine::{Constraint::*, Mesh, Outline, Plane, Segment};
 use solid_model::{Document, ItemId};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -19,8 +22,8 @@ fn open(name: &str) -> Document {
 fn named(d: &Document, name: &str) -> ItemId {
     d.items().iter().find(|i| i.name == name).unwrap().id
 }
-fn exact(e: &mut MeshEngine, d: &Document, id: ItemId, what: &str) -> Arc<Mesh> {
-    let mesh = e.build(&d.tagged_solid_of(id).unwrap()).unwrap_or_else(|err| panic!("{what}: {err:?}"));
+fn exact(e: &mut FinalSession, d: &Document, id: ItemId, what: &str) -> Arc<Mesh> {
+    let mesh = e.build(d.tagged_solid_of(id).unwrap(), what).unwrap_or_else(|err| panic!("{what}: {err:?}"));
     assert!(mesh.exact, "{what}: about {} ({:?})", mesh.volume, mesh.approximation_reason());
     mesh
 }
@@ -44,17 +47,28 @@ const BOSS: u32 = 16;
 
 /// What each feature after the extrusion adds, measured on the exact part as the tester left it.
 struct Steps { extrusion: f64, before_oil_hole: f64, chamfers: f64 }
-fn steps(e: &mut MeshEngine, d: &Document, what: &str) -> Steps {
-    let extrusion = exact(e, d, named(d, "Extrude 1"), what).volume;
-    let before_oil_hole = exact(e, d, named(d, "Mirror 2"), what).volume;
-    let cut = exact(e, d, named(d, "Cut 2"), what).volume;
-    let chamfers = exact(e, d, named(d, "Chamfer 1"), what).volume;
+fn steps(e: &mut FinalSession, d: &Document, what: &str) -> Steps {
+    let items = ["Extrude 1", "Mirror 2", "Cut 2", "Chamfer 1"]
+        .into_iter()
+        .map(|part| (format!("{what} {part}"), d.tagged_solid_of(named(d, part)).unwrap()))
+        .collect();
+    let built: Vec<f64> = e
+        .build_batch(items)
+        .into_iter()
+        .zip(["Extrude 1", "Mirror 2", "Cut 2", "Chamfer 1"])
+        .map(|(res, part)| {
+            let mesh = res.unwrap_or_else(|err| panic!("{what} {part}: {err:?}"));
+            assert!(mesh.exact, "{what} {part}: about {} ({:?})", mesh.volume, mesh.approximation_reason());
+            mesh.volume
+        })
+        .collect();
+    let [extrusion, before_oil_hole, cut, chamfers] = [built[0], built[1], built[2], built[3]];
     Steps { extrusion, before_oil_hole: before_oil_hole - extrusion, chamfers: chamfers - cut }
 }
 
 #[test]
 fn the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     // By hand: 191,555.398 as built; the 160 base adds 40 x 12 x 50; the boss at 60 with a
     // 40 bore leaves the oil hole in the bore and its chamfers at R20.
     let v1 = open("pillow-v1.solid");
@@ -73,7 +87,7 @@ fn the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them() {
 
 #[test]
 fn the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     let v1 = open("pillow-v1.solid");
     let reference = steps(&mut e, &v1, "v1");
     let sketch = named(&v1, "Sketch 1");
@@ -93,8 +107,8 @@ fn the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact(
                 near(resized.before_oil_hole, reference.before_oil_hole, &what);
                 near(resized.chamfers, reference.chamfers, &what);
             } else {
-                match e.build(&d.tagged_solid_of(named(&d, "Chamfer 1")).unwrap()) {
-                    Ok(mesh) => assert!(mesh.exact, "{what}: about {}", mesh.volume),
+                match e.build(d.tagged_solid_of(named(&d, "Chamfer 1")).unwrap(), &what) {
+                    Ok(mesh) => assert!(mesh.exact, "{what}: about {} ({:?})", mesh.volume, mesh.approximation_reason()),
                     Err(err) => assert!(err.message.starts_with("Sketch 3: could not verify the side of Extrude 1"), "{what}: {}", err.message),
                 }
             }
@@ -104,7 +118,7 @@ fn the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact(
 
 #[test]
 fn the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     let v1 = open("pillow-v1.solid");
     let reference = steps(&mut e, &v1, "v1");
     let sketch = named(&v1, "Sketch 1");
@@ -135,7 +149,7 @@ fn the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_
 fn an_older_file_opened_and_resized_stays_exact() {
     // samples/plate.solid is file version 9: a plate 100 x 50 with a rounded corner, a
     // slot of two arcs and two holes, its length dimensioned from a fixed corner.
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     let plate = Document::from_json(include_str!("../../../samples/plate.solid")).unwrap();
     let extrusion = named(&plate, "Extrude 1");
     let sketch = named(&plate, "Sketch 1");
@@ -163,7 +177,7 @@ fn curve(d: &Document, s: ItemId, id: u32) -> solid_engine::Curve {
 
 #[test]
 fn a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     // A slot 40 between centres and 10 wide, its length and radius dimensioned.
     let (mut d, s) = new_sketch();
     let slot = d.sketch_slot(s, [-20., 3.], [20., 3.], 10.).unwrap();
@@ -235,15 +249,10 @@ fn turned(points: &[[f64; 2]]) -> Outline {
 fn revolve(outline: Outline, angle: f64) -> solid_engine::Solid {
     solid_engine::Solid::Revolve { profile: solid_engine::Profile { outlines: vec![outline] }, plane: Plane::Xy, angle }
 }
-fn exact_solid(e: &mut MeshEngine, solid: &solid_engine::Solid, what: &str) -> f64 {
-    let mesh = e.build(solid).unwrap_or_else(|err| panic!("{what}: {err:?}"));
-    assert!(mesh.exact, "{what}: about {} ({:?})", mesh.volume, mesh.approximation_reason());
-    mesh.volume
-}
 
 #[test]
 fn the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     let mut d = open("knob-revolve-approx.solid");
     let knob = named(&d, "Revolve 1");
     // By hand: a neck R12.5 x 6 under a head R20 x 18.
@@ -266,7 +275,7 @@ fn the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis
 
 #[test]
 fn turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     // A residue such as a solver leaves (the tester's knob had 2e-9), on either side.
     for hair in [0., 2e-9, -2e-9, 4e-7, -9e-7] {
         let cases: Vec<(&str, Outline, f64)> = vec![
@@ -285,18 +294,15 @@ fn turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it() {
                 // The corner's spandrel (1 - pi/4) 9 has its centroid 3 (10 - 3 pi) / (3 (4 - pi)) out of the corner.
                 PI * (225. * 10. + 100. * 20.) + 2. * PI * (10. + 3. * (10. - 3. * PI) / (3. * (4. - PI))) * (1. - PI / 4.) * 9.),
         ];
+        let mut batch = Vec::new();
+        let mut checks: Vec<(String, Option<f64>)> = Vec::new();
         for (what, outline, volume) in cases {
             for angle in [360., 180., 90.] {
                 let shape = what;
                 let what = format!("{what} {hair} {angle}");
-                // Known: half a pointed cone is built exactly, but the kernel's triangles leave a
-                // sliver of no area at its tip, so it stays "about" and says why.
-                if shape == "a cone's tip" && angle == 180. {
-                    let mesh = e.build(&revolve(outline.clone(), angle)).unwrap();
-                    assert!(!mesh.exact && mesh.approximation_reason() == Some("the exact surface failed its triangle check"), "{what}");
-                    continue;
-                }
-                near(exact_solid(&mut e, &revolve(outline.clone(), angle), &what), volume * angle / 360., &what);
+                let expected = if shape == "a cone's tip" && angle == 180. { None } else { Some(volume * angle / 360.) };
+                batch.push((what.clone(), revolve(outline.clone(), angle)));
+                checks.push((what, expected));
             }
         }
         // About a centreline 7 to the left of the profile, which lies on it.
@@ -304,16 +310,29 @@ fn turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it() {
             profile: solid_engine::Profile { outlines: vec![turned(&[[-7. + hair, 0.], [3., 0.], [3., 20.], [-7. - hair, 20.]])] },
             plane: Plane::Xy, axis: [[-7., -5.], [-7., 30.]], angle: 360.,
         };
-        near(exact_solid(&mut e, &about, "about a centreline"), PI * 100. * 20., "about a centreline");
+        batch.push((format!("about a centreline {hair}"), about));
+        checks.push((format!("about a centreline {hair}"), Some(PI * 100. * 20.)));
+        for (res, (what, expected)) in e.build_batch(batch).into_iter().zip(checks) {
+            let mesh = res.unwrap_or_else(|err| panic!("{what}: {err:?}"));
+            match expected {
+                // Known: half a pointed cone is built exactly, but the kernel's triangles leave a
+                // sliver of no area at its tip, so it stays "about" and says why.
+                None => assert!(!mesh.exact && mesh.approximation_reason() == Some("the exact surface failed its triangle check"), "{what}"),
+                Some(volume) => {
+                    assert!(mesh.exact, "{what}: about {} ({:?})", mesh.volume, mesh.approximation_reason());
+                    near(mesh.volume, volume, &what);
+                }
+            }
+        }
     }
 }
 
 #[test]
 fn a_profile_that_crosses_its_axis_is_refused_in_words() {
-    let mut e = MeshEngine::new();
+    let mut e = FinalSession::new();
     for hair in [1e-5, 0.5] {
         let crossing = revolve(turned(&[[-hair, 0.], [10., 0.], [10., 20.], [-hair, 20.]]), 360.);
-        let err = e.build(&crossing).map(|m| m.exact).unwrap_err();
+        let err = e.build(crossing, &format!("crossing {hair}")).map(|m| m.exact).unwrap_err();
         assert!(err.message.contains("one side of the axis"), "{hair}: {}", err.message);
     }
 }
@@ -353,7 +372,7 @@ fn the_repaired_parts_export_to_step_and_read_back_to_the_same_volume() {
     step_round_trip("parts", vec![
         ("pillow 160", root(&wide, "Chamfer 1"), 215555.398),
         // The tester's steps by hand, each to three decimals: 222,167.668.
-        ("pillow boss 60", root(&tall, "Chamfer 1"), exact(&mut MeshEngine::new(), &tall, named(&tall, "Chamfer 1"), "boss 60").volume),
+        ("pillow boss 60", root(&tall, "Chamfer 1"), exact(&mut FinalSession::new(), &tall, named(&tall, "Chamfer 1"), "boss 60").volume),
         ("knob", knob.tagged_solid_of(turned).unwrap(), PI * (12.5 * 12.5 * 6. + 400. * 18.)),
         ("knob with its fillet and hole", knob.tagged_solid_of(hole).unwrap(),
             PI * (12.5 * 12.5 * 6. + 400. * 18.) - 2. * PI * centroid * spandrel - PI * 90.),

@@ -1,8 +1,10 @@
+#[path = "support/display_final.rs"]
+mod display_final;
+use display_final::FinalSession;
 #[path = "support/temp_place.rs"]
 mod temp_place;
 #[path = "support/child.rs"]
 mod support;
-use solid_engine::{Engine, MeshEngine};
 use solid_model::{Document, ShapeKind};
 use std::{fs, path::Path};
 
@@ -124,36 +126,41 @@ fn historical_kinds(version: usize) -> Document {
 }
 
 fn name_edge(doc: &mut Document, id: u64) {
-    let mesh = MeshEngine::new()
-        .build(&doc.tagged_solid_of(id).unwrap())
-        .unwrap();
+    let mesh = display_final::final_solid(
+        doc.tagged_solid_of(id).unwrap(),
+        &format!("name_edge item {id}"),
+    )
+    .unwrap();
     let p = mesh.edge_info[0].middle;
     let finish = doc.fillet(id, 1., vec![p]).unwrap();
     doc.set_pick_names(finish, vec![Some(mesh.edge_name(0).unwrap())]);
 }
 
 fn bodies(doc: &Document) -> String {
-    let mut engine = MeshEngine::new();
-    doc.roots()
-        .iter()
-        .filter_map(|item| {
-            let solid = doc.solid_of(item.id)?;
-            let mut mesh = engine.build(&solid).unwrap();
-            for _ in 0..2 {
-                if mesh.approximation_reason() != Some("the exact build timed out") {
-                    break;
-                }
-                engine = MeshEngine::new();
-                mesh = engine.build(&solid).unwrap();
-            }
-            assert_ne!(
-                mesh.approximation_reason(),
-                Some("the exact build timed out")
+    let mut ids = Vec::new();
+    let mut items = Vec::new();
+    for item in doc.roots() {
+        if let Some(solid) = doc.solid_of(item.id) {
+            ids.push(item.id);
+            items.push((format!("{} #{}", item.name, item.id), solid));
+        }
+    }
+    let mut session = FinalSession::new();
+    session
+        .build_batch(items)
+        .into_iter()
+        .zip(ids)
+        .map(|(result, id)| {
+            let mesh = result.unwrap();
+            assert!(
+                mesh.exact_given_up().is_none(),
+                "item {id}: {:?}",
+                mesh.approximation_reason()
             );
-            Some(format!(
+            format!(
                 "{} {} {:.5} {:.5} {:.5?} {:?} {:?}",
-                item.id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
-            ))
+                id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
+            )
         })
         .collect::<Vec<_>>()
         .join("\n")
