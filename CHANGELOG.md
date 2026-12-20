@@ -112,6 +112,24 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   rounding bound (`1e-12` of the summed tetrahedron magnitudes), the
   triangles cannot tell a changed body from an unchanged one; Solid does
   not refuse those rows and shows the triangle result as before.
+- On an approximate Fillet or Chamfer, a stock that straddles the origin
+  runs its Boolean where it sits while the same stock moved away from
+  the origin runs shifted to its near corner, so the mesh Boolean can
+  close in one frame and stay open in the other (for example, a 4 mm
+  Fillet on a 60 × 30 × 20 mm plate with a centred R4 slot is refused as
+  open at the origin and builds closed at (100000, 100000, 100000); 12
+  of 472 tested cells, none showing a wrong body). Tracked as `oneframe1`.
+- An approximate finish cutter is still constructed in world coordinates
+  before the stock-frame shift, so a microscopic finish far from the
+  origin can lose its last digits and fail to cut (for example, a
+  0.0000001 mm Fillet on a 40 mm hexagonal prism builds at the origin
+  and fails as unchanged at (100000, 100000, 100000); 2 of 472 tested
+  cells).
+- Properties' allowance for an approximate Fillet or Chamfer is still
+  summed about the world's origin, so far from the origin the written
+  figure is coarser than at the origin (for example, a 0.01 mm Fillet on
+  a 20 mm box reads “about 7999.99957 mm3” at the origin and “about
+  8000 mm3” at (100000, 100000, 100000)). Tracked as `spreadplace1`.
 
 **The December 10 platform update**
 
