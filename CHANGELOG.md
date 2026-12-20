@@ -249,10 +249,13 @@ Size is 10124.649 mm³.
   the Chamfer removed: the Loft of the saved-part passage above reads "about
   10900 mm3", to the hundred, where the exact build before this version read
   10873.374. Where the chamfer does not fit or the kernel cannot build on that
-  surface kind, the build is the triangle route's alone, as on `main`: the body
-  is shown "about" with the kernel's sentence, and on a run round a Fillet it can
-  leave edges of the run uncut (a 3 mm Chamfer picked on the side edge of that
-  Loft cuts the side edge, part of the Fillet's arc and not the bottom edge). On a Loft the kernel does not build (one of three sections, for
+  surface kind, the build is the triangle route's alone, as on `main`: where it
+  makes a closed body the Chamfer changed, that body is shown "about" with the
+  kernel's sentence, and on a run round a Fillet it can leave edges of the run
+  uncut (a 3 mm Chamfer picked on the side edge of that Loft cuts the side edge,
+  part of the Fillet's arc and not the bottom edge); where it does not, the
+  Chamfer fails with the kernel's sentence (a 1.5 mm Chamfer on the top edge of
+  a 20 mm cube after a 1 mm Fillet on the edge beside it). On a Loft the kernel does not build (one of three sections, for
   example), the triangle route's own Fillet on a leaning wall ends in the plane
   of the bottom edge, so there is no run round its arc to follow: a Chamfer
   picked on the side edge cuts that edge and part of the arc and leaves the

@@ -1217,23 +1217,33 @@ fn fillet_tangent_chain_chamfer_under_at_and_over_radius_through_engine() {
                 size: s,
                 edges: vec![[20.0, 10.0, 20.0]],
             };
-            let built = eng.build_within(&ch, hang()).unwrap_or_else(|e| panic!("R={r} S={s}: {e}"));
+            let result = eng.build_within(&ch, hang());
+            // Over R, and at R = 2 S = 2, `main` refuses outright: the triangle finish is shown
+            // only when it is a closed, changed body (Law A1, N-526), and here it is not, so the
+            // refusal is the build's answer. An "about" body carrying the same words is allowed
+            // too, should the triangle route come to build it.
+            let refusal = |what: &str| match &result {
+                Ok(built) => {
+                    assert!(!built.exact, "R={r} S={s} ({what}): must not be exact");
+                    built.approximation_reason().unwrap_or("").to_string()
+                }
+                Err(e) => e.message.clone(),
+            };
             if s > r {
-                assert!(!built.exact, "R={r} S={s} (over R): must not be exact");
-                let reason = built.approximation_reason().unwrap_or("");
+                let reason = refusal("over R");
                 assert!(
                     reason.contains("does not fit"),
                     "R={r} S={s} (over R): expected fit refusal, got {reason:?}"
                 );
             } else if (r - 2.0).abs() < 1e-9 && (s - 2.0).abs() < 1e-9 {
                 // On main, R=2 S=2 passes ops::chamfer and fails the engine's triangle check.
-                assert!(!built.exact, "R=2 S=2 matches main triangle check fallback");
-                let reason = built.approximation_reason().unwrap_or("");
+                let reason = refusal("R = 2 S = 2");
                 assert!(
                     !reason.contains(RAIL_SIZE_REASON) && !reason.contains(CURVED_FACE_REASON),
                     "R=2 S=2 must not be refused by chamfer rail measure, got {reason:?}"
                 );
             } else {
+                let built = result.unwrap_or_else(|e| panic!("R={r} S={s}: {e}"));
                 let hand = v_fil - s * s * (20.0 - r) - 0.25 * pi * (r * s * s - s * s * s / 3.0);
                 assert!(
                     built.exact,
