@@ -291,6 +291,12 @@ pub(crate) fn check_spans(
 
 pub(super) mod verify;
 
+/// The volume and area a body built by [`Construction::Direct`] can be off by for where its
+/// corners stand (`direct::placement`).
+pub(super) fn placement_spread(body: &TriMesh) -> [f64; 2] {
+    direct::placement(body)
+}
+
 pub(super) enum Construction {
     Direct(NodeId),
     Difference(NodeId),
@@ -314,6 +320,11 @@ pub(super) fn exact_shell(
     let planar = supported
         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
     if supported {
+        // Far enough out, the doubles at the body's place are coarser than the wall: an L
+        // 5e14 mm out with a 0.05 mm wall came back with 36 per cent of its area missing.
+        if !direct::resolved(mesh, t) {
+            return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
+        }
         if let Some(mut body) = direct::build(mesh, t, open, stop) {
             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
             return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
