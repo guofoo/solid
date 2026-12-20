@@ -129,7 +129,7 @@ impl MeasureReadout {
 enum FailureNote<'a> {
     CheckingHistory,
     CheckingInput(&'a str),
-    Waiting { item: &'a str, input: &'a str, error: &'a BuildError },
+    Waiting { item: &'a str, input: &'a str, error: Option<&'a BuildError> },
     Reported(&'a BuildError),
 }
 
@@ -138,7 +138,7 @@ impl FailureNote<'_> {
         match self {
             Self::CheckingHistory => BuildError::new("Checking feature history"),
             Self::CheckingInput(item) => BuildError::new(format!("Checking the input to {item}")),
-            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, Some(error)),
+            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, error),
             Self::Reported(error) => error.clone(),
         }
     }
@@ -335,12 +335,18 @@ impl State {
         let Some((revision, document, roots)) = &self.history.request else { return false };
         if *revision != self.root_builds.revision || *document != self.doc.revision()
             || self.history.row(id).is_some() || self.failed_input(id).is_none() { return false; }
-        let mut next = Some(id);
-        while let Some(item) = next {
-            if roots.contains(&item) && !self.history.parts.contains_key(&item) { return true; }
-            next = self.doc.parent_of(item);
-        }
-        false
+        let pending = |id| {
+            let mut next = Some(id);
+            while let Some(item) = next {
+                if roots.contains(&item) && !self.history.parts.contains_key(&item) { return true; }
+                next = self.doc.parent_of(item);
+            }
+            false
+        };
+        if pending(id) { return true; }
+        // A free sketch or plane has no owning part. Ask the same support walk
+        // (including planes and walked-up edges) only about outstanding requests.
+        self.doc.failed_support_in(id, &self.rolled_rows(), |_| None, |_| false, pending).is_some()
     }
 
     pub(super) fn build_failure(&self, id: ItemId) -> Option<BuildError> {
@@ -356,9 +362,12 @@ impl State {
             return Some(FailureNote::CheckingInput(&item.name));
         }
         if let Some(cause) = self.failed_input(id) {
-            return Some(FailureNote::Waiting {
-                item: &item.name, input: &cause.name, error: &self.failures[&cause.id],
-            });
+            // A repair preview can replace the display error with another row's.
+            let error = match self.history.row(cause.id) {
+                Some(row) => row.failure.as_ref(),
+                None => self.failures.get(&cause.id),
+            };
+            return Some(FailureNote::Waiting { item: &item.name, input: &cause.name, error });
         }
         Some(FailureNote::Reported(own))
     }
