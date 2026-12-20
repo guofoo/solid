@@ -1,0 +1,134 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid" test) generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 22.92s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 3 tests
+R4	form	exit	refused	entry before	status	focus after the refusal	form applied	field reads	Cmd+Z back in the field	written	written as by hand	law (e)
+R5C	form	closed by	typed first	refused	status at the refusal	status at the close	the field reads, opened again	Cmd+Z back in the field	law (e)
+R5U	form refused	other field	it shows	its visit	refused	status	Cmd+Z back in the other field	written	wanted	law (a)
+[bar-longest] 90 chars, 1 lines at 1320: Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+[bar-longest] 92 chars, 1 lines at 1320: Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+[bar-longest] 120 chars, 1 lines at 1320: Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 121 chars, 1 lines at 1320: Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.
+R5C	ConflictName	[cancel_conflict]	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-0/copy.solid"	""	Enter a new filename or a full path	Save cancelled	""	""	holds
+R5U	PatternCount	PatternSpacing	""	"90" typed and taken back: ""	"1"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	"90"	count 3 spacing 90	count 3 spacing 70	broken
+R5C	RowCount	[copy_cancel]	"3"	"1"	Enter counts that give between 2 and 200 instances, including the original.	Sketch Row cancelled	"2"	"2"	holds
+R4	FilletRadius	Return	"-1"	"2"	Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	nowhere	false	"-1"	"2"	radius 2	true	holds
+R5U	PatternSpacing	PatternCount	"3"	"1" typed and taken back: "3"	"abc"	"abc" is not a number. Pick a direction edge, or press Return or Apply to use the default direction.	"13"	count 13 spacing 90	count 3 spacing 90	broken
+R5C	RowSpacing	[copy_cancel]	"12"	"abc"	Enter a length for Spacing	Sketch Row cancelled	"10"	"10"	holds
+R5U	RowCount	RowSpacing	"10"	"1" typed and taken back: "10"	"1"	Enter counts that give between 2 and 200 instances, including the original.	"101"	points (116.000, 10.000) (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5C	RowDirection	[copy_cancel]	"Y"	"Q"	Enter X, Y or Line for the row direction	Sketch Row cancelled	"X"	"X"	holds
+[bar-longest] 165 chars, 2 lines at 1320: Entry not applied. Kept X. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-12/case.solid. Sketch Row is still open and is not in the file.
+R5U	RowCount	RowDirection	"X"	"Y" typed and taken back: "X"	"1"	Enter counts that give between 2 and 200 instances, including the original.	"XY"	points (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R4	FilletRadius	Return	"abc"	"2"	"abc" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	nowhere	false	"abc"	"2"	radius 2	true	holds
+R5C	RowSecondCount	[copy_cancel]	"3"	"1"	Enter a Second Count of at least 2, or turn off Second direction.	Sketch Row cancelled	"2"	"2"	holds
+R5U	RowSpacing	RowCount	"2"	"1" typed and taken back: "2"	"abc"	Enter a length for Spacing	"21"	points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5C	RowSecondSpacing	[copy_cancel]	"12"	"oops"	Enter a length for Second Spacing.	Sketch Row cancelled	"10"	"10"	holds
+R4	FilletRadius	Button(feature_pick_apply)	"-1"	"2"	Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	elsewhere	false	"-1"	"2"	radius 2	true	holds
+R5U	RowSpacing	RowDirection	"X"	"Y" typed and taken back: "X"	"abc"	Enter a length for Spacing	"XY"	points (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5U	RowDirection	RowCount	"2"	"1" typed and taken back: "2"	"Q"	Enter X, Y or Line for the row direction	"21"	points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5U	RowDirection	RowSpacing	"10"	"1" typed and taken back: "10"	"Q"	Enter X, Y or Line for the row direction	"101"	points (116.000, 10.000) (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R4	FilletRadius	Button(feature_pick_apply)	"abc"	"2"	"abc" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	elsewhere	false	"abc"	"2"	radius 2	true	holds
+R4	PatternCount	Return	"1"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	nowhere	false	"1"	"3"	count 3 spacing 70	true	holds
+R5U	RowSecondCount	RowSecondSpacing	"10"	"1" typed and taken back: "10"	"1"	Enter a Second Count of at least 2, or turn off Second direction.	"101"	points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	broken
+R4	PatternCount	Return	"x"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	nowhere	false	"x"	"3"	count 3 spacing 70	true	holds
+R5U	RowSecondSpacing	RowSecondCount	"2"	"1" typed and taken back: "2"	"oops"	Enter a length for Second Spacing.	"21"	points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.000, 200.000) (15.000, 210.000) (15.000, 30.000) (15.000, 40.000) (15.000, 50.000) (15.000, 60.000) (15.000, 70.000) (15.000, 80.000) (15.000, 90.000) (25.000, 10.000) (25.000, 100.000) (25.000, 110.000) (25.000, 120.000) (25.000, 130.000) (25.000, 140.000) (25.000, 150.000) (25.000, 160.000) (25.000, 170.000) (25.000, 180.000) (25.000, 190.000) (25.000, 20.000) (25.000, 200.000) (25.000, 210.000) (25.000, 30.000) (25.000, 40.000) (25.000, 50.000) (25.000, 60.000) (25.000, 70.000) (25.000, 80.000) (25.000, 90.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	broken
+LAW-U-A other fields: 10 cells, 10 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history' (315695935) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/exits.rs:188:5:
+[
+    "PatternCount | PatternSpacing | \"\" | \"90\" typed and taken back: \"\" | \"1\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | \"90\" | count 3 spacing 90 | count 3 spacing 70 | broken",
+    "PatternSpacing | PatternCount | \"3\" | \"1\" typed and taken back: \"3\" | \"abc\" | \"abc\" is not a number. Pick a direction edge, or press Return or Apply to use the default direction. | \"13\" | count 13 spacing 90 | count 3 spacing 90 | broken",
+    "RowCount | RowSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"1\" | Enter counts that give between 2 and 200 instances, including the original. | \"101\" | points (116.000, 10.000) (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowCount | RowDirection | \"X\" | \"Y\" typed and taken back: \"X\" | \"1\" | Enter counts that give between 2 and 200 instances, including the original. | \"XY\" | points (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSpacing | RowCount | \"2\" | \"1\" typed and taken back: \"2\" | \"abc\" | Enter a length for Spacing | \"21\" | points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSpacing | RowDirection | \"X\" | \"Y\" typed and taken back: \"X\" | \"abc\" | Enter a length for Spacing | \"XY\" | points (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowDirection | RowCount | \"2\" | \"1\" typed and taken back: \"2\" | \"Q\" | Enter X, Y or Line for the row direction | \"21\" | points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowDirection | RowSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"Q\" | Enter X, Y or Line for the row direction | \"101\" | points (116.000, 10.000) (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSecondCount | RowSecondSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"1\" | Enter a Second Count of at least 2, or turn off Second direction. | \"101\" | points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | broken",
+    "RowSecondSpacing | RowSecondCount | \"2\" | \"1\" typed and taken back: \"2\" | \"oops\" | Enter a length for Second Spacing. | \"21\" | points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.000, 200.000) (15.000, 210.000) (15.000, 30.000) (15.000, 40.000) (15.000, 50.000) (15.000, 60.000) (15.000, 70.000) (15.000, 80.000) (15.000, 90.000) (25.000, 10.000) (25.000, 100.000) (25.000, 110.000) (25.000, 120.000) (25.000, 130.000) (25.000, 140.000) (25.000, 150.000) (25.000, 160.000) (25.000, 170.000) (25.000, 180.000) (25.000, 190.000) (25.000, 20.000) (25.000, 200.000) (25.000, 210.000) (25.000, 30.000) (25.000, 40.000) (25.000, 50.000) (25.000, 60.000) (25.000, 70.000) (25.000, 80.000) (25.000, 90.000) | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | broken",
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... FAILED
+R4	PatternCount	Button(feature_pick_apply)	"1"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"1"	"3"	count 3 spacing 70	true	holds
+R4	PatternCount	Button(feature_pick_apply)	"x"	"3"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"x"	"3"	count 3 spacing 70	true	holds
+R4	PatternSpacing	Button(feature_pick_apply)	"abc"	"90"	"abc" is not a number. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"abc"	"90"	count 3 spacing 90	true	holds
+R4	PatternSpacing	Button(feature_pick_apply)	"0"	"90"	Enter nonzero spacing of at least 0.000001 mm. Pick a direction edge, or press Return or Apply to use the default direction.	elsewhere	false	"0"	"90"	count 3 spacing 90	true	holds
+R4	SketchSize	Return	"Q"	"7"	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45	nowhere	false	"Q"	"7"	points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883)	true	holds
+R4	ConflictName	Return	""	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-31/copy.solid"	Enter a new filename or a full path	nowhere	false	""	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-31/copy.solid"	copy true copy.solid1 false	true	holds
+R4	ConflictName	Return	"taken.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-32/copy.solid"	taken.solid already exists. Choose its full name to replace it.	nowhere	false	"taken.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-32/copy.solid"	copy true copy.solid1 false	true	holds
+R4	ConflictName	Button(save_copy)	""	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-33/copy.solid"	Enter a new filename or a full path	elsewhere	false	""	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-33/copy.solid"	copy true copy.solid1 false	true	holds
+R4	ConflictName	Button(save_copy)	"taken.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-34/copy.solid"	taken.solid already exists. Choose its full name to replace it.	elsewhere	false	"taken.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-41627-34/copy.solid"	copy true copy.solid1 false	true	holds
+R4	RowCount	Button(copy_apply)	"1"	"2"	Enter counts that give between 2 and 200 instances, including the original.	elsewhere	false	"1"	"2"	points (15.000, 10.000) (25.000, 10.000)	true	holds
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+R4	RowCount	Button(copy_apply)	"x"	"2"	Count must be a whole number from 2 to 200	elsewhere	false	"x"	"2"	points (15.000, 10.000) (25.000, 10.000)	true	holds
+R4	RowSpacing	Button(copy_apply)	"abc"	"10"	Enter a length for Spacing	elsewhere	false	"abc"	"10"	points (15.000, 10.000) (25.000, 10.000)	true	holds
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 499 chars, 4 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+R5C	GateRow	[copy_cancel]	"3"	"2"	Checking support edges: the sketch can be changed when they are checked	Sketch Row cancelled	"2"	"2"	holds
+R4	RowSpacing	Button(copy_apply)	"0"	"10"	Enter a spacing of at least 0.000001 mm for the row: a smaller one puts the copies on the original.	elsewhere	false	"0"	"10"	points (15.000, 10.000) (25.000, 10.000)	true	holds
+R4	RowDirection	Button(copy_apply)	"Q"	"X"	Enter X, Y or Line for the row direction	elsewhere	false	"Q"	"X"	points (15.000, 10.000) (25.000, 10.000)	true	holds
+R4	RowDirection	Return	"Q"	"X"	Enter X, Y or Line for the row direction	nowhere	false	"Q"	"X"	points (15.000, 10.000) (25.000, 10.000)	true	holds
+R4	RowSecondCount	Button(copy_apply)	"1"	"2"	Enter a Second Count of at least 2, or turn off Second direction.	elsewhere	false	"1"	"2"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	holds
+R4	RowSecondCount	Button(copy_apply)	"x"	"2"	Enter a whole number for Count.	elsewhere	false	"x"	"2"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	holds
+R4	RowSecondSpacing	Button(copy_apply)	"oops"	"10"	Enter a length for Second Spacing.	elsewhere	false	"oops"	"10"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	holds
+R4	RowSecondSpacing	Return	"oops"	"10"	Enter a length for Second Spacing.	nowhere	false	"oops"	"10"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	true	holds
+R5C	GateRowPicking	[copy_cancel]	"3"	"2"	Checking support edges: the sketch can be changed when they are checked	Sketch command cancelled	"2"	"2"	holds
+R5C	GateRing	[copy_cancel]	"6"	"4"	Checking support edges: the sketch can be changed when they are checked	Sketch Ring cancelled	"4"	"4"	holds
+LAW-U-E closings: 9 cells, 0 broken
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it ... ok
+R4	GateRow	Button(copy_apply)	"3"	"2"	Checking support edges: the sketch can be changed when they are checked	elsewhere	false	"3"	"2"	new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000)	true	holds
+R4	GateRowPicking	Button(copy_apply)	"3"	"2"	Checking support edges: the sketch can be changed when they are checked	elsewhere	false	"3"	"3"	new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000)	true	broken
+R4	GateRing	Button(copy_apply)	"6"	"4"	Checking support edges: the sketch can be changed when they are checked	elsewhere	false	"6"	"4"	new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000) (0.000, 0.000) (22.500, -6.000) (22.500, 6.000) (35.000, 40.000) (5.000, 20.000)	true	holds
+R4	GateRing	Return	"6"	"4"	Checking support edges: the sketch can be changed when they are checked	nowhere	false	"6"	"4"	new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000) (0.000, 0.000) (22.500, -6.000) (22.500, 6.000) (35.000, 40.000) (5.000, 20.000)	true	holds
+R4	GateSize	Return	"9"	"7"	Checking support edges: the sketch can be changed when they are checked	nowhere	false	"9"	"7"	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)	true	holds
+R4	FilletPicked	Click	"abc"	"8"	Enter a positive fillet radius in Size. Pick a corner to round it. Enter a Radius to change the size.	nowhere	false	"abc"	"8"	arcs [8.000] circles []	true	holds
+R4	FilletPicked	Click	"80"	"8"	The fillet radius is too large for the adjoining lines. Pick a corner to round it. Enter a Radius to change the size.	nowhere	false	"80"	"8"	arcs [8.000] circles []	true	holds
+R4	FilletSelected	Button(sketch_fillet)	"abc"	"8"	Enter a positive fillet radius in Size	elsewhere	false	"abc"	"8"	arcs [8.000] circles []	true	holds
+R4	FilletSelected	Button(sketch_fillet)	"80"	"8"	The fillet radius is too large for the adjoining lines.	elsewhere	false	"80"	"8"	arcs [8.000] circles []	true	holds
+R4	OffsetPicked	Click	"abc"	"3"	Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return. Enter the signed distance in Size and press Return to offset the chain.	nowhere	false	"abc"	"3"	arcs [] circles [4.000 7.000]	true	holds
+R4	OffsetPicked	Click	"0"	"3"	Enter a finite, nonzero offset distance. Enter the signed distance in Size and press Return to offset the chain.	nowhere	false	"0"	"3"	arcs [] circles [4.000 7.000]	true	holds
+R4	OffsetSelected	Button(sketch_offset)	"abc"	"3"	Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return	elsewhere	false	"abc"	"3"	arcs [] circles [4.000 7.000]	true	holds
+R4	OffsetSelected	Button(sketch_offset)	"0"	"3"	Enter a finite, nonzero offset distance.	elsewhere	false	"0"	"3"	arcs [] circles [4.000 7.000]	true	holds
+LAW-U-E refusals: 38 cells, 1 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit' (315695937) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:842:5:
+[
+    "GateRowPicking | Button(copy_apply) | \"3\" | \"2\" | Checking support edges: the sketch can be changed when they are checked | elsewhere | false | \"3\" | \"3\" | new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000) | true | broken",
+]
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history
+    refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 11.01s
+
+error: test failed, to rerun pass `-p solid --bin solid`

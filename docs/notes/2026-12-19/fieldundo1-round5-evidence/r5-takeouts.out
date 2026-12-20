@@ -1,0 +1,81 @@
+== T1 the gate answers nothing: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 0 broken
+  LAW-U-E refusals: 38 cells, 5 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit' (315666524) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:842:5:
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 10.12s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "GateRow | Button(copy_apply) | \"3\" | \"2\" | Checking support edges: the sketch can be changed when they are checked | elsewhere | false | \"3\" | \"3\" | new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.0
+    "GateRowPicking | Button(copy_apply) | \"3\" | \"2\" | Checking support edges: the sketch can be changed when they are checked | elsewhere | false | \"3\" | \"3\" | new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.00
+    "GateRing | Button(copy_apply) | \"6\" | \"4\" | Checking support edges: the sketch can be changed when they are checked | elsewhere | false | \"6\" | \"6\" | new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000)
+    "GateRing | Return | \"6\" | \"4\" | Checking support edges: the sketch can be changed when they are checked | nowhere | false | \"6\" | \"6\" | new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000
+    "GateSize | Return | \"9\" | \"7\" | Checking support edges: the sketch can be changed when they are checked | nowhere | false | \"9\" | \"9\" | new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.
+== T2 no Closed in cancel_sketch_pattern: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 2 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it' (315669777) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/exits.rs:124:5:
+  LAW-U-E refusals: 38 cells, 0 broken
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 9.83s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "GateRow | [copy_cancel] | \"3\" | \"2\" | Checking support edges: the sketch can be changed when they are checked | Sketch Row cancelled | \"2\" | \"3\" | broken",
+    "GateRing | [copy_cancel] | \"6\" | \"4\" | Checking support edges: the sketch can be changed when they are checked | Sketch Ring cancelled | \"4\" | \"6\" | broken",
+== T3 no Closed in close_save_choices: exit 0; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 0 broken
+  LAW-U-E refusals: 38 cells, 0 broken
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 10.01s
+== T4 no Closed in cancel_sketch_picks: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 1 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it' (315675929) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/exits.rs:124:5:
+  LAW-U-E refusals: 38 cells, 0 broken
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 9.59s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "GateRowPicking | [copy_cancel] | \"3\" | \"2\" | Checking support edges: the sketch can be changed when they are checked | Sketch command cancelled | \"2\" | \"3\" | broken",
+== T5 apply_sketch_picks answers no refusal: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 0 broken
+  LAW-U-E refusals: 38 cells, 4 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit' (315679114) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:842:5:
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 10.33s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "FilletPicked | Click | \"abc\" | \"8\" | Enter a positive fillet radius in Size. Pick a corner to round it. Enter a Radius to change the size. | nowhere | false | \"abc\" | \"abc\" | arcs [8.000] circles [] | true | broken",
+    "FilletPicked | Click | \"80\" | \"8\" | The fillet radius is too large for the adjoining lines. Pick a corner to round it. Enter a Radius to change the size. | nowhere | false | \"80\" | \"80\" | arcs [8.000] circles [] | true | broken",
+    "OffsetPicked | Click | \"abc\" | \"3\" | Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return. Enter the signed distance in Size and press Return to offset the chain. | nowhere | false | \"abc\" | 
+    "OffsetPicked | Click | \"0\" | \"3\" | Enter a finite, nonzero offset distance. Enter the signed distance in Size and press Return to offset the chain. | nowhere | false | \"0\" | \"0\" | arcs [] circles [4.000 7.000] | true | broken",
+== T6 sketch_command answers no refusal: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 0 broken
+  LAW-U-E refusals: 38 cells, 4 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit' (315682737) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:842:5:
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 9.86s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "FilletSelected | Button(sketch_fillet) | \"abc\" | \"8\" | Enter a positive fillet radius in Size | elsewhere | false | \"abc\" | \"abc\" | arcs [8.000] circles [] | true | broken",
+    "FilletSelected | Button(sketch_fillet) | \"80\" | \"8\" | The fillet radius is too large for the adjoining lines. | elsewhere | false | \"80\" | \"80\" | arcs [8.000] circles [] | true | broken",
+    "OffsetSelected | Button(sketch_offset) | \"abc\" | \"3\" | Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return | elsewhere | false | \"abc\" | \"abc\" | arcs [] circles [4.000 7.000] | true | brok
+    "OffsetSelected | Button(sketch_offset) | \"0\" | \"3\" | Enter a finite, nonzero offset distance. | elsewhere | false | \"0\" | \"0\" | arcs [] circles [4.000 7.000] | true | broken",
+== T7 a refusal remembers every field of the form: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 10 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history' (315686147) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/exits.rs:188:5:
+  LAW-U-E closings: 9 cells, 0 broken
+  LAW-U-E refusals: 38 cells, 0 broken
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 10.95s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "PatternCount | PatternSpacing | \"\" | \"90\" typed and taken back: \"\" | \"1\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | \"90\" | count 3 spacing 90 | count 3 spacing 70 | b
+    "PatternSpacing | PatternCount | \"3\" | \"1\" typed and taken back: \"3\" | \"abc\" | \"abc\" is not a number. Pick a direction edge, or press Return or Apply to use the default direction. | \"13\" | count 13 spacing 90 | count 3 spacing 90 | broken",
+    "RowCount | RowSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"1\" | Enter counts that give between 2 and 200 instances, including the original. | \"101\" | points (116.000, 10.000) (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken
+    "RowCount | RowDirection | \"X\" | \"Y\" typed and taken back: \"X\" | \"1\" | Enter counts that give between 2 and 200 instances, including the original. | \"XY\" | points (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSpacing | RowCount | \"2\" | \"1\" typed and taken back: \"2\" | \"abc\" | Enter a length for Spacing | \"21\" | points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 1
+    "RowSpacing | RowDirection | \"X\" | \"Y\" typed and taken back: \"X\" | \"abc\" | Enter a length for Spacing | \"XY\" | points (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowDirection | RowCount | \"2\" | \"1\" typed and taken back: \"2\" | \"Q\" | Enter X, Y or Line for the row direction | \"21\" | points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.00
+    "RowDirection | RowSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"Q\" | Enter X, Y or Line for the row direction | \"101\" | points (116.000, 10.000) (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSecondCount | RowSecondSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"1\" | Enter a Second Count of at least 2, or turn off Second direction. | \"101\" | points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) | points (15.0
+    "RowSecondSpacing | RowSecondCount | \"2\" | \"1\" typed and taken back: \"2\" | \"oops\" | Enter a length for Second Spacing. | \"21\" | points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000,
+== T8 the gate gives picks to the size alone: exit 101; tree after: clean
+  LAW-U-A other fields: 10 cells, 0 broken
+  LAW-U-E closings: 9 cells, 0 broken
+  LAW-U-E refusals: 38 cells, 1 broken
+  thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit' (315689827) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld.rs:842:5:
+  test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1515 filtered out; finished in 10.43s
+  error: test failed, to rerun pass `-p solid --bin solid`
+    "GateRowPicking | Button(copy_apply) | \"3\" | \"2\" | Checking support edges: the sketch can be changed when they are checked | elsewhere | false | \"3\" | \"3\" | new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.00
