@@ -448,4 +448,8 @@ impl TreeMenu {
     pub(crate) fn edit_index(&self) -> usize {
         self.entries.iter().position(|entry| entry.0 == "Edit Sketch").expect("Edit Sketch on this row")
     }
+
+    pub(crate) fn entry_index(&self, name: &str) -> usize {
+        self.entries.iter().position(|entry| entry.0 == name).unwrap_or_else(|| panic!("{name} on this menu"))
+    }
 }

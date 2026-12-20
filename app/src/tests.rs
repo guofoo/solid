@@ -143,5 +143,6 @@ pub(crate) mod sources;
 pub(crate) use sources::code_alone;
 mod temp_places;
 mod demo_lines;
+mod focus_held;
 
 pub(crate) mod status;

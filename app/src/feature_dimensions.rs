@@ -3,7 +3,7 @@ use super::*;
 use solid_model::Kind;
 use solid_viewport::{math::apply, LabelLook, SceneLabel};
 
-const FIRST_LABEL: u64 = 1 << 60;
+pub(crate) const FIRST_LABEL: u64 = 1 << 60;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Driver {
