@@ -72,16 +72,21 @@ impl App {
             for (key, field, shown) in self.s.shown_fields.clone() {
                 let text = self.ui.text_input(cx, &[key]).text();
                 if !self.s.panel_text.edited(key) {
+                    // N-393, law A: Save takes the open ask's text, here its value as shown.
+                    if self.ask_owns(field) { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
                     continue;
                 }
                 let revision = self.s.doc.revision();
                 let exit = FieldExit::Blur(text);
-                if self.enter_field(cx, key, id, field, &exit) {
+                // N-393, law A: Save takes the open ask's text, and the ask ends.
+                let asking = self.ask_owns(field);
+                if self.enter_field(cx, key, id, field, &exit, dimensions::ask::WorkerExit::Independent) {
                     if self.s.end_face_target() == Some(id) {
                         entry.words.push("Click the flat face to extrude up to".into());
                     } else {
                         entry.solving = Some((revision, shown));
                     }
+                    if asking { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
                     break;
                 }
                 let draft = self.s.hole_draft;
@@ -94,6 +99,7 @@ impl App {
                 }
                 // Re-publish the rendered value, just as for an ordinary blur.
                 self.document_changed(cx);
+                if asking { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
                 break;
             }
         }

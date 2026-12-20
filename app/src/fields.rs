@@ -257,7 +257,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         Ok(value) => value,
         Err(error) => {
             let message = error.message(text);
-            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+            if let Field::Dimension(k) = field {
+                return dimensions::ask::receipt(doc, id, k, Some(&message));
+            }
+            return if matches!(field, Field::Point(..)) {
                 dimensions::with_state(doc, id, message)
             } else {
                 message
@@ -301,11 +304,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             #[cfg(test)]
             dimension_edit::EDITS.set(dimension_edit::EDITS.get() + 1);
             sketch_timing::dimension();
-            let message = match doc.sketch_set_dimension(id, k, value) {
-                Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
-                Err(reason) => reason,
-            };
-            dimensions::with_state(doc, id, message)
+            let refusal = doc.sketch_set_dimension(id, k, value).err();
+            dimensions::ask::receipt(doc, id, k, refusal.as_deref())
         }
         Field::Size(i) => {
             if i == 1 && doc.extrusion_settings(id).is_some() {

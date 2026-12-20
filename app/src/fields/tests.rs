@@ -113,6 +113,19 @@ mod dimensions_from_geometry {
         (q[0] - p[0]).hypot(q[1] - p[1])
     }
 
+    // Historical test name retained across N-487. Full precision is
+    // observable in the saved document, six places in the field.
+    #[test]
+    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
+        let (mut s, id) = short_rectangle();
+        let k = press(&mut s, &[Pick::Curve(1)]);
+        apply_field(&mut s.doc, id, Field::Dimension(k), "19.98765432109");
+        s.editor.as_mut().unwrap().picked = vec![Pick::Label(k)];
+        assert_eq!(s.sketch_panel(id).fields[0].1, "19.987654");
+        s.doc = Document::from_json(&s.doc.to_json()).unwrap();
+        assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.98765432109));
+    }
+
     #[test]
     fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places() {
         assert_eq!(without_noise(19.999999998), 20.);

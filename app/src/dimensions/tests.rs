@@ -1171,7 +1171,10 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
         app.handle_actions(cx, &actions);
     };
     send(&mut cx, &mut app, moved(40.));
-    cx.fingers.first_mouse_button = Some((button, window_id));
+    use makepad_widgets::makepad_platform::studio::{RemoteMouseDown, StudioToApp};
+    cx.dispatch_studio_msg(StudioToApp::MouseDown(RemoteMouseDown {
+        x: at(40.).x, y: at(40.).y, time: 40., button_raw_bits: button.bits(), ..Default::default()
+    }), window_id, DVec2::default());
     send(&mut cx, &mut app, Event::MouseDown(MouseDownEvent { abs: at(40.), button, window_id, modifiers,
         time: 40., handled: Default::default() }));
     for y in [41., 43., 46., 49., 50.] { send(&mut cx, &mut app, moved(y)); }

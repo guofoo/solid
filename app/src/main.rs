@@ -76,6 +76,7 @@ mod fields;
 mod panel_text;
 mod dimension_edit;
 mod edit_gate;
+mod ask_input;
 mod editor_entry;
 mod deferred_input;
 mod refresh;
@@ -135,6 +136,9 @@ pub struct App {
     /// The mouse buttons down, as the window saw their presses and releases: while any is,
     /// the toolbars keep their rows (`App::hold_toolbar_rows`).
     #[rust] buttons_down: MouseButton,
+    #[rust] presses: ask_input::Presses,
+    #[cfg(test)]
+    #[rust] window_releases: usize,
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
     #[rust] status_said: (String, Option<refresh::StatusPieces>),
     /// Finish's whole readout survives a shorter display and a face query's answer.
@@ -150,6 +154,14 @@ pub struct App {
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
     dimension_value_focus: bool,
+    /// N-357: the dimension asking for its value, and what a click elsewhere took from it.
+    #[rust]
+    ask: Option<dimensions::ask::Ask>,
+    #[rust]
+    ask_said: Option<dimensions::ask::Said>,
+    /// What the first click of a gesture took from an ask, for the ask its double click opens.
+    #[rust]
+    ask_receipt: Option<String>,
     #[rust]
     replacements: Option<replacement::Mailbox>,
     #[rust]
@@ -252,6 +264,11 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         self.entry_press.observe(event);
+        let filtered = match self.filter_ask_input(cx, event) {
+            Ok(filtered) => filtered,
+            Err(()) => return,
+        };
+        let event = filtered.as_ref().unwrap_or(event);
         // Replies, focus changes and the release of the cancelling press
         // all belong to the same answer. Only new input retires it.
         if self.entry_end.is_some() && match event {
@@ -262,6 +279,9 @@ impl AppMain for App {
         } {
             self.clear_entry_end(cx);
         }
+        // N-393, law A: an ask whose dimension is gone, unselected or out of the edited sketch
+        // ends before anything typed can reach it, and again once the event has done its work.
+        self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
         self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| {
@@ -273,11 +293,14 @@ impl AppMain for App {
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
+        self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
     }
 }
 
 impl App {
     fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
+        #[cfg(test)]
+        if matches!(event, Event::MouseUp(_)) { self.window_releases += 1; }
         // A release can belong to the click that just finished the sketch.
         // A new press, including one that writes no status, ends its answer.
         if self.sketch_readout.is_some() || self.pending_sketch_hint.is_some() {
@@ -388,6 +411,8 @@ impl App {
                 self.dispatch_panel_event(cx, event);
                 return;
             }
+            // N-357: the keys of a dimension's ask, before the drawing's.
+            if self.ask_window_event(cx, event) { return; }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
                 return;
@@ -435,6 +460,7 @@ impl App {
                     && !self.request_window_close(cx) => request.accept_close.set(false),
             _ => {}
         }
+        if !matches!(event, Event::KeyDown(_)) && self.ask_window_event(cx, event) { return; }
         if let Event::TextInput(text) = event {
             if self.start_line_entry(cx, &text.input) { return; }
         }

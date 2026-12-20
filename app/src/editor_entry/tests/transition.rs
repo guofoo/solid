@@ -404,7 +404,10 @@ fn two_presses_in_the_document_view() {
             }
             draw(&mut app, &mut cx);
             let plate = (target == "label").then_some(6);
+            let edits = crate::dimension_edit::EDITS.get();
+            dimensions::ask::ENDS.with(|ends| ends.borrow_mut().clear());
             let first = click(&mut app, &mut cx, 1000., plate);
+            if target == "label" && change == "same" { assert!(app.ask().is_none()); }
             match change {
                 "answer" => {
                     request(&mut app, &mut cx, Toolbar, 6, 7);
@@ -439,12 +442,22 @@ fn two_presses_in_the_document_view() {
             let editor = app.s.editor.as_ref().map(|e| e.id);
             let rows = app.s.inputs().rows().to_vec();
             let picked = app.s.editor.as_ref().map(|e| e.picked.as_slice()).unwrap_or_default();
+            let ask_words;
             let expected = match (target, change) {
                 ("stock", "same") => "Box 1: click a dimension to edit it. Escape closes the dimensions",
                 ("stock", "key") => "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off",
                 ("stock", "back") => "Selected the top of Box 1",
                 ("stock", "moved") => "Selected the back of Box 1",
                 ("label", "moved") => "Length 2 = 100 mm (reference)",
+                ("label", "same") => {
+                    // N-463. A second opening would have ended the first ask.
+                    assert_eq!(app.ask(), Some(dimensions::ask::Ask { sketch: 6, label: 6 }));
+                    dimensions::ask::ENDS.with(|ends| assert!(ends.borrow().is_empty()));
+                    assert_eq!(crate::dimension_edit::EDITS.get(), edits);
+                    assert!(app.dimension_edit.is_none());
+                    ask_words = dimensions::ask_table::guide_length_ask();
+                    &ask_words
+                }
                 ("label", _) => "Length 1 = 12 mm",
                 ("line", "moved") => "2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length",
                 ("line", _) => "1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length",
