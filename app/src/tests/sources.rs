@@ -544,35 +544,140 @@ fn every_text_field_is_published_or_in_the_door_list() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Follow external module declarations, including paths back into a
+/// test directory. Neither a directory nor a filename proves test use.
+/// Unknown configurations count as possible production declarations.
+#[derive(Default)]
+struct ModuleUses(std::collections::HashMap<PathBuf, Vec<(PathBuf, bool)>>);
+
+impl ModuleUses {
+    fn read(&mut self, path: &Path, source: &str) {
+        let parent = path.parent().unwrap();
+        let mut dir = match path.file_stem().and_then(|s| s.to_str()) {
+            Some("main" | "lib" | "mod") => parent.to_owned(),
+            _ => path.with_extension(""),
+        };
+        // The two views have the same character positions. Find declarations
+        // outside literals, then read just the path attribute with strings.
+        let code = code_alone(source);
+        let raw = without_comments(source);
+        let mut offset = 0;
+        let mut depth = 0usize;
+        let mut inline = Vec::new();
+        for part in code.split_inclusive([';', '{', '}']) {
+            let start = offset;
+            offset += part.chars().count();
+            if part.ends_with('}') {
+                if inline.last().is_some_and(|&(level, _)| level == depth) {
+                    inline.pop();
+                    dir.pop();
+                }
+                depth = depth.saturating_sub(1);
+                continue;
+            }
+            if part.ends_with('{') { depth += 1; }
+            if !part.contains("mod") { continue; }
+            let mut words = part.split(|c: char| !c.is_alphanumeric() && c != '_')
+                .filter(|word| !word.is_empty()).rev();
+            let Some(name) = words.next() else { continue };
+            if words.next() != Some("mod") { continue; }
+            let attributes: String = part.split_whitespace().collect();
+            let test = attributes.contains("#[cfg(test)]") || inline.last().is_some_and(|&(_, test)| test);
+            if part.ends_with('{') {
+                inline.push((depth, test));
+                dir.push(name);
+                continue;
+            }
+            let mut record = |target: PathBuf| {
+                let mut file = PathBuf::new();
+                for segment in target.components() {
+                    if segment == std::path::Component::ParentDir { file.pop(); }
+                    else { file.push(segment); }
+                }
+                self.0.entry(file).or_default().push((path.to_owned(), test));
+            };
+            if attributes.contains("#[path=") {
+                let declaration: String = raw.chars().skip(start).take(offset - start).collect();
+                let target = declaration.split_once("path").unwrap().1.split('"').nth(1).unwrap();
+                record(if inline.is_empty() { parent } else { &dir }.join(target));
+            } else {
+                record(dir.join(name).with_extension("rs"));
+                record(dir.join(name).join("mod.rs"));
+            }
+        }
+    }
+
+    fn tests(&self) -> std::collections::HashSet<PathBuf> {
+        let mut tests = std::collections::HashSet::new();
+        loop {
+            let before = tests.len();
+            for (file, uses) in &self.0 {
+                if uses.iter().all(|(parent, test)| *test || tests.contains(parent)) {
+                    tests.insert(file.clone());
+                }
+            }
+            if tests.len() == before { return tests; }
+        }
+    }
+}
+
+#[test]
+fn production_declarations_override_test_modules() {
+    let mut uses = ModuleUses::default();
+    uses.read(Path::new("main.rs"), r#"
+        #[cfg(test)] mod both;
+        #[cfg(not(test))]mod both;
+        #[cfg(test)] mod tests;
+        #[path = "tests/child.rs"]mod shipped;
+    "#);
+    uses.read(Path::new("tests.rs"), "mod child; mod private;");
+    let tests = uses.tests();
+    assert!(tests.contains(Path::new("tests/private.rs")));
+    assert!(!tests.contains(Path::new("both.rs")));
+    assert!(!tests.contains(Path::new("tests/child.rs")));
+}
+
+const FIELD_READERS: &[(&str, &str, &str)] = &[
+    ("app/src/commands/picking.rs", "feature_pick_actions", "routes Return and the buttons to apply_feature_pick_with_axis, which answers"),
+    ("app/src/commands/picking.rs", "feature_pick_answer", "returns the outcome for apply_feature_pick_with_axis, or defers before reading"),
+    ("app/src/sketch_copies/panel.rs", "second_direction", "a reading for pattern_fields_answer, whose caller apply_pattern_fields answers"),
+    ("app/src/sketch_copies/panel.rs", "pattern_fields_answer", "returns the answer that apply_pattern_fields gives"),
+    ("app/src/sketch_copies/panel.rs", "sketch_pattern_actions", "routes Apply and Return to apply_pattern_fields; the gate answers its own refusal"),
+    ("app/src/sketch_copies/panel.rs", "open_sketch_copy", "called by sketch_command_result or while opening a pattern. sketch_command answers for Size"),
+    ("app/src/sketch_copies/panel.rs", "sync_pattern_fields", "gives the row's fields the pattern's settings"),
+    ("app/src/edit_gate.rs", "key_input", "the gate asks whether a size is typed; refuse_unchecked_edit answers"),
+    ("app/src/sketch_ui.rs", "sketch_key", "Return from anywhere hands the size to size_returned, which answers"),
+    ("app/src/sketch_ui.rs", "size_action", "routes Return to size_returned, pick_exit or sketch_command. The gate answers before dispatch"),
+    ("app/src/sketch_ui.rs", "drawing_cue", "the cue shows what the size makes next; it applies nothing"),
+    ("app/src/sketch_ui.rs", "sketch_command_result", "returns the Size outcome for sketch_command, including when the command is waiting for a pick"),
+    ("app/src/field_choices.rs", "open_copy_directions", "the Direction menu reads the field to mark the shown choice"),
+    ("app/src/save_hand.rs", "sketch_omission", "Save asks whether the bar holds a size"),
+    ("app/src/commands.rs", "commit_fields", "the panel's door: Size's Return is the open ask's exit, taken as its Value field's (law B); the ask's end empties Size (end_ask)"),
+    ("app/src/dimensions/ask.rs", "open_ask", "the ask takes a standing Size as its draft (law B); its end empties Size, and set_text empties Size's history"),
+    ("app/src/dimensions/ask.rs", "ask_exit", "law B's one text: Size mirrors Value and Value mirrors Size by set_text, which empties the mirror's history; the exit is the panel door's"),
+    ("app/src/dimensions/ask.rs", "clear_size", "clears a nonempty Size at the end of the ask"),
+];
+
+fn named_reader(file: &str, function: &str) -> bool {
+    FIELD_READERS.iter().any(|&(path, name, _)| path == file && name == function)
+}
+
+#[test]
+fn a_reader_exemption_is_local_to_its_file() {
+    assert!(named_reader("app/src/dimensions/ask.rs", "clear_size"));
+    assert!(!named_reader("app/src/another.rs", "clear_size"));
+}
+
 /// Law U (e) and (b) in the fields of `panel_text::UNHELD` (N-457, fieldundo1 round 4): a form's exit
 /// answers for its fields' text through `answer_fields` (took, refused, nothing to change), so
 /// that a refused draft keeps its visit wherever the focus went. A new refusing exit must not be
 /// forgettable: every function of the app's code that reads the text of one of these fields
 /// (`.text()` or `.returned(` beside the field's id) answers in its body, or is named below with
-/// what it does instead. A new reader fails here until it answers or is named.
+/// what it does instead. This text check cannot follow an alias of a field id
+/// or prove every return path. For exits returning Answer, the compiler also
+/// requires an outcome at every early return, even for an aliased field.
 #[test]
 fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
-    const NAMED: &[(&str, &str)] = &[
-        ("feature_pick_actions", "routes Return and the buttons to apply_feature_pick_with_axis, which answers"),
-        ("second_direction", "a reading for pattern_fields_answer, whose caller apply_pattern_fields answers"),
-        ("pattern_fields_answer", "returns the answer that apply_pattern_fields gives"),
-        ("sketch_pattern_actions", "routes Apply and Return to apply_pattern_fields; the gate answers its own refusal"),
-        ("open_sketch_copy", "a copy with a size: sketch_command answers for it when it makes nothing"),
-        ("key_input", "the gate asks whether a size is typed; refuse_unchecked_edit answers"),
-        ("sketch_key", "Return from anywhere hands the size to size_returned, which answers"),
-        ("size_action", "routes the field's Return to size_returned, apply_sketch_picks or sketch_command, which answer"),
-        ("drawing_cue", "the cue shows what the size makes next; it applies nothing"),
-        ("viewport_actions", "a click on the drawing reads the size as its Return, through the drawing"),
-        ("open_copy_directions", "the Direction menu reads the field to mark the shown choice"),
-        ("sketch_omission", "Save asks whether the bar holds a size"),
-        ("enter_form", "Save gives a form back its last applied texts (set_text empties the history)"),
-        ("sync_pattern_fields", "gives the row's fields the pattern's settings"),
-        ("complete_sketch_pick", "asks whether Offset waits for a distance"),
-        ("commit_fields", "the panel's door: Size's Return is the open ask's exit, taken as its Value field's (law B); the ask's end empties Size (end_ask)"),
-        ("open_ask", "the ask takes a standing Size as its draft (law B); its end empties Size, and set_text empties Size's history"),
-        ("ask_exit", "law B's one text: Size mirrors Value and Value mirrors Size by set_text, which empties the mirror's history; the exit is the panel door's"),
-        ("clear_size", "the ask's end empties Size; set_text empties its history"),
-    ];
     let unheld = ["sketch_size", "feature_pick_value", "feature_pick_count", "conflict_name", "copy_count",
         "copy_spacing", "copy_direction", "copy_second_count", "copy_second_spacing"];
     // The door's list is these and the placement of an attached sketch, which no form applies
@@ -585,27 +690,14 @@ fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
     assert_eq!(listed, door, "the fields read here are the door's list but the placement");
     let mut readers = Vec::new();
     let files: Vec<_> = rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))).collect();
-    // A module declared for tests alone (`#[cfg(test)] mod name;`, as `dimensions::ask_table`
-    // and `dimensions::ask_ends`) is left out with every file under it.
-    let mut test_only = Vec::new();
+    let mut modules = ModuleUses::default();
     for path in &files {
-        let code = code_alone(&std::fs::read_to_string(path).unwrap());
-        let compact = code.split_whitespace().collect::<Vec<_>>().join(" ");
-        let stem = path.file_stem().unwrap().to_string_lossy().into_owned();
-        let dir = if ["main", "mod", "lib"].contains(&stem.as_str()) { path.parent().unwrap().to_path_buf() } else { path.with_extension("") };
-        for (at, attr) in compact.match_indices("#[cfg(test)] ") {
-            let mut rest = &compact[at + attr.len()..];
-            for vis in ["pub(crate) ", "pub(super) ", "pub "] { rest = rest.strip_prefix(vis).unwrap_or(rest); }
-            let Some(rest) = rest.strip_prefix("mod ") else { continue };
-            let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
-            if rest[name.len()..].starts_with(';') { test_only.push(dir.join(name)); }
-        }
+        modules.read(path, &std::fs::read_to_string(path).unwrap());
     }
+    let test_only = modules.tests();
     for path in files {
+        if test_only.contains(&path) { continue; }
         let relative = path.strip_prefix(root()).unwrap().to_string_lossy().into_owned();
-        let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        if relative.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
-        if test_only.iter().any(|m| path == m.with_extension("rs") || path.starts_with(m)) { continue; }
         let code = code_alone(&std::fs::read_to_string(&path).unwrap());
         let mut compact = code.split_whitespace().collect::<Vec<_>>().join(" ");
         // A test module written in the file is left out.
@@ -643,9 +735,9 @@ fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
             }
         }
     }
-    let unknown: Vec<_> = readers.iter().filter(|(_, f)| !NAMED.iter().any(|(n, _)| n == f)).collect();
+    let unknown: Vec<_> = readers.iter().filter(|(file, f)| !named_reader(file, f)).collect();
     assert!(unknown.is_empty(), "these read the text of a field outside the panel and neither answer through answer_fields nor are named: {unknown:?}");
-    let stale: Vec<_> = NAMED.iter().filter(|(n, _)| !readers.iter().any(|(_, f)| f == n)).collect();
+    let stale: Vec<_> = FIELD_READERS.iter().filter(|(p, n, _)| !readers.iter().any(|(file, f)| file == p && f == n)).collect();
     assert!(stale.is_empty(), "named here but no longer a reader that does not answer: {stale:?}");
 }
 
