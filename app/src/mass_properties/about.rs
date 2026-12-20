@@ -179,8 +179,8 @@ fn exact(d: &Document, id: ItemId) -> Arc<Mesh> {
 // On the flat Loft with a bottom +Z Fillet (R = 2), the side Chamfer pick expands
 // to a 3-edge tangent chain whose middle arc (where the Fillet cylinder meets the
 // tilted +X wall) swings in dihedral angle by 9.065 deg (90.861 to 99.926 deg).
-// Exact Chamfer refuses it in plain words (N-465, N-477, N-609) and falls back to
-// triangles.
+// Exact Chamfer refuses it in plain words (N-465, N-477, N-609), and the run is cut in
+// triangles on the kernel's own triangles of the filleted Loft (N-630).
 fn exact_refused(d: &Document, id: ItemId) -> Arc<Mesh> {
     let budget = Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap());
     let m = MeshEngine::new()
@@ -191,14 +191,14 @@ fn exact_refused(d: &Document, id: ItemId) -> Arc<Mesh> {
     m
 }
 
-// Known departure to be removed with `chamferchain1` (N-628): on the flat Loft
-// Pair/Trio cells the triangle route cuts the picked side edge's bevel plane
-// alone, carried down until it runs out on the Fillet, and leaves the tangent
-// chain's other two edges (the Fillet arc and the bottom +X edge) sharp. When
-// the triangle route follows tangent chains, this assertion fails on purpose so
-// `flat_pair_trio_picked_edge_only_hand` and the `chamfersize1` CHANGELOG note
-// are updated with it.
-fn assert_bottom_plus_x_edge_uncut(name: &str, m: &Mesh, k: f64) {
+// The triangle route alone (`MeshEngine::mesh_only`, and the window on a Loft the kernel
+// does not build, such as one of three sections) cuts the picked side edge's bevel plane
+// alone, carried down until it runs out on the Fillet, and leaves the tangent chain's other
+// two edges (the Fillet arc and the bottom +X edge) sharp: its Fillet on the leaning +X wall
+// ends in the plane x = 8 of the bottom +X edge, so there is no run round the arc to follow.
+// `main` builds these the same way. Where the kernel builds the stock, the window cuts the
+// whole run on the kernel's triangles instead (`assert_run_cut`, N-630).
+fn assert_triangle_route_leaves_bottom_plus_x_edge(name: &str, m: &Mesh, k: f64) {
     let tol = 1e-3 * k;
     let bottom_x = 8. * k;
     let mut max_x = f64::NEG_INFINITY;
@@ -225,7 +225,7 @@ fn assert_bottom_plus_x_edge_uncut(name: &str, m: &Mesh, k: f64) {
     }
     assert!(
         (max_x - bottom_x).abs() <= tol && has_back_corner && has_fillet_end && setback_vertices == 0,
-        "{name}: expected uncut bottom +X edge at x = {bottom_x} (max_x = {max_x}, back_corner = {has_back_corner}, fillet_end = {has_fillet_end}, setback_vertices = {setback_vertices}); update flat_pair_trio_picked_edge_only_hand and CHANGELOG when chamferchain1 lands"
+        "{name}: expected the triangle route to leave the bottom +X edge at x = {bottom_x} (max_x = {max_x}, back_corner = {has_back_corner}, fillet_end = {has_fillet_end}, setback_vertices = {setback_vertices}); update flat_pair_trio_picked_edge_only_hand and the CHANGELOG with it"
     );
 }
 
@@ -406,13 +406,13 @@ fn interpolated_lofts_and_exact_twins() {
                 let (d, id) = p.make(op, false, false, false, 2.);
                 let truth = if !round && matches!(op, Pair | Trio) {
                     let fallback = exact_refused(&d, id);
-                    // Picked side edge's bevel plane alone, carried down until it runs
-                    // out on the Fillet; the Fillet arc and bottom +X edge stay sharp
-                    // (`chamferchain1`, N-628).
-                    assert_bottom_plus_x_edge_uncut(&format!("{name}Fallback"), &fallback, k);
-                    let hand = flat_pair_trio_picked_edge_only_hand((op == Trio).then_some([0., 0.]), k);
+                    // The side pick's whole tangent run cut at Size along each face, on the
+                    // kernel's triangles (N-630).
+                    assert_run_cut(&format!("{name}Fallback"), &fallback, k);
+                    let hand = flat_pair_trio_whole_run_hand((op == Trio).then_some([0., 0.]), k);
                     check(&format!("{name}Fallback"), d, id, fallback, hand, &mut bad);
-                    hand
+                    // The three-section Loft below is built in triangles alone.
+                    flat_pair_trio_picked_edge_only_hand((op == Trio).then_some([0., 0.]), k, true)
                 } else {
                     let twin = exact(&d, id);
                     let expected = p.volume(op, twin.volume);
@@ -435,7 +435,7 @@ fn interpolated_lofts_and_exact_twins() {
                 let (d, id) = p.make(op, true, false, false, 2.);
                 let m = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap()).unwrap();
                 if !round && matches!(op, Pair | Trio) {
-                    assert_bottom_plus_x_edge_uncut(&name, &m, k);
+                    assert_triangle_route_leaves_bottom_plus_x_edge(&name, &m, k);
                 }
                 if op == Shell && !closed(&m) {
                     bad.push(format!("{name} open"));
@@ -445,6 +445,16 @@ fn interpolated_lofts_and_exact_twins() {
         }
     }
     verify(bad);
+}
+
+/// The run's removal is the figure `crates/model/tests/chamfer_runs.rs` works out its own
+/// way for the same Loft (its `Loft` with the Fillet on the bottom edge), at both its sizes.
+#[test]
+fn whole_run_removal_matches_the_chamfer_runs_table() {
+    for (d, figure) in [(1., 23.720488), (1.8, 76.216004)] {
+        let (removed, _, _) = flat_run_removed(d);
+        assert!((removed - figure).abs() < 1e-5, "{d}: {removed} vs {figure}");
+    }
 }
 
 #[test]
@@ -468,11 +478,10 @@ fn review_bq_saved_files() {
         let name = format!("B{op:?}");
         let truth = if matches!(op, Pair | Trio) {
             let fallback = exact_refused(&d, id);
-            // Picked side edge's bevel plane alone, carried down until it runs
-            // out on the Fillet; the Fillet arc and bottom +X edge stay sharp
-            // (`chamferchain1`, N-628).
-            assert_bottom_plus_x_edge_uncut(&format!("{name}Fallback"), &fallback, 1.);
-            let hand = flat_pair_trio_picked_edge_only_hand((op == Trio).then_some([3., 3.]), 1.);
+            // The side pick's whole tangent run cut at Size along each face, on the
+            // kernel's triangles (N-630).
+            assert_run_cut(&format!("{name}Fallback"), &fallback, 1.);
+            let hand = flat_pair_trio_whole_run_hand((op == Trio).then_some([3., 3.]), 1.);
             check(
                 &format!("{name}Fallback"),
                 Document::from_json(&json).unwrap(),
@@ -481,7 +490,8 @@ fn review_bq_saved_files() {
                 hand,
                 &mut bad,
             );
-            hand
+            // Built below by the triangle route alone (`MeshEngine::mesh_only`).
+            flat_pair_trio_picked_edge_only_hand((op == Trio).then_some([3., 3.]), 1., true)
         } else {
             let twin = exact(&d, id);
             let expected = p.volume(op, twin.volume);
@@ -511,7 +521,7 @@ fn review_bq_saved_files() {
         }
         let built = built.unwrap();
         if matches!(op, Pair | Trio) {
-            assert_bottom_plus_x_edge_uncut(&name, &built, 1.);
+            assert_triangle_route_leaves_bottom_plus_x_edge(&name, &built, 1.);
         }
         check(&name, d, id, built, truth, &mut bad);
     }
@@ -564,16 +574,18 @@ fn original_readings_without_finishes() {
     }
 }
 
-// Independent Simpson quadrature for the triangle fallback's body on the flat
-// Loft with bottom +Z Fillet (R = 2), side +X/+Z Chamfer (d = 1 along each wall),
-// and optional through-Hole (diameter 5 at `[cx, cz]`): the picked side edge's
-// bevel plane alone, carried down until it runs out on the Fillet, with the
-// tangent chain's other two edges (the Fillet arc and the bottom +X edge) left
-// sharp (`chamferchain1`, N-628). The hole stays clear of the ±X walls and the
-// side bevel; only the +Z wall / bottom Fillet clips the off-centre hole.
-// Parameterizing the Fillet by arc angle φ avoids the vertical-slope singularity
-// at y = 0.
-fn flat_pair_trio_picked_edge_only_hand(hole: Option<[f64; 2]>, k: f64) -> [f64; 9] {
+// Independent Simpson quadrature for the flat Loft with bottom +Z Fillet (R = 2) and
+// optional through-Hole (diameter 5 at `[cx, cz]`), with or without the side +X/+Z
+// Chamfer (d = 1 along each wall) as the triangle route builds it on its own triangles
+// (`MeshEngine::mesh_only`, and the window on a Loft the kernel does not build): the picked
+// side edge's bevel plane alone, carried down until it runs out on the Fillet, with the
+// tangent chain's other two edges (the Fillet arc and the bottom +X edge) left sharp. The
+// triangle route's Fillet on a leaning wall ends in the plane x = 8 of the bottom +X edge,
+// so the run round its arc is not there to follow (also on `main`). The hole stays clear of
+// the ±X walls and the side bevel; only the +Z wall / bottom Fillet clips the off-centre
+// hole. Parameterizing the Fillet by arc angle φ avoids the vertical-slope singularity at
+// y = 0.
+fn flat_pair_trio_picked_edge_only_hand(hole: Option<[f64; 2]>, k: f64, side_bevel: bool) -> [f64; 9] {
     let (a, b) = (7_f64 / 40., 3.5_f64 / 40.);
     let (u, w) = (a.hypot(1.), b.hypot(1.));
     let r = 2_f64;
@@ -581,7 +593,7 @@ fn flat_pair_trio_picked_edge_only_hand(hole: Option<[f64; 2]>, k: f64) -> [f64;
     let zc = 4. + b * yc - r * w;
     let phi_max = PI / 2. - b.atan();
     let y_tan = yc - r * phi_max.cos();
-    let sin_as = (1. - ((a * b) / (u * w)).powi(2)).sqrt();
+    let sin_as = if side_bevel { (1. - ((a * b) / (u * w)).powi(2)).sqrt() } else { 0. };
     let bevel_factor = (w * w + (a * w + b * u).powi(2) + u * u).sqrt() / u.hypot(w);
     let phi_ch = (1. - sin_as / r).asin() - b.atan();
     let y_exit = (5.5 - 4.) / b;
@@ -665,6 +677,169 @@ fn flat_pair_trio_picked_edge_only_hand(hole: Option<[f64; 2]>, k: f64) -> [f64;
     let area = a_lat + cap(0., zc) + cap(40., 7.5);
     let vk = v * k.powi(3);
     [30. * k, 40. * k, 15. * k, vk, vk / 1000., area * k * k, mx / v * k, my / v * k, mz / v * k]
+}
+
+type V3 = [f64; 3];
+fn add3(a: V3, b: V3) -> V3 { [a[0] + b[0], a[1] + b[1], a[2] + b[2]] }
+fn sub3(a: V3, b: V3) -> V3 { [a[0] - b[0], a[1] - b[1], a[2] - b[2]] }
+fn mul3(a: V3, s: f64) -> V3 { [a[0] * s, a[1] * s, a[2] * s] }
+fn dot3(a: V3, b: V3) -> f64 { a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
+fn cross3(a: V3, b: V3) -> V3 { [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]] }
+fn unit3(a: V3) -> V3 { mul3(a, 1. / dot3(a, a).sqrt()) }
+
+/// The run the side Chamfer runs on in the window (decision N-630): its pick expands to the
+/// tangent chain on the +X wall (x = 8 + 7y/40), the side +X/+Z edge, the bottom Fillet's
+/// arc and the bottom +X edge, in that order from the top. Each piece: its point at a
+/// parameter in [0, 1] and the normal of the face across the bevel from the +X wall.
+fn flat_run() -> Vec<Box<dyn Fn(f64) -> (V3, V3)>> {
+    let (a, b, r) = (7_f64 / 40., 3.5_f64 / 40., 2_f64);
+    let zc = 4. + b * r - r * b.hypot(1.);
+    let top_phi = 1f64.atan2(b);
+    let arc = move |t: f64| {
+        let phi = top_phi * (1. - t);
+        let y = r - r * phi.cos();
+        ([8. + a * y, y, zc + r * phi.sin()], [0., -phi.cos(), phi.sin()])
+    };
+    let tangent = arc(0.).0;
+    let (top, n_z) = ([15., 40., 7.5], unit3([0., -b, 1.]));
+    let (b0, b1) = ([8., 0., zc], [8., 0., -4.]);
+    vec![
+        Box::new(move |t| (add3(top, mul3(sub3(tangent, top), t)), n_z)),
+        Box::new(arc),
+        Box::new(move |t| (add3(b0, mul3(sub3(b1, b0), t)), [0., -1., 0.])),
+    ]
+}
+
+/// What the side Chamfer at Size `d` along each face, cut whole along [`flat_run`], removes
+/// from the flat Loft with its bottom Fillet: volume, first moment and the change of area.
+/// A section normal to the edge, between the edge and the two rails at `d` along each face
+/// (each face taken flat across the bevel, the Fillet by its tangent plane, as the triangle
+/// tool cuts it), sweeps dV = A (1 - kappa c . N) ds on the plane curve (kappa N its
+/// curvature vector, c the section's centroid from the edge); a strip at offsets u in [0, l]
+/// along a face sweeps (1 - kappa (t . N) u) ds. Where the run ends on a face that is not
+/// normal to it (the top, y = 40, and the -Z wall, z = -4 - 7y/80) each strip runs on to that
+/// face, and the end face loses the bevel's triangle there. Simpson's rule on 400 intervals
+/// a piece.
+fn flat_run_removed(d: f64) -> (f64, V3, f64) {
+    const N: usize = 400;
+    let face = unit3([1., -7. / 40., 0.]);
+    let run = flat_run();
+    let frame = |e: V3, n2: V3| {
+        let mut t1 = unit3(cross3(face, e));
+        if dot3(t1, n2) > 0. { t1 = mul3(t1, -1.); }
+        let mut t2 = unit3(cross3(n2, e));
+        if dot3(t2, face) > 0. { t2 = mul3(t2, -1.); }
+        (t1, t2)
+    };
+    let (mut volume, mut moment, mut area) = (0., [0.; 3], 0.);
+    for piece in &run {
+        let h = 1e-5;
+        for i in 0..=N {
+            let t = i as f64 / N as f64;
+            let w = if i == 0 || i == N { 1. } else if i % 2 == 1 { 4. } else { 2. } / (3. * N as f64);
+            let (tm, tp) = ((t - h).max(0.), (t + h).min(1.));
+            let (pm, pp, mid) = (piece(tm).0, piece(tp).0, piece((tm + tp) / 2.).0);
+            let d1 = mul3(sub3(pp, pm), 1. / (tp - tm));
+            let d2 = mul3(add3(sub3(pp, mul3(mid, 2.)), pm), 4. / ((tp - tm) * (tp - tm)));
+            let speed = dot3(d1, d1).sqrt();
+            let e = mul3(d1, 1. / speed);
+            let kappa = mul3(sub3(d2, mul3(e, dot3(d2, e))), 1. / (speed * speed));
+            let (p, n2) = piece(t);
+            let (t1, t2) = frame(e, n2);
+            let section = 0.5 * d * d * dot3(t1, t2).clamp(-1., 1.).acos().sin();
+            let c = mul3(add3(t1, t2), d / 3.);
+            let dv = w * speed * section * (1. - dot3(kappa, c));
+            volume += dv;
+            moment = add3(moment, mul3(add3(p, c), dv));
+            let width = dot3(sub3(t2, t1), sub3(t2, t1)).sqrt() * d;
+            let strip = |t: V3| d * (1. - dot3(kappa, t) * d / 2.);
+            area += w * speed * (width * (1. - dot3(kappa, mul3(add3(t1, t2), d / 2.))) - strip(t1) - strip(t2));
+        }
+    }
+    // The two ends: the start of the side edge on the top face, the end of the bottom +X edge
+    // on the -Z wall.
+    for (end, m) in [(0usize, [0., 1., 0.]), (2, [0., 7. / 80., 1.])] {
+        let piece = &run[end];
+        let (t0, t1) = if end == 0 { (0., 1e-6) } else { (1. - 1e-6, 1.) };
+        let e = unit3(sub3(piece(t1).0, piece(t0).0));
+        let (p, n2) = piece(if end == 0 { 0. } else { 1. });
+        let (u1, u2) = frame(e, n2);
+        let section = 0.5 * d * d * dot3(u1, u2).clamp(-1., 1.).acos().sin();
+        let run_to = |c: V3| -dot3(c, m) / dot3(e, m);
+        let sign = if end == 0 { -1. } else { 1. };
+        let c = mul3(add3(u1, u2), d / 3.);
+        let dv = sign * section * run_to(c);
+        volume += dv;
+        moment = add3(moment, mul3(add3(p, c), dv));
+        let width = dot3(sub3(u2, u1), sub3(u2, u1)).sqrt() * d;
+        area += sign * (width * run_to(mul3(add3(u1, u2), d / 2.)) - d * run_to(mul3(u1, d / 2.)) - d * run_to(mul3(u2, d / 2.)));
+        area -= section / dot3(e, unit3(m)).abs();
+    }
+    (volume, moment, area)
+}
+
+/// The flat Pair/Trio cells as the window builds them: the side Chamfer (d = 1) cut whole
+/// along [`flat_run`], at Size along each face, from the Fillet body of
+/// [`flat_pair_trio_picked_edge_only_hand`] without its bevel.
+fn flat_pair_trio_whole_run_hand(hole: Option<[f64; 2]>, k: f64) -> [f64; 9] {
+    let body = flat_pair_trio_picked_edge_only_hand(hole, 1., false);
+    let (v, c) = (body[3], [body[6], body[7], body[8]]);
+    let (dv, dm, da) = flat_run_removed(1.);
+    let left = v - dv;
+    let centre: V3 = std::array::from_fn(|i| (c[i] * v - dm[i]) / left);
+    let vk = left * k.powi(3);
+    [30. * k, 40. * k, 15. * k, vk, vk / 1000., (body[5] + da) * k * k, centre[0] * k, centre[1] * k, centre[2] * k]
+}
+
+/// Every edge of [`flat_run`] cut along its length: no point of it (100 along each piece, k
+/// scaled, farther than 0.3 Size from the run's two ends) is within 0.1 Size of the body's
+/// triangles. It reads the whole run, from y = 0 to the top face at y = 40 k.
+fn assert_run_cut(name: &str, m: &Mesh, k: f64) {
+    let size = k;
+    let triangles: Vec<[V3; 3]> = m.face_triangles().map(|(_, t)| t).collect();
+    let (start, end) = (mul3(flat_run()[0](0.).0, k), mul3(flat_run()[2](1.).0, k));
+    let far = |a: V3, b: V3| dot3(sub3(a, b), sub3(a, b)).sqrt();
+    for (piece, edge) in flat_run().iter().zip(["side +X/+Z", "Fillet arc", "bottom +X"]) {
+        let kept: Vec<V3> = (0..=100)
+            .map(|i| mul3(piece(i as f64 / 100.).0, k))
+            .filter(|p| far(*p, start) >= 0.3 * size && far(*p, end) >= 0.3 * size)
+            .filter(|p| triangles.iter().any(|t| point_to_triangle(*p, t) <= 0.1 * size))
+            .collect();
+        assert!(kept.is_empty(), "{name}: the {edge} edge is not cut along its length, the body still has {} of its points, the first {:?}", kept.len(), kept.first());
+    }
+}
+
+/// Distance from `p` to the triangle `t` (Ericson, Real-Time Collision Detection 5.1.5).
+fn point_to_triangle(p: V3, [a, b, c]: &[V3; 3]) -> f64 {
+    let (a, b, c) = (*a, *b, *c);
+    let (ab, ac, ap) = (sub3(b, a), sub3(c, a), sub3(p, a));
+    let (d1, d2) = (dot3(ab, ap), dot3(ac, ap));
+    let q = if d1 <= 0. && d2 <= 0. { a } else {
+        let bp = sub3(p, b);
+        let (d3, d4) = (dot3(ab, bp), dot3(ac, bp));
+        if d3 >= 0. && d4 <= d3 { b } else {
+            let vc = d1 * d4 - d3 * d2;
+            if vc <= 0. && d1 >= 0. && d3 <= 0. { add3(a, mul3(ab, d1 / (d1 - d3))) } else {
+                let cp = sub3(p, c);
+                let (d5, d6) = (dot3(ab, cp), dot3(ac, cp));
+                if d6 >= 0. && d5 <= d6 { c } else {
+                    let vb = d5 * d2 - d1 * d6;
+                    if vb <= 0. && d2 >= 0. && d6 <= 0. { add3(a, mul3(ac, d2 / (d2 - d6))) } else {
+                        let va = d3 * d6 - d5 * d4;
+                        if va <= 0. && d4 - d3 >= 0. && d5 - d6 >= 0. { add3(b, mul3(sub3(c, b), (d4 - d3) / ((d4 - d3) + (d5 - d6)))) } else {
+                            let den = 1. / (va + vb + vc);
+                            add3(a, add3(mul3(ab, vb * den), mul3(ac, vc * den)))
+                        }
+                    }
+                }
+            }
+        }
+    };
+    far3(q, p)
+}
+
+fn far3(a: V3, b: V3) -> f64 {
+    dot3(sub3(a, b), sub3(a, b)).sqrt()
 }
 
 // Exact integration of a quadratic cross-section and its cubic first

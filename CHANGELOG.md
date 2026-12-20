@@ -142,10 +142,6 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   of 6996.076 mm² can read “about 10000 mm2” and a volume of 5750 mm³
   can read “about 5800 mm3”. A face uses the whole body's allowance
   and often has no area figure left.
-- At an edge other than a right angle, an approximate Chamfer sets Size
-  back along each face. An exact Chamfer sets back Size / tan(α/2), where
-  α is the angle inside the part. The same file can change shape when
-  the exact build finishes. Tracked as `chamfersize1`.
 - A Fillet or Chamfer on an approximate body can stop short where the
   body widens at the end of the edge, leaving a corner uncut.
 - A Shell on a round approximate body can be thicker at the open rim.
@@ -219,16 +215,23 @@ shows the new exact figures with no "about"), and Save rewrites the same bytes
 once the file is in the writer's own form (a hand-authored file may still be
 normalised on its first save), so an older build opens the same file as the old
 shape. A saved part whose Chamfer bordered a face curving across the bevel (such as a
-flat cut along a cylinder) or ran on round a Fillet on a tapered or slanted
-wall (where the dihedral angle varies along the Fillet arc, such as a Chamfer
-on the side edge of a tapered Loft after a Fillet on its bottom edge) now
-opens as "about" with the reason in Properties; where the pick ran on round a
-Fillet, the Chamfer is cut along the picked edge only, and the Fillet's arc and
-the edge beyond it — which the pick ran on to and the build before this version
-cut — are left sharp (for example
-`docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked`
-reads "volume 10126.35 mm3" on the build before this version and "about 10100 mm3"
-here, with the bottom edge uncut).
+flat cut along a cylinder) or ran on round a Fillet on a leaning wall (where the
+angle between the faces changes along the Fillet's arc, such as a Chamfer on the
+side edge of a Loft that widens, after a Fillet on its bottom edge) now opens as
+"about", with the reason in Properties. Where the exact kernel builds the body
+before the Chamfer, the Chamfer is cut in triangles on that body's own triangles:
+the pick runs on round the Fillet's arc as it did before this version, every edge
+the build before this version cut is cut, and each is cut at Size along each face
+(decision N-630). Where the faces meet at more than a right angle that removes more
+than the build before this version, which set back less than Size there, and where
+they meet at less it removes less. For example, a Loft from 16 × 8 mm to 30 × 15 mm
+over 40 mm with a 2 mm Fillet on its bottom +Z edge and a 1 mm Chamfer picked on its
+side edge, the Fillet's arc or its bottom +X edge was built exact at 10873.374 mm³
+before this version and reads "about 10900 mm3" here, where the run cut at Size is
+10871.676 mm³ by hand; with a 5 mm hole through it as well
+(`docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked`)
+it read "volume 10126.35 mm3" and reads "about 10100 mm3", where the run cut at
+Size is 10124.649 mm³.
 
 **Still open**
 
@@ -236,17 +239,26 @@ here, with the bottom edge uncut).
   flat cut along a cylinder, a cut sphere or torus, a bent Sweep's cap, or a
   one-sided bumped Loft) or where the bevel cannot stay at Size along its whole
   length (such as an edge whose angle varies along its length — including a
-  side-edge Chamfer that runs on round a Fillet on a tapered Loft wall — turns
+  side-edge Chamfer that runs on round a Fillet on a leaning Loft wall — turns
   from an outside to an inside corner, or has a hidden single-span bump) has no
-  exact equal-distance cut yet. The exact kernel refuses it in plain words and Solid
-  falls back to the triangle route — unless the chamfer does not fit, the kernel
-  itself cannot build on that surface kind, or the triangle route cannot build
-  the cut either, in which case the refusal is shown directly. Where the pick ran
-  on round a Fillet on a tapered Loft wall onto a tangent edge (such as
-  `m-rect-top-together.solid.unchecked`), the triangle fallback cuts the picked
-  edge only and leaves the Fillet's arc and the edge beyond it sharp
-  (`chamferchain1`, decision N-628). (A twisted Loft is already built
-  approximately upstream before Chamfer runs.)
+  exact equal-distance cut yet. The exact kernel refuses it in plain words and
+  Solid builds it in triangles: where the kernel builds the body before the
+  Chamfer, on that body's own triangles, so the whole run round a Fillet's arc is
+  cut at Size along each face, wherever it was picked; otherwise by the triangle
+  route alone. Its figures are "about", and their allowance is the whole of what
+  the Chamfer removed: the Loft of the saved-part passage above reads "about
+  10900 mm3", to the hundred, where the exact build before this version read
+  10873.374. Where the chamfer does not fit or the kernel cannot build on that
+  surface kind, the build is the triangle route's alone, as on `main`: the body
+  is shown "about" with the kernel's sentence, and on a run round a Fillet it can
+  leave edges of the run uncut (a 3 mm Chamfer picked on the side edge of that
+  Loft cuts the side edge, part of the Fillet's arc and not the bottom edge). On a Loft the kernel does not build (one of three sections, for
+  example), the triangle route's own Fillet on a leaning wall ends in the plane
+  of the bottom edge, so there is no run round its arc to follow: a Chamfer
+  picked on the side edge cuts that edge and part of the arc and leaves the
+  bottom edge sharp, and one picked on the arc is refused ("could not verify"),
+  as on `main`. (A twisted Loft is already built approximately upstream before
+  Chamfer runs.)
 - **Triangle route limits (`chamferabout1`, decision N-511)** — On a curved
   face, an approximate Chamfer built by the triangle route can miss its own
   written doubt and step (for example a cut cylinder of radius 20 at `h = 5`,
