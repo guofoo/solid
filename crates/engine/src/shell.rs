@@ -465,7 +465,7 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]
 }
 
 mod closure;
-use closure::closed;
+pub(crate) use closure::closed;
 
 /// Compare in a local frame so translating a thin shell does not change the result.
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {

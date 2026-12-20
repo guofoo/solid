@@ -81,6 +81,20 @@ total length of selected edges. A dash (—) marks a missing size or centre
 coordinate. Turning a thin part can change which centre coordinates
 are useful. An exact centre keeps all three.
 
+**Approximate Fillets and Chamfers must close as a solid body** (N-526, N-602)
+
+When a Fillet or Chamfer falls back to triangles, Solid now evaluates
+its cutters and Boolean steps in the body's own frame and fails the
+feature with a sentence whenever the result does not close without gaps,
+a cutter fails to form a solid of positive volume, the Boolean step
+lands outside what the stock and cutters allow, or a picked edge stays
+unchanged (provided the measured volume or setback sits above the
+triangles' floating-point rounding noise). Otherwise the body is shown
+instead of failing on noise, and an open mesh with uncut corners is no
+longer shown (for example, a 2 mm Chamfer on a 20 mm cube with a 2 mm
+corner Fillet, which previously showed an open body with an uncut corner
+and “about 8000 mm3” where the part by hand is 7906.643 mm³).
+
 **Still open**
 
 - An approximate Shell is checked for gaps. We compared measurements
@@ -136,6 +150,44 @@ are useful. An exact centre keeps all three.
 - A Fillet or Chamfer on an approximate body can stop short where the
   body widens at the end of the edge, leaving a corner uncut.
 - A Shell on a round approximate body can be thicker at the open rim.
+- A Fillet built of triangles on a curved face (such as a cut cylinder,
+  sphere or torus) can be shallower than a rolling-ball round and show
+  an “about” volume outside its stated allowance (for example, a 4 mm
+  Fillet on a halved torus reads “about 10000 mm3” where the true
+  volume is 8670.573 mm³). Tracked as `filletcurve1`.
+- A Fillet built of triangles on a curved face whose radius exceeds the
+  local wall thickness (for example, a 4 mm Fillet on a 5 mm thick slice
+  of a cylinder of radius 20 mm) can still build as a closed flat-sided
+  cut instead of failing. Tracked as `filletcurve1`.
+- A bent Sweep built of triangles can show an “about” volume outside
+  its written step: a 20 × 20 mm square swept 90° around a 30 mm radius
+  reads “about 18870 mm3” (step 10) where the true volume is
+  18849.556 mm³. Tracked as `sweepdoubt1`.
+- On an approximate Fillet or Chamfer whose expected setback is below
+  the triangles' noise band (below 2e-10 of the body's span, or 4e-14 of
+  its distance from the origin — for example, under 1e-8 mm on a 20 mm
+  part), or whose cutter volume is within its own floating-point
+  rounding bound (`1e-12` of the summed tetrahedron magnitudes), the
+  triangles cannot tell a changed body from an unchanged one; Solid does
+  not refuse those rows and shows the triangle result as before.
+- On an approximate Fillet or Chamfer, a stock that straddles the origin
+  runs its Boolean where it sits while the same stock moved away from
+  the origin runs shifted to its near corner, so the mesh Boolean can
+  close in one frame and stay open in the other (for example, a 4 mm
+  Fillet on a 60 × 30 × 20 mm plate with a centred R4 slot is refused as
+  open at the origin and builds closed at (100000, 100000, 100000); 12
+  of 472 tested cells, none showing a wrong body). Tracked as `oneframe1`.
+- An approximate finish cutter is still constructed in world coordinates
+  before the stock-frame shift, so a microscopic finish far from the
+  origin can lose its last digits and fail to cut (for example, a
+  0.0000001 mm Fillet on a 40 mm hexagonal prism builds at the origin
+  and fails as unchanged at (100000, 100000, 100000); 2 of 472 tested
+  cells).
+- Properties' allowance for an approximate Fillet or Chamfer is still
+  summed about the world's origin, so far from the origin the written
+  figure is coarser than at the origin (for example, a 0.01 mm Fillet on
+  a 20 mm box reads “about 7999.99957 mm3” at the origin and “about
+  8000 mm3” at (100000, 100000, 100000)). Tracked as `spreadplace1`.
 
 **The December 10 platform update**
 
