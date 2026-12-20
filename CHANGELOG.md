@@ -6,8 +6,15 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Volume of a bent Sweep**
 
-A bent Sweep and a Hole cut into it now show volumes within one step of
-the last digit shown in the cases we checked. A 20 mm square swept around
+A bent Sweep now shows volume, area and centre within one step of the
+last digit shown in the bends we checked, including short arcs and chains
+of tangent arcs. The figures can show fewer digits where the tangent legs
+matter. A quarter bend made of fifteen 6° arcs with a 5 mm bend radius
+and a 2.5 mm round bar now reads “about 38.6” for 38.553 mm³, previously
+“about 38.57”. The volume after a Hole also held one step in the drilled
+bend we checked.
+
+A 20 mm square swept around
 a quarter circle of radius 30 mm has a volume of 18,849.556 mm³. It used
 to read “about 18,870”, off by more than two steps of 10. It now reads
 “about 18,900”, to the nearest 100. The sections follow the arc except
