@@ -1,0 +1,32 @@
+Sun Dec 20 01:22:23 PST 2026
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/shellW/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/shellW/crates/model)
+   Compiling shell_measure v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellwalls1)
+    Finished `release` profile [optimized] target(s) in 40.67s
+Sun Dec 20 01:23:05 PST 2026
+Sun Dec 20 01:23:06 PST 2026
+old
+Sun Dec 20 01:23:06 PST 2026
+Sun Dec 20 01:23:06 PST 2026
+track
+Sun Dec 20 01:23:14 PST 2026
+Sun Dec 20 01:23:14 PST 2026
+flat6
+Sun Dec 20 01:24:15 PST 2026
+Sun Dec 20 01:24:15 PST 2026
+fourlong
+Sun Dec 20 01:24:16 PST 2026
+Sun Dec 20 01:24:16 PST 2026
+liptest
+Sun Dec 20 01:24:19 PST 2026
+Sun Dec 20 01:24:19 PST 2026
+rounds
+Sun Dec 20 02:20:12 PST 2026
+Sun Dec 20 02:20:12 PST 2026
+curved
+Sun Dec 20 02:39:49 PST 2026
