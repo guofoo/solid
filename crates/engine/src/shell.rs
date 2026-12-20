@@ -366,7 +366,8 @@ pub(super) fn exact_shell(
             split_cap |= opened.len() - previous != coplanar;
         }
         if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
-            (wall_layers(graph, evaluator, source, mesh, t, &opened, stop)?, true)
+            let nested = supported && solid.any_node(|s| matches!(s, Solid::Shell { .. }));
+            (wall_layers(graph, evaluator, source, mesh, t, &opened, nested, stop)?, true)
         } else if split_cap {
             return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));
         } else {
@@ -391,6 +392,7 @@ fn wall_layers(
     mesh: &TriMesh,
     t: f64,
     opened: &std::collections::HashSet<usize>,
+    nested: bool,
     stop: &dyn Fn() -> bool,
 ) -> Result<NodeId, BuildError> {
     // Polar dual: each face of the hull of the unit normals gives one
@@ -439,7 +441,27 @@ fn wall_layers(
         }
         tools.push(push(graph, Op::Hull { points })?);
     }
-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: tools })
+    let erode = |graph: &mut Graph, tools| {
+        push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: tools })
+    };
+    if !nested {
+        return erode(graph, tools);
+    }
+
+    // An earlier Shell may have rebuilt the stock from planes, splitting
+    // a rim into many triangles. Subtracting overlapping sweeps in that
+    // order can leave an open cutter. The union of the sweeps is order
+    // independent, so try the reverse once. Only use a closed cutter.
+    // The resulting shell still goes through V5.
+    let reverse = tools.iter().rev().copied().collect();
+    for order in [tools, reverse] {
+        let cutter = erode(graph, order)?;
+        let mesh = evaluator.mesh(graph, cutter, Some(stop)).map_err(|e| shell_error(e, t))?;
+        if closed(&mesh) {
+            return Ok(cutter);
+        }
+    }
+    Err(verify::failure())
 }
 
 pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
