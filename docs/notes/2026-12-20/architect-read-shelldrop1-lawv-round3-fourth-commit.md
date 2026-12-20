@@ -3,8 +3,9 @@
 Decision N-085: a change under `vendor/` is read by the architect. This is the read of
 `63d0ac61` ("shell_check: law V, the cone's angle bound as one triangle with a true proof",
 15:29) against `e7cdb4c5`: `vendor/csg_brep_model/src/ops/shell_check.rs` alone, 52 lines
-added and 24 removed, all inside `rev_bound_against_cone`. Read 15:58 to 16:10, the diff
-whole and the function's lines 983 to 1300 at the commit beside it. Nothing was run by me.
+added and 24 removed, all inside `rev_bound_against_cone`. Read after 15:56 and before
+15:59 (`date` at its end), the diff whole and the function's lines 983 to 1300 at the
+commit beside it. Nothing was run by me.
 
 It follows `architect-read-shelldrop1-lawv-round3.md`, which found the bound of `8f323b90`
 true at every slope and its written step (a) false. The engineer took that note up before
