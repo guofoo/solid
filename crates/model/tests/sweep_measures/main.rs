@@ -1,6 +1,7 @@
 //! A bent Sweep and its later features (N-540). The same profiles and paths
 //! drive the engine measurements and the documents in the count table.
 mod counts;
+mod short_arcs;
 use solid_engine::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -117,21 +118,11 @@ fn measures(r: f64, path: &str, profile: &str, s: f64, d: f64, section: f64, len
     }
 }
 
-fn check(case: &str, label: &str, value: f64, error: f64, hand: f64, tangent_exception: bool) {
+fn check(case: &str, label: &str, value: f64, error: f64, hand: f64) {
     let step = shown_step(error);
     let written = format!("{:.3}", rounded_within(value, error)).parse::<f64>().unwrap();
     assert!((written - hand).abs() <= step, "{case} {label} wrote {written} at step {step} for {hand}");
-    if tangent_exception {
-        // 30_R30_round_0.5. The two tangent end legs on this short arc give a
-        // 0.532 mm³ miss against 0.359 estimated. The written digit is right.
-        assert_eq!(written, 2776., "{case}");
-        assert!(
-            (value - 2776.3585667676125).abs() < 1e-7 && (error - 0.35914665319175093).abs() < 1e-7,
-            "{case} {value} ± {error}"
-        );
-    } else {
-        assert!((value - hand).abs() <= error, "{case} {label} {value} ± {error} for {hand}");
-    }
+    assert!((value - hand).abs() <= error, "{case} {label} {value} ± {error} for {hand}");
 }
 
 fn routes() -> [(&'static str, MeshEngine); 3] {
@@ -151,12 +142,12 @@ fn bent_sweep_figures_follow_the_drawn_path() {
                         let mesh = engine.build(&body).unwrap_or_else(|e| panic!("{case} failed: {e:?}"));
                         assert_eq!(mesh.exact, path == "line" && route == "new", "{case}");
                         let v = mesh.shown_volume(0.);
-                        check(&case, "volume", v.value, v.error, hand.volume, name == "30_R30_round_0.5");
+                        check(&case, "volume", v.value, v.error, hand.volume);
                         let area = mesh.shown_area(0.);
-                        check(&case, "area", area.value, area.error, hand.area, false);
+                        check(&case, "area", area.value, area.error, hand.area);
                         let (centre, err) = mesh.shown_centre(0.);
                         for (j, axis) in ["x", "y", "z"].into_iter().enumerate() {
-                            check(&case, axis, centre[j], err, hand.centre[j], false);
+                            check(&case, axis, centre[j], err, hand.centre[j]);
                         }
                     }
                 }
@@ -206,7 +197,7 @@ fn hole_after_a_quarter_bend() {
     for (route, mut engine) in routes() {
         let mesh = engine.build(&body).unwrap();
         let v = mesh.shown_volume(0.);
-        check(route, "drilled volume", v.value, v.error, hand, false);
+        check(route, "drilled volume", v.value, v.error, hand);
     }
 }
 
@@ -237,7 +228,7 @@ fn original_quarter_and_half_bends() {
             let mesh = engine.build(&body).unwrap();
             let v = mesh.shown_volume(0.);
             let case = format!("{path}_R{r}_{shape}{size} {route}");
-            check(&case, "volume", v.value, v.error, hand.volume, false);
+            check(&case, "volume", v.value, v.error, hand.volume);
         }
     }
 }
