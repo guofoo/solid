@@ -46,17 +46,19 @@ total length of selected edges. A dash (—) marks a missing size or centre
 coordinate. Turning a thin part can change which centre coordinates
 are useful. An exact centre keeps all three.
 
-**Approximate Fillets and Chamfers must close as a solid body** (N-526)
+**Approximate Fillets and Chamfers must close as a solid body** (N-526, N-602)
 
-When a Fillet or Chamfer falls back to triangles, Solid now shows the
-part only if the result closes without gaps, stays inside the Boolean
-volume check, and changes every picked edge (whenever the requested
-setback is large enough for the triangles to tell a changed edge from
-an unchanged one). Otherwise the feature fails with a sentence instead
-of showing an open body with the picked edges still sharp (for example,
-a 2 mm Chamfer on a 20 mm cube with a 2 mm corner Fillet, which
-previously showed an open body with an uncut corner and “about 8000 mm3”
-where the part by hand is 7906.643 mm³).
+When a Fillet or Chamfer falls back to triangles, Solid now evaluates
+its cutters and Boolean steps in the body's own frame and fails the
+feature with a sentence whenever the result does not close without gaps,
+a cutter fails to form a solid of positive volume, the Boolean step
+lands outside what the stock and cutters allow, or a picked edge stays
+unchanged (provided the measured volume or setback sits above the
+triangles' floating-point rounding noise). Otherwise the body is shown
+instead of failing on noise, and an open mesh with uncut corners is no
+longer shown (for example, a 2 mm Chamfer on a 20 mm cube with a 2 mm
+corner Fillet, which previously showed an open body with an uncut corner
+and “about 8000 mm3” where the part by hand is 7906.643 mm³).
 
 **Still open**
 
@@ -103,6 +105,13 @@ where the part by hand is 7906.643 mm³).
   its written step: a 20 × 20 mm square swept 90° around a 30 mm radius
   reads “about 18870 mm3” (step 10) where the true volume is
   18849.556 mm³. Tracked as `sweepdoubt1`.
+- On an approximate Fillet or Chamfer whose expected setback is below
+  the triangles' noise band (below 2e-10 of the body's span, or 4e-14 of
+  its distance from the origin — for example, under 1e-8 mm on a 20 mm
+  part), or whose cutter volume is within its own floating-point
+  rounding bound (`1e-12` of the summed tetrahedron magnitudes), the
+  triangles cannot tell a changed body from an unchanged one; Solid does
+  not refuse those rows and shows the triangle result as before.
 
 **The December 10 platform update**
 
