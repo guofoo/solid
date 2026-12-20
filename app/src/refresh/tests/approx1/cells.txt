@@ -70,10 +70,10 @@ enclosure shell at 20 | Open | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 
 enclosure shell at 20 | TypedNear | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
 enclosure shell at 20 | UndoBack | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
 enclosure shell at 20 | Redo | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
-shaft pattern at 5 | Open | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) |
-shaft pattern at 5 | TypedNear | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) |
-shaft pattern at 5 | UndoBack | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) |
-shaft pattern at 5 | Redo | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) |
+shaft pattern at 5 | Open | approximate | about 60 x 28 x 28 mm, about 28000 mm3 (approximate: the exact kernel could not verify this shape) |
+shaft pattern at 5 | TypedNear | approximate | about 60 x 28 x 28 mm, about 28000 mm3 (approximate: the exact kernel could not verify this shape) |
+shaft pattern at 5 | UndoBack | approximate | about 60 x 28 x 28 mm, about 28000 mm3 (approximate: the exact kernel could not verify this shape) |
+shaft pattern at 5 | Redo | approximate | about 60 x 28 x 28 mm, about 28000 mm3 (approximate: the exact kernel could not verify this shape) |
 twofail fillet 1 at 2.5 | Open | failed | 40 x 2 x 30 mm, volume 2360.73 mm3 | The face of Box 1 is 2 mm wide beside this edge, Box 1 edge (front / top). A 2.5 mm fillet needs 2.5 mm.
 twofail fillet 1 at 2.5 | TypedNear | failed | 40 x 2 x 30 mm, volume 2360.73 mm3 | The face of Box 1 is 2 mm wide beside this edge, Box 1 edge (front / top). A 2.5 mm fillet needs 2.5 mm.
 twofail fillet 2 at 2.5 | Open | failed | 40 x 2 x 30 mm, volume 2400 mm3 | The face of Box 2 is 2 mm wide beside this edge, Box 2 edge (front / top). A 2.5 mm fillet needs 2.5 mm.

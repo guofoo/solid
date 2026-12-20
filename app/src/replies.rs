@@ -251,7 +251,6 @@ impl App {
         // N-323, law 4: the editor's sketch has its answer for the part as it now is.
         if unchecked.is_some() && self.s.unchecked_editor().is_none() { self.edit_gate_opened(cx); }
         self.publish_notices(cx, failures, revolve_notices, changed);
-        if changed { self.refresh_selected_hole_count(cx); }
         #[cfg(all(test, feature = "testtime"))]
         if changed { crate::tests::record_take(self, cx); }
     }
@@ -284,7 +283,6 @@ impl App {
         }
         let _ = (errors, checked);
         self.publish_notices(cx, failures, Vec::new(), changed);
-        if changed { self.refresh_selected_hole_count(cx); }
         #[cfg(all(test, feature = "testtime"))]
         if changed { crate::tests::record_take(self, cx); }
     }
@@ -466,24 +464,33 @@ impl App {
         hole_worker_stopped
     }
 
-    // A row can be selected before its geometry worker publishes the count. Only
-    // complete that original selection message while it is still on screen.
-    fn refresh_selected_hole_count(&mut self, cx: &mut Cx) {
+    // A row can be selected before its geometry worker publishes the count, or before its
+    // failure arrives. Only complete that original selection message while it is still on
+    // screen. The selection's words, and the record of its failure that names the stock
+    // Properties measures, are made in one place (`gesture_status`), so a click before the
+    // failure and a click after it give the same bar (N-473, law H (c)).
+    fn refresh_selected_receipt(&mut self, cx: &mut Cx) {
         if self.s.visit.is_some() { return; }
         let Some((id, false)) = self.s.properties_row() else { return };
         let Some(item) = self.s.doc.item(id) else { return };
         let selection = format!("Selected {}", item.name);
         let shown = self.status_text();
-        if self.s.doc.is_hole_repeater(id) && self.edit_status.as_ref().is_none_or(|e| !e.edit)
-            && (shown == selection || shown.starts_with(&format!("{selection}. ")))
-            && self.s.copies_cut(id).is_some() {
-            let words = self.s.gesture_status();
-            if let Some(edit) = self.edit_status.as_mut() {
-                edit.holds = self.s.receipt_holds.take();
-                edit.row = None; // Replace this selection's count, including when it has gone.
-            }
-            self.replace_receipt(cx, words);
+        if self.edit_status.as_ref().is_some_and(|e| e.edit)
+            || !(shown == selection || shown.starts_with(&format!("{selection}. "))) { return; }
+        let count = self.s.doc.is_hole_repeater(id) && self.s.copies_cut(id).is_some();
+        // The failure arrived after the click, or its words changed since (the input was
+        // still being checked): the receipt does not hold it as it now is.
+        let failure = self.s.failure_text(id).is_some_and(|note| self.edit_status.as_ref().is_none_or(|e|
+            e.holds.failure != Some(id) || e.row.as_ref().is_none_or(|row| row.piece.words != note)));
+        if !(count || failure) { return; }
+        let words = self.s.gesture_status();
+        if let Some(edit) = self.edit_status.as_mut() {
+            edit.holds = self.s.receipt_holds.take();
+            edit.row = None; // Replace this selection's count, including when it has gone.
         }
+        self.replace_receipt(cx, words);
+        // What follows the receipt is made again from the record it now holds.
+        if failure { self.compose_status(cx); }
     }
 
     /// What this take adds to the status: what a worker reported (a worker that stopped, a
@@ -500,6 +507,7 @@ impl App {
         failures.extend(revolved);
         if !failures.is_empty() { self.build_status(cx, refresh::join_status(&failures)); }
         if changed || !failures.is_empty() { self.compose_status(cx); }
+        if changed { self.refresh_selected_receipt(cx); }
     }
 }
 

@@ -375,3 +375,55 @@ fn replace_reference_asks_the_document_which_part_a_face_belongs_to() {
         assert!(!code.contains(worked_out), "app/src/finish/face_sketch.rs works out {worked_out}: ask check_sketch_move");
     }
 }
+
+/// N-425. Each call has a row in mass_properties::about::digits. The side
+/// and centre writers run once per axis. Also catch direct low-level
+/// rounding, or handing an unrounded measure to the plain number writer.
+#[test]
+fn every_bounded_writer_has_a_digit_table() {
+    use super::sources::{rust_files, root, code_alone};
+    let mut sites = Vec::new();
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap();
+        if !file.starts_with("app/src") || test_source(file) { continue; }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let code = code_alone(&production_lines(&text));
+        let mut function = "";
+        for line in code.lines() {
+            if let Some((_,name)) = line.split_once("fn ") {
+                function = name.split('(').next().unwrap();
+            }
+            let compact = line.split_whitespace().collect::<String>();
+            for token in ["measure_text(", "fields::edge_length(", ".readable(", "rounded_within(", ".shown(", "show_within("] {
+                if compact.contains(&format!("fn{token}")) { continue; }
+                for _ in compact.match_indices(token) {
+                    sites.push(format!("{} {function} {token}",file.display()));
+                }
+            }
+            for tail in compact.split("show_number(").skip(1) {
+                let arg = tail.split(')').next().unwrap();
+                if arg.contains(".value") || arg.contains("face.area") || arg.contains("edge.length") || (function == "picked_note" && arg == "total") {
+                    sites.push(format!("{} {function} raw {arg}",file.display()));
+                }
+            }
+        }
+    }
+    let mut expected = vec![
+        "app/src/fields.rs measure_text .readable(",
+        "app/src/mass_properties.rs has_volume .readable(",
+        "app/src/mass_properties.rs has_area .readable(",
+        "app/src/mass_properties.rs size_and_volume measure_text(", // XYZ
+        "app/src/mass_properties.rs size_and_volume measure_text(", // volume
+        "app/src/mass_properties.rs area_and_centre measure_text(", // area
+        "app/src/mass_properties.rs area_and_centre measure_text(", // centre
+        "app/src/mass_properties.rs body_mass measure_text(",
+        "app/src/fields.rs edge_length measure_text(",
+        "app/src/parts.rs part_caption fields::edge_length(",
+        "app/src/measurement.rs measurement_point fields::edge_length(",
+        "app/src/parts.rs part_caption measure_text(", // face
+        "app/src/parts.rs picked_note measure_text(", // both totals
+    ];
+    expected.sort();
+    sites.sort();
+    assert_eq!(sites, expected, "Check none, one and all digits at each writer");
+}

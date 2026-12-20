@@ -8,7 +8,7 @@ use makepad_csg_graph::{self as g, BrepOp as Op, Graph, NodeId};
 pub(super) const CHORD: f64 = 0.05;
 
 // Below one display chord the boundary cannot independently verify thin features.
-pub(super) fn supported_length(x: f64) -> bool {
+pub(crate) fn supported_length(x: f64) -> bool {
     (CHORD..=1e5).contains(&x)
 }
 
@@ -575,11 +575,6 @@ pub(super) fn lower(
             Ok(blend)
         }
         Solid::Shell { ref solid, thickness, ref open } => {
-            if !valid(thickness) {
-                return Err(explain(format!(
-                    "the {thickness} mm shell wall is outside the verified range of {CHORD} to 100000 mm"
-                )));
-            }
             crate::shell::check_cavity(solid, thickness, open)?;
             let round = match unplaced(solid) {
                 Solid::Sphere { .. } | Solid::Torus { .. } | Solid::Cylinder { top_radius: 0., .. } => {

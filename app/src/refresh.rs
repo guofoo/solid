@@ -246,6 +246,7 @@ impl App {
         edit.refused_hidden_row = refused;
         edit.visit = visit;
         let rows = self.s.marked_rows();
+        edit.stock = self.s.selected_stock(holds, &rows);
         edit.health = self.s.health_pieces(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);
         self.edit_status = Some(edit);
@@ -379,7 +380,9 @@ impl App {
             return;
         };
         let health = self.s.health_pieces(&rows, edit.holds);
-        let mut changed = health != edit.health;
+        let stock = self.s.selected_stock(edit.holds, &rows);
+        let mut changed = health != edit.health || stock != edit.stock;
+        edit.stock = stock;
         edit.health = health;
         changed |= notices != edit.notices;
         edit.notices = notices;

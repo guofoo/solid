@@ -26,12 +26,12 @@ pub enum KeptFault {
 /// At the same triangle counts the triangles alone miss by 3.76 where they missed by
 /// 1.16 (cone shelled 1) and by 17.84 where they missed by 3.90 (cone shelled 2), and the bound
 /// reads it (9.38 -> 33.02, 36.15 -> 159.89) while the value comes nearer (0.753 -> 0.045, 3.774 ->
-/// 0.293). At a tenth scale the thin shell's 0.2863 ± 0.0741 mm³ rounds to zero, so
-/// Properties says "volume unavailable" (N-331, N-347). A finer answer must fail the tests.
+/// 0.293). At a tenth scale the thin shell's 0.4675 ± 0.0991 mm³ rounds to zero, so
+/// Properties says "volume unavailable" (N-331, N-347, N-443). A finer answer must fail the tests.
 pub const KEPT_FAULTS: &[(&str, KeptFault)] = &[
     ("a cone shelled 1, x1", KeptFault::Step(100.)),
     ("a cone shelled 2, x1", KeptFault::Step(1000.)),
-    ("a cone shelled 0.3, x0.1", KeptFault::Unavailable),
+    ("a cone shelled 0.5, x0.1", KeptFault::Unavailable),
 ];
 
 pub fn kept_fault(what: &str) -> Option<KeptFault> {
@@ -149,7 +149,10 @@ pub fn hollow_at_size(k: f64) -> Vec<(String, Solid, f64)> {
     let (r, h): (f64, f64) = (10., 20.);
     let sin = r / (r * r + h * h).sqrt();
     let mut cases: Vec<(String, Solid, f64)> = Vec::new();
-    for t in [0.3, 1., 2.] {
+    // N-443. At a tenth scale the former 0.03 mm wall is below the
+    // range. Keep all six comparisons at the smallest supported wall.
+    let thin = if k == 0.1 { 0.5 } else { 0.3 };
+    for t in [thin, 1., 2.] {
         let hi = h - t - t / sin;
         cases.extend([
             (format!("a ball shelled {t}"), shell(Solid::Sphere { radius: 10. * k }, t, vec![]), 4. / 3. * PI * (1000. - (10f64 - t).powi(3)) * k3),
