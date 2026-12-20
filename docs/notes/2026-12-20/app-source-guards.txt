@@ -1,7 +1,9 @@
 # The app's tests that read the app's sources or are generated from the code's own lists
 # (decision N-644; from fieldundo1 round 8's list, which names what each reads).
 # One filter a line, for: cargo test --release --offline -p solid --bin solid -- $(/usr/bin/grep -v '^#' <this file>)
-# 24 filters; 116 tests on fieldundo1's head (87 by the first 23 in 275 s at 4 threads; the last module has 29).
+# 25 filters. The first 24 are 116 tests on fieldundo1's head (300 s at 4 threads, review CT's run of 15:48);
+# the 25th, law U's tables generated from panel_text::UNHELD, SketchTool::ALL and the gate's inputs, was added
+# on review CT's word (N-646) and is 20 tests more by focusheld1's run.
 tests::seam::
 tests::clocks::
 tests::temp_places::
@@ -26,3 +28,4 @@ senders::saves
 senders::held
 senders::replies
 sketch_tools::relations::close_tests::worker::exits::
+refresh::tests::field_numbers::intent::operations::visits::unheld::
