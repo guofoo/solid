@@ -47,7 +47,13 @@ Set by the owner on 2026-11-30.
   one and a half times the cores (27) on the five-minute average
   nothing is started, and a worker that has only just begun and is furthest from a merge
   is paused, to go on later in its own session; its branch's head is read first, since
-  a worker that has committed is in its last runs and is not the one to pause. A devhub node's load is its queue: a
+  a worker that has committed is in its last runs and is not the one to pause. Since
+  2026-12-20 the CPU's idle share is read beside the averages (`top -l 3 -n 0 -s 2`): a
+  run of the app's tests keeps about ten threads runnable on two or three cores, so the
+  averages overstate while one is on the machine (decision N-608: 30 on the one-minute
+  average and 28 on the five-minute with 40 to 47% of the CPU idle). Nobody is paused
+  while more than a third of the CPU is idle. The thresholds for a start stand as they
+  are until a day of paired readings is in. A devhub node's load is its queue: a
   whole run is queued for a batch or a change under `vendor/`, not for every branch.
   That replaces the counts of N-438 (owner, 2026-12-18) and N-096 (owner, 2026-12-03)
   and N-404's "every worker is a Codex agent". A whole run the architect starts (a trial merge's tests and demos, a release
