@@ -26,7 +26,7 @@ fn placed(solid: Solid) -> Solid {
 }
 
 fn volume(operation: RepeatOperation, seed: Option<u64>, input: Solid) -> f64 {
-    let repeat = Repeat { operation, position: [0.; 3], rotation: [0.; 3], whole_body: false, seed };
+    let repeat = Repeat { operation, position: [0.; 3], rotation: [0.; 3], whole_body: false, seed, name: solid_engine::RepeatName { label: "Pattern 1".into(), kind: solid_engine::RepeatKind::Uncounted } };
     let mesh = MeshEngine::new().build(&repeat.solid_for(input, Some(10)).unwrap()).unwrap();
     assert!(mesh.exact, "{:?}", mesh.approximation_reason());
     mesh.volume

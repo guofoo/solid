@@ -652,16 +652,6 @@ two flat end faces are its section caps, as before.
   with it, and a Save writes them again as they are until the face is picked again. The
   window makes its words from the document and says the row and column where it shows a
   pick's words; a Hole on such a copy's end face, saved by v0.34.4, shows none.
-- A Hole's own sentence about a copy too close to another still counts a grid by its place in
-  the file. A Hole of 2 on a plate, in a Linear Pattern of 2 × 2 whose columns are 0.0001
-  apart: the copy in row 2, column 2 "is 0.0001 mm from copy 201, closer than two bores can
-  be told apart: it is left out"; in 3 × 3, "from copy 401"; for Holes on two sketch points,
-  "from point 1 of copy 201". The copy it was left out for is the copy in row 2, column 1
-  (row 3, column 1). The sentence's own copy is named by the window by its row and column,
-  and a copy off the part says no number ("lands off the part and removes nothing").
-  Measured on the build's words, not repaired here (`copysay1`). The same for a Hole's own
-  sentences about the bores of its sketch's points, which call the bore at Point 4 "point
-  5" (read from the code, not met on a window).
 - A pattern or a mirror deleted alone, when a Fillet or Chamfer had its edge on one of its
   copies: the notice that the pick is gone says the edge without the pattern ("edge at
   Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if it had been on the original.
@@ -669,6 +659,26 @@ two flat end faces are its section caps, as before.
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
+
+**Hole notices name copies as the selection does** (`copysay1`)
+
+- A Hole row's notices name each copy as the selection names it: a copy along a row or
+  around a circle by its number ("Copy 2"), a copy in two directions by its row and column, a
+  Mirror's copy as "the mirrored copy", a bore of a Hole at a sketch's points by its point.
+  The copy it is too close to, or whose cut it lands in, is named the same way. A Hole of 2
+  on a plate, in a Linear Pattern of 2 × 2 whose columns are 0.0001 apart: "The copy in row
+  2, column 2, is 0.0001 mm from the copy in row 2, column 1, closer than two bores can be
+  told apart: it is left out" (before: "from copy 201"; in 3 × 3, "from copy 401"). Holes at
+  sketch points 1, 4 and 5 with Point 5 0.0001 from Point 4: "The hole at Point 5 is 0.0001
+  mm from the hole at Point 4" (before: "from point 5"). Holes on two sketch points in that
+  grid: "At the copy in row 2, column 2, Hole 1 at Point 1 is 0.0001 mm from Hole 1 at
+  Point 1 in the copy in row 2, column 1" (before: "the hole at point 1 is 0.0001 mm from
+  point 1 of copy 201"). The copy nearest the original is "from Hole 1" (before: "from copy
+  1"). A copy of a Circular Pattern is its number, as the panel counts it: in a pattern of
+  six about the Hole's own axis, "Copy 3 lands where Hole 1 has already cut" (before: "The
+  copy turned 120°"). A drill inside a nested
+  repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
+  Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
 
 **Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
 

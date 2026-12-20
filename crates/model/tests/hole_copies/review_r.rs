@@ -84,7 +84,7 @@ pub(super) fn close_bores(table: &mut Table) {
                     assert_eq!(body.left_out.len(), (3 - kept) as usize);
                     for omitted in &body.left_out {
                         let distance = if circular { spacing } else { f64::from(omitted.slot) * spacing };
-                        assert_eq!(omitted.reason, format!("is {distance} mm from copy 1, closer than two bores can be told apart: it is left out"));
+                        assert_eq!(omitted.reason, format!("is {distance} mm from Hole 1, closer than two bores can be told apart: it is left out"));
                     }
                     let area = |r| bore_section(r, spacing, circular, kept);
                     let head = match shape {
@@ -157,7 +157,7 @@ fn a_missing_nested_drill_names_the_point_inside_its_copy() {
     let mesh = result(&mut MeshEngine::new(), &d, 15).unwrap();
     let misses: Vec<_> = mesh.left_out.iter().filter(|miss| miss.owner == 15).collect();
     assert!(misses.iter().any(|miss| miss.slot == 1 &&
-        miss.point_description().as_deref() == Some("the hole at point 1 of its seed row")));
+        miss.name.subject() == "At the mirrored copy, Hole 1"));
     assert_eq!(count(&mesh, 15), (4, 8));
     assert_eq!(misses.len(), 4);
 }

@@ -5,7 +5,7 @@
 use solid_engine::{
     BoolMode, CylinderHolePick, ExtrusionLimit, FacePick, HolePlacement, HoleShape,
     MeshEngine, MeshHit, MeshPart, NodeTag, Outline, PatternStep, Plane, Plane3, Profile,
-    RadialHole, Repeat, RepeatOperation, Solid,
+    RadialHole, Repeat, RepeatKind, RepeatName, RepeatOperation, Solid,
 };
 use std::f64::consts::PI;
 use std::time::Duration;
@@ -132,6 +132,7 @@ fn original_pick_survives_absent_repeat_across_every_engine_lookup() {
 
         // (h) Second repeat (Mirror on original +Y face): hand volume = 2 * 8000 = 16000.0
         let m2 = Repeat {
+            name: RepeatName { label: "Mirror 1".into(), kind: RepeatKind::Mirror },
             operation: RepeatOperation::OnFace { name: Box::new(face_name.clone()), offset: 0., keep: true },
             position: [0.; 3],
             rotation: [0.; 3],
@@ -143,6 +144,7 @@ fn original_pick_survives_absent_repeat_across_every_engine_lookup() {
 
         // (i) Second repeat (Linear Pattern along original edge): hand volume = 16000.0
         let p2 = Repeat {
+            name: RepeatName { label: "Linear Pattern 1".into(), kind: RepeatKind::LinearRow },
             operation: RepeatOperation::AlongEdge { name: Box::new(edge_name.clone()), spacing: 30., count: 2 },
             position: [0.; 3],
             rotation: [0.; 3],
