@@ -77,14 +77,12 @@ enum Site {
     AskRetry,
     /// `edit_gate.rs`: a field's Return refused while the sketch's support is checked.
     GateRefusal,
-    /// `deferred_input.rs:561`: a click on Value while the sketch worker holds the input,
+    /// `deferred_input.rs:561`: a click on a field while the sketch worker holds the input,
     /// given back as a focus when it answers.
     HeldFocus,
-    /// `deferred_input.rs:541`: an accessibility client's text for Value while the worker holds
-    /// the input, given back with the keys.
+    /// `deferred_input.rs:541`: an accessibility client's text for a field while the worker
+    /// holds the input, given back with the keys.
     HeldText,
-    /// `dimensions/ask.rs:409`: Return in Value with the button still down in it.
-    AskPressed,
     /// `close_prompt.rs`: the close's question, its Cancel given the keys (a bar's button).
     ClosePrompt,
     /// `file_commands.rs`: the bar for a file open in another copy, its Cancel given the keys.
@@ -124,7 +122,7 @@ enum Form {
     Ask,
     /// A sketch that follows the part, a curve's size typed and its Return refused at the gate.
     GateRow,
-    /// The dimension's ask on a sketch large enough that its edits are solved on the worker.
+    /// A sketch large enough that its edits are solved on the worker, a curve picked.
     AskLarge,
     /// The bars whose button the window gives the keys (no text field: the keys must not reach
     /// the document while they ask).
@@ -164,7 +162,8 @@ impl Form {
             Form::GateRow => vec![live_id!(param0)],
             Form::Driving => vec![live_id!(driving_value)],
             Form::Conflict => vec![live_id!(conflict_name)],
-            Form::Ask | Form::AskLarge => vec![live_id!(param0)],
+            Form::Ask => vec![live_id!(param0)],
+            Form::AskLarge => vec![live_id!(param1)],
             Form::Bars => vec![live_id!(close_cancel), live_id!(cancel_open)],
         }
     }
@@ -178,7 +177,7 @@ impl Form {
             (Form::SketchBar, _) => vec![Site::LineEntry, Site::OffsetDistance],
             (Form::Ask, _) => vec![Site::AskLabel, Site::AskDigit, Site::AskRetry],
             (Form::GateRow, _) => vec![Site::GateRefusal],
-            (Form::AskLarge, _) => vec![Site::HeldFocus, Site::HeldText, Site::AskPressed],
+            (Form::AskLarge, _) => vec![Site::HeldFocus, Site::HeldText],
             (Form::Bars, f) if f == live_id!(close_cancel) => vec![Site::ClosePrompt],
             (Form::Bars, _) => vec![Site::OpenElsewhere],
             _ => vec![],
@@ -452,7 +451,6 @@ fn show(w: &mut Win, form: Form, state: State, site: Option<Site>) {
         }
         Form::AskLarge => {
             w.set_state(form, state);
-            w.escape_in_view();
             ask_large(w, site);
         }
         Form::Ask => {
@@ -480,30 +478,21 @@ fn show(w: &mut Win, form: Form, state: State, site: Option<Site>) {
 }
 
 
-/// The large sketch's dimension asks; a value is typed and the worker held, then the route.
+/// On the large sketch the circle's Centre u edited (the worker holds the input until it
+/// answers) and Centre v clicked or set by an accessibility client meanwhile. `None`: the form
+/// opened alone (a later showing's first).
 fn ask_large(w: &mut Win, site: Option<Site>) {
-    let k = ask_label(w);
-    w.open_label(k);
-    assert!(w.app.ask().is_some(), "the label asks: {}", w.app.status_text());
+    if !w.app.s.editor.as_ref().is_some_and(|e| matches!(e.picked.as_slice(), [crate::dimensions::Pick::Curve(_)])) {
+        w.pick_circle(SKETCH_CIRCLE, SKETCH_RADIUS);
+    }
     w.draw();
     if site.is_none() { return; }
-    let value = w.centre(live_id!(param0));
+    w.click(live_id!(param0));
+    w.type_text("17");
     w.hold_sketch_worker();
-    match site {
-        Some(Site::AskPressed) => {
-            w.type_text("18");
-            w.press_down(value);
-            w.key(Key::Return);
-            w.press_up(value);
-        }
-        _ => {
-            w.type_text("18");
-            w.key(Key::Return);
-            assert!(w.app.dimension_edit.is_some(), "the edit waits for the worker: {}", w.app.status_text());
-            w.focus_to(live_id!(viewport));
-            if site == Some(Site::HeldFocus) { w.click_at(value); } else { w.set_value(live_id!(param0), "20"); }
-        }
-    }
+    w.key(Key::Return);
+    assert!(w.app.dimension_edit.is_some(), "the edit waits for the worker: {}", w.app.status_text());
+    if site == Some(Site::HeldFocus) { let at = w.centre(live_id!(param1)); w.click_at(at); } else { w.set_value(live_id!(param1), "7"); }
     w.release();
 }
 
@@ -558,7 +547,7 @@ fn make(row: Row) -> Result<Win, String> {
     let mut w = Win::open(&mut document(row.form), matches!(row.form, Form::Hole | Form::GateRow));
     let site = match row.route { Route::Request(site) => Some(site), _ => None };
     if row.showing == Showing::Later {
-        // The large sketch's first showing only opens the ask: its route comes on the later one.
+        // The large sketch's first showing only opens the form: its route comes on the later one.
         show(&mut w, row.form, row.state, if row.form == Form::AskLarge { None } else { site });
         w.draw();
         hide(&mut w, row.form);
