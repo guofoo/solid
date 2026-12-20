@@ -1,6 +1,9 @@
 //! N-526 (chamferabout1): a Fillet or Chamfer built from triangles is shown only if it is
 //! a closed, manifold body inside the Boolean volume check with every picked chain changed.
-use solid_engine::{Engine, Mesh, MeshEngine, Outline, Plane, Profile, Segment, Solid, P3};
+use solid_engine::{
+    Engine, Mesh, MeshEngine, Outline, Plane, Profile, ProfileSection, Segment, SketchFrame, Solid,
+    SweepPath, P3,
+};
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
@@ -587,4 +590,176 @@ fn every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence() {
     assert_eq!(fillet_right, 78, "expected 78 right Fillet cells");
     assert_eq!(fillet_failed, 37, "expected 37 refused open Fillet cells");
     assert_eq!(fillet_closed_over, 11, "expected 11 closed self-trimmed over-radius Fillet cells");
+}
+
+fn reg_polygon_prism(n: usize, r: f64, h: f64) -> Solid {
+    let mut pts = Vec::with_capacity(n);
+    for i in 0..n {
+        let th = 2.0 * PI * (i as f64) / (n as f64);
+        pts.push([r * th.cos(), r * th.sin()]);
+    }
+    let mut segments = Vec::with_capacity(n);
+    for i in 1..n {
+        segments.push(Segment::Line { to: pts[i] });
+    }
+    segments.push(Segment::Line { to: pts[0] });
+    Solid::Extrude {
+        profile: Profile {
+            outlines: vec![Outline::Path { start: pts[0], segments }],
+        },
+        plane: Plane::Xy,
+        height: h,
+        both: false,
+    }
+}
+
+fn mesh_point_dist(mesh: &Mesh, p: P3) -> f64 {
+    mesh.face_triangles()
+        .map(|(_, [a, b, c])| point_tri_dist(p, a, b, c))
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// Review CP finding (N-585): tiny Fillets and Chamfers whose expected setback is below
+/// 1e-5 mm (down to 1e-7 mm across 60/90/120 deg prisms and 3-section lofts) must build
+/// to their hand setback instead of failing with "did not change", while genuinely
+/// unchanged and barely-changed edges (loft_3sec_side Fillet 1e-7, bent Sweep Fillets)
+/// still fail with "did not change".
+#[test]
+fn tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail() {
+    let sec = |z: f64, w: f64| ProfileSection {
+        frame: SketchFrame { plane: Plane::Xy, position: [0., 0., z], rotation: [0.; 3] },
+        profile: Profile { outlines: vec![Outline::Rect { center: [0., 0.], size: [w, w] }] },
+    };
+    let loft_hg = Solid::Loft { sections: vec![sec(0., 20.), sec(10., 16.), sec(20., 20.)] };
+    let loft_taper = Solid::Loft { sections: vec![sec(0., 20.), sec(10., 16.), sec(20., 12.)] };
+
+    let stocks: Vec<(&str, Solid, P3, f64)> = vec![
+        ("prism_60deg_bend", reg_polygon_prism(6, 20., 20.), [20., 0., 10.], 60.0),
+        (
+            "box_90deg_bend",
+            Solid::Placed {
+                solid: Box::new(Solid::Box { size: [20., 20., 20.] }),
+                position: [10., 10., 10.],
+                rotation: [0.; 3],
+            },
+            [10., 20., 20.],
+            90.0,
+        ),
+        ("prism_120deg_bend", reg_polygon_prism(3, 20., 20.), [20., 0., 10.], 120.0),
+        ("loft_3sec_cap", loft_hg, [0., 10., 0.], (-1.0_f64 / 26.0_f64.sqrt()).acos().to_degrees()),
+        ("loft_3sec_side", loft_taper, [9., 9., 5.], (1.0_f64 / 26.0).acos().to_degrees()),
+    ];
+    let sizes = [1e-7_f64, 1e-6, 1e-5, 2e-5, 5e-5, 1e-4, 1e-3];
+
+    let mut eng_app = MeshEngine::new();
+    let mut eng_mo = MeshEngine::mesh_only();
+    let mut built_right = 0usize;
+    let mut caught_unchanged = 0usize;
+    let mut faults = Vec::new();
+
+    for (name, stock, pick, bend_deg) in &stocks {
+        let half = 0.5 * bend_deg.to_radians();
+        for round in [false, true] {
+            let tool = if round { "Fillet" } else { "Chamfer" };
+            for &size in &sizes {
+                let hand = if round {
+                    size * (1.0 / half.cos() - 1.0)
+                } else {
+                    size * half.sin()
+                };
+                let feat = if round {
+                    Solid::Fillet { solid: Box::new(stock.clone()), radius: size, edges: vec![*pick] }
+                } else {
+                    Solid::Chamfer { solid: Box::new(stock.clone()), size, edges: vec![*pick] }
+                };
+                let expect_unchanged = *name == "loft_3sec_side" && round && size == 1e-7;
+                for (route, res) in [("app", eng_app.build(&feat)), ("mesh_only", eng_mo.build(&feat))] {
+                    let tag = format!("{name} {tool} s={size:e} [{route}]");
+                    if expect_unchanged {
+                        match res {
+                            Err(e) if e.message.contains("did not change one of the selected edges") => {
+                                caught_unchanged += 1;
+                            }
+                            Err(e) => faults.push(format!("{tag}: wrong error: {}", e.message)),
+                            Ok(m) => faults.push(format!(
+                                "{tag}: unchanged edge unexpectedly built (d={:.3e})",
+                                mesh_point_dist(&m, *pick)
+                            )),
+                        }
+                        continue;
+                    }
+                    match res {
+                        Ok(mesh) => {
+                            let nm = non_manifold_edges(&mesh);
+                            let d = mesh_point_dist(&mesh, *pick);
+                            let ratio = d / hand;
+                            let (lo, hi) = if size <= 1e-7 { (0.90, 1.70) } else { (0.99, 1.02) };
+                            if nm != 0 {
+                                faults.push(format!("{tag}: open mesh (nm={nm})"));
+                            } else if !(lo..=hi).contains(&ratio) {
+                                faults.push(format!(
+                                    "{tag}: setback {d:.3e} vs hand {hand:.3e} (ratio={ratio:.4})"
+                                ));
+                            } else {
+                                built_right += 1;
+                            }
+                        }
+                        Err(e) => faults.push(format!("{tag}: refused right body: {}", e.message)),
+                    }
+                }
+            }
+        }
+    }
+
+    assert!(faults.is_empty(), "{} tiny-size faults:\n{}", faults.len(), faults.join("\n"));
+    assert_eq!(built_right, 138, "expected 69 right cells x 2 routes");
+    assert_eq!(caught_unchanged, 2, "expected loft_3sec_side Fillet 1e-7 caught on both routes");
+
+    // Below the noise band (0.05 * expected <= 1e-11 * coord), no false refusal.
+    let ultra = Solid::Chamfer {
+        solid: Box::new(stocks[1].1.clone()),
+        size: 1e-10,
+        edges: vec![[10., 20., 20.]],
+    };
+    let ultra_mesh = eng_mo.build(&ultra).expect("ultra-tiny 1e-10 mm chamfer must not falsely refuse");
+    assert_eq!(non_manifold_edges(&ultra_mesh), 0);
+
+    // Unchanged (0.01) and barely-changed (0.05) Fillets on a bent Sweep still fail with "did not change".
+    let r = 30.0_f64;
+    let prof = ProfileSection {
+        frame: SketchFrame { plane: Plane::Xz, position: [r, 0., 0.], rotation: [0.; 3] },
+        profile: Profile { outlines: vec![Outline::Rect { center: [0., 0.], size: [20., 20.] }] },
+    };
+    let path = SweepPath {
+        frame: SketchFrame { plane: Plane::Xy, position: [0.; 3], rotation: [0.; 3] },
+        start: [r, 0.],
+        segments: vec![Segment::Arc {
+            through: [r * (PI / 4.).cos(), r * (PI / 4.).sin()],
+            to: [0., r],
+        }],
+        closed: false,
+    };
+    let sweep = Solid::Sweep { profile: Box::new(prof), path: Box::new(path) };
+    let sm = eng_mo.build(&sweep).unwrap();
+    let curved_edge_pick = sm
+        .edge_info
+        .iter()
+        .find(|e| (e.length - 20.0 * PI).abs() < 1.0)
+        .expect("curved outer sweep edge")
+        .middle;
+    for radius in [0.01_f64, 0.05] {
+        let feat = Solid::Fillet {
+            solid: Box::new(sweep.clone()),
+            radius,
+            edges: vec![curved_edge_pick],
+        };
+        let err = eng_mo
+            .build(&feat)
+            .expect_err(&format!("bent Sweep Fillet {radius} must still fail as unchanged"));
+        assert!(
+            err.message.contains("did not change one of the selected edges"),
+            "unexpected bent Sweep Fillet {radius} sentence: {}",
+            err.message
+        );
+    }
 }
