@@ -1,0 +1,102 @@
+== B r7-f4-circle-abc-B cd2-AtOnce.solid pid 76868
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: Circle diameter 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Circle diameter 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Outline added: 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f4-circle-abc-B/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  circle 5 [-40.0, 10.0] r= 3.5
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 76868
+== C r7-f4-circle-abc-C cd2-AtOnce.solid pid 76912
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: Circle diameter 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Circle diameter 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Outline added: 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f4-circle-abc-C/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  circle 5 [-40.0, 10.0] r= 3.5
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 76912

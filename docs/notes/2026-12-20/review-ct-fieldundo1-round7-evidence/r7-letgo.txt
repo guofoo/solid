@@ -1,0 +1,92 @@
+== B r7-toolchange-B cd2-AtOnce.solid pid 82334
+-- refused
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- circle
+   focus: canvas 3D view body.1.viewport
+   bar: Circle: click the centre
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Circle: click the centre
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+{"ok":1}
+gone 82334
+== B r7-othersketch-B cd2-AtOnce.solid pid 82378
+-- refused
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- finished
+   focus: canvas 3D view body.1.viewport
+   bar: Dropped the line because it had no complete segment. Sketch 1: 1 closed outline and 3 paths. Extrude makes a body from it
+   field name (136) = [Sketch 1]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+-- newsketch
+   focus: canvas 3D view body.1.viewport
+   bar: Line: click the corners. Return closes the outline
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 2]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Line: click the corners. Return closes the outline
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 2]
+{"ok":1}
+gone 82378
+== C r7-toolchange-C cd2-AtOnce.solid pid 82423
+-- refused
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- circle
+   focus: canvas 3D view body.1.viewport
+   bar: Circle: click the centre
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Circle: click the centre
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+{"ok":1}
+gone 82423
+== C r7-othersketch-C cd2-AtOnce.solid pid 82458
+-- refused
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- finished
+   focus: canvas 3D view body.1.viewport
+   bar: Dropped the line because it had no complete segment. Sketch 1: 1 closed outline and 3 paths. Extrude makes a body from it
+   field name (136) = [Sketch 1]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+-- newsketch
+   focus: canvas 3D view body.1.viewport
+   bar: Line: click the corners. Return closes the outline
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 2]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Line: click the corners. Return closes the outline
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 2]
+{"ok":1}
+gone 82458

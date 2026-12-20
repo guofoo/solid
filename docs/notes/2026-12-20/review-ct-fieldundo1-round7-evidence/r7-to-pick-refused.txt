@@ -1,0 +1,184 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.92s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 15 tests
+test dimensions::ask_ends::undo::law_u_h_line_ends_the_refused_size ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records ... FAILED
+test dimensions::ask_ends::undo::law_u_h_first_projected_pick_leaves_size ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_departures ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_open_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_row ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_input_kinds ... ok
+
+failures:
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records stdout ----
+[bar-longest] 50 chars, 1 lines at 1320: Line: click the corners. Return closes the outline
+[bar-longest] 118 chars, 1 lines at 1320: Line: click the corners. Return closes the outline. The point goes on the Origin, at (0, 0); hold Alt to place it free
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records' (324921119) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:612:9:
+FilletPicked did not refuse
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands stdout ----
+LAW-U-H	missing Relation(Horizontal)	Click a line to make it horizontal, or click two points to put them level.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Vertical)	Click a line to make it vertical, or click two points to put one above the other.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Parallel)	Click the first of two lines.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Perpendicular)	Click the first of two lines.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Tangent)	Click a line or a round curve for the Tangent relation, or first the point where they touch.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Equal)	Click the first of two lines or two round curves.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Coincident)	Click a point or a curve for the Coincident relation.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Fix)	Click a point or a curve to fix it where it is.	"9"	"7"	0	0
+LAW-U-H	missing Relation(Midpoint)	Click a point or a line for the Midpoint relation.	"9"	"7"	0	0
+LAW-U-H	missing Copy(Mirror)	Pick curves or free-standing points, then pick a sketch axis or centreline, or pick a straight mirror line last. Pick curves or free-standing points to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.	"9"	"7"	0	0
+LAW-U-H	missing Convert	Click an edge of the support to convert it.	"9"	"7"	new points 	new points 
+LAW-U-H 11 cells, 11 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands' (324922035) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:52:9:
+[
+    "missing Relation(Horizontal)\tClick a line to make it horizontal, or click two points to put them level.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Vertical)\tClick a line to make it vertical, or click two points to put one above the other.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Parallel)\tClick the first of two lines.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Perpendicular)\tClick the first of two lines.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Tangent)\tClick a line or a round curve for the Tangent relation, or first the point where they touch.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Equal)\tClick the first of two lines or two round curves.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Coincident)\tClick a point or a curve for the Coincident relation.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Fix)\tClick a point or a curve to fix it where it is.\t\"9\"\t\"7\"\t0\t0",
+    "missing Relation(Midpoint)\tClick a point or a line for the Midpoint relation.\t\"9\"\t\"7\"\t0\t0",
+    "missing Copy(Mirror)\tPick curves or free-standing points, then pick a sketch axis or centreline, or pick a straight mirror line last. Pick curves or free-standing points to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.\t\"9\"\t\"7\"\t0\t0",
+    "missing Convert\tClick an edge of the support to convert it.\t\"9\"\t\"7\"\tnew points \tnew points ",
+]
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks stdout ----
+LAW-U-H	F2 missing Fillet 9	Pick a corner to round it. Enter a Radius to change the size.	"9"	"7"	arcs [9.000] circles []	arcs [7.000] circles []
+LAW-U-H	F2 missing Fillet abc	Pick a corner to round it. Enter a Radius to change the size.	"abc"	"7"	arcs [] circles []	arcs [7.000] circles []
+LAW-U-H	F7 Fillet 9	That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.	"9"	"7"	arcs [9.000] circles []	arcs [7.000] circles []
+LAW-U-H	F8 Fillet 9	Pick a corner to round it. Enter a Radius to change the size.	"7"	"7"	arcs [7.000] circles []	arcs [7.000] circles []
+LAW-U-H	geometry Fillet 80	The fillet radius is too large for the adjoining lines. Pick a corner to round it. Enter a Radius to change the size.	"80"	"7"	arcs [] circles []	arcs [7.000] circles []
+LAW-U-H	miss Fillet 9	No outline selected. Pick a corner to round it. Enter a Radius to change the size.	"9"	"7"	arcs [9.000] circles []	arcs [7.000] circles []
+LAW-U-H	F2 missing Copy(Offset) 9	Enter a signed distance in Size. Click a curve to offset its chain.	"9"	"7"	arcs [] circles [4.000 13.000]	arcs [] circles [4.000 11.000]
+LAW-U-H	F2 missing Copy(Offset) abc	Enter a signed distance in Size. Click a curve to offset its chain.	"abc"	"7"	arcs [] circles [4.000]	arcs [] circles [4.000 11.000]
+LAW-U-H	F9 Copy(Offset) 9	That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.	"9"	"7"	arcs [] circles [4.000 13.000]	arcs [] circles [4.000 11.000]
+LAW-U-H	button Copy(Offset) 9	Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return	"7"	"7"	arcs [] circles [4.000 11.000]	arcs [] circles [4.000 11.000]
+LAW-U-H	geometry Copy(Offset) 0	Enter a finite, nonzero offset distance. Enter the signed distance in Size and press Return to offset the chain.	"0"	"7"	arcs [] circles [4.000]	arcs [] circles [4.000 11.000]
+LAW-U-H	miss Copy(Offset) 9	No outline selected. Enter a signed distance in Size. Click a curve to offset its chain.	"9"	"7"	arcs [] circles [4.000 13.000]	arcs [] circles [4.000 11.000]
+LAW-U-H	blank Copy(Offset) 	Selected Circle 1. Enter the signed distance in Size and press Return to offset the chain.	""	"7"	arcs [] circles [4.000]	arcs [] circles [4.000 11.000]
+LAW-U-H 13 cells, 11 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks' (324922228) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:52:9:
+[
+    "F2 missing Fillet 9\tPick a corner to round it. Enter a Radius to change the size.\t\"9\"\t\"7\"\tarcs [9.000] circles []\tarcs [7.000] circles []",
+    "F2 missing Fillet abc\tPick a corner to round it. Enter a Radius to change the size.\t\"abc\"\t\"7\"\tarcs [] circles []\tarcs [7.000] circles []",
+    "F7 Fillet 9\tThat pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.\t\"9\"\t\"7\"\tarcs [9.000] circles []\tarcs [7.000] circles []",
+    "geometry Fillet 80\tThe fillet radius is too large for the adjoining lines. Pick a corner to round it. Enter a Radius to change the size.\t\"80\"\t\"7\"\tarcs [] circles []\tarcs [7.000] circles []",
+    "miss Fillet 9\tNo outline selected. Pick a corner to round it. Enter a Radius to change the size.\t\"9\"\t\"7\"\tarcs [9.000] circles []\tarcs [7.000] circles []",
+    "F2 missing Copy(Offset) 9\tEnter a signed distance in Size. Click a curve to offset its chain.\t\"9\"\t\"7\"\tarcs [] circles [4.000 13.000]\tarcs [] circles [4.000 11.000]",
+    "F2 missing Copy(Offset) abc\tEnter a signed distance in Size. Click a curve to offset its chain.\t\"abc\"\t\"7\"\tarcs [] circles [4.000]\tarcs [] circles [4.000 11.000]",
+    "F9 Copy(Offset) 9\tThat pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.\t\"9\"\t\"7\"\tarcs [] circles [4.000 13.000]\tarcs [] circles [4.000 11.000]",
+    "geometry Copy(Offset) 0\tEnter a finite, nonzero offset distance. Enter the signed distance in Size and press Return to offset the chain.\t\"0\"\t\"7\"\tarcs [] circles [4.000]\tarcs [] circles [4.000 11.000]",
+    "miss Copy(Offset) 9\tNo outline selected. Enter a signed distance in Size. Click a curve to offset its chain.\t\"9\"\t\"7\"\tarcs [] circles [4.000 13.000]\tarcs [] circles [4.000 11.000]",
+    "blank Copy(Offset) \tSelected Circle 1. Enter the signed distance in Size and press Return to offset the chain.\t\"\"\t\"7\"\tarcs [] circles [4.000]\tarcs [] circles [4.000 11.000]",
+]
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms stdout ----
+LAW-U-H	SketchSize Return Q	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45	"7"	"7"	points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883)	points (0.000, 0.000) (0.000, 0.000) (5.824, 3.883)
+LAW-U-H	GateSize Return 9	Checking support edges: the sketch can be changed when they are checked	"7"	"7"	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)
+LAW-U-H	FilletPicked Click abc	Enter a positive fillet radius in Size. Pick a corner to round it. Enter a Radius to change the size.	"abc"	"8"	arcs [] circles []	arcs [8.000] circles []
+LAW-U-H	FilletPicked Click 80	The fillet radius is too large for the adjoining lines. Pick a corner to round it. Enter a Radius to change the size.	"80"	"8"	arcs [] circles []	arcs [8.000] circles []
+LAW-U-H	FilletSelected Button([sketch_fillet]) abc	Enter a positive fillet radius in Size	"8"	"8"	arcs [8.000] circles []	arcs [8.000] circles []
+LAW-U-H	FilletSelected Button([sketch_fillet]) 80	The fillet radius is too large for the adjoining lines.	"8"	"8"	arcs [8.000] circles []	arcs [8.000] circles []
+LAW-U-H	OffsetPicked Click abc	Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return. Enter the signed distance in Size and press Return to offset the chain.	"abc"	"3"	arcs [] circles [4.000]	arcs [] circles [4.000 7.000]
+LAW-U-H	OffsetPicked Click 0	Enter a finite, nonzero offset distance. Enter the signed distance in Size and press Return to offset the chain.	"0"	"3"	arcs [] circles [4.000]	arcs [] circles [4.000 7.000]
+LAW-U-H	OffsetSelected Button([sketch_offset]) abc	Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return	"3"	"3"	arcs [] circles [4.000 7.000]	arcs [] circles [4.000 7.000]
+LAW-U-H	OffsetSelected Button([sketch_offset]) 0	Enter a finite, nonzero offset distance.	"3"	"3"	arcs [] circles [4.000 7.000]	arcs [] circles [4.000 7.000]
+LAW-U-H	FilletRadius Return -1	Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	"2"	"2"	radius 2	radius 2
+LAW-U-H	FilletRadius Return abc	"abc" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	"2"	"2"	radius 2	radius 2
+LAW-U-H	FilletRadius Button([feature_pick_apply]) -1	Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	"2"	"2"	radius 2	radius 2
+LAW-U-H	FilletRadius Button([feature_pick_apply]) abc	"abc" is not a number. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	"2"	"2"	radius 2	radius 2
+LAW-U-H	PatternSpacing Button([feature_pick_apply]) abc	"abc" is not a number. Pick a direction edge, or press Return or Apply to use the default direction.	"90"	"90"	count 3 spacing 90	count 3 spacing 90
+LAW-U-H	PatternSpacing Button([feature_pick_apply]) 0	Enter nonzero spacing of at least 0.000001 mm. Pick a direction edge, or press Return or Apply to use the default direction.	"90"	"90"	count 3 spacing 90	count 3 spacing 90
+LAW-U-H	PatternCount Return 1	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	"3"	"3"	count 3 spacing 70	count 3 spacing 70
+LAW-U-H	PatternCount Return x	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	"3"	"3"	count 3 spacing 70	count 3 spacing 70
+LAW-U-H	PatternCount Button([feature_pick_apply]) 1	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	"3"	"3"	count 3 spacing 70	count 3 spacing 70
+LAW-U-H	PatternCount Button([feature_pick_apply]) x	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	"3"	"3"	count 3 spacing 70	count 3 spacing 70
+LAW-U-H	RowCount Button([copy_apply]) 1	Enter counts that give between 2 and 200 instances, including the original.	"2"	"2"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)
+LAW-U-H	RowCount Button([copy_apply]) x	Count must be a whole number from 2 to 200	"2"	"2"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)
+LAW-U-H	GateRow Button([copy_apply]) 3	Checking support edges: the sketch can be changed when they are checked	"2"	"2"	new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000)	new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000)
+LAW-U-H	GateRowPicking Button([copy_apply]) 3	Checking support edges: the sketch can be changed when they are checked	"2"	"2"	new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000)	new points (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000) (50.000, -35.000)
+LAW-U-H	GateRing Button([copy_apply]) 6	Checking support edges: the sketch can be changed when they are checked	"4"	"4"	new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000) (0.000, 0.000) (22.500, -6.000) (22.500, 6.000) (35.000, 40.000) (5.000, 20.000)	new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000) (0.000, 0.000) (22.500, -6.000) (22.500, 6.000) (35.000, 40.000) (5.000, 20.000)
+LAW-U-H	GateRing Return 6	Checking support edges: the sketch can be changed when they are checked	"4"	"4"	new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000) (0.000, 0.000) (22.500, -6.000) (22.500, 6.000) (35.000, 40.000) (5.000, 20.000)	new points (-35.000, -40.000) (-40.000, 35.000) (-50.000, -20.000) (-77.500, -6.000) (-77.500, 6.000) (0.000, 0.000) (0.000, 0.000) (22.500, -6.000) (22.500, 6.000) (35.000, 40.000) (5.000, 20.000)
+LAW-U-H	RowSpacing Button([copy_apply]) abc	Enter a length for Spacing	"10"	"10"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)
+LAW-U-H	RowSpacing Button([copy_apply]) 0	Enter a spacing of at least 0.000001 mm for the row: a smaller one puts the copies on the original.	"10"	"10"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)
+LAW-U-H	RowDirection Button([copy_apply]) Q	Enter X, Y or Line for the row direction	"X"	"X"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)
+LAW-U-H	RowDirection Return Q	Enter X, Y or Line for the row direction	"X"	"X"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)
+LAW-U-H	RowSecondCount Button([copy_apply]) 1	Enter a Second Count of at least 2, or turn off Second direction.	"2"	"2"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-H	RowSecondCount Button([copy_apply]) x	Enter a whole number for Count.	"2"	"2"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-H	RowSecondSpacing Button([copy_apply]) oops	Enter a length for Second Spacing.	"10"	"10"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-H	RowSecondSpacing Return oops	Enter a length for Second Spacing.	"10"	"10"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)
+LAW-U-H	ConflictName Return 	Enter a new filename or a full path	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-162/copy.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-162/copy.solid"	copy true copy.solid1 false	copy true copy.solid1 false
+LAW-U-H	ConflictName Return taken.solid	taken.solid already exists. Choose its full name to replace it.	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-163/copy.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-163/copy.solid"	copy true copy.solid1 false	copy true copy.solid1 false
+LAW-U-H	ConflictName Button([save_copy]) 	Enter a new filename or a full path	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-165/copy.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-165/copy.solid"	copy true copy.solid1 false	copy true copy.solid1 false
+LAW-U-H	ConflictName Button([save_copy]) taken.solid	taken.solid already exists. Choose its full name to replace it.	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-167/copy.solid"	"/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-84196-167/copy.solid"	copy true copy.solid1 false	copy true copy.solid1 false
+LAW-U-H 38 cells, 4 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms' (324921585) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:52:9:
+[
+    "FilletPicked Click abc\tEnter a positive fillet radius in Size. Pick a corner to round it. Enter a Radius to change the size.\t\"abc\"\t\"8\"\tarcs [] circles []\tarcs [8.000] circles []",
+    "FilletPicked Click 80\tThe fillet radius is too large for the adjoining lines. Pick a corner to round it. Enter a Radius to change the size.\t\"80\"\t\"8\"\tarcs [] circles []\tarcs [8.000] circles []",
+    "OffsetPicked Click abc\tPick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return. Enter the signed distance in Size and press Return to offset the chain.\t\"abc\"\t\"3\"\tarcs [] circles [4.000]\tarcs [] circles [4.000 7.000]",
+    "OffsetPicked Click 0\tEnter a finite, nonzero offset distance. Enter the signed distance in Size and press Return to offset the chain.\t\"0\"\t\"3\"\tarcs [] circles [4.000]\tarcs [] circles [4.000 7.000]",
+]
+
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks
+
+test result: FAILED. 11 passed; 4 failed; 0 ignored; 0 measured; 1668 filtered out; finished in 22.39s
+
+error: test failed, to rerun pass `-p solid --bin solid`
