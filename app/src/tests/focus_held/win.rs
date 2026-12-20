@@ -122,15 +122,13 @@ impl Win {
 
     /// The press alone, the button kept down.
     pub(super) fn press_down(&mut self, abs: DVec2) {
-        let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
         let time = self.tick();
-        self.event(Event::MouseDown(MouseDownEvent { abs, button: MouseButton::PRIMARY, window_id, modifiers: Default::default(), handled: Default::default(), time }));
+        self.press_at(abs, time);
     }
 
     pub(super) fn press_up(&mut self, abs: DVec2) {
-        let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
         let time = self.tick();
-        self.event(Event::MouseUp(MouseUpEvent { abs, button: MouseButton::PRIMARY, window_id, modifiers: Default::default(), time }));
+        self.release_at(abs, time);
     }
 
     /// An accessibility client's request to set a field's text, as a screen reader sends it.
@@ -143,23 +141,41 @@ impl Win {
     /// A press and release with the primary button at `abs`, as the window delivers them.
     pub(super) fn click_at(&mut self, abs: DVec2) {
         let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
-        let button = MouseButton::PRIMARY;
         let time = self.tick();
         self.event(Event::MouseMove(MouseMoveEvent { abs, window_id, modifiers: Default::default(), time, handled: Default::default(), lock_delta: Default::default() }));
-        self.event(Event::MouseDown(MouseDownEvent { abs, button, window_id, modifiers: Default::default(), handled: Default::default(), time }));
-        self.event(Event::MouseUp(MouseUpEvent { abs, button, window_id, modifiers: Default::default(), time: time + 0.05 }));
+        self.press_at(abs, time);
+        self.release_at(abs, time + 0.05);
     }
 
     /// Two quick presses at `abs`, a double click.
     pub(super) fn double_click_at(&mut self, abs: DVec2) {
         let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
-        let button = MouseButton::PRIMARY;
         let time = self.tick();
         self.event(Event::MouseMove(MouseMoveEvent { abs, window_id, modifiers: Default::default(), time, handled: Default::default(), lock_delta: Default::default() }));
         for t in [time, time + 0.1] {
-            self.event(Event::MouseDown(MouseDownEvent { abs, button, window_id, modifiers: Default::default(), handled: Default::default(), time: t }));
-            self.event(Event::MouseUp(MouseUpEvent { abs, button, window_id, modifiers: Default::default(), time: t + 0.02 }));
+            self.press_at(abs, t);
+            self.release_at(abs, t + 0.02);
         }
+    }
+
+    /// The press as the host gives it: its book of the button (which a release ends, so that the
+    /// next press is hit-tested afresh rather than given to the widget the last one captured),
+    /// then the press to the window.
+    fn press_at(&mut self, abs: DVec2, time: f64) {
+        use makepad_widgets::makepad_platform::studio::{RemoteMouseDown, StudioToApp};
+        let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
+        let button = MouseButton::PRIMARY;
+        self.cx.dispatch_studio_msg(StudioToApp::MouseDown(RemoteMouseDown { x: abs.x, y: abs.y, time, button_raw_bits: button.bits(), ..Default::default() }), window_id, DVec2::default());
+        self.event(Event::MouseDown(MouseDownEvent { abs, button, window_id, modifiers: Default::default(), handled: Default::default(), time }));
+    }
+
+    /// The release to the window, then the host's end of the press (the widget's capture of it).
+    fn release_at(&mut self, abs: DVec2, time: f64) {
+        use makepad_widgets::makepad_platform::studio::{RemoteMouseUp, StudioToApp};
+        let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
+        let button = MouseButton::PRIMARY;
+        self.event(Event::MouseUp(MouseUpEvent { abs, button, window_id, modifiers: Default::default(), time }));
+        self.cx.dispatch_studio_msg(StudioToApp::MouseUp(RemoteMouseUp { x: abs.x, y: abs.y, time, button_raw_bits: button.bits(), ..Default::default() }), window_id, DVec2::default());
     }
 
     /// A sketch's dimension opened by a double click on its label, where the view draws it.
