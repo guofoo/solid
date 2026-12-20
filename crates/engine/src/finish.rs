@@ -435,7 +435,17 @@ fn chain_still_on_mesh(mesh: &TriMesh, c: &cad::EdgeChain, size: f64, round: boo
         } else {
             size * half.sin()
         };
-        let thresh = (0.05 * expected).clamp(1e-5, 1e-2);
+        // Refuse only on a measure (N-511, N-585): keep the threshold strictly under
+        // the expected setback at every size and above the triangle coordinate noise
+        // (~1e-16 * coord measured on unchanged edges). Where there is no room for
+        // both, the triangles cannot separate a changed edge from an unchanged one,
+        // so do not refuse.
+        let coord = mid[0].abs().max(mid[1].abs()).max(mid[2].abs()).max(1.);
+        let noise = 1e-11 * coord;
+        let thresh = (0.05 * expected).min(1e-2);
+        if thresh <= noise {
+            continue;
+        }
         if mesh_distance_below(mesh, mid, thresh) {
             return true;
         }
