@@ -1,0 +1,38 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.08s
+     Running tests/shell_walls.rs (target/release/build/solid-model/45f39c7ecf261189/out/shell_walls-45f39c7ecf261189)
+
+running 3 tests
+test large_blocks_keep_both_skins ... FAILED
+test thin_slabs_stay_parallel ... FAILED
+test four_chamfers_survive_save_and_reopen ... FAILED
+
+failures:
+
+---- large_blocks_keep_both_skins stdout ----
+
+thread 'large_blocks_keep_both_skins' (314929833) panicked at crates/model/tests/shell_walls.rs:76:42:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell did not leave the requested walls and cavity. Try another thickness.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+
+---- thin_slabs_stay_parallel stdout ----
+
+thread 'thin_slabs_stay_parallel' (314929834) panicked at crates/model/tests/shell_walls.rs:76:42:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell did not leave the requested walls and cavity. Try another thickness.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- four_chamfers_survive_save_and_reopen stdout ----
+
+thread 'four_chamfers_survive_save_and_reopen' (314929832) panicked at crates/model/tests/shell_walls.rs:163:22:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell did not leave the requested walls and cavity. Try another thickness.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+
+
+failures:
+    four_chamfers_survive_save_and_reopen
+    large_blocks_keep_both_skins
+    thin_slabs_stay_parallel
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p solid-model --test shell_walls`
+error: 1 target failed:
+    `-p solid-model --test shell_walls`
