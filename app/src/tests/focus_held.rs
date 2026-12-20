@@ -58,6 +58,9 @@ enum Showing {
     First,
     /// Shown, drawn, hidden and drawn, then shown again.
     Later,
+    /// As `Later`, the field holding the keys when its form is hidden (a person typing in it
+    /// when a Return or a button closes the form): the focus stays on the hidden field.
+    Held,
     /// Shown and drawn, then hidden and shown again with no frame between (the window's own
     /// requests only).
     Undrawn,
@@ -572,7 +575,8 @@ fn make(row: Row) -> Result<Win, String> {
         // The large sketch's first showing only opens the form: its route comes on the later one.
         show(&mut w, row.form, row.state, if row.form == Form::AskLarge { None } else { site });
         w.draw();
-        if row.showing == Showing::Later { hide(&mut w, row.form); } else { take_away(&mut w, row.form); }
+        if row.showing == Showing::Held && w.shown(row.field) { w.focus_to(row.field); }
+        if row.showing == Showing::Undrawn { take_away(&mut w, row.form); } else { hide(&mut w, row.form); }
         if row.form == Form::Conflict {
             // The disk's copy was taken back by Cancel: the next Save meets the conflict again.
         }
@@ -773,7 +777,7 @@ fn rows() -> Vec<Row> {
     let mut out = Vec::new();
     for form in FORMS {
         for &state in form.states() {
-            for showing in [Showing::First, Showing::Later, Showing::Undrawn] {
+            for showing in [Showing::First, Showing::Later, Showing::Held, Showing::Undrawn] {
                 for field in form.fields() {
                     let mut routes: Vec<Route> = form.requests(field).into_iter()
                         .filter(|site| *site != Site::Rename || state == State::Body).map(Route::Request).collect();

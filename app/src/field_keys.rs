@@ -33,9 +33,6 @@ pub(crate) struct FieldKeys {
     meant: fn(&App) -> bool,
     /// The focus is the person's (their press or Return moved it), not the window's own.
     user: bool,
-    /// The second frame of a field whose focus followed it through a redraw untold
-    /// (`land_field_keys`).
-    again: bool,
 }
 
 fn always(_: &App) -> bool { true }
@@ -44,20 +41,20 @@ impl App {
     /// Gives the field `key` the keys: now if it is drawn where it stands, else at the frame that
     /// draws it, the keys held until then.
     pub(crate) fn give_field_keys(&mut self, cx: &mut Cx, key: LiveId, caret: Caret) {
-        self.ask_field_keys(cx, FieldKeys { key, caret, meant: always, user: false, again: false });
+        self.ask_field_keys(cx, FieldKeys { key, caret, meant: always, user: false });
     }
 
     /// As `give_field_keys`, where the person's own move gives the field the keys (a press
     /// elsewhere that means this field, a Return that goes on to it).
     pub(crate) fn give_field_keys_from_user(&mut self, cx: &mut Cx, key: LiveId, caret: Caret) {
-        self.ask_field_keys(cx, FieldKeys { key, caret, meant: always, user: true, again: false });
+        self.ask_field_keys(cx, FieldKeys { key, caret, meant: always, user: true });
     }
 
     /// As `give_field_keys`, always at the next frame, and only if `meant` still holds then (the
     /// dimension's Value: the click that placed its label takes the focus to the view after the
     /// window's handler, so the Value takes it after).
     pub(crate) fn give_field_keys_next_frame(&mut self, cx: &mut Cx, key: LiveId, caret: Caret, meant: fn(&App) -> bool) {
-        self.wait_for_frame(cx, FieldKeys { key, caret, meant, user: true, again: false });
+        self.wait_for_frame(cx, FieldKeys { key, caret, meant, user: true });
     }
 
     fn wait_for_frame(&mut self, cx: &mut Cx, waiting: FieldKeys) {
@@ -92,15 +89,9 @@ impl App {
         self.field_keys.is_some_and(|f| f.key == live_id!(param0))
     }
 
-    /// After each frame: a key focus on a widget the frame did not draw (a field hidden since)
-    /// goes, so that the field is told of its focus again when it is shown and given the keys;
-    /// then a field waiting for its frame takes the keys if it is drawn and still meant, and the
-    /// keys held for it are given back.
+    /// After each frame: a field waiting for its frame takes the keys if it is drawn and still
+    /// meant, and the keys held for it are given back.
     pub(crate) fn field_keys_frame(&mut self, cx: &mut Cx) {
-        let focus = cx.key_focus();
-        if !focus.is_empty() && cx.next_key_focus() == focus && !focus.is_valid(cx) {
-            cx.set_key_focus(Area::Empty);
-        }
         let Some(waiting) = self.field_keys.take() else { return };
         if (waiting.meant)(self) && self.field_drawn(cx, waiting.key) {
             self.land_field_keys(cx, waiting);
@@ -110,15 +101,6 @@ impl App {
 
     fn land_field_keys(&mut self, cx: &mut Cx, waiting: FieldKeys) {
         let input = self.ui.text_input(cx, &[waiting.key]);
-        let area = input.area();
-        // A field hidden and shown again before a frame keeps a focus it was never told of: the
-        // platform moves the focus with the field's redraw. It is let go and taken afresh at the
-        // next frame, so that the field is told (it takes text, and its visit begins).
-        if !waiting.again && cx.key_focus() == area && cx.next_key_focus() == area && !cx.key_focus_takes_text() {
-            cx.set_key_focus(Area::Empty);
-            self.wait_for_frame(cx, FieldKeys { again: true, ..waiting });
-            return;
-        }
         // The caret and the selection shown, also on a field that held the focus already.
         if waiting.user { input.take_key_focus_from_user(cx); } else { input.take_key_focus(cx); }
         if let Some(mut field) = input.borrow_mut() {

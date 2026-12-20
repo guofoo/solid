@@ -485,8 +485,7 @@ impl App {
         self.dispatch_panel_event(cx, event);
         // The bar's width is known once it is drawn, and changes with the window's.
         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
-        // N-633: a focus the frame did not draw goes, and a field waiting for its frame takes
-        // the keys.
+        // N-633: a field waiting for its frame takes the keys.
         if matches!(event, Event::Draw(_)) { self.field_keys_frame(cx); }
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
