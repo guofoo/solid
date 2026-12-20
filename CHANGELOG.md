@@ -8,10 +8,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 When Shell uses triangles, it can now build the inside directly from
 the flat faces of a block, a bevelled block, a straight or drafted
-extrusion, or a right-angled part with a narrow arm. Each selected
-opening must reach the cavity. Previously the cut could leave solid
-stock, lose a wall or tilt the side of a slab. Properties still rounds
-approximate measurements, sometimes to a large step.
+extrusion, or a right-angled part with a narrow arm. This also works
+after a move or a mirror. Previously the cut could leave solid stock,
+lose a wall or tilt the side of a slab. Shell now allows the extra
+material where the walls meet inside a sharp notch. Properties still
+rounds approximate measurements, sometimes to a large step.
 
 | Shell | Previous reading (mm³) | Now (mm³) | By hand (mm³) |
 |---|---:|---:|---:|
@@ -19,10 +20,19 @@ approximate measurements, sometimes to a large step.
 | 80 × 60 × 40 mm block, four 1 mm top chamfers, 1 mm wall, bottom open | 192000 | 17000 | 17025.141 |
 | 1 km square slab, 10 m high, 0.05 mm wall, top and one side open | 51580000000 | 51500000000 | 51499992450 |
 
-For other shapes, Shell checks the result of the cut. If it detects
+If a selected opening cannot reach the cavity, Shell tries the older
+cut. It checks the result. If it detects
 missing material or a missing cavity it tells you “The shell did not
 leave the requested walls and cavity. Try another thickness.”
 
+- **Still open** — A selected opening can stay covered. On an L with
+  a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
+  arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
+  Properties shows 7984 mm³ and 7736 mm² (`shellcover1`, N-589).
+- **Still open** — Some notches give the wrong inside shape. On a
+  60 × 60 mm square with a 20° notch 22 mm deep, extruded 30 mm with
+  the top open and 0.5 mm walls, Shell gives 5812.405 mm³. Extending
+  the inset faces to their intersection gives 5841.854 mm³.
 - **Still open** — Some Shell refusals suggest a thinner wall even
   where that cannot help, such as when no face is left to form a wall
   (`shellsay1`, decision N-493).
