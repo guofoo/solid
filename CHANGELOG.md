@@ -51,14 +51,25 @@ More complicated shapes, including a neck that closes between two cavities,
 still use the earlier method. We found seven examples across four shapes
 in the parts, tests and demos we checked. All seven had the expected volume.
 
-- **Inside bevels in Shell** (`shelldrop1`, decisions N-552, N-567) — An exact Shell on a
-  chamfered part now keeps the inside bevel whenever it survives the wall thickness, and
-  Solid checks that every inside wall stays at least the requested thickness from the
-  outside faces instead of publishing a thin exact wall. On the plate of the version 0.16
-  demo, Shell 1 now reads 20034.231 mm³ and 20737.472 mm² with a 2 mm wall (where it read
+- **Inside bevels in Shell** (`shelldrop1`, decisions N-552, N-567, N-645) — An exact
+  Shell on a chamfered part now keeps the inside bevel where it survives the wall
+  thickness. Solid also measures the inside walls against the outside faces at sample
+  points and withholds an exact result whose wall comes out thinner than asked. Of 94
+  parts a reviewer compared by hand (boxes, cylinders and two plates, with none to three
+  faces open), 19 that read a wrong exact volume now read the right one, 7 closed ones
+  are rebuilt from triangles and marked "about", and none that was right changed. On the
+  plate of the version 0.16 demo, Shell 1 now reads 20034.231 mm³ and 20737.472 mm² with a 2 mm wall (where it read
   20030.879 mm³ and 20749.7 mm² with a 1.768 mm wall at the boss bevel), and 19688.656 mm³
   and 20354.197 mm² after moving Union 1 to X = −8; `demos/v0.16.sh` now checks those
   figures.
+- **Still open** (`shelldrop1`, decision N-645) — The check that an exact Shell's inside
+  faces stand one wall from the outside ones still passes three kinds of surface made by
+  hand in a test: a flat floor tilted by 0.0000007 mm over 20 m, a bevel cutter moved
+  sideways by 0.00000025 mm, and a bevel whose outline doubles back on itself. No command
+  of Solid is known to make one; they are closed next. The wall is measured at sample
+  points, which need not include its thinnest point. A closed cylinder of radius 30 mm
+  with a 1.5 mm chamfer and a 2 mm wall is rebuilt from triangles and reads "about
+  31000 mm3" where the body by hand is 31518.447 mm³ (`shellabout1`).
 - **Still open, as before this version** — Some Shell refusals end "Try a thinner
   wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
   faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
@@ -66,7 +77,8 @@ in the parts, tests and demos we checked. All seven had the expected volume.
 - **Shallow arcs in Shell** (`shallowarc1`, decisions N-493, N-523, N-587) — Shell now
   keeps the slight curve of a shallow arc instead of falling back to a flattened copy,
   checking that the whole curved surface stays at the requested wall thickness rather
-  than testing only isolated points. In a 40 × 20 × 10 mm outline whose upper edge bows
+  than testing only isolated points (three kinds of hand-made surface still pass that
+  check: see "Still open" above). In a 40 × 20 × 10 mm outline whose upper edge bows
   out by 0.001 mm with a 2 mm wall, Shell now builds exact with one face open
   (3392.06 mm³, matching 3392.056 mm³ by hand) and with both ends open (2240 mm³,
   matching 2240.004 mm³ by hand), keeping the slight curve on the inside wall. **Still
