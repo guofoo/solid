@@ -908,6 +908,23 @@ references needs a version of Solid that reads file version 46.
   Keep original and a later sketch can say “the end of Extrude 2 is gone”
   even though the copy’s face is still there (`mirrorfuse1`).
 
+**Sketches following a body with a failed feature** (decisions N-459, N-496, N-524, N-533, N-534)
+
+A sketch that follows an edge no longer says the edge is gone when the feature
+that failed after it is left out, whether or not a feature uses the sketch, nor
+do the features built on that sketch fail. A sketch no feature uses reads as one
+a feature uses: when an earlier built feature removed the edge under a failing
+finish that is left out, it says the edge is gone with the Delete advice; when a
+failing feature cannot pass its body on, it waits for that feature rather than
+saying its edge is gone or naming an omitted feature below it.
+
+**Still open**
+
+- A sketch that follows a stock which is rolled back can read at rest what it
+  does not read in Edit Sketch, and a feature in another part reads that stock
+  as if nothing were rolled back, so it can name a rolled-back row as what it
+  waits for (`rollwalk1`).
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
