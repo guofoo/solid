@@ -738,17 +738,25 @@ fn nurb_bound_against_cylinder_with_depth(
     let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
     let orient = mat_sign * sign_out;
 
+    let Some(surf) = body.face(id)?.surface.as_ref() else {
+        return Ok(None);
+    };
+    // `Cone::evaluate_point` evaluates via polar STEP conversion rather than `nurb.eval(u, v)`,
+    // so bound a `Cone` over its NURB's whole knot box (a superset of any trimmed face on it)
+    // and pad for polar-evaluation rounding (`origin + R * cos/sin`). Other NURB-backed kinds
+    // (`BSpline`, `SurfOfExtrusion`, `SurfOfRevolution`) evaluate directly on the NURB itself.
+    let (whole_knot_box, eval_round) = match surf.kind() {
+        SurfaceKind::Cone(c) => (
+            true,
+            16.0 * UNIT_ROUND * (c.rev().position().origin().length() + c.base_radius().abs()),
+        ),
+        _ => (false, 0.0),
+    };
     let Some(nurb) = face_nurb(k, body, id)? else {
         return Ok(None);
     };
     let (p, q) = nurb.degrees();
     if p == 0 || q == 0 || p > MAX_BERN_DEG || q > MAX_BERN_DEG {
-        return Ok(None);
-    }
-    let dom = body.face(id)?.uv_domain;
-    let (u0, u1) = (dom.min().x, dom.max().x);
-    let (v0, v1) = (dom.min().y, dom.max().y);
-    if !(u1 > u0 && v1 > v0) {
         return Ok(None);
     }
     let uk = nurb.u_knots();
@@ -759,10 +767,28 @@ fn nurb_bound_against_cylinder_with_depth(
     }
     let (u_lo, u_hi) = (uk[p], uk[n_idx + 1]);
     let (v_lo, v_hi) = (vk[q], vk[m_idx + 1]);
-    // Face UV domain must stay inside the NURB's own knot domain (no unverified extrapolation).
-    let tol_u = 1e-9 * (u_hi - u_lo).max(1.0);
-    let tol_v = 1e-9 * (v_hi - v_lo).max(1.0);
-    if u0 < u_lo - tol_u || u1 > u_hi + tol_u || v0 < v_lo - tol_v || v1 > v_hi + tol_v {
+    let (u0, u1, v0, v1) = if whole_knot_box {
+        if !(u_hi > u_lo && v_hi > v_lo) {
+            return Ok(None);
+        }
+        (u_lo, u_hi, v_lo, v_hi)
+    } else {
+        let dom = body.face(id)?.uv_domain;
+        let (u0, u1) = (dom.min().x, dom.max().x);
+        let (v0, v1) = (dom.min().y, dom.max().y);
+        if !(u1 > u0 && v1 > v0) {
+            return Ok(None);
+        }
+        // Face UV domain must stay inside the NURB's own knot domain (no unverified extrapolation).
+        let tol_u = 1e-9 * (u_hi - u_lo).max(1.0);
+        let tol_v = 1e-9 * (v_hi - v_lo).max(1.0);
+        if u0 < u_lo - tol_u || u1 > u_hi + tol_u || v0 < v_lo - tol_v || v1 > v_hi + tol_v {
+            return Ok(None);
+        }
+        (u0, u1, v0, v1)
+    };
+    let effective_budget_d = budget_d - eval_round;
+    if effective_budget_d <= 0.0 {
         return Ok(None);
     }
 
@@ -837,14 +863,14 @@ fn nurb_bound_against_cylinder_with_depth(
                 axis,
                 kappa_w,
                 orient,
-                budget_d,
+                effective_budget_d,
                 budget_a,
                 0,
                 max_depth,
             ) else {
                 return Ok(None);
             };
-            max_d = max_d.max(pd);
+            max_d = max_d.max(pd + eval_round);
             max_a = max_a.max(pa);
             total_leaves += leaves;
         }
@@ -853,9 +879,12 @@ fn nurb_bound_against_cylinder_with_depth(
 }
 
 /// Law V whole-face proof (surface of revolution against a cone): when the revolution axis
-/// coincides with the cone axis, decomposing the 1D generator curve into Bezier segments and
-/// checking every control point's radial-axial offset and meridian hodograph bounds distance
-/// and normal tilt over the whole revolved surface by the convex-hull property.
+/// and cone axis differ by lateral shift `shift_axis` and angle `ang_axis`, revolving a
+/// generator point at height `z` and radius `r` moves against the cone by at most
+/// `2 * (shift_axis + (z_max + |slope| * r_max) * ang_axis)`; decomposing the 1D generator
+/// curve clipped strictly inside its knot range into Bezier segments and checking every
+/// control point's radial-axial offset plus that axis-mismatch term and the 1D meridian
+/// hodograph bounds distance and normal tilt over the whole revolved surface by convex hull.
 #[allow(clippy::too_many_arguments)]
 fn rev_bound_against_cone(
     k: &Kernel,
@@ -906,25 +935,26 @@ fn rev_bound_against_cone(
         let k_all = nurb.knots();
         let k_lo = k_all[p];
         let k_hi = k_all[nurb.n() + 1];
-        let clip_to_dom = g1 > g0
-            && g0 >= k_lo - 1e-9 * (k_hi - k_lo).max(1.0)
-            && g1 <= k_hi + 1e-9 * (k_hi - k_lo).max(1.0);
+        let tol_g = 1e-9 * (k_hi - k_lo).max(1.0);
+        // Refuse if the face's generator range is empty or leaves the curve's knot range (v2).
+        if !(g1 > g0) || g0 < k_lo - tol_g || g1 > k_hi + tol_g {
+            return Ok(None);
+        }
         let rat = nurb.is_rational();
         let mut out = Vec::new();
         for seg in bez {
             let ks = seg.knots();
             let (ka, kb) = (ks[0], *ks.last().unwrap());
-            let (s0, s1) = if clip_to_dom {
-                if kb <= g0 + 1e-14 || ka >= g1 - 1e-14 {
-                    continue;
-                }
-                if !(kb > ka) {
-                    return Ok(None);
-                }
-                (((g0 - ka) / (kb - ka)).clamp(0.0, 1.0), ((g1 - ka) / (kb - ka)).clamp(0.0, 1.0))
-            } else {
-                (0.0, 1.0)
-            };
+            if kb <= g0 + 1e-14 || ka >= g1 - 1e-14 {
+                continue;
+            }
+            if !(kb > ka) {
+                return Ok(None);
+            }
+            let (s0, s1) = (
+                ((g0 - ka) / (kb - ka)).clamp(0.0, 1.0),
+                ((g1 - ka) / (kb - ka)).clamp(0.0, 1.0),
+            );
             if s1 <= s0 + 1e-14 {
                 continue;
             }
@@ -950,6 +980,9 @@ fn rev_bound_against_cone(
                 let Some(v) = clip_nurb_curve(nurb)? else { return Ok(None) };
                 v
             } else {
+                if !(g1 > g0) {
+                    return Ok(None);
+                }
                 vec![(vec![l.evaluate_point(g0), l.evaluate_point(g1)], vec![1.0, 1.0], false)]
             }
         }
@@ -1010,6 +1043,7 @@ fn rev_bound_against_cone(
 
         let mut x_min = f64::INFINITY;
         let mut y_max = 0.0_f64;
+        let mut r_max = 0.0_f64;
         let mut e_max = 0.0_f64;
         let mut z_max = 0.0_f64;
         let mut p_scale = origin.length() + radius.abs() + wall.abs();
@@ -1024,6 +1058,7 @@ fn rev_bound_against_cone(
             p_scale = p_scale.max(p.length() + origin.length() + radius.abs() + (slope * z).abs() + wall.abs());
             x_min = x_min.min(x);
             y_max = y_max.max(y.abs());
+            r_max = r_max.max(x.hypot(y));
             z_max = z_max.max((p - r_origin).dot(axis).abs());
             let e = (x - (radius + slope * z)) / hyp + sign * wall;
             e_max = e_max.max(e.abs());
@@ -1034,7 +1069,10 @@ fn rev_bound_against_cone(
         if x_min <= DIST {
             return Ok(None);
         }
-        let axis_err = shift_axis + z_max * ang_axis;
+        // Revolving a point at axial distance `z` and radius `r` about a shifted/tilted axis
+        // can move it by up to `2 * (shift_axis + z_max * ang_axis)` radially and
+        // `2 * r_max * ang_axis` axially (projected by `|slope|` into cone normal distance).
+        let axis_err = 2.0 * (shift_axis + (z_max + slope.abs() * r_max) * ang_axis);
         let d_round = 128.0 * UNIT_ROUND * p_scale;
         let d_bound = e_max + (y_max * y_max) / (2.0 * x_min * hyp) + axis_err + d_round;
         if d_bound > budget_d {
@@ -1150,46 +1188,111 @@ fn build_parent_ref(
             }
         }
         SurfaceKind::SurfOfRevolution(rev) => {
-            let Some(c) = carrier else { return Ok(None) };
-            match c.kind {
-                SurfaceType::Plane => {
-                    let Some((pd, pa)) = nurb_bound_against_cylinder(
-                        k, source, parent, c.origin, c.axis, Vec3::ZERO, 0.0, 0.0, DIST, ANGLE,
-                    )?
-                    else {
-                        return Ok(None);
-                    };
-                    Ok(Some(ParentRef {
-                        surface: RefSurface::Plane {
-                            origin: c.origin,
-                            normal: c.axis,
-                        },
-                        dist_bound: pd,
-                        ang_bound: pa,
-                    }))
+            if let Some(c) = carrier {
+                match c.kind {
+                    SurfaceType::Plane => {
+                        let Some((pd, pa)) = nurb_bound_against_cylinder(
+                            k, source, parent, c.origin, c.axis, Vec3::ZERO, 0.0, 0.0, DIST, ANGLE,
+                        )?
+                        else {
+                            return Ok(None);
+                        };
+                        return Ok(Some(ParentRef {
+                            surface: RefSurface::Plane {
+                                origin: c.origin,
+                                normal: c.axis,
+                            },
+                            dist_bound: pd,
+                            ang_bound: pa,
+                        }));
+                    }
+                    SurfaceType::Cone { radius, slope } => {
+                        let Some((pd, pa)) = rev_bound_against_cone(
+                            k, source, parent, rev, c.origin, c.axis, radius, slope, c.sign, 0.0,
+                            DIST, ANGLE,
+                        )?
+                        else {
+                            return Ok(None);
+                        };
+                        return Ok(Some(ParentRef {
+                            surface: RefSurface::Cone {
+                                origin: c.origin,
+                                axis: c.axis,
+                                radius,
+                                slope,
+                                sign: c.sign,
+                            },
+                            dist_bound: pd,
+                            ang_bound: pa,
+                        }));
+                    }
+                    _ => return Ok(None),
                 }
-                SurfaceType::Cone { radius, slope } => {
-                    let Some((pd, pa)) = rev_bound_against_cone(
-                        k, source, parent, rev, c.origin, c.axis, radius, slope, c.sign, 0.0, DIST,
-                        ANGLE,
-                    )?
-                    else {
-                        return Ok(None);
-                    };
-                    Ok(Some(ParentRef {
-                        surface: RefSurface::Cone {
-                            origin: c.origin,
-                            axis: c.axis,
-                            radius,
-                            slope,
-                            sign: c.sign,
-                        },
-                        dist_bound: pd,
-                        ang_bound: pa,
-                    }))
-                }
-                _ => Ok(None),
             }
+            // A revolved cone parent whose generator is multi-span or higher-degree misses
+            // `Carrier::read`; fit the cone from its axis and generator endpoints and verify
+            // the whole parent generator with `rev_bound_against_cone` (v3).
+            let Some(gen_curve) = rev.gen_curve() else {
+                return Ok(None);
+            };
+            let dom = face.uv_domain;
+            let (g0, g1) = if rev.swap_uv() {
+                (dom.min().x, dom.max().x)
+            } else {
+                (dom.min().y, dom.max().y)
+            };
+            if !(g1 > g0) {
+                return Ok(None);
+            }
+            let p0 = gen_curve.evaluate_point(k, g0)?;
+            let p1 = gen_curve.evaluate_point(k, g1)?;
+            let pos = rev.position();
+            let origin = pos.origin();
+            let axis = pos.z_axis();
+            let rz = |p: Point3| {
+                let d = p - origin;
+                let z = d.dot(axis);
+                let r = (d - axis * z).length();
+                (r, z)
+            };
+            let (r0, z0) = rz(p0);
+            let (r1, z1) = rz(p1);
+            let dz = z1 - z0;
+            if dz.abs() <= DIST {
+                return Ok(None);
+            }
+            let slope = (r1 - r0) / dz;
+            let radius = r0 - slope * z0;
+            let Some((p_mid, n_mid)) = face_point_normal(k, source, parent, dom.mid(), mat_sign)?
+            else {
+                return Ok(None);
+            };
+            let d_mid = p_mid - origin;
+            let rad_mid = d_mid - axis * d_mid.dot(axis);
+            if rad_mid.length() <= DIST {
+                return Ok(None);
+            }
+            let sign = n_mid.dot(rad_mid).signum();
+            if sign == 0.0 {
+                return Ok(None);
+            }
+            let Some((pd, pa)) = rev_bound_against_cone(
+                k, source, parent, rev, origin, axis, radius, slope, sign, 0.0, DIST, ANGLE,
+            )?
+            else {
+                return Ok(None);
+            };
+            Ok(Some(ParentRef {
+                surface: RefSurface::Cone {
+                    origin,
+                    axis,
+                    radius,
+                    slope,
+                    sign,
+                },
+                dist_bound: pd,
+                ang_bound: pa,
+            }))
         }
         SurfaceKind::SurfOfExtrusion(ext) => {
             let ev = ext.extrusion_vector();
@@ -2741,6 +2844,763 @@ mod tests {
             assert!(
                 proven_d5.is_some(),
                 "same face must be proven when max_depth = 5"
+            );
+            Ok(())
+        });
+    }
+
+    /// Item C (N-608): verify over real bodies across every bounded surface kind that:
+    /// - for `BSpline`, `SurfOfExtrusion`, and `SurfOfRevolution`, `surface.evaluate_point(uv)`
+    ///   agrees with `nurb.eval(uv)` to `<= 1e-9 mm` at the 7x7 thirds/sevenths grid and every
+    ///   edge trim projects within `<= 1e-9` of `uv_domain`;
+    /// - for `Cone`, every edge trim projects within `<= 1e-9` of `uv_domain` and `uv_domain`
+    ///   lies inside the NURB's whole knot box (which the Cone proof bounds in full).
+    #[test]
+    fn law_v_nurb_map_and_trims_match_uv_domain_across_real_kinds() {
+        use makepad_csg_brep::nurbs::knots::Side;
+
+        run_guarded(|k| {
+            let fracs = [
+                1.0 / 7.0,
+                2.0 / 7.0,
+                1.0 / 3.0,
+                4.0 / 7.0,
+                2.0 / 3.0,
+                5.0 / 7.0,
+                6.0 / 7.0,
+            ];
+            let check_face = |k: &Kernel, body: &Body, id: FaceId, label: &str| -> Result<&'static str, BrepError> {
+                let face = body.face(id)?;
+                let surf = face.surface.as_ref().expect("surface");
+                let kind = match surf.kind() {
+                    SurfaceKind::BSpline(_) => "BSpline",
+                    SurfaceKind::SurfOfExtrusion(_) => "SurfOfExtrusion",
+                    SurfaceKind::SurfOfRevolution(_) => "SurfOfRevolution",
+                    SurfaceKind::Cone(_) => "Cone",
+                    _ => return Ok("Other"),
+                };
+                let nurb = face_nurb(k, body, id)?.expect("nurb");
+                let dom = face.uv_domain;
+                let (u0, u1) = (dom.min().x, dom.max().x);
+                let (v0, v1) = (dom.min().y, dom.max().y);
+                let du = (u1 - u0).max(1e-15);
+                let dv = (v1 - v0).max(1e-15);
+
+                if kind != "Cone" {
+                    let mut max_diff = 0.0_f64;
+                    for &fu in &fracs {
+                        let u = u0 + (u1 - u0) * fu;
+                        for &fv in &fracs {
+                            let v = v0 + (v1 - v0) * fv;
+                            let ps = surf.evaluate_point(k, Point2::new(u, v))?;
+                            let pn = nurb.eval(u, v, Side::Right, Side::Right)?;
+                            max_diff = max_diff.max((ps - pn).length());
+                        }
+                    }
+                    assert!(
+                        max_diff <= 1e-9,
+                        "{label} ({kind} {id:?}): |surface(uv) - nurb(uv)| = {max_diff:e} > 1e-9 mm"
+                    );
+                } else {
+                    // Cone is bounded over its NURB's whole knot box; verify uv_domain lies inside it.
+                    let (p, q) = nurb.degrees();
+                    let (n_idx, m_idx, _, _) = nurb.array_sizes();
+                    let (u_lo, u_hi) = (nurb.u_knots()[p], nurb.u_knots()[n_idx + 1]);
+                    let (v_lo, v_hi) = (nurb.v_knots()[q], nurb.v_knots()[m_idx + 1]);
+                    let tu = 1e-9 * (u_hi - u_lo).max(1.0);
+                    let tv = 1e-9 * (v_hi - v_lo).max(1.0);
+                    assert!(
+                        u0 >= u_lo - tu && u1 <= u_hi + tu && v0 >= v_lo - tv && v1 <= v_hi + tv,
+                        "{label} (Cone {id:?}): uv_domain leaves NURB whole knot box"
+                    );
+                }
+
+                // 9 stations along every edge of the face: projection UV must stay inside uv_domain.
+                let mut max_rel_excess = 0.0_f64;
+                for e in face::p4::edges(body, id, None, false, None)? {
+                    let Some(curve) = edge::curve(body, e)? else {
+                        continue;
+                    };
+                    let range = edge_parameter_range(body, e)?;
+                    let (a, b) = (range.min(), range.max());
+                    for s in 0..=8 {
+                        let p = curve.evaluate_point(k, a + (b - a) * (s as f64 / 8.0))?;
+                        let proj = surface_closest_point(k, surf, p)?;
+                        let mut best: Option<f64> = None;
+                        for uv in proj.uvs {
+                            if let Ok(q) = surf.evaluate_point(k, uv) {
+                                if (q - p).length() <= 1e-4 {
+                                    let ex_u = (u0 - uv.x).max(uv.x - u1).max(0.0);
+                                    let ex_v = (v0 - uv.y).max(uv.y - v1).max(0.0);
+                                    let rel = (ex_u / du).max(ex_v / dv);
+                                    best = Some(best.map_or(rel, |cur| cur.min(rel)));
+                                }
+                            }
+                        }
+                        if let Some(rel) = best {
+                            max_rel_excess = max_rel_excess.max(rel);
+                        }
+                    }
+                }
+                assert!(
+                    max_rel_excess <= 1e-9,
+                    "{label} ({kind} {id:?}): edge trim UV excess = {max_rel_excess:e} > 1e-9 of box"
+                );
+                Ok(kind)
+            };
+
+            let mut seen = HashSet::new();
+            // 1. Shallow arcs covering SurfOfExtrusion, BSpline, and Cone.
+            for (label, w, h, d, sag, t) in [
+                ("shallow_mid", 40.0, 20.0, 10.0, 0.001, 2.0),
+                ("shallow_nonrat", 20.0, 10.0, 10.0, 1e-5, 1.0),
+                ("shallow_bspline", 5.0, 5.0, 5.0, -1e-5, 0.5),
+            ] {
+                let mut src = shallow_arc_stock(k, w, h, d, sag)?;
+                let open = open_z_top(k, &mut src, d)?;
+                let sh = ops::shell(k, &src, t, &open)?;
+                for f in p1::faces(&src, None)? {
+                    if !matches!(src.face(f)?.surface.as_ref().unwrap().kind(), SurfaceKind::Plane(_)) {
+                        seen.insert(check_face(k, &src, f, label)?);
+                    }
+                }
+                for f in p1::faces(&sh, None)? {
+                    if !matches!(sh.face(f)?.surface.as_ref().unwrap().kind(), SurfaceKind::Plane(_)) {
+                        seen.insert(check_face(k, &sh, f, label)?);
+                    }
+                }
+            }
+            // 2. Chamfered cylinder bevel covering SurfOfRevolution (candidate & parent).
+            let mut cyl = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+                k,
+                Point3::new(0., 0., 0.),
+                12.0,
+                20.0,
+            )?;
+            let top_edge = p1::edges(&cyl, None)?
+                .into_iter()
+                .find(|&e| {
+                    crate::query::sampled(k, &cyl, e, 4)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|pts| pts.iter().all(|p| (p[2] - 20.0).abs() < 1e-4))
+                })
+                .expect("top circular edge");
+            ops::chamfer(k, &mut cyl, &[top_edge], 1.5)?;
+            let mut open_z0 = Vec::new();
+            for f in p1::faces(&cyl, None)? {
+                if face_internal_point(k, &mut cyl, f)?.z.abs() < 1e-4 {
+                    open_z0.push(f);
+                }
+            }
+            let sh_cyl = ops::shell(k, &cyl, 2.0, &open_z0)?;
+            for (tag, body) in [("cyl_parent", &cyl), ("cyl_cand", &sh_cyl)] {
+                for f in p1::faces(body, None)? {
+                    if matches!(
+                        body.face(f)?.surface.as_ref().unwrap().kind(),
+                        SurfaceKind::SurfOfRevolution(_)
+                    ) {
+                        seen.insert(check_face(k, body, f, tag)?);
+                    }
+                }
+            }
+            for req in ["BSpline", "SurfOfExtrusion", "SurfOfRevolution", "Cone"] {
+                assert!(seen.contains(req), "expected to verify kind {req}, saw {seen:?}");
+            }
+            Ok(())
+        });
+    }
+
+    /// Exact 1D homogeneous Bezier degree elevation by one step.
+    fn elevate_bez_1d(pts: &[(Vec3, f64)]) -> Vec<(Vec3, f64)> {
+        let p = pts.len(); // new degree
+        (0..=p)
+            .map(|i| {
+                let a = i as f64 / p as f64;
+                let (p_prev, w_prev) = if i > 0 { pts[i - 1] } else { (Vec3::ZERO, 0.0) };
+                let (p_curr, w_curr) = if i < pts.len() { pts[i] } else { (Vec3::ZERO, 0.0) };
+                (p_prev * a + p_curr * (1.0 - a), w_prev * a + w_curr * (1.0 - a))
+            })
+            .collect()
+    }
+
+    /// Build a 3-span `BSplineCurve` from a 1-span Bezier curve `(euclid_pts, weights, rat)` on
+    /// `[k0, k1]`, split exactly at fractions `[a, b]`, optionally degree-elevated by `elev`, and
+    /// displaced on span 1 (`[a, b]`) along unit `normal` so the exact peak at `(a+b)/2` is `height`.
+    #[allow(clippy::too_many_arguments)]
+    fn make_3span_bumped_curve(
+        k0: f64,
+        k1: f64,
+        orig_pts: &[Vec3],
+        orig_ws: &[f64],
+        rat: bool,
+        a: f64,
+        b: f64,
+        elev: usize,
+        normal: Vec3,
+        height: f64,
+    ) -> Result<makepad_csg_brep::nurbs::b_spline_curve::BSplineCurve, BrepError> {
+        use makepad_csg_brep::nurbs::b_spline_curve::BSplineCurve;
+
+        let to_hom = |pts: &[Vec3], ws: &[f64]| -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
+            (
+                pts.iter().zip(ws).map(|(p, &w)| p.x * w).collect(),
+                pts.iter().zip(ws).map(|(p, &w)| p.y * w).collect(),
+                pts.iter().zip(ws).map(|(p, &w)| p.z * w).collect(),
+                ws.to_vec(),
+            )
+        };
+        let (hx, hy, hz, hw) = to_hom(orig_pts, orig_ws);
+        let spans_01 = [(0.0, a), (a, b), (b, 1.0)];
+        let mut span_hom: Vec<Vec<(Vec3, f64)>> = Vec::with_capacity(3);
+        for &(s0, s1) in &spans_01 {
+            let cx = bern1_clip(&hx, s0, s1);
+            let cy = bern1_clip(&hy, s0, s1);
+            let cz = bern1_clip(&hz, s0, s1);
+            let cw = bern1_clip(&hw, s0, s1);
+            let mut seg: Vec<(Vec3, f64)> = (0..cw.len())
+                .map(|i| (Vec3::new(cx[i], cy[i], cz[i]), cw[i]))
+                .collect();
+            for _ in 0..elev {
+                seg = elevate_bez_1d(&seg);
+            }
+            span_hom.push(seg);
+        }
+        let p = span_hom[0].len() - 1;
+        // Lift interior control point(s) of span 1 so the rational shift at s = 0.5 equals `height`.
+        let lifted: Vec<usize> = match p {
+            1 => panic!("cannot bump interior of degree-1 span"),
+            2 => vec![1],
+            3 => vec![1, 2],
+            4 => vec![2],
+            5 => vec![2, 3],
+            _ => vec![p / 2],
+        };
+        if height != 0.0 {
+            let seg = &mut span_hom[1];
+            let mut denom = 0.0_f64;
+            let mut numer = 0.0_f64;
+            let scale = 0.5_f64.powi(p as i32);
+            for (i, &(_, wi)) in seg.iter().enumerate() {
+                let bi = bernstein::binom(p, i) * scale;
+                denom += wi * bi;
+                if lifted.contains(&i) {
+                    numer += wi * bi;
+                }
+            }
+            let lift = height * denom / numer;
+            for &idx in &lifted {
+                let wi = seg[idx].1;
+                seg[idx].0 = seg[idx].0 + normal * (lift * wi);
+            }
+        }
+        // Join the 3 Bezier spans into one C^0 B-spline with multiplicities [p+1, p, p, p+1].
+        let mut cpts: Vec<CPoint> = Vec::with_capacity(3 * p + 1);
+        for (si, seg) in span_hom.iter().enumerate() {
+            let start = if si == 0 { 0 } else { 1 };
+            for &(hp, wi) in &seg[start..] {
+                if rat {
+                    cpts.push(CPoint::new(hp.x, hp.y, hp.z, wi));
+                } else {
+                    cpts.push(CPoint::new(hp.x / wi, hp.y / wi, hp.z / wi, NOW));
+                }
+            }
+        }
+        let ks = [k0, k0 + (k1 - k0) * a, k0 + (k1 - k0) * b, k1];
+        let mult = [p + 1, p, p, p + 1];
+        let mut knots = Vec::new();
+        for (i, &kv) in ks.iter().enumerate() {
+            knots.extend(std::iter::repeat_n(kv, mult[i]));
+        }
+        let n = cpts.len() - 1;
+        let m = knots.len() - 1;
+        Ok(BSplineCurve::from_data(3, n, m, p, &cpts, &knots)?)
+    }
+
+    /// Item D — cylinder reference (N-608): generated table on two real `matrix60` shallow-arc
+    /// Shells (middle `w=40, s=0.001` and shallowest `w=40, s=1e-5`), replacing either the
+    /// candidate inner arc or the parent outer arc with a 3-span spline bumped on `[0.10, 0.15]`
+    /// (between the old 5x5 stations), at heights `2e-6, 1e-5, 1e-3, 0.08` mm and at both native
+    /// degree and +1 elevated degree. All 32 bumped cells are refused; all 8 unbumped controls pass.
+    #[test]
+    fn law_v_cylinder_class_refuses_hidden_bumps() {
+        use makepad_csg_brep::{
+            curve::curve::Curve,
+            geom::extent2d::Extent2d,
+            nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData},
+            surface::surf_of_extrusion::SurfOfExtrusion,
+        };
+
+        run_guarded(|k| {
+            let cases = [
+                ("mid_40_1e-3", 40.0, 20.0, 10.0, 0.001, 2.0),
+                ("shallowest_40_1e-5", 40.0, 20.0, 10.0, 1e-5, 2.0),
+            ];
+            let sides = [("candidate", false), ("parent", true)];
+            let elevs = [("native_deg", 0_usize), ("elevated_deg", 1_usize)];
+            let heights = [0.0_f64, 2e-6, 1e-5, 1e-3, 0.08];
+
+            let mut bumped_tested = 0usize;
+            let mut control_tested = 0usize;
+
+            for &(case_name, w, h, d, sag, t) in &cases {
+                for &(side_name, on_parent) in &sides {
+                    for &(deg_name, elev) in &elevs {
+                        for &height in &heights {
+                            let mut src = shallow_arc_stock(k, w, h, d, sag)?;
+                            let open = open_z_top(k, &mut src, d)?;
+                            let mut out = ops::shell(k, &src, t, &open)?;
+
+                            let body = if on_parent { &mut src } else { &mut out };
+                            let fid = p1::faces(body, None)?
+                                .into_iter()
+                                .find(|&f| {
+                                    let face = body.face(f).unwrap();
+                                    let s = face.surface.as_ref().unwrap();
+                                    if matches!(s.kind(), SurfaceKind::Plane(_)) {
+                                        return false;
+                                    }
+                                    let pt = s.evaluate_point(k, face.uv_domain.mid()).unwrap();
+                                    if on_parent { pt.y > h - 0.5 } else { pt.y < h - 0.5 }
+                                })
+                                .expect("target curved shallow-arc face");
+
+                            let dom = body.face(fid)?.uv_domain;
+                            let (u0, u1) = (dom.min().x, dom.max().x);
+                            let (v0, v1) = (dom.min().y, dom.max().y);
+                            let orig_surf = body.face(fid)?.surface.as_ref().unwrap().clone();
+                            let orig_nurb = face_nurb(k, body, fid)?.expect("nurb");
+                            let (p0, q0) = orig_nurb.degrees();
+                            let rat = orig_nurb.is_rational();
+                            let uk = orig_nurb.u_knots();
+                            let vk = orig_nurb.v_knots();
+                            let (n_idx, m_idx, _, _) = orig_nurb.array_sizes();
+                            let (u_lo, u_hi) = (uk[p0], uk[n_idx + 1]);
+                            let (v_lo, v_hi) = (vk[q0], vk[m_idx + 1]);
+                            let su0 = ((u0 - u_lo) / (u_hi - u_lo)).clamp(0.0, 1.0);
+                            let su1 = ((u1 - u_lo) / (u_hi - u_lo)).clamp(0.0, 1.0);
+                            let sv0 = ((v0 - v_lo) / (v_hi - v_lo)).clamp(0.0, 1.0);
+                            let sv1 = ((v1 - v_lo) / (v_hi - v_lo)).clamp(0.0, 1.0);
+
+                            // Peak UV sits inside span [0.10, 0.15] (between 0 and 0.25).
+                            let (a, b) = (0.10, 0.15);
+                            let peak_uv = Point2::new(
+                                u0 + (u1 - u0) * (0.5 * (a + b)),
+                                v0 + (v1 - v0) * 0.5,
+                            );
+                            let mat_sign = if crate::tess::material_use(body, fid)?.1 {
+                                1.0
+                            } else {
+                                -1.0
+                            };
+                            let (orig_peak_pt, orig_peak_n) =
+                                face_point_normal(k, body, fid, peak_uv, mat_sign)?
+                                    .expect("peak point normal");
+                            let owner = orig_surf.owner().or_else(|| {
+                                p1::faces(body, None)
+                                    .ok()?
+                                    .into_iter()
+                                    .find_map(|f| body.face(f).ok()?.surface.as_ref()?.owner())
+                            });
+                            let tol = body.face(fid)?.tolerance;
+
+                            let mut repl = if on_parent {
+                                // Rebuild SurfOfExtrusion with 3-span bumped generator curve.
+                                let SurfaceKind::SurfOfExtrusion(ext) = orig_surf.kind() else {
+                                    panic!("expected SurfOfExtrusion parent");
+                                };
+                                let ev = ext.extrusion_vector();
+                                let mut pts_u = Vec::with_capacity(p0 + 1);
+                                let mut ws_u = Vec::with_capacity(p0 + 1);
+                                for i in 0..=p0 {
+                                    let cp = orig_nurb.cpt(i, 0)?;
+                                    let wi = if rat && cp.w != NOW { cp.w } else { 1.0 };
+                                    pts_u.push(cp.to_euclid());
+                                    ws_u.push(wi);
+                                }
+                                // Clip original 1D U curve to [su0, su1], then build 3-span curve on [u0, u1].
+                                let hx = bern1_clip(&pts_u.iter().zip(&ws_u).map(|(p, &w)| p.x * w).collect::<Vec<_>>(), su0, su1);
+                                let hy = bern1_clip(&pts_u.iter().zip(&ws_u).map(|(p, &w)| p.y * w).collect::<Vec<_>>(), su0, su1);
+                                let hz = bern1_clip(&pts_u.iter().zip(&ws_u).map(|(p, &w)| p.z * w).collect::<Vec<_>>(), su0, su1);
+                                let hw = bern1_clip(&ws_u, su0, su1);
+                                let clip_pts: Vec<Vec3> = (0..hw.len())
+                                    .map(|i| Vec3::new(hx[i] / hw[i], hy[i] / hw[i], hz[i] / hw[i]))
+                                    .collect();
+                                let gen = make_3span_bumped_curve(
+                                    u0,
+                                    u1,
+                                    &clip_pts,
+                                    &hw,
+                                    rat,
+                                    a,
+                                    b,
+                                    elev,
+                                    orig_peak_n,
+                                    height,
+                                )?;
+                                let anal_dom = Extent2d::from_bounds(u0, v0, u1, v1);
+                                let mut new_ext = SurfOfExtrusion::new(
+                                    k,
+                                    Curve::from(gen),
+                                    ext.origin(),
+                                    ev,
+                                    anal_dom,
+                                    false,
+                                )?;
+                                new_ext.make_nurb(k)?;
+                                Surface::from(new_ext)
+                            } else {
+                                // Rebuild candidate as 3-span U BSplineSurface clipped to [su0..su1] x [sv0..sv1].
+                                let count = (p0 + 1) * (q0 + 1);
+                                let mut wc = Vec::with_capacity(count);
+                                let mut xc = Vec::with_capacity(count);
+                                let mut yc = Vec::with_capacity(count);
+                                let mut zc = Vec::with_capacity(count);
+                                for i in 0..=p0 {
+                                    for j in 0..=q0 {
+                                        let cp = orig_nurb.cpt(i, j)?;
+                                        let wi = if rat && cp.w != NOW { cp.w } else { 1.0 };
+                                        let pt = cp.to_euclid();
+                                        wc.push(wi);
+                                        xc.push(pt.x * wi);
+                                        yc.push(pt.y * wi);
+                                        zc.push(pt.z * wi);
+                                    }
+                                }
+                                let wb = Bern2::new(p0, q0, wc).clip(su0, su1, sv0, sv1);
+                                let xb = Bern2::new(p0, q0, xc).clip(su0, su1, sv0, sv1);
+                                let yb = Bern2::new(p0, q0, yc).clip(su0, su1, sv0, sv1);
+                                let zb = Bern2::new(p0, q0, zc).clip(su0, su1, sv0, sv1);
+                                // For each V column j, build the 3-span bumped U curve.
+                                let mut col_curves = Vec::with_capacity(q0 + 1);
+                                for j in 0..=q0 {
+                                    let pts_u: Vec<Vec3> = (0..=p0)
+                                        .map(|i| {
+                                            let w = wb.get(i, j);
+                                            Vec3::new(xb.get(i, j) / w, yb.get(i, j) / w, zb.get(i, j) / w)
+                                        })
+                                        .collect();
+                                    let ws_u: Vec<f64> = (0..=p0).map(|i| wb.get(i, j)).collect();
+                                    col_curves.push(make_3span_bumped_curve(
+                                        u0,
+                                        u1,
+                                        &pts_u,
+                                        &ws_u,
+                                        rat,
+                                        a,
+                                        b,
+                                        elev,
+                                        orig_peak_n,
+                                        height,
+                                    )?);
+                                }
+                                let new_p = p0 + elev;
+                                let nu = 3 * new_p + 1;
+                                let mut cpts = Vec::with_capacity(nu * (q0 + 1));
+                                let mut ws = Vec::with_capacity(nu * (q0 + 1));
+                                for i in 0..nu {
+                                    for j in 0..=q0 {
+                                        let cp = col_curves[j].gw_nurb().unwrap().cpts()[i];
+                                        let wi = if rat && cp.w != NOW { cp.w } else { 1.0 };
+                                        cpts.push(cp.to_euclid());
+                                        ws.push(wi);
+                                    }
+                                }
+                                let uk_new = [u0, u0 + (u1 - u0) * a, u0 + (u1 - u0) * b, u1];
+                                let mult_u = [new_p + 1, new_p, new_p, new_p + 1];
+                                let surf = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+                                    u_degree: new_p,
+                                    v_degree: q0,
+                                    control_points: &cpts,
+                                    weights: if rat { Some(&ws) } else { None },
+                                    u_knots: &uk_new,
+                                    v_knots: &[v0, v1],
+                                    u_multiplicities: &mult_u,
+                                    v_multiplicities: &[q0 + 1, q0 + 1],
+                                    form: Default::default(),
+                                    knot_type: Default::default(),
+                                    uv_domain: None,
+                                })?;
+                                Surface::from(surf)
+                            };
+                            if let Some(o) = owner {
+                                let _ = repl.set_owner(Some(o));
+                            }
+                            repl.set_owner_zone_tol_3d(Some(tol));
+                            body.face_mut(fid)?.surface = Some(repl);
+
+                            let cls = face_classify_uv(k, body, fid, peak_uv)?;
+                            assert_eq!(
+                                cls,
+                                PointClassType::Face,
+                                "{case_name} {side_name} {deg_name} h={height:e}: peak must be on Face"
+                            );
+                            let new_peak = body
+                                .face(fid)?
+                                .surface
+                                .as_ref()
+                                .unwrap()
+                                .evaluate_point(k, peak_uv)?;
+                            let measured_h = (new_peak - orig_peak_pt).dot(orig_peak_n);
+                            assert!(
+                                (measured_h - height).abs() <= 1e-8,
+                                "{case_name} {side_name} {deg_name}: expected bump {height:e}, measured {measured_h:e}"
+                            );
+
+                            let verdict = verify(k, &mut src, &open, &mut out, t)?;
+                            if height == 0.0 {
+                                assert!(
+                                    verdict.is_none(),
+                                    "cylinder control {case_name} {side_name} {deg_name} must pass, got {verdict:?}"
+                                );
+                                control_tested += 1;
+                            } else {
+                                assert!(
+                                    verdict.is_some(),
+                                    "cylinder bump {case_name} {side_name} {deg_name} h={height:e} (measured={measured_h:e}) must be refused"
+                                );
+                                bumped_tested += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(control_tested, 8);
+            assert_eq!(bumped_tested, 32);
+            Ok(())
+        });
+    }
+
+    /// Build the chamfered cylinder (`r = 12, h = 20, c = 1.5`, open at `z = 0`, shelled `t = 2.0`)
+    /// whose surviving inside bevel cone is kept by K, returning `(stock, open, shell, parent_bevel, cand_bevel)`.
+    fn chamfered_cylinder_bevel_bodies(
+        k: &mut Kernel,
+    ) -> Result<(Body, Vec<FaceId>, Body, FaceId, FaceId), BrepError> {
+        let mut src = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+            k,
+            Point3::new(0., 0., 0.),
+            12.0,
+            20.0,
+        )?;
+        let top_edge = p1::edges(&src, None)?
+            .into_iter()
+            .find(|&e| {
+                crate::query::sampled(k, &src, e, 4)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|pts| pts.iter().all(|p| (p[2] - 20.0).abs() < 1e-4))
+            })
+            .expect("top circular edge");
+        ops::chamfer(k, &mut src, &[top_edge], 1.5)?;
+        let mut open = Vec::new();
+        for f in p1::faces(&src, None)? {
+            if face_internal_point(k, &mut src, f)?.z.abs() < 1e-4 {
+                open.push(f);
+            }
+        }
+        let mut out = ops::shell(k, &src, 2.0, &open)?;
+        let parent_bevel = p1::faces(&src, None)?
+            .into_iter()
+            .find(|&f| {
+                matches!(
+                    src.face(f).unwrap().surface.as_ref().unwrap().kind(),
+                    SurfaceKind::SurfOfRevolution(_)
+                )
+            })
+            .expect("parent bevel cone");
+        let cand_bevel = p1::faces(&out, None)?
+            .into_iter()
+            .find(|&f| {
+                let s = out.face(f).unwrap().surface.as_ref().unwrap();
+                matches!(s.kind(), SurfaceKind::SurfOfRevolution(_))
+                    && face_internal_point(k, &mut out, f)
+                        .map(|p| p.z < 18.2)
+                        .unwrap_or(false)
+            })
+            .expect("surviving inside bevel cone");
+        Ok((src, open, out, parent_bevel, cand_bevel))
+    }
+
+    /// Item D — cone reference (N-608): surviving inside bevel of the `shelldrop1` chamfered
+    /// cylinder (`r = 12, h = 20, c = 1.5, t = 2.0`), replacing either the candidate or parent
+    /// `SurfOfRevolution`'s 1D generator curve with a 3-span spline bumped on `[0.10, 0.15]`
+    /// (leaving endpoints and midpoint untouched) at heights `2e-6, 1e-5, 1e-3, 0.08` mm.
+    /// All 8 bumped cells are refused; both unbumped controls pass.
+    #[test]
+    fn law_v_cone_class_refuses_hidden_bumps() {
+        use makepad_csg_brep::{
+            curve::curve::Curve,
+            surface::surf_of_revolution::SurfOfRevolution,
+        };
+
+        run_guarded(|k| {
+            let sides = [("candidate", false), ("parent", true)];
+            let heights = [0.0_f64, 2e-6, 1e-5, 1e-3, 0.08];
+            let (a, b) = (0.10, 0.15);
+
+            let mut bumped_tested = 0usize;
+            let mut control_tested = 0usize;
+
+            for &(side_name, on_parent) in &sides {
+                for &height in &heights {
+                    let (mut src, open, mut out, parent_bevel, cand_bevel) =
+                        chamfered_cylinder_bevel_bodies(k)?;
+                    let (body, fid) = if on_parent {
+                        (&mut src, parent_bevel)
+                    } else {
+                        (&mut out, cand_bevel)
+                    };
+                    let dom = body.face(fid)?.uv_domain;
+                    let orig_surf = body.face(fid)?.surface.as_ref().unwrap().clone();
+                    let SurfaceKind::SurfOfRevolution(rev) = orig_surf.kind() else {
+                        panic!("expected SurfOfRevolution");
+                    };
+                    let pos = rev.position();
+                    let swap_uv = rev.swap_uv();
+                    let (g0, g1) = if swap_uv {
+                        (dom.min().x, dom.max().x)
+                    } else {
+                        (dom.min().y, dom.max().y)
+                    };
+                    let gen_curve = rev.gen_curve().expect("generator curve");
+                    let CurveKind::BSpline(gen_bs) = gen_curve.kind() else {
+                        panic!("expected BSpline generator");
+                    };
+                    let gen_nurb = gen_bs.gw_nurb().expect("generator nurb");
+                    let rat = gen_nurb.is_rational();
+                    let p0 = gen_nurb.degree() as usize;
+                    let orig_pts: Vec<Vec3> =
+                        gen_nurb.cpts().iter().map(|c| c.to_euclid()).collect();
+                    let orig_ws: Vec<f64> = gen_nurb
+                        .cpts()
+                        .iter()
+                        .map(|c| if rat && c.w != NOW { c.w } else { 1.0 })
+                        .collect();
+
+                    // Elevate a degree-1 generator to degree 2 so span 1 ([a, b]) has an interior
+                    // control point to lift while leaving endpoints and midpoint on the cone.
+                    let peak_g = g0 + (g1 - g0) * (0.5 * (a + b));
+                    let peak_uv = if swap_uv {
+                        Point2::new(peak_g, dom.mid().y)
+                    } else {
+                        Point2::new(dom.mid().x, peak_g)
+                    };
+                    let mat_sign = if crate::tess::material_use(body, fid)?.1 {
+                        1.0
+                    } else {
+                        -1.0
+                    };
+                    // Outward meridian normal of the generator in its meridian plane.
+                    let p_start = orig_pts[0];
+                    let p_end = *orig_pts.last().unwrap();
+                    let axis = pos.z_axis();
+                    let rel0 = p_start - pos.origin();
+                    let u_rad = (rel0 - axis * rel0.dot(axis)).unitize()?;
+                    let tang_g = (p_end - p_start).unitize()?;
+                    // Meridian normal perpendicular to generator tangent in (u_rad, axis) plane.
+                    let n_mer = (u_rad - tang_g * u_rad.dot(tang_g)).unitize()?;
+                    let (orig_peak_pt, orig_peak_n) =
+                        face_point_normal(k, body, fid, peak_uv, mat_sign)?
+                            .expect("peak point normal");
+                    let bump_dir_gen = if n_mer.dot(u_rad) >= 0.0 { n_mer } else { -n_mer };
+
+                    let new_gen = make_3span_bumped_curve(
+                        g0,
+                        g1,
+                        &orig_pts,
+                        &orig_ws,
+                        rat,
+                        a,
+                        b,
+                        if p0 < 2 { 2 - p0 } else { 0 },
+                        bump_dir_gen,
+                        height,
+                    )?;
+
+                    let mut new_rev = SurfOfRevolution::new(
+                        k,
+                        Curve::from(new_gen),
+                        pos.origin(),
+                        pos.x_axis(),
+                        pos.y_axis(),
+                        rev.step_uv_domain(),
+                        swap_uv,
+                    )?;
+                    new_rev.make_nurb(k)?;
+                    let owner = orig_surf.owner();
+                    let tol = body.face(fid)?.tolerance;
+                    let mut repl = Surface::from(new_rev);
+                    if let Some(o) = owner {
+                        let _ = repl.set_owner(Some(o));
+                    }
+                    repl.set_owner_zone_tol_3d(Some(tol));
+                    body.face_mut(fid)?.surface = Some(repl);
+
+                    let cls = face_classify_uv(k, body, fid, peak_uv)?;
+                    assert_eq!(
+                        cls,
+                        PointClassType::Face,
+                        "cone {side_name} h={height:e}: peak must lie on Face"
+                    );
+                    let new_peak = body
+                        .face(fid)?
+                        .surface
+                        .as_ref()
+                        .unwrap()
+                        .evaluate_point(k, peak_uv)?;
+                    let measured_h = (new_peak - orig_peak_pt).dot(orig_peak_n).abs();
+                    assert!(
+                        (measured_h - height).abs() <= 1e-8,
+                        "cone {side_name}: expected bump {height:e}, measured {measured_h:e}"
+                    );
+
+                    let verdict = verify(k, &mut src, &open, &mut out, 2.0)?;
+                    if height == 0.0 {
+                        assert!(
+                            verdict.is_none(),
+                            "cone control {side_name} must pass, got {verdict:?}"
+                        );
+                        control_tested += 1;
+                    } else {
+                        assert!(
+                            verdict.is_some(),
+                            "cone bump {side_name} h={height:e} (measured={measured_h:e}) must be refused"
+                        );
+                        bumped_tested += 1;
+                    }
+                }
+            }
+            assert_eq!(control_tested, 2);
+            assert_eq!(bumped_tested, 8);
+            Ok(())
+        });
+    }
+
+    /// Item A (N-608): a revolved face whose generator UV range extends past its generator
+    /// curve's knot bounds has an unbounded extrapolated region and must be refused (v2).
+    #[test]
+    fn law_v_cone_refuses_face_range_past_generator_knots() {
+        use makepad_csg_brep::geom::extent2d::Extent2d;
+
+        run_guarded(|k| {
+            let (mut src, open, mut out, _, cand_bevel) = chamfered_cylinder_bevel_bodies(k)?;
+            // Control: unchanged surviving inside bevel passes verify().
+            assert!(verify(k, &mut src, &open, &mut out, 2.0)?.is_none());
+
+            // Extend the revolved face's generator UV domain past the generator curve's knot range.
+            let dom = out.face(cand_bevel)?.uv_domain;
+            let expanded = Extent2d::from_bounds(
+                dom.min().x,
+                dom.min().y - 0.05,
+                dom.max().x,
+                dom.max().y + 0.05,
+            );
+            out.face_mut(cand_bevel)?.uv_domain = expanded;
+
+            let verdict = verify(k, &mut src, &open, &mut out, 2.0)?;
+            assert!(
+                verdict.is_some(),
+                "revolved face with uv_domain past generator knots must be refused (Item A, v2)"
             );
             Ok(())
         });
