@@ -42,6 +42,8 @@ struct BuildPicks {
     /// copy) the pieces it went in as, one after another (mesh_boolean::touching_pieces).
     combination: Option<(csg::NodeId, csg::NodeId, Vec<Vec<csg::NodeId>>)>,
     hole_row: Option<crate::BuiltHoleRow>,
+    /// Each Chamfer cut on the kernel's triangles, with their normals (decision N-630).
+    kernel_normals: Vec<Arc<TriMesh>>,
 }
 
 type PickKey = ([u64; 3], [u64; 3]);
@@ -63,6 +65,28 @@ pub struct MeshEngine {
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
     shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64)>,
+    /// Set only while the triangles stand in for a Chamfer the exact kernel refused at Size
+    /// ([`chamfer_size_refusal`]): each Chamfer is then cut on its stock's exact triangles
+    /// where the kernel builds that stock (decision N-630).
+    exact_stock_chamfer: bool,
+}
+
+/// The exact kernel's refusals of a Chamfer it cannot keep at Size along both faces
+/// (`vendor/csg_brep_model/src/ops.rs`, decisions N-445, N-477): `main` built each of these
+/// exact, by the rolling-ball law, so the triangle route that stands in for it must cut
+/// every edge `main` cut (N-630).
+const CHAMFER_SIZE_REFUSALS: [&str; 3] = [
+    "an exact chamfer needs an edge whose angle stays the same along its length",
+    "an exact chamfer needs both faces to stay straight across the bevel",
+    "an exact chamfer could not keep the requested size along both faces",
+];
+
+/// Whether the exact build gave up for one of [`CHAMFER_SIZE_REFUSALS`].
+fn chamfer_size_refusal(reason: Option<&Approximation>) -> bool {
+    match reason {
+        Some(Approximation::FinishDetail(why)) => CHAMFER_SIZE_REFUSALS.iter().any(|r| why.contains(r)),
+        _ => false,
+    }
 }
 
 enum Refinement {
@@ -246,6 +270,28 @@ impl MeshEngine {
         result
     }
 
+    /// The triangles standing in for a recipe whose exact build refused a Chamfer at Size:
+    /// every Chamfer in it cut on its stock's exact triangles where the kernel builds that
+    /// stock (decision N-630).
+    fn exact_stock_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        self.exact_stock_chamfer = true;
+        let built = self.build_preview(solid, stop);
+        self.exact_stock_chamfer = false;
+        match built {
+            // What the triangles cannot cut on the exact stock (a Size that does not fit
+            // there) is built as before, all in triangles, as `main` builds it.
+            Err(e) if !matches!(e.kind, crate::BuildErrorKind::Cancelled) && !stop() => self.build_preview(solid, stop),
+            built => built,
+        }
+    }
+
+    /// `stock`'s exact triangles, for a Chamfer on it, when [`exact_stock_preview`] asks.
+    fn exact_stock(&mut self, stock: &Solid, stop: &dyn Fn() -> bool) -> Result<Option<Arc<TriMesh>>, BuildError> {
+        if !self.exact_stock_chamfer { return Ok(None); }
+        let Some(exact) = &mut self.exact else { return Ok(None) };
+        exact.triangles(stock, stop)
+    }
+
     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         #[cfg(feature = "testtime")]
         let _phase = crate::testtime::span(crate::testtime::Phase::Mesh);
@@ -266,9 +312,13 @@ impl MeshEngine {
                 *asked = self.batch;
                 return Ok(mesh.clone());
             }
-            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
+            let mut triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
             if stop() {
                 return Err(BuildError::cancelled());
+            }
+            if !picks.kernel_normals.is_empty() && triangles.exact_normals().is_none() {
+                // A feature after a Chamfer cut on the kernel's triangles dropped their normals.
+                crate::exact::with_kernel_normals(&picks.kernel_normals, Arc::make_mut(&mut triangles), true);
             }
             let native_box = crate::topology::rounded_box_node(&graph, root)
                 .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
@@ -439,10 +489,18 @@ impl MeshEngine {
                 Err(e) => match self.exact_until(&prepared, stop, deadline, false)? {
                     Refinement::Ready(mesh) => mesh,
                     Refinement::TimedOut => return Err(timeout_error(deadline.timeout())),
+                    Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => {
+                        let mesh = self.exact_stock_preview(&prepared, stop).map_err(|e| approximation::finish_error(e, why.as_ref()))?;
+                        reason = why;
+                        mesh
+                    }
                     Refinement::Unsupported(why) => return Err(approximation::finish_error(e, why.as_ref())),
                 },
             },
             Ok(Some(mesh)) => mesh,
+            Ok(None) if !timed_out && chamfer_size_refusal(reason.as_ref()) => self
+                .exact_stock_preview(&prepared, stop)
+                .map_err(|e| approximation::finish_error(e, reason.as_ref()))?,
             Ok(None) => verified_preview
                 .filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty())
                 .map_or_else(|| self.build_preview(&prepared, stop), Ok)
@@ -516,6 +574,7 @@ impl MeshEngine {
         match self.exact_until(solid, stop, deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => {
+                let preview = if chamfer_size_refusal(Some(&reason)) { self.exact_stock_preview(solid, stop) } else { preview };
                 let mut mesh = preview.map_err(|e| approximation::finish_error(e, Some(&reason)))?;
                 self.inherit_rib_references(solid, &mut mesh, deadline, stop)?;
                 Ok(settled(mesh, reason))
@@ -566,6 +625,7 @@ impl MeshEngine {
             asked: HashSet::new(),
             batch: 0,
             shells: HashMap::new(),
+            exact_stock_chamfer: false,
         }
     }
 }
@@ -615,7 +675,11 @@ impl Engine for MeshEngine {
             trace(&mesh, started);
             return Ok(mesh);
         }
-        match self.build_preview(solid, stop) {
+        let preview = match &refinement {
+            Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => self.exact_stock_preview(solid, stop),
+            _ => self.build_preview(solid, stop),
+        };
+        match preview {
             Ok(mut mesh) => {
                 let mesh = match refinement {
                     Refinement::Unsupported(Some(reason)) => {
@@ -898,7 +962,11 @@ fn lower(
             if !edges.iter().flatten().all(|v| v.is_finite()) {
                 return Err(BuildError::new("Each edge pick needs three finite coordinates."));
             }
-            let source = lower(graph, body, engine, stop, picks)?;
+            let exact_stock = if round { None } else { engine.exact_stock(body, stop)? };
+            let source = match &exact_stock {
+                Some(mesh) => push(graph, csg::Op::Mesh { mesh: mesh.clone() })?,
+                None => lower(graph, body, engine, stop, picks)?,
+            };
             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
             let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
@@ -940,6 +1008,15 @@ fn lower(
             }
             let change = crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
             if blend.uncertain { picks.spread.blend(&mesh, &result, change); }
+            if let Some(stock) = exact_stock {
+                // Cut from the kernel's triangles: give its corner normals back, here and on
+                // whatever a later feature makes of it (`build_preview`, decision N-630).
+                let mut cut = result.as_ref().clone();
+                crate::exact::with_kernel_normals(std::slice::from_ref(&stock), &mut cut, false);
+                let cut = Arc::new(cut);
+                picks.kernel_normals.push(cut.clone());
+                return push(graph, csg::Op::Mesh { mesh: cut });
+            }
             return Ok(blend.node);
         }
         Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {

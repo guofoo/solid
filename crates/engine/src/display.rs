@@ -553,6 +553,30 @@ fn exact_normals(source: &TriMesh) -> Option<Vec<V>> {
     }).collect()
 }
 
+/// [`smooth_normals`] for `source` as the display would work them out (its points welded, its
+/// collapsed triangles left out), three per triangle of `source` in its order; a collapsed
+/// triangle takes straight up, which nothing reads (the display drops it).
+pub(crate) fn smooth_corner_normals(source: &TriMesh) -> Vec<V> {
+    let mut ids: HashMap<[u64; 3], u32> = HashMap::new();
+    let mut points: Vec<V> = Vec::new();
+    let welded: Vec<u32> = source.vertices.iter().map(|p| {
+        let p = [p.x + 0.0, p.y + 0.0, p.z + 0.0];
+        *ids.entry(p.map(f64::to_bits)).or_insert_with(|| { points.push(p); points.len() as u32 - 1 })
+    }).collect();
+    let mut kept = Vec::with_capacity(source.triangles.len());
+    let mut origin = Vec::with_capacity(source.triangles.len());
+    for (i, t) in source.triangles.iter().enumerate() {
+        let t = t.map(|v| welded.get(v as usize).copied().unwrap_or(0));
+        if t[0] != t[1] && t[1] != t[2] && t[0] != t[2] { kept.push(t); origin.push(i); }
+    }
+    let normals = smooth_normals(&points, &kept);
+    let mut out = vec![UP; source.triangles.len() * 3];
+    for (k, &i) in origin.iter().enumerate() {
+        out[i * 3..i * 3 + 3].copy_from_slice(&normals[k * 3..k * 3 + 3]);
+    }
+    out
+}
+
 /// Smooth normals with a crease angle, three per triangle: a corner's normal is the average of the
 /// faces round its point that turn less than [`CREASE_DEG`] away from the corner's own face, each
 /// weighted by the angle it fills there (so how a flat face is cut into triangles does not matter).

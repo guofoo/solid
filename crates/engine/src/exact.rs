@@ -148,6 +148,44 @@ impl Exact {
         self.meshes.retain(|_, (_, batch)| *batch >= oldest);
     }
 
+    /// The kernel's own triangles of `solid`'s exact body, at the display chord, for a
+    /// Chamfer the kernel refused to be built on in triangles (decision N-630): its edges
+    /// are then the exact body's edges, so a pick on a curved edge resolves and a run of
+    /// tangent edges is one chain, as the kernel would have run it. None when the kernel
+    /// does not build this body, notes a fault in it, or its triangles do not close.
+    pub(crate) fn triangles(
+        &mut self,
+        solid: &Solid,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<Arc<makepad_csg_graph::TriMesh>>, BuildError> {
+        // A primitive the display draws from its own surfaces (`round`) is not asked for.
+        if round::Round::identify(solid).is_some() || round::RoundShell::identify(solid).is_some() {
+            return Ok(None);
+        }
+        let worker = &self.worker;
+        let mut graph = graph::Graph::new();
+        let mut origins = names::Origins::default();
+        let Ok(root) = recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins) else { return Ok(None) };
+        let steps = graph::eval::brep_steps(&graph, root);
+        let mesh = match worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop)) {
+            Ok(mesh) => mesh,
+            Err(e) if matches!(e.kind, makepad_csg_brep_model::guard::DiagnosticKind::Cancelled) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        check_cancelled(stop)?;
+        if steps.iter().any(|s| worker.note(s.key).is_some()) {
+            return Ok(None);
+        }
+        // Every triangle an ordinary surface: the triangle route reads tags as its own marks
+        // (a Fillet's round faces, a Shell's cavity), never as the kernel's face numbers.
+        let mut mesh = mesh.as_ref().clone();
+        mesh.tags = vec![0; mesh.triangles.len()];
+        if !crate::shell::closed(&mesh) {
+            return Ok(None);
+        }
+        Ok(Some(Arc::new(mesh)))
+    }
+
     pub(crate) fn build(
         &mut self,
         solid: &Solid,
@@ -617,6 +655,66 @@ impl Exact {
         PhaseTrace::mark(&mut trace, "names");
         Ok(mesh)
     }
+}
+
+/// The kernel's corner normals given back to a body cut from its triangles (decision N-630):
+/// a mesh Boolean drops every corner normal, and the display then works them out round each
+/// point, which on the kernel's long, unevenly fanned facets of a round face makes points
+/// look like tips and facets look as if they stood off by tens of cubic millimetres
+/// (`display::facet_shortfall`: the reviewer's Loft, its Fillet on the bottom edge, read 42
+/// mm3 under; with the Fillet on its side edge, 581). A
+/// triangle of `cut` lying on a triangle of one of `kernel` (meshes that have the kernel's
+/// normals; its corners within a millionth of the body's size of it) takes those normals,
+/// interpolated across that triangle; any other takes, when `smooth`, the display's own
+/// ([`crate::display::smooth_corner_normals`]: a later feature's face, which can be round)
+/// and otherwise its own as flat (a Chamfer tool's face: the display's own, averaged with the
+/// kernel's facets round its corners, read the Loft with its Fillet on the side edge 1.6
+/// mm3 over where flat reads 0.3).
+pub(crate) fn with_kernel_normals(kernel: &[Arc<makepad_csg_graph::TriMesh>], cut: &mut makepad_csg_graph::TriMesh, smooth: bool) {
+    use makepad_csg_math::Vec3d;
+    let kernel: Vec<_> = kernel.iter().filter_map(|m| m.exact_normals().map(|n| (m, n, makepad_csg_mesh::bvh::Bvh::build(m)))).collect();
+    if kernel.is_empty() || cut.triangles.is_empty() { return; }
+    let bounds = cut.bounding_box();
+    let near = 1e-6 * (bounds.max - bounds.min).length().max(1.);
+    let mut out: Vec<Vec3d> = if smooth {
+        crate::display::smooth_corner_normals(cut).into_iter().map(|[x, y, z]| Vec3d { x, y, z }).collect()
+    } else {
+        (0..cut.triangles.len()).flat_map(|t| {
+            let (a, b, c) = cut.triangle_vertices(t);
+            let twice = (b - a).cross(c - a);
+            // A sliver the Boolean left has no direction of its own (the display drops it).
+            [if twice.length() > 0. { twice.normalize() } else { Vec3d { x: 0., y: 0., z: 1. } }; 3]
+        }).collect()
+    };
+    for t in 0..cut.triangles.len() {
+        let (a, b, c) = cut.triangle_vertices(t);
+        let middle = a + ((b - a) + (c - a)) / 3.;
+        let on = kernel.iter().find_map(|(mesh, normals, tree)| {
+            let (d, _, s) = tree.closest(middle)?;
+            let s = s as usize;
+            let (p, q, r) = mesh.triangle_vertices(s);
+            let plane = (q - p).cross(r - p);
+            if d > near || !(plane.length() > 0.) { return None; }
+            let plane = plane.normalize();
+            [a, b, c].iter().all(|v| (*v - p).dot(plane).abs() <= near).then_some((p, q, r, &normals[s * 3..s * 3 + 3]))
+        });
+        let Some((p, q, r, normals)) = on else { continue };
+        let at = |v: Vec3d| -> Option<Vec3d> {
+            let (e0, e1, e2) = (q - p, r - p, v - p);
+            let (d00, d01, d11, d20, d21) = (e0.dot(e0), e0.dot(e1), e1.dot(e1), e2.dot(e0), e2.dot(e1));
+            let det = d00 * d11 - d01 * d01;
+            if !(det.abs() > 0.) { return None; }
+            let (u, w) = ((d11 * d20 - d01 * d21) / det, (d00 * d21 - d01 * d20) / det);
+            let weights = [1. - u - w, u, w].map(|x: f64| x.max(0.));
+            let total: f64 = weights.iter().sum();
+            let n = normals[0] * (weights[0] / total) + normals[1] * (weights[1] / total) + normals[2] * (weights[2] / total);
+            (n.length() > 0.5).then(|| n.normalize())
+        };
+        if let (Some(na), Some(nb), Some(nc)) = (at(a), at(b), at(c)) {
+            out[t * 3..t * 3 + 3].copy_from_slice(&[na, nb, nc]);
+        }
+    }
+    cut.corner_normals = out;
 }
 
 /// What each tool of a feature repeat does on its own, in tool order (see
