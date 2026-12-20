@@ -9,6 +9,8 @@
 //! pattern's count, a row's points, a segment's length, the copy's path).
 use super::*;
 use crate::patterns::PatternTool;
+
+mod exits;
 use solid_viewport::{Snap, SolidViewportWidgetRefExt, ViewportAction};
 
 /// A form whose text field the panel's texts do not hold, opened as a person opens it.
@@ -31,11 +33,96 @@ enum Form {
     RowDirection,
     RowSecondCount,
     RowSecondSpacing,
+    /// A Sketch Row's Count on a sketch that follows the part (the reviewers' guide, Sketch 3
+    /// with a 4 mm circle at (40, -35)), the circle selected first: the editor's gate is closed
+    /// for the refusal (`gated`), so that Apply Row is refused at the gate whatever it reads.
+    GateRow,
+    /// The same, command first: Sketch Row pressed with nothing selected, the circle picked,
+    /// Apply Row taking the pick session's picks (the gate's `Input::Picks`).
+    GateRowPicking,
+    /// A Sketch Ring's Count on the guide sketch, the circle and the origin selected first.
+    GateRing,
+    /// The sketch bar's size with Line on the guide sketch, the gate closed for its Return.
+    GateSize,
+    /// The size read by Sketch Fillet, command first, on a 100 x 70 rectangle: a click on a
+    /// corner applies (`apply_sketch_picks`).
+    FilletPicked,
+    /// The same field, a corner selected first and Sketch Fillet pressed (`sketch_command`).
+    FilletSelected,
+    /// The size read by Sketch Offset, command first, on a 4 mm circle at (20, 20): a click on
+    /// the circle applies (`apply_sketch_picks`).
+    OffsetPicked,
+    /// The same field, the circle selected first and Sketch Offset pressed (`sketch_command`).
+    OffsetSelected,
 }
 const FORMS: [Form; 10] = [
     Form::FilletRadius, Form::PatternCount, Form::PatternSpacing, Form::SketchSize, Form::ConflictName,
     Form::RowCount, Form::RowSpacing, Form::RowDirection, Form::RowSecondCount, Form::RowSecondSpacing,
 ];
+/// The forms that reach a field of `FORMS` by another way to its exit (fieldundo1 round 5,
+/// N-583): the editor's gate on Row, Ring and the size, and the size as Sketch Fillet and
+/// Sketch Offset read it, command first and selection first. The refusals' table, the closing
+/// table and the table of fields the refusal did not visit are made from `FORMS` and these.
+const MORE: [Form; 8] = [
+    Form::GateRow, Form::GateRowPicking, Form::GateRing, Form::GateSize,
+    Form::FilletPicked, Form::FilletSelected, Form::OffsetPicked, Form::OffsetSelected,
+];
+
+/// The reviewers' guide part (a sketch that follows a converted front edge) and its sketch.
+const GUIDE: &str = include_str!("../../../../../../../../docs/notes/2026-12-14/areawait1-handback-evidence/guide.solid.unchecked");
+const GUIDE_SKETCH: solid_model::ItemId = 6;
+
+/// The guide part with the circle the gate's forms copy, as `open` gives it to the window.
+fn guide() -> Document {
+    let mut doc = Document::from_json(GUIDE).unwrap();
+    doc.sketch_add(GUIDE_SKETCH, solid_engine::Outline::Circle { center: [40., -35.], radius: 4. }).unwrap();
+    doc
+}
+
+/// The sketch's points, as `points` writes them, that `doc` has beyond those of `guide()`.
+fn new_points(doc: &Document) -> String {
+    let at = |doc: &Document| -> Vec<String> {
+        doc.sketch_geometry(GUIDE_SKETCH).map(|g| g.points.iter().map(|(_, p)| format!("({:.3}, {:.3})", p[0], p[1])).collect()).unwrap_or_default()
+    };
+    let mut before = at(&guide());
+    let mut added = vec![];
+    for p in at(doc) {
+        if let Some(i) = before.iter().position(|b| *b == p) { before.remove(i); } else { added.push(p); }
+    }
+    added.sort();
+    format!("new points {}", added.join(" "))
+}
+
+/// The guide sketch's points beyond the file's, as `new_points` writes them: those its support's
+/// check moves and `own`.
+fn guide_points(own: &[String]) -> String {
+    let mut at: Vec<String> = ["(-50.000, -20.000)", "(-77.500, -6.000)", "(-77.500, 6.000)", "(22.500, -6.000)",
+        "(22.500, 6.000)", "(5.000, 20.000)"].iter().map(|p| p.to_string()).chain(own.iter().cloned()).collect();
+    at.sort();
+    format!("new points {}", at.join(" "))
+}
+
+/// A sketch's arcs and circles by radius, as `written` reads them out of a saved file.
+fn radii(doc: &Document) -> String {
+    let sketch = doc.items().iter().find(|i| crate::features::sketch(doc, i.id).is_some()).map(|i| i.id);
+    let Some(g) = sketch.and_then(|id| doc.sketch_geometry(id)) else { return "no sketch".into() };
+    let at = |p: u32| g.points.iter().find(|(k, _)| *k == p).map(|(_, p)| *p).unwrap();
+    let mut arcs = vec![];
+    let mut circles = vec![];
+    for &(_, c) in &g.curves {
+        match c {
+            solid_engine::Curve::Arc { center, start, .. } => {
+                let (c, s) = (at(center), at(start));
+                arcs.push(format!("{:.3}", (s[0] - c[0]).hypot(s[1] - c[1])));
+            }
+            solid_engine::Curve::Circle { radius, .. } => circles.push(format!("{radius:.3}")),
+            _ => {}
+        }
+    }
+    arcs.sort();
+    circles.sort();
+    format!("arcs [{}] circles [{}]", arcs.join(" "), circles.join(" "))
+}
 
 /// A sketch's points as `written` reads them out of a saved file.
 fn points(at: &[(f64, f64)]) -> String {
@@ -74,6 +161,29 @@ impl Form {
             Form::RowDirection => live_id!(copy_direction),
             Form::RowSecondCount => live_id!(copy_second_count),
             Form::RowSecondSpacing => live_id!(copy_second_spacing),
+            Form::GateRow | Form::GateRowPicking | Form::GateRing => live_id!(copy_count),
+            Form::GateSize | Form::FilletPicked | Form::FilletSelected | Form::OffsetPicked | Form::OffsetSelected => live_id!(sketch_size),
+        }
+    }
+
+    /// Whether the editor's gate is closed for the form's refusals (the sketch follows the part).
+    fn gated(self) -> bool {
+        matches!(self, Form::GateRow | Form::GateRowPicking | Form::GateRing | Form::GateSize)
+    }
+
+    /// Where the drawing is clicked: the line's start and the click that ends it (the size
+    /// forms), the corner or the curve a command first picks.
+    fn line(self) -> ([f64; 2], [f64; 2]) {
+        match self {
+            Form::GateSize => ([-60., -60.], [-30., -40.]),
+            _ => ([0., 0.], [30., 20.]),
+        }
+    }
+    fn pick_at(self) -> [f64; 2] {
+        match self {
+            Form::FilletPicked | Form::FilletSelected => [50., 35.],
+            Form::OffsetPicked | Form::OffsetSelected => [24., 20.],
+            _ => [44., -35.],
         }
     }
 
@@ -104,6 +214,11 @@ impl Form {
             Form::RowCount | Form::RowSecondCount => "3".into(),
             Form::RowSpacing | Form::RowSecondSpacing => "12".into(),
             Form::RowDirection => "Y".into(),
+            Form::GateRow | Form::GateRowPicking => "3".into(),
+            Form::GateRing => "6".into(),
+            Form::GateSize => "7".into(),
+            Form::FilletPicked | Form::FilletSelected => "8".into(),
+            Form::OffsetPicked | Form::OffsetSelected => "3".into(),
         }
     }
 
@@ -145,6 +260,71 @@ impl Form {
                         app.ui.check_box(&cx, ids!(copy_grid)).set_active(&mut cx, true, Animate::No);
                         app.document_changed(&mut cx);
                     }
+                }
+            }
+            Form::GateRow | Form::GateRowPicking | Form::GateRing | Form::GateSize => {
+                app.s.doc = guide();
+                app.s.path = Some(path);
+                app.s.worker = Some(crate::replies::display_worker());
+                app.document_changed(&mut cx);
+                crate::refresh::tests::round(&mut app, &mut cx);
+                app.pick(&mut cx, Some(GUIDE_SKETCH), false);
+                assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+                crate::refresh::tests::round(&mut app, &mut cx);
+                assert_eq!(app.s.editor.as_ref().map(|e| e.id), Some(GUIDE_SKETCH), "{self:?}: Edit Sketch");
+                assert!(app.s.unchecked_editor().is_none(), "{self:?}: the gate opens with the answer");
+                let circle = {
+                    let g = app.s.doc.sketch_geometry(GUIDE_SKETCH).unwrap();
+                    g.curves.iter().find_map(|&(k, c)| match c {
+                        solid_engine::Curve::Circle { center, .. } if g.points.iter().any(|&(p, at)| p == center && at == [40., -35.]) => Some(k),
+                        _ => None,
+                    }).unwrap()
+                };
+                match self {
+                    Form::GateRow => {
+                        app.s.editor.as_mut().unwrap().picked = vec![crate::dimensions::Pick::Curve(circle)];
+                        app.document_changed(&mut cx);
+                        press(&mut app, &mut cx, ids!(sketch_row));
+                    }
+                    Form::GateRowPicking => {
+                        press(&mut app, &mut cx, ids!(sketch_row));
+                        assert!(app.s.editor.as_ref().unwrap().gathering_picks(), "{self:?}: Sketch Row gathers picks");
+                        sketch_click(&mut app, &mut cx, self.pick_at());
+                        assert_eq!(app.s.editor.as_ref().unwrap().picked, [crate::dimensions::Pick::Curve(circle)], "{self:?}: the circle picked");
+                    }
+                    Form::GateRing => {
+                        app.s.editor.as_mut().unwrap().picked = vec![crate::dimensions::Pick::Curve(circle),
+                            crate::dimensions::Pick::Datum(solid_model::SketchDatum::Origin)];
+                        app.document_changed(&mut cx);
+                        press(&mut app, &mut cx, ids!(sketch_ring));
+                    }
+                    _ => {
+                        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(crate::SketchTool::Line))));
+                        sketch_click(&mut app, &mut cx, self.line().0);
+                    }
+                }
+            }
+            Form::FilletPicked | Form::FilletSelected | Form::OffsetPicked | Form::OffsetSelected => {
+                app.s.path = Some(path);
+                app.s.new_sketch(solid_engine::Plane::Xy);
+                let id = app.s.editor.as_ref().unwrap().id;
+                let fillet = matches!(self, Form::FilletPicked | Form::FilletSelected);
+                let outline = if fillet { solid_engine::Outline::Rect { center: [0., 0.], size: [100., 70.] } }
+                    else { solid_engine::Outline::Circle { center: [20., 20.], radius: 4. } };
+                app.s.doc.try_sketch_add(id, outline).unwrap();
+                app.document_changed(&mut cx);
+                match self {
+                    Form::FilletPicked => assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Fillet))),
+                    Form::OffsetPicked => press(&mut app, &mut cx, ids!(sketch_offset)),
+                    _ => {
+                        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(crate::SketchTool::Pick))));
+                        sketch_click(&mut app, &mut cx, self.pick_at());
+                    }
+                }
+                if matches!(self, Form::FilletPicked | Form::OffsetPicked) {
+                    assert!(app.s.editor.as_ref().unwrap().gathering_picks(), "{self:?}: the command gathers picks");
+                } else {
+                    assert_eq!(app.s.editor.as_ref().unwrap().picked.len(), 1, "{self:?}: selected first");
                 }
             }
             Form::ConflictName => {
@@ -190,8 +370,17 @@ impl Form {
                 press(&mut v.app, &mut v.cx, ids!(feature_pick_apply));
                 v.flush();
             }
-            Form::SketchSize => {
-                sketch_click(&mut v.app, &mut v.cx, [30., 20.]);
+            Form::FilletPicked | Form::OffsetPicked => {
+                sketch_click(&mut v.app, &mut v.cx, self.pick_at());
+                v.flush();
+            }
+            Form::FilletSelected | Form::OffsetSelected => {
+                let button = if self == Form::FilletSelected { ids!(sketch_fillet) } else { ids!(sketch_offset) };
+                press(&mut v.app, &mut v.cx, button);
+                v.flush();
+            }
+            Form::SketchSize | Form::GateSize => {
+                sketch_click(&mut v.app, &mut v.cx, self.line().1);
                 // Escape keeps the open path, so that the file has the segment.
                 v.app.sketch_key(&mut v.cx, KeyCode::Escape, false);
                 v.flush();
@@ -232,6 +421,8 @@ impl Form {
                 solid_model::Kind::Pattern { pattern: solid_model::PatternKind::Linear { count, spacing, .. }, .. } => Some(format!("count {count} spacing {spacing}")),
                 _ => None,
             }).unwrap_or_else(|| "no pattern".into()),
+            Form::GateRow | Form::GateRowPicking | Form::GateRing | Form::GateSize => new_points(&doc),
+            Form::FilletPicked | Form::FilletSelected | Form::OffsetPicked | Form::OffsetSelected => radii(&doc),
             _ => {
                 let sketch = doc.items().iter().find(|i| crate::features::sketch(&doc, i.id).is_some()).map(|i| i.id);
                 let at: Vec<(f64, f64)> = sketch.and_then(|id| doc.sketch_geometry(id))
@@ -268,6 +459,36 @@ impl Form {
             (Form::RowDirection, Some(_)) => points(&[(15., 10.), (15., 20.)]),
             (Form::RowSecondCount, Some(_)) => points(&[(15., 10.), (25., 10.), (15., 20.), (25., 20.), (15., 30.), (25., 30.)]),
             (Form::RowSecondSpacing, Some(_)) => points(&[(15., 10.), (25., 10.), (15., 22.), (25., 22.)]),
+            // The guide's sketch: the six points its support's check moves (the file's 45 mm
+            // edge solved onto the part's 100 mm one, the rectangle tied to it) in every cell, and
+            // the form's own. A row of the 4 mm circle at (40, -35), two along X 10 mm apart; a
+            // ring of four or six about the origin, which writes two points at the origin.
+            (Form::GateRow | Form::GateRowPicking, None) => guide_points(&["(50.000, -35.000)".into()]),
+            (Form::GateRow | Form::GateRowPicking, Some(_)) => guide_points(&["(50.000, -35.000)".into(), "(60.000, -35.000)".into()]),
+            (Form::GateRing, typed) => {
+                let n: usize = typed.map_or(4, |t| t.parse().unwrap());
+                let mut at: Vec<String> = (1..n).map(|i| {
+                    let a = std::f64::consts::TAU * i as f64 / n as f64;
+                    let (x, y) = (40. * a.cos() + 35. * a.sin(), 40. * a.sin() - 35. * a.cos());
+                    format!("({:.3}, {:.3})", x + 0., y + 0.)
+                }).collect();
+                at.extend(["(0.000, 0.000)".into(), "(0.000, 0.000)".into()]);
+                guide_points(&at)
+            }
+            // A line from its start toward the click, at the typed length.
+            (Form::GateSize, typed) => {
+                let ([ax, ay], [bx, by]) = self.line();
+                let l = typed.map_or(1., |t| t.parse::<f64>().unwrap() / (bx - ax).hypot(by - ay));
+                guide_points(&[format!("({ax:.3}, {ay:.3})"), format!("({:.3}, {:.3})", ax + (bx - ax) * l, ay + (by - ay) * l)])
+            }
+            // One corner of the rectangle rounded at the typed radius (none when nothing was typed:
+            // a fifth of the shorter side, 14).
+            (Form::FilletPicked | Form::FilletSelected, typed) => format!("arcs [{:.3}] circles []", typed.map_or(14., |t| t.parse().unwrap())),
+            // The circle and its offset outward by the typed distance.
+            (Form::OffsetPicked | Form::OffsetSelected, typed) => {
+                let d: f64 = typed.map_or(0., |t| t.parse().unwrap());
+                format!("arcs [] circles [4.000 {:.3}]", 4. + d)
+            }
         }
     }
 }
@@ -402,11 +623,7 @@ fn law_u_g_a_refused_entry() {
         let first = v.shown.clone();
         v.send(key(KeyCode::KeyA, primary(false)));
         v.send(text(refused));
-        match exit {
-            Exit::Return => v.send(key(KeyCode::ReturnKey, Default::default())),
-            Exit::Button(button) => press_with_focus(&mut v, button),
-        }
-        answered(&mut v, form);
+        refuse(&mut v, form, exit);
         let kept = v.cx.has_key_focus(v.input.area());
         let waiting = v.input.text();
         back(&mut v, Way::Click);
@@ -462,6 +679,10 @@ enum Exit {
     /// (`Button::take_pointer_focus`, `set_key_focus_from_user` on the button's own drawn area),
     /// then the click.
     Button(&'static [LiveId]),
+    /// A click on the drawing that a command first takes as its pick (`Form::pick_at`): the
+    /// field loses the focus as a press elsewhere takes it (the view is not drawn here, so the
+    /// focus goes nowhere rather than to the view), then the view's click.
+    Click,
 }
 
 /// A press on a button as the window gives it: the button drawn where it can take the focus,
@@ -493,7 +714,13 @@ impl Form {
             Form::SketchSize => vec![Exit::Return],
             Form::ConflictName => vec![Exit::Return, Exit::Button(COPY)],
             Form::RowDirection | Form::RowSecondSpacing => vec![Exit::Button(ROW), Exit::Return],
-            Form::RowCount | Form::RowSpacing | Form::RowSecondCount => vec![Exit::Button(ROW)],
+            Form::RowCount | Form::RowSpacing | Form::RowSecondCount | Form::GateRow | Form::GateRowPicking => vec![Exit::Button(ROW)],
+            // A Ring's Count is its form's last field: Return applies.
+            Form::GateRing => vec![Exit::Button(ROW), Exit::Return],
+            Form::GateSize => vec![Exit::Return],
+            Form::FilletPicked | Form::OffsetPicked => vec![Exit::Click],
+            Form::FilletSelected => vec![Exit::Button(ids!(sketch_fillet))],
+            Form::OffsetSelected => vec![Exit::Button(ids!(sketch_offset))],
         }
     }
 
@@ -507,6 +734,12 @@ impl Form {
             Form::SketchSize | Form::RowDirection => &["Q"],
             Form::ConflictName => &["", "taken.solid"],
             Form::RowSecondSpacing => &["oops"],
+            // The gate refuses whatever is typed: a text the form would take.
+            Form::GateRow | Form::GateRowPicking => &["3"],
+            Form::GateRing => &["6"],
+            Form::GateSize => &["9"],
+            Form::FilletPicked | Form::FilletSelected => &["abc", "80"],
+            Form::OffsetPicked | Form::OffsetSelected => &["abc", "0"],
         }
     }
 
@@ -514,7 +747,9 @@ impl Form {
     fn first(self) -> Option<&'static str> {
         match self {
             Form::PatternSpacing => Some("90"),
-            Form::SketchSize => Some("7"),
+            Form::SketchSize | Form::GateSize => Some("7"),
+            Form::FilletPicked | Form::FilletSelected => Some("8"),
+            Form::OffsetPicked | Form::OffsetSelected => Some("3"),
             _ => None,
         }
     }
@@ -524,9 +759,35 @@ impl Form {
 /// the field has, generated from the two lists: the forms (`FORMS`, one for each field of
 /// `UNHELD` but the read-only placement) by their refusing exits by the field's refusals.
 fn refusals() -> Vec<(Form, Exit, &'static str, Option<&'static str>)> {
-    FORMS.iter().flat_map(|&form| form.exits().into_iter()
+    FORMS.iter().chain(&MORE).flat_map(|&form| form.exits().into_iter()
         .flat_map(move |exit| form.refused().iter().map(move |&refused| (form, exit, refused, form.first()))))
         .collect()
+}
+
+/// The refusing exit sent as a person sends it, the editor's gate closed for it where the form
+/// is `gated` and opened again after the answer.
+fn refuse(v: &mut Visit, form: Form, exit: Exit) {
+    if form.gated() {
+        v.app.s.nested_builds.unchecked.insert(GUIDE_SKETCH);
+        assert!(v.app.s.unchecked_editor().is_some(), "{form:?}: the gate is closed");
+    }
+    match exit {
+        Exit::Return => v.send(key(KeyCode::ReturnKey, Default::default())),
+        Exit::Button(button) => press_with_focus(v, button),
+        Exit::Click => {
+            v.cx.set_key_focus_from_user(Area::Empty);
+            v.flush();
+            sketch_click(&mut v.app, &mut v.cx, form.pick_at());
+            v.flush();
+        }
+    }
+    answered(v, form);
+    if form.gated() {
+        let status = v.app.status_text();
+        assert!(status.starts_with(crate::edit_gate::CHECKING) || status.contains("Checking support edges"), "{form:?}: refused at the gate: {status}");
+        v.app.s.nested_builds.unchecked.remove(&GUIDE_SKETCH);
+        assert!(v.app.s.unchecked_editor().is_none(), "{form:?}: the gate opened again");
+    }
 }
 
 /// One refusal cell: the visit's first text, the refused text typed over it, the exit; where
@@ -543,11 +804,7 @@ fn refusal(form: Form, exit: Exit, refused: &str, first: Option<&str>) -> Vec<St
     let revision = v.app.s.doc.revision();
     v.send(key(KeyCode::KeyA, primary(false)));
     if refused.is_empty() { v.send(key(KeyCode::Backspace, Default::default())); } else { v.send(text(refused)); }
-    match exit {
-        Exit::Return => v.send(key(KeyCode::ReturnKey, Default::default())),
-        Exit::Button(button) => press_with_focus(&mut v, button),
-    }
-    answered(&mut v, form);
+    refuse(&mut v, form, exit);
     let status = v.app.status_text();
     let focus = if v.cx.has_key_focus(v.input.area()) { "the field" } else if v.cx.keyboard.key_focus() == Area::Empty { "nowhere" } else { "elsewhere" };
     let applied = v.app.s.doc.revision() != revision || v.place.join("copy.solid1").exists();
