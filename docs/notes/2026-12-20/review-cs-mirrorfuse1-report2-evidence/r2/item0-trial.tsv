@@ -1,0 +1,14 @@
+case	hand_at	mark	slot0	result
+linear_anchor	(-20.0,-15.0,19.0)	false	false	vol=102993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+linear_centre	(-20.0,-15.0,19.0)	false	false	vol=102993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+linear_offset	(-19.0,-15.0,19.0)	false	false	vol=102993.716815	dv=-6.283185	at=(-9.000000,-15.000000,19.000000)	exact=true	faults=
+mirror_anchor	(-20.0,-15.0,19.0)	false	false	vol=101993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+mirror_centre	(-20.0,-15.0,19.0)	false	false	vol=101993.716815	dv=-6.283185	at=(-15.000000,-15.000000,19.000000)	exact=true	faults=
+mirror_offset	(-19.0,-15.0,19.0)	false	false	vol=101993.716815	dv=-6.283185	at=(-14.000000,-15.000000,19.000000)	exact=true	faults=
+circle_anchor	(-20.0,-15.0,19.0)	false	false	vol=104730.452246	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+circle_centre	(-20.0,-15.0,19.0)	false	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: The hole entry is outside its named face.
+circle_offset	(-19.0,-15.0,19.0)	false	false	vol=104732.919053	dv=-3.816378	at=(-2.686036,-21.197829,19.000000)	exact=true	faults=
+axial_lower	(0.0,0.0,3.0)	false	false	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+axial_upper	(0.0,0.0,7.0)	false	false	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=
+mirror-z_lower	(0.0,0.0,3.0)	false	false	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+mirror-z_upper	(0.0,0.0,7.0)	false	false	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=

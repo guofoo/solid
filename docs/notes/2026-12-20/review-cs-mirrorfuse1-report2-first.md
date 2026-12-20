@@ -1,0 +1,3 @@
+main (5caca27e): 5 right, 1 refused (circle_centre: "The hole entry is outside its named face."), 7 silently elsewhere.
+trial (76b7c16f): 5 right, 1 refused (circle_centre: "The hole entry is outside its named face."), 7 silently elsewhere.
+All 7 silent cases are built by main at the exact same wrong place as the trial: linear_centre at (-10.0, -15.0, 19.0) for (-20.0, -15.0, 19.0); linear_offset at (-9.0, -15.0, 19.0) for (-19.0, -15.0, 19.0); mirror_centre at (-15.0, -15.0, 19.0) for (-20.0, -15.0, 19.0); mirror_offset at (-14.0, -15.0, 19.0) for (-19.0, -15.0, 19.0); circle_offset at (-2.686036, -21.197829, 19.0) for (-19.0, -15.0, 19.0); axial_upper at (0.0, 0.0, 17.0) for (0.0, 0.0, 7.0); mirror-z_upper at (0.0, 0.0, 17.0) for (0.0, 0.0, 7.0).

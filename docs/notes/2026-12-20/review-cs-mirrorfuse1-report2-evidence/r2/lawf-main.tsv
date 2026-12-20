@@ -1,0 +1,33 @@
+file	bytes_eq	open_notes	result
+01-mirror_apart_Sketch.solid	true		BASE_NO_MESH	faults=
+02-mirror_apart_Hole.solid	true		vol=101993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+03-mirror_apart_Plane.solid	true		BASE_NO_MESH	faults=
+04-mirror_apart_Extrude.solid	true		vol=102002.000000	dv=2.000000	at=(20.000000,-15.000000,21.000000)	exact=true	faults=
+05-mirror_apart_Cut.solid	true		vol=101998.000000	dv=-2.000000	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+06-mirror_joined_Sketch.solid	true		BASE_NO_MESH	faults=
+07-mirror_joined_Hole.solid	true		vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+08-mirror_joined_Plane.solid	true		BASE_NO_MESH	faults=
+09-mirror_joined_Extrude.solid	true		vol=102002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+10-mirror_joined_Cut.solid	true		vol=101998.000000	dv=-2.000000	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+11-mirror_became_joined_Sketch.solid	true		NO_MESH	faults=7: Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. || 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.
+12-mirror_became_joined_Hole.solid	true		vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+13-mirror_became_joined_Plane.solid	true		NO_MESH	faults=8: Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. || 9: Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.
+14-mirror_became_joined_Extrude.solid	true		vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. || 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. || 9: Union 2: its tool Extrude 3 failed
+15-mirror_became_joined_Cut.solid	true		vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. || 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face. || 9: Cut 1: its tool Extrude 3 failed
+16-circ_joined_Sketch.solid	true		BASE_NO_MESH	faults=
+17-circ_joined_Hole.solid	true		vol=102654.021846	dv=-6.283185	at=(-9.820508,-22.990381,19.000000)	exact=true	faults=
+18-circ_joined_Plane.solid	true		BASE_NO_MESH	faults=
+19-circ_joined_Extrude.solid	true		vol=102662.305031	dv=2.000000	at=(-9.820508,-22.990381,21.000000)	exact=true	faults=
+20-circ_joined_Cut.solid	true		vol=102658.305031	dv=-2.000000	at=(-9.820508,-22.990381,19.000000)	exact=true	faults=
+21-circ_became_joined_Sketch.solid	true		NO_MESH	faults=10: Sketch 4: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face. || 11: Extrude 4 waits for Sketch 4, which failed: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face.
+22-circ_became_joined_Hole.solid	true		vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: Hole 1: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+23-circ_became_joined_Plane.solid	true		NO_MESH	faults=11: Plane 1: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face. || 12: Extrude 4 waits for Sketch 4, which failed: Plane 1: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face.
+24-circ_became_joined_Extrude.solid	true		vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: Sketch 4: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face. || 11: Extrude 4 waits for Sketch 4, which failed: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face. || 12: Union 3: its tool Extrude 4 failed
+25-circ_became_joined_Cut.solid	true		vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: Sketch 4: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face. || 11: Extrude 4 waits for Sketch 4, which failed: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. Pick a flat face. || 12: Cut 1: its tool Extrude 4 failed
+26-lin1d_joined_Sketch.solid	true		BASE_NO_MESH	faults=
+27-lin1d_joined_Hole.solid	true		vol=102993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+28-lin1d_joined_Extrude.solid	true		vol=103002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+29-lin2d_joined_Cut.solid	true		vol=103998.000000	dv=-2.000000	at=(-10.000000,-5.000000,19.000000)	exact=true	faults=
+30-lin2d_joined_Plane.solid	true		BASE_NO_MESH	faults=
+31-mirror_deleted_legacy_Sketch.solid	true		NO_MESH	faults=7: Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.
+32-mirror_deleted_legacy_Hole.solid	true		vol=101000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
