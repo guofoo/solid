@@ -60,8 +60,22 @@ pub(crate) fn allowed_volume(mode: csg::BoolMode, stock: f64, tools: &[f64]) -> 
 /// Fails a result of triangles whose volume is outside what its stock and tools allow: such a
 /// body would be shown as "about" a volume that it is not.
 pub(crate) fn check_volume(mode: csg::BoolMode, stock: f64, tools: &[f64], result: f64) -> Result<(), BuildError> {
+    check_volume_with_noise(mode, stock, tools, result, 0.)
+}
+
+/// Like [`check_volume`], widening the allowed window by `noise` (the floating-point rounding
+/// bound of the volume sums) so a body whose volume miss is within rounding noise is not refused
+/// (Law A1 (c), N-602).
+pub(crate) fn check_volume_with_noise(
+    mode: csg::BoolMode,
+    stock: f64,
+    tools: &[f64],
+    result: f64,
+    noise: f64,
+) -> Result<(), BuildError> {
     let Some([low, high]) = allowed_volume(mode, stock, tools) else { return Ok(()) };
-    if (low..=high).contains(&result) {
+    let pad = if noise.is_finite() && noise > 0. { noise } else { 0. };
+    if (low - pad..=high + pad).contains(&result) {
         return Ok(());
     }
     let what = match mode {

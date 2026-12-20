@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 // Vertex indices in the original mesh and the incident triangle.
 type Edge = (usize, usize, usize);
 
-pub(super) fn closed(mesh: &TriMesh) -> bool {
+pub(crate) fn closed(mesh: &TriMesh) -> bool {
     if mesh.triangles.is_empty() {
         return false;
     }

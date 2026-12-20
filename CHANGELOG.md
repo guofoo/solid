@@ -81,6 +81,19 @@ total length of selected edges. A dash (—) marks a missing size or centre
 coordinate. Turning a thin part can change which centre coordinates
 are useful. An exact centre keeps all three.
 
+**Approximate Fillets and Chamfers must close as a solid body** (N-526, N-602)
+
+When a Fillet or Chamfer falls back to triangles, Solid now fails the
+feature with a sentence whenever the result does not close without gaps,
+a cutter does not form a solid, the cut lands outside what the stock and
+the cutters allow, or a picked edge stays unchanged. A part away from
+the origin gets the answer the same part gets at the origin: a Fillet or
+Chamfer of 0.005 or 0.01 mm on a 20 mm box 50 to 100 m from the origin
+builds as it does at the origin. An open mesh with uncut corners is no
+longer shown (for example, a 2 mm Chamfer on a 20 mm cube with a 2 mm
+corner Fillet, which previously showed an open body with an uncut corner
+and “about 8000 mm3” where the part by hand is 7906.643 mm³).
+
 **Still open**
 
 - An approximate Shell is checked for gaps. We compared measurements
@@ -136,6 +149,39 @@ are useful. An exact centre keeps all three.
 - A Fillet or Chamfer on an approximate body can stop short where the
   body widens at the end of the edge, leaving a corner uncut.
 - A Shell on a round approximate body can be thicker at the open rim.
+- A Fillet built of triangles on a curved face (such as a cut cylinder,
+  sphere or torus) can be shallower than a rolling-ball round and show
+  an “about” volume outside its stated allowance (for example, a 4 mm
+  Fillet on a halved torus reads “about 10000 mm3” where the true
+  volume is 8670.573 mm³). Tracked as `filletcurve1`.
+- A Fillet built of triangles on a curved face whose radius exceeds the
+  local wall thickness (for example, a 4 mm Fillet on a 5 mm thick slice
+  of a cylinder of radius 20 mm) can still build as a closed flat-sided
+  cut instead of failing. Tracked as `filletcurve1`.
+- A bent Sweep built of triangles can show an “about” volume outside
+  its written step: a 20 × 20 mm square swept 90° around a 30 mm radius
+  reads “about 18870 mm3” (step 10) where the true volume is
+  18849.556 mm³. Tracked as `sweepdoubt1`.
+- A Fillet or Chamfer built of triangles that is smaller than about a
+  hundred-millionth of a millimetre on a 20 mm part is shown as built
+  whether or not it changed the body: at that size triangles cannot tell
+  the two apart. As before this version.
+- Where the exact kernel gives up on a Fillet and triangles take over,
+  the same part can be refused in one place and built in another. A 4 mm
+  Fillet on a 60 × 30 × 20 mm plate with a centred R4 slot, built of
+  triangles, is refused at the origin (“could not be closed as a solid
+  body”) and builds 100 m away. In the app this plate builds exactly, at
+  31551.773 mm³, in both places, and no wrong body is shown either way
+  (`oneframe1`).
+- A Fillet of about a ten-millionth of a millimetre on a part some 100 m
+  from the origin is refused (“did not change one of the selected
+  edges”) where the same part at the origin builds. Before this version
+  that part was shown unchanged with no word.
+- Far from the origin, Properties can write the volume of a Fillet or
+  Chamfer built of triangles with fewer digits than the body would bear.
+  The figure shown is true to the digits written. No part within 100 m
+  of the origin is known on which a person sees the difference
+  (`spreadplace1`).
 
 **The December 10 platform update**
 
