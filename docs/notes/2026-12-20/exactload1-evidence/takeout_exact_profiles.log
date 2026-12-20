@@ -1,0 +1,66 @@
+load=['1.90', '3.55', '4.28'] exit=101
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... FAILED
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... FAILED
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... FAILED
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... FAILED
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+
+failures:
+
+---- the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact stdout ----
+
+thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (324990922) panicked at crates/model/tests/exact_profiles.rs:24:5:
+v1: about 191560.57837421552 (Some("the exact build timed out"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo stdout ----
+
+thread 'the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo' (324990923) panicked at crates/model/tests/exact_profiles.rs:24:5:
+v1: about 191560.57837421552 (Some("the exact build timed out"))
+
+---- the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them stdout ----
+
+thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (324991467) panicked at crates/model/tests/exact_profiles.rs:23:78:
+v1: BuildError { message: "Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.", hole_failure: None, feature: None, kind: Refused(TimedOut), beside: None, lost: None }
+
+---- turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it stdout ----
+
+thread 'turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it' (324991471) panicked at crates/model/tests/exact_profiles.rs:240:5:
+a ball 0 360: about 4175.515957947023 (Some("the exact build timed out"))
+
+
+failures:
+    the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact
+    the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo
+    the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them
+    turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it
+
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.06s
+
+
+--- STDERR ---
+       32.53 real        80.34 user         0.70 sys
+           133545984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11724  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+               82162  involuntary context switches
+        525721449309  instructions retired
+        111436752924  cycles elapsed
+           104661880  peak memory footprint
+

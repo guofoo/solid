@@ -1,0 +1,505 @@
+=== solid-model/exact_profiles bg #1 load=(1.77,3.20,5.67) exit=0 ===
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it has been running for over 60 seconds
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 219.18s
+
+
+      219.71 real       394.28 user         4.02 sys
+           237043712  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18037  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+              426761  involuntary context switches
+       2848177423832  instructions retired
+        604902652407  cycles elapsed
+           206488680  peak memory footprint
+
+=== solid-model/exact_profiles bg #2 load=(5.59,4.66,5.79) exit=0 ===
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it has been running for over 60 seconds
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 224.90s
+
+
+      224.93 real       402.33 user         3.39 sys
+           255787008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19083  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+              326747  involuntary context switches
+       2846604673233  instructions retired
+        598841273638  cycles elapsed
+           225985688  peak memory footprint
+
+=== solid-model/exact_profiles bg #3 load=(5.99,4.81,5.57) exit=0 ===
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it has been running for over 60 seconds
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 197.72s
+
+
+      197.74 real       370.96 user         3.61 sys
+           245874688  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18504  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+              397362  involuntary context switches
+       2847630306135  instructions retired
+        602234593022  cycles elapsed
+           205882400  peak memory footprint
+
+=== solid-model/exact_profiles bg #4 load=(4.39,4.50,5.27) exit=0 ===
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it has been running for over 60 seconds
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 235.33s
+
+
+      235.38 real       403.24 user         3.87 sys
+           257622016  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19217  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+              389346  involuntary context switches
+       2847465557847  instructions retired
+        602761780647  cycles elapsed
+           204915816  peak memory footprint
+
+=== solid-model/exact_profiles bg #5 load=(4.87,4.54,5.10) exit=0 ===
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo has been running for over 60 seconds
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it has been running for over 60 seconds
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 217.71s
+
+
+      217.74 real       388.08 user         4.29 sys
+           250380288  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18723  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+              482641  involuntary context switches
+       2848536715581  instructions retired
+        604215566876  cycles elapsed
+           209388648  peak memory footprint
+
+=== solid-model/round_part_dimensions bg #1 load=(3.88,4.48,4.98) exit=0 ===
+
+running 6 tests
+test the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was ... ok
+test the_inside_clearance_to_a_fillet_arc_survives_a_new_radius ... ok
+test an_older_version_cannot_read_the_new_relation ... ok
+test the_named_rim_of_a_mirrored_hole_keeps_its_own_location ... ok
+test a_dimension_to_a_removed_copy_keeps_the_picked_rim ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.85s
+
+
+       13.52 real        17.85 user         0.26 sys
+            95158272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6875  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               21359  involuntary context switches
+        176667138054  instructions retired
+         37627282817  cycles elapsed
+            68780872  peak memory footprint
+
+=== solid-model/round_part_dimensions bg #2 load=(3.52,4.38,4.93) exit=0 ===
+
+running 6 tests
+test the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was ... ok
+test the_inside_clearance_to_a_fillet_arc_survives_a_new_radius ... ok
+test the_named_rim_of_a_mirrored_hole_keeps_its_own_location ... ok
+test an_older_version_cannot_read_the_new_relation ... ok
+test a_dimension_to_a_removed_copy_keeps_the_picked_rim ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.67s
+
+
+       15.69 real        23.25 user         0.22 sys
+            89227264  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6571  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16947  involuntary context switches
+        176503685479  instructions retired
+         37420904938  cycles elapsed
+            62817048  peak memory footprint
+
+=== solid-model/round_part_dimensions bg #3 load=(3.25,4.28,4.89) exit=0 ===
+
+running 6 tests
+test the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was ... ok
+test the_inside_clearance_to_a_fillet_arc_survives_a_new_radius ... ok
+test the_named_rim_of_a_mirrored_hole_keeps_its_own_location ... ok
+test an_older_version_cannot_read_the_new_relation ... ok
+test a_dimension_to_a_removed_copy_keeps_the_picked_rim ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.81s
+
+
+       16.84 real        25.25 user         0.22 sys
+            91013120  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6692  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               13043  involuntary context switches
+        176494779676  instructions retired
+         37391194461  cycles elapsed
+            64635720  peak memory footprint
+
+=== solid-model/round_part_dimensions bg #4 load=(3.12,4.20,4.85) exit=0 ===
+
+running 6 tests
+test the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was ... ok
+test the_inside_clearance_to_a_fillet_arc_survives_a_new_radius ... ok
+test the_named_rim_of_a_mirrored_hole_keeps_its_own_location ... ok
+test an_older_version_cannot_read_the_new_relation ... ok
+test a_dimension_to_a_removed_copy_keeps_the_picked_rim ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.78s
+
+
+       17.81 real        25.85 user         0.40 sys
+            88768512  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6513  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               44598  involuntary context switches
+        176880577440  instructions retired
+         37966420566  cycles elapsed
+            62374704  peak memory footprint
+
+=== solid-model/round_part_dimensions bg #5 load=(3.48,4.21,4.84) exit=0 ===
+
+running 6 tests
+test the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was ... ok
+test the_inside_clearance_to_a_fillet_arc_survives_a_new_radius ... ok
+test the_named_rim_of_a_mirrored_hole_keeps_its_own_location ... ok
+test an_older_version_cannot_read_the_new_relation ... ok
+test a_dimension_to_a_removed_copy_keeps_the_picked_rim ... ok
+test the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.60s
+
+
+       17.63 real        26.61 user         0.20 sys
+            90587136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6697  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                9243  involuntary context switches
+        176463897983  instructions retired
+         37145012771  cycles elapsed
+            64176920  peak memory footprint
+
+=== solid-model/named_files bg #1 load=(3.01,4.07,4.77) exit=0 ===
+
+running 4 tests
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process has been running for over 60 seconds
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 113.94s
+
+
+      114.70 real        90.28 user         0.68 sys
+            73793536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11052  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  85  voluntary context switches
+               29467  involuntary context switches
+        300824251645  instructions retired
+         64638523454  cycles elapsed
+            42517296  peak memory footprint
+
+=== solid-model/named_files bg #2 load=(3.79,3.84,4.58) exit=0 ===
+
+running 4 tests
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process has been running for over 60 seconds
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 110.09s
+
+
+      110.11 real        85.03 user         0.64 sys
+            78462976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11234  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  87  voluntary context switches
+               45671  involuntary context switches
+        300846525727  instructions retired
+         64632814319  cycles elapsed
+            42124056  peak memory footprint
+
+=== solid-model/named_files bg #3 load=(4.21,3.88,4.50) exit=0 ===
+
+running 4 tests
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process has been running for over 60 seconds
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 94.34s
+
+
+       94.35 real        70.05 user         0.93 sys
+            78446592  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11705  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  92  voluntary context switches
+               68089  involuntary context switches
+        300775740061  instructions retired
+         65044817047  cycles elapsed
+            43500336  peak memory footprint
+
+=== solid-model/named_files bg #4 load=(5.34,4.30,4.59) exit=0 ===
+
+running 4 tests
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process has been running for over 60 seconds
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 118.52s
+
+
+      118.54 real        80.22 user         0.91 sys
+            77594624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11423  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  88  voluntary context switches
+               59114  involuntary context switches
+        300942557070  instructions retired
+         65111526970  cycles elapsed
+            43991856  peak memory footprint
+
+=== solid-model/named_files bg #5 load=(9.78,5.70,5.07) exit=0 ===
+
+running 4 tests
+test an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair ... ok
+test an_unknown_surface_role_is_an_unreadable_name_and_only_that_pick_uses_its_point ... ok
+test old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice ... ok
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process has been running for over 60 seconds
+test naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 112.01s
+
+
+      112.03 real        83.01 user         0.63 sys
+            74448896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11021  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  82  voluntary context switches
+               48537  involuntary context switches
+        300600476391  instructions retired
+         64672649193  cycles elapsed
+            41452312  peak memory footprint
+
