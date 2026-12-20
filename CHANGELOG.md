@@ -679,6 +679,11 @@ two flat end faces are its section caps, as before.
   copy turned 120°"). A drill inside a nested
   repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
   Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
+- **Still open, as before this version** — A copy of a Hole that lands beside a round part
+  but inside the square around it is said to land "in Cylinder 1, an opening already there"
+  where it is off the part: on a cylinder of radius 40 with a copy at (30, 30), 42.43 mm from
+  the axis. The count ("3 of 4 holes cut") and the body are right (`offround1`, decision
+  N-561).
 
 **Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
 
