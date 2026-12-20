@@ -84,14 +84,29 @@ pub(crate) fn fallback(
         let Some((d, _, _)) = walls.closest(p) else {
             return Ok(false);
         };
-        // An orthogonal mitre can reach sqrt(3) t from its nearest face.
-        if d > 1.74 * t + eps {
-            deep = true;
+        if d > t + eps {
             if !dst.inside(p) {
                 return Ok(sampled);
             }
-            if !sampled {
-                return Err(failure());
+            // At a re-entrant edge the mitre runs past the triangles.
+            // It stays in the strip swept by at least one extended face
+            // plane as it moves inward. Only reject material clear of
+            // every such strip. A degenerate normal proves nothing.
+            if !deep {
+                for i in 0..kept.triangle_count() {
+                    if i % 256 == 0 && stop() {
+                        return Err(BuildError::cancelled());
+                    }
+                    let (a, _, _) = kept.triangle_vertices(i);
+                    let n = kept.triangle_normal(i);
+                    if !n.is_finite() || (p - a).dot(n).abs() <= t + eps {
+                        return Ok(false);
+                    }
+                }
+                if !sampled {
+                    return Err(failure());
+                }
+                deep = true;
             }
         } else if !sampled && d > eps && d < t * 0.8 && !dst.inside(p) {
             return Err(failure());
