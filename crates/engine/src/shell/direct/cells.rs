@@ -59,7 +59,7 @@ fn planes(stock: &TriMesh, t: f64) -> Option<Grid> {
 
 // Skipping an outer plane is safe only if the picked island is all
 // there is on that plane. Leave split caps to the connected face walk.
-fn openings(stock: &TriMesh, open: &[Pick]) -> Option<[[bool; 2]; 3]> {
+pub(super) fn openings(stock: &TriMesh, open: &[Pick]) -> Option<[[bool; 2]; 3]> {
     let bb = stock.bounding_box();
     let mut omit = [[false; 2]; 3];
     for &(seed, pick) in open {

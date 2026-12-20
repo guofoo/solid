@@ -279,6 +279,14 @@ pub(crate) fn check_spans(
     Ok(())
 }
 
+pub(super) mod verify;
+
+pub(super) enum Construction {
+    Direct(NodeId),
+    Difference(NodeId),
+    Sampled,
+}
+
 pub(super) fn exact_shell(
     graph: &mut Graph,
     evaluator: &mut Evaluator,
@@ -288,7 +296,7 @@ pub(super) fn exact_shell(
     t: f64,
     open: &[(usize, FacePick)],
     stop: &dyn Fn() -> bool,
-) -> Result<Option<NodeId>, BuildError> {
+) -> Result<Construction, BuildError> {
     check_spans(mesh, t, open.iter().map(|(_, pick)| pick.normal))?;
     // A curved surface also has a polygonal preview. Keep multi-opening
     // commands on those bodies with the exact kernel as before.
@@ -297,7 +305,7 @@ pub(super) fn exact_shell(
     if direct::supported(solid) {
         if let Some(mut body) = direct::build(mesh, t, open, stop) {
             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
-            return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Some);
+            return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
         }
         if stop() { return Err(BuildError::cancelled()); }
     }
@@ -351,14 +359,14 @@ pub(super) fn exact_shell(
         } else if split_cap {
             return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));
         } else {
-            return Ok(None);
+            return Ok(Construction::Sampled);
         }
     };
     // A curved body's cavity is the prism of its facets moved in by the wall: tagged with the
     // wall, so that the volume measures it against them (`display::cavity_walls`).
     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
     let inner = push(graph, Op::Tag { source: inner, tag })?;
-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
+    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)
 }
 
 // Erode the source by a convex polyhedron tangent to each face normal at t.
@@ -480,19 +488,32 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]
 mod closure;
 use closure::closed;
 
-/// Compare in a local frame so translating a thin shell does not change the result.
+// Compare in the same local frame. Compensate the tetrahedron sum so
+// a change of triangulation alone cannot masquerade as a small cavity.
+fn volume(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> f64 {
+    let mut total = 0.;
+    let mut carry = 0.;
+    for tri in &mesh.triangles {
+        let [a, b, c] = tri.map(|i| mesh.vertices[i as usize] - origin);
+        let part = a.dot((b - a).cross(c - a)) - carry;
+        let next = total + part;
+        carry = (next - total) - part;
+        total = next;
+    }
+    total / 6.
+}
+
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
     if !closed(shell) {
         return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
     }
     let origin = source.bounding_box().min;
-    let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
-        let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
-        a.dot((b-a).cross(c-a))
-    }).sum::<f64>() / 6.;
-    let material = volume(shell);
-    if material > 0. && material < volume(source) { return Ok(()); }
-    Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
+    let stock = volume(source, origin);
+    let material = volume(shell, origin);
+    // Match the exact Shell's minimum evidence of material removed.
+    // A few ulps between two readings of the stock establish no cavity.
+    if material > 0. && stock - material > stock * 1e-10 { return Ok(()); }
+    Err(verify::failure())
 }
 
 #[cfg(test)]

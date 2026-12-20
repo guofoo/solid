@@ -24,7 +24,7 @@ pub(super) fn build(
     convex::build(stock, t, open, false, stop).or_else(|| cells::build(stock, t, open, stop))
 }
 
-fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
+pub(super) fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
     let [x, y, z] = pick.point;
     let p = dvec3(x, y, z);
     let [x, y, z] = pick.normal;
@@ -50,4 +50,17 @@ fn paired(mesh: &TriMesh) -> bool {
         }
     }
     !edges.is_empty() && edges.iter().all(|&(a, b)| edges.contains(&(b, a)))
+}
+
+pub(super) fn reference(
+    stock: &TriMesh,
+    t: f64,
+    open: &[Pick],
+    stop: &dyn Fn() -> bool,
+) -> Option<TriMesh> {
+    convex::build(stock, t, open, true, stop)
+}
+
+pub(super) fn single_caps(stock: &TriMesh, open: &[Pick]) -> bool {
+    cells::openings(stock, open).is_some()
 }
