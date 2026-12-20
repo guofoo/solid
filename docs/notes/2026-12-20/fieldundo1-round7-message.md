@@ -1,4 +1,4 @@
-# fieldundo1, round 7: an exit that had a field's text and wrote nothing with it has refused it (to a fresh engineer), 2026-12-20 (decisions N-618, N-616, N-489, N-457, N-101)
+# fieldundo1, round 7: an exit that had a field's text and wrote nothing with it has refused it (to a fresh engineer), 2026-12-20 (decisions N-618, N-623, N-616, N-489, N-457, N-101)
 
 You are a fresh engineer on a branch that one engineer has carried
 through three stages and six rounds. The rule here is that after a
@@ -110,6 +110,87 @@ green, cell for cell; law U (a) stays (a field the focus left with
 nothing asked of its text has ended its visit; a refusal keeps the
 visit of the last field alone, N-591).
 
+## What the pass in windows found (review CT, decision N-623)
+
+A second reviewer went through the same class in 162 hidden windows of
+both builds. Its report is in your folder
+(`notes/review-ct-fieldundo1-window-pass-report.md`, with its table
+`review-ct/ct-cells.tsv` and a transcript for every case). Read it
+whole. Not clean: the three ways out above show in the window, and
+seven more of the same kind. In each the branch loses the earlier
+entry and the retry saves the later number, or nothing; `main` saves
+the hand figure.
+
+- **F4 to F6: a tool's click refused for its Size.** Circle (7, then 0
+  or abc: `main` saves diameter 7, the branch no circle), Rectangle
+  and Centre Rectangle ("30 20", then "0 20" or abc: 30 x 20 against
+  nothing), Slot (7 then 0: width 7 against nothing). With Return in
+  place of the click both builds give the entry back.
+- **F7, F9: a pick of the wrong kind** ("That pick does not fit this
+  command."). Sketch Fillet with the middle of a line picked: radius 7
+  on `main`, 9 on the branch. Offset with a circle's centre point
+  picked: radii 4 and 11 against 4 and 13.
+- **F8: the command's button pressed with a selection that does not
+  finish it.** A line selected, Size 7 then 9, Sketch Fillet pressed:
+  the command opens and waits for a corner. Radius 7 against 9. On
+  Cmd+S `main`'s bar begins "Radius 7 mm. Saved…" and the branch's
+  "Saved…".
+- **The support check (the third way out above)** is reached in a
+  window only when the entries are typed inside the check, about 0.3
+  seconds on the reviewer's part. It is repaired all the same: a check
+  on a heavy part is long. Where the toolbar's Undo starts the check,
+  the press on the toolbar has already ended the visit: that is law U
+  (a) and stays.
+
+**Ruled on what it listed apart (N-623).** The reviewer set aside the
+exits that "did not use the text and said no refusal", where `main`
+gives the entry back and the branch does not. They are two kinds, and
+law U (h) as it is written divides them:
+
+- **An exit that holds the text and takes no notice of it** is under
+  (h): it had the text in hand and wrote nothing with it. A click in
+  the view with a tool reads Size and hands it to the drawing
+  (`actions.rs`, about line 358; the Pick tool's click leaves before
+  that line); for an Arc's second click, a Centreline and a Path's
+  free corner the drawing then ignores it. These are cells of your
+  table with `main`'s outcome expected: the entry comes back. An
+  answer given in one place from the exit's outcome gives this with no
+  case named: the drawing wrote with the text, or it did not. Which of
+  the exits the reviewer listed hold the text is for your list of step
+  1 to say, exit by exit, from the code.
+- **An exit that never holds the text** ends the visit, law U (a): Tab
+  out of the field, the toolbar's Fit and Undo, a click on a row of
+  the tree, and any tool's click that your list shows never reads the
+  field. Here the branch differs from `main` by design. They are
+  cells too, in a count of their own, and the changelog says so in
+  plain words.
+
+**Held on both builds, to stay held (cells of the table):** the Fillet
+form on a box with no pick, by Return and by Apply; Extrude Cut with
+only the body picked; Linear Pattern and a Sketch Row with no pick;
+Offset pressed with a point selected; a Sketch Fillet too large; Return
+in every Size case; a wheel event after a refusal; a Row's Spacing
+"oops" and Count 1 refused by Apply Row; a Count of 4, then 1, then x
+undone three times.
+
+**The changelog's sentences the window contradicts** (step 6 below):
+
+1. "once Return, Tab, a click elsewhere, Escape, Save or Cmd+S has
+   taken the field's text … there is nothing left in it to undo": the
+   history also goes when the field is left and nothing took its text.
+   Say when it goes, as it is after your repair.
+2. "back in the field, Cmd+Z brings back the text before it": untrue
+   of the head for every refusal that is not Return's or a form's.
+   After your repair, say what is true.
+3. "Save or Cmd+S with a form open gives the form back its last applied
+   values": untrue of both builds. A Radius of 3 typed and never
+   applied stays 3 after Cmd+S ("Radius 3 mm. Saved … Fillet is still
+   open and is not in the file"), and a later -1 then Cmd+S says
+   "Entry not applied. Kept 3 mm". Write what happens.
+4. The example "a row Direction of Q": the reviewer could not give
+   that field the focus in a window, by a click or by Tab, on either
+   build. Use an example it could make (a Spacing of "oops").
+
 ## What is asked, in this order
 
 **1. The list, by reading the code.** Every place where an exit comes
@@ -174,12 +255,10 @@ line stays as the last engineer wrote it: the 56 cells inside the
 ask's own refusal (decision N-616, queued as `askundo1`). **Do not
 repair those here.**
 
-**7. What the pass in windows found.** A second reviewer is going
-through the same list in hidden windows of both builds while this is
-written. If its report is in your folder when you start
-(`notes/review-ct-fieldundo1-window-pass-report.md`), the header above
-says so and its findings are part of this round: each is a cell of
-your table.
+**7. The window pass's cases.** Each of F1 to F9, each exit that holds
+the text and takes no notice of it, each exit that never holds it, and
+each case held on both builds, is a cell of your table by name, with
+the reviewer's saved figure as its hand figure where it gave one.
 
 Do not stop on what a table shows: report it, repair what the round
 names, count the rest.
@@ -192,13 +271,35 @@ nothing:** `main` has moved since the branch took it in only under
 `docs/`. Nothing under `vendor/`, `crates/`, `docs/`, `tools/` or
 `demos/`: this round is in `app/` and the changelog.
 
-## Runs
+## Two turns, because of the machine
+
+A run of the app's test binary is the heaviest thing on this machine,
+two are the most it carries, you cannot see what else runs, and both
+places are taken this morning. So the round is in two turns.
+
+**Turn 1, now: no run of the app's test binary, by any filter.**
+Read; make the list of step 1; write the table of step 2 and commit it
+alone, **before** the repair, so that its red can be shown at that
+commit; write the repair of step 3, the guard's changes of step 5 and
+the changelog of step 6, as commits of their own. Build as you go:
+`cargo test --release --offline -p solid --no-run` builds the test
+binary and runs nothing, and is allowed as often as you need. Hand
+back `turn1.md` in your folder and your last message the same: the
+list; the table's design and its count of cells by kind; the
+mechanism and what the compiler holds; the commits; what you expect
+red at the table's commit and green at the head; what you could not
+settle without a run.
+
+**Turn 2, when I resume you** (a place is free from about 10:30): the
+table at its own commit (the reviewer's cases and F1 to F9 red), then
+at the head; what the runs show, repaired; the take-outs of step 4;
+then the runs below and the report.
+
+## Runs (turn 2)
 
 Release, offline, `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4` in front of
-every cargo command, one run at a time, in the foreground. The app's
-test binary is the heaviest thing on this machine and you cannot see
-what else is running: build it as seldom as you can and never run two
-at once.
+every cargo command, one run at a time, in the foreground. Build the
+app's test binary as seldom as you can and never run two at once.
 
 1. As you work: your own table's test by its name, and
    `cargo test --release --offline -p solid -- dimensions::ask_ends:: visits:: edit_gate:: sketch_copies::`
@@ -228,7 +329,8 @@ figure from a command's own output. Nothing is pushed.
 
 ## Hand back
 
-`report.md` in your folder and your last message the same text: start
+At the end of turn 2, `report.md` in your folder and your last message
+the same text: start
 and end from `date`; a finding of your own first, if the table gave
 one; the list of step 1 (how many exits, how many endings, how many
 answered before and after); the table's three counts on `main` and on
