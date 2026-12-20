@@ -29,17 +29,17 @@ in the parts, tests and demos we checked. All seven had the expected volume.
   wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
   faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
   builds; with every face open no wall can build (`shellsay1`, decision N-493).
-- **Shallow arcs in Shell** (`shallowarc1`, decisions N-493, N-523) — Exact Shell now
-  verifies curved shell faces by measuring the face directly against its parent surface
-  when an analytic carrier refit drifts or fails. A 40 × 20 outline whose upper edge
-  bows out by 0.001 mm, extruded 10 mm and shelled with a 2 mm wall, now builds exact
-  with one face open (3392.06 mm³, built 3392.056427 mm³ against 3392.056427 mm³ by
-  hand) and with both ends open (2240 mm³, built 2240.003868 mm³ against 2240.003868 mm³
-  by hand), as do bowed-in shells with three faces open. **Still open:** a bowed-out
-  shallow-arc outline with three faces open (the exact kernel's offset does not close
-  and falls back to triangles); the triangle route's arc chord cap and 1-chord segment
-  doubt (cause A); and arcs whose bow is under 1.25 × 10⁻⁷ of their chord, which the
-  exact kernel still builds straight (cause C).
+- **Shallow arcs in Shell** (`shallowarc1`, decisions N-493, N-523, N-587) — Shell now
+  keeps the slight curve of a shallow arc instead of falling back to a flattened copy,
+  checking that the whole curved surface stays at the requested wall thickness rather
+  than testing only isolated points. In a 40 × 20 × 10 mm outline whose upper edge bows
+  out by 0.001 mm with a 2 mm wall, Shell now builds exact with one face open
+  (3392.06 mm³, matching 3392.056 mm³ by hand) and with both ends open (2240 mm³,
+  matching 2240.004 mm³ by hand), keeping the slight curve on the inside wall. **Still
+  open:** with three faces open, some parts still fall back to triangles and lose the
+  slight curve (showing "about 1920 mm3"); approximate triangle builds can still flatten
+  a very slight curve; and an extremely shallow arc (a bow below roughly 1.25 × 10⁻⁷ of
+  its chord) can still become straight.
 
 **Measurements on approximate bodies** (N-412)
 
