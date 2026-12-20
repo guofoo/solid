@@ -603,9 +603,7 @@ impl Win {
     /// for, as the window waits for it (its signal, then the input it held given back), until
     /// nothing is held; up to the gate's wait (N-078).
     pub(super) fn after_input(&mut self) {
-        // A field the window gives the keys before it is drawn asks for the frame that draws it
-        // (N-633): the window draws it, the keys held meanwhile.
-        if self.framed || self.app.field_keys_waiting() { self.draw(); }
+        if self.framed { self.draw(); }
         if self.app.dimension_edit.is_none() { return; }
         self.worker_seen += 1;
         if self.withhold { return; }

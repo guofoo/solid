@@ -311,8 +311,8 @@ comes up for you to type in has the keys before anything you type can
 reach the part. Keys typed before it is drawn wait and then go into it.
 
 Clicking a choice field opened its list but left the keys with the part.
-These are a Sketch Row’s Direction, the section’s Plane, an Extrude’s
-End, a pattern’s Axis and a Hole’s Depth, Kind and Size. A letter could
+Among them are a Sketch Row’s Direction, the section’s Plane, a
+pattern’s Axis and a Hole’s Depth, Kind and Size. A letter could
 switch the tool, and Backspace or Cmd+Z could change the part. Now the
 click gives the field the keys. While its list is open no key reaches
 the part, and Escape closes the list.

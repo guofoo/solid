@@ -886,3 +886,34 @@ fn with_no_field_for_typing_the_keys_reach_the_part() {
     w.draw();
     assert_eq!(bodies(&w), 1, "Cmd+Z with the focus on nothing: {}", w.app.status_text());
 }
+
+/// fieldundo1's law with N-633: a field that takes the keys a frame late begins its visit as a
+/// click does, with no history from before. The copy's name typed in, the bar cancelled, Save
+/// Under Another Name again: the name holds the keys, Cmd+Z in it brings back nothing typed on
+/// its first showing, and takes back what this visit typed and no more.
+#[test]
+fn a_field_given_the_keys_late_begins_its_visit() {
+    let key = live_id!(conflict_name);
+    let mut w = Win::open(&mut document(Form::Conflict), false);
+    show(&mut w, Form::Conflict, State::Body, Some(Site::Recovery));
+    w.draw();
+    w.type_text("qq");
+    assert!(w.text(key).contains("qq"), "typed on the first showing: {:?}, focus {}", w.text(key), w.focus());
+    hide(&mut w, Form::Conflict);
+    show_again(&mut w, Form::Conflict, State::Body, Some(Site::Recovery));
+    w.draw();
+    assert!(w.holds(key) && w.cx.key_focus_takes_text(), "the name holds the keys: {}", w.focus());
+    let shown = w.text(key);
+    assert!(!shown.contains("qq"), "the later showing starts afresh: {shown:?}");
+    w.key(Key::Undo);
+    w.draw();
+    assert_eq!(w.text(key), shown, "Cmd+Z on the later showing, nothing typed in this visit");
+    w.type_text("xx");
+    assert!(w.text(key).contains("xx"), "typed on the later showing: {:?}", w.text(key));
+    w.key(Key::Undo);
+    w.draw();
+    assert_eq!(w.text(key), shown, "Cmd+Z takes back what this visit typed, and no more");
+    w.key(Key::Undo);
+    w.draw();
+    assert_eq!(w.text(key), shown, "a second Cmd+Z reaches nothing from the first showing");
+}
