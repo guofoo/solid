@@ -1,0 +1,2 @@
+main Counter({(0, 'right'): 14565, (1, 'right'): 14565, (2, 'right'): 14565, (0, 'true'): 9520, (1, 'true'): 9520, (2, 'true'): 9520, (0, 'wrong'): 7879, (1, 'wrong'): 7879, (2, 'wrong'): 7879, (0, 'untrue'): 2796, (1, 'untrue'): 2796, (2, 'untrue'): 2796})
+head Counter({(0, 'right'): 18030, (1, 'right'): 18030, (2, 'right'): 18030, (0, 'true'): 9520, (1, 'true'): 9520, (2, 'true'): 9520, (0, 'wrong'): 5974, (1, 'wrong'): 5974, (2, 'wrong'): 5974, (0, 'untrue'): 1236, (1, 'untrue'): 1236, (2, 'untrue'): 1236})

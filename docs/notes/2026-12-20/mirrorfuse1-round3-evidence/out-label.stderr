@@ -1,0 +1,5 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.71s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

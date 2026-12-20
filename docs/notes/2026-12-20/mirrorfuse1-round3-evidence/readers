@@ -1,0 +1,39 @@
+crates/engine/src/names/frames.rs:115:    pub(crate) fn datum_frame(&self, name: &PickName) -> Option<Frame> {
+crates/engine/src/hole_placement.rs:47:            let i = mesh.named_face_index(name).ok()?;
+crates/engine/src/hole_placement.rs:48:            (i as u32, mesh.project_named_entry(i, name, pick)?)
+crates/engine/src/hole_placement.rs:58:        let frame = name.and_then(|n| mesh.datum_frame(n));
+crates/engine/src/hole_placement.rs:60:            let (centre,u,v) = mesh.grid_for_name(index, name)?;
+crates/engine/src/hole_placement.rs:69:        let centre = mesh.outer_rim_centre(index).map_or(centre, |p| apply(matrix,p));
+crates/engine/src/mesh_pick.rs:114:                    let id = self.named_face_index(&name).ok()?;
+crates/engine/src/bindings.rs:293:        (self.named_face_index(name).ok()? == face).then_some(name)
+crates/engine/src/bindings.rs:344:        else { self.face_index(name, label, help) }
+crates/engine/src/bindings.rs:361:    pub(crate) fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+crates/engine/src/bindings.rs:367:    pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
+crates/engine/src/bindings.rs:408:        self.grid_for_name(i, name)
+crates/engine/src/bindings.rs:411:    pub(crate) fn grid_for_name(&self, i: usize, name: Option<&PickName>) -> Option<(crate::P3, crate::P3, crate::P3)> {
+crates/engine/src/bindings.rs:415:            .and_then(|name| self.datum_frame(name).map(|f| f.0))
+crates/engine/src/bindings.rs:439:    pub(crate) fn outer_rim_centre(&self,i:usize) -> Option<crate::P3> {
+crates/engine/src/bindings.rs:498:    pub(crate) fn project_named_entry(&self,i:usize,name:&PickName,at:FacePick) -> Option<FacePick> {
+crates/engine/src/bindings.rs:502:            self.outer_rim_centre(i).or_else(||self.grid_for_name(i,Some(name)).map(|grid|grid.0))?
+crates/engine/src/bindings.rs:504:            let (axes, origin) = self.datum_frame(name)?;
+crates/engine/src/bindings.rs:507:            let (centre,u,v) = self.grid_for_name(i,Some(name))?;
+crates/engine/src/bindings.rs:515:        let (axes, origin) = self.datum_frame(name)?;
+crates/engine/src/bindings.rs:525:        let face = self.named_face_index(name).ok()?;
+crates/engine/src/bindings.rs:526:        let entry = self.project_named_entry(face,name,at)?;
+crates/engine/src/bindings.rs:541:                let (axes,origin) = self.datum_frame(n)?;
+crates/engine/src/bindings.rs:552:    pub fn named_face_pick(
+crates/engine/src/bindings.rs:558:        let i = self.named_face_index(name)?;
+crates/engine/src/bindings.rs:563:        let p = self.project_named_entry(i, name, at).ok_or_else(|| BuildError::stale_pick("The named face is no longer flat."))?.point;
+crates/engine/src/bindings.rs:873:                        let i = mesh.face_index(name, "Pattern", "Choose X, Y or Z in Direction.")?;
+crates/engine/src/bindings.rs:893:                        let i = mesh.face_index(name, "Mirror",
+crates/engine/src/bindings.rs:904:                            crate::MeshPart::Face(mesh.face_index(name, "Pattern", axis_help)? as u32)
+crates/engine/src/bindings.rs:1079:                        resolved[i] = mesh.named_face_pick(n, click, opening)?;
+crates/engine/src/face_plane.rs:224:        let (axes, origin) = self.datum_frame(&name)?;
+crates/engine/src/face_plane.rs:249:        self.face_index(&name, "Sketch face", "The saved pick needs a replacement.").or_else(|reason| {
+crates/engine/src/face_plane.rs:268:        if !self.exact && self.named_face_index(name).is_err() {
+crates/engine/src/face_plane.rs:283:        let (axes, origin) = self.datum_frame(&name).ok_or_else(missing)?;
+crates/engine/src/radial_hole.rs:119:        let (axes, _) = mesh.datum_frame(name)?;
+crates/engine/src/radial_hole.rs:264:        let i = self.named_face_index(face).ok()?;
+crates/engine/src/radial_hole.rs:274:        let i = self.named_face_index(face).ok()?;
+crates/engine/src/radial_hole.rs:286:        let i = mesh.face_index(&self.face, &self.label, help)?;
+crates/engine/src/extrusion_end.rs:172:    let i = mesh.face_index(name, "Up to Face", "Pick a flat face and set End to Up to Face again.")?;

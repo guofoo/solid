@@ -1,0 +1,3 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.67s
+     Running tests/copykept.rs (target/release/build/solid-model/a7afccae22f82ba1/out/copykept-a7afccae22f82ba1)

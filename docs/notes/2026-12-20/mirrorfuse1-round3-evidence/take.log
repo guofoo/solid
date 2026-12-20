@@ -1,0 +1,87 @@
+63cc068d66b34b8b9b2bb25eafe819c89cf8a643
+Sun Dec 20 01:26:07 PST 2026
+running out-radial
+1 sets 0 passed 1 failed 0 ignored
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.58s
+
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+warning: unused variable: `i`
+   --> crates/engine/src/radial_hole.rs:116:37
+    |
+116 |     fn for_pick(&self, mesh: &Mesh, i: usize, name: &PickName) -> Option<Self> {
+    |                                     ^ help: if this is intentional, prefix it with an underscore: `_i`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.43s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+Sun Dec 20 01:26:14 PST 2026
+running out-flat
+1 sets 0 passed 2 failed 0 ignored
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.99s
+
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.26s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+Sun Dec 20 01:26:23 PST 2026
+running out-edges
+1 sets 0 passed 1 failed 0 ignored
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.26s
+
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.73s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+Sun Dec 20 01:26:31 PST 2026
+running out-lookup
+1 sets 0 passed 1 failed 0 ignored
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.06s
+
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.99s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+Sun Dec 20 01:26:38 PST 2026
+running out-label
+1 sets 0 passed 1 failed 0 ignored
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.06s
+
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.71s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+Sun Dec 20 01:26:46 PST 2026
+running out-sketch
+1 sets 0 passed 1 failed 0 ignored
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 159 filtered out; finished in 0.00s
+
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 26.30s
+     Running unittests src/lib.rs (target/release/build/solid-engine/4142fceacac16660/out/solid_engine-4142fceacac16660)
+error: test failed, to rerun pass `-p solid-engine --lib`
+Sun Dec 20 01:27:13 PST 2026
+running restore-engine
+1 sets 1 passed 0 failed 0 ignored
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 159 filtered out; finished in 0.00s
+
+Sun Dec 20 01:27:18 PST 2026
+running restore-model
+1 sets 8 passed 0 failed 0 ignored
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 47.95s
+

@@ -1,0 +1,82 @@
+diff --cc crates/engine/src/exact.rs
+index 8ebaa271,efe14a44..00000000
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@@ -225,12 -226,9 +226,12 @@@ impl Exact 
+          if self.exchange_steps.is_some() { self.exchange_steps = Some(steps.clone()); }
+          // A named entity read caches the geometry as well. Display can reuse it for
+          // the measurements, picking and drawing of this same accepted body.
+ +        let mut joined = HashMap::new();
+          let face_origins = if round.is_none() && !origins.tags.is_empty() {
+              let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
+-             origins.face_origins_with_copies(&faces, |id, copy, common| {
+ -            origins.record_face_origins(&faces)
+++            origins.record_face_origins(&faces, |id, copy, common| {
+ +                joined.entry(id).or_insert_with(Vec::new).push((copy, common.clone()));
+ +            })
+          } else { HashMap::new() };
+          PhaseTrace::mark(&mut trace, "build+entities+names");
+          let properties = worker.display_properties(steps.clone(), stop)?;
+diff --cc crates/engine/src/exact/names.rs
+index 91d023b5,8f36337e..00000000
+--- a/crates/engine/src/exact/names.rs
++++ b/crates/engine/src/exact/names.rs
+@@@ -280,7 -283,7 +283,7 @@@ impl Origins 
+      // Where *every* instance contributes the same source surface to a single
+      // physical face, that face still carries its original reference. A cut
+      // leaving one survivor, or only a subset, cannot take this path.
+-     fn common_surface(&self, names: &mut Vec<PickName>, reduced: &mut HashMap<SurfaceName, SurfaceName>) {
+ -    fn common_surface(&self, names: &mut Vec<PickName>, mut merged: Option<&mut HashSet<(SurfaceName, u64)>>) {
+++    fn common_surface(&self, names: &mut Vec<PickName>, reduced: &mut HashMap<SurfaceName, SurfaceName>, mut merged: Option<&mut HashSet<(SurfaceName, u64)>>) {
+          while let Some(first) = names.first().filter(|_| names.len() > 1) {
+              let common = first.faces[0].parents.iter().find_map(|marker| {
+                  let (count, step) = *self.copy_counts.get(&marker.item)?;
+@@@ -322,13 -325,22 +328,23 @@@
+      /// Keep all contributors to a merged face. Only an unambiguous face has a
+      /// pick name of its own. At an edge, its other face can identify the contributor.
+      pub fn face_origins(&self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
+-         self.face_origins_with_copies(entities, |_, _, _| {})
+ -        self.collect_face_origins(entities, None)
+++        self.collect_face_origins(entities, None, |_, _, _| {})
++     }
++ 
++     /// Like [`Self::face_origins`], also recording every `(base, repeat)` merged by
++     /// `common_surface` for N-472 R(b).
+ -    pub fn record_face_origins(&mut self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
+++    pub fn record_face_origins(&mut self, entities: &[BrepEntity], record: impl FnMut(u32, SurfaceName, &SurfaceName)) -> HashMap<u32, Vec<PickName>> {
++         let mut merged = std::mem::take(&mut self.merged_originals);
+ -        let out = self.collect_face_origins(entities, Some(&mut merged));
+++        let out = self.collect_face_origins(entities, Some(&mut merged), record);
++         self.merged_originals = merged;
++         out
+      }
+  
+-     pub fn face_origins_with_copies(
++     fn collect_face_origins(
+          &self,
+          entities: &[BrepEntity],
++         mut merged: Option<&mut HashSet<(SurfaceName, u64)>>,
+ +        mut record: impl FnMut(u32, SurfaceName, &SurfaceName),
+      ) -> HashMap<u32, Vec<PickName>> {
+          entities.iter().map(|f| {
+              let mut names: Vec<_> = f.names.iter().flat_map(|n| self.source_face(n).unwrap_or(std::slice::from_ref(n))).filter_map(|n| self.translate(n))
+@@@ -339,17 -351,7 +355,17 @@@
+                  }).collect();
+              names.sort_by(|a, b| a.faces.cmp(&b.faces));
+              names.dedup_by(|a, b| a.faces == b.faces);
+ -            self.common_surface(&mut names, merged.as_deref_mut());
+ +            if names.len() > 1 {
+ +                let mut reduced = HashMap::new();
+-                 self.common_surface(&mut names, &mut reduced);
+++                self.common_surface(&mut names, &mut reduced, merged.as_deref_mut());
+ +                // One collapse may expose a second enclosing repeat. Each
+ +                // step removes a parent, so this chain ends at the common name.
+ +                for (copy, mut common) in &reduced {
+ +                    if copy.placement_slots().next().is_none() { continue; }
+ +                    while let Some(next) = reduced.get(common) { common = next; }
+ +                    record(f.id, copy.clone(), common);
+ +                }
+ +            }
+              (f.id, names)
+          }).collect()
+      }

@@ -1,0 +1,10 @@
+ CHANGELOG.md                              |  22 ++-
+ crates/engine/src/bindings.rs             |  37 +++-
+ crates/engine/src/hole_placement.rs       |   5 +-
+ crates/engine/src/names/frames.rs         |   5 +
+ crates/engine/src/names/frames/extent.rs  | 137 +++++++++++++
+ crates/engine/src/radial_hole.rs          |  27 ++-
+ crates/model/tests/copy_frames.rs         |   3 +
+ crates/model/tests/copy_frames/extents.rs | 306 ++++++++++++++++++++++++++++++
+ crates/model/tests/copykept.rs            |  54 ++++--
+ 9 files changed, 563 insertions(+), 33 deletions(-)

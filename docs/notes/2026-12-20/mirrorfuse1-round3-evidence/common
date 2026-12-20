@@ -1,0 +1,115 @@
+use solid_engine::{
+    FacePick, HolePlacement, Mesh, MeshEngine, MeshHit, MeshPart, Outline, Plane, Plane3, P3,
+};
+use solid_model::{
+    Axis, CombineMode, Document, ExtrusionEnd, ItemId, PatternDirection, PatternKind, PlaneFace,
+    PlaneSupport, ReferencePlane,
+};
+use std::collections::HashSet;
+use std::f64::consts::PI;
+use std::fs;
+use std::path::Path;
+use std::sync::Arc;
+
+const UP: P3 = [0., 0., 1.];
+
+fn build_all(doc: &Document, root: ItemId) -> Result<(Arc<Mesh>, Vec<(ItemId, String)>), String> {
+    let h = doc
+        .build_history(root, &mut MeshEngine::new(), &|| false)
+        .ok_or_else(|| "history: none".to_string())?;
+    let mut faults: Vec<(ItemId, String)> = h
+        .rows
+        .iter()
+        .filter_map(|(&id, r)| r.reason().map(|s| (id, s.to_string())))
+        .collect();
+    faults.sort_by_key(|(id, _)| *id);
+    let m = h
+        .rows
+        .get(&root)
+        .and_then(|r| r.mesh.clone())
+        .ok_or_else(|| {
+            let fs: Vec<_> = faults.iter().map(|(i, s)| format!("{i}: {s}")).collect();
+            format!("NO-MESH [{}]", fs.join(" | "))
+        })?;
+    Ok((m, faults))
+}
+
+fn mesh_ok(doc: &Document, root: ItemId) -> Arc<Mesh> {
+    let (m, faults) = build_all(doc, root).expect("build failed");
+    assert!(faults.is_empty(), "unexpected faults: {faults:?}");
+    assert!(m.exact, "expected exact mesh");
+    m
+}
+
+fn measure_doc(doc: &Document, base: Option<ItemId>, root: ItemId) -> String {
+    let h = match doc.build_history(root, &mut MeshEngine::new(), &|| false) {
+        Some(h) => h,
+        None => return "HISTORY_NONE".into(),
+    };
+    let mut faults: Vec<(ItemId, String)> = h
+        .rows
+        .iter()
+        .filter_map(|(&id, r)| r.reason().map(|s| (id, s.to_string())))
+        .collect();
+    faults.sort_by_key(|(id, _)| *id);
+    let fault_str = faults
+        .iter()
+        .map(|(i, s)| format!("{i}: {s}"))
+        .collect::<Vec<_>>()
+        .join(" || ");
+    let after = match h.rows.get(&root).and_then(|r| r.mesh.as_ref()) {
+        Some(m) => m,
+        None => return format!("NO_MESH\tfaults={fault_str}"),
+    };
+    let (bv, bc) = match base {
+        Some(b) => match h.rows.get(&b).and_then(|r| r.mesh.as_ref()) {
+            Some(m) => (m.volume, m.centre),
+            None => return format!("BASE_NO_MESH\tfaults={fault_str}"),
+        },
+        None => (0., [0.; 3]),
+    };
+    let dv = after.volume - bv;
+    if dv.abs() < 1e-9 {
+        return format!(
+            "vol={:.6}\tdv=0.000000\tat=NONE\texact={}\tfaults={fault_str}",
+            after.volume, after.exact
+        );
+    }
+    let at: P3 = [0, 1, 2].map(|i| (after.volume * after.centre[i] - bv * bc[i]) / dv);
+    format!(
+        "vol={:.6}\tdv={:.6}\tat=({:.6},{:.6},{:.6})\texact={}\tfaults={fault_str}",
+        after.volume, dv, at[0], at[1], at[2], after.exact
+    )
+}
+
+fn square_on(doc: &mut Document, body: ItemId, p: P3, normal: P3, size: f64, height: f64, mode: CombineMode) -> ItemId {
+    let m = mesh_ok(doc, body);
+    let face = m.face_at(p, normal).expect("face_at");
+    let (name, grid, plane) = m.sketch_support(face as usize).expect("sketch_support");
+    let frame = m.resolve_sketch_plane(&name, &grid, plane).expect("resolve_sketch_plane");
+    let (u, v, _) = frame.axes();
+    let center = [u, v].map(|a| (0..3).map(|i| a[i] * (p[i] - frame.position[i])).sum());
+    let sketch = doc.add_sketch(plane);
+    doc.attach_sketch(sketch, body, name, grid, plane, (frame.position, frame.rotation))
+        .expect("attach_sketch");
+    doc.try_sketch_add(sketch, Outline::Rect { center, size: [size; 2] })
+        .expect("sketch rect");
+    doc.extrude_on_body(mode, body, sketch, height).expect("extrude_on_body").0
+}
+
+fn plate_with_boss(with_post: bool) -> (Document, ItemId, Option<ItemId>) {
+    let mut doc = Document::new();
+    let s = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(s, Outline::Rect { center: [0.; 2], size: [100.; 2] }).unwrap();
+    let base = doc.extrude(s, 10.).unwrap();
+    let parent = if with_post {
+        let s = doc.add_sketch_placed(Plane::Xy, [0., 0., 10.], [0.; 3]).unwrap();
+        doc.try_sketch_add(s, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+        doc.extrude_on_body(CombineMode::Union, base, s, 10.).unwrap().0
+    } else {
+        base
+    };
+    let boss = square_on(&mut doc, parent, [-20., -15., 10.], UP, 10., 10., CombineMode::Union);
+    (doc, boss, with_post.then_some(parent))
+}
+

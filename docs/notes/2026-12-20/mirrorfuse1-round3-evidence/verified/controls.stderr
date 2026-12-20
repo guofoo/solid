@@ -1,0 +1,4 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.37s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+     Running tests/copykept.rs (target/release/build/solid-model/a7afccae22f82ba1/out/copykept-a7afccae22f82ba1)
+     Running tests/removealone1.rs (target/release/build/solid-model/d2742fe60fac1e81/out/removealone1-d2742fe60fac1e81)

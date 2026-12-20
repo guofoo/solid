@@ -1,0 +1,20 @@
+
+running 1 test
+test joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick ... FAILED
+
+failures:
+
+---- joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick stdout ----
+
+thread 'joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick' (317351526) panicked at crates/model/tests/copy_frames/joined.rs:306:13:
+assertion `left == right` failed
+  left: Some("Sketch 3: the end of Extrude 2 is gone. Pick a flat face.")
+ right: Some("Sketch 3: the end of Extrude 2, a copy of Mirror 1 (removed) is gone. Pick a flat face.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.06s
+
