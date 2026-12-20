@@ -1,0 +1,409 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.64s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 6 tests
+test leaning_loft_runs_round_a_fillet_are_cut_whole_at_size ... FAILED
+test the_hand_figure_on_square_walls_is_elementary ... ok
+test loft_runs_round_a_fillet_are_cut_whole_at_size ... FAILED
+test tapered_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test square_runs_stay_exact_at_size ... ok
+test the_reviewers_rows_and_a_hole_after ... FAILED
+
+failures:
+
+---- leaning_loft_runs_round_a_fillet_are_cut_whole_at_size stdout ----
+BEGIN Lean.Bottom picks=lateral size=1 origin after=Nothing
+ROW Lean.Bottom picks=lateral size=1 origin after=Nothing | exact=false uncut=[(0, 7), (250, 689), (7, 7)] shown=5086.146183+-33.930395 truth=5082.458286 hand=23.807197 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=lateral size=1.8 origin after=Nothing
+ROW Lean.Bottom picks=lateral size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 553), (7, 7)] shown=5040.647847+-79.417094 truth=5029.802789 hand=76.462693 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=arc size=1 origin after=Nothing
+BEGIN Lean.Bottom picks=arc size=1.8 origin after=Nothing
+BEGIN Lean.Bottom picks=bottomX size=1 origin after=Nothing
+ROW Lean.Bottom picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(7, 7), (689, 689), (0, 7)] shown=5103.457002+-16.668332 truth=5082.458286 hand=23.807197 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=bottomX size=1.8 origin after=Nothing
+ROW Lean.Bottom picks=bottomX size=1.8 origin after=Nothing | exact=false uncut=[(7, 7), (553, 553), (0, 7)] shown=5096.937664+-23.187709 truth=5029.802789 hand=76.462693 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing
+BEGIN Lean.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing
+BEGIN Lean.Bottom picks=lateral size=1 away after=Nothing
+ROW Lean.Bottom picks=lateral size=1 away after=Nothing | exact=false uncut=[(0, 7), (250, 689), (7, 7)] shown=5086.152316+-33.936529 truth=5082.458286 hand=23.807197 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=lateral size=1.8 away after=Nothing
+ROW Lean.Bottom picks=lateral size=1.8 away after=Nothing | exact=false uncut=[(0, 7), (0, 553), (7, 7)] shown=5040.652004+-79.421252 truth=5029.802789 hand=76.462693 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=arc size=1 away after=Nothing
+BEGIN Lean.Bottom picks=arc size=1.8 away after=Nothing
+BEGIN Lean.Bottom picks=bottomX size=1 away after=Nothing
+ROW Lean.Bottom picks=bottomX size=1 away after=Nothing | exact=false uncut=[(7, 7), (689, 689), (0, 7)] shown=5103.457002+-16.668332 truth=5082.458286 hand=23.807197 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=bottomX size=1.8 away after=Nothing
+ROW Lean.Bottom picks=bottomX size=1.8 away after=Nothing | exact=false uncut=[(7, 7), (553, 553), (0, 7)] shown=5096.937664+-23.187710 truth=5029.802789 hand=76.462693 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=lateral+arc+bottomX size=1 away after=Nothing
+BEGIN Lean.Bottom picks=lateral+arc+bottomX size=1.8 away after=Nothing
+BEGIN Lean.Bottom picks=lateral size=1 turned after=Nothing
+ROW Lean.Bottom picks=lateral size=1 turned after=Nothing | exact=false uncut=[(0, 7), (250, 689), (7, 7)] shown=257.628514+-1.719271 truth=257.441760 hand=23.807197 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=lateral size=1.8 turned after=Nothing
+ROW Lean.Bottom picks=lateral size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 553), (7, 7)] shown=255.324052+-4.023447 truth=254.774601 hand=76.462693 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=arc size=1 turned after=Nothing
+BEGIN Lean.Bottom picks=arc size=1.8 turned after=Nothing
+BEGIN Lean.Bottom picks=bottomX size=1 turned after=Nothing
+ROW Lean.Bottom picks=bottomX size=1 turned after=Nothing | exact=false uncut=[(7, 7), (689, 689), (0, 7)] shown=258.505437+-0.844985 truth=257.441760 hand=23.807197 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=bottomX size=1.8 turned after=Nothing
+ROW Lean.Bottom picks=bottomX size=1.8 turned after=Nothing | exact=false uncut=[(7, 7), (553, 553), (0, 7)] shown=258.175213+-1.175211 truth=254.774601 hand=76.462693 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing
+BEGIN Lean.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing
+BEGIN Lean.Lateral picks=bottomX size=1 origin after=Nothing
+ROW Lean.Lateral picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (689, 689), (7, 7)] shown=5081.820710+-38.529617 truth=5073.415290 hand=11.191669 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomX size=1.8 origin after=Nothing
+ROW Lean.Lateral picks=bottomX size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (553, 553), (7, 7)] shown=5075.301333+-45.048956 truth=5049.018577 hand=35.588382 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=arc size=1 origin after=Nothing
+BEGIN Lean.Lateral picks=arc size=1.8 origin after=Nothing
+BEGIN Lean.Lateral picks=bottomZ size=1 origin after=Nothing
+ROW Lean.Lateral picks=bottomZ size=1 origin after=Nothing | exact=false uncut=[(7, 7), (250, 689), (0, 7)] shown=5077.151255+-43.201989 truth=5073.415290 hand=11.191669 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomZ size=1.8 origin after=Nothing
+ROW Lean.Lateral picks=bottomZ size=1.8 origin after=Nothing | exact=false uncut=[(7, 7), (0, 553), (0, 7)] shown=5059.870233+-60.388436 truth=5049.018577 hand=35.588382 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing
+BEGIN Lean.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing
+BEGIN Lean.Lateral picks=bottomX size=1 away after=Nothing
+ROW Lean.Lateral picks=bottomX size=1 away after=Nothing | exact=false uncut=[(0, 7), (689, 689), (7, 7)] shown=5081.814846+-38.523754 truth=5073.415290 hand=11.191669 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomX size=1.8 away after=Nothing
+ROW Lean.Lateral picks=bottomX size=1.8 away after=Nothing | exact=false uncut=[(0, 7), (553, 553), (7, 7)] shown=5075.295432+-45.043055 truth=5049.018577 hand=35.588382 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=arc size=1 away after=Nothing
+BEGIN Lean.Lateral picks=arc size=1.8 away after=Nothing
+BEGIN Lean.Lateral picks=bottomZ size=1 away after=Nothing
+ROW Lean.Lateral picks=bottomZ size=1 away after=Nothing | exact=false uncut=[(7, 7), (250, 689), (0, 7)] shown=5077.133361+-43.184096 truth=5073.415290 hand=11.191669 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomZ size=1.8 away after=Nothing
+ROW Lean.Lateral picks=bottomZ size=1.8 away after=Nothing | exact=false uncut=[(7, 7), (0, 553), (0, 7)] shown=5059.877425+-60.395628 truth=5049.018577 hand=35.588382 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomX+arc+bottomZ size=1 away after=Nothing
+BEGIN Lean.Lateral picks=bottomX+arc+bottomZ size=1.8 away after=Nothing
+BEGIN Lean.Lateral picks=bottomX size=1 turned after=Nothing
+ROW Lean.Lateral picks=bottomX size=1 turned after=Nothing | exact=false uncut=[(0, 7), (689, 689), (7, 7)] shown=257.409450+-1.951626 truth=256.983705 hand=11.191669 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomX size=1.8 turned after=Nothing
+ROW Lean.Lateral picks=bottomX size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (553, 553), (7, 7)] shown=257.079223+-2.281849 truth=255.747938 hand=35.588382 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=arc size=1 turned after=Nothing
+BEGIN Lean.Lateral picks=arc size=1.8 turned after=Nothing
+BEGIN Lean.Lateral picks=bottomZ size=1 turned after=Nothing
+ROW Lean.Lateral picks=bottomZ size=1 turned after=Nothing | exact=false uncut=[(7, 7), (250, 689), (0, 7)] shown=257.171119+-2.186487 truth=256.983705 hand=11.191669 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomZ size=1.8 turned after=Nothing
+ROW Lean.Lateral picks=bottomZ size=1.8 turned after=Nothing | exact=false uncut=[(7, 7), (0, 553), (0, 7)] shown=256.297638+-3.058887 truth=255.747938 hand=35.588382 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Lean.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing
+BEGIN Lean.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing
+
+thread 'leaning_loft_runs_round_a_fillet_are_cut_whole_at_size' (326877609) panicked at crates/model/tests/chamfer_runs.rs:379:5:
+96 bad rows
+Lean.Bottom picks=lateral size=1 origin after=Nothing: arc keeps 250 of its 689 points: not cut along its length
+Lean.Bottom picks=lateral size=1 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=lateral size=1 origin after=Nothing: removes 20.119300 where the run cut at Size removes 23.807197 (k^3 = 1)
+Lean.Bottom picks=lateral size=1.8 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=lateral size=1.8 origin after=Nothing: removes 65.617636 where the run cut at Size removes 76.462693 (k^3 = 1)
+Lean.Bottom picks=arc size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=arc size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=bottomX size=1 origin after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=bottomX size=1 origin after=Nothing: arc keeps 689 of its 689 points: not cut along its length
+Lean.Bottom picks=bottomX size=1 origin after=Nothing: removes 2.808481 where the run cut at Size removes 23.807197 (k^3 = 1)
+Lean.Bottom picks=bottomX size=1 origin after=Nothing: shows 5103.457002 +- 16.668332, the truth 5082.458286 outside
+Lean.Bottom picks=bottomX size=1.8 origin after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=bottomX size=1.8 origin after=Nothing: arc keeps 553 of its 553 points: not cut along its length
+Lean.Bottom picks=bottomX size=1.8 origin after=Nothing: removes 9.327818 where the run cut at Size removes 76.462693 (k^3 = 1)
+Lean.Bottom picks=bottomX size=1.8 origin after=Nothing: shows 5096.937664 +- 23.187709, the truth 5029.802789 outside
+Lean.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=lateral size=1 away after=Nothing: arc keeps 250 of its 689 points: not cut along its length
+Lean.Bottom picks=lateral size=1 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=lateral size=1 away after=Nothing: removes 20.113166 where the run cut at Size removes 23.807197 (k^3 = 1)
+Lean.Bottom picks=lateral size=1.8 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=lateral size=1.8 away after=Nothing: removes 65.613478 where the run cut at Size removes 76.462693 (k^3 = 1)
+Lean.Bottom picks=arc size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=arc size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=bottomX size=1 away after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=bottomX size=1 away after=Nothing: arc keeps 689 of its 689 points: not cut along its length
+Lean.Bottom picks=bottomX size=1 away after=Nothing: removes 2.808481 where the run cut at Size removes 23.807197 (k^3 = 1)
+Lean.Bottom picks=bottomX size=1 away after=Nothing: shows 5103.457002 +- 16.668332, the truth 5082.458286 outside
+Lean.Bottom picks=bottomX size=1.8 away after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=bottomX size=1.8 away after=Nothing: arc keeps 553 of its 553 points: not cut along its length
+Lean.Bottom picks=bottomX size=1.8 away after=Nothing: removes 9.327818 where the run cut at Size removes 76.462693 (k^3 = 1)
+Lean.Bottom picks=bottomX size=1.8 away after=Nothing: shows 5096.937664 +- 23.187710, the truth 5029.802789 outside
+Lean.Bottom picks=lateral+arc+bottomX size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=lateral+arc+bottomX size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Bottom picks=lateral size=1 turned after=Nothing: arc keeps 250 of its 689 points: not cut along its length
+Lean.Bottom picks=lateral size=1 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=lateral size=1 turned after=Nothing: removes 1.019152 where the run cut at Size removes 1.205906 (k^3 = 0.050653)
+Lean.Bottom picks=lateral size=1.8 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=lateral size=1.8 turned after=Nothing: removes 3.323614 where the run cut at Size removes 3.873065 (k^3 = 0.050653)
+Lean.Bottom picks=arc size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Bottom picks=arc size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Bottom picks=bottomX size=1 turned after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=bottomX size=1 turned after=Nothing: arc keeps 689 of its 689 points: not cut along its length
+Lean.Bottom picks=bottomX size=1 turned after=Nothing: removes 0.142229 where the run cut at Size removes 1.205906 (k^3 = 0.050653)
+Lean.Bottom picks=bottomX size=1 turned after=Nothing: shows 258.505437 +- 0.844985, the truth 257.441760 outside
+Lean.Bottom picks=bottomX size=1.8 turned after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Lean.Bottom picks=bottomX size=1.8 turned after=Nothing: arc keeps 553 of its 553 points: not cut along its length
+Lean.Bottom picks=bottomX size=1.8 turned after=Nothing: removes 0.472453 where the run cut at Size removes 3.873065 (k^3 = 0.050653)
+Lean.Bottom picks=bottomX size=1.8 turned after=Nothing: shows 258.175213 +- 1.175211, the truth 254.774601 outside
+Lean.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Lateral picks=bottomX size=1 origin after=Nothing: arc keeps 689 of its 689 points: not cut along its length
+Lean.Lateral picks=bottomX size=1 origin after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomX size=1 origin after=Nothing: removes 2.786249 where the run cut at Size removes 11.191669 (k^3 = 1)
+Lean.Lateral picks=bottomX size=1.8 origin after=Nothing: arc keeps 553 of its 553 points: not cut along its length
+Lean.Lateral picks=bottomX size=1.8 origin after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomX size=1.8 origin after=Nothing: removes 9.305625 where the run cut at Size removes 35.588382 (k^3 = 1)
+Lean.Lateral picks=arc size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=arc size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=bottomZ size=1 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1 origin after=Nothing: arc keeps 250 of its 689 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1 origin after=Nothing: removes 7.455704 where the run cut at Size removes 11.191669 (k^3 = 1)
+Lean.Lateral picks=bottomZ size=1.8 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1.8 origin after=Nothing: removes 24.736725 where the run cut at Size removes 35.588382 (k^3 = 1)
+Lean.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=bottomX size=1 away after=Nothing: arc keeps 689 of its 689 points: not cut along its length
+Lean.Lateral picks=bottomX size=1 away after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomX size=1 away after=Nothing: removes 2.792112 where the run cut at Size removes 11.191669 (k^3 = 1)
+Lean.Lateral picks=bottomX size=1.8 away after=Nothing: arc keeps 553 of its 553 points: not cut along its length
+Lean.Lateral picks=bottomX size=1.8 away after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomX size=1.8 away after=Nothing: removes 9.311526 where the run cut at Size removes 35.588382 (k^3 = 1)
+Lean.Lateral picks=arc size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=arc size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=bottomZ size=1 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1 away after=Nothing: arc keeps 250 of its 689 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1 away after=Nothing: removes 7.473597 where the run cut at Size removes 11.191669 (k^3 = 1)
+Lean.Lateral picks=bottomZ size=1.8 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1.8 away after=Nothing: removes 24.729533 where the run cut at Size removes 35.588382 (k^3 = 1)
+Lean.Lateral picks=bottomX+arc+bottomZ size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=bottomX+arc+bottomZ size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Lean.Lateral picks=bottomX size=1 turned after=Nothing: arc keeps 689 of its 689 points: not cut along its length
+Lean.Lateral picks=bottomX size=1 turned after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomX size=1 turned after=Nothing: removes 0.141147 where the run cut at Size removes 0.566892 (k^3 = 0.050653)
+Lean.Lateral picks=bottomX size=1.8 turned after=Nothing: arc keeps 553 of its 553 points: not cut along its length
+Lean.Lateral picks=bottomX size=1.8 turned after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomX size=1.8 turned after=Nothing: removes 0.471374 where the run cut at Size removes 1.802658 (k^3 = 0.050653)
+Lean.Lateral picks=arc size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Lateral picks=arc size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Lateral picks=bottomZ size=1 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1 turned after=Nothing: arc keeps 250 of its 689 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1 turned after=Nothing: removes 0.379478 where the run cut at Size removes 0.566892 (k^3 = 0.050653)
+Lean.Lateral picks=bottomZ size=1.8 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Lean.Lateral picks=bottomZ size=1.8 turned after=Nothing: removes 1.252959 where the run cut at Size removes 1.802658 (k^3 = 0.050653)
+Lean.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Lean.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- loft_runs_round_a_fillet_are_cut_whole_at_size stdout ----
+BEGIN Loft.Bottom picks=lateral size=1 origin after=Nothing
+ROW Loft.Bottom picks=lateral size=1 origin after=Nothing | exact=false uncut=[(0, 7), (215, 678), (7, 7)] shown=10875.508913+-31.287403 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral size=1.8 origin after=Nothing
+ROW Loft.Bottom picks=lateral size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (135, 534), (7, 7)] shown=10830.443802+-76.350655 truth=10819.180300 hand=76.216004 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 origin after=Nothing
+BEGIN Loft.Bottom picks=arc size=1.8 origin after=Nothing
+BEGIN Loft.Bottom picks=bottomX size=1 origin after=Nothing
+ROW Loft.Bottom picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(7, 7), (678, 678), (0, 7)] shown=10892.455756+-14.274545 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=bottomX size=1.8 origin after=Nothing
+ROW Loft.Bottom picks=bottomX size=1.8 origin after=Nothing | exact=false uncut=[(7, 7), (534, 534), (0, 7)] shown=10885.651701+-21.078585 truth=10819.180300 hand=76.216004 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing
+BEGIN Loft.Bottom picks=lateral size=1 away after=Nothing
+ROW Loft.Bottom picks=lateral size=1 away after=Nothing | exact=false uncut=[(0, 7), (215, 678), (7, 7)] shown=10875.508913+-31.287402 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral size=1.8 away after=Nothing
+ROW Loft.Bottom picks=lateral size=1.8 away after=Nothing | exact=false uncut=[(0, 7), (135, 534), (7, 7)] shown=10830.443314+-76.350167 truth=10819.180300 hand=76.216004 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 away after=Nothing
+BEGIN Loft.Bottom picks=arc size=1.8 away after=Nothing
+BEGIN Loft.Bottom picks=bottomX size=1 away after=Nothing
+ROW Loft.Bottom picks=bottomX size=1 away after=Nothing | exact=false uncut=[(7, 7), (678, 678), (0, 7)] shown=10892.455756+-14.274545 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=bottomX size=1.8 away after=Nothing
+ROW Loft.Bottom picks=bottomX size=1.8 away after=Nothing | exact=false uncut=[(7, 7), (534, 534), (0, 7)] shown=10885.651701+-21.078584 truth=10819.180300 hand=76.216004 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Nothing
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.8 away after=Nothing
+BEGIN Loft.Bottom picks=lateral size=1 turned after=Nothing
+ROW Loft.Bottom picks=lateral size=1 turned after=Nothing | exact=false uncut=[(0, 7), (215, 678), (7, 7)] shown=550.877145+-1.584793 truth=550.682995 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral size=1.8 turned after=Nothing
+ROW Loft.Bottom picks=lateral size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (135, 534), (7, 7)] shown=548.594455+-3.867375 truth=548.023940 hand=76.216004 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 turned after=Nothing
+BEGIN Loft.Bottom picks=arc size=1.8 turned after=Nothing
+BEGIN Loft.Bottom picks=bottomX size=1 turned after=Nothing
+ROW Loft.Bottom picks=bottomX size=1 turned after=Nothing | exact=false uncut=[(7, 7), (678, 678), (0, 7)] shown=551.735562+-0.723049 truth=550.682995 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=bottomX size=1.8 turned after=Nothing
+ROW Loft.Bottom picks=bottomX size=1.8 turned after=Nothing | exact=false uncut=[(7, 7), (534, 534), (0, 7)] shown=551.390916+-1.067694 truth=548.023940 hand=76.216004 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing
+BEGIN Loft.Lateral picks=bottomX size=1 origin after=Nothing
+ROW Loft.Lateral picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (255, 687), (7, 7)] shown=10869.430356+-37.535899 truth=10861.577951 hand=11.308058 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomX size=1.8 origin after=Nothing
+ROW Loft.Lateral picks=bottomX size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (88, 549), (7, 7)] shown=10861.192377+-45.832183 truth=10836.695172 hand=36.190836 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=arc size=1 origin after=Nothing
+BEGIN Loft.Lateral picks=arc size=1.8 origin after=Nothing
+BEGIN Loft.Lateral picks=bottomZ size=1 origin after=Nothing
+ROW Loft.Lateral picks=bottomZ size=1 origin after=Nothing | exact=false uncut=[(7, 7), (248, 687), (0, 7)] shown=10865.403333+-41.603694 truth=10861.577951 hand=11.308058 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomZ size=1.8 origin after=Nothing
+ROW Loft.Lateral picks=bottomZ size=1.8 origin after=Nothing | exact=false uncut=[(7, 7), (86, 549), (0, 7)] shown=10848.020545+-58.912836 truth=10836.695172 hand=36.190836 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing
+BEGIN Loft.Lateral picks=bottomX size=1 away after=Nothing
+ROW Loft.Lateral picks=bottomX size=1 away after=Nothing | exact=false uncut=[(0, 7), (255, 687), (7, 7)] shown=10869.430215+-37.535759 truth=10861.577951 hand=11.308058 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomX size=1.8 away after=Nothing
+ROW Loft.Lateral picks=bottomX size=1.8 away after=Nothing | exact=false uncut=[(0, 7), (88, 549), (7, 7)] shown=10861.197899+-45.837706 truth=10836.695172 hand=36.190836 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=arc size=1 away after=Nothing
+BEGIN Loft.Lateral picks=arc size=1.8 away after=Nothing
+BEGIN Loft.Lateral picks=bottomZ size=1 away after=Nothing
+ROW Loft.Lateral picks=bottomZ size=1 away after=Nothing | exact=false uncut=[(7, 7), (248, 687), (0, 7)] shown=10865.402813+-41.603174 truth=10861.577951 hand=11.308058 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomZ size=1.8 away after=Nothing
+ROW Loft.Lateral picks=bottomZ size=1.8 away after=Nothing | exact=false uncut=[(7, 7), (86, 549), (0, 7)] shown=10848.031765+-58.924056 truth=10836.695172 hand=36.190836 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1 away after=Nothing
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.8 away after=Nothing
+BEGIN Loft.Lateral picks=bottomX size=1 turned after=Nothing
+ROW Loft.Lateral picks=bottomX size=1 turned after=Nothing | exact=false uncut=[(0, 7), (255, 687), (7, 7)] shown=550.570952+-1.903003 truth=550.171508 hand=11.308058 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomX size=1.8 turned after=Nothing
+ROW Loft.Lateral picks=bottomX size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (88, 549), (7, 7)] shown=550.152517+-2.322077 truth=548.911121 hand=36.190836 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=arc size=1 turned after=Nothing
+BEGIN Loft.Lateral picks=arc size=1.8 turned after=Nothing
+BEGIN Loft.Lateral picks=bottomZ size=1 turned after=Nothing
+ROW Loft.Lateral picks=bottomZ size=1 turned after=Nothing | exact=false uncut=[(7, 7), (248, 687), (0, 7)] shown=550.364774+-2.106851 truth=550.171508 hand=11.308058 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomZ size=1.8 turned after=Nothing
+ROW Loft.Lateral picks=bottomZ size=1.8 turned after=Nothing | exact=false uncut=[(7, 7), (86, 549), (0, 7)] shown=549.485537+-2.984865 truth=548.911121 hand=36.190836 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing
+
+thread 'loft_runs_round_a_fillet_are_cut_whole_at_size' (326877610) panicked at crates/model/tests/chamfer_runs.rs:379:5:
+102 bad rows
+Loft.Bottom picks=lateral size=1 origin after=Nothing: arc keeps 215 of its 678 points: not cut along its length
+Loft.Bottom picks=lateral size=1 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1 origin after=Nothing: removes 19.887390 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=lateral size=1.8 origin after=Nothing: arc keeps 135 of its 534 points: not cut along its length
+Loft.Bottom picks=lateral size=1.8 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1.8 origin after=Nothing: removes 64.952502 where the run cut at Size removes 76.216004 (k^3 = 1)
+Loft.Bottom picks=arc size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=arc size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: arc keeps 678 of its 678 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: removes 2.940548 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: shows 10892.455756 +- 14.274545, the truth 10871.675815 outside
+Loft.Bottom picks=bottomX size=1.8 origin after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1.8 origin after=Nothing: arc keeps 534 of its 534 points: not cut along its length
+Loft.Bottom picks=bottomX size=1.8 origin after=Nothing: removes 9.744602 where the run cut at Size removes 76.216004 (k^3 = 1)
+Loft.Bottom picks=bottomX size=1.8 origin after=Nothing: shows 10885.651701 +- 21.078585, the truth 10819.180300 outside
+Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral size=1 away after=Nothing: arc keeps 215 of its 678 points: not cut along its length
+Loft.Bottom picks=lateral size=1 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1 away after=Nothing: removes 19.887390 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=lateral size=1.8 away after=Nothing: arc keeps 135 of its 534 points: not cut along its length
+Loft.Bottom picks=lateral size=1.8 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1.8 away after=Nothing: removes 64.952989 where the run cut at Size removes 76.216004 (k^3 = 1)
+Loft.Bottom picks=arc size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=arc size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=bottomX size=1 away after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 away after=Nothing: arc keeps 678 of its 678 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 away after=Nothing: removes 2.940548 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=bottomX size=1 away after=Nothing: shows 10892.455756 +- 14.274545, the truth 10871.675815 outside
+Loft.Bottom picks=bottomX size=1.8 away after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1.8 away after=Nothing: arc keeps 534 of its 534 points: not cut along its length
+Loft.Bottom picks=bottomX size=1.8 away after=Nothing: removes 9.744602 where the run cut at Size removes 76.216004 (k^3 = 1)
+Loft.Bottom picks=bottomX size=1.8 away after=Nothing: shows 10885.651701 +- 21.078584, the truth 10819.180300 outside
+Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral size=1 turned after=Nothing: arc keeps 215 of its 678 points: not cut along its length
+Loft.Bottom picks=lateral size=1 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1 turned after=Nothing: removes 1.007364 where the run cut at Size removes 1.201514 (k^3 = 0.050653)
+Loft.Bottom picks=lateral size=1.8 turned after=Nothing: arc keeps 135 of its 534 points: not cut along its length
+Loft.Bottom picks=lateral size=1.8 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1.8 turned after=Nothing: removes 3.290053 where the run cut at Size removes 3.860569 (k^3 = 0.050653)
+Loft.Bottom picks=arc size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Bottom picks=arc size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Bottom picks=bottomX size=1 turned after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 turned after=Nothing: arc keeps 678 of its 678 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 turned after=Nothing: removes 0.148947 where the run cut at Size removes 1.201514 (k^3 = 0.050653)
+Loft.Bottom picks=bottomX size=1 turned after=Nothing: shows 551.735562 +- 0.723049, the truth 550.682995 outside
+Loft.Bottom picks=bottomX size=1.8 turned after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1.8 turned after=Nothing: arc keeps 534 of its 534 points: not cut along its length
+Loft.Bottom picks=bottomX size=1.8 turned after=Nothing: removes 0.493593 where the run cut at Size removes 3.860569 (k^3 = 0.050653)
+Loft.Bottom picks=bottomX size=1.8 turned after=Nothing: shows 551.390916 +- 1.067694, the truth 548.023940 outside
+Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Lateral picks=bottomX size=1 origin after=Nothing: arc keeps 255 of its 687 points: not cut along its length
+Loft.Lateral picks=bottomX size=1 origin after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomX size=1 origin after=Nothing: removes 3.455653 where the run cut at Size removes 11.308058 (k^3 = 1)
+Loft.Lateral picks=bottomX size=1.8 origin after=Nothing: arc keeps 88 of its 549 points: not cut along its length
+Loft.Lateral picks=bottomX size=1.8 origin after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomX size=1.8 origin after=Nothing: removes 11.693631 where the run cut at Size removes 36.190836 (k^3 = 1)
+Loft.Lateral picks=arc size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=arc size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=bottomZ size=1 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1 origin after=Nothing: arc keeps 248 of its 687 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1 origin after=Nothing: removes 7.482676 where the run cut at Size removes 11.308058 (k^3 = 1)
+Loft.Lateral picks=bottomZ size=1.8 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1.8 origin after=Nothing: arc keeps 86 of its 549 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1.8 origin after=Nothing: removes 24.865464 where the run cut at Size removes 36.190836 (k^3 = 1)
+Loft.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=bottomX size=1 away after=Nothing: arc keeps 255 of its 687 points: not cut along its length
+Loft.Lateral picks=bottomX size=1 away after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomX size=1 away after=Nothing: removes 3.455794 where the run cut at Size removes 11.308058 (k^3 = 1)
+Loft.Lateral picks=bottomX size=1.8 away after=Nothing: arc keeps 88 of its 549 points: not cut along its length
+Loft.Lateral picks=bottomX size=1.8 away after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomX size=1.8 away after=Nothing: removes 11.688109 where the run cut at Size removes 36.190836 (k^3 = 1)
+Loft.Lateral picks=arc size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=arc size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=bottomZ size=1 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1 away after=Nothing: arc keeps 248 of its 687 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1 away after=Nothing: removes 7.483196 where the run cut at Size removes 11.308058 (k^3 = 1)
+Loft.Lateral picks=bottomZ size=1.8 away after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1.8 away after=Nothing: arc keeps 86 of its 549 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1.8 away after=Nothing: removes 24.854244 where the run cut at Size removes 36.190836 (k^3 = 1)
+Loft.Lateral picks=bottomX+arc+bottomZ size=1 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=bottomX+arc+bottomZ size=1.8 away after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Lateral picks=bottomX size=1 turned after=Nothing: arc keeps 255 of its 687 points: not cut along its length
+Loft.Lateral picks=bottomX size=1 turned after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomX size=1 turned after=Nothing: removes 0.173343 where the run cut at Size removes 0.572787 (k^3 = 0.050653)
+Loft.Lateral picks=bottomX size=1.8 turned after=Nothing: arc keeps 88 of its 549 points: not cut along its length
+Loft.Lateral picks=bottomX size=1.8 turned after=Nothing: bottomZ keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomX size=1.8 turned after=Nothing: removes 0.591779 where the run cut at Size removes 1.833174 (k^3 = 0.050653)
+Loft.Lateral picks=arc size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Lateral picks=arc size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Lateral picks=bottomZ size=1 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1 turned after=Nothing: arc keeps 248 of its 687 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1 turned after=Nothing: removes 0.379522 where the run cut at Size removes 0.572787 (k^3 = 0.050653)
+Loft.Lateral picks=bottomZ size=1.8 turned after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1.8 turned after=Nothing: arc keeps 86 of its 549 points: not cut along its length
+Loft.Lateral picks=bottomZ size=1.8 turned after=Nothing: removes 1.258758 where the run cut at Size removes 1.833174 (k^3 = 0.050653)
+Loft.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+
+---- the_reviewers_rows_and_a_hole_after stdout ----
+BEGIN Loft.Bottom picks=arc size=1 origin after=Nothing
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing
+BEGIN Loft.Bottom picks=bottomX size=1 origin after=Nothing
+ROW Loft.Bottom picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(7, 7), (678, 678), (0, 7)] shown=10892.455756+-14.274545 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral size=1 origin after=Nothing
+ROW Loft.Bottom picks=lateral size=1 origin after=Nothing | exact=false uncut=[(0, 7), (215, 678), (7, 7)] shown=10875.508913+-31.287403 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 origin after=Hole
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Hole
+BEGIN Loft.Bottom picks=arc size=1 away after=Hole
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Hole
+BEGIN Loft.Bottom picks=arc size=1 turned after=Hole
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Hole
+
+thread 'the_reviewers_rows_and_a_hole_after' (326878438) panicked at crates/model/tests/chamfer_runs.rs:418:5:
+15 bad rows
+Loft.Bottom picks=arc size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: lateral keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: arc keeps 678 of its 678 points: not cut along its length
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: removes 2.940548 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=bottomX size=1 origin after=Nothing: shows 10892.455756 +- 14.274545, the truth 10871.675815 outside
+Loft.Bottom picks=lateral size=1 origin after=Nothing: arc keeps 215 of its 678 points: not cut along its length
+Loft.Bottom picks=lateral size=1 origin after=Nothing: bottomX keeps 7 of its 7 points: not cut along its length
+Loft.Bottom picks=lateral size=1 origin after=Nothing: removes 19.887390 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=arc size=1 origin after=Hole: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Hole: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=arc size=1 away after=Hole: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Hole: failed (The edge is no longer at the stored point. Pick it again.) where main builds
+Loft.Bottom picks=arc size=1 turned after=Hole: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Hole: failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.) where main builds
+
+
+failures:
+    leaning_loft_runs_round_a_fillet_are_cut_whole_at_size
+    loft_runs_round_a_fillet_are_cut_whole_at_size
+    the_reviewers_rows_and_a_hole_after
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.31s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_runs`
