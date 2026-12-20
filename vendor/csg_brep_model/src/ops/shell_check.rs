@@ -975,7 +975,8 @@ fn nurb_bound_against_cylinder_with_depth(
 /// control point's radial-axial offset plus that axis-mismatch term and the 1D meridian
 /// hodograph bounds distance and normal tilt over the whole revolved surface by convex hull.
 /// The two axes enter the angle as well: the normal turned about the other axis
-/// (`2 ang_axis`) and the cone's normal at the moved point (`delta / (x_min - delta)`). The
+/// (`axis_turn`), the generator's normal before the turn (`base_turn`) and the cone's normal
+/// at the moved point (`bearing_turn`). The
 /// normal's side, checked at the face midpoint, holds over the face because the generator
 /// runs one way along the cone's line on every span (each span's hodograph coefficients).
 #[allow(clippy::too_many_arguments)]
@@ -993,7 +994,9 @@ fn rev_bound_against_cone(
     budget_d: f64,
     budget_a: f64,
 ) -> Result<Option<(f64, f64)>, BrepError> {
-    if budget_d <= 0.0 || budget_a <= 0.0 {
+    // `budget_a < 1/2` is a hypothesis of the angle bound below (`asin(x) <= x (1 + x)` and
+    // `base_turn`); every caller's is at most `ANGLE`.
+    if budget_d <= 0.0 || budget_a <= 0.0 || budget_a >= 0.5 {
         return Ok(None);
     }
     let pos = rev.position();
@@ -1232,38 +1235,63 @@ fn rev_bound_against_cone(
             return Ok(None);
         }
         let a_round = 128.0 * UNIT_ROUND * (t_max / t_min + 1.0);
-        // Two axes in the angle (review CQ's second read, finding 2, N-629). The terms above
-        // bound the angle between the cone's normal and the generator's normal when the
-        // generator is turned about the cone's axis (`origin`, `axis`); the face turns it
-        // about its own (`r_origin`, `r_axis`), with `ang_axis = sin(alpha)` between the two
-        // directions and `shift_axis` the part of `r_origin - origin` perpendicular to `axis`.
-        // At every turn `theta` of the face:
-        // (a) the face's normal is the generator's normal turned about `r_axis`, not `axis`.
-        //     For a unit `v`, `|R(r_axis, theta) v - R(axis, theta) v| <= 2 sin(alpha)`, so
-        //     the normal turns by at most `2 alpha = 2 asin(ang_axis) <= 2 ang_axis (1 +
-        //     ang_axis)` (`asin(x) <= x (1 + x)` for `0 <= x <= 1/2`): `axis_turn`.
-        // (b) the face's point is `r_origin + R(r_axis)(g - r_origin)`, the point turned about
-        //     the cone's axis is `origin + R(axis)(g - origin)`; their difference is
-        //     `(I - R(axis))(r_origin - origin) + (R(r_axis) - R(axis))(g - r_origin)`, at
-        //     most `delta = 2 shift_axis + 2 ang_axis |g - r_origin|`, where over the span's
-        //     convex hull `|g - r_origin| <= z_max + r_max + shift_axis` (`z_max` along
-        //     `axis` from `r_origin`, `r_max` from `axis`, `shift_axis` between the axes).
-        //     The point turned about `axis` is at least `x_min` from it; moved by
-        //     `delta < x_min` its bearing about `axis` turns by at most
-        //     `asin(delta / x_min) <= delta / (x_min - delta)`, and the cone's normal, a
-        //     function of that bearing alone with radial part `1 / hyp <= 1`, turns by no
-        //     more: `bearing_turn`. This is the shift the distance bound carries and the
-        //     angle bound did not (a shift `s` turns the radial normal by up to `2 s / r`).
+        // Two axes in the angle (review CQ's second read, finding 2, N-629; the architect's
+        // read of round 3). The face turns the generator about its own axis (`r_origin`,
+        // `r_axis`); the cone is symmetric about (`origin`, `axis`). Let `a` be `axis` or
+        // `-axis`, whichever is on `r_axis`'s side, and `alpha <= pi/2` the angle between
+        // `a` and `r_axis`: `ang_axis = |r_axis x axis| = sin(alpha)`. `shift_axis` is the
+        // part of `r_origin - origin` across `axis`. Take a point `g` of the span, the
+        // generator's derivative `T` there and any turn `theta`; the face's point is
+        // `F = r_origin + R_f (g - r_origin)`, `R_f = R(r_axis, theta)`; set beside it
+        // `C = origin + R_c (g - origin)`, `R_c = R(a, theta)`, the point of the generator
+        // turned about the cone's own axis. With `N(P)` the cone's normal line at `P`, the
+        // angle at `F` is at most the sum of three, one triangle:
+        //   angle(n_F, N(F)) <= angle(n_C, N(C)) + angle(n_F, n_C) + angle(N(C), N(F)).
+        // Over the span's convex hull: `|g - r_origin| <= z_max + r_max + shift_axis`
+        // (`z_max` along `axis` from `r_origin`, `r_max` across `axis` from `origin`,
+        // `shift_axis` between the two), `g` is at least `x_min` from `axis`, and
+        // `delta = 2 shift_axis + 2 ang_axis (z_max + r_max + shift_axis)`.
+        // (i) `angle(n_C, N(C))`: the terms above, `t_mer_max / t_min + t_y_max / t_min +
+        //     y_max / x_min` (the generator turned about the cone's own axis; the cone is the
+        //     same at every `theta`).
+        // (ii) `angle(n_F, n_C)`. The face's derivatives at `F` are `R_f T` and
+        //     `R_f d_f`, `d_f = r_axis x (g - r_origin)`, so `n_F` is the line of
+        //     `R_f (T x d_f)`; likewise `n_C` of `R_c (T x d_c)`, `d_c = a x (g - origin)`.
+        //     - `axis_turn`: for a unit `v`, `|R_f v - R_c v| <= 2 sin(alpha)`, so turning
+        //       one vector by `R_f` and by `R_c` parts them by at most `2 alpha` and
+        //       `2 alpha = 2 asin(ang_axis) <= 2 ang_axis (1 + ang_axis)` (`asin(x) <=
+        //       x (1 + x)` on `[0, 1/2]`; `ang_axis <= budget_a < 1/2`).
+        //     - `base_turn`, between `T x d_f` and `T x d_c`:
+        //       `d_f - d_c = (r_axis - a) x (g - r_origin) - a x (r_origin - origin)`, at most
+        //       `2 sin(alpha / 2) |g - r_origin| + shift_axis <= delta` in length, so
+        //       `|T x d_f - T x d_c| <= |T| delta`. `d_c` is across the meridian plane through
+        //       `g`, of length `|g's radius| >= x_min`; `T`'s part along `d_c` is at most
+        //       `|T| (y_max / x_min + t_y_max / t_min)` (`|T| >= t_min`, `|T . w_perp| <=
+        //       t_y_max`, `|y| <= y_max`), at most `|T| budget_a` when the bound below is
+        //       met, so `|T x d_c| >= |T| x_min (1 - budget_a)`. Two vectors at most `e`
+        //       times the first's length apart (`e < 1`) are at most `asin(e) <= e / (1 - e)`
+        //       apart: `base_turn = delta / (x_min (1 - budget_a) - delta)`.
+        // (iii) `angle(N(C), N(F))`: `F - C = (I - R_c)(r_origin - origin) + (R_f - R_c)
+        //     (g - r_origin)`, at most `delta`. `C` is `g`'s radius `>= x_min` from `axis`, so
+        //     the bearing of `F` about `axis` is within `asin(delta / x_min) <= delta /
+        //     (x_min - delta)` of `C`'s; the cone's normal at `F` is the one at `C` turned
+        //     about `axis` by that bearing, which turns it by no more: `bearing_turn`.
+        // This is the shift the distance bound carries and the angle bound did not (a shift
+        // `s` turns the radial normal by up to about `s / r` at the base and `2 s / r` at a
+        // half turn). Refused unless `delta < x_min / 2`, so every denominator is above
+        // `x_min / 2 - budget_a x_min > 0`.
         let delta = 2.0 * shift_axis + 2.0 * ang_axis * (z_max + r_max + shift_axis);
         if !(delta < 0.5 * x_min) {
             return Ok(None);
         }
         let axis_turn = 2.0 * ang_axis * (1.0 + ang_axis);
+        let base_turn = delta / (x_min * (1.0 - budget_a) - delta);
         let bearing_turn = delta / (x_min - delta);
         let a_bound = t_mer_max / t_min
             + t_y_max / t_min
             + y_max / x_min
             + axis_turn
+            + base_turn
             + bearing_turn
             + a_round;
         if a_bound > budget_a {
