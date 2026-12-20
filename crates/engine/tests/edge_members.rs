@@ -44,6 +44,7 @@ fn a_straight_edge_tangent_to_a_corner_round_measures_and_directs_patterns_by_it
                 rotation: [0.; 3],
                 whole_body: true,
                 seed: None,
+                name: solid_engine::RepeatName { label: "Pattern 1".into(), kind: solid_engine::RepeatKind::Uncounted },
             };
             let built = engine.build(&repeat.solid(solid.clone()).unwrap()).unwrap();
             assert!((built.volume - 2. * mesh.volume).abs() < 1.);

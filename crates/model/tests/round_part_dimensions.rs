@@ -204,3 +204,60 @@ fn the_inside_clearance_to_a_fillet_arc_survives_a_new_radius() {
     doc.sketch_set_round_measure(sketch, label, RoundMeasure::Farthest, |v| v).unwrap();
     assert_eq!(doc.sketch_round_measure(sketch, label), Some(RoundMeasure::Farthest));
 }
+
+// A converted rim occupies slot 1, alongside the still-live sketch support.
+// Both the dimension label and the rebuild error use round_edge_description.
+#[test]
+fn a_dimension_to_a_removed_copy_keeps_the_picked_rim() {
+    use solid_model::{Axis, PatternKind};
+    let mut faults = vec![];
+    let mut cells = 0;
+    for state in ["current", "old", "renamed"] {
+        let (mut doc, first, second) = two_holes();
+        assert!(doc.release(second));
+        let row = doc.pattern(first, PatternKind::Linear { axis: Axis::X, spacing: 16., count: 2 }).unwrap();
+        let mut engine = MeshEngine::new();
+        let body = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+        let top = doc.item(first).unwrap().position[1] + 5.;
+        let sketch = attach(&mut doc, row, &body, FacePick { point: [0., top, 12.], normal: [0., 1., 0.] });
+        let p = doc.sketch_add_point(sketch, [13., 0.], &[]).unwrap();
+        let mesh = query(&doc, sketch, &mut engine);
+        let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+            Some(ProjectedCurve::Circle { center, .. }) if (center[0] - 22.).abs() < 1e-6
+        )).unwrap();
+        let id = dimension(&mut doc, sketch, RoundDistanceFrom::Point(p), rim);
+        if state == "old" {
+            let mut names = doc.item(sketch).unwrap().pick_names.clone();
+            names[1].as_mut().unwrap().description = "the rim of Hole 1, copy 202 of Linear Pattern 1".into();
+            doc.set_pick_names(sketch, names);
+        }
+        let label = if state == "renamed" {
+            doc.rename_row(row, "Locating lugs").unwrap();
+            "Locating lugs"
+        } else { "Linear Pattern 1" };
+        let before = doc.to_json();
+        let live = format!("the rim of Hole 1, copy 2 of {label}");
+        let kept = "the rim of Hole 1";
+        for stage in ["standing", "removed", "undo", "redo", "reopened"] {
+            match stage {
+                "standing" => (),
+                "removed" => assert!(doc.release(row)),
+                "undo" => { assert!(doc.undo()); assert_eq!(doc.to_json(), before); }
+                "redo" => assert!(doc.redo()),
+                "reopened" => doc = Document::from_json(&doc.to_json()).unwrap(),
+                _ => unreachable!(),
+            }
+            let standing = matches!(stage, "standing" | "undo");
+            let text = doc.sketch_constraint_name(sketch, id).unwrap();
+            let why = query(&doc, sketch, &mut engine).sketch_error.as_ref().map(|e| e.message.clone()).unwrap_or_default();
+            cells += 2;
+            let want = if standing { &live } else { kept };
+            let expected = format!("Distance Point 1 to the centre of {want} = 9 mm");
+            let notice = if standing { String::new() } else { format!("Sketch 1: {kept} is gone.") };
+            if text != expected { faults.push(format!("{state}, {stage}: {text:?}, expected {expected:?}")); }
+            if why != notice { faults.push(format!("{state}, {stage}: {why:?}, expected {notice:?}")); }
+        }
+    }
+    assert_eq!(cells, 30);
+    assert!(faults.is_empty(), "{} of {cells} cells say otherwise:\n{}", faults.len(), faults.join("\n"));
+}

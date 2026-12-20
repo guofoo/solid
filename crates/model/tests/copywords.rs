@@ -30,7 +30,7 @@
 //! added. Every expected sentence is typed here from where the bore and its copy stand, never
 //! made by the words' own function. The grid's two tables (`gridwords.rs`) stay as they are.
 use solid_engine::{Engine, FacePick, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName, Plane, Plane3, RepeatKind};
-use solid_model::{Axis, CombineMode, Document, HoleSpec, ItemId, PatternDirection, PatternKind};
+use solid_model::{Axis, CombineMode, Document, HoleSpec, ItemId, Kind, PatternDirection, PatternKind};
 use std::sync::Arc;
 
 fn build(d: &Document, id: ItemId) -> Arc<Mesh> { MeshEngine::new().build(&d.tagged_solid_of(id).unwrap()).unwrap() }
@@ -80,10 +80,60 @@ impl Body {
     }
 }
 
-/// The kinds of repeat, as a person makes them.
-const KINDS: [&str; 5] = ["alone", "Mirror", "Linear Pattern", "Linear Pattern in two directions", "Circular Pattern"];
-/// The places an instance enters a name, as a document reaches each.
-const ROUTES: [&str; 4] = ["the Hole's drill at a point", "the Hole repeated as a feature", "the drilled body repeated whole", "a cut repeated as a feature"];
+/// The kinds of repeat, as a person makes each, generated from the closed list
+/// (`RepeatKind::ALL`, which the enum itself writes) by a match with no default arm (copysay1): a
+/// kind added to the list does not compile here until the table says how a document makes it.
+fn kinds() -> Vec<&'static str> {
+    RepeatKind::ALL.into_iter().filter_map(|kind| match kind {
+        // A feature that makes no copies gives no instance on any document: the engine's table
+        // (`finish.rs`) holds its words.
+        RepeatKind::Uncounted => None,
+        RepeatKind::SketchPoints => Some("alone"),
+        RepeatKind::Mirror => Some("Mirror"),
+        RepeatKind::LinearRow => Some("Linear Pattern"),
+        RepeatKind::LinearGrid => Some("Linear Pattern in two directions"),
+        RepeatKind::Circular => Some("Circular Pattern"),
+    }).collect()
+}
+
+/// The place an instance of `seed` enters a name, alone (`whole` none) or under a repeat with its
+/// Whole body tick: a match over the document's closed list of kinds of feature with no default
+/// arm (copysay1), so a kind of feature added does not compile here until the table says whether
+/// it is a route.
+fn route(seed: &Kind, whole: Option<bool>) -> Option<&'static str> {
+    match (seed, whole) {
+        (Kind::Hole { sketch: Some(_), .. }, None) => Some("the Hole's drill at a point"),
+        (Kind::Hole { sketch: Some(_), .. }, Some(false)) => Some("the Hole repeated as a feature"),
+        (Kind::Hole { sketch: Some(_), .. }, Some(true)) => Some("the drilled body repeated whole"),
+        (Kind::Combine { mode: CombineMode::Cut, .. }, Some(false)) => Some("a cut repeated as a feature"),
+        // The cut alone has no instance; repeated whole it is a body repeated whole, the drilled
+        // body's route.
+        (Kind::Combine { mode: CombineMode::Cut, .. }, _) => None,
+        // A Hole at a face pick has one bore and no instance of its own; repeated, it enters a
+        // name as the Hole at points does (the route of its repeat, `repeat.rs`).
+        (Kind::Hole { sketch: None, .. }, _) => None,
+        // These make no instance in a name of a face that a drill or a cut makes.
+        (Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) | Kind::Extrude { .. } | Kind::Rib { .. }
+            | Kind::Sweep { .. } | Kind::Loft { .. } | Kind::Revolve { .. } | Kind::Fillet { .. } | Kind::Chamfer { .. }
+            | Kind::Shell { .. } | Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. }, _) => None,
+    }
+}
+
+/// The routes, generated: each seed the table makes (a Hole at a sketch's points, a Cut, made by
+/// the document's commands so their kinds are its own), alone and under a repeat with Whole body
+/// off and on, through [`route`].
+fn routes() -> Vec<&'static str> {
+    let mut found = vec![];
+    for cut in [false, true] {
+        let mut d = Document::new();
+        let stock = plate(&mut d, Body::Box);
+        let (seed, _) = seed(&mut d, Body::Box, stock, cut).unwrap();
+        for whole in [None, Some(false), Some(true)] {
+            if let Some(r) = route(&d.item(seed).unwrap().kind, whole) { if !found.contains(&r) { found.push(r); } }
+        }
+    }
+    found
+}
 
 /// A copy: where a point of the original is in it, how a direction turns, and the words typed
 /// for it after the owner's name.
@@ -164,26 +214,31 @@ fn drill_sketch(d: &mut Document, body: Body, stock: ItemId) -> (ItemId, Box<dyn
 /// first) and repeated; with `edited`, point 1 is then deleted and point 5 added (at C).
 struct Made { d: Document, body: ItemId, sketch: ItemId, copies: Vec<Copy>, points: Vec<(u32, [f64; 3])> }
 
-fn made(body: Body, kind: &str, route: &str, edited: bool) -> Option<Made> {
-    let mut d = Document::new();
-    let stock = match body {
-        Body::Box => { let s = sketch(&mut d, 0., rect([0.; 2], 100., 100.)); d.extrude(s, 20.).unwrap() }
+/// The stock: the plate or the Loft.
+fn plate(d: &mut Document, body: Body) -> ItemId {
+    match body {
+        Body::Box => { let s = sketch(d, 0., rect([0.; 2], 100., 100.)); d.extrude(s, 20.).unwrap() }
         Body::LoftSide => {
-            let a = sketch(&mut d, 0., rect([0.; 2], 60., 60.));
-            let b = sketch(&mut d, 60., rect([0.; 2], 60., 60.));
+            let a = sketch(d, 0., rect([0.; 2], 60., 60.));
+            let b = sketch(d, 60., rect([0.; 2], 60., 60.));
             d.loft(&[a, b]).unwrap()
         }
-    };
-    let ([a, b, c], ..) = body.places();
-    let (seed, s) = if route == "a cut repeated as a feature" {
-        // A round tool 6 across through the plate at A, cut from it.
+    }
+}
+
+/// The seed on `stock`: with `cut`, a round tool 6 across through the plate at A, cut from it
+/// (the plate only), else a Hole at the points 1 and 4 of a sketch on the face drilled. Its row
+/// and its sketch (0 for the cut).
+fn seed(d: &mut Document, body: Body, stock: ItemId, cut: bool) -> Option<(ItemId, ItemId)> {
+    let ([a, b, _], ..) = body.places();
+    Some(if cut {
         if body != Body::Box { return None; }
         let t = d.add_sketch_placed(Plane::Xy, [0., 0., -5.], [0.; 3]).unwrap();
         d.try_sketch_add(t, Outline::Circle { center: [a[0], a[1]], radius: 3. }).unwrap();
         let tool = d.extrude(t, 30.).unwrap();
         (d.combine(CombineMode::Cut, &[stock, tool]).unwrap(), 0)
     } else {
-        let (s, local) = drill_sketch(&mut d, body, stock);
+        let (s, local) = drill_sketch(d, body, stock);
         // Points 1 to 4; 2 and 3 deleted before the Hole, so its points are 1 and 4.
         let ids: Vec<u32> = [Some(a), None, None, Some(b)].iter().enumerate().map(|(k, p)| {
             let at = p.map_or([5. * k as f64, 5.], |p| local(p));
@@ -192,7 +247,14 @@ fn made(body: Body, kind: &str, route: &str, edited: bool) -> Option<Made> {
         assert_eq!(ids, [1, 2, 3, 4], "{body:?}: the sketch's point ids");
         d.sketch_remove_points(s, &[2, 3]).unwrap();
         (d.hole_at_sketch_points(stock, s, HoleSpec::default(), 4., None).unwrap(), s)
-    };
+    })
+}
+
+fn made(body: Body, kind: &str, route: &str, edited: bool) -> Option<Made> {
+    let mut d = Document::new();
+    let stock = plate(&mut d, body);
+    let ([a, b, c], ..) = body.places();
+    let (seed, s) = seed(&mut d, body, stock, route == "a cut repeated as a feature")?;
     let (id, copies) = repeat(&mut d, seed, body, kind, route)?;
     // The cut has one place, A; the Hole's points are 1 and 4.
     let mut points = if s == 0 { vec![(0, a)] } else { vec![(1, a), (4, b)] };
@@ -244,6 +306,27 @@ fn picks(body: Body, route: &str, id: u32, place: [f64; 3], whole: bool) -> Vec<
         Pick { what: format!("the wall of the bore at Point {id}"), at: wall, normal: Some(inward), typed: format!("the wall of Hole 1 at Point {id}{{}}") },
         Pick { what: format!("the rim of the bore at Point {id}"), at: rim, normal: None, typed: format!("edge at {entry}{e} {role} / Hole 1 at Point {id}{{}} wall") },
     ]
+}
+
+/// The id a stock's pick goes by in the table's cells: no sketch point's (the cut's own place is 0).
+const STOCK: u32 = u32::MAX;
+
+/// The stock's picks of the first reads (`gridwords.rs`'s five), where the stock has them
+/// (copysay1): the plate, an Extrude, has its end; the Loft its section cap, its side along Line
+/// 2, the edge between them and the edge between its sides along Lines 2 and 3. Each away from
+/// the bores; a copy's words where the body is repeated whole, else none (the original).
+fn stock_picks(body: Body, whole: bool) -> Vec<Pick> {
+    let e = if whole { "{}" } else { "" };
+    let pick = |what: &str, at: [f64; 3], normal: Option<[f64; 3]>, typed: String| Pick { what: what.into(), at, normal, typed };
+    match body {
+        Body::Box => vec![pick("the top of an Extrude's copy", [-40., -40., 20.], Some([0., 0., 1.]), format!("the end of Extrude 1{e}"))],
+        Body::LoftSide => vec![
+            pick("a Loft's cap", [-20., -20., 0.], Some([0., 0., -1.]), format!("the section cap of Loft 1{e}")),
+            pick("a Loft's side", [30., -25., 50.], Some([1., 0., 0.]), format!("the side of Loft 1{e} along Line 2")),
+            pick("the edge between a Loft's cap and side", [30., -25., 0.], None, format!("Loft 1{e} edge (section cap / Line 2)")),
+            pick("the edge between two of a Loft's sides", [30., 30., 50.], None, format!("Loft 1{e} edge (Line 2 / Line 3)")),
+        ],
+    }
 }
 
 /// The history of `root`: its volume and the rows that failed and why.
@@ -324,18 +407,20 @@ fn read_picks(t: &mut Table, d: &mut Document, body: ItemId, m: &Mesh, cells: Ve
 #[test]
 fn a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route() {
     let unit = |v: [f64; 3]| { let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt(); v.map(|c| c / l) };
+    // The lists, generated from the program's closed lists (copysay1), and their sizes.
+    assert_eq!((kinds().len(), routes().len()), (5, 4), "the kinds {:?} and the routes {:?}", kinds(), routes());
     let mut t = Table::default();
     let mut met = 0;
-    let mut kinds = vec![];
+    let mut met_kinds = vec![];
     for body in [Body::Box, Body::LoftSide] {
-        for kind in KINDS {
-            for route in ROUTES {
+        for kind in kinds() {
+            for route in routes() {
                 let Some(first) = made(body, kind, route, false) else { t.skipped.push(format!("{body:?}, {kind}, {route}")); continue };
                 met += 1;
                 // The kinds the document says its repeats are, read through its one maker.
                 for item in first.d.items() {
                     let k = item.kind.repeat_kind();
-                    if k != RepeatKind::Uncounted && !kinds.contains(&k) { kinds.push(k); }
+                    if k != RepeatKind::Uncounted && !met_kinds.contains(&k) { met_kinds.push(k); }
                 }
                 let whole = route == "the drilled body repeated whole";
                 let at = format!("{body:?}, {kind}, {route}");
@@ -347,9 +432,15 @@ fn a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route() {
                 if !why.is_empty() { t.faults.push(format!("{at}, as drilled: the body does not build: {why:?}")); }
                 let cells = |m: &Mesh, points: &[(u32, [f64; 3])], stage: &str, t: &mut Table| {
                     let mut out = vec![];
-                    for (id, place) in points {
-                        for copy in &first.copies {
-                            for p in picks(body, route, *id, *place, whole) {
+                    // The stock's own picks, once a stage (`STOCK`: no bore's), then each bore's.
+                    let stock = stock_picks(body, whole).into_iter().map(|p| (STOCK, p));
+                    let bores = points.iter().flat_map(|(id, place)| picks(body, route, *id, *place, whole).into_iter().map(move |p| (*id, p)));
+                    for (id, p) in stock.chain(bores).collect::<Vec<_>>() {
+                        let id = &id;
+                        // The stock is copied only where the body is repeated whole.
+                        let copies = if *id == STOCK && !whole { &first.copies[..1] } else { &first.copies[..] };
+                        for copy in copies {
+                            {
                                 let point = (copy.at)(p.at);
                                 let normal = p.normal.map(|n| (copy.dir)(unit(n)));
                                 let want = p.typed.replace("{}", &copy.words);
@@ -430,7 +521,7 @@ fn a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route() {
     // instance (a feature that makes no copies), which the engine's table holds
     // (`finish.rs`, `a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain`).
     for k in RepeatKind::ALL {
-        assert!(k == RepeatKind::Uncounted || kinds.contains(&k), "the table meets no {k:?}");
+        assert!(k == RepeatKind::Uncounted || met_kinds.contains(&k), "the table meets no {k:?}");
     }
     assert_eq!((met, t.cells), (MET, CELLS), "the table's size");
     assert!(t.faults.is_empty(), "{} of {} cells say otherwise:\n{}", t.faults.len(), t.cells, t.faults.join("\n"));
@@ -438,9 +529,13 @@ fn a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route() {
 
 /// The table's size: 22 arrangements met (of 2 bodies by 5 kinds by 4 routes, 40: "alone" meets
 /// only the drill at a point, the others every route but that one, and the cut is on the Box
-/// alone), and the cells they make (see `MET`).
+/// alone), and the cells they make: 1,760 for the bores' wall and rim, and 676 for the stock's
+/// picks (copysay1): the plate's end, 8 cells a copy read (2 stages by 4 readings) on 15 copies
+/// read (alone 1, the Hole as a feature 4 originals, repeated whole 2 + 2 + 4 + 2) and 4 on each
+/// of the 4 cuts' originals (one stage), 136; the Loft's cap, side and two edges, 36 a copy read
+/// (a face 8, an edge 10: its Properties twice more after the edit) on 15 copies read, 540.
 const MET: usize = 22;
-const CELLS: usize = 1760;
+const CELLS: usize = 2436;
 
 /// Review BE's fifth read (`rim_words.rs`), as written, beside the part its window made
 /// (`copywords/hole.solid`: two points sketched on a Loft's side, a construction guide between

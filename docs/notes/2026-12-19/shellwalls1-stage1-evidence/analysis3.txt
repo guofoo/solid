@@ -1,0 +1,46 @@
+remains 1 cube-1000000000-0-1 i-X,i+Y,i-Y,+Z,i+Z,-Z,i-Z
+remains 1 cube-1000000000-0-4 i+X,i-X,i-Y,i+Z,i-Z
+remains 1 cube-1000000000-0-32 i+X,i-X,i+Y,i-Y,i+Z
+remains 1 block-1000000000-0-8 i+X,i-X,i+Y,i+Z,i-Z
+remains 1 block-1000000000-2-4 +X,i-X,i-Y,i+Z,i-Z
+remains 1 block-1000000000-2-16 i+X,i-X,i+Y,-Y,i-Z
+remains 1 block-1000000000-2-32 i+X,i-X,i+Y,i-Y,+Z,i+Z
+remains 1 slab-1000000000-0-1 i-X,i-Y,i+Z,i-Z
+remains 1 slab-1000000000-0-2 i+X,i+Y,i-Y,+Z,i-Z
+remains 1 slab-1000000000-2-32 i+X,i-X,i+Y,i-Y,i+Z
+remains 1 tri-1000000000-3-12 i0,i1,i2
+remains 1 hex-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 1 L-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 1 L-1000000000-2-12 i0,i1,i2,i3,i4,i5
+1 Counter({('slabs', 'failed with a sentence'): 144, ('lost', 'failed with a sentence', ''): 81, ('broke', 'The shell did not retain the expected volume. Try a thicker wall.', ''): 75, ('still_wrong', 'block'): 12, ('lost', 'walls missing', 'V,A,Cx'): 9, ('still_wrong', 'cube'): 9, ('lost', 'walls missing', 'V,A,Cy'): 9, ('lost', 'walls missing', 'V,A,Cz'): 9, ('still_wrong', 'slab'): 9, ('lost', 'walls missing', 'V,A,Cx,Cz'): 9, ('lost', 'walls missing', 'V,A,Cx,Cy,Cz'): 6, ('still_wrong', 'L'): 6, ('still_wrong', 'tri'): 3, ('still_wrong', 'hex'): 3})
+reach changed 0
+remains 2 cube-1000000000-0-1 i-X,i+Y,i-Y,+Z,i+Z,-Z,i-Z
+remains 2 cube-1000000000-0-4 i+X,i-X,i-Y,i+Z,i-Z
+remains 2 cube-1000000000-0-32 i+X,i-X,i+Y,i-Y,i+Z
+remains 2 block-1000000000-0-8 i+X,i-X,i+Y,i+Z,i-Z
+remains 2 block-1000000000-2-4 +X,i-X,i-Y,i+Z,i-Z
+remains 2 block-1000000000-2-16 i+X,i-X,i+Y,-Y,i-Z
+remains 2 block-1000000000-2-32 i+X,i-X,i+Y,i-Y,+Z,i+Z
+remains 2 slab-1000000000-0-1 i-X,i-Y,i+Z,i-Z
+remains 2 slab-1000000000-0-2 i+X,i+Y,i-Y,+Z,i-Z
+remains 2 slab-1000000000-2-32 i+X,i-X,i+Y,i-Y,i+Z
+remains 2 tri-1000000000-3-12 i0,i1,i2
+remains 2 hex-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 2 L-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 2 L-1000000000-2-12 i0,i1,i2,i3,i4,i5
+2 Counter({('still_wrong', 'slab'): 153, ('slabs', 'off outside its doubt'): 144, ('lost', 'failed with a sentence', ''): 81, ('still_wrong', 'block'): 12, ('lost', 'walls missing', 'V,A,Cx'): 9, ('still_wrong', 'cube'): 9, ('lost', 'walls missing', 'V,A,Cy'): 9, ('lost', 'walls missing', 'V,A,Cz'): 9, ('lost', 'walls missing', 'V,A,Cx,Cz'): 9, ('lost', 'walls missing', 'V,A,Cx,Cy,Cz'): 6, ('still_wrong', 'L'): 6, ('still_wrong', 'tri'): 3, ('still_wrong', 'hex'): 3})
+reach changed 0
+remains 3 tri-1000000000-3-12 i0,i1,i2
+remains 3 hex-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 3 L-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 3 L-1000000000-2-12 i0,i1,i2,i3,i4,i5
+3 Counter({('slabs', 'right to a step'): 144, ('lost', 'right to a step', ''): 57, ('lost', 'off outside its doubt', 'Y'): 54, ('lost', 'walls missing', 'V,A,Cx,Cz'): 9, ('still_wrong', 'L'): 6, ('still_wrong', 'tri'): 3, ('lost', 'walls missing', 'V,A,Cx,Cy,Cz'): 3, ('still_wrong', 'hex'): 3})
+reach changed 5
+remains 4 tri-1000000000-3-12 i0,i1,i2
+remains 4 hex-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 4 L-1000000000-0-12 i0,i1,i2,i3,i4,i5
+remains 4 L-1000000000-2-12 i0,i1,i2,i3,i4,i5
+4 Counter({('slabs', 'off outside its doubt'): 144, ('still_wrong', 'slab'): 144, ('lost', 'right to a step', ''): 57, ('lost', 'off outside its doubt', 'Y'): 54, ('lost', 'walls missing', 'V,A,Cx,Cz'): 9, ('still_wrong', 'L'): 6, ('still_wrong', 'tri'): 3, ('lost', 'walls missing', 'V,A,Cx,Cy,Cz'): 3, ('still_wrong', 'hex'): 3})
+reach changed 0
+5 Counter({('slabs', 'off outside its doubt'): 144, ('still_wrong', 'slab'): 144, ('lost', 'failed with a sentence', ''): 123})
+reach changed 0

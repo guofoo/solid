@@ -1,0 +1,55 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "yz", "next_ids": [2, 2, 1], "points": [{"id": 1, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 1.25}], "constraints": [], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "next_ids": [4, 2, 1], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [5.0, 5.0]}, {"id": 3, "at": [6.861607637270864e-16, 4.999999999999999]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 3, "start": 1, "end": 2, "clockwise": false}], "constraints": [], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sweep 1",
+      "sweep": {"profile": 1, "path": 2},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Hole 1",
+      "hole": {"source": 3, "diameter": 0.25, "depth": 0.375, "at": {"point": [4.538792808221834, 0.7047169378089592, 0.036314892811524425], "normal": [0.7350236645332406, -0.6766369496428634, 0.043619387365338436]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Linear Pattern 1",
+      "pattern": {"source": 4, "whole_body": false, "type": "linear", "axis": "z", "spacing": 0.375, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

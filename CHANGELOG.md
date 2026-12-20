@@ -48,14 +48,91 @@ More complicated shapes, including a neck that closes between two cavities,
 still use the earlier method. We found seven examples across four shapes
 in the parts, tests and demos we checked. All seven had the expected volume.
 
-- **Still open, as before this version** — Where Shell refuses a wall, its message ends
-  "Try a thinner wall". On a Box of 100 × 120 × 60 km with three faces open, a wall of
-  0.05 mm is refused and a thicker one, 0.06 mm, builds; with every face open no wall
-  can build (`shellsay1`, decision N-493).
+- **Still open, as before this version** — Some Shell refusals end "Try a thinner
+  wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
+  faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
+  builds; with every face open no wall can build (`shellsay1`, decision N-493).
 - **Still open, as before this version** — An outline with an edge that bows out by
   0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
   2 mm wall and its top open is written as 3392 mm³, where the body by hand is
   3392.056427 mm³ (`shallowarc1`, decision N-493).
+
+**Measurements on approximate bodies** (N-412)
+
+After a Fillet or Chamfer, Properties allows for how much material the
+finish changed. A copy or a later cut keeps that allowance. The sizes
+also say only as much as the triangles can tell us. If the volume is
+unavailable, you can still read the area when it is known. A Shell whose
+walls do not close asks you to change the thickness or the opening.
+Shell accepts walls from 0.05 to 100000 mm. Thinner walls used to build
+approximately, sometimes with missing or extra material. Even a thinner
+wall that came out right now fails, and so does a wall over 100000 mm,
+which built before. The saved feature stays in the file.
+Select a failed feature and the bar names the body measured in Properties,
+even when several features failed, and whether you select it before or
+after its failure arrives.
+
+If rounding would turn a positive measurement into zero, Solid leaves
+it out or says it is unavailable. This includes an edge length and the
+total length of selected edges. A dash (—) marks a missing size or centre
+coordinate. Turning a thin part can change which centre coordinates
+are useful. An exact centre keeps all three.
+
+**Still open**
+
+- An approximate Shell is checked for gaps. We compared measurements
+  with hand calculations on nine kinds of test part. Other shapes still
+  depend on the platform cutting the cavity correctly. For example,
+  a 0.06 mm wall on a cone 20 mm across at the base, 12 mm at the top
+  and 24 mm high, open at the top, is refused with “The shell walls do
+  not close” even though a cavity fits.
+- The gap check can miss a notch shallower than five billionths of the
+  longest side. In tests with artificial meshes it can also accept a
+  reversed inner solid or coincident opposite faces inside a larger body.
+- When a different part is selected, the failure summary can still say
+  which body survived in the failed part.
+
+- A Shell built of triangles on a very large block can lose walls and is
+  shown with no word. On the 100000000 × 120000000 × 60000000 mm Box
+  open at +X and both Y ends, a 0.06 mm wall is right. One millimetre
+  more, at 100000000 × 120000001 × 60000000 mm, only one wall is left:
+  Properties reads “about 430000000000000 mm3” where the body by hand
+  is 1872000014735999.99 mm³. As before this change (`shellwalls1`,
+  decision N-536).
+- A Shell built of triangles on a block with bevelled edges can come back
+  with the block still solid, or only partly hollowed, and no word. An
+  80 × 60 × 40 mm block with its four top edges chamfered 1 mm, a 1 mm
+  wall and one side open is 17025.141 mm³ by hand; the build before
+  this change wrote 191881.333, the block itself. Being repaired
+  (`shellsolid1`, decision N-559).
+- A Shell built of triangles on a slab 1 km square and 10 m high, with
+  a 0.05 mm wall, open at the top and at one side, is 51499992450 mm³
+  by hand; the build before this change wrote “about 51580000000”, eight
+  steps of its last digit away, with every wall there (`slabtilt1`,
+  decision N-548).
+- An exact Shell can leave out an inside bevel that should be there, so
+  the wall beside a chamfered edge is thinner than asked. The plate of
+  the version 0.16 demo reads 20030.879 mm³ where the body by hand is
+  20034.231, with a wall of 1.768 mm where 2 mm was asked. As before
+  this change (`shelldrop1`, decision N-552).
+- An exact Shell on a part 20 m across or more can show a volume whose
+  last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
+  three sides, read 119999600.003 mm³ on the build before this change,
+  where the body by hand is 119999600. Area and centre are right
+  (`exactdoubt1`, decision N-543).
+
+- After a Fillet or Chamfer on an approximate body, Solid allows for
+  the whole change the finish made. That can cost useful digits. An area
+  of 6996.076 mm² can read “about 10000 mm2” and a volume of 5750 mm³
+  can read “about 5800 mm3”. A face uses the whole body's allowance
+  and often has no area figure left.
+- At an edge other than a right angle, an approximate Chamfer sets Size
+  back along each face. An exact Chamfer sets back Size / tan(α/2), where
+  α is the angle inside the part. The same file can change shape when
+  the exact build finishes. Tracked as `chamfersize1`.
+- A Fillet or Chamfer on an approximate body can stop short where the
+  body widens at the end of the edge, leaving a corner uncut.
+- A Shell on a round approximate body can be thicker at the open rim.
 
 **The December 10 platform update**
 
@@ -65,8 +142,8 @@ parts and save as before.
 
 The updated platform can show one fewer digit in the “about” volume of a
 shelled cone or, at large sizes, a shelled ball or torus. For one small shelled
-cone of 0.29 mm³, Properties now says “volume unavailable” where it said
-“about 0.3 mm3”. Every figure shown is true to its last digit. Exact bodies
+cone of 0.29 mm³, Properties changed from “about 0.3 mm3” to “volume
+unavailable”. Its 0.03 mm wall now falls below the Shell range. Every figure shown is true to its last digit. Exact bodies
 keep the same volumes to the last digit.
 
 **Fillet and Chamfer say how far they run before Return** (decisions N-339, N-340)
@@ -502,14 +579,6 @@ A sketch saved as fixed stays fixed.
   order of the two sections can come out the other way round than for the same picks
   a moment later. The body and its volume are the same; which cap is the first
   section's, and so the names of the sides, follow the order (`loftorder1`, N-398).
-- A finish on a body that is still approximate (a Loft from a circle to a rectangle,
-  or of three sections) can show a volume with more digits than it holds: a Shell on
-  an approximate Loft read "about 5738.99 mm³" where the exact build of the same shape
-  gives 5012.094. And a Chamfer on an approximate body is cut with the same setback
-  on both faces, where on an exact body the setback follows the angle between them,
-  so one saved Chamfer is two slightly different shapes by whether its body is exact
-  (10891.782 against 10888.945 mm³ on a tapered block). As before this change
-  (`aboutdigits1`, N-400).
 
 **A Loft's sides have names** (`loftnames1`, decisions N-315, N-319, N-349)
 
@@ -614,16 +683,6 @@ two flat end faces are its section caps, as before.
   with it, and a Save writes them again as they are until the face is picked again. The
   window makes its words from the document and says the row and column where it shows a
   pick's words; a Hole on such a copy's end face, saved by v0.34.4, shows none.
-- A Hole's own sentence about a copy too close to another still counts a grid by its place in
-  the file. A Hole of 2 on a plate, in a Linear Pattern of 2 × 2 whose columns are 0.0001
-  apart: the copy in row 2, column 2 "is 0.0001 mm from copy 201, closer than two bores can
-  be told apart: it is left out"; in 3 × 3, "from copy 401"; for Holes on two sketch points,
-  "from point 1 of copy 201". The copy it was left out for is the copy in row 2, column 1
-  (row 3, column 1). The sentence's own copy is named by the window by its row and column,
-  and a copy off the part says no number ("lands off the part and removes nothing").
-  Measured on the build's words, not repaired here (`copysay1`). The same for a Hole's own
-  sentences about the bores of its sketch's points, which call the bore at Point 4 "point
-  5" (read from the code, not met on a window).
 - A pattern or a mirror deleted alone, when a Fillet or Chamfer had its edge on one of its
   copies: the notice that the pick is gone says the edge without the pattern ("edge at
   Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if it had been on the original.
@@ -631,6 +690,31 @@ two flat end faces are its section caps, as before.
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
+
+**Hole notices name copies as the selection does** (`copysay1`)
+
+- A Hole row's notices name each copy as the selection names it: a copy along a row or
+  around a circle by its number ("Copy 2"), a copy in two directions by its row and column, a
+  Mirror's copy as "the mirrored copy", a bore of a Hole at a sketch's points by its point.
+  The copy it is too close to, or whose cut it lands in, is named the same way. A Hole of 2
+  on a plate, in a Linear Pattern of 2 × 2 whose columns are 0.0001 apart: "The copy in row
+  2, column 2, is 0.0001 mm from the copy in row 2, column 1, closer than two bores can be
+  told apart: it is left out" (before: "from copy 201"; in 3 × 3, "from copy 401"). Holes at
+  sketch points 1, 4 and 5 with Point 5 0.0001 from Point 4: "The hole at Point 5 is 0.0001
+  mm from the hole at Point 4" (before: "from point 5"). Holes on two sketch points in that
+  grid: "At the copy in row 2, column 2, Hole 1 at Point 1 is 0.0001 mm from Hole 1 at
+  Point 1 in the copy in row 2, column 1" (before: "the hole at point 1 is 0.0001 mm from
+  point 1 of copy 201"). The copy nearest the original is "from Hole 1" (before: "from copy
+  1"). A copy of a Circular Pattern is its number, as the panel counts it: in a pattern of
+  six about the Hole's own axis, "Copy 3 lands where Hole 1 has already cut" (before: "The
+  copy turned 120°"). A drill inside a nested
+  repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
+  Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
+- **Still open, as before this version** — A copy of a Hole that lands beside a round part
+  but inside the square around it is said to land "in Cylinder 1, an opening already there"
+  where it is off the part: on a cylinder of radius 40 with a copy at (30, 30), 42.43 mm from
+  the axis. The count ("3 of 4 holes cut") and the body are right (`offround1`, decision
+  N-561).
 
 **Features on the original survive removing or switching off a pattern or mirror** (`removealone1`, decisions N-397, N-448)
 
@@ -647,11 +731,51 @@ the pattern or mirror directly, and still asks when a later row depends on a cop
 only what is on copies. A part saved broken by an earlier build after removing a repeat
 alone builds again when opened, and Undo and Redo restore both states cleanly.
 
+**Inserting or toggling a pattern or mirror keeps existing features on the original** (`repeatin1`, `repeattoggle1`, decisions N-464, N-466, N-472, N-500, N-502, N-504, N-525)
+
+Adding a Linear Pattern, a Circular Pattern or a Mirror (with Keep original on or off) in
+front of features already built on a boss, pocket, hole, rib or body records in the same
+Undo step that each existing pick on the repeated geometry belongs to the original. A
+Fillet, Chamfer, Hole, sketch on a face or projected edge, Shell, Extrude Up to Face, or
+reference Plane stays on the original face or edge and builds to the right volume —
+including on one piece of a split edge or face, and when every instance of the pattern or
+mirror merges into one face or one overlapping blind-hole floor. Undo puts every feature
+and pick back to where it was before the insert, Redo brings the repeat back, and removing
+the pattern or mirror alone leaves the earlier features standing on the original.
+
+Toggling Whole body on a pattern or mirror that is already in the tree now updates later
+picks for the newly repeated or unrepeated geometry in one Undo step without touching any
+pick on a copy: features on the rest of the body and along edges between the feature and
+the body keep standing across Whole body on-to-off and off-to-on, including when the
+repeated feature, an inner repeat in its chain, or the repeat itself is suppressed or
+rolled back when the change is made (Suppress and Resume add no mark and strip none).
+Unticking Keep original on a Mirror keeps the original marks in place, so features on the
+original fail while the original is absent and build again when Keep original is ticked
+back on. A Mirror added with Keep original off likewise marks earlier features as
+belonging to the original, so they fail while the original is absent and build again if
+Keep original is ticked on later.
+
+In a chain of two repeats (such as a Mirror of a Pattern or a Pattern of a Mirror),
+switching off the inner repeat no longer breaks a feature built on the original either:
+Solid checks whether the built body actually carries marks from each repeat before keeping
+its instance tag.
+
 **Still open** (features on the original)
 
-- Inserting a pattern or a mirror before a feature already made on its original still breaks
-  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
-  pick, which is not matched while the repeat is present).
+- A file already saved with rows broken by an earlier build's pattern or mirror insert —
+  including a Mirror inserted with Keep original off by an earlier build — keeps its
+  unmarked picks and failed rows when opened or when Keep original is ticked on later: Solid
+  does not guess whether an unmarked pick in an older file was made on the original or on a
+  copy.
+- On a Mirror, switching Keep original on or off can move a sketch or Hole made on the
+  mirrored copy because the mirrored body's local frame flips between the reflected copy and
+  the original (queued).
+- Toggling Whole body on an inner repeat while an outer feature-mode repeat depends on it
+  causes the outer repeat to fail because a whole-body repeat cannot be repeated as a
+  feature (queued).
+- Where a pattern merges only a subset of its copies into one face (for example 2 of 4 in a
+  grid) or parallel blind holes overlap without merging into one loop, a pick placed on that
+  face before the pattern is still refused rather than landing on a copy.
 - A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
   switched off, with its saved-pick notice.
 
@@ -683,6 +807,118 @@ and its edges (or the assumed fit tolerance where unmeasured) in the allowance.
   three trims built by hand in review were counted at 5 × 10⁻⁶ mm where the gap is
   9.96 × 10⁻⁶ mm. No saved part and no written figure shows it (`trimgap1`, decision
   N-491).
+
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423, N-434, N-450, N-519)
+
+Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
+where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
+“Length 1 = 12 mm”. As soon as the dimension is placed the bar says so: “Length 1 = 10 mm.
+Type its value and press Return, or Escape to keep 10.”, then how free the sketch still is,
+and the value in Properties is selected, ready for the keys. This is the same when you pick
+first and press Dimension, and when you double-click a dimension's label. (The bar used to say
+only “Dimension added”, and with picks first the keys went nowhere.)
+
+- Keys typed straight after the click are kept for the value, even before the field has the
+  focus (two runs in thirteen lost them before).
+- If Size already contains 18 when you place a 10 mm length, both fields show 18.
+  The bar tells you the length is still 10 mm. Press Return to use 18 or Escape
+  to keep 10. A reference dimension leaves Size alone. Changing tools still
+  clears Size, so take Dimension before typing.
+- With the dimension asking and the canvas in focus, typing -3 shows the minus
+  in both fields. A length keeps its old value and the bar tells you why.
+  You can also start with a plus, a decimal point or comma, or a parenthesis.
+- While Solid works out the value you just entered for a dimension, it takes
+  no clicks, keystrokes or changes from assistive tools. This applies however
+  you sent the value, including with Save. The bar tells you what Solid missed.
+  Wait for the answer and try again. If you pressed Cmd-S while the sketch
+  was already solving, press it again to save.
+- You can still move the pointer, scroll and finish a drag you started before
+  pressing Return. Two quick clicks in the same place still count as a double
+  click. If you close the window, Solid waits for the answer before asking
+  about unsaved changes. If the sketch never answers, Close waits too.
+- While a dimension asks there is one text for it: what you type in the bar's size field shows
+  in the value in Properties as you type, and what you type in Properties or on the canvas
+  shows in the size field. Return or Tab in either takes it. When the dimension stops asking,
+  for any reason, both fields let go of it: the size field is empty and Properties shows the
+  stored value, so a later Return in the size field cannot carry it to another dimension.
+- A dimension asks until one thing ends it: its value taken (Return or Tab), Escape, a click,
+  Save or a command taking what you typed, the dimension no longer selected, deleted or
+  undone, the sketch left, or another dimension asking. After that a digit on the canvas does
+  what it did before, also on a large sketch whose values are solved apart, and also after a
+  Save or a click.
+- The label, Value field and bar show up to six decimal places. For example,
+  12.3456789 appears as 12.345679. Leaving it alone keeps every stored digit.
+  Backspace at the start or Delete at the end of either field keeps those
+  digits too. So does typing a digit and taking it out, or undoing a change.
+  Typing 12.345679 over the selection in either field writes 12.345679.
+- If the bar offers a number you already typed in Size, Return, Tab, clicking
+  away, Save and a command that takes the value use that number, even when
+  its digits match the rounded display. Escape keeps the original. If Size
+  already gives the exact stored number, there is nothing to solve.
+- Tab takes the value as Return does. A value the sketch cannot take changes nothing: the bar
+  says the value the dimension stays at and the constraints around it (“Length 1 stays 10 mm.
+  Related constraints: …”). Both fields keep your entry. It stays selected in
+  the field where you pressed Return or Tab, ready to correct, on large sketches too.
+- Escape keeps the value as placed and leaves the tool in hand; a second Escape puts the tool
+  down (or clears the picks).
+- A click elsewhere first takes what you typed, and the bar starts with what became of it
+  (“Length 1 = 12 mm.” or “Length 1 stays 10 mm. …”), then does what that click does with
+  nothing asking: on empty space, a toolbar button or a row of the tree. A click with Dimension
+  in hand that places the next dimension says both: “Length 1 = 12 mm. Diameter 1 = 20 mm. Type
+  its value …”; so does a double click on another dimension's label. A single click on
+  another label takes the text and selects that dimension. Save takes it the same way.
+- A reference dimension measures the part and asks nothing. On a part edge
+  the bar can say “Added Length 1 = 120 mm (reference)” or “Added Diameter 1
+  = 60 mm (reference)”. Digits or Return explain that it measures the part.
+- Two parallel lines picked first and then Dimension measure the gap between them, as the
+  tool does (they were taken for an angle and refused).
+- While the part's edges are being checked, a placement is refused as before and nothing
+  asks. If the check starts while a dimension asks, Return, Tab, a click elsewhere and Save
+  are refused with the check's sentence and your text stays; when the check answers, the
+  dimension still asks with your text.
+- The demo scripts that read the bar after a dimension is placed now read the new sentence,
+  and v0.30 reads "Distance 1 kept at" after its first Escape (N-385).
+
+**Still open with a new dimension**
+
+- If a hand-edited file contains a positive length below 0.000001 mm,
+  the bar says “Escape to keep 0” even though typing 0 is refused.
+- If you press a key while Solid is solving and keep it down, Solid
+  misses the first press. Once the answer arrives, the key starts typing
+  into the focused field. For example, holding 5 can replace a selected
+  12 with 5 and then 55. Save writes 55.
+- If Solid turns down a Save shortcut while solving, the bar says your
+  typing was missed. It does not name Save.
+- Asking Fit to do something it cannot do through an assistive tool can
+  clear the message about a missed click or keystroke.
+
+- Double-clicking the same label twice in quick succession and then typing
+  digits can leave the value unchanged.
+- Turning the wheel while a value is being refused can leave either
+  “Zoomed view” or the refusal in the bar.
+- Click Size, select all, type a value and press Tab. Repeating those
+  steps quickly can leave the first value pending. The bar says “Finish
+  the sketch first” and the file is unchanged.
+- The sentence for a value the sketch cannot take lists the constraints near the dimension,
+  not the one that holds it (as for other sizes typed in a sketch).
+- A distance to a round edge of the part asks as the others do; the test table does not hold
+  it, because its part has no round edge (it was tried once in the window).
+- Listed with the decision and not changed here: a placing click that lands on an axis can
+  place a distance to the axis instead of a length; a semicircle with both ends fixed can
+  answer its radius as redundant; nine drawing tools answer a number typed after their last
+  click with “Click the first point…”.
+- During an ordinary sketch edit outside a dimension prompt, choosing Line
+  and clicking three times while the sketch solves can add no segments.
+- A size typed in a sketch and not ended with Return is still applied by Finish Sketch with
+  the sketch's summary and no word of what became of the outline (N-369).
+- With no dimension asking, Size can still be pending after Save or a click.
+  Other receipts outside the prompt can still round to three decimals.
+- After a refusal, clearing Size with Backspace leaves it empty and shows
+  the stored number in Value. Clearing Value instead empties both fields.
+- If you click at the end of the restored 10 in Value and type 9, the fields
+  show 109 and Save writes 109. Select the whole number to replace it.
+- A diameter across a centreline is made with the Dimension tool, its label placed across the
+  line (N-391); a dimension across a centreline made from picks is a radius.
 
 ## v0.34.5: repairs (2026-12-14)
 

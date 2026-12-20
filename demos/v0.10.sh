@@ -534,7 +534,7 @@ expect_status "Fix added. Sketch 2 has 1 degree of freedom left. Point 4 can sti
 plain_click 30 20
 expect_picked "Line 2, 20 mm"
 press Dimension
-expect_status "Dimension added. Sketch 2 is fully constrained"
+expect_status "Length 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 2 is fully constrained"
 expect_rows "$PATH_ROWS, $PATH_DIMS"
 press "Finish Sketch"
 expect_status "Sketch 2: 1 path, no closed outline"

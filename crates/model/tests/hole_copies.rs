@@ -193,7 +193,7 @@ fn expected_words(place: Place, repeater: Repeater, depth: Depth) -> Vec<String>
         // line of the copy at 90.
         // Drilled the other way along the same line, so measured (not the same cut).
         (Solid | LargerHole | Pocket | SmallerHole, Circular4, ThroughAll) =>
-            vec![format!("{}{NOTHING}", lands_on(seed)), format!("{}{NOTHING}", lands_on("Hole copy 2"))],
+            vec![format!("{}{NOTHING}", lands_on(seed)), format!("{}{NOTHING}", lands_on("copy 2"))],
         (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => vec![format!("{}{NOTHING}", lands_on(seed))],
         // The designer's case (by-hand 8, finding 6): Hole 1's twin is in Hole 1.
         (LargerHole, Circular4, Blind | Next) => vec![in_hole_1],
@@ -761,7 +761,7 @@ fn coinciding_expected(kind: HoleType, arrangement: Coinciding, depth: Depth) ->
     let on = |name: &str| format!("lands where {name} {CONTAINED}");
     match arrangement {
         GridOnFirst => (Want(24000. - 3. * one, vec![LeftOutKind::Coincides; 3]), (3, 6),
-            vec![on("Hole 1"), on("Hole copy 2"), on("Hole copy 3")]),
+            vec![on("Hole 1"), on("the copy in row 1, column 2"), on("the copy in row 1, column 3")]),
         CopyOnSeed | MirrorOnSeed => (Want(24000. - one, vec![LeftOutKind::Coincides]), (1, 2),
             vec![on("Hole 1")]),
         AboutItsAxis => (Want(24000. - one, vec![LeftOutKind::Coincides; 3]), (1, 4),
@@ -1148,7 +1148,7 @@ fn n3_long_near_coincident_drills_cut_a_measurable_crescent() {
             let close = spacing < 0.00015;
             assert_eq!(count(&mesh, row), (if close { 1 } else { 2 }, 2));
             if close {
-                assert_eq!(mesh.left_out[0].reason, format!("is {spacing} mm from copy 1, closer than two bores can be told apart: it is left out"));
+                assert_eq!(mesh.left_out[0].reason, format!("is {spacing} mm from Hole 1, closer than two bores can be told apart: it is left out"));
             } else {
                 assert!(mesh.left_out.is_empty());
             }
@@ -1863,7 +1863,8 @@ fn a_zero_turn_names_the_same_opening_wall_as_the_drill_in_its_seed_row() {
     let inner_mesh = result(&mut engine, &d, row).unwrap();
     let outer_mesh = result(&mut engine, &d, outer).unwrap();
     let inner = inner_mesh.left_out.iter().find(|c| c.owner == row && c.slot == 1).unwrap();
-    let zero = outer_mesh.left_out.iter().find(|c| c.owner == outer && c.slot == 0 && c.point_description().as_deref() == Some("the hole at point 2 of its seed row")).unwrap();
+    let zero = outer_mesh.left_out.iter().find(|c| c.owner == outer && c.slot == 0 && c.name.subject() == format!("{} in copy 2 of {}", d.item(seed).unwrap().name, d.item(row).unwrap().name))
+        .unwrap_or_else(|| panic!("{:?}", outer_mesh.left_out.iter().map(|c| c.name.subject()).collect::<Vec<_>>()));
     assert_eq!(inner.reason, zero.reason);
     assert!(inner.reason.contains("front of Pocket tool"), "{}", inner.reason);
 }

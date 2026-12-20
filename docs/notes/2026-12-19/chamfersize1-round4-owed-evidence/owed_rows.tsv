@@ -1,0 +1,27 @@
+row	test_differs_at_6dp	hand_figure	main_figure	head_figure	head_minus_main	nearer_to_hand	moved_by_takeout	clone_both_figure
+conical Loft, widens below, one end | Chamfer 0.5	yes	5.655756610770	5.655765828138	5.655766604410	+0.000000776272	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	5.655765828138
+conical Loft, widens below, one end | Chamfer 1	yes	22.625459364610	22.625482427844	22.625482997668	+0.000000569824	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	22.625482427844
+conical Loft, widens below, one end | Chamfer 2	yes	90.575688952812	90.575731402059	90.575735634862	+0.000004232803	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	90.575731402059
+conical Loft, narrows below, one end | Chamfer 0.5	yes	5.657841101060	5.657850322037	5.657851097902	+0.000000775865	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	5.657850322037
+conical Loft, narrows below, one end | Chamfer 1	yes	22.642163322603	22.642184613491	22.642185182689	+0.000000569198	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	22.642184613491
+conical Loft, narrows below, one end | Chamfer 2	yes	90.710252173890	90.710304172491	90.710308143534	+0.000003971043	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	90.710304172491
+conical Loft, widens below, both ends | Chamfer 0.5	yes	5.061513221540	5.061532576001	5.061533352273	+0.000000776272	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	5.061532576001
+conical Loft, widens below, both ends | Chamfer 1	yes	20.250918729220	20.250965472544	20.250966042368	+0.000000569824	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	20.250965472544
+conical Loft, widens below, both ends | Chamfer 2	yes	81.151377905624	81.151473480626	81.151477713443	+0.000004232817	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	81.151473480626
+conical Loft, narrows below, both ends | Chamfer 0.5	yes	5.065682202121	5.065701565356	5.065702341220	+0.000000775864	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	5.065701565356
+conical Loft, narrows below, both ends | Chamfer 1	yes	20.284326645207	20.284369847272	20.284370416470	+0.000000569198	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	20.284369847272
+conical Loft, narrows below, both ends | Chamfer 2	yes	81.420504347780	81.420601960519	81.420605931562	+0.000003971043	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	81.420601960519
+torus (arc), widens below, one end | Chamfer 0.5	yes	4.134076395411	4.134067372404	4.134069403925	+0.000002031521	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	4.134067372404
+torus (arc), widens below, one end | Chamfer 1	yes	16.527630786834	16.527546286437	16.527546339494	+0.000000053057	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	16.527546286437
+torus (arc), widens below, one end | Chamfer 2	yes	66.106452043141	66.106295034624	66.106295908874	+0.000000874250	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	66.106295034624
+torus (arc), narrows below, one end | Chamfer 0.5	yes	4.142595840832	4.142587846669	4.142589598705	+0.000001752036	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	4.142587846669
+torus (arc), narrows below, one end | Chamfer 1	no (7th+ dp)	16.596134533771	16.596056770257	16.596056815819	+0.000000045562	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	16.596056770257
+torus (arc), narrows below, one end | Chamfer 2	yes	66.666372001840	66.666281967657	66.666282712307	+0.000000744650	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	66.666281967657
+torus (arc), widens below, both ends | Chamfer 0.5	yes	2.018152790822	2.018137455831	2.018139471853	+0.000002016022	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	2.018137455831
+torus (arc), widens below, both ends | Chamfer 1	no (7th+ dp)	8.055261573667	8.055086080669	8.055086133725	+0.000000053056	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	8.055086080669
+torus (arc), widens below, both ends | Chamfer 2	yes	32.212904086283	32.212557559338	32.212557957915	+0.000000398577	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	32.212557559338
+torus (arc), narrows below, both ends | Chamfer 0.5	yes	2.035191681665	2.035174612261	2.035181824394	+0.000007212133	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	2.035174612261
+torus (arc), narrows below, both ends | Chamfer 1	yes	8.192269067543	8.192115118436	8.192113912286	-0.000001206150	main	rail_measure post-blend in-place mutation (verify_chamfer_rails)	8.192115118436
+torus (arc), narrows below, both ends | Chamfer 2	yes	33.332744003679	33.332633780097	33.332634897612	+0.000001117515	head	rail_measure post-blend in-place mutation (verify_chamfer_rails)	33.332633780097
+loft_grids small rim [-8,0,0] | Chamfer 1	yes	17108.249129218788	17115.181896529914	17108.249129201493	-6.932767328421	head	radius_rule (Layer A)	17108.249129201493
+loft_grids large rim [-15,0,-40] | Chamfer 1	yes	17086.942805898903	17068.435912855319	17086.942805885086	+18.506893029768	head	radius_rule (Layer A)	17086.942805885086

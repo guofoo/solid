@@ -1,0 +1,49 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid" test) generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 24.86s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+R5U	form refused	other field	it shows	its visit	refused	status	Cmd+Z back in the other field	written	wanted	law (a)
+[bar-longest] 90 chars, 1 lines at 1320: Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+[bar-longest] 92 chars, 1 lines at 1320: Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+[bar-longest] 121 chars, 1 lines at 1320: Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.
+R5U	PatternCount	PatternSpacing	""	"90" typed and taken back: ""	"1"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	""	count 3 spacing 70	count 3 spacing 70	holds
+R5U	PatternSpacing	PatternCount	"3"	"1" typed and taken back: "3"	"abc"	"abc" is not a number. Pick a direction edge, or press Return or Apply to use the default direction.	"3"	count 3 spacing 90	count 3 spacing 90	holds
+R5U	RowCount	RowSpacing	"10"	"1" typed and taken back: "10"	"1"	Enter counts that give between 2 and 200 instances, including the original.	"10"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	holds
+R5U	RowCount	RowDirection	"X"	"Y" typed and taken back: "X"	"1"	Enter counts that give between 2 and 200 instances, including the original.	"X"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	holds
+R5U	RowSpacing	RowCount	"2"	"1" typed and taken back: "2"	"abc"	Enter a length for Spacing	"2"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	holds
+R5U	RowSpacing	RowDirection	"X"	"Y" typed and taken back: "X"	"abc"	Enter a length for Spacing	"X"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	holds
+R5U	RowDirection	RowCount	"2"	"1" typed and taken back: "2"	"Q"	Enter X, Y or Line for the row direction	"2"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	holds
+R5U	RowDirection	RowSpacing	"10"	"1" typed and taken back: "10"	"Q"	Enter X, Y or Line for the row direction	"10"	points (15.000, 10.000) (25.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	holds
+R5U	RowSecondCount	RowSecondSpacing	"10"	"1" typed and taken back: "10"	"1"	Enter a Second Count of at least 2, or turn off Second direction.	"10"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	holds
+R5U	RowSecondSpacing	RowSecondCount	"2"	"1" typed and taken back: "2"	"oops"	Enter a length for Second Spacing.	"2"	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	holds
+LAW-U-A other fields: 10 cells, 0 broken
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1516 filtered out; finished in 0.60s
+

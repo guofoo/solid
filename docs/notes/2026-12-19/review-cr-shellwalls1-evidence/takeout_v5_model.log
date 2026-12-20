@@ -1,0 +1,11 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.49s
+     Running tests/shell_walls.rs (target/release/build/solid-model/45f39c7ecf261189/out/shell_walls-45f39c7ecf261189)
+
+running 3 tests
+test large_blocks_keep_both_skins ... ok
+test thin_slabs_stay_parallel ... ok
+test four_chamfers_survive_save_and_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

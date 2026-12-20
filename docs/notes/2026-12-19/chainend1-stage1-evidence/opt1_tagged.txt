@@ -1,0 +1,7 @@
+poly_160 top_A C1            | mo=ok(tri,36603.531) | fc=ok(tri,36603.531) | new=ok(ex,36618.001)
+poly_160 top_A F1            | mo=ok(tri,36622.158) | fc=ok(tri,36622.158) | new=ok(ex,36626.889)
+prism_24 rim0 C1             | mo=ok(tri,24796.963) | fc=ok(tri,24796.963) | new=ok(ex,24842.774)
+prism_24 rim0+rim1 C2        | mo=ok(tri,24629.061) | fc=ok(tri,24629.061) | new=ok(tri,24629.061)
+prism_24 rim0+rim1 F2        | mo=ok(tri,24771.557) | fc=ok(tri,24771.557) | new=ok(tri,24771.557)
+ctrl_stadium straight C1     | mo=ok(tri,5534.162) | fc=ok(tri,5534.162) | new=ok(ex,5536.136)
+ctrl_stadium arc C1          | mo=ok(tri,5534.162) | fc=ok(tri,5534.162) | new=ok(ex,5536.136)

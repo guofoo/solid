@@ -6,7 +6,7 @@
 //! the receipt; the panel's total is the lit edges' lengths by hand; and the closing sentence of
 //! the status is asserted whole against one the table builds from what the clicks did.
 use super::*;
-use crate::fields::{show_number, show_within};
+use crate::fields::show_number;
 use std::collections::BTreeSet;
 
 /// The kinds of stored pick the blocks give: the whole top front edge (saved without ends, the
@@ -481,7 +481,7 @@ impl Table<'_> {
         let total: f64 = lit.iter().map(|&e| self.length(e)).sum();
         let note = self.app.ui.label(&self.cx, ids!(selection_note)).text();
         let n = lit.len();
-        let words = format!("{}, {} mm in all", edges(n), show_within(total, None));
+        let words = format!("{}, {} mm in all", edges(n), show_number(total));
         if n > 0 && !note.contains(&words) { self.faults.push(format!("{cell}: the panel says {note:?}, the lit edges by hand {words:?}")); }
     }
 

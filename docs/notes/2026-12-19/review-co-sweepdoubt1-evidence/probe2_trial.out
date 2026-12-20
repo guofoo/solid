@@ -1,0 +1,79 @@
+=== PROBE2 MODE: trial ===
+
+[1. ARC ANGLE SWEEP (1..45, 60, 120, 150 deg)]
+OUT | arc_2deg_R30_square_0.3 | tris=20 | V: show=84.80000000000001 hand=84.823002 step=0.1 val=84.844537 err=0.044040 (0.23s, est_miss=false) | A: show=199.71 hand=199.699112 step=0.01 (1.09s) | C_max=0.27s(step=0.1) showC=(0.5000,-0.2000,0.0000)
+OUT | arc_3deg_R200_round_0.5 | tris=892 | V: show=82260 hand=82246.703342 step=10 val=82257.262418 err=2.939878 (1.33s, est_miss=true) | A: show=19000 hand=18997.831402 step=10 (0.22s) | C_max=0.32s(step=0.1) showC=(5.3000,-3.0000,-0.0000)
+OUT | arc_4deg_R100_round_0.3 | tris=572 | V: show=4936 hand=4934.802201 step=1 val=4935.926289 err=0.413079 (1.20s, est_miss=true) | A: show=2070 hand=2071.690321 step=10 (0.17s) | C_max=0.19s(step=0.1) showC=(3.5000,-0.5000,0.0000)
+OUT | arc_5deg_R15_round_0.3 | tris=572 | V: show=20.830000000000002 hand=20.818697 step=0.01 val=20.826117 err=0.001933 (1.13s, est_miss=true) | A: show=50.300000000000004 hand=50.314134 step=0.1 (0.14s) | C_max=0.48s(step=0.01) showC=(0.6600,-0.0700,0.0000)
+OUT | arc_5deg_R30_round_0.5 | tris=572 | V: show=462.8 hand=462.637706 step=0.1 val=462.802523 err=0.040708 (1.62s, est_miss=true) | A: show=477 hand=476.799229 step=1 (0.20s) | C_max=0.99s(step=0.01) showC=(1.3300,-0.4400,-0.0000)
+OUT | arc_6deg_R5_round_0.5 | tris=572 | V: show=2.571529162565147 hand=2.570209 step=0.001 val=2.571529 err=0.000241 (1.32s, est_miss=true) | A: show=13.9 hand=13.929812 step=0.1 (0.30s) | C_max=0.44s(step=0.01) showC=(0.2700,-0.0700,0.0000)
+OUT | arc_6deg_R100_round_0.1 | tris=716 | V: show=823 hand=822.467033 step=1 val=822.586918 err=0.107430 (0.53s, est_miss=true) | A: show=486 hand=486.066446 step=1 (0.07s) | C_max=1.03s(step=0.01) showC=(5.2300,0.1100,0.0000)
+OUT | arc_9deg_R15_square_0.5 | tris=28 | V: show=133 hand=132.535940 step=1 val=132.706403 err=0.217371 (0.46s, est_miss=false) | A: show=183.3 hand=183.185835 step=0.1 (1.14s) | C_max=0.50s(step=0.1) showC=(1.2000,-0.3000,0.0000)
+ANGLE_SWEEP_SUMMARY | total=3600 v_bad=5 a_bad=2 c_bad=1
+
+[2. CLOSED CIRCLES & CHAINED ARCS]
+OUT | EXPLICIT_circle_2arcs_R30_sq10 | tris=720 | V: show=18850 hand=18849.555922 step=10 val=18850.335343 err=2.904348 (0.04s, est_miss=false) | A: show=7500 hand=7539.822369 step=100 (0.40s) | C_max=0.00s(step=0.1) showC=(0.0000,30.0000,-0.0000)
+OUT | EXPLICIT_circle_2arcs_R30_r4 | tris=12960 | V: show=9480 hand=9474.820225 step=10 val=9475.403195 err=3.188168 (0.52s, est_miss=false) | A: show=4700 hand=4737.410113 step=100 (0.37s) | C_max=0.00s(step=1) showC=(0.0000,30.0000,0.0000)
+OUT | EXPLICIT_circle_3arcs_R30_sq10 | tris=728 | V: show=18850 hand=18849.555922 step=10 val=18850.729894 err=2.878148 (0.04s, est_miss=false) | A: show=7500 hand=7539.822369 step=100 (0.40s) | C_max=0.00s(step=0.1) showC=(-0.0000,30.0000,-0.0000)
+OUT | EXPLICIT_chain_2x_90deg_R30_sq20 | tris=196 | V: show=18900 hand=18849.555922 step=100 val=18856.925912 err=31.690569 (0.50s, est_miss=false) | A: show=4570 hand=4569.911184 step=10 (0.01s) | C_max=0.19s(step=1) showC=(20.0000,10.0000,-0.0000)
+OUT | EXPLICIT_chain_3x_90deg_R30_sq20 | tris=220 | V: show=18900 hand=18849.555922 step=100 val=18856.375126 err=25.379981 (0.50s, est_miss=false) | A: show=4570 hand=4569.911184 step=10 (0.01s) | C_max=0.19s(step=1) showC=(20.0000,10.0000,0.0000)
+OUT | EXPLICIT_chain_6x_90deg_R30_sq20 | tris=244 | V: show=18900 hand=18849.555922 step=100 val=18858.826970 err=21.056522 (0.50s, est_miss=false) | A: show=4570 hand=4569.911184 step=10 (0.01s) | C_max=0.19s(step=1) showC=(20.0000,10.0000,-0.0000)
+OUT | EXPLICIT_chain_9x_90deg_R30_sq20 | tris=292 | V: show=18900 hand=18849.555922 step=100 val=18859.726857 err=16.950434 (0.50s, est_miss=false) | A: show=4570 hand=4569.911184 step=10 (0.01s) | C_max=0.19s(step=1) showC=(20.0000,10.0000,0.0000)
+OUT | EXPLICIT_chain_18x_90deg_R30_sq20 | tris=436 | V: show=18900 hand=18849.555922 step=100 val=18857.034262 err=7.478661 (0.50s, est_miss=false) | A: show=4570 hand=4569.911184 step=10 (0.01s) | C_max=0.06s(step=0.1) showC=(19.8000,10.2000,0.0000)
+
+[3. GENTLE NON-TANGENT KINKS]
+OUT | EXPLICIT_kink10_line_arc_R30_sq2 | tris=196 | V: show=310 hand=308.495559 step=10 val=308.918528 err=1.717376 (0.15s, est_miss=false) | A: show=630 hand=624.991118 step=10 (0.50s) | C_max=0.00s(step=10) showC=(30.0000,10.0000,-0.0000)
+OUT | EXPLICIT_kink10_opp_arcs_R30_sq2 | tris=260 | V: show=250 hand=251.327412 step=10 val=251.427238 err=3.865453 (0.13s, est_miss=false) | A: show=510 hand=510.654825 step=10 (0.07s) | C_max=0.00s(step=10) showC=(30.0000,10.0000,0.0000)
+
+[4. CHANGELOG 90_R5_round SHELL EXACT REPRO]
+CHANGELOG_SHELL_COUNTSRS | faces=25 edges=7 tris=35752 rawV=7.103729114
+
+[5. MAIN-SAVED DOCS RESOLVED PICK TARGETS]
+PICK | 90_R30_sq20__box_cut | no_face_edge_pick
+PICK | 90_R30_sq20__circ_pattern | no_face_edge_pick
+PICK | 90_R30_sq20__end_chamfer | edge_pick -> edge=0 len=20.000
+PICK | 90_R30_sq20__end_cut | no_face_edge_pick
+PICK | 90_R30_sq20__end_fillet | edge_pick -> edge=0 len=20.000
+PICK | 90_R30_sq20__end_hole | hole_at -> face=4 n=Some([-1.0, 0.0, 0.0]) mid=(-0.000,-3.333,-3.333)
+PICK | 90_R30_sq20__lin_pattern | no_face_edge_pick
+PICK | 90_R30_sq20__mirror | no_face_edge_pick
+PICK | 90_R30_sq20__shell | shell_open -> face=4 n=Some([-1.0, 0.0, 0.0]) mid=(-0.000,-3.333,-3.333)
+PICK | 90_R30_sq20__wall_chamfer | edge_pick -> edge=2 len=62.822
+PICK | 90_R30_sq20__wall_fillet | edge_pick -> edge=2 len=62.822
+PICK | 90_R30_sq20__wall_hole | hole_at -> face=0 n=None mid=(2.378,-9.924,-3.333)
+PICK | 90_R5_round2.5__box_cut | no_face_edge_pick
+PICK | 90_R5_round2.5__circ_pattern | no_face_edge_pick
+PICK | 90_R5_round2.5__end_chamfer | edge_pick -> edge=0 len=7.851
+PICK | 90_R5_round2.5__end_cut | no_face_edge_pick
+PICK | 90_R5_round2.5__end_fillet | edge_pick -> edge=0 len=7.851
+PICK | 90_R5_round2.5__end_hole | hole_at -> face=1 n=Some([-1.0, 0.0, 0.0]) mid=(0.000,0.036,0.415)
+PICK | 90_R5_round2.5__lin_pattern | no_face_edge_pick
+PICK | 90_R5_round2.5__mirror | no_face_edge_pick
+PICK | 90_R5_round2.5__shell | shell_open -> face=1 n=Some([-1.0, 0.0, 0.0]) mid=(0.000,0.036,0.415)
+PICK | 90_R5_round2.5__wall_chamfer | edge_pick -> edge=0 len=7.851
+PICK | 90_R5_round2.5__wall_fillet | edge_pick -> edge=0 len=7.851
+PICK | 90_R5_round2.5__wall_hole | hole_at -> face=0 n=None mid=(6.232,4.570,-0.036)
+PICK | LAL_R20_sq8__box_cut | no_face_edge_pick
+PICK | LAL_R20_sq8__circ_pattern | no_face_edge_pick
+PICK | LAL_R20_sq8__end_chamfer | edge_pick -> edge=0 len=8.000
+PICK | LAL_R20_sq8__end_cut | no_face_edge_pick
+PICK | LAL_R20_sq8__end_fillet | edge_pick -> edge=0 len=8.000
+PICK | LAL_R20_sq8__end_hole | hole_at -> face=8 n=Some([-1.0, 0.0, 0.0]) mid=(0.000,-1.333,-1.333)
+PICK | LAL_R20_sq8__lin_pattern | no_face_edge_pick
+PICK | LAL_R20_sq8__mirror | no_face_edge_pick
+PICK | LAL_R20_sq8__shell | shell_open -> face=8 n=Some([-1.0, 0.0, 0.0]) mid=(0.000,-1.333,-1.333)
+PICK | LAL_R20_sq8__wall_chamfer | edge_pick -> edge=2 len=77.692
+PICK | LAL_R20_sq8__wall_fillet | edge_pick -> edge=2 len=77.692
+PICK | LAL_R20_sq8__wall_hole | hole_at -> face=4 n=None mid=(21.651,-3.939,-1.333)
+PICK | S_R20_round6__box_cut | no_face_edge_pick
+PICK | S_R20_round6__circ_pattern | no_face_edge_pick
+PICK | S_R20_round6__end_chamfer | edge_pick -> edge=0 len=18.844
+PICK | S_R20_round6__end_cut | no_face_edge_pick
+PICK | S_R20_round6__end_fillet | edge_pick -> edge=0 len=18.844
+PICK | S_R20_round6__end_hole | hole_at -> face=1 n=Some([-1.0, 0.0, 0.0]) mid=(0.000,-0.087,0.996)
+PICK | S_R20_round6__lin_pattern | no_face_edge_pick
+PICK | S_R20_round6__mirror | no_face_edge_pick
+PICK | S_R20_round6__shell | shell_open -> face=1 n=Some([-1.0, 0.0, 0.0]) mid=(0.000,-0.087,0.996)
+PICK | S_R20_round6__wall_chamfer | edge_pick -> edge=0 len=18.844
+PICK | S_R20_round6__wall_fillet | edge_pick -> edge=0 len=18.844
+PICK | S_R20_round6__wall_hole | hole_at -> face=0 n=None mid=(22.937,18.418,-0.087)

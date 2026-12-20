@@ -831,6 +831,27 @@ fn sketch_label_gestures_keep_the_label_and_double_click_in_the_pick_action() {
     }
 }
 
+/// N-393, law 5: a single click on a label is a click on that label also when a field's blur at
+/// the press changed the document and the labels were cleared, or drawn again elsewhere, before
+/// the release.
+#[test]
+fn a_click_on_a_label_keeps_the_label_it_pressed_when_the_labels_change_before_the_release() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    s.label_picking = true;
+    s.point_dragging = true;
+    let at = window(&s, s.sketch.as_ref().unwrap().plane.origin);
+    let plate = Rect { pos: at - dvec2(15., 6.), size: dvec2(30., 12.) };
+    for redrawn in [vec![], vec![(42, Rect { pos: plate.pos + dvec2(200., 0.), ..plate }), (7, Rect { pos: plate.pos + dvec2(0., 300.), ..plate })]] {
+        s.label_plates = vec![(42, plate)];
+        s.pointer_tap_down(at, true, false, false, false);
+        s.label_plates = redrawn;
+        let mut actions = vec![];
+        s.pointer_up(at, at, true, true, &mut |action| actions.push(action));
+        assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick { label: Some(42), double: false, .. }]), "{actions:?}");
+    }
+}
+
 #[test]
 fn a_pick_waiting_behind_an_edit_keeps_its_projection_during_navigation() {
     let mut state = viewport();

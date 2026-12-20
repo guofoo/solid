@@ -1,0 +1,3 @@
+volumes: 39 bodies compared, 0 not compared, all as recorded
+volumes: needed more than the first 5 s of CPU (this run):
+volumes: 262.4 s of CPU (user and system, the whole test process)

@@ -1,0 +1,233 @@
+diff --git a/crates/engine/src/bindings.rs b/crates/engine/src/bindings.rs
+index 671be086..265316e0 100644
+--- a/crates/engine/src/bindings.rs
++++ b/crates/engine/src/bindings.rs
+@@ -2,7 +2,7 @@
+ //! mesh evaluator. A preview may reuse a resolution only for exactly the same input recipe.
+ mod sketch;
+ use crate::display::{dot, sub};
+-use crate::{BuildError, FacePick, Mesh, NodeTag, PickName, Solid};
++use crate::{BuildError, FacePick, Mesh, NodeTag, PickName, Solid, P3};
+ use std::sync::Arc;
+ 
+ #[derive(Clone, Debug)]
+@@ -13,6 +13,8 @@ pub(crate) struct Hint {
+     names: Vec<Option<PickName>>,
+     clicks: Vec<FacePick>,
+     resolved: Vec<FacePick>,
++    /// Option (i): exact edge endpoints (middle, [start, end]) when resolved to a single open edge.
++    edge_ends: Vec<(P3, [P3; 2])>,
+     /// A finishing row's edges found with an end they were picked at no longer at them
+     /// (N-162), said again whenever the hint is reused.
+     unheld: Vec<crate::UnheldEnd>,
+@@ -58,6 +60,7 @@ pub(crate) struct Bindings {
+     pub left_out: Vec<crate::LeftOutCopy>,
+     pub hole_counts: Vec<crate::HoleCount>,
+     pub unheld_ends: Vec<crate::UnheldEnd>,
++    pub resolved_edge_ends: Vec<(P3, [P3; 2])>,
+     // The Hole row tagged next is Up to Next: its entries land with their depths.
+     to_next: bool,
+ }
+@@ -646,6 +649,7 @@ impl Bindings {
+                 names: vec![Some(on.name.clone())],
+                 clicks: vec![],
+                 resolved: vec![],
++                edge_ends: vec![],
+                 unheld: vec![],
+                 plane: Some((on.grid, frame, on.outline_bounds)),
+             });
+@@ -998,6 +1002,7 @@ impl Bindings {
+             };
+ 
+             let mut resolved = clicks.clone();
++            let mut edge_ends = Vec::new();
+             let mut names = Vec::new();
+             let mut unheld = Vec::new();
+             for (i, &click) in clicks.iter().enumerate() {
+@@ -1055,6 +1060,15 @@ impl Bindings {
+                     }
+                     if edge {
+                         resolved[i].point = mesh.edge_info[id].middle;
++                        if mesh.exact && !mesh.edge_info[id].closed && mesh.tangent_run(&[id]).len() == 1 {
++                            let segs: Vec<[P3; 2]> = mesh.edges.iter().zip(&mesh.edge_of)
++                                .filter(|(_, &eid)| eid as usize == id)
++                                .map(|(s, _)| [s[0].map(f64::from), s[1].map(f64::from)])
++                                .collect();
++                            if let (Some(first), Some(last)) = (segs.first(), segs.last()) {
++                                edge_ends.push((mesh.edge_info[id].middle, [first[0], last[1]]));
++                            }
++                        }
+                     } else if let (false, [_, Some(a), Some(b)]) = (opening, tag.picks.as_slice()) {
+                         resolved[i]=mesh.hole_between_edges(id,[a,b]).map_err(|err|BuildError::new(format!("{}: {}",tag.label,err.message)))?;
+                     } else {
+@@ -1077,9 +1091,11 @@ impl Bindings {
+                 names,
+                 clicks,
+                 resolved,
++                edge_ends,
+                 unheld,
+             }
+         };
++        self.resolved_edge_ends.extend_from_slice(&hint.edge_ends);
+         for end in &hint.unheld {
+             if !self.unheld_ends.iter().any(|u| u.owner == end.owner && u.name == end.name) { self.unheld_ends.push(end.clone()); }
+         }
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 9e99ce39..77c2a866 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -483,6 +483,63 @@ pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64,
+ /// beyond its facets. A native round box is sampled directly. Parallel
+ /// fillets on a plain box run between square ends, with constant section
+ /// r²(1-π/4). Neither has a setback, tangent-run or end ambiguity.
++fn clip_chain_to_ends(c: &cad::EdgeChain, ends: [P3; 2]) -> Option<cad::EdgeChain> {
++    let segs: Vec<(P3, P3)> = segments(c).collect();
++    if segs.len() <= 1 {
++        return None;
++    }
++    let ab = sub(ends[1], ends[0]);
++    let len = dot(ab, ab).sqrt();
++    if len <= 1e-6 {
++        return None;
++    }
++    let dir = [ab[0] / len, ab[1] / len, ab[2] / len];
++    let tol = (1e-2_f64).max(1e-4 * len);
++    let mut keep = Vec::new();
++    for (idx, &(a, b)) in segs.iter().enumerate() {
++        let mid = [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.5 * (a[2] + b[2])];
++        let ap = sub(mid, ends[0]);
++        let t = dot(ap, dir);
++        let perp = sub(ap, [dir[0] * t, dir[1] * t, dir[2] * t]);
++        if t >= -tol && t <= len + tol && dot(perp, perp).sqrt() <= tol {
++            keep.push(idx);
++        }
++    }
++    if keep.is_empty() || keep.len() == segs.len() {
++        return None;
++    }
++    // Keep the contiguous run of kept segments (handling wraparound if closed).
++    let mut points = Vec::with_capacity(keep.len() + 1);
++    let mut normals = Vec::with_capacity(keep.len());
++    for (k, &idx) in keep.iter().enumerate() {
++        let (a, b) = segs[idx];
++        if k == 0 {
++            points.push(makepad_csg_math::Vec3d::new(a[0], a[1], a[2]));
++        }
++        points.push(makepad_csg_math::Vec3d::new(b[0], b[1], b[2]));
++        normals.push(c.segment_normals[idx]);
++    }
++    let (n1, n2) = normals[0];
++    let start = points[0];
++    let end = *points.last().unwrap();
++    let line_dir = (end - start).normalize();
++    let collinear = points.iter().all(|&p| {
++        let d = p - start;
++        (d - line_dir * d.dot(line_dir)).length() <= 1e-3
++    });
++    let bend_deg = n1.dot(n2).clamp(-1., 1.).acos().to_degrees();
++    Some(cad::EdgeChain {
++        points,
++        closed: false,
++        shape: if collinear { cad::EdgeShape::Line { a: start, b: end } } else { cad::EdgeShape::Curve },
++        n1,
++        n2,
++        segment_normals: normals,
++        bend_deg,
++        concave: c.concave,
++    })
++}
++
+ pub(super) fn blend(
+     g: &mut Graph,
+     source: NodeId,
+@@ -490,6 +547,7 @@ pub(super) fn blend(
+     picks: &[P3],
+     size: f64,
+     round: bool,
++    resolved_edge_ends: &[(P3, [P3; 2])],
+     stop: &dyn Fn() -> bool,
+ ) -> Result<Blend, BuildError> {
+     let what = if round { "fillet" } else { "chamfer" };
+@@ -498,7 +556,7 @@ pub(super) fn blend(
+     if size > diagonal {
+         return Err(crate::finish_refusal::refusal(round, size, None, None));
+     }
+-    let chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
++    let mut chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
+     if chains.is_empty() {
+         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
+     }
+@@ -514,6 +572,16 @@ pub(super) fn blend(
+         if distance2 > tolerance.powi(2) {
+             return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
+         }
++        if let Some((_, ends)) = resolved_edge_ends.iter().find(|(mid, _)| {
++            let d = sub(*mid, *p);
++            dot(d, d) <= 1e-4
++        }) {
++            if let Some(clipped) = clip_chain_to_ends(&chains[i], *ends) {
++                chains.push(clipped);
++                chosen.push(true);
++                continue;
++            }
++        }
+         chosen[i] = true;
+     }
+     let count = chosen.iter().filter(|x| **x).count();
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 0747de03..f4d83049 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -37,6 +37,7 @@ struct BuildPicks {
+     spread: crate::finish_spread::FinishSpread,
+     repaired_hole: Option<(crate::FacePick, bool)>,
+     shells: Vec<PickKey>,
++    resolved_edge_ends: Vec<(P3, [P3; 2])>,
+     /// The last cut or join as built: its result, its stock, and for each tool (one per
+     /// copy) the pieces it went in as, one after another (mesh_boolean::touching_pieces).
+     combination: Option<(csg::NodeId, csg::NodeId, Vec<Vec<csg::NodeId>>)>,
+@@ -193,12 +194,16 @@ impl MeshEngine {
+     }
+ 
+     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
++        self.build_preview_with_ends(solid, &[], stop)
++    }
++
++    fn build_preview_with_ends(&mut self, solid: &Solid, resolved_edge_ends: &[(P3, [P3; 2])], stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+         #[cfg(feature = "testtime")]
+         let _phase = crate::testtime::span(crate::testtime::Phase::Mesh);
+         let mut repaired_hole = None;
+         let built = guarded(|| {
+             let mut graph = csg::Graph::new();
+-            let mut picks = BuildPicks::default();
++            let mut picks = BuildPicks { resolved_edge_ends: resolved_edge_ends.to_vec(), ..BuildPicks::default() };
+             let root = lower(&mut graph, solid, self, stop, &mut picks)?;
+             repaired_hole = picks.repaired_hole;
+             self.asked.extend(graph.nodes.iter().map(|node| node.key));
+@@ -355,7 +360,7 @@ impl MeshEngine {
+         };
+         timed_out |= deadline.expired();
+         let result = match final_build {
+-            Ok(None) if command => match self.build_preview(&prepared, stop) {
++            Ok(None) if command => match self.build_preview_with_ends(&prepared, &bindings.resolved_edge_ends, stop) {
+                 Ok(mesh) => mesh,
+                 Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) || stop() => return Err(e),
+                 // What the triangles cannot build, the kernel may.
+@@ -366,7 +371,7 @@ impl MeshEngine {
+                 },
+             },
+             Ok(Some(mesh)) => mesh,
+-            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty()).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { approximation::finish_error(e, reason.as_ref()) })?,
++            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty()).map_or_else(|| self.build_preview_with_ends(&prepared, &bindings.resolved_edge_ends, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { approximation::finish_error(e, reason.as_ref()) })?,
+             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
+             Err(e) => return Err(e),
+         };
+@@ -797,7 +802,7 @@ fn lower(
+             }
+             let source = lower(graph, body, engine, stop, picks)?;
+             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+-            let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
++            let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, &picks.resolved_edge_ends, stop)?;
+             let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
+             crate::finish::check_blend_body(&result, &blend.chains, *size, round)?;
+             for step in &blend.steps {

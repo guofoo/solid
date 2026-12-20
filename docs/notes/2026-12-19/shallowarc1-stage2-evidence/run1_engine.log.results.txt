@@ -1,0 +1,98 @@
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+test result: ok. 150 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.90s
+     Running tests/absent_original_instance.rs (target/release/build/solid-engine/28ef0ea2cd807f44/out/absent_original_instance-28ef0ea2cd807f44)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+     Running tests/attached_plane.rs (target/release/build/solid-engine/d9925b7fbfc06ed2/out/attached_plane-d9925b7fbfc06ed2)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/boolean_bounds.rs (target/release/build/solid-engine/60c93b90a5b93aad/out/boolean_bounds-60c93b90a5b93aad)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/by_hand.rs (target/release/build/solid-engine/b7e0321d232404aa/out/by_hand-b7e0321d232404aa)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/copy_names.rs (target/release/build/solid-engine/33112b06167d0f9d/out/copy_names-33112b06167d0f9d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+     Running tests/crossing_bores.rs (target/release/build/solid-engine/21ebcc57a9b7dea3/out/crossing_bores-21ebcc57a9b7dea3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.44s
+     Running tests/digits.rs (target/release/build/solid-engine/b3b2f719ca156e1d/out/digits-b3b2f719ca156e1d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.10s
+     Running tests/dimensions.rs (target/release/build/solid-engine/dcd497f6e4ff3f54/out/dimensions-dcd497f6e4ff3f54)
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+     Running tests/edge_members.rs (target/release/build/solid-engine/f76ebb95bd20d9bb/out/edge_members-f76ebb95bd20d9bb)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/enclosure.rs (target/release/build/solid-engine/200d06c93fdb562c/out/enclosure-200d06c93fdb562c)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/exact.rs (target/release/build/solid-engine/b6861c037c600063/out/exact-b6861c037c600063)
+test failed_intersections_still_evict_their_cached_inputs ... ok
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.87s
+     Running tests/exact_limits.rs (target/release/build/solid-engine/aaee6a11fa7c1909/out/exact_limits-aaee6a11fa7c1909)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.70s
+     Running tests/exact_time.rs (target/release/build/solid-engine/2d7eeac1876e27d0/out/exact_time-2d7eeac1876e27d0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.23s
+     Running tests/facet_digits.rs (target/release/build/solid-engine/b57fc48943b48af2/out/facet_digits-b57fc48943b48af2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/facet_table.rs (target/release/build/solid-engine/fe96f3942e422592/out/facet_table-fe96f3942e422592)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 168.44s
+     Running tests/finish.rs (target/release/build/solid-engine/d22ec1f92f1faab8/out/finish-d22ec1f92f1faab8)
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.03s
+     Running tests/fitted_edges.rs (target/release/build/solid-engine/fd5329abd5dea846/out/fitted_edges-fd5329abd5dea846)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.59s
+     Running tests/fixed_places.rs (target/release/build/solid-engine/fe60f539f1e113a0/out/fixed_places-fe60f539f1e113a0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/flange_hole.rs (target/release/build/solid-engine/9371be062c75e5ff/out/flange_hole-9371be062c75e5ff)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+     Running tests/hole_coordinates.rs (target/release/build/solid-engine/4ba6d8163d334741/out/hole_coordinates-4ba6d8163d334741)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/hole_profiles.rs (target/release/build/solid-engine/b25134552eade74c/out/hole_profiles-b25134552eade74c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.49s
+     Running tests/loft_frames.rs (target/release/build/solid-engine/91abf604d060a06b/out/loft_frames-91abf604d060a06b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/loft_names.rs (target/release/build/solid-engine/390452be7b125467/out/loft_names-390452be7b125467)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/mass_properties.rs (target/release/build/solid-engine/c4fed5c9fa80ea50/out/mass_properties-c4fed5c9fa80ea50)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/mirrored_parts.rs (target/release/build/solid-engine/ba5bcc76fc31dcfe/out/mirrored_parts-ba5bcc76fc31dcfe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.09s
+     Running tests/names.rs (target/release/build/solid-engine/4c1643a5b8e45217/out/names-4c1643a5b8e45217)
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.98s
+     Running tests/owner_identity.rs (target/release/build/solid-engine/b69516332ff86f16/out/owner_identity-b69516332ff86f16)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/part_references.rs (target/release/build/solid-engine/be5476d2ba37f1a0/out/part_references-be5476d2ba37f1a0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/plane_frames.rs (target/release/build/solid-engine/4521847bd08b6116/out/plane_frames-4521847bd08b6116)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.21s
+     Running tests/repeat_seed.rs (target/release/build/solid-engine/914ad75052f383c0/out/repeat_seed-914ad75052f383c0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+     Running tests/rib.rs (target/release/build/solid-engine/2b09d3764038d636/out/rib-2b09d3764038d636)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+     Running tests/shallow_arc_shell.rs (target/release/build/solid-engine/7e9401297a7b8f3d/out/shallow_arc_shell-7e9401297a7b8f3d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.70s
+     Running tests/shell_offset.rs (target/release/build/solid-engine/1f5ee819b6abaf7e/out/shell_offset-1f5ee819b6abaf7e)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.75s
+     Running tests/shell_openings.rs (target/release/build/solid-engine/f82813d68f885196/out/shell_openings-f82813d68f885196)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/shell_round.rs (target/release/build/solid-engine/a8a5329f906d299f/out/shell_round-a8a5329f906d299f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.24s
+     Running tests/shellexact1.rs (target/release/build/solid-engine/b7f58800abff7446/out/shellexact1-b7f58800abff7446)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.96s
+     Running tests/sketch.rs (target/release/build/solid-engine/c62994ceef5d50fe/out/sketch-c62994ceef5d50fe)
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+     Running tests/sketch_more.rs (target/release/build/solid-engine/7047569be59c3251/out/sketch_more-7047569be59c3251)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/slit_chamfers.rs (target/release/build/solid-engine/20c483a58c58de02/out/slit_chamfers-20c483a58c58de02)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+     Running tests/solver_bits.rs (target/release/build/solid-engine/47d11a6a3171ac9b/out/solver_bits-47d11a6a3171ac9b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/step.rs (target/release/build/solid-engine/7035b4dadaaf9dfe/out/step-7035b4dadaaf9dfe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.68s
+     Running tests/step_import.rs (target/release/build/solid-engine/fe209676b9e8271d/out/step_import-fe209676b9e8271d)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.36s
+     Running tests/step_read_back.rs (target/release/build/solid-engine/f4d50bfb80d49181/out/step_read_back-f4d50bfb80d49181)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/sweep_loft_draft.rs (target/release/build/solid-engine/58c0fd8698cd1f73/out/sweep_loft_draft-58c0fd8698cd1f73)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+     Running tests/tangent_at.rs (target/release/build/solid-engine/5276bc7f7ee168d1/out/tangent_at-5276bc7f7ee168d1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/touching_tools.rs (target/release/build/solid-engine/497ea346be6d18b1/out/touching_tools-497ea346be6d18b1)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/turned_extrusions.rs (target/release/build/solid-engine/e1b05cc787b6c083/out/turned_extrusions-e1b05cc787b6c083)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

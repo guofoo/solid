@@ -1,0 +1,90 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.02s
+     Running tests/shallow_arc_shell.rs (target/release/build/solid-engine/7e9401297a7b8f3d/out/shallow_arc_shell-7e9401297a7b8f3d)
+
+running 2 tests
+test shallow_arc_replay_cells_build_exact_to_the_hand_figure ... FAILED
+test shallow_arc_shell_table_over_chords_and_bows_is_exact_to_hand_figure ... FAILED
+
+failures:
+
+---- shallow_arc_replay_cells_build_exact_to_the_hand_figure stdout ----
+
+thread 'shallow_arc_replay_cells_build_exact_to_the_hand_figure' (314624250) panicked at crates/engine/tests/shallow_arc_shell.rs:148:5:
+1-open shallow-arc shell must be exact, got fallback: Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- shallow_arc_shell_table_over_chords_and_bows_is_exact_to_hand_figure stdout ----
+
+thread 'shallow_arc_shell_table_over_chords_and_bows_is_exact_to_hand_figure' (314624251) panicked at crates/engine/tests/shallow_arc_shell.rs:281:5:
+failures:
+w=5 s=1e-5 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-5 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-5 out open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-5 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-5 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-5 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-4 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-4 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-4 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-4 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-4 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-3 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=5 s=1e-3 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face")
+w=20 s=1e-5 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-5 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-5 out open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-5 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-5 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-5 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-4 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-4 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-4 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-4 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-4 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-3 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-3 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-3 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-3 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=20 s=1e-3 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 1 mm on every shell face")
+w=40 s=1e-5 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-5 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-5 out open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-5 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-5 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-5 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-4 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-4 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-4 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-4 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-3 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-3 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-3 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-3 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=40 s=1e-3 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+w=200 s=1e-4 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-4 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-4 out open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-4 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-4 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-4 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-3 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-3 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-3 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-3 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-3 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-2 out open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-2 out open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-2 in open=1: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-2 in open=2: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+w=200 s=1e-2 in open=3: expected exact, got Some("the exact kernel could not verify a normal offset of 5 mm on every shell face")
+
+
+failures:
+    shallow_arc_replay_cells_build_exact_to_the_hand_figure
+    shallow_arc_shell_table_over_chords_and_bows_is_exact_to_hand_figure
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.39s
+
+error: test failed, to rerun pass `-p solid-engine --test shallow_arc_shell`

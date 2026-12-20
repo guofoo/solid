@@ -1,0 +1,471 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 985d665c..d69a811a 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -175,6 +175,108 @@ fn ray_hits_segment(origin: P3, ray: P3, a: P3, b: P3) -> Option<f64> {
+     ((0.0..=1.0).contains(&along_segment) && along_ray > 1e-8).then_some(along_ray)
+ }
+ 
++// Circumcircle (center, radius, plane_normal) through three non-collinear points.
++fn circle_from_3(a: P3, b: P3, d: P3) -> Option<(P3, f64, P3)> {
++    let u1 = sub(b, a);
++    let w = sub(d, a);
++    let n = cross(u1, w);
++    let n2 = dot(n, n);
++    if n2 <= 1e-24 {
++        return None;
++    }
++    let l1_sq = dot(u1, u1);
++    let w_sq = dot(w, w);
++    let nxu1 = cross(n, u1);
++    let wxn = cross(w, n);
++    let inv = 0.5 / n2;
++    let center = std::array::from_fn(|k| a[k] + (w_sq * nxu1[k] + l1_sq * wxn[k]) * inv);
++    let r = sub(center, a);
++    let radius = dot(r, r).sqrt();
++    let normal = unit(n)?;
++    (radius.is_finite() && radius > 1e-6).then_some((center, radius, normal))
++}
++
++// Identify verified circular arcs along a Curve chain and assign (center, radius) to each segment on an arc.
++fn curve_arcs(c: &cad::EdgeChain, seg_list: &[(P3, P3)]) -> Vec<Option<(P3, f64)>> {
++    let n = seg_list.len();
++    let mut out = vec![None; n];
++    if n < 3 {
++        return out;
++    }
++    // Thin out micro-chords (< 1e-3 mm) created by boolean splits while keeping mapping back to segment indices.
++    let mut verts: Vec<(P3, usize)> = Vec::with_capacity(n + 1);
++    verts.push((seg_list[0].0, 0));
++    for (idx, &(_, end)) in seg_list.iter().enumerate() {
++        let prev = verts.last().unwrap().0;
++        let d = sub(end, prev);
++        if dot(d, d) >= 1e-6 || (!c.closed && idx + 1 == n) {
++            verts.push((end, idx + 1));
++        }
++    }
++    let m = verts.len();
++    if m < 4 {
++        return out;
++    }
++    let mut i = 0;
++    while i + 2 < m {
++        let a = verts[i].0;
++        let b = verts[i + 1].0;
++        let d = verts[i + 2].0;
++        let Some(e1) = unit(sub(b, a)) else { i += 1; continue };
++        let Some(e2) = unit(sub(d, b)) else { i += 1; continue };
++        let turn = dot(e1, e2).clamp(-1., 1.).acos();
++        if !(0.005..0.65).contains(&turn) {
++            i += 1;
++            continue;
++        }
++        let Some((c0, r0, n0)) = circle_from_3(a, b, d) else { i += 1; continue };
++        let tol = (2e-3 * r0).max(1e-4);
++        let mut end_v = i + 2;
++        while end_v + 1 < m {
++            let p = verts[end_v + 1].0;
++            let rel = sub(p, c0);
++            let plane_err = dot(rel, n0).abs();
++            let rad_err = (dot(rel, rel).sqrt() - r0).abs();
++            if plane_err <= tol && rad_err <= tol {
++                end_v += 1;
++            } else {
++                break;
++            }
++        }
++        if end_v >= i + 3 {
++            // Re-fit using start, middle, and end of the run for maximum precision.
++            let mid_v = (i + end_v) / 2;
++            if let Some((center, radius, normal)) = circle_from_3(verts[i].0, verts[mid_v].0, verts[end_v].0) {
++                let rtol = (2e-3 * radius).max(1e-4);
++                let fits = (i..=end_v).all(|k| {
++                    let rel = sub(verts[k].0, center);
++                    dot(rel, normal).abs() <= rtol && (dot(rel, rel).sqrt() - radius).abs() <= rtol
++                });
++                let v0 = unit(sub(verts[i].0, center));
++                let v1 = unit(sub(verts[mid_v].0, center));
++                let v2 = unit(sub(verts[end_v].0, center));
++                let sweep = match (v0, v1, v2) {
++                    (Some(u0), Some(u1), Some(u2)) => {
++                        dot(u0, u1).clamp(-1., 1.).acos() + dot(u1, u2).clamp(-1., 1.).acos()
++                    }
++                    _ => 0.,
++                };
++                if fits && sweep >= 0.15 {
++                    let s_lo = verts[i].1;
++                    let s_hi = verts[end_v].1.min(n);
++                    for slot in &mut out[s_lo..s_hi] {
++                        *slot = Some((center, radius));
++                    }
++                    i = end_v;
++                    continue;
++                }
++            }
++        }
++        i += 1;
++    }
++    out
++}
++
+ // Distance across the adjoining face to the next sharp boundary. Both rays
+ // start inside a segment so that incident edges at its ends do not interfere.
+ fn fit(
+@@ -187,19 +289,37 @@ fn fit(
+ ) -> Result<(), BuildError> {
+     let c = &chains[i];
+     let setback = if round { size * (0.5 * c.bend_deg.to_radians()).tan() } else { size };
+-    for ((start, end), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
++    let seg_list: Vec<(P3, P3)> = segments(c).collect();
++    let arcs = if matches!(c.shape, cad::EdgeShape::Curve) {
++        curve_arcs(c, &seg_list)
++    } else {
++        vec![]
++    };
++    for (seg_idx, (&(start, end), &(n1, n2))) in seg_list.iter().zip(&c.segment_normals).enumerate() {
+         if stop() {
+             return Err(BuildError::new("Build cancelled."));
+         }
+         let Some(e) = unit(sub(end, start)) else { continue };
+         let mid = std::array::from_fn(|k| (start[k] + end[k]) * 0.5);
+         for ray in [cross([n1.x, n1.y, n1.z], e), cross(e, [n2.x, n2.y, n2.z])] {
+-            if let cad::EdgeShape::Circle { center, radius, .. } = &c.shape {
+-                let inward = sub([center.x, center.y, center.z], mid);
+-                // The fitted circle and the computed setback can round in opposite directions.
+-                if dot(inward, ray) > 0.99 * radius && setback >= radius * (1. - 1e-9) {
+-                    return Err(crate::finish_refusal::refusal(round, size, None, None));
++            match &c.shape {
++                cad::EdgeShape::Circle { center, radius, .. } => {
++                    let inward = sub([center.x, center.y, center.z], mid);
++                    // The fitted circle and the computed setback can round in opposite directions.
++                    if dot(inward, ray) > 0.99 * radius && setback >= radius * (1. - 1e-9) {
++                        return Err(crate::finish_refusal::refusal(round, size, None, None));
++                    }
++                }
++                cad::EdgeShape::Curve => {
++                    if let Some((center, radius)) = arcs[seg_idx] {
++                        let inward = sub(center, mid);
++                        let inward_len = dot(inward, inward).sqrt();
++                        if inward_len > 0. && dot(inward, ray) > 0.99 * inward_len && setback >= radius * (1. - 1e-9) {
++                            return Err(crate::finish_refusal::refusal(round, size, None, None));
++                        }
++                    }
+                 }
++                cad::EdgeShape::Line { .. } => {}
+             }
+             for (j, other) in chains.iter().enumerate().filter(|(j, _)| *j != i) {
+                 for (a, b) in segments(other) {
+@@ -284,6 +404,189 @@ fn surface_bounds(mesh: &TriMesh) -> (P3, P3) {
+     (lo, hi)
+ }
+ 
++pub(super) struct BlendStep {
++    pub(super) mode: BoolMode,
++    pub(super) stock: NodeId,
++    pub(super) tools: Vec<NodeId>,
++    pub(super) result: NodeId,
++}
++
++pub(super) struct Blend {
++    pub(super) node: NodeId,
++    pub(super) uncertain: bool,
++    pub(super) steps: Vec<BlendStep>,
++    pub(super) chains: Vec<cad::EdgeChain>,
++}
++
++pub(super) fn mesh_finish_error(message: String) -> BuildError {
++    BuildError {
++        kind: crate::BuildErrorKind::MeshFinish,
++        ..BuildError::new(message)
++    }
++}
++
++fn point_triangle_dist2(p: P3, a: P3, b: P3, c: P3) -> f64 {
++    let ab = sub(b, a);
++    let ac = sub(c, a);
++    let ap = sub(p, a);
++    let d1 = dot(ab, ap);
++    let d2 = dot(ac, ap);
++    if d1 <= 0. && d2 <= 0. {
++        return dot(ap, ap);
++    }
++    let bp = sub(p, b);
++    let d3 = dot(ab, bp);
++    let d4 = dot(ac, bp);
++    if d3 >= 0. && d4 <= d3 {
++        return dot(bp, bp);
++    }
++    let vc = d1 * d4 - d3 * d2;
++    if vc <= 0. && d1 >= 0. && d3 <= 0. {
++        let v = d1 / (d1 - d3);
++        let d = sub(p, [a[0] + v * ab[0], a[1] + v * ab[1], a[2] + v * ab[2]]);
++        return dot(d, d);
++    }
++    let cp = sub(p, c);
++    let d5 = dot(ab, cp);
++    let d6 = dot(ac, cp);
++    if d6 >= 0. && d5 <= d6 {
++        return dot(cp, cp);
++    }
++    let vb = d5 * d2 - d1 * d6;
++    if vb <= 0. && d2 >= 0. && d6 <= 0. {
++        let w = d2 / (d2 - d6);
++        let d = sub(p, [a[0] + w * ac[0], a[1] + w * ac[1], a[2] + w * ac[2]]);
++        return dot(d, d);
++    }
++    let va = d3 * d6 - d5 * d4;
++    if va <= 0. && (d4 - d3) >= 0. && (d5 - d6) >= 0. {
++        let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
++        let d = sub(
++            p,
++            [b[0] + w * (c[0] - b[0]), b[1] + w * (c[1] - b[1]), b[2] + w * (c[2] - b[2])],
++        );
++        return dot(d, d);
++    }
++    let denom = 1. / (va + vb + vc);
++    let v = vb * denom;
++    let w = vc * denom;
++    let q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
++    let d = sub(p, q);
++    dot(d, d)
++}
++
++fn mesh_distance_below(mesh: &TriMesh, p: P3, limit: f64) -> bool {
++    let limit2 = limit * limit;
++    for t in &mesh.triangles {
++        let [a, b, c] = t.map(|i| {
++            let v = mesh.vertices[i as usize];
++            [v.x, v.y, v.z]
++        });
++        let mut outside = false;
++        for k in 0..3 {
++            let lo = a[k].min(b[k]).min(c[k]);
++            let hi = a[k].max(b[k]).max(c[k]);
++            if p[k] < lo - limit || p[k] > hi + limit {
++                outside = true;
++                break;
++            }
++        }
++        if outside {
++            continue;
++        }
++        if point_triangle_dist2(p, a, b, c) < limit2 {
++            return true;
++        }
++    }
++    false
++}
++
++fn chain_still_on_mesh(mesh: &TriMesh, c: &cad::EdgeChain, size: f64, round: bool) -> bool {
++    let mut segs = Vec::with_capacity(c.segment_normals.len());
++    let mut total = 0.;
++    for ((a, b), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
++        let d = sub(b, a);
++        let len = dot(d, d).sqrt();
++        if len <= 1e-12 {
++            continue;
++        }
++        let mid = [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.5 * (a[2] + b[2])];
++        let s_mid = total + 0.5 * len;
++        total += len;
++        segs.push((mid, s_mid, n1, n2));
++    }
++    if segs.is_empty() {
++        return false;
++    }
++    let setback = if round { size * (0.5 * c.bend_deg.to_radians()).tan() } else { size };
++    let interior: Vec<_> = if c.closed {
++        segs.iter().collect()
++    } else {
++        let margin = (0.5 * setback).min(0.25 * total);
++        let kept: Vec<_> = segs
++            .iter()
++            .filter(|(_, s, _, _)| *s >= margin && *s <= total - margin)
++            .collect();
++        if kept.is_empty() {
++            let target = 0.5 * total;
++            let best = segs
++                .iter()
++                .min_by(|a, b| (a.1 - target).abs().total_cmp(&(b.1 - target).abs()))
++                .unwrap();
++            vec![best]
++        } else {
++            kept
++        }
++    };
++    let n = interior.len();
++    let sample_count = n.min(16);
++    for k in 0..sample_count {
++        let idx = if sample_count == 1 {
++            0
++        } else {
++            k * (n - 1) / (sample_count - 1)
++        };
++        let &(mid, _, n1, n2) = interior[idx];
++        let local_bend = n1.dot(n2).clamp(-1., 1.).acos();
++        let bend = if local_bend > 1e-4 { local_bend } else { c.bend_deg.to_radians() };
++        let half = 0.5 * bend;
++        let expected = if round {
++            size * (1. / half.cos().max(1e-6) - 1.)
++        } else {
++            size * half.sin()
++        };
++        let thresh = (0.05 * expected).clamp(1e-5, 1e-2);
++        if mesh_distance_below(mesh, mid, thresh) {
++            return true;
++        }
++    }
++    false
++}
++
++/// Check (A): a triangle finish is shown only if the result is a closed manifold body
++/// and each picked chain is no longer sitting unchanged on it.
++pub(super) fn check_blend_body(
++    result: &TriMesh,
++    chains: &[cad::EdgeChain],
++    size: f64,
++    round: bool,
++) -> Result<(), BuildError> {
++    let tool = if round { "fillet" } else { "chamfer" };
++    if !crate::shell::closed(result) {
++        return Err(mesh_finish_error(format!(
++            "The {size} mm {tool} could not be closed as a solid body."
++        )));
++    }
++    for c in chains {
++        if chain_still_on_mesh(result, c, size, round) {
++            return Err(mesh_finish_error(format!(
++                "The {size} mm {tool} did not change one of the selected edges."
++            )));
++        }
++    }
++    Ok(())
++}
++
+ pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, round: bool) -> Result<P3, BuildError> {
+     let (lo, hi) = surface_bounds(source);
+     let (new_lo, new_hi) = surface_bounds(result);
+@@ -308,7 +611,7 @@ pub(super) fn blend(
+     size: f64,
+     round: bool,
+     stop: &dyn Fn() -> bool,
+-) -> Result<(NodeId, bool), BuildError> {
++) -> Result<Blend, BuildError> {
+     let what = if round { "fillet" } else { "chamfer" };
+     let bb = mesh.bounding_box();
+     let diagonal = (bb.max - bb.min).length();
+@@ -351,12 +654,13 @@ pub(super) fn blend(
+             return Err(BuildError::new("Build cancelled."));
+         }
+         if let Some(body) = rounded_box(g, mesh, &chains[0], size)? {
+-            return Ok((body, false));
++            return Ok(Blend { node: body, uncertain: false, steps: Vec::new(), chains });
+         }
+     }
+     let tol = crate::sketch::tolerance();
+     let mut cuts = Vec::new();
+     let mut fills = Vec::new();
++    let mut chosen_chains = Vec::new();
+     for (i, c) in chains.iter().enumerate().filter(|(i, _)| chosen[*i]) {
+         if stop() {
+             return Err(BuildError::new("Build cancelled."));
+@@ -379,8 +683,10 @@ pub(super) fn blend(
+         } else {
+             cuts.push(node);
+         }
++        chosen_chains.push(c.clone());
+     }
+     let mut body = source;
++    let mut steps = Vec::new();
+     for (mode, tools) in [(BoolMode::Difference, cuts), (BoolMode::Union, fills)] {
+         if let Some((&a, rest)) = tools.split_first() {
+             let tool = if rest.is_empty() {
+@@ -388,14 +694,16 @@ pub(super) fn blend(
+             } else {
+                 push(g, Op::Boolean { mode: BoolMode::Union, a, b: rest.to_vec() })?
+             };
+-            body = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
++            let next = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
++            steps.push(BlendStep { mode, stock: body, tools, result: next });
++            body = next;
+         }
+     }
+     let parallel_box = round && matches!(g.node(source).op, Op::Box { radius: 0., .. }) && {
+         let mut axes = chains.iter().zip(&chosen).filter(|(_, yes)| **yes).map(|(c, _)| c.n1.cross(c.n2));
+         axes.next().is_some_and(|axis| axes.all(|other| axis.dot(other).abs() > 1. - 1e-10))
+     };
+-    Ok((body, !parallel_box))
++    Ok(Blend { node: body, uncertain: !parallel_box, steps, chains: chosen_chains })
+ }
+ 
+ // The platform deliberately enlarges its arc to intersect the faces at an
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 6ac99fbe..0747de03 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -797,11 +797,35 @@ fn lower(
+             }
+             let source = lower(graph, body, engine, stop, picks)?;
+             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+-            let (node, uncertain) = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+-            let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
++            let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
++            let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
++            crate::finish::check_blend_body(&result, &blend.chains, *size, round)?;
++            for step in &blend.steps {
++                let mut tool_vols = Vec::with_capacity(step.tools.len());
++                for &t in &step.tools {
++                    let tm = engine.evaluator.mesh(graph, t, Some(stop)).map_err(|e| build_error(graph, e))?;
++                    let v = makepad_csg_mesh::volume::mesh_volume(&tm);
++                    if !v.is_finite() || v <= 0. {
++                        let tool = if round { "fillet" } else { "chamfer" };
++                        return Err(crate::finish::mesh_finish_error(format!(
++                            "The {size} mm {tool} cutter did not form a valid solid."
++                        )));
++                    }
++                    tool_vols.push(v);
++                }
++                let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
++                let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
++                crate::mesh_boolean::check_volume(
++                    step.mode,
++                    makepad_csg_mesh::volume::mesh_volume(&stock_m),
++                    &tool_vols,
++                    makepad_csg_mesh::volume::mesh_volume(&res_m),
++                )
++                .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
++            }
+             let change = crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
+-            if uncertain { picks.spread.blend(&mesh, &result, change); }
+-            return Ok(node);
++            if blend.uncertain { picks.spread.blend(&mesh, &result, change); }
++            return Ok(blend.node);
+         }
+         Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {
+             positive("hole diameter", *diameter)?;
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index c6ad1055..d32bb642 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -465,7 +465,7 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]
+ }
+ 
+ mod closure;
+-use closure::closed;
++pub(crate) use closure::closed;
+ 
+ /// Compare in a local frame so translating a thin shell does not change the result.
+ pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+diff --git a/crates/engine/src/shell/closure.rs b/crates/engine/src/shell/closure.rs
+index 6a4856ad..a8500e5c 100644
+--- a/crates/engine/src/shell/closure.rs
++++ b/crates/engine/src/shell/closure.rs
+@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
+ // Vertex indices in the original mesh and the incident triangle.
+ type Edge = (usize, usize, usize);
+ 
+-pub(super) fn closed(mesh: &TriMesh) -> bool {
++pub(crate) fn closed(mesh: &TriMesh) -> bool {
+     if mesh.triangles.is_empty() {
+         return false;
+     }

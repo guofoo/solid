@@ -1,0 +1,44 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-timeoutmask1/t4/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.79s
+     Running unittests src/lib.rs (target/release/build/solid-engine/a491b89d8b708404/out/solid_engine-a491b89d8b708404)
+
+running 1 test
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... FAILED
+
+failures:
+
+---- mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts stdout ----
+
+thread 'mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts' (316864587) panicked at crates/engine/src/mesh_engine.rs:1963:13:
+child test did not run mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts alone and pass (exit status: 101):
+
+running 1 test
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... FAILED
+
+failures:
+
+---- mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts stdout ----
+
+thread 'mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts' (316864589) panicked at crates/engine/src/mesh_engine.rs:2025:17:
+assertion `left == right` failed: fillet3 (first): volume_integrals must match single pass (late=2, in_time=1)
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.05s
+
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

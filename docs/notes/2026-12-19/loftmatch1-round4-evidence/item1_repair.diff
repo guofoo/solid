@@ -1,0 +1,60 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index d4970a25..d26d48d2 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -409,7 +409,9 @@ pub(super) fn blend(
+ 
+ // The platform deliberately enlarges its arc to intersect the faces at an
+ // angle. On a straight edge we can extrude the tangent circular section
+-// directly, passing an end only when its plane bounds the entire stock.
++// directly, passing an end only where the stock ends there: its plane square
++// to the edge bounds the entire stock, or a flat face of the stock through
++// the end does (an edge that leans to its end face, N-499).
+ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
+     let a = c.points[0];
+     let b = *c.points.last().unwrap();
+@@ -453,6 +455,19 @@ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad:
+             if (p - b).dot(axis) > 1e-9 { after = 0.; }
+             if before == 0. && after == 0. { break; }
+         }
++        // Where the stock lies beyond that square plane, the edge can still end
++        // on a flat face of the stock that bounds it whole (a Loft's leaning
++        // side meeting its end): the tool then passes that face's plane over its
++        // whole section, by the least overrun that clears it and the same 0.02.
++        // A square stop there left a wedge under the end face (1/120 mm3 for a
++        // 0.5 Chamfer on the sqrt(725) side edge of a 40 x 20 to 20 x 20 Loft).
++        // Where no such face exists the end stays square, for the boss above.
++        if before == 0. {
++            before = end_overrun(mesh, a, axis * -1., &points).unwrap_or(0.);
++        }
++        if after == 0. {
++            after = end_overrun(mesh, b, axis, &points).unwrap_or(0.);
++        }
+     }
+     let mut tool = cad::extrude(&[region], a.distance(b) + (before + after), 0., false)?;
+     tool.clear_normals();
+@@ -461,3 +476,24 @@ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad:
+     }
+     Ok(tool)
+ }
++
++/// How far past `end`, along `out` (the edge's direction out of the stock there), a tool of the
++/// section `section` (offsets square to the edge) must run to pass a flat face of the stock through
++/// `end` that bounds the whole stock, with 0.02 beyond: the least of these over such faces. None
++/// where no face through `end` bounds the stock (the edge ends inside it).
++fn end_overrun(mesh: &TriMesh, end: makepad_csg_math::Vec3d, out: makepad_csg_math::Vec3d, section: &[makepad_csg_math::Vec3d]) -> Option<f64> {
++    let at_end = |k: u32| (mesh.vertices[k as usize] - end).length() <= 1e-9 * (1. + end.length());
++    let mut least: Option<f64> = None;
++    for (i, tri) in mesh.triangles.iter().enumerate() {
++        if !tri.iter().any(|&k| at_end(k)) { continue; }
++        let n = mesh.triangle_normal(i);
++        if !(n.is_finite() && n.length_sq() > 0.9) { continue; }
++        let across = n.dot(out);
++        if across <= 1e-9 { continue; }
++        if mesh.triangles.iter().flatten().any(|&k| (mesh.vertices[k as usize] - end).dot(n) > 1e-9) { continue; }
++        let clear = section.iter().map(|&q| -n.dot(q) / across).fold(0., f64::max);
++        let overrun = clear + 0.02;
++        least = Some(least.map_or(overrun, |l: f64| l.min(overrun)));
++    }
++    least
++}

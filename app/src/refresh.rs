@@ -245,7 +245,11 @@ impl App {
         edit.row = row;
         edit.refused_hidden_row = refused;
         edit.visit = visit;
+        // N-357, law 5: what a click elsewhere took from a dimension's ask, at the head of the
+        // click's own answer.
+        edit.earlier.extend(self.ask_said.take().map(|said| said.words));
         let rows = self.s.marked_rows();
+        edit.stock = self.s.selected_stock(holds, &rows);
         edit.health = self.s.health_pieces(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);
         self.edit_status = Some(edit);
@@ -379,7 +383,9 @@ impl App {
             return;
         };
         let health = self.s.health_pieces(&rows, edit.holds);
-        let mut changed = health != edit.health;
+        let stock = self.s.selected_stock(edit.holds, &rows);
+        let mut changed = health != edit.health || stock != edit.stock;
+        edit.stock = stock;
         edit.health = health;
         changed |= notices != edit.notices;
         edit.notices = notices;
@@ -419,6 +425,21 @@ impl App {
     }
 
     fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
+        // N-423. Leave the answer itself alone. Fit the note as the
+        // first part of the receipt so a narrow bar never loses it.
+        let prefixed;
+        let (text, pieces) = match self.wait_note() {
+            Some(wait) if self.waiting_for_ask() => (wait, None),
+            Some(note) => {
+                let pieces = pieces.map(|mut p| {
+                    p.receipt = join_status(&[note, &p.receipt]);
+                    p
+                });
+                prefixed = join_status(&[note, text]);
+                (prefixed.as_str(), pieces)
+            }
+            None => (text, pieces),
+        };
         #[cfg(test)]
         crate::tests::status::check(text);
         // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).

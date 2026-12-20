@@ -1,0 +1,281 @@
+diff --git a/crates/engine/src/digits.rs b/crates/engine/src/digits.rs
+index 2da10533..93c80056 100644
+--- a/crates/engine/src/digits.rs
++++ b/crates/engine/src/digits.rs
+@@ -104,6 +104,7 @@ pub(crate) struct Walls {
+ pub(crate) struct Facets {
+     pub(crate) sides: [FacetSide; 2],
+     pub(crate) walls: Walls,
++    pub(crate) dropped_arcs: f64,
+     pub(crate) area: f64,
+     pub(crate) area_size: f64,
+ }
+@@ -113,7 +114,7 @@ impl Facets {
+     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
+         let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
+         let w = -self.walls.offset;
+-        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread)
++        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread + self.dropped_arcs)
+     }
+ }
+ 
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 25dc72ca..e9aca655 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -40,6 +40,7 @@ struct BuildPicks {
+     /// copy) the pieces it went in as, one after another (mesh_boolean::touching_pieces).
+     combination: Option<(csg::NodeId, csg::NodeId, Vec<Vec<csg::NodeId>>)>,
+     hole_row: Option<crate::BuiltHoleRow>,
++    dropped_arc_volume: f64,
+ }
+ 
+ type PickKey = ([u64; 3], [u64; 3]);
+@@ -55,7 +56,7 @@ pub struct MeshEngine {
+     pub(crate) first_allowance: Duration,
+     evaluator: csg::Evaluator,
+     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
+-    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool), (Arc<Mesh>, u64)>,
++    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool, u64), (Arc<Mesh>, u64)>,
+     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
+     asked: HashSet<csg::Key>,
+     batch: u64,
+@@ -203,7 +204,7 @@ impl MeshEngine {
+             self.asked.extend(graph.nodes.iter().map(|node| node.key));
+             let row = picks.hole_row.filter(|_| solid.is_hole_row());
+             let has_copies = solid.has_feature_copies();
+-            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies);
++            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies, picks.dropped_arc_volume.to_bits());
+             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
+                 *asked = self.batch;
+                 return Ok(mesh.clone());
+@@ -218,6 +219,9 @@ impl MeshEngine {
+                 .map_err(|e| build_error(&graph, e))?;
+             if stop() { return Err(BuildError::cancelled()); }
+             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
++            if picks.dropped_arc_volume > 0.0 {
++                mesh.facets.get_or_insert_with(Default::default).dropped_arcs += picks.dropped_arc_volume;
++            }
+             mesh.hole_row = row;
+             if let (Some((mode, _)), Some((joined, base, tools))) = (solid.combination(), picks.combination) {
+                 let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
+@@ -741,7 +745,8 @@ fn lower(
+             if !height.is_finite() || *height == 0.0 {
+                 return Err(BuildError::new("The extrusion height must be a valid number other than zero."));
+             }
+-            let sketch = profile.sketch_cancellable(stop)?;
++            let (sketch, dropped_area) = profile.mesh_sketch_cancellable(stop)?;
++            picks.dropped_arc_volume += dropped_area * height.abs();
+             let draft = match solid {
+                 Solid::DraftedExtrude { draft, .. } => {
+                     crate::draft::validate(&sketch, *height, *draft, stop)?;
+@@ -770,7 +775,8 @@ fn lower(
+                 Solid::RevolveAbout { axis, .. } => *axis,
+                 _ => [[0., 0.], [0., 1.]],
+             };
+-            let (sketch, at, rotate, _) = profile.revolve_sketch(*plane, axis, stop)?;
++            let (sketch, at, rotate, dropped_vol) = profile.mesh_revolve_sketch(*plane, axis, *angle, stop)?;
++            picks.dropped_arc_volume += dropped_vol;
+             let source = push(graph, csg::Op::Revolve { sketch, angle: *angle })?;
+             if at == [0.; 3] && rotate == [0.; 3] {
+                 return Ok(source);
+@@ -892,14 +898,20 @@ fn lower(
+                 Plane3::Xz => (csg::MirrorPlane::Xz, [0., *offset, 0.]),
+                 Plane3::Xy => (csg::MirrorPlane::Xy, [0., 0., *offset]),
+             };
++            let before = picks.dropped_arc_volume;
+             let source = lower(graph, solid, engine, stop, picks)?;
++            if *keep {
++                picks.dropped_arc_volume += picks.dropped_arc_volume - before;
++            }
+             csg::Op::Mirror { source, plane, center, keep: *keep }
+         }
+         Solid::Pattern { solid, step, count } => {
+             step.check_grid(*count)?;
+             let limit = if matches!(step, crate::PatternStep::Grid { .. }) { 4096 } else { 200 };
+             if !(2..=limit).contains(count) { return Err(BuildError::new(format!("Pattern count must be from 2 to {limit}."))); }
++            let before = picks.dropped_arc_volume;
+             let source = lower(graph, solid, engine, stop, picks)?;
++            picks.dropped_arc_volume += (picks.dropped_arc_volume - before) * (*count as f64 - 1.0);
+             let mut copies = Vec::new();
+             for i in 1..*count {
+                 if stop() { return Err(BuildError::cancelled()); }
+diff --git a/crates/engine/src/sketch.rs b/crates/engine/src/sketch.rs
+index a8baa832..5c48e5d4 100644
+--- a/crates/engine/src/sketch.rs
++++ b/crates/engine/src/sketch.rs
+@@ -121,6 +121,41 @@ pub(crate) fn tolerance() -> cad::Tolerance {
+     cad::Tolerance { min_segments: 72, ..Default::default() }
+ }
+ 
++/// Chord count for an arc on the triangle route: as many chords as `tolerance().chord`
++/// needs without the per-circle `max_segments` cap, and 1 chord only when its bow is
++/// within `tolerance().chord` (and `tolerance().segments` also gives 1).
++pub(crate) fn arc_mesh_steps(radius: f64, sweep: f64) -> usize {
++    let tol = tolerance();
++    let by_tol = tol.segments(radius, sweep);
++    let theta = sweep.abs();
++    let sag = 2.0 * radius * (theta * 0.25).sin().powi(2);
++    if sag <= tol.chord {
++        by_tol
++    } else {
++        let ratio = (tol.chord / (2.0 * radius)).clamp(0.0, 1.0);
++        let alpha_max = 4.0 * ratio.sqrt().asin();
++        let by_chord = if alpha_max > 0.0 {
++            (theta / alpha_max).ceil().max(2.0) as usize
++        } else {
++            2
++        };
++        by_tol.max(by_chord)
++    }
++}
++
++/// Unsigned area of the circular segment between an arc and its chord (mm²),
++/// evaluated without cancellation for shallow sweeps.
++pub(crate) fn arc_segment_area(radius: f64, sweep: f64) -> f64 {
++    let theta = sweep.abs();
++    let diff = if theta < 1e-3 {
++        let t2 = theta * theta;
++        theta * t2 / 6.0 * (1.0 - t2 / 20.0 * (1.0 - t2 / 42.0 * (1.0 - t2 / 72.0)))
++    } else {
++        theta - theta.sin()
++    };
++    0.5 * radius * radius * diff
++}
++
+ // The circle through three points, with a signed sweep from start to end.
+ // Work relative to the start to avoid squaring absolute sketch coordinates.
+ struct Arc {
+@@ -218,6 +253,56 @@ impl Outline {
+         }
+     }
+ 
++    /// Build a `cad::Shape` for the triangle route where arcs follow `tolerance().chord`
++    /// without the per-circle `max_segments` cap, returning the shape and the total
++    /// circular-segment area (mm²) dropped by arcs built as one chord.
++    pub(crate) fn mesh_shape(&self) -> Result<(cad::Shape, f64), BuildError> {
++        let Self::Path { start, segments } = self else {
++            return Ok((self.shape()?, 0.0));
++        };
++        if !self.finite() {
++            return Err(BuildError::new(INVALID_SKETCH_NUMBER));
++        }
++        let curved = segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
++        if !curved && !Self::has_three_corners(*start, segments) {
++            return Err(BuildError::new("A path needs at least three different corners"));
++        }
++        let tol = tolerance();
++        let mut segs = Vec::with_capacity(segments.len());
++        let mut from = *start;
++        let mut dropped_area = 0.0;
++        for s in segments {
++            match *s {
++                Segment::Line { to } => {
++                    segs.push(cad::Seg::Line(to));
++                    from = to;
++                }
++                Segment::Arc { through, to } => {
++                    if let Some(arc) = Arc::through(from, through, to) {
++                        let by_tol = tol.segments(arc.radius, arc.sweep);
++                        let steps = arc_mesh_steps(arc.radius, arc.sweep);
++                        if steps == 1 {
++                            dropped_area += arc_segment_area(arc.radius, arc.sweep);
++                            segs.push(cad::Seg::ArcThrough { through, to });
++                        } else if steps > by_tol {
++                            for k in 1..steps {
++                                let angle = arc.start + arc.sweep * (k as f64 / steps as f64);
++                                segs.push(cad::Seg::Line(arc.at(angle)));
++                            }
++                            segs.push(cad::Seg::Line(to));
++                        } else {
++                            segs.push(cad::Seg::ArcThrough { through, to });
++                        }
++                    } else {
++                        segs.push(cad::Seg::ArcThrough { through, to });
++                    }
++                    from = to;
++                }
++            }
++        }
++        Ok((cad::Shape::Path { start: *start, segs }, dropped_area))
++    }
++
+     fn contour(&self, allow_retrace: bool, stop: &dyn Fn() -> bool) -> Result<(cad::Shape, cad::Loop), BuildError> {
+         let shape = self.shape()?;
+         let points = shape_loop(&shape, &tolerance()).map_err(|reason| {
+@@ -593,6 +678,29 @@ impl Profile {
+         }
+         Ok(cad::Sketch::new(shapes))
+     }
++
++    pub(crate) fn mesh_sketch_cancellable(&self, stop: &dyn Fn() -> bool) -> Result<(cad::Sketch, f64), BuildError> {
++        if self.outlines.is_empty() {
++            return Err(BuildError::new("The sketch is empty"));
++        }
++        let simple = self.simple_outlines(stop)?;
++        let (issue, anchors) = simple.mesh_contacts(stop)?;
++        if let Some(issue) = issue { return Err(issue.error()); }
++        let mut shapes = Vec::with_capacity(simple.outlines.len());
++        let mut dropped_area = 0.0;
++        for (outline, anchors) in simple.outlines.iter().zip(&anchors) {
++            crate::mesh_engine::check_cancelled(stop)?;
++            if anchors.is_empty() {
++                outline.contour(false, stop)?;
++                let (shape, dropped) = outline.mesh_shape()?;
++                shapes.push(shape);
++                dropped_area += dropped;
++            } else {
++                shapes.push(outline.anchored_contour(anchors, false, stop)?.0);
++            }
++        }
++        Ok((cad::Sketch::new(shapes), dropped_area))
++    }
+ }
+ 
+ /// Material immediately below and above this profile. The matrix maps body mesh
+diff --git a/crates/engine/src/sketch/revolve.rs b/crates/engine/src/sketch/revolve.rs
+index 8089f986..e8061384 100644
+--- a/crates/engine/src/sketch/revolve.rs
++++ b/crates/engine/src/sketch/revolve.rs
+@@ -58,6 +58,41 @@ impl Profile {
+         Ok((cad::Sketch::new(shapes), at, rotate, radial))
+     }
+ 
++    pub(crate) fn mesh_revolve_sketch(&self, plane: Plane, axis: [P2; 2], angle: f64, stop: &dyn Fn() -> bool)
++        -> Result<(cad::Sketch, P3, P3, f64), BuildError>
++    {
++        let simple = self.simple_outlines(stop)?;
++        let (issue, anchors) = simple.mesh_contacts(stop)?;
++        if let Some(issue) = issue { return Err(issue.error()); }
++        let (radial, at, rotate) = simple.radial_geometry(plane, axis, Some(&anchors), stop)?;
++        let mut shapes = Vec::with_capacity(radial.outlines.len());
++        let mut dropped_vol = 0.0;
++        let rad = angle.to_radians();
++        for o in &radial.outlines {
++            crate::mesh_engine::check_cancelled(stop)?;
++            o.contour(false, stop)?;
++            let (shape, _) = o.mesh_shape()?;
++            shapes.push(shape);
++            if let Outline::Path { start, segments } = o {
++                let mut from = *start;
++                for s in segments {
++                    if let Segment::Arc { through, to } = *s {
++                        if let Some(arc) = super::Arc::through(from, through, to) {
++                            if super::arc_mesh_steps(arc.radius, arc.sweep) == 1 {
++                                let area = super::arc_segment_area(arc.radius, arc.sweep);
++                                let r_span = (0.5 * (from[0] + to[0])).abs().max(through[0].abs());
++                                dropped_vol += area * r_span * rad;
++                            }
++                        }
++                    }
++                    from = s.end();
++                }
++            }
++        }
++        if shapes.is_empty() { return Err(BuildError::new("The sketch is empty")); }
++        Ok((cad::Sketch::new(shapes), at, rotate, dropped_vol))
++    }
++
+     fn radial_geometry(&self, plane: Plane, [a, b]: [P2; 2], anchors: Option<&[Vec<Anchor>]>, stop: &dyn Fn() -> bool)
+         -> Result<(Profile, P3, P3), BuildError>
+     {

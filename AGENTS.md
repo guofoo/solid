@@ -17,22 +17,51 @@ Set by the owner on 2026-11-30.
   does not do routine development or routine testing. It keeps the work going without waiting
   for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
   Only a critical decision waits for the owner (decision N-045).
-- **Eight workers at once, of three kinds** (owner, 2026-12-18, decision N-438: "use this
-  ratio for the subagent/workers - 2 opus 5.5, 3 codex astra 6.3 and 3 agy neon models"):
-  at most **two Claude subagents on Opus 5.5**, **three Codex agents on `gpt-6.3-astra`**
-  and **three agy agents on Gemini Neon**, engineers, reviewers and by-hand testers
-  together. The architect reads the three numbers as places at once, eight in all; that
-  replaces the five of N-096 (owner, 2026-12-03) and N-404's "every worker is a Codex
-  agent". A whole run the architect starts (a trial merge's tests and demos, a release
+- **Workers of three kinds in the ratio 2 : 4 : 4, as many as the machines' load allows**
+  (owner, 2026-12-19, decisions N-566 and N-568: "update subagent counts ratio: 2 opus
+  5.5, 4 codex astra 6.3, and 4 agy neon"; "it's not 10 workers - it is the 'ratio'.
+  total number of workers will depend on the loads of the machines (as previously too
+  many workers caused problems rather than helped) and may be less (or more) than 10").
+  Of the workers running, engineers, reviewers and by-hand testers together, a fifth are
+  **Claude subagents on Opus 5.5**, two fifths **Codex agents on `gpt-6.3-astra`** and
+  two fifths **agy agents on Gemini Neon**; the next start goes to the kind furthest
+  under its share that has work waiting. **The total is not a number.** The architect
+  reads this machine's five-minute and fifteen-minute load averages before every start,
+  and not sooner than five minutes after the last one, so that the average has that start
+  in it (decision N-576: three starts in eleven minutes each read under 18 and put the
+  load at 35): a worker is started only while both are under the number of cores (18).
+  The fifteen-minute average is asked because workers' whole runs come at the end of
+  their rounds and coincide (decision N-580: five starts in fifty minutes, each on a
+  five-minute reading under 18, and nine workers' last runs put the load at 29). A
+  worker reaches its first build or test run ten to twenty minutes after its start and
+  is then about six on the load: at a reading, six is added to both averages for every
+  worker started and not yet seen in a run (decision N-586: three starts in fifteen
+  minutes, five minutes apart and each on a reading under 18, and the load was 33 twelve
+  minutes after the last). A run of the app's
+  test binary is about nine on the load and a run of the model's about four: no start
+  is made that would put a third run of the app's tests on the machine, the architect's
+  own and the demos counted, and a worker whose first step is one waits for a place
+  (decision N-590: two starts six minutes apart, each on a reading under 18 with the
+  first already in a run, and the load was 31 five minutes after the second, with three
+  runs of the app's tests and the demos at once). Above
+  one and a half times the cores (27) on the five-minute average
+  nothing is started, and a worker that has only just begun and is furthest from a merge
+  is paused, to go on later in its own session; its branch's head is read first, since
+  a worker that has committed is in its last runs and is not the one to pause. A devhub node's load is its queue: a
+  whole run is queued for a batch or a change under `vendor/`, not for every branch.
+  That replaces the counts of N-438 (owner, 2026-12-18) and N-096 (owner, 2026-12-03)
+  and N-404's "every worker is a Codex agent". A whole run the architect starts (a trial merge's tests and demos, a release
   check) is no agent and still takes a share of the machine. What is waiting waits for a
-  place of its kind; nothing running is stopped to make one. The main session stays the
-  architect.
+  start of its kind; nothing running is stopped to make room for it. The main session
+  stays the architect.
 - **Each worker's share of the machine is four threads** (decision N-195, 2026-12-12): every
   cargo command a worker runs, the demo and volume scripts included, has
   `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` in its environment. The cap counts
   workers, and a test binary starts as many threads as the machine has cores: three
   whole runs of the app's crate at once put the load at 75 on 18 cores and made each
-  take hours. A release check, which runs alone, uses the whole machine and sets neither.
+  take hours. A program a worker writes to measure something keeps to four threads as
+  well (decision N-568: two such programs ran 17 and 25). A release check, which runs
+  alone, uses the whole machine and sets neither.
 - **How a Codex agent is run** (decisions N-037, N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
   2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,

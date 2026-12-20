@@ -35,6 +35,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 #[derive(Default)]
 struct BuildPicks {
     tangent: crate::sweep::TangentError,
+    spread: crate::finish_spread::FinishSpread,
     repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
     /// The last cut or join as built: its result, its stock, and for each tool (one per
@@ -56,7 +57,7 @@ pub struct MeshEngine {
     pub(crate) first_allowance: Duration,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool, [u64; 3]), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool, [u64; 5], [u64; 3]), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
@@ -206,8 +207,8 @@ impl MeshEngine {
             let has_copies = solid.has_feature_copies();
             // Identical triangles can come from drawn lines or from tangent legs.
             let tangent = picks.tangent;
-            let spread = [tangent.volume, tangent.area, tangent.centre].map(f64::to_bits);
-            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies, spread);
+            let tangent_key = [tangent.volume, tangent.area, tangent.centre].map(f64::to_bits);
+            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies, picks.spread.key(), tangent_key);
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -225,6 +226,7 @@ impl MeshEngine {
             mesh.hole_row = row;
             if let Some(facets) = &mut mesh.facets {
                 facets.tangent = tangent;
+                facets.finish = picks.spread;
             }
             if let (Some((mode, _)), Some((joined, base, tools))) = (solid.combination(), picks.combination) {
                 let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
@@ -789,7 +791,9 @@ fn lower(
                 finite(&format!("position {axis}"), *at)?;
                 finite(&format!("rotation about {axis}"), *turn)?;
             }
+            let before = picks.spread;
             let source = lower(graph, solid, engine, stop, picks)?;
+            picks.spread.turn(before, *rotation, false);
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
         }
         Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
@@ -800,9 +804,10 @@ fn lower(
             }
             let source = lower(graph, body, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let node = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+            let (node, uncertain) = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
             let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
-            crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
+            let change = crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
+            if uncertain { picks.spread.blend(&mesh, &result, change); }
             return Ok(node);
         }
         Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {
@@ -890,6 +895,17 @@ fn lower(
                 engine.shells.insert(key, (mesh.clone(), engine.batch));
                 mesh
             };
+            // A sampled cavity may have a straight lip through an opening
+            // on a taper. Allow a band one wall wide round the opening,
+            // in addition to the wall mismatch measured on the final mesh.
+            if !open.is_empty() && mesh.tags.iter().any(|&tag| crate::topology::sampled_wall(tag)) {
+                let bb = input.bounding_box();
+                let band = 2. * (bb.max - bb.min).length() * thickness;
+                picks.spread.area += band;
+                // The taper leaves a wedge, from zero at the start of
+                // the straight lip to at most a wall at the rim.
+                picks.spread.volume += band * thickness / 2.;
+            }
             csg::Op::Mesh { mesh }
         }
         Solid::Mirror { solid, plane, offset, keep } => {
@@ -899,18 +915,26 @@ fn lower(
                 Plane3::Xz => (csg::MirrorPlane::Xz, [0., *offset, 0.]),
                 Plane3::Xy => (csg::MirrorPlane::Xy, [0., 0., *offset]),
             };
+            let before = picks.spread;
             let source = lower(graph, solid, engine, stop, picks)?;
+            if *keep { picks.spread.repeat(before, 2); }
             csg::Op::Mirror { source, plane, center, keep: *keep }
         }
         Solid::Pattern { solid, step, count } => {
             step.check_grid(*count)?;
             let limit = if matches!(step, crate::PatternStep::Grid { .. }) { 4096 } else { 200 };
             if !(2..=limit).contains(count) { return Err(BuildError::new(format!("Pattern count must be from 2 to {limit}."))); }
+            let before = picks.spread;
             let source = lower(graph, solid, engine, stop, picks)?;
+            picks.spread.repeat(before, *count);
+            let seed = picks.spread;
             let mut copies = Vec::new();
             for i in 1..*count {
                 if stop() { return Err(BuildError::cancelled()); }
                 let (at, rotate) = step.placement(i);
+                let mut moved = seed;
+                moved.turn(before, rotate, true);
+                for (span, copy) in picks.spread.span.iter_mut().zip(moved.span) { *span = span.max(copy); }
                 copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
             }
             let joined = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies.clone() })?;
@@ -1022,6 +1046,7 @@ mod tests {
         let row = crate::Repeat {
             operation: crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear([30., 0., 0.]), count: 2 },
             position: [0.; 3], rotation: [0.; 3], whole_body: false, seed: Some(6),
+            name: crate::RepeatName { label: "Linear Pattern 1".into(), kind: crate::RepeatKind::LinearRow },
         }.solid_for(hole.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7)).unwrap();
         for mut engine in [MeshEngine::for_command(), MeshEngine::new()] {
             engine.first_allowance = Duration::ZERO;

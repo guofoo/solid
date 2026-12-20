@@ -1,0 +1,46 @@
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -903,6 +903,43 @@
+                     engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
+                 } else {
+                     if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
++
++                    // Pricing probe only. Start-open planar generated bends with a
++                    // concentric annulus, disk or axis-aligned rectangular section.
++                    let mut base = solid.as_ref();
++                    while let Solid::Tagged{solid,..} | Solid::Placed{solid,..}=base {base=solid;}
++                    if std::env::var("MODE").as_deref()==Ok("offset") {
++                      if let Solid::Sweep{profile,path}=base {
++                        use crate::Segment::{Line,Arc as Turn};
++                        if !path.closed && !path.segments.is_empty() && path.segments.iter().any(|seg|matches!(seg,Turn{..})) && path.start==[0.;2] && path.frame.plane==crate::Plane::Xy && profile.frame.plane==crate::Plane::Yz && open.len()==1 && open[0].normal==[-1.,0.,0.] {
++                         let h=*thickness;
++                         let mut inner=profile.as_ref().clone();
++                         for (index,o) in inner.profile.outlines.iter_mut().enumerate() {
++                            match o{
++                              crate::Outline::Circle{radius,..}=>{*radius+=if index==0{-h}else{h};},
++                              _=>{let [[x,y],[xx,yy]]=o.bounds();
++                              *o=crate::Outline::Rect{center:[(x+xx)/2.,(y+yy)/2.],size:[xx-x-2.*h,yy-y-2.*h]};}
++                            }
++                         }
++                         let inner=push(graph,crate::sweep::sweep(&inner,path,stop)?)?;
++                         let mut from=path.start;
++                         let mut angle=0.;
++                         let yaw=|a:[f64;2],b:[f64;2]|(b[1]-a[1]).atan2(b[0]-a[0]);
++                         for seg in &path.segments{match *seg{
++                           Line{to}=>{angle=yaw(from,to);from=to;},
++                           Turn{through,to}=>{angle=yaw(through,to)+yaw(from,to)-yaw(from,through);from=to;}
++                         }}
++                         let a=400.;
++                         let cutter=push(graph,csg::Op::Box{size:[2.*a;3],radius:0.})?;
++                         let trim=push(graph,csg::Op::Transform{source:cutter,at:[from[0]+(a-h)*angle.cos(),from[1]+(a-h)*angle.sin(),0.],rotate:[0.,0.,angle.to_degrees()],scale:[1.;3]})?;
++                         let cavity=push(graph,csg::Op::Boolean{mode:csg::BoolMode::Difference,a:inner,b:vec![trim]})?;
++                         let node=push(graph,csg::Op::Boolean{mode:csg::BoolMode::Difference,a:source,b:vec![cavity]})?;
++                         let result=engine.evaluator.mesh(graph,node,Some(stop)).map_err(|e|build_error(graph,e))?;
++                         crate::shell::check_volume(&input,&result)?;
++                         return Ok(node)
++                        }
++                      }
++                    }
+                     let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                     Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                 };

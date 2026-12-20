@@ -1,0 +1,300 @@
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -279,6 +279,14 @@
+     Ok(())
+ }
+ 
++pub(super) mod verify;
++
++pub(super) enum Construction {
++    Direct(NodeId),
++    Difference(NodeId),
++    Sampled,
++}
++
+ pub(super) fn exact_shell(
+     graph: &mut Graph,
+     evaluator: &mut Evaluator,
+@@ -288,7 +296,7 @@
+     t: f64,
+     open: &[(usize, FacePick)],
+     stop: &dyn Fn() -> bool,
+-) -> Result<Option<NodeId>, BuildError> {
++) -> Result<Construction, BuildError> {
+     check_spans(mesh, t, open.iter().map(|(_, pick)| pick.normal))?;
+     // A curved surface also has a polygonal preview. Keep multi-opening
+     // commands on those bodies with the exact kernel as before.
+@@ -297,7 +305,7 @@
+     if direct::supported(solid) {
+         if let Some(mut body) = direct::build(mesh, t, open, stop) {
+             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
+-            return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Some);
++            return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
+         }
+         if stop() { return Err(BuildError::cancelled()); }
+     }
+@@ -351,14 +359,14 @@
+         } else if split_cap {
+             return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));
+         } else {
+-            return Ok(None);
++            return Ok(Construction::Sampled);
+         }
+     };
+     // A curved body's cavity is the prism of its facets moved in by the wall: tagged with the
+     // wall, so that the volume measures it against them (`display::cavity_walls`).
+     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
+     let inner = push(graph, Op::Tag { source: inner, tag })?;
+-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
++    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)
+ }
+ 
+ // Erode the source by a convex polyhedron tangent to each face normal at t.
+@@ -480,19 +488,32 @@
+ mod closure;
+ use closure::closed;
+ 
+-/// Compare in a local frame so translating a thin shell does not change the result.
++// Compare in the same local frame. Compensate the tetrahedron sum so
++// a change of triangulation alone cannot masquerade as a small cavity.
++fn volume(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> f64 {
++    let mut total = 0.;
++    let mut carry = 0.;
++    for tri in &mesh.triangles {
++        let [a, b, c] = tri.map(|i| mesh.vertices[i as usize] - origin);
++        let part = a.dot((b - a).cross(c - a)) - carry;
++        let next = total + part;
++        carry = (next - total) - part;
++        total = next;
++    }
++    total / 6.
++}
++
+ pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+     if !closed(shell) {
+         return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
+     }
+     let origin = source.bounding_box().min;
+-    let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
+-        let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
+-        a.dot((b-a).cross(c-a))
+-    }).sum::<f64>() / 6.;
+-    let material = volume(shell);
+-    if material > 0. && material < volume(source) { return Ok(()); }
+-    Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
++    let stock = volume(source, origin);
++    let material = volume(shell, origin);
++    // Match the exact Shell's minimum evidence of material removed.
++    // A few ulps between two readings of the stock establish no cavity.
++    if material > 0. && stock - material > stock * 1e-10 { return Ok(()); }
++    Err(verify::failure())
+ }
+ 
+ #[cfg(test)]
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -874,16 +874,25 @@
+                 *last = engine.batch;
+                 mesh.clone()
+             } else {
+-                let exact = crate::shell::exact_shell(
++                use crate::shell::Construction;
++                let construction = crate::shell::exact_shell(
+                     graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
+                 )?;
+-                let mesh = if let Some(node) = exact {
+-                    engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
+-                } else {
+-                    if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
+-                    let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+-                    Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
++                let mesh = match construction {
++                    Construction::Direct(node) | Construction::Difference(node) => {
++                        engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
++                    }
++                    Construction::Sampled => {
++                        if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
++                        let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
++                        Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
++                    }
+                 };
++                if !matches!(construction, Construction::Direct(_)) {
++                    crate::shell::verify::fallback(
++                        solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
++                    )?;
++                }
+                 crate::shell::check_volume(&input, &mesh)?;
+                 engine.shells.insert(key, (mesh.clone(), engine.batch));
+                 mesh
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -24,7 +24,7 @@
+     convex::build(stock, t, open, false, stop).or_else(|| cells::build(stock, t, open, stop))
+ }
+ 
+-fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
++pub(super) fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
+     let [x, y, z] = pick.point;
+     let p = dvec3(x, y, z);
+     let [x, y, z] = pick.normal;
+@@ -51,3 +51,13 @@
+     }
+     !edges.is_empty() && edges.iter().all(|&(a, b)| edges.contains(&(b, a)))
+ }
++
++pub(super) fn reference(
++    stock: &TriMesh, t: f64, open: &[Pick], stop: &dyn Fn() -> bool,
++) -> Option<TriMesh> {
++    convex::build(stock, t, open, true, stop)
++}
++
++pub(super) fn single_caps(stock: &TriMesh, open: &[Pick]) -> bool {
++    cells::openings(stock, open).is_some()
++}
+--- a/crates/engine/src/shell/direct/cells.rs
++++ b/crates/engine/src/shell/direct/cells.rs
+@@ -59,7 +59,7 @@
+ 
+ // Skipping an outer plane is safe only if the picked island is all
+ // there is on that plane. Leave split caps to the connected face walk.
+-fn openings(stock: &TriMesh, open: &[Pick]) -> Option<[[bool; 2]; 3]> {
++pub(super) fn openings(stock: &TriMesh, open: &[Pick]) -> Option<[[bool; 2]; 3]> {
+     let bb = stock.bounding_box();
+     let mut omit = [[false; 2]; 3];
+     for &(seed, pick) in open {
+--- /dev/null
++++ b/crates/engine/src/shell/verify.rs
+@@ -0,0 +1,133 @@
++//! V5. The fallback must excavate the body. A narrow kept face need
++//! not have an inner partner, so use distances to all kept triangles.
++use super::{direct, BuildError, FacePick, Solid, TriMesh};
++use makepad_csg_math::{dvec3, Vec3d};
++use makepad_csg_mesh::bvh::Bvh;
++
++pub(super) fn failure() -> BuildError {
++    BuildError::new(
++        "The shell did not leave the requested walls and cavity. Try another thickness.",
++    )
++}
++
++pub(crate) fn fallback(
++    solid: &Solid,
++    stock: &TriMesh,
++    result: &TriMesh,
++    t: f64,
++    open: &[(usize, FacePick)],
++    sampled: bool,
++    stop: &dyn Fn() -> bool,
++) -> Result<(), BuildError> {
++    if !sampled {
++        if !direct::supported(solid) {
++            return Ok(());
++        }
++        // A cap can disappear at the inset. Its closed reference still
++        // gives the volume all the other shifted planes would enclose.
++        if let Some(reference) = direct::reference(stock, t, open, stop) {
++            let o = stock.bounding_box().min;
++            let expected = super::volume(&reference, o);
++            let allowance = 0.002_f64
++                .max(1e-12 * super::volume(stock, o).abs())
++                .max(1e-7 * expected.abs());
++            if (expected - super::volume(result, o)).abs() > allowance {
++                return Err(failure());
++            }
++            return Ok(());
++        }
++        if !direct::single_caps(stock, open) {
++            return Ok(());
++        }
++    }
++    let bb = stock.bounding_box();
++    let eps = (bb.size().length() * 2e-14).max(1e-7).min(t * 0.01);
++    let kept_face = |mesh: &TriMesh, i| !open.iter().any(|&(_, p)| direct::on_cap(mesh, i, p, eps));
++    let mut kept = TriMesh::new();
++    kept.vertices = stock.vertices.clone();
++    kept.triangles = stock
++        .triangles
++        .iter()
++        .enumerate()
++        .filter(|&(i, _)| kept_face(stock, i))
++        .map(|(_, tri)| *tri)
++        .collect();
++    if kept.triangles.is_empty() {
++        return Ok(());
++    }
++    let walls = Bvh::build(&kept);
++    if !sampled {
++        for (j, tri) in result.triangles.iter().enumerate() {
++            if j % 256 == 0 && stop() {
++                return Err(BuildError::cancelled());
++            }
++            if !kept_face(result, j) {
++                continue;
++            }
++            for &k in tri {
++                if let Some((d, _, _)) = walls.closest(result.vertices[k as usize]) {
++                    // Ignore vertices on the outer skin and the finish band.
++                    if d > 0.002_f64.min(t / 10.) && d < t - 0.002 {
++                        return Err(failure());
++                    }
++                }
++            }
++        }
++    }
++    let src = Bvh::build(stock);
++    let dst = Bvh::build(result);
++    let mut deep = false;
++    let mut inspect = |p: Vec3d| -> Result<bool, BuildError> {
++        if !src.inside(p) {
++            return Ok(false);
++        }
++        let Some((d, _, _)) = walls.closest(p) else {
++            return Ok(false);
++        };
++        // An orthogonal mitre can reach sqrt(3) t from its nearest face.
++        if d > 1.74 * t + eps {
++            deep = true;
++            if !dst.inside(p) {
++                return Ok(sampled);
++            }
++            if !sampled {
++                return Err(failure());
++            }
++        } else if !sampled && d > eps && d < t * 0.8 && !dst.inside(p) {
++            return Err(failure());
++        }
++        Ok(false)
++    };
++    // For a sampled wall only reject when every deep probe is material.
++    // One witness of air is enough to finish that check.
++    let d = bb.size();
++    const GRID: [f64; 3] = [0.21, 0.5, 0.79];
++    for x in GRID {
++        for y in GRID {
++            for z in GRID {
++                if inspect(bb.min + dvec3(d.x * x, d.y * y, d.z * z))? {
++                    return Ok(());
++                }
++            }
++        }
++    }
++    for i in 0..kept.triangle_count() {
++        if stop() {
++            return Err(BuildError::cancelled());
++        }
++        let (a, b, c) = kept.triangle_vertices(i);
++        let n = kept.triangle_normal(i);
++        if !n.is_finite() {
++            continue;
++        }
++        for k in [0.5, 1.9, 3.] {
++            if inspect((a + b + c) / 3. - n * (k * t))? {
++                return Ok(());
++            }
++        }
++    }
++    if sampled && deep {
++        return Err(failure());
++    }
++    Ok(())
++}

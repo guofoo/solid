@@ -211,13 +211,14 @@ fn one_place_says_why_a_sketch_support_was_refused() {
 /// these inputs are `edit_gate::tests::doors`.
 #[test]
 fn every_caller_of_commit_fields_stops_on_refused() {
-    const CALLERS: [(&str, &str, &str); 23] = [
+    const CALLERS: [(&str, &str, &str); 24] = [
         ("app/src/actions.rs", "apply_action_batch", "the batch stops, whole"),
         ("app/src/actions.rs", "property_actions", "Use Points is not started"),
         ("app/src/close_prompt.rs", "request_window_close", "the window stays, no prompt"),
         ("app/src/file_commands.rs", "allow_close", "the close or quit is not allowed"),
         ("app/src/commands.rs", "execute_command", "the command is not run"),
         ("app/src/main.rs", "dismiss_dimension_inspector", "the inspector stays"),
+        ("app/src/dimensions/ask.rs", "ask_take", "Tab in the ask's Value or Size field: the text stays in the ask's Value field with the focus and the gate's sentence, and nothing more is done"),
         ("app/src/field_choices.rs", "open_field_choice", "the choices do not open"),
         ("app/src/dimension_edit.rs", "commit", "a test: asserts Taken"),
         ("app/src/dimension_edit.rs", "a_queued_whole_field_replacement_follows_the_pick_and_uses_the_new_field_width", "a test: asserts Taken"),
@@ -338,6 +339,46 @@ fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first
 }
 
 #[test]
+fn the_window_leaves_finger_state_to_makepad() {
+    let mut bad = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact: String = code.split_whitespace().collect();
+        // Build replies may ask whether Makepad has a capture. Leave
+        // the state itself and the end of each touch to Makepad.
+        let rest = compact.replace("cx.fingers.any_areas_captured()", "");
+        if [".fingers", "CxFingers", "process_touch_update_end"].iter().any(|name| rest.contains(name)) {
+            bad.push(path);
+        }
+    }
+    assert!(bad.is_empty(), "only cx.fingers.any_areas_captured() is allowed in the app, check {bad:?}");
+}
+
+#[test]
+fn the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input() {
+    let source = |file: &str| {
+        code_alone(&std::fs::read_to_string(root().join("app/src").join(file)).unwrap())
+            .split_whitespace().collect::<String>()
+    };
+    let window = source("main.rs");
+    let filter = source("ask_input.rs");
+    let queue = source("deferred_input.rs");
+    assert!(window.find("self.filter_ask_input(").unwrap() < window.find("self.hold_window_event(").unwrap());
+    assert!(!filter.contains("hold_input(") && !filter.contains("deferred_input"));
+    // A new route into the ordinary solve queue needs an explicit
+    // decision at the ask boundary. Close and focus notifications stay live.
+    let body = queue.split_once("fnhold_window_event(").unwrap().1
+        .split_once("fnhold_for_value_focus(").unwrap().0;
+    for event in body.split("Event::").skip(1) {
+        let kind = event.split('(').next().unwrap();
+        if matches!(kind, "WindowCloseRequested" | "QuitRequested" | "KeyFocus") { continue; }
+        assert!(filter.contains(&format!("Event::{kind}(")), "unclassified solve input {kind}");
+    }
+}
+
+pub(crate) mod senders;
+
+#[test]
 fn one_place_hands_events_to_the_widgets() {
     let mut sites = Vec::new();
     for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
@@ -402,6 +443,7 @@ fn every_reader_of_a_tap_count_is_known() {
         readers,
         [
             ("app/src/actions.rs", 5),
+            ("app/src/dimensions/ask_table.rs", 1), // Win::click asks the viewport test helper.
             ("app/src/edit_gate/tests/entries.rs", 3),
             ("app/src/editor_entry/tests/transition.rs", 1),
             ("app/src/editor_entry/tests.rs", 4),

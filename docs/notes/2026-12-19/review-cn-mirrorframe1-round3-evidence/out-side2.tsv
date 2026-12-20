@@ -1,0 +1,18 @@
+SIDE2	feat-on-copy-repeated	made	marks=["[6]", "[10]"]	vol=124290.000000 dv=2.000000 at=(20.0000,10.0000,25.0000) exact=true
+SIDE2	feat-on-copy-repeated	edited	vol=112290.000000 dv=2.000000 at=(22.0000,12.0000,25.0000) exact=true
+SIDE2	feat-on-copy-repeated-hole	edited	vol=112283.724787 dv=-6.275213 at=(26.0000,13.0000,23.0000) exact=false
+SIDE2	nonmono-3deep	ids=(6,8,7)	marks=["[6, 8, 7]"]	vol=128002.000000 dv=2.000000 at=(28.0000,10.0000,21.0000) exact=true
+SIDE2	nonmono-3deep	edited	vol=104002.000000 dv=2.000000 at=(29.0000,12.0000,21.0000) exact=true
+SIDE2	tilted-across-Extrude	edited	marks=["[7]"]	vol=100502.000000 dv=2.000000 at=(107.0000,112.0000,21.0000) exact=true
+SIDE2	tilted-across-Hole	edited	marks=["[7]"]	vol=100493.716815 dv=-6.283185 at=(107.0000,112.0000,19.0000) exact=true
+SIDE2	tilted-across-Plane	edited	marks=["[7]"]	vol=2.000000 dv=2.000000 at=(107.0000,112.0000,24.0000) exact=true
+SIDE2	circular-z-Extrude	edited	marks=["[6]"]	exp=(2.9904,-24.8205,21)	BUILT-WITH-FAULTS vol=103570.220897 exact=true [7: Sketch 3: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]
+SIDE2	circular-z-Hole	edited	marks=["[6]"]	exp=(2.9904,-24.8205,19)	BUILT-WITH-FAULTS vol=103570.220897 exact=true [7: Hole 1: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. The saved pick needs a replacement.]
+SIDE2	circular-z-Plane	edited	marks=["[6]"]	exp=(2.9904,-24.8205,24)	FAILED [8: Plane 1: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face.]
+SIDE2	rib-feat-repeat	made	marks=["[9]", "[6]"]
+SIDE2	rib-feat-repeat	e1(rib-copy)=vol=161602.000000 dv=2.000000 at=(-35.0000,25.0000,15.0000) exact=true
+SIDE2	rib-feat-repeat	e2(wall-copy)=vol=161604.000000 dv=2.000000 at=(47.0000,-0.0000,41.0000) exact=true
+SIDE2_SUMMARY	checks=21	findings=3
+SIDE2_FINDING	circular-z-Extrude-edited: no centroid in `BUILT-WITH-FAULTS vol=103570.220897 exact=true [7: Sketch 3: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]`
+SIDE2_FINDING	circular-z-Hole-edited: no centroid in `BUILT-WITH-FAULTS vol=103570.220897 exact=true [7: Hole 1: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. The saved pick needs a replacement.]`
+SIDE2_FINDING	circular-z-Plane-edited: no centroid in `FAILED [8: Plane 1: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2, copy 4 of Circular Pattern 1 is gone. Pick a flat face.]`

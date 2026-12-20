@@ -1,0 +1,5 @@
+option	changed	exact_to_fail_refused	exact_to_triangles_off	exact_to_triangles_right	lost_to_exact_right	lost_to_fail_refused	lost_to_triangles_off	lost_to_triangles_right	off_off	off_refused	off_right	refused_refused	refused_right	right_off	right_refused	right_right	pairedCPU50	CPU50	enginePass	facadePass	kernelPass	trackedChanged	trackedOffToExactRight	trackedOffToTriangleRight	trackedRightRefused	trackedRightChanged	sameStock_right_right	sameStock_off_off	sameStock_refused_refused	sameStock_off_right	sameStock_changed	sameStock_right_off	sameStock_refused_right	sameStock_off_refused
+1	77	0	5	23	106	0	5	23	673	0	199	1413	16	21	0	3390	1.373183	1.354785	103	5	37	1	0	1	0	0	3656	467	1413	139	135	21	16	0
+2	0	6	33	95	0	6	33	95	771	6	95	1429	0	0	0	3411	1.373183	1.403423	103	5		1	0	1	0	0	3677	493	1429	107	0	0	0	6
+3	134	0	0	0	134	0	0	0	658	0	214	1413	16	21	0	3390	1.373183	1.379504	103	5		1	1	0	0	0	3656	446	1413	160	188	21	16	0
+4	134	0	0	0	134	0	0	0	658	0	214	1413	16	0	0	3411	0.98972	1.01205	103	5		1	1	0	0	0	3677	446	1413	160	188	0	16	0

@@ -1,0 +1,14 @@
+STOCK	ExtrudeUntil	Mirror	root=9	vol=101840.000000	c=(0.0000,-0.3339,5.1964)	z=20
+STOCK	ExtrudeUntil	Pattern	root=9	vol=102840.000000	c=(0.0000,-0.4765,5.2917)	z=20
+STOCK	OnFace	Mirror	root=9	vol=102144.000000	c=(0.0000,-0.2585,5.2057)	z=20
+STOCK	OnFace	Pattern	root=9	vol=103144.000000	c=(0.0000,-0.4014,5.3006)	z=20
+STOCK	OnPlane	Mirror	root=10	vol=102072.000000	c=(0.0000,-0.2763,5.2002)	z=20
+STOCK	OnPlane	Pattern	root=10	vol=103072.000000	c=(0.0000,-0.4191,5.2952)	z=20
+STOCK	DeferredRepeat	Mirror	root=6	vol=102000.000000	c=(0.0000,-0.2941,5.1961)	z=20
+STOCK	DeferredRepeat	Pattern	root=6	vol=103000.000000	c=(0.0000,-0.4369,5.2913)	z=20
+STOCK	SketchHoles	Mirror	root=8	vol=101899.469035	c=(-0.0059,-0.3191,5.1933)	z=20
+STOCK	SketchHoles	Pattern	root=8	vol=102899.469035	c=(-0.0059,-0.4617,5.2886)	z=20
+STOCK	RadialHole	Mirror	root=10	vol=105188.966153	c=(-0.0016,0.4727,5.5842)	z=20
+STOCK	RadialHole	Pattern	root=10	vol=106188.966153	c=(-0.0016,0.3270,5.6729)	z=20
+STOCK	HoleToNext	Mirror	root=8	vol=53798.867259	c=(-0.0000,-0.3686,10.3794)	z=30
+STOCK	HoleToNext	Pattern	root=8	vol=54438.867259	c=(-0.0000,-0.5406,10.5646)	z=30

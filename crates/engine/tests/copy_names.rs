@@ -64,6 +64,7 @@ fn cutting_away_either_instance_loses_its_own_face_edge_and_mirror_plane() {
                 rotation: [0.; 3],
                 whole_body: true,
                 seed: None,
+                name: solid_engine::RepeatName { label: "Pattern 1".into(), kind: solid_engine::RepeatKind::Uncounted },
             };
             assert!(
                 engine
@@ -121,6 +122,7 @@ fn a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor() {
             rotation: [0.; 3],
             whole_body: false,
             seed: Some(11),
+            name: solid_engine::RepeatName { label: "Pattern 1".into(), kind: solid_engine::RepeatKind::Uncounted },
         };
         let mesh = engine
             .build(
@@ -272,6 +274,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
             rotation: [0.; 3],
             whole_body: true,
             seed: None,
+            name: solid_engine::RepeatName { label: "Pattern 1".into(), kind: solid_engine::RepeatKind::Uncounted },
         };
         check(
             &mut engine,

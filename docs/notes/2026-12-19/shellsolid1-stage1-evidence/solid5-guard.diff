@@ -1,0 +1,562 @@
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -192,6 +192,16 @@
+     }
+ 
+     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
++        if std::env::var_os("ONLYK").is_some() && matches!(solid,Solid::Shell{..}) {return Err(BuildError::new("reuse preview"));}
++        if std::env::var_os("MEMO5").is_some() && matches!(solid,Solid::Shell{..}) {
++            thread_local!{static LAST:std::cell::RefCell<Option<(Solid,Result<Arc<Mesh>,BuildError>)>>=Default::default();}
++            if let Some(v)=LAST.with(|l|l.borrow().as_ref().filter(|(k,_)|k==solid).map(|(_,m)|m.clone())){return v}
++            let m=self.unmemoized(solid,stop);
++            LAST.with(|l|*l.borrow_mut()=Some((solid.clone(),m.clone())));return m
++        }
++        self.unmemoized(solid,stop)
++    }
++    fn unmemoized(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+         #[cfg(feature = "testtime")]
+         let _phase = crate::testtime::span(crate::testtime::Phase::Mesh);
+         let mut repaired_hole = None;
+@@ -879,7 +889,18 @@
+                     let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                     Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                 };
++                if crate::shell::recording(){crate::shell::record("input",&input);crate::shell::record("result",&mesh);}
+                 crate::shell::check_volume(&input, &mesh)?;
++                if let Ok(mode)=std::env::var("VERIFY5"){
++                  use crate::shell::test5::*;
++                  let dirs:Vec<_>=openings.iter().map(|(_,p)|{let [a,b,c]=p.point;let [x,y,z]=p.normal;(makepad_csg_math::dvec3(a,b,c),makepad_csg_math::dvec3(x,y,z))}).collect();
++                  let bad=if mode=="1" {let (d,m,a,_)=sample(&input,&mesh,*thickness,&dirs);d<thickness-1e-5||m+a>0}
++                  else if mode=="5" && exact.is_none(){
++                   let (_,_,air,deep)=sample(&input,&mesh,*thickness,&dirs);
++                   air>0 && air==deep
++                  }else{exact.is_some() && (crate::shell::known_planar(solid)||matches!(solid.as_ref(),Solid::DraftedExtrude{..})) && veto(&input,&mesh,*thickness,&dirs,true)};
++                  if bad{return Err(BuildError::new("The shell did not leave the requested walls and cavity. Try another thickness."))}
++                }
+                 engine.shells.insert(key, (mesh.clone(), engine.batch));
+                 mesh
+             };
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -13,7 +13,7 @@
+ const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
+ 
+ // Even very shallow dihedrals on a straight-sided sketch are real planes.
+-fn known_planar(solid: &Solid) -> bool {
++pub(crate) fn known_planar(solid: &Solid) -> bool {
+     match solid {
+         Solid::Box { .. } => true,
+         Solid::Extrude { profile, .. } => profile.outlines.iter().all(|o| match o {
+@@ -288,11 +288,19 @@
+     // commands on those bodies with the exact kernel as before.
+     let planar = known_planar(solid)
+         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
++    if std::env::var_os("FIXA").is_some() && (known_planar(solid) || matches!(solid,Solid::DraftedExtrude{..})){
++        let dirs:Vec<_>=open.iter().map(|(_,p)|{let [a,b,c]=p.point;let [x,y,z]=p.normal;(makepad_csg_math::dvec3(a,b,c),makepad_csg_math::dvec3(x,y,z))}).collect();
++        if let Some(mut out)=test5::convex(mesh,t,&dirs).map(|(_,z)|z).or_else(||test5::orthogonal(mesh,t,&dirs)){
++            out.tags=vec![crate::topology::PLANAR;out.triangle_count()];
++            return push(graph,Op::Mesh{mesh:Arc::new(out)}).map(Some)
++        }
++    }
+     let prism_tool = if open.len() <= 1 || planar {
+         prism(mesh, open, t, stop)?
+     } else {
+         None
+     };
++    let prism_path=prism_tool.is_some();
+     let (inner, planar) = if let Some(tool) = prism_tool {
+         (push(graph, Op::Mesh { mesh: Arc::new(tool) })?, planar)
+     } else {
+@@ -345,7 +353,17 @@
+     // wall, so that the volume measures it against them (`display::cavity_walls`).
+     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
+     let inner = push(graph, Op::Tag { source: inner, tag })?;
+-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
++    if recording(){ if let Ok(m)=evaluator.mesh(graph,inner,Some(stop)){record(if prism_path{"prism"}else{"layers"},&m);} }
++    if std::env::var_os("STRACE").is_some(){
++        let b=evaluator.mesh(graph,inner,Some(stop)).map_err(|e|shell_error(e,t))?;test5::detail(mesh,&b,999,mesh.bounding_box().min);
++    }
++    let id=push(graph,Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] })?;
++    if std::env::var_os("V2").is_some(){
++        let c=evaluator.mesh(graph,inner,Some(stop)).map_err(|e|shell_error(e,t))?;
++        let r=evaluator.mesh(graph,id,Some(stop)).map_err(|e|shell_error(e,t))?;
++        if test5::identity(mesh,&c,&r,!prism_path).2{return Err(BuildError::new("The cavity and shell do not account for the stock."))}
++    }
++    Ok(Some(id))
+ }
+ 
+ // Erode the source by a convex polyhedron tangent to each face normal at t.
+@@ -407,6 +425,9 @@
+         }
+         tools.push(push(graph, Op::Hull { points })?);
+     }
++    if std::env::var_os("STRACE").is_some(){
++        let mut m=mesh.clone();for (i,&h) in tools.iter().enumerate(){let b=evaluator.mesh(graph,h,Some(stop)).map_err(|e|shell_error(e,t))?; m=test5::detail(&m,&b,i,mesh.bounding_box().min);}
++    }
+     push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: tools })
+ }
+ 
+@@ -468,3 +489,241 @@
+     if material > 0. && material < volume(source) { return Ok(()); }
+     Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
+ }
++
++thread_local!{pub static RECORD:std::cell::RefCell<String>=Default::default();}
++pub fn recording()->bool{RECORD.with(|p|!p.borrow().is_empty())}
++pub fn record(n:&str,m:&TriMesh){
++ let mut a=Vec::new();
++ for j in 0..m.triangle_count(){
++ let (x,y,z)=m.triangle_vertices(j);
++ for p in [x,y,z]{for v in [p.x,p.y,p.z]{a.extend(v.to_le_bytes());}}}
++ RECORD.with(|p|std::fs::write(format!("{}.{}",p.borrow(),n),a).unwrap());
++}
++
++pub mod test5 {
++use makepad_csg_math::{Vec3d as V,dvec3};
++use makepad_csg_mesh::{TriMesh as M,bvh::Bvh};
++type Plane=(V,f64,bool);
++pub fn volume(m:&M,o:V)->f64{
++ m.triangles.iter().map(|t|{let [a,b,c]=t.map(|i|m.vertices[i as usize]-o);a.dot((b-a).cross(c-a))}).sum::<f64>()/6.
++}
++fn closed(m:&M)->bool{
++ let mut edges=std::collections::HashMap::new();
++ for &tri in &m.triangles{
++ let p=tri.map(|v|{let a=m.vertices[v as usize];[a.x+0.,a.y+0.,a.z+0.].map(f64::to_bits)});
++ for k in 0..3{let (a,b)=(p[k],p[(k+1)%3]);if a==b{continue}
++ let z=edges.entry((a.min(b),a.max(b))).or_insert((0,0));if a<b{z.0+=1}else{z.1+=1}
++ }}
++ !edges.is_empty() && edges.values().all(|&z|z==(1,1))
++}
++fn cap(m:&M,i:usize,open:&[(V,V)],eps:f64)->bool{
++ let (a,b,c)=m.triangle_vertices(i);
++ open.iter().any(|&(p,n)|[a,b,c].iter().all(|&q|(q-p).dot(n).abs()<eps))
++}
++pub fn convex(m:&M,t:f64,open:&[(V,V)])->Option<(M,M)>{
++ convex_mode(m,t,open,false)
++}
++fn convex_mode(m:&M,t:f64,open:&[(V,V)],allow_shut:bool)->Option<(M,M)>{
++ let bb=m.bounding_box();let o=(bb.max+bb.min)*0.5;
++ let eps=(bb.size().length()*2e-14).max(2e-6).min(t*0.01);
++ let mut planes:Vec<Plane>=vec![];
++ let mut ranked:Vec<_>=(0..m.triangle_count()).collect();
++ ranked.sort_by(|&i,&j|m.triangle_area(j).total_cmp(&m.triangle_area(i)));
++ for i in ranked{
++ let (x,y,z)=m.triangle_vertices(i);
++ if planes.iter().any(|&(a,b,_)|[x,y,z].iter().all(|&q|((q-o).dot(a)-b).abs()<eps)){continue}
++ let n=m.triangle_normal(i);if !n.is_finite()||n.length()<0.99{continue}
++ let d=(m.triangle_vertices(i).0-o).dot(n);
++ if planes.iter().any(|&(a,b,_)|(n-a).length()<1e-9 && (d-b).abs()<eps){continue}
++ if planes.len()>=32||m.vertices.iter().any(|&v|(v-o).dot(n)>d+eps){return None}
++ planes.push((n,d,cap(m,i,open,eps)));
++ }
++ if planes.iter().filter(|p|p.2).count()!=open.len(){return None}
++ let inset:Vec<_>=planes.iter().map(|&(n,d,op)|(n,if op{d}else{d-t},op)).collect();
++ let mut inner=M::new();let mut out=M::new();
++ let mut polygons=vec![];
++ for (j,ps) in [&planes,&inset].iter().enumerate(){
++ let mut points:Vec<V>=vec![];
++ for (i,&(a,b,_)) in ps.iter().enumerate(){for (k,&(c,d,_)) in ps[..i].iter().enumerate(){for &(e,f,_) in &ps[..k]{
++ let det=a.dot(c.cross(e));if det.abs()<1e-9{continue}
++ let v=(c.cross(e)*b+e.cross(a)*d+a.cross(c)*f)/det;
++ if ps.iter().all(|&(n,h,_)|n.dot(v)<=h+eps)&&!points.iter().any(|&q|q.distance(v)<eps){points.push(v)}
++ }}}
++ if points.len()<4{return None}
++ for &(n,d,op) in ps.iter(){
++ let mut face:Vec<_>=points.iter().copied().filter(|&p|(p.dot(n)-d).abs()<eps).collect();
++ if face.len()<3{if op&&!allow_shut{return None}continue}
++ let center=face.iter().copied().fold(dvec3(0.,0.,0.),|a,b|a+b)/(face.len() as f64);
++ let u=(face[0]-center).normalize();let v=n.cross(u);
++ let arg=|a:V|(a-center).dot(v).atan2((a-center).dot(u));
++ face.sort_by(|&a,&b|arg(a).total_cmp(&arg(b)));
++ if j==1{
++ for i in 2..face.len(){let [a,b,c]=[face[0],face[i-1],face[i]].map(|p|inner.add_vertex(p+o));inner.add_triangle(a,b,c);}
++ if !op{face.reverse();polygons.push(face)}
++ }else if !op{polygons.push(face)}
++ else{
++ for &(a,h,skip) in &inset{
++ if skip||face.len()<3{continue}
++ let mut pos=vec![];let mut neg=vec![];
++ for i in 0..face.len(){let (p,q)=(face[i],face[(i+1)%face.len()]);let (s,r)=(p.dot(a)-h,q.dot(a)-h);
++ if s>= -eps{pos.push(p)}if s<=eps{neg.push(p)}
++ if s.min(r)< -eps&&s.max(r)>eps{let v=p+(q-p)*(s/(s-r));pos.push(v);neg.push(v)}
++ }
++ if pos.len()>=3{polygons.push(pos)}face=neg;
++ }
++ }
++ }
++ }
++ if !closed(&inner){return None}
++ let mut pts:Vec<V>=vec![];let mut ids=vec![];
++ for poly in polygons{
++ let a:Vec<_>=poly.iter().map(|&p|pts.iter().position(|&v|p.distance(v)<eps).unwrap_or_else(||{pts.push(p);pts.len()-1})).collect();ids.push(a);
++ }
++ out.vertices=pts.iter().map(|&p|p+o).collect();
++ for poly in ids{
++ let mid=poly.iter().fold(dvec3(0.,0.,0.),|a,&k|a+pts[k])/(poly.len() as f64);
++ let center=out.add_vertex(mid+o);
++ for j in 0..poly.len(){
++ let (a,b)=(poly[j],poly[(j+1)%poly.len()]);if a==b{continue}
++ let v=pts[b]-pts[a];let l=v.length_sq();
++ let mut cuts=vec![(0.,a),(1.,b)];
++ for (k,&p) in pts.iter().enumerate(){if k==a||k==b{continue}
++ let u=(p-pts[a]).dot(v)/l;if u>0.&&u<1.&&(pts[a]+v*u).distance(p)<eps{cuts.push((u,k))}
++ }
++ cuts.sort_by(|a,b|a.0.total_cmp(&b.0));for w in cuts.windows(2){out.add_triangle(center,w[0].1 as u32,w[1].1 as u32)}
++ }}
++ if !closed(&out){return None}Some((inner,out))
++}
++pub fn sample(m:&M,r:&M,t:f64,open:&[(V,V)])->(f64,usize,usize,usize){
++ let bb=m.bounding_box();let span=bb.size().length();let eps=(span*2e-14).max(1e-7).min(t*0.01);
++ let mut kept=M::new();
++ for j in 0..m.triangle_count(){if !cap(m,j,open,eps){let (a,b,c)=m.triangle_vertices(j);let [i,k,l]=[a,b,c].map(|p|kept.add_vertex(p));kept.add_triangle(i,k,l);}}
++ if kept.triangle_count()==0{return (f64::INFINITY,0,0,0)}
++ let b=Bvh::build(&kept);let src=Bvh::build(m);let dst=Bvh::build(r);
++ let mut best=f64::INFINITY;
++ let mut sampled=vec![false;r.vertices.len()];for j in 0..r.triangle_count(){if cap(r,j,open,eps){continue}
++ for k in r.triangles[j]{let v=k as usize;if sampled[v]{continue}sampled[v]=true;let p=r.vertices[v];if let Some((d,_,_))=b.closest(p){if d>(0.002f64).min(t/10.){best=best.min(d)}}}}
++ let (mut material,mut air,mut deep)=(0,0,0);
++ let mut check=|p:V|{
++ if !src.inside(p){return}
++ let d=b.closest(p).unwrap().0;
++ if d>1.74*t+eps{deep+=1;if dst.inside(p){air+=1;}}
++ else if d>eps&&d<t*0.8&&!dst.inside(p){material+=1}
++ };
++ for j in 0..kept.triangle_count(){
++ let (a,b,c)=kept.triangle_vertices(j);let p=(a+b+c)/3.;let n=kept.triangle_normal(j);
++ if n.is_finite(){for z in [0.5,1.9,3.]{check(p-n*(z*t))}}
++ }
++ for i in [0.21,0.5,0.79]{for j in [0.21,0.5,0.79]{for k in [0.21,0.5,0.79]{
++ let d=bb.size();check(bb.min+dvec3(d.x*i,d.y*j,d.z*k))
++ }}}
++ (best,material,air,deep)
++}
++pub fn identity(m:&M,c:&M,r:&M,layer:bool)->(f64,bool,bool){
++ let o=m.bounding_box().min;let v=volume(m,o);let u=volume(c,o);let closed=closed(c);
++ let a=if layer{u}else{volume(&makepad_csg_cad::intersection(m,c),o)};
++ (a,closed,!closed||u<=0.||a<=0.||(v-volume(r,o)-a).abs()>1e-11*v.abs().max(1.))
++}
++pub fn veto(m:&M,r:&M,t:f64,open:&[(V,V)],explicit:bool)->bool{
++ let o=m.bounding_box().min;let v=volume(m,o);let u=volume(r,o);
++ if let Some((_,z))=convex_mode(m,t,open,true){
++ let expect=volume(&z,o);return (expect-u).abs()>0.002f64.max(v.abs()*1e-12).max(expect.abs()*1e-7);
++ }
++ if !explicit{return false}
++ if !single_caps(m,open){return false}
++ if let Some(z)=orthogonal(m,t,open){let expect=volume(&z,o);return (expect-u).abs()>0.002f64.max(v.abs()*1e-12).max(expect.abs()*1e-7);}
++ let (d,x,y,_)=sample(m,r,t,open);
++ x+y>0 || d<t-0.002
++}
++pub fn detail(a:&M,b:&M,i:usize,o:V)->M{
++ use makepad_csg_boolean::boolean::{mesh_boolean_report,BoolOp,FinishParams};
++ let diag=a.bounding_box().union(b.bounding_box()).size().length().max(1.);
++ let (r,z)=mesh_boolean_report(a,b,BoolOp::Difference,FinishParams{tolerance:(diag*1e-6).clamp(1e-5,1e-3)});
++ eprintln!("difference {i} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",volume(a,o),volume(b,o),volume(&r,o),closed(a),closed(b),closed(&r),z.refined_open[0],z.refined_open[1],z.joined_open,z.joined_nonmanifold,z.finished_nonmanifold,z.lone_walls,z.label_conflicts,z.weld_refused);
++ r
++}
++
++fn single_caps(m:&M,open:&[(V,V)])->bool{
++ for &pair in open{
++  let mut ids:Vec<_>=(0..m.triangle_count()).filter(|&i|cap(m,i,&[pair],1e-7)).collect();
++  let Some(first)=ids.pop()else{return false};
++  let mut todo=vec![first];
++  while let Some(i)=todo.pop(){
++   let (a,b,c)=m.triangle_vertices(i);
++   ids.retain(|&k|{let(x,y,z)=m.triangle_vertices(k);
++     if [x,y,z].iter().filter(|&&q|[a,b,c].iter().any(|&p|p.distance(q)<1e-7)).count()>=2 {todo.push(k);false}else{true}});
++  }
++  if !ids.is_empty(){return false}
++ }
++ true
++}
++pub fn orthogonal(m:&M,t:f64,open:&[(V,V)])->Option<M>{
++ if !single_caps(m,open){return None}
++ let axis=|p:V|[p.x,p.y,p.z];
++ let mut planes:[Vec<f64>;3]=Default::default();
++ let mut omit=[[false;2];3];
++ let bb=m.bounding_box();let eps=1e-7;
++ for i in 0..m.triangle_count(){
++ let n=axis(m.triangle_normal(i));let j=n.iter().position(|p|p.abs()>1.-1e-12)?;
++ let x=axis(m.triangle_vertices(i).0)[j];
++ planes[j].push(x);
++ if cap(m,i,open,eps){
++ if (x-axis(if n[j]>0.{bb.max}else{bb.min})[j]).abs()>eps{return None}
++ omit[j][usize::from(n[j]>0.)]=true;
++ }}
++ let mut p:[Vec<f64>;3]=Default::default();
++ for i in 0..3{
++ let (lo,hi)=(axis(bb.min)[i],axis(bb.max)[i]);
++ for &a in &planes[i]{for b in [a,a-t,a+t]{if b>=lo&&b<=hi{p[i].push(b)}}}
++ p[i].sort_by(f64::total_cmp);p[i].dedup_by(|x,y|(*x-*y).abs()<eps);
++ if p[i].len()>36||p[i].len()<2{return None}
++ }
++ let dim=[0,1,2].map(|i|p[i].len()-1);
++ let index=|[x,y,z]:[usize;3]|(x*dim[1]+y)*dim[2]+z;
++ let mut solid=vec![false;dim.iter().product()];
++ let mut mat=solid.clone();
++ let occupied=|x:f64,y:f64,z:f64|{
++ let mut xs=Vec::<f64>::new();
++ for j in 0..m.triangle_count(){
++ let (a,b,c)=m.triangle_vertices(j);
++ if a.x<=x || (b.x-a.x).abs()>eps || (c.x-a.x).abs()>eps {continue}
++ let signed=|a:V,b:V|(b.y-a.y)*(z-a.z)-(b.z-a.z)*(y-a.y);
++ let sides=[signed(a,b),signed(b,c),signed(c,a)];
++ if (sides.iter().all(|&x|x>=0.)||sides.iter().all(|&x|x<=0.))&&!xs.iter().any(|&q|(q-a.x).abs()<eps){xs.push(a.x)}
++ }
++ xs.len()%2==1
++ };
++ let mid=|j:usize,i:usize|(p[j][i]+p[j][i+1])/2.;
++ for x in 0..dim[0]{for y in 0..dim[1]{for z in 0..dim[2]{
++ solid[index([x,y,z])]=occupied(mid(0,x),mid(1,y),mid(2,z));
++ }}}
++ let mut cavity=false;
++ for x in 0..dim[0]{for y in 0..dim[1]{for z in 0..dim[2]{
++ let a=[x,y,z];if !solid[index(a)]{continue}
++ let mut material=false;
++ let r=[0,1,2].map(|i|{
++ let u=mid(i,a[i]);
++ if !omit[i][0]&&u-t<p[i][0] || !omit[i][1]&&u+t>p[i][dim[i]]{material=true}
++ (0..dim[i]).filter(|&k|p[i][k+1]>u-t&&p[i][k]<u+t).collect::<Vec<_>>()
++ });
++ for &i in &r[0]{for &j in &r[1]{for &k in &r[2]{material|=!solid[index([i,j,k])]}}}
++ mat[index(a)]=material;cavity|=!material;
++ }}}
++ if !cavity{return None}
++ let mut out=M::new();
++ for x in 0..dim[0]{for y in 0..dim[1]{for z in 0..dim[2]{
++ let a=[x,y,z];if !mat[index(a)]{continue}
++ for i in 0..3{for side in 0..2{
++ let mut b=a;
++ if side==0&&a[i]>0||side==1&&a[i]+1<dim[i]{b[i]=a[i]+2*side-1;if mat[index(b)]{continue}}
++ let [w,u,v,q]=[[0,0],[1,0],[1,1],[0,1]].map(|[m,n]|{
++ let mut b=a;b[i]+=side;b[(i+1)%3]+=m;b[(i+2)%3]+=n;
++ out.add_vertex(dvec3(p[0][b[0]],p[1][b[1]],p[2][b[2]]))
++ });
++ if side==1{out.add_triangle(w,u,v);out.add_triangle(w,v,q)}else{out.add_triangle(w,v,u);out.add_triangle(w,q,v)}
++ }}
++ }}}
++ if !closed(&out){return None}Some(out)
++}
++
++}
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -82,7 +82,7 @@
+ pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
+ pub use part_reference::{RoundDistance, RoundDistanceFrom, RoundMeasure, ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
+ pub use face_plane::{FaceGrid, OnFace, OnPlane, ProjectionFrame, ProjectionStock, SketchPlaneUse, SketchSource};
+-mod shell;
++pub mod shell;
+ mod sketch;
+ pub mod sketch_trace;
+ pub mod solver_work;
+--- a/vendor/csg_brep/src/offset/offset_executive/p2.rs
++++ b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+@@ -290,7 +290,7 @@
+ 
+             // cpp:217–251: the helper's scope drops any separately retained
+             // executive temporary before querying the result's manifold status.
+-            let mut shell = run_shell_offset(kernel, original, options, faces, notifications)?;
++            let mut shell = run_shell_offset(kernel, original, options, faces, notifications).map_err(|e|{if std::env::var_os("STRACE").is_some(){eprintln!("offset error {e:?}")}e})?;dvol(kernel,&shell,"offset");
+             // Opt-in (WR-454, #380; source fork@fbe43bb): an inset of a solid whose
+             // offset leaves nothing has no cavity to take away (the difference would hand
+             // the input back unhollowed); an offset that is no closed solid bounds none.
+@@ -396,11 +396,11 @@
+                         notifications,
+                     )?;
+                 }
+-                make_shell_edges_exact(kernel, &mut shell, notifications)?;
++                dvol(kernel,&shell,"after Difference");make_shell_edges_exact(kernel, &mut shell, notifications)?;
+                 return Ok(shell);
+             }
+ 
+-            let mut shell = shell_difference(
++            dvol(kernel,&shell,"before Difference");let mut shell = shell_difference(
+                 kernel,
+                 &mut input,
+                 shell,
+@@ -408,7 +408,7 @@
+                 tolerance,
+                 notifications,
+             )?;
+-            make_shell_edges_exact(kernel, &mut shell, notifications)?;
++            dvol(kernel,&shell,"after Difference");make_shell_edges_exact(kernel, &mut shell, notifications)?;
+             Ok(shell)
+         })();
+         // (not upstream) the attributes the notifications left on the result's objects
+@@ -557,14 +557,17 @@
+             }
+ 
+             // cpp:887–902: a failed merge drops its partial result.
+-            let mut result = self.piecewise_merge(kernel, original, Some(&mut *notifications))?;
++            let mut result = self.piecewise_merge(kernel, original, Some(&mut *notifications)).map_err(|e|{if std::env::var_os("STRACE").is_some(){eprintln!("merge error {e:?}")}e})?;dvol(kernel,&result,"merge");
+             // cpp:965: the stitch status is only asserted.
+-            crate::error::ignore_status(stitch::stitch_into_solid(kernel, &mut result))?;
++            crate::error::ignore_status(stitch::stitch_into_solid(kernel, &mut result)).map_err(|e|{if std::env::var_os("STRACE").is_some(){eprintln!("stitch error {e:?}")}e})?;dvol(kernel,&result,"stitch");
+             // cpp:1009–1027: label the regions only when MakeManifold succeeds.
++            let selected=if self.inset() && !self.shell_faces().is_empty() && std::env::var_os("DKERNEL").is_some(){
++                Some(cavity_regions(kernel,original,&mut result,self.shell_faces(),self.offset_distance())?)
++            }else{None};
+             if crate::error::ignored(crate::topology::brep::p5::make_manifold(
+                 kernel,
+                 &mut result,
+-                None,
++                selected.as_deref(),
+                 false,
+             ))?
+             .is_some()
+@@ -828,7 +831,7 @@
+                 self.resolve_crossing_loops(kernel, notifications)?;
+             }
+ 
+-            let mut result = self.piecewise_merge(kernel, original, Some(&mut *notifications))?;
++            let mut result = self.piecewise_merge(kernel, original, Some(&mut *notifications)).map_err(|e|{if std::env::var_os("STRACE").is_some(){eprintln!("merge error {e:?}")}e})?;dvol(kernel,&result,"merge");
+             // (WR-341: with the opt-in this also runs for a solid input whatever
+             // `m_bCreateOffsetSolid` says: a sheet's side walls, built for an offset solid,
+             // run from the sheet itself and would be taken for excess; a solid has none)
+@@ -856,7 +859,7 @@
+                 one_pass.making_manifold_solid = true;
+                 one_pass.do_stitching(kernel, &mut result, None, None, MinGapRequest::default())?;
+             } else {
+-                crate::error::ignore_status(stitch::stitch_into_solid(kernel, &mut result))?;
++                crate::error::ignore_status(stitch::stitch_into_solid(kernel, &mut result)).map_err(|e|{if std::env::var_os("STRACE").is_some(){eprintln!("stitch error {e:?}")}e})?;dvol(kernel,&result,"stitch");
+             }
+             // MakeManifold exists in p5, but its remaining metadata/topology
+             // adapters must still propagate Unported even though native ignores
+@@ -4973,3 +4976,37 @@
+         assert!(brep_is_manifold_solid(&thin).unwrap());
+     }
+ }
++
++fn cavity_regions(k:&Kernel,src:&mut Brep,b:&mut Brep,open:&[FaceId],t:f64)->Result<Vec<RegionId>>{
++ use crate::query::api_queries::{face_internal_point,face_classify_uv,surface_closest_point};
++ use crate::intersect::point_class::PointClassType;
++ let mut keep:Vec<_>=bp1::regions(b,None)?.into_iter().filter(|r|Some(*r)!=b.infinite_region()).collect();
++ if keep.len()<2{return Ok(keep)}
++ let ids=bp1::faces(src,None)?;
++ let mut bad=Vec::new();
++ for f in bp1::faces(b,None)?{
++   let (Some(a),Some(z))=face::faceuses(b,f)? else{continue};
++   let (Some(i),Some(j))=(eu::faceuse_region(b,a)?,eu::faceuse_region(b,z)?) else{continue};
++   if i==j||keep.contains(&i)==keep.contains(&j){continue}
++   let region=if keep.contains(&i){i}else{j};
++   let Ok(p)=face_internal_point(k,b,f) else{continue};
++   for &s in &ids{
++    if open.contains(&s){continue}
++    let Some(surface)=src.face(s)?.surface.as_ref() else{continue};
++    let Ok(q)=surface_closest_point(k,surface,p) else{continue};
++    if q.closest.distance<t-1e-5 && q.uvs.into_iter().any(|uv|matches!(face_classify_uv(k,src,s,uv),Ok(PointClassType::Face))){
++     if std::env::var_os("DTRACE").is_some(){eprintln!("reject {region:?} {f:?} {s:?} {p:?} d={}",q.closest.distance);}
++     bad.push(region);break
++    }
++   }
++ }
++ keep.retain(|r|!bad.contains(r));Ok(keep)
++}
++
++fn dvol(k:&Kernel,b:&Brep,name:&str){
++ if std::env::var_os("STRACE").is_none(){return}
++ use crate::geom::attribute::{AttributeStore,ObjectKey};
++ use crate::mass::integrator::properties::{brep_volume,PropertyAttributes};
++ let store=AttributeStore::default();let a=PropertyAttributes{store:&store,key_of:&|_|ObjectKey(0)};
++ eprintln!("{} faces={} regions={:?} inf={:?} mass={:?}",name,bp1::num_faces(b),bp1::regions(b,None),b.infinite_region(),brep_volume(k,&mut b.clone(),1e-7,&a));
++}
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -321,6 +321,31 @@
+     let mut unverified = false;
+     for id in p1::faces(shell, None)? {
+         let Some(surface) = Carrier::read(k, shell, id)? else {
++            if std::env::var_os("DTHIRD").is_some(){
++                let face=shell.face(id)?;
++                let (a,b)=(face.uv_domain.min(),face.uv_domain.max());
++                if let Some(s)=face.surface.as_ref(){
++                    let sign=if crate::tess::material_use(shell,id)?.1 {1.}else{-1.};
++                    let mut ok=false;
++                    'test: for &(parent,c) in &parents {
++                        let SurfaceType::Cone{radius,slope}=c.kind else{continue};
++                        if open.contains(&parent)||slope.abs()<1e-8{continue}
++                        for i in 0..9{for j in 0..9{
++                            let uv=makepad_csg_brep::math::Point2::new(a.x+(b.x-a.x)*(i as f64+0.5)/9.,a.y+(b.y-a.y)*(j as f64+0.5)/9.);
++                            let (p,u,v)=s.evaluate_1st_derivatives(k,uv,false,false)?;
++                            let delta=p-c.origin;
++                            let z=delta.dot(c.axis);
++                            let radial=delta-c.axis*z;
++                            let h=radial.length();
++                            let n=u.cross(v)*sign;
++                            if h<1e-8 || n.length()<1e-12 || ((radius+slope*z-h)/slope.hypot(1.)-t*c.sign).abs()>1e-6
++                               || (radial*(1./h)-c.axis*slope).dot(n)*c.sign > -0.999999*n.length()*slope.hypot(1.){continue 'test}
++                        }}
++                        ok=true;break
++                    }
++                    if ok{inner.insert(id);continue}
++                }
++            }
+             unverified = true;
+             continue;
+         };
+@@ -399,6 +424,31 @@
+         return Ok(Some(
+             "the inward offset does not reach the selected shell opening".into(),
+         ));
++    }
++    if std::env::var_os("DGUARD").is_some(){
++        use makepad_csg_brep::query::api_queries::vertex_get_point;
++        let mut samples=Vec::new();
++        for v in p1::vertices(shell,None)?{
++            let touching=makepad_csg_brep::topology::vertex::faces(shell,v)?;
++            if touching.iter().any(|f|inner.contains(f)){samples.push(vertex_get_point(shell,v)?);}
++        }
++        for &f in &inner{samples.push(face_internal_point(k,shell,f)?);}
++        for p in samples{
++            let mut d=f64::INFINITY;
++            let mut outside=false;
++            for &(f,_) in &parents{
++                let carrier=source.face(f)?.surface.as_ref().unwrap();
++                let Ok(q)=surface_closest_point(k,carrier,p) else{continue};
++                if q.closest.distance>t+1e-5{continue}
++                if !q.uvs.into_iter().any(|uv|matches!(face_classify_uv(k,source,f,uv),Ok(PointClassType::Face))){continue}
++                if q.closest.distance <1e-5 {if !open.contains(&f){outside=true;break}continue}
++                if !open.contains(&f){d=d.min(q.closest.distance);}
++            }
++            if !outside && d<t-1e-5{
++                if std::env::var_os("DTRACE").is_some(){eprintln!("under {p:?} {d}");}
++                return Ok(Some(format!("The shell wall measures {d:.7} mm, below {t} mm.")));
++            }
++        }
+     }
+     Ok(if inner.is_empty() || unverified {
+         why()
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -659,7 +659,7 @@
+         return Err(input("a shell needs a positive thickness"));
+     }
+     let mut source = copy_body(k, b, 1)?;
+-    let mitre = needs_planar_mitres(k, &mut source)?;
++    let mitre = needs_planar_mitres(k, &mut source)? || (std::env::var_os("PLANEMITRE").is_some() && makepad_csg_brep::topology::brep::p1::faces(b,None)?.into_iter().all(|id|b.face(id).ok().and_then(|f|f.surface.as_ref()).is_some_and(|s|s.is_planar(k,1e-9).is_ok_and(|p|p.is_planar))));
+     let options = ShellOptions {
+         offset: OffsetOptions { distance: -thickness, extend_convex_edges: mitre, merge_results: true },
+         ..ShellOptions::default()
+@@ -677,6 +677,7 @@
+             if 2.0 * thickness >= thinnest {
+                 return Err(input(format!("a wall of {} is thicker than the part allows: it is {} across at its thinnest", mm(thickness), mm(thinnest))));
+             }
++            if std::env::var_os("STRACE").is_some(){eprintln!("failed {e:?}");}
+             return Err(shell_refused(k, b, open, thickness, ShellWrong::Failed(e.to_string()))?);
+         }
+     };
+@@ -739,6 +740,7 @@
+ /// ([`SHELL_CHECK_ACCURACY`]).
+ fn shell_wrong(k: &mut Kernel, b: &Body, open: &[FaceId], out: &mut Body, t: f64) -> Result<Option<ShellWrong>, BrepError> {
+     let (volume, area) = crate::query::volume_area(k, out, SHELL_CHECK_ACCURACY)?;
++    if std::env::var_os("STRACE").is_some(){eprintln!("shell_wrong v={volume} area={area} limit={}",t*area);}
+     if volume > t * area {
+         return Ok(Some(ShellWrong::Solid));
+     }
+--- a/crates/engine/Cargo.toml
++++ b/crates/engine/Cargo.toml
+@@ -21,3 +21,4 @@
+ makepad-csg-primitives = { path = "../../../mp/makepad/libs/csg/csg_primitives" }
+ makepad-csg-math = { path = "../../../mp/makepad/libs/csg/csg_math" }
+ solid-sketch-solver = { path = "../../vendor/csg_constrain" }
++makepad-csg-boolean = { path = "../../../mp/makepad/libs/csg/csg_boolean" }

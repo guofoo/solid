@@ -1,0 +1,25 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.64s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 4 tests
+test mesh_engine::tests::chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out ... ok
+test mesh_engine::tests::named_chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out ... ok
+test mesh_engine::tests::fresh_torus_late_after_attempt_keeps_exact_body_and_already_expired_times_out ... ok
+test mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances ... FAILED
+
+failures:
+
+---- mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances stdout ----
+
+thread 'mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances' (311105779) panicked at crates/engine/src/mesh_engine.rs:1436:25:
+loft_circle_to_rect (first) late_after_attempt: unexpected answer Ok("TimedOut")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.55s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

@@ -66,6 +66,14 @@ pub(super) struct Pending {
     ready: solid_worker::Reply<Answer>,
     /// The field and the text a dimension edit was asked with; none for a drawing.
     pub(super) submitted: Option<(ItemId, Field, String)>,
+    /// The ask whose value this is (N-393): its answer ends it, or is said first.
+    ask: Option<dimensions::ask::Waiting>,
+}
+
+impl Pending {
+    pub(super) fn ask(&self) -> Option<dimensions::ask::Waiting> {
+        self.ask
+    }
 }
 
 // Keep ordinary dimension edits synchronous. The nonlinear solve grows
@@ -103,6 +111,7 @@ impl App {
         owner: ItemId,
         field: Field,
         exit: &FieldExit,
+        response: dimensions::ask::WorkerExit,
     ) -> bool {
         let visible_field = field;
         let use_pose = matches!(field, Field::Dimension(_) | Field::RoundMeasure(_) | Field::Outline(..) | Field::Point(..));
@@ -116,8 +125,15 @@ impl App {
         let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
             return false;
         };
-        if !features::sketch(&self.s.doc, id).is_some_and(large) {
-            return false;
+        use dimensions::ask::EditPath;
+        let path = if features::sketch(&self.s.doc, id).is_some_and(large) {
+            EditPath::Worker
+        } else {
+            EditPath::AtOnce
+        };
+        match path {
+            EditPath::AtOnce => return false,
+            EditPath::Worker => {}
         }
         // Refused by the editor's gate in `finish_displayed` (N-323).
         if self.s.edit_refusal(crate::edit_gate::Input::Field(visible_field)).is_some() {
@@ -125,7 +141,7 @@ impl App {
         }
         debug_assert!(self.dimension_edit.is_none());
         if self.s.already_solved(owner, visible_field, text) { return false; }
-        let submitted = (owner, visible_field, text.clone());
+        let submitted = (owner, visible_field, text.clone(), response);
         let text = text.clone();
         let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
         self.spawn_sketch_edit(cx, id, Some(submitted), move |doc| {
@@ -147,7 +163,7 @@ impl App {
         &mut self,
         cx: &mut Cx,
         id: ItemId,
-        submitted: Option<(ItemId, Field, String)>,
+        submitted: Option<(ItemId, Field, String, dimensions::ask::WorkerExit)>,
         edit: impl FnOnce(&mut Document) -> (String, Option<Box<Drawing>>) + Send + 'static,
     ) {
         let doc = self.s.doc.file_snapshot();
@@ -189,12 +205,21 @@ impl App {
         );
         match ready {
             Ok(ready) => {
-                self.dimension_edit = Some(Pending {
-                    revision,
-                    ready,
-                    submitted,
-                });
+                // N-450. Capture ownership before Save or a blur ends the
+                // ask. A drawing submits no field and keeps its ordinary wait.
+                let (submitted, ask) = match submitted {
+                    Some((owner, field, text, exit)) => {
+                        let ask = self.ask().filter(|a| a.sketch == owner && self.ask_owns(field))
+                            .map(|ask| dimensions::ask::Waiting { ask, exit });
+                        (Some((owner, field, text)), ask)
+                    }
+                    None => (None, None),
+                };
+                self.dimension_edit = Some(Pending { revision, ready, submitted, ask });
                 self.status(cx, "Solving sketch");
+                if let Some(waiting) = ask {
+                    self.ask_on_worker(cx, waiting.exit);
+                }
             }
             Err(error) => {
                 self.status(cx, &format!("Could not start the sketch worker: {error}"));
@@ -247,15 +272,20 @@ impl App {
                         }
                         return;
                     }
+                    // N-393: the ask's answer from the worker, named whole; reached, it ends the ask
+                    // once the value is in (law A); a click's answer heads the click's own (law 5).
                     self.status(cx, &message);
                     if edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit)) {
-                        if let Some((owner, field, text)) = pending.submitted {
-                            self.s.remember_outline(owner, field, &text);
+                        if let Some((owner, field, text)) = &pending.submitted {
+                            self.s.remember_outline(*owner, *field, text);
                         }
                         self.prepared_dimension_display = prepared;
                         self.document_changed(cx);
                     } else {
                         self.refresh_selection_panels(cx);
+                    }
+                    if let (Some(waiting), Some((_, _, text))) = (pending.ask, pending.submitted) {
+                        self.ask_worker_answer(cx, waiting, &message, &text);
                     }
                 }
                 Err(exit) => {
@@ -267,6 +297,7 @@ impl App {
                 }
             }
         }
+        self.presses.field_moved = false;
     }
 }
 

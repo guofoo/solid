@@ -1,0 +1,2 @@
+CHANGELOG	trial	fused-mirror	marks=[]	keep=[vol=102002.000000 dv=2.000000 at=(-10.0000,-15.0000,21.0000) exact=true]	untick=[BUILT-WITH-FAULTS vol=101000.000000 exact=true [7: Sketch 3: the end of Extrude 2 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]]
+CHANGELOG	trial	v46-open	OPENED
