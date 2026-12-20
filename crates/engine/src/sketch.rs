@@ -450,7 +450,11 @@ impl SweepStation {
 }
 
 impl crate::SweepPath {
-    pub(crate) fn stations(&self, stop: &dyn Fn() -> bool) -> Result<Vec<SweepStation>, BuildError> {
+    pub(crate) fn stations(
+        &self,
+        stop: &dyn Fn() -> bool,
+        legs: &mut Vec<crate::sweep::TangentLegs>,
+    ) -> Result<Vec<SweepStation>, BuildError> {
         let mut points = vec![SweepStation::at(self.start)];
         let mut drawn = Vec::new();
         let mut from = self.start;
@@ -464,6 +468,7 @@ impl crate::SweepPath {
                     let count = tolerance().segments(arc.radius, arc.sweep);
                     let step = arc.sweep / count as f64;
                     let scale = (step / 2.).cos();
+                    legs.push(crate::sweep::TangentLegs::new(arc.radius, step, count));
                     let radius = arc.radius / scale;
                     for j in 0..count {
                         let angle = arc.start + (j as f64 + 0.5) * step;

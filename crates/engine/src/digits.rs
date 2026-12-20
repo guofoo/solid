@@ -102,6 +102,9 @@ pub(crate) struct Walls {
 /// the mesh is made (`display::facet_shortfall`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Facets {
+    // Corner normals already see part of the turn. The tangent legs
+    // set a floor on that estimate, without changing the correction.
+    pub(crate) tangent: crate::sweep::TangentError,
     pub(crate) sides: [FacetSide; 2],
     pub(crate) walls: Walls,
     pub(crate) area: f64,
@@ -113,7 +116,7 @@ impl Facets {
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
         let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
         let w = -self.walls.offset;
-        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread)
+        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), (a.2 + b.2 + self.walls.spread).max(self.tangent.volume))
     }
 }
 
@@ -319,7 +322,7 @@ impl Mesh {
             return Bounded { value: self.area, error: error + from_sketch };
         }
         let facets = self.facets.unwrap_or_default();
-        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+        Bounded { value: self.area + facets.area, error: facets.area_size.max(facets.tangent.area) + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
     /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:
@@ -334,7 +337,8 @@ impl Mesh {
             self.centre
         };
         let error = if volume.value.abs() > 0. { 2. * volume.error * self.size() / volume.value.abs() } else { 0. };
-        (centre, error)
+        let rise = if self.exact { 0. } else { self.facets.unwrap_or_default().tangent.centre };
+        (centre, error.max(rise))
     }
 
     /// One face's area (mm2) as the window writes it, with how far it can be off: what the whole
