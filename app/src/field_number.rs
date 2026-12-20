@@ -57,6 +57,12 @@ struct Value {
     dimension: Option<Dimension>,
 }
 
+/// The start of an expression in a numeric field, including leading
+/// whitespace, either decimal separator, unary signs and grouping.
+pub(super) fn starts_value(c: char) -> bool {
+    c.is_ascii_digit() || c.is_whitespace() || matches!(c, '.' | ',' | '-' | '+' | '(')
+}
+
 pub(super) fn read_value(text: &str, quantity: Quantity) -> Result<f64, NumberError<'_>> {
     let expected = match quantity {
         Quantity::Length => Dimension(1, 0),

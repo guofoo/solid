@@ -463,13 +463,13 @@ expect_status "Pick: click an outline to edit it"
 view_click 100 0
 expect_picked "Line 1, 60 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 1 degree of freedom left. Point 3 can still move"
+expect_status "Length 1 = 60 mm. Type its value and press Return, or Escape to keep 60. Sketch 1 has 1 degree of freedom left. Point 3 can still move"
 expect_picked "Length 1 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 view_click 300 -60
 expect_picked "Line 2, 40 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 is fully constrained"
+expect_status "Length 2 = 40 mm. Type its value and press Return, or Escape to keep 40. Sketch 1 is fully constrained"
 expect_field "$VALUE_FIELD" value 40
 view_click 0 0
 expect_status "Selected Point 1"
@@ -499,12 +499,12 @@ expect_picked "Point 6 at (15, 15)"
 shift_view_click 0 -60
 expect_status "2 sketch items selected"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 1 degree of freedom left. Point 6 can still move"
+expect_status "Distance Point 6 to Line 4 = 15 mm. Type its value and press Return, or Escape to keep 15. Sketch 1 has 1 degree of freedom left. Point 6 can still move"
 expect_field "$VALUE_FIELD" value 15
 view_click 75 -75
 shift_view_click 100 0
 press Dimension
-expect_status "Dimension added. Sketch 1 is fully constrained"
+expect_status "Distance Point 6 to Line 1 = 15 mm. Type its value and press Return, or Escape to keep 15. Sketch 1 is fully constrained"
 expect_state "Fully constrained"
 expect_rows "$ROWS_FULL"
 expect "the sketch" "2 closed outlines, area 2321.46 mm2" outlines

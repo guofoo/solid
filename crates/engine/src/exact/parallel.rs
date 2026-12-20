@@ -94,10 +94,57 @@ pub(super) fn cut(
     mut stock: NodeId,
     profile: ParallelProfile,
     sides: Vec<usize>,
+    parts_count: usize,
     recess: Option<crate::HoleShape>,
     stop: &dyn Fn() -> bool,
 ) -> Result<NodeId, BuildError> {
+    let single_merged_loop = profile.sketch.shapes.len() == 1;
     let ParallelProfile { sketch, center, rotation, height, shortest_edge, .. } = profile;
+    // Where every nominal drill of a repeat merged into one single connected floor face,
+    // record that merged floor for N-472 R(b) without changing how `parallel::cut` names it.
+    if single_merged_loop {
+        if let Some(hole_id) = origins.current_item {
+            if let Some(paths) = origins.hole_instances.get(&hole_id).cloned() {
+                if paths.len() == parts_count && paths.len() > 1 {
+                    let mut repeats: Vec<u64> = paths
+                        .iter()
+                        .flatten()
+                        .map(|&(r, _)| r)
+                        .collect();
+                    repeats.sort_unstable();
+                    repeats.dedup();
+                    let merged: Vec<u64> = repeats
+                        .into_iter()
+                        .filter(|&r| {
+                            paths.iter().all(|p| p.iter().any(|&(id, _)| id == r))
+                                && paths.iter().any(|p| p.contains(&(r, 0)))
+                                && paths.iter().any(|p| p.iter().any(|&(id, slot)| id == r && slot > 0))
+                        })
+                        .collect();
+                    let role = if recess.is_some() { "counterbore floor" } else { "floor" };
+                    let mut base = crate::SurfaceName {
+                        item: hole_id,
+                        role: role.into(),
+                        curve: None,
+                        parents: merged
+                            .iter()
+                            .map(|&r| crate::SurfaceName {
+                                item: r,
+                                role: "instance 0".into(),
+                                curve: None,
+                                parents: vec![],
+                            })
+                            .collect(),
+                    };
+                    base.parents.sort();
+                    for &r in &merged {
+                        base.parents.retain(|p| !(p.item == r && p.is_original_instance()));
+                        origins.merged_originals.insert((base.clone(), r));
+                    }
+                }
+            }
+        }
+    }
     let op = Op::Extrude { sketch: sketch.clone(), plane: g::Plane::Xz, height, both: true };
     let authored = super::recipe::owned_node(graph, op.clone(), &[], origins.current_item)?;
     let mut prism = authored;

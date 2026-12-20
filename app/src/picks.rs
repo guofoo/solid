@@ -48,23 +48,25 @@ impl App {
     }
 
     pub(crate) fn undo(&mut self, cx: &mut Cx) {
-        if self.sketch_history_stop(cx, false) { return; }
+        if self.sketch_history_stop(cx, false) { self.ask_check(cx, dimensions::ask::AskEnd::Undone); return; }
         let note = self.s.doc.undo_description();
         let done = self.s.doc.undo();
         if done { self.s.select_history_rows(); }
         let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
         self.history_status(cx, message, done);
         self.document_changed(cx);
+        self.ask_check(cx, dimensions::ask::AskEnd::Undone);
     }
 
     pub(crate) fn redo(&mut self, cx: &mut Cx) {
-        if self.sketch_history_stop(cx, true) { return; }
+        if self.sketch_history_stop(cx, true) { self.ask_check(cx, dimensions::ask::AskEnd::Undone); return; }
         let note = self.s.doc.redo_description();
         let done = self.s.doc.redo();
         if done { self.s.select_history_rows(); }
         let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
         self.history_status(cx, message, done);
         self.document_changed(cx);
+        self.ask_check(cx, dimensions::ask::AskEnd::Undone);
     }
 
     fn history_status(&mut self, cx: &mut Cx, message: String, changed: bool) {

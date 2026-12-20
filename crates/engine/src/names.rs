@@ -88,13 +88,8 @@ impl SurfaceName {
         self.is_original_instance() || self.parents.iter().any(Self::has_original_instance)
     }
 
-    fn has_absent_original(&self, present: &dyn Fn(u64) -> bool) -> bool {
-        (self.is_original_instance() && !present(self.item))
-            || self.parents.iter().any(|p| p.has_absent_original(present))
-    }
-
-    /// Strip any `instance 0` parent whose repeat is not in the body (`present`), re-sorting
-    /// `parents` so canonical order stays intact at every nesting depth (N-448).
+    /// Strip any `instance 0` parent whose repeat is not in `present`, re-sorting
+    /// `parents` so canonical order stays intact at every nesting depth (N-448; used by `Solid::has_origin`).
     pub(crate) fn without_absent_originals(&self, present: &dyn Fn(u64) -> bool) -> Self {
         let mut face = self.clone();
         face.parents = self
@@ -107,10 +102,73 @@ impl SurfaceName {
         face
     }
 
+    /// Resolve a saved surface against a built body's `Makers` (N-448, N-472 R(b) & R(c)):
+    /// strips any `instance 0` parent whose repeat carries no mark on the body (any slot),
+    /// OR whose every instance merged into the remaining face (`common_surface` / single-loop `parallel::cut`).
+    /// Never strips `instance 1` and up.
+    pub(crate) fn resolve_for_makers(&self, makers: &crate::Makers) -> Self {
+        let mut face = self.clone();
+        face.parents = self
+            .parents
+            .iter()
+            .filter(|p| !(p.is_original_instance() && !makers.marks_repeat(p.item)))
+            .map(|p| p.resolve_for_makers(makers))
+            .collect();
+        face.parents.sort();
+        loop {
+            let drop_at = face.parents.iter().enumerate().find_map(|(i, p)| {
+                if !p.is_original_instance() {
+                    return None;
+                }
+                let mut stripped = face.clone();
+                stripped.parents.remove(i);
+                makers.is_merged_original(&stripped, p.item).then_some(i)
+            });
+            let Some(i) = drop_at else { break };
+            face.parents.remove(i);
+        }
+        face
+    }
+
+    /// Add `instance 0` of `repeat_id` to every surface node in `self` whose item is in `repeated`
+    /// (stopping at that node so an already-built derived face inside the repeat gets the mark at
+    /// depth 1, while a derived face built above the repeat recurses into its parents; N-472 R(a)).
+    pub(crate) fn qualify_for_inserted_repeat(
+        &mut self,
+        repeat_id: u64,
+        repeated: &std::collections::HashSet<u64>,
+    ) -> bool {
+        if self.role.starts_with("instance ")
+            || self.role.starts_with("outline ")
+            || self.role == "section"
+        {
+            return false;
+        }
+        if repeated.contains(&self.item) {
+            let already = self
+                .parents
+                .iter()
+                .any(|p| p.item == repeat_id && p.role.starts_with("instance "));
+            if already {
+                return false;
+            }
+            self.add_instance(repeat_id, 0);
+            return true;
+        }
+        let mut changed = false;
+        for parent in &mut self.parents {
+            changed |= parent.qualify_for_inserted_repeat(repeat_id, repeated);
+        }
+        if changed {
+            self.parents.sort();
+        }
+        changed
+    }
+
     /// The one rule for comparing a body's canonical face list (`body`) against a saved list
-    /// (`saved`): ignores any `instance 0` in `saved` whose repeat is not in `makers` (N-448).
+    /// (`saved`): resolves `saved` against `makers` (N-448, N-472 R(b) & R(c)).
     /// Asymmetric by design: an unqualified saved pick never binds to an `instance 0` face
-    /// while its repeat is present (`copy_names.rs`). Without `makers`, equality is literal.
+    /// while its repeat marks the body (`copy_names.rs`). Without `makers`, equality is literal.
     pub(crate) fn same_saved_faces(
         body: &[Self],
         saved: &[Self],
@@ -125,10 +183,9 @@ impl SurfaceName {
         if body.len() != saved.len() || !saved.iter().any(Self::has_original_instance) {
             return false;
         }
-        let present = |id| makers.has_item(id);
         let mut stripped: Vec<Self> = saved
             .iter()
-            .map(|f| f.without_absent_originals(&present))
+            .map(|f| f.resolve_for_makers(makers))
             .collect();
         stripped.sort();
         body == stripped.as_slice()
@@ -217,53 +274,120 @@ impl PickName {
         self.location = PickLocation::EdgeDistance(d.to_bits());
     }
 
-    /// Resolve this saved pick against a body whose present items are given by `present`:
-    /// any `instance 0` of a repeat absent from the body is not part of the name (N-448).
-    /// Borrows without allocating whenever `self` carries no absent `instance 0`.
-    pub(crate) fn for_body<'a>(&'a self, present: &dyn Fn(u64) -> bool) -> std::borrow::Cow<'a, Self> {
-        let needs = self
+    /// Resolve this saved pick against a body's `Makers` (N-448, N-472 R(b) & R(c)):
+    /// strips any `instance 0` of a repeat absent from the body's marks or fully merged into
+    /// its face via `common_surface` / single-loop `parallel::cut`.
+    /// Borrows without allocating whenever no surface changes.
+    pub(crate) fn for_makers<'a>(&'a self, makers: Option<&crate::Makers>) -> std::borrow::Cow<'a, Self> {
+        let Some(makers) = makers else {
+            return std::borrow::Cow::Borrowed(self);
+        };
+        if !self
             .faces
             .iter()
             .chain(self.ends.iter().flatten())
-            .any(|f| f.has_absent_original(present));
-        if !needs {
+            .any(SurfaceName::has_original_instance)
+        {
             return std::borrow::Cow::Borrowed(self);
         }
         let mut out = self.clone();
+        let mut changed = false;
         for face in &mut out.faces {
-            *face = face.without_absent_originals(present);
+            let next = face.resolve_for_makers(makers);
+            if next != *face {
+                *face = next;
+                changed = true;
+            }
         }
-        let swapped = out.faces.len() == 2 && out.faces[0] > out.faces[1];
-        if swapped {
+        if out.faces.len() == 2 && out.faces[0] > out.faces[1] {
             out.faces.swap(0, 1);
             if out.curve_labels.len() == 2 {
                 out.curve_labels.swap(0, 1);
             }
-            if out.ends.len() == 2 && out.corner_first().is_none() {
-                out.ends.swap(0, 1);
+            if let PickLocation::Corner { first } = &mut out.location {
+                *first = !*first;
             }
+            changed = true;
         }
         for (slot, end) in out.ends.iter_mut().enumerate() {
             let beside = (slot == 0 && out.faces.len() == 1)
-                .then(|| out.piece_beside.and_then(|i| end.get(i)).map(|f| f.without_absent_originals(present)))
+                .then(|| out.piece_beside.and_then(|i| end.get(i)).map(|f| f.resolve_for_makers(makers)))
                 .flatten();
             for face in end.iter_mut() {
-                *face = face.without_absent_originals(present);
+                let next = face.resolve_for_makers(makers);
+                if next != *face {
+                    *face = next;
+                    changed = true;
+                }
             }
             end.sort();
             if let Some(target) = beside {
                 out.piece_beside = end.iter().position(|f| f == &target);
             }
         }
-        std::borrow::Cow::Owned(out)
+        if out.faces.len() == 2 && out.corner_first().is_none() {
+            out.ends.sort();
+        }
+        if changed {
+            std::borrow::Cow::Owned(out)
+        } else {
+            std::borrow::Cow::Borrowed(self)
+        }
     }
 
-    /// Resolve this saved pick against a body's `Makers` using [`PickName::for_body`] (N-448).
-    pub(crate) fn for_makers<'a>(&'a self, makers: Option<&crate::Makers>) -> std::borrow::Cow<'a, Self> {
-        match makers {
-            Some(makers) => self.for_body(&|id| makers.has_item(id)),
-            None => std::borrow::Cow::Borrowed(self),
+    /// Qualify this saved pick with `instance 0` of a newly inserted repeat (`repeat_id`)
+    /// wrapping `repeated` items, preserving canonical ordering (N-472 R(a)).
+    /// Returns `true` if any surface or order changed.
+    pub fn qualify_for_inserted_repeat(
+        &mut self,
+        repeat_id: u64,
+        repeated: &std::collections::HashSet<u64>,
+    ) -> bool {
+        let mut changed = false;
+        for face in &mut self.faces {
+            changed |= face.qualify_for_inserted_repeat(repeat_id, repeated);
         }
+        let mut ends_changed = false;
+        for (slot, end) in self.ends.iter_mut().enumerate() {
+            let beside = (slot == 0 && self.faces.len() == 1)
+                .then(|| {
+                    self.piece_beside.and_then(|i| end.get(i)).map(|f| {
+                        let mut c = f.clone();
+                        c.qualify_for_inserted_repeat(repeat_id, repeated);
+                        c
+                    })
+                })
+                .flatten();
+            let mut this_end = false;
+            for face in end.iter_mut() {
+                this_end |= face.qualify_for_inserted_repeat(repeat_id, repeated);
+            }
+            if this_end {
+                end.sort();
+                end.dedup();
+                if let Some(target) = beside {
+                    self.piece_beside = end.iter().position(|f| f == &target);
+                }
+                ends_changed = true;
+            }
+        }
+        changed |= ends_changed;
+        if !changed {
+            return false;
+        }
+        if self.faces.len() == 2 && self.faces[0] > self.faces[1] {
+            self.faces.swap(0, 1);
+            if self.curve_labels.len() == 2 {
+                self.curve_labels.swap(0, 1);
+            }
+            if let PickLocation::Corner { first } = &mut self.location {
+                *first = !*first;
+            }
+        }
+        if self.faces.len() == 2 && self.corner_first().is_none() {
+            self.ends.sort();
+        }
+        true
     }
 }
 
@@ -289,6 +413,9 @@ pub struct NodeTag {
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
+    /// The name and kind of each row an entry of `hole_instances` lies in (the Hole's own, for
+    /// its sketch's points, and each repeat's), by which its notices name it (copysay1).
+    pub(crate) instance_kinds: Vec<(u64, crate::RepeatName)>,
     pub(crate) repeat_tool: bool,
     /// What kind of repeat the row is (N-367), from the document's one maker
     /// (`solid_model::Kind::repeat_kind`); a tag the document did not make is
@@ -373,6 +500,7 @@ impl NodeTag {
             prior_hole: None,
             copy_axes: vec![],
             hole_instances: vec![],
+            instance_kinds: vec![],
             repeat_tool: false,
             repeat: crate::RepeatKind::Uncounted,
         }

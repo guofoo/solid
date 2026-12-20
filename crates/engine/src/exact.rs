@@ -228,7 +228,7 @@ impl Exact {
         // the measurements, picking and drawing of this same accepted body.
         let face_origins = if round.is_none() && !origins.tags.is_empty() {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
-            origins.face_origins(&faces)
+            origins.record_face_origins(&faces)
         } else { HashMap::new() };
         PhaseTrace::mark(&mut trace, "build+entities+names");
         let properties = worker.display_properties(steps.clone(), stop)?;
@@ -335,7 +335,11 @@ impl Exact {
         if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let up = solid.display_up();
-        mesh.makers = Some(Arc::new(crate::edge_match::Makers::from_tags(&origins.tags)));
+        mesh.makers = Some(Arc::new(crate::edge_match::Makers::from_build(
+            &origins.tags,
+            &face_origins,
+            std::mem::take(&mut origins.merged_originals),
+        )));
         let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,t)).collect();
         let mut vertical = HashMap::new();
         for face in &properties.faces {

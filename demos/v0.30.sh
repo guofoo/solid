@@ -179,7 +179,7 @@ def dimension(w, *picks, place=None):
     if place is not None:
         w.expect('empty space for length')
         point(w,*place)
-    w.expect('Dimension added')
+    w.expect('Type its value and press Return')
 
 def save(w,path):
     w.press('Save')
@@ -268,7 +268,7 @@ with opened(picks,'picks') as w:
     dimension(w,(28,16),(0,0))
     w.expect('Distance 1 =')
     key(w,'Escape')
-    w.expect('Dimension cancelled')
+    w.expect('Distance 1 kept at')
     w.press('Centreline')
     for a,b in [((-34,-35),(34,-35)),((-34,-13),(34,-13)),((-30,27),(15,49))]:
         point(w,*a); point(w,*b)
@@ -369,7 +369,7 @@ with opened(plate,'row') as w:
     shift_click(w,screen(w,stock,(-60,5,5),'Top',5))
     w.expect('Dimension: click a sketch point')
     w.click(*screen(w,stock,(-30,5,0),'Top',5))
-    w.expect('Added Distance Point')
+    w.expect('Distance Point 1 to Line 2 = 30 mm. Type its value')
     w.click(*screen(w,stock,(0,5,0),'Top',5))
     w.expect('Dimension: click another point')
     w.click(*screen(w,stock,(60,5,5),'Top',5))

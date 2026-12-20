@@ -11,7 +11,7 @@ pub(crate) fn show_number(v: f64) -> String {
 }
 
 // The original three-decimal tolerance is also used for construction
-// decisions (N-181) and copy names. A finer label must not move a point.
+// decisions (N-181). A finer label must not move a point.
 pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
 
 pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
@@ -257,7 +257,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         Ok(value) => value,
         Err(error) => {
             let message = error.message(text);
-            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+            if let Field::Dimension(k) = field {
+                return dimensions::ask::receipt(doc, id, k, Some(&message));
+            }
+            return if matches!(field, Field::Point(..)) {
                 dimensions::with_state(doc, id, message)
             } else {
                 message
@@ -301,11 +304,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             #[cfg(test)]
             dimension_edit::EDITS.set(dimension_edit::EDITS.get() + 1);
             sketch_timing::dimension();
-            let message = match doc.sketch_set_dimension(id, k, value) {
-                Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
-                Err(reason) => reason,
-            };
-            dimensions::with_state(doc, id, message)
+            let refusal = doc.sketch_set_dimension(id, k, value).err();
+            dimensions::ask::receipt(doc, id, k, refusal.as_deref())
         }
         Field::Size(i) => {
             if i == 1 && doc.extrusion_settings(id).is_some() {

@@ -56,7 +56,7 @@ fn check_close_circular_copy(angle: f64, radius: f64, name: &str, distance: &str
     assert!((body.volume - 8992146.018).abs() < 0.001);
     s.accept_measure(row, Ok(body));
     assert_eq!(s.copies_cut(row), Some(("1 of 2 cut".into(),
-        format!("1 of 2 holes cut. {name} is {distance} mm from copy 1, closer than two bores can be told apart: it is left out"))));
+        format!("1 of 2 holes cut. {name} is {distance} mm from Hole 1, closer than two bores can be told apart: it is left out"))));
 }
 
 #[test]
@@ -69,9 +69,11 @@ fn circular_copy_whose_written_angle_is_a_full_turn_has_a_number() {
     check_close_circular_copy(360. - 2. * (0.0001_f64 / 200.).asin().to_degrees(), 100., "Copy 2", "0.0001");
 }
 
+/// A copy is named by the number the panel counts, whatever its turn (copysay1: it was "The
+/// copy turned 0.0005°"); the distance keeps its figures.
 #[test]
 fn the_written_turn_keeps_the_half_thousandth_of_a_degree() {
-    check_close_circular_copy(0.0005, 5., "The copy turned 0.0005°", "0.000043633");
+    check_close_circular_copy(0.0005, 5., "Copy 2", "0.000043633");
 }
 
 #[test]
@@ -873,7 +875,8 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let job = s.pattern_job(PatternTool::Circular, Some(WorldPattern::Circular(Axis::Y))).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
-            let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
+            // Each copy by the number the panel counts (copysay1), the original as copy 1.
+            let omissions = (2..7).map(|n| format!("Copy {n} lands where Hole 1 has already cut, and its drill fits entirely within that cut")).collect::<Vec<_>>();
             assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1 (full circle). Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
@@ -1928,6 +1931,8 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
 }
 mod source_timing;
 
+mod copysay;
+
 mod circular_axis;
 
 /// N-162: a row whose stored edge its build found with an end it was picked at no longer at
@@ -1962,6 +1967,8 @@ fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
         }
     }
 }
+
+mod copy_sequences;
 
 impl Pending {
     /// The cylinder's creation words, before the Hole's copy report replaces them.

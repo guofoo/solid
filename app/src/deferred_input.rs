@@ -333,7 +333,9 @@ impl App {
     }
 
     pub(super) fn replay_deferred_input(&mut self, cx: &mut Cx) -> usize {
-        if self.deferred_input.settling_focus || self.deferred_input.waiting_for_edit {
+        if self.deferred_input.settling_focus
+            || self.deferred_input.waiting_for_edit
+        {
             return 0;
         }
         let mut applied = 0;
@@ -349,6 +351,9 @@ impl App {
             }
             let next = self.deferred_input.queue.pop_front().unwrap();
             self.apply_deferred_input(cx, next);
+            if self.deferred_input.settling_focus {
+                break;
+            }
             self.collect_answer(cx);
             applied += 1;
             if !self.deferred_input.queue.is_empty() && self.command_edit_pending() {
@@ -625,6 +630,9 @@ impl App {
     }
 
     pub(super) fn hold_window_event(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if self.hold_for_value_focus(cx, event) {
+            return true;
+        }
         if !self.input_is_held() {
             return false;
         }
@@ -682,7 +690,11 @@ impl App {
                     After::Event(Event::A11yAction(action))
                 }
             }
-            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus) => {
+            // A drag that began before Return keeps its own focus.
+            // A frame focusing Value also belongs to the original action.
+            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus)
+                && !self.waiting_for_ask()
+                && !self.deferred_input.settling_focus => {
                 // The platform applied the focus move already. Reapply it at this
                 // position in the input sequence after earlier picks and Returns.
                 self.hold_input(After::Focus(self.deferred_focus(cx, focus.focus)));
@@ -719,6 +731,35 @@ impl App {
             _ => return false,
         };
         self.hold_input(input)
+    }
+
+    /// N-357, law 2: a wait of its own. Between a dimension's placing click and the frame that
+    /// gives its Value field the focus, keys are held for the field (`replay_deferred_input` gives
+    /// them once the focus is there); a clipboard, composition or drop is refused in its words.
+    fn hold_for_value_focus(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if !self.dimension_value_focus || self.deferred_input.replaying {
+            return false;
+        }
+        let input = match event {
+            Event::KeyDown(key) => After::Event(Event::KeyDown(key.clone())),
+            Event::KeyUp(key) => After::Event(Event::KeyUp(key.clone())),
+            Event::TextInput(text) => After::Event(Event::TextInput(text.clone())),
+            Event::TextRangeReplace(text) => After::Event(Event::TextRangeReplace(text.clone())),
+            Event::TextCut(_)
+            | Event::TextCopy(_)
+            | Event::Clipboard(_)
+            | Event::ImeAction(_)
+            | Event::SelectionHandleDrag(_)
+            | Event::Drop(_) => {
+                let reason = "The new dimension's Value field is taking the key focus. Retry the clipboard, composition or drop action";
+                self.show_status(cx, reason);
+                cx.refuse_injected_input(reason);
+                return true;
+            }
+            _ => return false,
+        };
+        self.deferred_input.queue.push_back(input);
+        true
     }
 
     fn deferred_focus(&self, cx: &Cx, area: Area) -> DeferredFocus {
@@ -845,7 +886,7 @@ impl App {
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
-        if self.start_field_edit(cx, key, owner, field, &exit) {
+        if self.start_field_edit(cx, key, owner, field, &exit, dimensions::ask::WorkerExit::Independent) {
             return;
         }
         if let Some(message) = exit.finish_displayed(&mut self.s, owner, field) {
@@ -868,7 +909,7 @@ impl App {
         if !self.input_is_held() {
             return false;
         }
-        self.defer_action_batch(cx, actions, fields_done, None);
+        self.defer_action_batch(cx, actions, fields_done, None, false);
         true
     }
 
@@ -878,17 +919,23 @@ impl App {
         actions: &Actions,
         fields_done: bool,
         tree: Option<Vec<actions::TreeInput>>,
+        size_taken: bool,
     ) {
         // N-366: a batch held while a field's typed text is in hand and the gate is closed is
         // refused whole, as its entry refuses it when input is not held (`apply_action_batch`).
         if !fields_done && self.refuse_field_entry(cx, actions) {
             return;
         }
+        // Size's Return already submitted the ask. Do not replay that
+        // action as a drawing command after the solve, even if a focus
+        // change has delivered another batch in the meantime.
+        let taken = size_taken.then(|| self.ui.text_input(cx, ids!(sketch_size)).widget_uid());
         let mut owned = Vec::new();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let mut meshes = Vec::new();
         for action in actions {
             if let Some(widget) = action.downcast_ref::<WidgetAction>() {
+                if Some(widget.widget_uid) == taken { continue; }
                 if let Some(action) = widget.action.downcast_ref::<ViewportAction>() {
                     match action {
                         // What the pointer rests on is said again at its next move.
@@ -948,4 +995,19 @@ fn ordered_answers(mut answers: Vec<String>, receipts: &[usize]) -> Vec<String> 
         }
     }
     answers
+}
+
+#[cfg(test)]
+impl DeferredInput {
+    pub(crate) fn close_pending(&self) -> bool {
+        self.queue.iter().any(|item| matches!(item, After::Close(_) | After::RemoteQuit))
+    }
+
+    pub(crate) fn backlog(&self) -> usize { self.queue.len() }
+
+    pub(crate) fn queued_inputs(&self) -> usize {
+        self.queue.iter().filter(|item| matches!(item,
+            After::Event(_) | After::TextAction(..) | After::Focus(_)
+        )).count()
+    }
 }

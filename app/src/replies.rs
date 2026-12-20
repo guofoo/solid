@@ -63,7 +63,7 @@ impl App {
             let text = self.ui.text_input(cx, &[key]).text();
             if !self.s.panel_text.edited(key) { continue; }
             let exit = FieldExit::Blur(text);
-            if self.start_field_edit(cx, key, id, field, &exit) { return Some(false); }
+            if self.start_field_edit(cx, key, id, field, &exit, dimensions::ask::WorkerExit::Independent) { return Some(false); }
             if let Some(message) = exit.finish_displayed(&mut self.s, id, field) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.field_answer(cx, &message); }
