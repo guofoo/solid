@@ -50,11 +50,13 @@ are useful. An exact centre keeps all three.
 
 When a Fillet or Chamfer falls back to triangles, Solid now shows the
 part only if the result closes without gaps, stays inside the Boolean
-volume check, and changes every picked edge. Otherwise the feature
-fails with a sentence instead of showing an open body with the picked
-edges still sharp (for example, a 2 mm Chamfer on a 20 mm cube with a
-2 mm corner Fillet, which previously showed an open body with an uncut
-corner and “about 7972.6 mm3” where the part by hand is 7906.643 mm³).
+volume check, and changes every picked edge (whenever the requested
+setback is large enough for the triangles to tell a changed edge from
+an unchanged one). Otherwise the feature fails with a sentence instead
+of showing an open body with the picked edges still sharp (for example,
+a 2 mm Chamfer on a 20 mm cube with a 2 mm corner Fillet, which
+previously showed an open body with an uncut corner and “about 8000 mm3”
+where the part by hand is 7906.643 mm³).
 
 **Still open**
 
@@ -95,8 +97,8 @@ corner and “about 7972.6 mm3” where the part by hand is 7906.643 mm³).
   volume is 8670.573 mm³). Tracked as `filletcurve1`.
 - A Fillet built of triangles on a curved face whose radius exceeds the
   local wall thickness (for example, a 4 mm Fillet on a 5 mm thick slice
-  of a 20 mm cylinder) can still build as a closed flat-sided cut
-  instead of failing. Tracked as `filletcurve1`.
+  of a cylinder of radius 20 mm) can still build as a closed flat-sided
+  cut instead of failing. Tracked as `filletcurve1`.
 - A bent Sweep built of triangles can show an “about” volume outside
   its written step: a 20 × 20 mm square swept 90° around a 30 mm radius
   reads “about 18870 mm3” (step 10) where the true volume is
