@@ -801,25 +801,37 @@ fn lower(
             let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
             crate::finish::check_blend_body(&result, &blend.chains, *size, round)?;
             for step in &blend.steps {
+                let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
+                let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
+                // Law A1 (c) (N-602): measure stock, tools and result of one step about the
+                // same body-local origin, and never refuse on a volume inside its own rounding
+                // noise (`1e-12 * abs_sum`, ~580x above the 1.72e-15 max error measured against
+                // exact arithmetic).
+                let origin = crate::finish::bbox_mid(&stock_m);
+                let (stock_v, stock_abs) = crate::finish::volume_about(&stock_m, origin);
+                let (res_v, res_abs) = crate::finish::volume_about(&res_m, origin);
                 let mut tool_vols = Vec::with_capacity(step.tools.len());
+                let mut tool_abs_sum = 0.0;
                 for &t in &step.tools {
                     let tm = engine.evaluator.mesh(graph, t, Some(stop)).map_err(|e| build_error(graph, e))?;
-                    let v = makepad_csg_mesh::volume::mesh_volume(&tm);
-                    if !v.is_finite() || v <= 0. {
+                    let (v, abs_sum) = crate::finish::volume_about(&tm, origin);
+                    let noise = 1e-12 * abs_sum;
+                    if !v.is_finite() || (v <= 0. && (abs_sum == 0. || v.abs() > noise)) {
                         let tool = if round { "fillet" } else { "chamfer" };
                         return Err(crate::finish::mesh_finish_error(format!(
                             "The {size} mm {tool} cutter did not form a valid solid."
                         )));
                     }
                     tool_vols.push(v);
+                    tool_abs_sum += abs_sum;
                 }
-                let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
-                let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
-                crate::mesh_boolean::check_volume(
+                let step_noise = 1e-12 * (stock_abs + tool_abs_sum + res_abs);
+                crate::mesh_boolean::check_volume_with_noise(
                     step.mode,
-                    makepad_csg_mesh::volume::mesh_volume(&stock_m),
+                    stock_v,
                     &tool_vols,
-                    makepad_csg_mesh::volume::mesh_volume(&res_m),
+                    res_v,
+                    step_noise,
                 )
                 .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
             }

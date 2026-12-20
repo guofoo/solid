@@ -435,13 +435,18 @@ fn chain_still_on_mesh(mesh: &TriMesh, c: &cad::EdgeChain, size: f64, round: boo
         } else {
             size * half.sin()
         };
-        // Refuse only on a measure (N-511, N-585): keep the threshold strictly under
-        // the expected setback at every size and above the triangle coordinate noise
-        // (~1e-16 * coord measured on unchanged edges). Where there is no room for
-        // both, the triangles cannot separate a changed edge from an unchanged one,
-        // so do not refuse.
+        // Refuse only on a measure (N-511, N-585, N-602): keep the threshold strictly
+        // under the expected setback at every size and above the triangle noise floor.
+        // Scale the floor by the body's own span so translating the part does not change
+        // the answer (Law A1 (c)), with a 2e-15 * coord floor (~14x measured 1-ULP
+        // coordinate rounding) for bodies placed far past 5000x their span.
+        let bb = mesh.bounding_box();
+        let span = (bb.max.x - bb.min.x)
+            .max(bb.max.y - bb.min.y)
+            .max(bb.max.z - bb.min.z)
+            .max(1.);
         let coord = mid[0].abs().max(mid[1].abs()).max(mid[2].abs()).max(1.);
-        let noise = 1e-11 * coord;
+        let noise = (1e-11 * span).max(2e-15 * coord);
         let thresh = (0.05 * expected).min(1e-2);
         if thresh <= noise {
             continue;
@@ -451,6 +456,27 @@ fn chain_still_on_mesh(mesh: &TriMesh, c: &cad::EdgeChain, size: f64, round: boo
         }
     }
     false
+}
+
+/// Signed volume of `mesh` about `origin`, together with the sum of absolute tetrahedron
+/// terms (`abs_sum / 6`) that bounds its floating-point cancellation noise (Law A1 (c), N-602).
+pub(super) fn volume_about(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> (f64, f64) {
+    let mut sum = 0.0;
+    let mut abs_sum = 0.0;
+    for t in &mesh.triangles {
+        let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
+        let term = a.dot((b - a).cross(c - a));
+        sum += term;
+        abs_sum += term.abs();
+    }
+    (sum / 6.0, abs_sum / 6.0)
+}
+
+/// Center of `mesh`'s axis-aligned bounding box, used as a shared local origin for all
+/// operands of a finish step.
+pub(super) fn bbox_mid(mesh: &TriMesh) -> makepad_csg_math::Vec3d {
+    let bb = mesh.bounding_box();
+    (bb.min + bb.max) * 0.5
 }
 
 /// Check (A): a triangle finish is shown only if the result is a closed manifold body
@@ -577,14 +603,41 @@ pub(super) fn blend(
     }
     let mut body = source;
     let mut steps = Vec::new();
+    // Mirror `mesh_engine::boolean_in_stock_frame`: the mesh Boolean welds in the
+    // coordinates it receives, so evaluate a finish whose stock sits away from the
+    // origin in the stock's own frame (no-op when the stock already spans 0).
+    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
+    let shift = [
+        nearest(bb.min.x, bb.max.x),
+        nearest(bb.min.y, bb.max.y),
+        nearest(bb.min.z, bb.max.z),
+    ];
+    let translate = |g: &mut Graph, src, at| {
+        push(g, Op::Transform { source: src, at, rotate: [0.; 3], scale: [1.; 3] })
+    };
     for (mode, tools) in [(BoolMode::Difference, cuts), (BoolMode::Union, fills)] {
         if let Some((&a, rest)) = tools.split_first() {
-            let tool = if rest.is_empty() {
-                a
+            let next = if shift == [0.; 3] {
+                let tool = if rest.is_empty() {
+                    a
+                } else {
+                    push(g, Op::Boolean { mode: BoolMode::Union, a, b: rest.to_vec() })?
+                };
+                push(g, Op::Boolean { mode, a: body, b: vec![tool] })?
             } else {
-                push(g, Op::Boolean { mode: BoolMode::Union, a, b: rest.to_vec() })?
+                let neg = shift.map(|v| -v);
+                let local_body = translate(g, body, neg)?;
+                let local_a = translate(g, a, neg)?;
+                let local_tool = if rest.is_empty() {
+                    local_a
+                } else {
+                    let local_rest: Vec<_> =
+                        rest.iter().map(|&t| translate(g, t, neg)).collect::<Result<_, _>>()?;
+                    push(g, Op::Boolean { mode: BoolMode::Union, a: local_a, b: local_rest })?
+                };
+                let local_next = push(g, Op::Boolean { mode, a: local_body, b: vec![local_tool] })?;
+                translate(g, local_next, shift)?
             };
-            let next = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
             steps.push(BlendStep { mode, stock: body, tools, result: next });
             body = next;
         }
