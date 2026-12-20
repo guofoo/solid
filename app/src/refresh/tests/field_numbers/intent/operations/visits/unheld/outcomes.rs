@@ -371,7 +371,12 @@ fn law_u_h_open_forms() {
             assert_eq!(revision, v.app.s.doc.revision());
             let why = v.app.status_text();
             let got = undo(&mut v);
-            if form == Form::RowCount { hit(&mut v, [17., 10.]); }
+            if form == Form::RowCount {
+                // At this zoom the 2 mm circle's centre takes precedence
+                // within 8 / 3.288 mm. Pick just beyond it on the curve side.
+                hit(&mut v, [18., 10.]);
+                assert_eq!(v.app.s.editor.as_ref().unwrap().picked, [Pick::Curve(1)]);
+            }
             else { click(&mut v.app, &mut v.cx, 1, false, false, 1); }
             form.exit(&mut v);
             let hand = if form == Form::RowCount { points(&[(15.,10.),(25.,10.),(35.,10.),(45.,10.)]) }
@@ -534,7 +539,14 @@ fn law_u_h_other_pick_commands() {
         assert_eq!(revision, v.app.s.doc.revision());
         let form = if command == PickCommand::Convert { Form::GateSize } else { Form::SketchSize };
         let (bytes, figure) = form.written(&mut v);
-        let (file, hand) = if form == Form::GateSize { (figure, guide_points(&[])) }
+        let (file, hand) = if form == Form::GateSize {
+                // With no edit the solved display pose never replaces
+                // the points stored on disk. Compare the whole geometry.
+                let doc = Document::from_json(&bytes).unwrap();
+                let geometry = |d: &Document| d.sketch_geometry(id).unwrap();
+                assert_eq!(geometry(&doc), geometry(&guide()));
+                (figure, "new points ".into())
+            }
             else {
                 let doc = Document::from_json(&bytes).unwrap();
                 (doc.sketch_geometry(id).unwrap().curves.len().to_string(), "0".into())
@@ -578,6 +590,8 @@ fn law_u_h_first_point() {
                 SketchTool::Line => (lengths.join(" "), "7.000"),
                 SketchTool::Circle => (radii(&doc), "arcs [] circles [3.500]"),
                 SketchTool::Slot => (radii(&doc), "arcs [3.500 3.500] circles []"),
+                // Centre Rectangle also stores its construction diagonal, sqrt(1300).
+                SketchTool::CentreRectangle => (lengths.join(" "), "20.000 20.000 30.000 30.000 36.056"),
                 _ => (lengths.join(" "), "20.000 20.000 30.000 30.000"),
             };
             t.check(format!("{which:?} first point click={click}"), &why, &got, first, file, hand.into());

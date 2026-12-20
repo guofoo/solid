@@ -116,12 +116,13 @@ fn radii(doc: &Document) -> String {
                 let (c, s) = (at(center), at(start));
                 arcs.push(format!("{:.3}", (s[0] - c[0]).hypot(s[1] - c[1])));
             }
-            solid_engine::Curve::Circle { radius, .. } => circles.push(format!("{radius:.3}")),
+            solid_engine::Curve::Circle { radius, .. } => circles.push(radius),
             _ => {}
         }
     }
     arcs.sort();
-    circles.sort();
+    circles.sort_by(f64::total_cmp);
+    let circles: Vec<_> = circles.iter().map(|r| format!("{r:.3}")).collect();
     format!("arcs [{}] circles [{}]", arcs.join(" "), circles.join(" "))
 }
 
