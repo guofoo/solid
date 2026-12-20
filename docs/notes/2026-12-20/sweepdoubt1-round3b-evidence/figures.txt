@@ -1,0 +1,11 @@
+cc6b8021:app/src/sections/tests.rs:452:    near(volume(&s, handle), 699.3);
+cc6b8021:app/src/sections/tests.rs:480:        (rebuilt - 699.3 - 40. * std::f64::consts::PI).abs() < 0.5,
+cc6b8021:crates/model/tests/sketch_tools.rs:658:    near(volume(&d, f), 699.284, 1.);
+cc6b8021:crates/model/tests/sketch_tools.rs:660:    near(volume(&d, f), 824.788, 1.);
+cc6b8021:demos/v0.10.sh:36:#     Along 20 + 5 pi + 20 = 55.708 the exact tube encloses 4 pi * 55.708 = 700.047; the circle is
+cc6b8021:demos/v0.10.sh:37:#     a 72-sided polygon (12.550 mm2), so about 699.16; the engine reports 699.284 (its bend is
+cc6b8021:demos/v0.10.sh:45:#     65.708, about 824.66 for the polygon; the engine reports 824.788. Bounds 32 x 42 x 4.
+cc6b8021:demos/v0.10.sh:57:#   STL: X -50..70, Y -2..40, Z -10..10: 120 x 42 x 20; enclosed 824.788 + 7922.145 + 5247.895 =
+cc6b8021:demos/v0.10.sh:58:#     13994.828, checked to within 1%.
+cc6b8021:demos/v0.10.sh:467:V_HANDLE=699.284
+cc6b8021:demos/v0.10.sh:468:V_HANDLE30=824.788
