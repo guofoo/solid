@@ -1,0 +1,56 @@
+Comparisons
+reference in older.tsv is the unmodified 623ce5a8 behaviour (all private
+switches off). old was compiled against main sources with its own target.
+An initial shared-target main run reused the wrong workspace. It is excluded.
+legacycheck.py checked the four original parent counts AND raw volumes against
+the independent main2 run. All matched. oldpicks holds the freshly made 48
+files, 16 edge middles times two Chamfers and one Fillet. Reopen via
+Document::open and evaluate build_history. See old, reference and each
+option's older.tsv for bounds before and after. stage1_open.tsv has direct
+pairs. A different length can be ordinary tessellation. delta_change measures
+a change over 1e-9 mm3 in the secondary operation alone (stock minus result).
+broadens checks a localized change expanding to over 60 of the 72 polar
+bins. The choice names are search windows, e.g. fortyfive is 40 to 50 degrees.
+The upper/lower labels refer to Z. Old E28 in that window is at 40 degrees.
+The 19 different deltas for old to reference include 6 secondary Chamfers
+on short chains that grew by over .1 mm. See stage1_other.tsv. The remaining
+13 include movement of complete loops and sub-micron changes of lip length.
+
+Each of four options changes only D/trial. D/faces5/{smooth,chains,offset,
+section}.diff isolate the switches. Variables in run.sh activate them singly.
+None changes a serializer. All 1,068 class saves are read and round-tripped
+before the variant skips unaffected geometry. compare.py reuses rows outside
+the switch. Rebuild both Shell requests for smooth and chains, the 150
+accepted bent one-open Shells for offset (the others fail before the switch),
+and all 72 closed rectangular wall and repeated-chain finishes for section.
+Keep route multiplicity. Comparison.tsv (lowercase filename) is the expanded
+comparison against 623ce5a8. Reuse the same control rows for actions on
+unaffected parents. Inward Sketch cuts supersede the initial direction check.
+Reopening downstream test saves and applying the stored face or edge points
+gives pick_changes.tsv. Each face or edge id per parent counts once even
+when several operations were tried. 'extent changed' means area or length
+changed by over 1e-8 in its own units, including geometry changes. Renumbering
+alone is separate. This diagnostic is not a promise that every face with
+the same area is the same surface. A fixed Sketch keeps its plane. A Hole
+uses its drill line. Shell resolves an extreme face. Finishes resolve against
+sharp chains on the actual triangle input. The per-operation state is the
+build, including refusals even where the geometric pick still resolves.
+
+smooth prevents a sampled-only patch qualifying as a supporting plane.
+chains raises the cavity-only suppression length from 3 to 12 nominal cells.
+offset forms a smaller swept section, increases a ring bore, trims by the
+inset far plane and cuts this cavity from the actual stock. The proof covers
+only the generated start-open planar path families, clear volume at the
+far plane, identity placements. Its box extent is a fixture convenience.
+section bevels or rounds the outer top profile corner on the generated
+closed XY circular rails before the sweep. The initial private matcher
+missed a Placed wrapper. Only reruns after unwrapping are reported. In these
+files placements are identity and sketches standard. No claim of safe
+dispatch on arbitrary shapes, changed frames or stock after earlier cuts.
+Both geometry probes are deliberately partial. Neither writes a version
+mark, preserves old picks by design or is suitable for use as submitted.
+The offset version in particular does not model all possible opening planes.
+Class raw_moved threshold 1e-9 mm3. Written comparison is numeric at display
+precision. step_out uses one full displayed step for rows with a hand figure.
+The compatibility measure compares against both main and this branch, which
+already moves the material a small amount by changing the Sweep stations.
