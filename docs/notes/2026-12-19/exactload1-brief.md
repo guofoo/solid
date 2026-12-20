@@ -104,8 +104,8 @@ the repair would need a change outside test code. If
 
 ## Rules
 
-Read `AGENTS.md` and `.worktrees/keep/common-rules.md` is not in your
-tree: its rules that matter here are these. Builds are
+Read `AGENTS.md` in your worktree before the first command. The
+common rules that matter here are these. Builds are
 `--release --offline`. Every cargo command has `CARGO_BUILD_JOBS=4`
 and `RUST_TEST_THREADS=4` in its environment; a program you write
 yourself runs at most four threads. `patch` in this shell is an alias
