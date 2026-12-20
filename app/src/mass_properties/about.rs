@@ -134,12 +134,15 @@ impl Part {
 
     // Stage 1 independent sums. Fillet losses sum 50,000 arc chords times
     // width 16+0.35y (round: 2πr) at each triangle centroid. Chamfer losses
-    // use the triangle of setback 1/tan(angle/2) with the same weighting.
+    // cut setback d = 1 along each adjacent face (N-412, N-445, N-609):
+    //   round top (r=15, α=π/2-atan(7/40)): π dy/3 ((15²+15 r_w+r_w²)-(14²+14 r_w+r_w²)),
+    //     dy = cos(atan(7/40)), r_w = 15 - (7/40) dy -> 45.209131677435
+    //   flat top (+Z, α=π/2-atan(7/80)): sin(α)/2 * (30 - 0.35 sin(α)/3) = 14.885015650280
     fn volume(self, op: Op, twin: f64) -> f64 {
         let (stock, fillet, chamfer) = if self.round {
-            (40. * PI * (64. + 120. + 225.) / 3., 27.356407191269, 63.71602470688)
+            (40. * PI * (64. + 120. + 225.) / 3., 27.356407191269, 45.209131677435)
         } else {
-            (40. * (128. + 240. + 450.) / 3., 11.270367088656, 17.721476766321)
+            (40. * (128. + 240. + 450.) / 3., 11.270367088656, 14.885015650280)
         };
         let v = match op {
             Stock => stock,
@@ -152,14 +155,17 @@ impl Part {
             Pair | Trio if self.round => stock - fillet - chamfer - if op == Trio { 250. * PI } else { 0. },
             Shell if self.round => 5587.621952092139, // R - 38π(a²+ab+b²)/3, a=6.31960595, b=12.96960595
             Shell => 5012.0946917035,                 // F - 38(S(2)+4S(21)+S(40))/6, see flat_shell
-            Bottom => 10899.930543519402,             // F - sin(α)d²(16+0.35 d cos(atan(7/80))/3)/2
-            Side => 10886.893046673818,               // F - 40 hypot(1,7/40,7/80) sin(α)d²/2
-            Square => 5112.,                          // 16*8*40 - 16/2
+            Bottom => 10898.639226814536,             // F - sin(α)(16+0.35 cos(atan(7/80))/3)/2, d=1
+            Side => 10886.289750017848,               // F - 40 hypot(1,7/40,7/80) sin(α)/2, d=1
+            Square => 5112.,                          // 16*8*40 - 16/2 (90 deg, unchanged)
             _ => return twin,                         // interacting cuts, including the off-centre B hole
         };
         v * self.k.powi(3)
     }
 }
+
+const VARYING_ANGLE_REFUSAL: &str =
+    "The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.";
 
 fn exact(d: &Document, id: ItemId) -> Arc<Mesh> {
     let budget = Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap());
@@ -167,6 +173,21 @@ fn exact(d: &Document, id: ItemId) -> Arc<Mesh> {
         .build_within(&d.tagged_solid_of(id).unwrap(), budget)
         .unwrap();
     assert!(m.exact, "{:?}", m.approximation_reason());
+    m
+}
+
+// On the flat Loft with a bottom +Z Fillet (R = 2), the side Chamfer pick expands
+// to a 3-edge tangent chain whose middle arc (where the Fillet cylinder meets the
+// tilted +X wall) swings in dihedral angle by 9.065 deg (90.861 to 99.926 deg).
+// Exact Chamfer refuses it in plain words (N-465, N-477, N-609) and falls back to
+// triangles.
+fn exact_refused(d: &Document, id: ItemId) -> Arc<Mesh> {
+    let budget = Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap());
+    let m = MeshEngine::new()
+        .build_within(&d.tagged_solid_of(id).unwrap(), budget)
+        .unwrap();
+    assert!(!m.exact, "expected exact chamfer refusal, got exact volume {}", m.volume);
+    assert_eq!(m.approximation_reason(), Some(VARYING_ANGLE_REFUSAL));
     m
 }
 
@@ -345,22 +366,30 @@ fn interpolated_lofts_and_exact_twins() {
                 }
                 let name = format!("{}{k}{op:?}", if round { "R" } else { "F" });
                 let (d, id) = p.make(op, false, false, false, 2.);
-                let twin = exact(&d, id);
-                if !round && k == 1. {
-                    let expected = p.volume(op, twin.volume);
-                    let step = shown_step(twin.shown_volume(d.sketch_miss(id)).error);
-                    let [line, mass, note] = read(d, id, twin.clone());
-                    println!("TWIN {op:?} {line} | {mass} | {note}");
-                    let shown: f64 = line.split_once("volume ").unwrap().1.split_whitespace().next().unwrap().parse().unwrap();
-                    assert!((shown-expected).abs() <= step, "{op:?} {line} vs {expected}");
-                    assert!(mass.starts_with("Mass ") && note.starts_with("area ") && note.contains("centre ("));
-                }
+                let truth = if !round && matches!(op, Pair | Trio) {
+                    let fallback = exact_refused(&d, id);
+                    let hand = flat_pair_trio_hand((op == Trio).then_some([0., 0.]), k);
+                    check(&format!("{name}Fallback"), d, id, fallback, hand, &mut bad);
+                    hand
+                } else {
+                    let twin = exact(&d, id);
+                    if !round && k == 1. {
+                        let expected = p.volume(op, twin.volume);
+                        let step = shown_step(twin.shown_volume(d.sketch_miss(id)).error);
+                        let [line, mass, note] = read(d, id, twin.clone());
+                        println!("TWIN {op:?} {line} | {mass} | {note}");
+                        let shown: f64 = line.split_once("volume ").unwrap().1.split_whitespace().next().unwrap().parse().unwrap();
+                        assert!((shown-expected).abs() <= step, "{op:?} {line} vs {expected}");
+                        assert!(mass.starts_with("Mass ") && note.starts_with("area ") && note.contains("centre ("));
+                    }
+                    reference(&twin, p.volume(op, twin.volume))
+                };
                 let (d, id) = p.make(op, true, false, false, 2.);
                 let m = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap()).unwrap();
                 if op == Shell && !closed(&m) {
                     bad.push(format!("{name} open"));
                 }
-                check(&name, d, id, m, reference(&twin, p.volume(op, twin.volume)), &mut bad);
+                check(&name, d, id, m, truth, &mut bad);
             }
         }
     }
@@ -382,10 +411,26 @@ fn review_bq_saved_files() {
             "{}/../docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-{file}.solid.unchecked",
             env!("CARGO_MANIFEST_DIR")
         );
-        let d = Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
-        let twin = exact(&d, id);
+        let json = std::fs::read_to_string(path).unwrap();
+        let d = Document::from_json(&json).unwrap();
         let p = Part { round: false, k: 1. };
         let name = format!("B{op:?}");
+        let truth = if matches!(op, Pair | Trio) {
+            let fallback = exact_refused(&d, id);
+            let hand = flat_pair_trio_hand((op == Trio).then_some([3., 3.]), 1.);
+            check(
+                &format!("{name}Fallback"),
+                Document::from_json(&json).unwrap(),
+                id,
+                fallback,
+                hand,
+                &mut bad,
+            );
+            hand
+        } else {
+            let twin = exact(&d, id);
+            reference(&twin, p.volume(op, twin.volume))
+        };
         let built = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap());
         if op == Shell {
             let stock = MeshEngine::mesh_only().build(&d.tagged_solid_of(4).unwrap()).unwrap();
@@ -402,14 +447,7 @@ fn review_bq_saved_files() {
                 Ok(_) => bad.push("BShell accepted open result".into()),
             }
         }
-        check(
-            &name,
-            d,
-            id,
-            built.unwrap(),
-            reference(&twin, p.volume(op, twin.volume)),
-            &mut bad,
-        );
+        check(&name, d, id, built.unwrap(), truth, &mut bad);
     }
     verify(bad);
 }
@@ -458,6 +496,105 @@ fn original_readings_without_finishes() {
             );
         }
     }
+}
+
+// Independent Simpson quadrature for the flat Loft with bottom +Z Fillet (R = 2),
+// side +X/+Z Chamfer (d = 1 along each wall), and optional through-Hole (diameter 5
+// at `[cx, cz]`). The hole stays clear of the ±X walls and the side bevel; only the
+// +Z wall / bottom Fillet clips the off-centre hole. Parameterizing the Fillet by
+// arc angle φ avoids the vertical-slope singularity at y = 0.
+fn flat_pair_trio_hand(hole: Option<[f64; 2]>, k: f64) -> [f64; 9] {
+    let (a, b) = (7_f64 / 40., 3.5_f64 / 40.);
+    let (u, w) = (a.hypot(1.), b.hypot(1.));
+    let r = 2_f64;
+    let yc = r;
+    let zc = 4. + b * yc - r * w;
+    let phi_max = PI / 2. - b.atan();
+    let y_tan = yc - r * phi_max.cos();
+    let sin_as = (1. - ((a * b) / (u * w)).powi(2)).sqrt();
+    let bevel_factor = (w * w + (a * w + b * u).powi(2) + u * u).sqrt() / u.hypot(w);
+    let phi_ch = (1. - sin_as / r).asin() - b.atan();
+    let y_exit = (5.5 - 4.) / b;
+
+    let disk = |zmax: f64| -> (f64, f64, f64, f64, f64) {
+        let Some([cx, cz]) = hole else { return (0., 0., 0., 0., 0.) };
+        let hr = 2.5_f64;
+        if zmax >= cz + hr {
+            let area = PI * hr * hr;
+            return (area, area * cx, area * cz, 2. * PI * hr, 0.);
+        }
+        if zmax <= cz - hr {
+            return (0., 0., 0., 0., 0.);
+        }
+        let phi = ((zmax - cz) / hr).clamp(-1., 1.).acos();
+        let (s, c) = (phi.sin(), phi.cos());
+        let above = hr * hr * (phi - s * c);
+        let zm_above = (2. / 3.) * hr.powi(3) * s.powi(3);
+        let area = PI * hr * hr - above;
+        (area, area * cx, area * cz - zm_above, 2. * hr * (PI - phi), 2. * hr * s)
+    };
+
+    let (mut v, mut mx, mut my, mut mz, mut a_lat) = (0., 0., 0., 0., 0.);
+    let n = 400_usize;
+    for (p0, p1) in [(0., phi_ch), (phi_ch, phi_max)] {
+        let dp = (p1 - p0) / n as f64;
+        for i in 0..=n {
+            let phi = p0 + i as f64 * dp;
+            let wt = if i == 0 || i == n { 1. } else if i % 2 == 1 { 4. } else { 2. } * (dp / 3.);
+            let y = yc - r * phi.cos();
+            let dy = r * phi.sin();
+            let zf = zc + r * phi.sin();
+            let (x, z) = (8. + a * y, 4. + b * y);
+            let rem = (sin_as - (z - zf) / w).max(0.);
+            let (px, pz) = (u * rem, w * rem);
+            let a_rect = (2. * x) * (zf + z);
+            let iz_rect = a_rect * 0.5 * (zf - z);
+            let a_ch = 0.5 * px * pz;
+            let (ix_ch, iz_ch) = (a_ch * (x - px / 3.), a_ch * (zf - pz / 3.));
+            let (a_h, ix_h, iz_h, arc_h, chord_h) = disk(zf);
+            let area = a_rect - a_ch - a_h;
+            v += wt * area * dy;
+            mx += wt * (-ix_ch - ix_h) * dy;
+            my += wt * (y * area) * dy;
+            mz += wt * (iz_rect - iz_ch - iz_h) * dy;
+            a_lat += wt
+                * ((((zf + z) * u + (zf + z - pz) * u + (2. * x) * w + px.hypot(pz) * bevel_factor + arc_h) * dy)
+                    + (2. * x - px - chord_h) * r);
+        }
+    }
+    for (y0, y1) in [(y_tan, y_exit), (y_exit, 40.)] {
+        let h = (y1 - y0) / n as f64;
+        for i in 0..=n {
+            let y = y0 + i as f64 * h;
+            let wt = if i == 0 || i == n { 1. } else if i % 2 == 1 { 4. } else { 2. } * (h / 3.);
+            let (x, z) = (8. + a * y, 4. + b * y);
+            let (px, pz) = (u * sin_as, w * sin_as);
+            let a_rect = 4. * x * z;
+            let a_ch = 0.5 * px * pz;
+            let (ix_ch, iz_ch) = (a_ch * (x - px / 3.), a_ch * (z - pz / 3.));
+            let (a_h, ix_h, iz_h, arc_h, chord_h) = disk(z);
+            let area = a_rect - a_ch - a_h;
+            v += wt * area;
+            mx += wt * (-ix_ch - ix_h);
+            my += wt * (y * area);
+            mz += wt * (-iz_ch - iz_h);
+            a_lat += wt
+                * ((2. * z) * u
+                    + (2. * z - pz) * u
+                    + (2. * x) * w
+                    + (2. * x - px - chord_h) * w
+                    + px.hypot(pz) * bevel_factor
+                    + arc_h);
+        }
+    }
+    let cap = |y: f64, zf: f64| {
+        let (x, z) = (8. + a * y, 4. + b * y);
+        let rem = (sin_as - (z - zf) / w).max(0.);
+        (2. * x) * (zf + z) - 0.5 * u * w * rem * rem - disk(zf).0
+    };
+    let area = a_lat + cap(0., zc) + cap(40., 7.5);
+    let vk = v * k.powi(3);
+    [30. * k, 40. * k, 15. * k, vk, vk / 1000., area * k * k, mx / v * k, my / v * k, mz / v * k]
 }
 
 // Exact integration of a quadratic cross-section and its cubic first
