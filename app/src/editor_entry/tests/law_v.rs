@@ -7,6 +7,8 @@
 //!   Edit Sketch bar, never waiting on an omitted feature.
 //! - (g) `restored_support` re-asks a free projected-edge sketch once when its
 //!   followed stock's history arrives with a left-out set, and not again on reply.
+//! - (i) While a support's history is pending, a free row reads as checking.
+//!   Selection cannot change the cause's reason (N-575).
 use super::*;
 use solid_engine::{
     Constraint, Engine, FacePick, MeshEngine, Outline, PickName, Plane, Plane3, ProjectedCurve,
@@ -1153,4 +1155,166 @@ fn law_v_review_ch_120_random_orders() {
         }
     }
     assert_eq!(total, 120);
+}
+
+mod freeread {
+    use super::*;
+
+    #[derive(Clone, Copy, Debug)]
+    enum Step { Fillet, Shell, Hole, Cut, Chamfer, Intersect }
+    use Step::{Fillet, Shell, Hole, Cut, Chamfer, Intersect};
+
+    #[derive(Clone, Copy, Debug)]
+    enum Subject { Free, Used, PlaneOnly }
+    use Subject::{Free, Used, PlaneOnly};
+
+    #[derive(Clone, Copy, Debug)]
+    enum Reading { Checking, Clean, Gone(u8), WaitingForIntersect }
+    use Reading::{Checking, Clean, Gone, WaitingForIntersect};
+
+    // Operations on the first stock, optional second stock, and the hand readings
+    // before and after delivery. A successful Cut alone needs no stock history.
+    type RouteSpec = (&'static [Step], Option<&'static [Step]>);
+    const INTERIM: &[(RouteSpec, Reading, Reading)] = &[
+        ((&[Fillet], None), Checking, Clean),
+        ((&[Shell], None), Checking, Clean),
+        ((&[Cut], None), Gone(1), Gone(1)),
+        ((&[Cut, Shell], None), Checking, Gone(1)),
+        ((&[Cut, Fillet, Chamfer], None), Checking, Gone(1)),
+        ((&[Intersect], None), Checking, WaitingForIntersect),
+        ((&[Shell, Intersect], None), Checking, WaitingForIntersect),
+        ((&[], Some(&[])), Clean, Clean),
+        ((&[], Some(&[Fillet])), Checking, Clean),
+        ((&[Shell], Some(&[Shell])), Checking, Clean),
+        ((&[], Some(&[Cut])), Gone(2), Gone(2)),
+        ((&[], Some(&[Cut, Fillet])), Checking, Gone(2)),
+        ((&[], Some(&[Intersect])), Checking, WaitingForIntersect),
+        ((&[Fillet], Some(&[Intersect])), Checking, WaitingForIntersect),
+    ];
+    const SELECTION: &[RouteSpec] = &[
+        (&[Fillet, Intersect], None), (&[Shell, Intersect], None), (&[Hole, Intersect], None),
+        (&[Fillet], Some(&[Intersect])), (&[Intersect], None), (&[Intersect, Fillet], None),
+    ];
+
+    fn finish(doc: &mut Document, mut body: ItemId, x: f64, steps: &[Step]) -> ItemId {
+        for step in steps {
+            body = match step {
+                Fillet => doc.fillet(body, 200., vec![]).unwrap(),
+                Shell => doc.shell(body, 50., None).unwrap(),
+                Chamfer => doc.chamfer(body, 200., vec![]).unwrap(),
+                Hole => {
+                    let pick = FacePick { point: [0., 0., 15.], normal: [0., 0., 1.] };
+                    let h = doc.hole(body, 4., Some(10.), pick).unwrap();
+                    assert!(doc.set_hole_pick(h, FacePick { point: [300., 0., 15.], ..pick }));
+                    h
+                }
+                Cut => {
+                    let tool = add_box(doc, [10., 40., 40.], [x, 0., 0.]);
+                    doc.combine(CombineMode::Cut, &[body, tool]).unwrap()
+                }
+                Intersect => {
+                    let far = add_box(doc, [10.; 3], [500., 0., 0.]);
+                    doc.combine(CombineMode::Intersect, &[body, far]).unwrap()
+                }
+            };
+        }
+        body
+    }
+
+    fn supported((first, second): RouteSpec, subject: Subject) -> (Document, ItemId) {
+        let mut doc = Document::new();
+        let a = add_box(&mut doc, [40., 20., 30.], [0.; 3]);
+        let mut stocks = vec![(a, 20.)];
+        if second.is_some() {
+            stocks.push((add_box(&mut doc, [20.; 3], [100., 0., 0.]), 110.));
+        }
+        let id = match subject {
+            Free | Used => {
+                let sk = follow_stocks(&mut doc, &stocks, 30., 0.);
+                if matches!(subject, Used) { doc.extrude(sk, 3.).unwrap(); }
+                finish(&mut doc, a, 20., first);
+                if let Some(steps) = second { finish(&mut doc, stocks[1].0, 110., steps); }
+                sk
+            }
+            PlaneOnly => {
+                // Keep the original box face names, referenced on the finished bodies.
+                let mut engine = MeshEngine::new();
+                let (mut left, name) = pick_face(&doc, &mut engine, a, [20., 0., 0.], [1., 0., 0.]);
+                left.target = finish(&mut doc, a, 20., first);
+                let mut names = vec![name];
+                let support = if let Some(steps) = second {
+                    let b = stocks[1].0;
+                    let (mut right, name) = pick_face(&doc, &mut engine, b, [10., 0., 0.], [1., 0., 0.]);
+                    right.target = finish(&mut doc, b, 110., steps);
+                    names.push(name);
+                    PlaneSupport::Midway([left, right])
+                } else { PlaneSupport::Face(left) };
+                doc.add_reference_plane(ReferencePlane { support, offset: 0. }, names).unwrap()
+            }
+        };
+        (roundtrip(doc), id)
+    }
+
+    fn check(app: &App, id: ItemId, expected: Reading, route: RouteSpec, subject: Subject, stage: &str) {
+        let name = app.s.doc.item(id).unwrap().name.as_str();
+        let (suffix, sentence) = match expected {
+            Checking => (" (checking)", "Checking feature history".into()),
+            Clean => ("", String::new()),
+            Gone(n) => (" (failed)", match subject {
+                PlaneOnly => format!("{name}: the right of Box {n} is gone. Pick a flat face."),
+                _ => format!("{name}: Box {n} edge (front / right) is gone."),
+            }),
+            WaitingForIntersect => (" (waiting for Intersect 1)", format!(
+                "{name} waits for Intersect 1, which failed: The intersection is empty because the bodies share no volume."
+            )),
+        };
+        let label = app.s.tree_rows().into_iter().find(|r| !r.heading && r.id == id).unwrap().name;
+        let message = app.s.build_failure(id).map(|e| e.message).unwrap_or_default();
+        assert_eq!((label, message), (format!("{name}{suffix}"), sentence), "{route:?} {subject:?} {stage}");
+    }
+
+    #[test]
+    fn interim_read() {
+        for &(route, held, final_reading) in INTERIM {
+            for subject in [Free, Used, PlaneOnly] {
+                let (doc, id) = supported(route, subject);
+                let (mut cx, mut app) = reentry::start(doc);
+                deliver_kind(&mut app, &mut cx, Mail::Display);
+                deliver_kind(&mut app, &mut cx, Mail::Nested);
+                if matches!(held, Checking) {
+                    assert!(app.s.history.receive.is_some(), "{route:?} {subject:?}");
+                }
+                check(&app, id, held, route, subject, "history held");
+                settle(&mut app, &mut cx);
+                check(&app, id, final_reading, route, subject, "history delivered");
+            }
+        }
+    }
+
+    #[test]
+    fn selection_read() {
+        for &route in SELECTION {
+            for subject in [Free, Used, PlaneOnly] {
+                let (doc, id) = supported(route, subject);
+                let (mut cx, mut app) = reentry::start(doc);
+                settle(&mut app, &mut cx);
+                check(&app, id, WaitingForIntersect, route, subject, "opening");
+                let rows = app.s.tree_rows();
+                let sentences = |app: &App| rows.iter().map(|r| app.s.build_failure(r.id).map(|e| e.message)).collect::<Vec<_>>();
+                let before = sentences(&app);
+                for pass in 1..=2 {
+                    for (index, r) in rows.iter().enumerate() {
+                        if pass == 2 && (r.heading || before[index].is_none()) { continue; }
+                        click_row_at(&mut app, &mut cx, index, 1);
+                        settle(&mut app, &mut cx);
+                        let after = app.s.tree_rows();
+                        assert!(after[index].selected, "{route:?} {subject:?} {}", r.name);
+                        check(&app, id, WaitingForIntersect, route, subject, &r.name);
+                        assert!(after.iter().map(|r| &r.name).eq(rows.iter().map(|r| &r.name)));
+                        assert_eq!(sentences(&app), before, "{route:?} {subject:?} {}", r.name);
+                    }
+                }
+            }
+        }
+    }
 }
