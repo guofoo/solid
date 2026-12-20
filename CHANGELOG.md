@@ -17,6 +17,14 @@ More complicated shapes, including a neck that closes between two cavities,
 still use the earlier method. We found seven examples across four shapes
 in the parts, tests and demos we checked. All seven had the expected volume.
 
+- **Inside bevels in Shell** (`shelldrop1`, decisions N-552, N-567) — An exact Shell on a
+  chamfered part now keeps the inside bevel whenever it survives the wall thickness, and
+  Solid checks that every inside wall stays at least the requested thickness from the
+  outside faces instead of publishing a thin exact wall. On the plate of the version 0.16
+  demo, Shell 1 now reads 20034.231 mm³ and 20737.472 mm² with a 2 mm wall (where it read
+  20030.879 mm³ and 20749.7 mm² with a 1.768 mm wall at the boss bevel), and 19688.656 mm³
+  and 20354.197 mm² after moving Union 1 to X = −8; `demos/v0.16.sh` now checks those
+  figures.
 - **Still open, as before this version** — Some Shell refusals end "Try a thinner
   wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
   faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
@@ -86,11 +94,6 @@ are useful. An exact centre keeps all three.
   by hand; the build before this change wrote “about 51580000000”, eight
   steps of its last digit away, with every wall there (`slabtilt1`,
   decision N-548).
-- An exact Shell can leave out an inside bevel that should be there, so
-  the wall beside a chamfered edge is thinner than asked. The plate of
-  the version 0.16 demo reads 20030.879 mm³ where the body by hand is
-  20034.231, with a wall of 1.768 mm where 2 mm was asked. As before
-  this change (`shelldrop1`, decision N-552).
 - An exact Shell on a part 20 m across or more can show a volume whose
   last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
   three sides, read 119999600.003 mm³ on the build before this change,
