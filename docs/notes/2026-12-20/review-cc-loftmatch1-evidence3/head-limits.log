@@ -1,0 +1,83 @@
+BEGIN head-limits
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.16s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe limits`
+BEGIN	B-angle-1e-14
+LIMIT	B-angle-1e-14	bits
+BEGIN	B-angle-1e-13
+LIMIT	B-angle-1e-13	bits
+BEGIN	B-angle-1e-12
+LIMIT	B-angle-1e-12	bits
+BEGIN	B-angle-1e-11
+LIMIT	B-angle-1e-11	bits
+BEGIN	B-angle-1e-9
+LIMIT	B-angle-1e-9	other
+BEGIN	B-angle-1e-6
+LIMIT	B-angle-1e-6	other
+BEGIN	B-angle-1e-3
+LIMIT	B-angle-1e-3	other
+BEGIN	B-lean-1e-14
+LIMIT	B-lean-1e-14	bits
+BEGIN	B-lean-1e-13
+LIMIT	B-lean-1e-13	bits
+BEGIN	B-lean-1e-12
+LIMIT	B-lean-1e-12	bits
+BEGIN	B-lean-1e-11
+LIMIT	B-lean-1e-11	bits
+BEGIN	B-lean-1e-9
+LIMIT	B-lean-1e-9	bits
+BEGIN	B-lean-1e-6
+LIMIT	B-lean-1e-6	bits
+BEGIN	B-lean-1e-3
+LIMIT	B-lean-1e-3	bits
+BEGIN	B-width-1e-14
+LIMIT	B-width-1e-14	bits
+BEGIN	B-width-1e-13
+LIMIT	B-width-1e-13	bits
+BEGIN	B-width-1e-12
+LIMIT	B-width-1e-12	bits
+BEGIN	B-width-1e-11
+LIMIT	B-width-1e-11	bits
+BEGIN	B-width-1e-9
+LIMIT	B-width-1e-9	ordered
+BEGIN	B-width-1e-6
+LIMIT	B-width-1e-6	other
+BEGIN	B-width-1e-3
+LIMIT	B-width-1e-3	other
+BEGIN	B-shear-1e-14
+LIMIT	B-shear-1e-14	bits
+BEGIN	B-shear-1e-13
+LIMIT	B-shear-1e-13	bits
+BEGIN	B-shear-1e-12
+LIMIT	B-shear-1e-12	bits
+BEGIN	B-shear-1e-11
+LIMIT	B-shear-1e-11	bits
+BEGIN	B-shear-1e-9
+LIMIT	B-shear-1e-9	other
+BEGIN	B-shear-1e-6
+LIMIT	B-shear-1e-6	other
+BEGIN	B-shear-1e-3
+LIMIT	B-shear-1e-3	other

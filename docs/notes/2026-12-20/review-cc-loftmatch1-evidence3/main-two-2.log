@@ -1,0 +1,148 @@
+BEGIN main-E2
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.67s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/trialB/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe E2`
+BEGIN	worker-E-2-2-0-2
+ROW	E-2-2-0-2	worker	false	698.731160578190	698.327533479606	4.184875245317	700.000000	10	593716	689	Some("the exact kernel could not offset the shell walls inward by 0.2 mm")
+BEGIN	worker-E-2-2-0-3
+ROW	E-2-2-0-3	worker	false	1041.326041565245	1040.850949895168	7.360762719103	1000.000000	100	592214	1455	Some("the exact kernel could not offset the shell walls inward by 0.3 mm")
+BEGIN	worker-E-2-2-0-4
+ROW	E-2-2-0-4	worker	false	1379.815176370530	1379.057213291368	11.913414176973	1400.000000	100	570826	666	Some("the exact kernel could not offset the shell walls inward by 0.4 mm")
+BEGIN	worker-E-2-2-0-5
+ROW	E-2-2-0-5	worker	false	1713.505303691639	1713.135765848163	24.237986985299	1700.000000	100	558940	652	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+BEGIN	worker-E-2-2-0-6
+ROW	E-2-2-0-6	worker	false	2042.809296927944	2042.713837304110	30.462575116568	2000.000000	100	547214	590	Some("the exact kernel could not offset the shell walls inward by 0.6 mm")
+BEGIN	worker-E-2-2-0-7
+ROW	E-2-2-0-7	worker	false	2367.624970634567	2367.804922184500	29.694073319266	2400.000000	100	542936	512	Some("the exact kernel could not offset the shell walls inward by 0.7 mm")
+BEGIN	worker-E-2-2-0-8
+ROW	E-2-2-0-8	worker	false	2688.650919006689	2688.907034528296	38.013840694928	2700.000000	100	529668	527	Some("the exact kernel could not offset the shell walls inward by 0.8 mm")
+BEGIN	worker-E-2-2-0-9
+ROW	E-2-2-0-9	worker	false	3005.392230637203	3005.865994391584	47.013300709094	3000.000000	100	519672	491	Some("the exact kernel could not offset the shell walls inward by 0.9 mm")
+BEGIN	worker-E-2-2-0-10
+ROW	E-2-2-0-10	worker	false	3320.949813213947	3320.275564939172	91.451715961512	3000.000000	1000	127356	146	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+BEGIN	worker-E-2-2-0-11
+ROW	E-2-2-0-11	worker	false	3628.103170667569	3627.907294358200	70.953681801563	4000.000000	1000	126326	165	Some("the exact kernel could not offset the shell walls inward by 1.1 mm")
+BEGIN	worker-E-2-2-0-12
+ROW	E-2-2-0-12	worker	false	3932.778023472171	3933.813577048284	116.576713698217	4000.000000	1000	122034	137	Some("the exact kernel could not offset the shell walls inward by 1.2 mm")
+BEGIN	worker-E-2-2-0-13
+ROW	E-2-2-0-13	worker	false	4232.439777348635	4233.269045440277	98.241892789569	4000.000000	1000	120502	133	Some("the exact kernel could not offset the shell walls inward by 1.3 mm")
+BEGIN	worker-E-2-2-0-14
+ROW	E-2-2-0-14	worker	false	4527.785154465938	4529.586712485445	110.407915123089	5000.000000	1000	119584	131	Some("the exact kernel could not offset the shell walls inward by 1.4 mm")
+BEGIN	worker-E-2-2-0-15
+ROW	E-2-2-0-15	worker	false	4821.016360164663	4822.743380822627	150.816666297843	5000.000000	1000	115634	136	Some("the exact kernel could not offset the shell walls inward by 1.5 mm")
+BEGIN	worker-E-2-2-0-16
+ROW	E-2-2-0-16	worker	false	5108.117267883971	5110.672007688574	142.853110633333	5000.000000	1000	114784	129	Some("the exact kernel could not offset the shell walls inward by 1.6 mm")
+BEGIN	worker-E-2-2-0-17
+ROW	E-2-2-0-17	worker	false	5393.255322994554	5395.792691843195	199.343004358048	5000.000000	1000	109406	127	Some("the exact kernel could not offset the shell walls inward by 1.7 mm")
+BEGIN	worker-E-2-2-0-18
+ROW	E-2-2-0-18	worker	false	5672.546291165879	5674.776293822189	175.178217613364	6000.000000	1000	109426	133	Some("the exact kernel could not offset the shell walls inward by 1.8 mm")
+BEGIN	worker-E-2-2-0-19
+ROW	E-2-2-0-19	worker	false	5949.697974168003	5951.665064991652	198.919455471466	6000.000000	1000	28176	89	Some("the exact kernel could not offset the shell walls inward by 1.9 mm")
+BEGIN	worker-E-2-2-0-20
+ROW	E-2-2-0-20	worker	false	6232.660363379323	6228.736031172272	318.413441893020	6000.000000	1000	26532	69	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN	worker-E-2-2-0-21
+ROW	E-2-2-0-21	worker	false	6499.262591445763	6493.732443455640	283.823219768742	6000.000000	1000	25880	73	Some("the exact kernel could not offset the shell walls inward by 2.1 mm")
+BEGIN	worker-E-2-2-0-22
+ROW	E-2-2-0-22	worker	false	6759.803032643275	6755.782744857880	265.328231556822	7000.000000	1000	25824	73	Some("the exact kernel could not offset the shell walls inward by 2.2 mm")
+BEGIN	worker-E-2-2-0-23
+ROW	E-2-2-0-23	worker	false	7015.648160860641	7014.381523182478	283.769563485278	7000.000000	1000	25506	79	Some("the exact kernel could not offset the shell walls inward by 2.3 mm")
+BEGIN	worker-E-2-2-0-24
+ROW	E-2-2-0-24	worker	false	7268.815154046247	7269.912895145882	308.333144829988	7000.000000	1000	25476	70	Some("the exact kernel could not offset the shell walls inward by 2.4 mm")
+BEGIN	worker-E-2-2-0-25
+ROW	E-2-2-0-25	worker	false	7526.466741943179	7526.028739195871	444.820821831857	8000.000000	1000	23844	76	Some("the exact kernel could not offset the shell walls inward by 2.5 mm")
+BEGIN	worker-E-2-2-0-26
+ROW	E-2-2-0-26	worker	false	7771.511028069192	7771.621711457843	402.705625214676	8000.000000	1000	23518	66	Some("the exact kernel could not offset the shell walls inward by 2.6 mm")
+BEGIN	worker-E-2-2-0-27
+ROW	E-2-2-0-27	worker	false	8017.346610304939	8015.168600114745	389.517190392847	8000.000000	1000	23146	70	Some("the exact kernel could not offset the shell walls inward by 2.7 mm")
+BEGIN	worker-E-2-2-0-28
+ROW	E-2-2-0-28	worker	false	8255.985769116249	8254.250175744262	415.591441205044	8000.000000	1000	22838	71	Some("the exact kernel could not offset the shell walls inward by 2.8 mm")
+BEGIN	worker-E-2-2-0-29
+ROW	E-2-2-0-29	worker	false	8489.342028322922	8490.119310087719	443.039849987733	8000.000000	1000	22800	63	Some("the exact kernel could not offset the shell walls inward by 2.9 mm")
+BEGIN	worker-E-2-2-0-30
+ROW	E-2-2-0-30	worker	false	8726.928189815271	8726.715684689298	596.672486508243	10000.000000	10000	20806	63	Some("the exact kernel could not offset the shell walls inward by 3 mm")
+BEGIN	worker-E-2-2-0-31
+ROW	E-2-2-0-31	worker	false	8955.269199229910	8953.849927229221	596.613414472123	10000.000000	10000	21192	75	Some("the exact kernel could not offset the shell walls inward by 3.1 mm")
+BEGIN	worker-E-2-2-10-2
+ROW	E-2-2-10-2	worker	false	712.911961781795	712.352861391551	6.060183117017	700.000000	100	506840	1202	Some("the exact kernel could not offset the shell walls inward by 0.2 mm")
+BEGIN	worker-E-2-2-10-3
+ROW	E-2-2-10-3	worker	false	1062.549380975330	1061.800842521022	10.322123118571	1100.000000	100	485652	520	Some("the exact kernel could not offset the shell walls inward by 0.3 mm")
+BEGIN	worker-E-2-2-10-4
+ROW	E-2-2-10-4	worker	false	1406.988497667540	1406.735449133006	21.242365791424	1400.000000	100	492672	1920	Some("the exact kernel could not offset the shell walls inward by 0.4 mm")
+BEGIN	worker-E-2-2-10-5
+ROW	E-2-2-10-5	worker	false	1746.878126693457	1746.859828155649	23.883092871709	1700.000000	100	470138	466	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+BEGIN	worker-E-2-2-10-6
+ROW	E-2-2-10-6	worker	false	2082.318349516569	2082.724601940063	33.364794064424	2100.000000	100	458768	434	Some("the exact kernel could not offset the shell walls inward by 0.6 mm")
+BEGIN	worker-E-2-2-10-7
+ROW	E-2-2-10-7	worker	false	2413.806632082911	2415.037562980532	48.083700837786	2400.000000	100	447004	482	Some("the exact kernel could not offset the shell walls inward by 0.7 mm")
+BEGIN	worker-E-2-2-10-8
+ROW	E-2-2-10-8	worker	false	2740.318190527079	2742.201503510767	55.221981209251	3000.000000	1000	443524	423	Some("the exact kernel could not offset the shell walls inward by 0.8 mm")
+BEGIN	worker-E-2-2-10-9
+ROW	E-2-2-10-9	worker	false	3062.593924560420	3064.877261553872	69.390837230813	3000.000000	1000	432370	407	Some("the exact kernel could not offset the shell walls inward by 0.9 mm")
+BEGIN	worker-E-2-2-10-10
+ROW	E-2-2-10-10	worker	false	3380.529310710765	3382.751310982708	84.629883241872	3000.000000	1000	423796	346	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+BEGIN	worker-E-2-2-10-11
+ROW	E-2-2-10-11	worker	false	3697.533258821812	3699.473120243730	121.236373826431	4000.000000	1000	103964	120	Some("the exact kernel could not offset the shell walls inward by 1.1 mm")
+BEGIN	worker-E-2-2-10-12
+ROW	E-2-2-10-12	worker	false	4005.251670518059	4007.757521406837	128.092229091731	4000.000000	1000	103302	124	Some("the exact kernel could not offset the shell walls inward by 1.2 mm")
+BEGIN	worker-E-2-2-10-13
+ROW	E-2-2-10-13	worker	false	4309.716701156374	4313.283680236957	143.586673172482	4000.000000	1000	102396	126	Some("the exact kernel could not offset the shell walls inward by 1.3 mm")
+BEGIN	worker-E-2-2-10-14
+ROW	E-2-2-10-14	worker	false	4612.257709681669	4616.055826402826	184.501186665347	5000.000000	1000	98524	118	Some("the exact kernel could not offset the shell walls inward by 1.4 mm")
+BEGIN	worker-E-2-2-10-15
+ROW	E-2-2-10-15	worker	false	4908.270386721196	4912.808210224640	184.445032220744	5000.000000	1000	95590	123	Some("the exact kernel could not offset the shell walls inward by 1.5 mm")
+BEGIN	worker-E-2-2-10-16
+ROW	E-2-2-10-16	worker	false	5199.825049551454	5205.655724586609	205.375331583594	5000.000000	1000	95834	127	Some("the exact kernel could not offset the shell walls inward by 1.6 mm")
+BEGIN	worker-E-2-2-10-17
+ROW	E-2-2-10-17	worker	false	5489.067477629308	5494.684393700200	253.779240331347	5000.000000	1000	92508	120	Some("the exact kernel could not offset the shell walls inward by 1.7 mm")
+BEGIN	worker-E-2-2-10-18
+ROW	E-2-2-10-18	worker	false	5771.419489605068	5777.945414404603	253.581176230263	6000.000000	1000	92088	123	Some("the exact kernel could not offset the shell walls inward by 1.8 mm")
+BEGIN	worker-E-2-2-10-19
+ROW	E-2-2-10-19	worker	false	6052.644235864768	6059.691280976744	349.914555243680	6000.000000	1000	86996	158	Some("the exact kernel could not offset the shell walls inward by 1.9 mm")
+BEGIN	worker-E-2-2-10-20
+ROW	E-2-2-10-20	worker	false	6326.903541629440	6333.933566765788	311.363160688701	6000.000000	1000	86384	114	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN	worker-E-2-2-10-21
+ROW	E-2-2-10-21	worker	false	6597.362016112541	6604.677204490033	339.946602490110	7000.000000	1000	85986	165	Some("the exact kernel could not offset the shell walls inward by 2.1 mm")
+BEGIN	worker-E-2-2-10-22
+ROW	E-2-2-10-22	worker	false	6879.249495723229	6878.975079011519	450.262747438667	7000.000000	1000	21278	67	Some("the exact kernel could not offset the shell walls inward by 2.2 mm")
+BEGIN	worker-E-2-2-10-23
+ROW	E-2-2-10-23	worker	false	7142.554924216650	7141.404666561396	480.391045177272	7000.000000	1000	21158	65	Some("the exact kernel could not offset the shell walls inward by 2.3 mm")
+BEGIN	worker-E-2-2-10-24
+ROW	E-2-2-10-24	worker	false	7395.607097336298	7397.957098854423	448.657089399394	7000.000000	1000	23680	265	Some("the exact kernel could not offset the shell walls inward by 2.4 mm")
+BEGIN	worker-E-2-2-10-25
+ROW	E-2-2-10-25	worker	false	7645.470088405446	7650.696854184185	469.986706031335	8000.000000	1000	20748	71	Some("the exact kernel could not offset the shell walls inward by 2.5 mm")
+BEGIN	worker-E-2-2-10-26
+ROW	E-2-2-10-26	worker	false	7894.018814222655	7901.119244329664	519.947459548340	10000.000000	10000	20376	65	Some("the exact kernel could not offset the shell walls inward by 2.6 mm")
+BEGIN	worker-E-2-2-10-27
+ROW	E-2-2-10-27	worker	false	8143.952232249291	8144.591168395116	459.200213211595	8000.000000	1000	19794	70	Some("the exact kernel could not offset the shell walls inward by 2.7 mm")
+BEGIN	worker-E-2-2-10-28
+ROW	E-2-2-10-28	worker	false	8393.807242967910	8396.422904593797	735.555509163488	10000.000000	10000	18510	64	Some("the exact kernel could not offset the shell walls inward by 2.8 mm")
+BEGIN	worker-E-2-2-10-29
+ROW	E-2-2-10-29	worker	false	8631.141926978606	8633.122098929733	687.147107048968	10000.000000	10000	18426	71	Some("the exact kernel could not offset the shell walls inward by 2.9 mm")
+BEGIN	worker-E-2-2-10-30
+ROW	E-2-2-10-30	worker	false	8859.723410827030	8865.699827873559	668.546318533684	10000.000000	10000	18106	74	Some("the exact kernel could not offset the shell walls inward by 3 mm")
+BEGIN	worker-E-2-2-10-31
+ROW	E-2-2-10-31	worker	false	9087.056459553638	9095.118841261181	707.849831488310	10000.000000	10000	17792	69	Some("the exact kernel could not offset the shell walls inward by 3.1 mm")

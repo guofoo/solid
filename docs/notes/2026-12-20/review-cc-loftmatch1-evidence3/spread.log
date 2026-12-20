@@ -1,0 +1,20 @@
+BEGIN spread every_finish_on_a_leaning_side_edge_writes_its_figure_within_one_step
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.72s
+     Running tests/loft_saved_finishes.rs (target/release/build/solid-engine/f0ff38c46c39c3bd/out/loft_saved_finishes-f0ff38c46c39c3bd)
+
+running 1 test
+
+thread 'every_finish_on_a_leaning_side_edge_writes_its_figure_within_one_step' (323887848) panicked at crates/engine/tests/loft_saved_finishes.rs:213:25:
+narrow at the top, the side edge at [15.0, 10.0, 12.5], Chamfer (preview): written 14996.642605328872 (step 0.001), hand 14996.634272; shown 14996.642605 +- 0.000000193
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_finish_on_a_leaning_side_edge_writes_its_figure_within_one_step ... FAILED
+
+failures:
+
+failures:
+    every_finish_on_a_leaning_side_edge_writes_its_figure_within_one_step
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p solid-engine --test loft_saved_finishes`

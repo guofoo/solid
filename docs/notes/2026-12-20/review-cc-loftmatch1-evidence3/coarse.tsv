@@ -1,0 +1,21 @@
+case	stage	build	exact	volume	doubt	written	step	refusal
+concave	preview	main	false	15003.125000000000	3.125000262343	15000.0	10	
+concave	worker	main	true	15003.124999999998	0.000000000150	15003.125	0.001	
+boss	preview	main						The edge is no longer at the stored point. Pick it again.
+boss	worker	main	true	26996.634271995528	0.000000000590	26996.634	0.001	
+corner	preview	main						The triangle model could not verify the 0.5 mm chamfer.
+corner	worker	main						The triangle model could not verify the 0.5 mm chamfer.
+corner-round	preview	main	false	19979.095255380922	0.072505126937	19979.0	1	
+corner-round	worker	main	false	19979.095255380922	0.072505126937	19979.0	1	
+double	preview	main						The triangle model could not verify the 0.5 mm chamfer.
+double	worker	main						The triangle model could not verify the 0.5 mm chamfer.
+concave	preview	head	false	15003.125000000000	3.125000262343	15000.0	10	
+concave	worker	head	true	15003.124999999998	0.000000000150	15003.125	0.001	
+boss	preview	head	false	26996.609271995538	3.404533307175	27000.0	10	
+boss	worker	head	true	26996.634271995528	0.000000000590	26996.634	0.001	
+corner	preview	head	false	19978.452168248095	1.023920422388	19980.0	10	
+corner	worker	head	false	19978.452168248095	1.023920422388	19980.0	10	
+corner-round	preview	head	false	19979.095255380915	0.072416860564	19979.0	1	
+corner-round	worker	head	false	19979.095255380915	0.072416860564	19979.0	1	
+double	preview	head	false	19977.746563257224	1.880911577433	19980.0	10	
+double	worker	head	false	19977.746563257224	1.880911577433	19980.0	10	
