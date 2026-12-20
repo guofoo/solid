@@ -249,6 +249,7 @@ fn marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false() {
     }
     .tagged(NodeTag::new(2, "Hole 1"));
     let rep = solid_engine::Repeat {
+        name: RepeatName { label: "Linear Pattern 1".into(), kind: RepeatKind::LinearRow },
         operation: solid_engine::RepeatOperation::Pattern {
             step: PatternStep::Linear([30., 0., 0.]),
             count: 2,
