@@ -4,6 +4,37 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Volume of a bent Sweep**
+
+A bent Sweep now shows volume, area and centre within one step of the
+last digit shown in the bends we checked, including short arcs and chains
+of tangent arcs. The figures can show fewer digits where the tangent legs
+matter. A quarter bend made of fifteen 6° arcs with a 5 mm bend radius
+and a 2.5 mm round bar now reads “about 38.6” for 38.553 mm³, previously
+“about 38.57”. The volume after a Hole also held one step in the drilled
+bend we checked.
+
+A 20 mm square swept around
+a quarter circle of radius 30 mm has a volume of 18,849.556 mm³. It used
+to read “about 18,870”, off by more than two steps of 10. It now reads
+“about 18,900”, to the nearest 100. The sections follow the arc except
+for the tangent legs at each end (ii-a), so an end stays square to the
+wall for a Fillet or Chamfer.
+
+Still open, also present before this change
+
+- A drafted round Extrude from radius 5 to 2.5 mm over 10 mm reads
+  “about 457.9” in triangles for 458.149 mm³. At four times the size
+  it reads “about 29,310” for 29,321.531 mm³. The exact readings are
+  right (`draftdoubt1`).
+- Shell can split a bent Sweep into too many selectable faces and
+  edges. A hollowed round bar on a 5 mm quarter bend offers 25 faces
+  and 7 edges (previously 26 and 5) for 5 faces and 4 edges (`sweepfaces1`).
+- A wall Fillet or Chamfer can do the same. On an off-centre rectangular
+  section swept round a full circle of radius 30 mm, the Fillet offers
+  92 faces and 179 edges (previously 58 and 111), the Chamfer 69 and 196
+  (previously 67 and 190). Each should have 5 faces and 5 edges (`sweepfaces1`).
+
 **Thin walls with several faces open**
 
 When a body has no exact form, Shell now hollows a rectangular block with

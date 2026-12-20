@@ -34,6 +34,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 
 #[derive(Default)]
 struct BuildPicks {
+    tangent: crate::sweep::TangentError,
     spread: crate::finish_spread::FinishSpread,
     repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
@@ -56,7 +57,7 @@ pub struct MeshEngine {
     pub(crate) first_allowance: Duration,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool, [u64; 5]), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool, [u64; 5], [u64; 3]), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
@@ -257,7 +258,10 @@ impl MeshEngine {
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
             let has_copies = solid.has_feature_copies();
-            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies, picks.spread.key());
+            // Identical triangles can come from drawn lines or from tangent legs.
+            let tangent = picks.tangent;
+            let tangent_key = [tangent.volume, tangent.area, tangent.centre].map(f64::to_bits);
+            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies, picks.spread.key(), tangent_key);
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -273,7 +277,10 @@ impl MeshEngine {
             if stop() { return Err(BuildError::cancelled()); }
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
-            if let Some(f) = &mut mesh.facets { f.finish = picks.spread; }
+            if let Some(facets) = &mut mesh.facets {
+                facets.tangent = tangent;
+                facets.finish = picks.spread;
+            }
             if let (Some((mode, _)), Some((joined, base, tools))) = (solid.combination(), picks.combination) {
                 let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
                 let mut volumes = vec![f64::NAN; tools.len()+1];
@@ -833,7 +840,7 @@ fn lower(
             }
             csg::Op::Torus { radius: *radius, tube: *tube, segments: ROUND_SEGMENTS, sides: CROSS_SEGMENTS }
         }
-        Solid::Sweep { profile, path } => crate::sweep::sweep(profile, path, stop)?,
+        Solid::Sweep { profile, path } => crate::sweep::sweep(profile, path, stop, &mut picks.tangent)?,
         Solid::Loft { sections } => return crate::sections::loft(graph, sections, stop),
         Solid::Extrude { profile, plane, height, both } | Solid::DraftedExtrude { profile, plane, height, both, .. } => {
             if !height.is_finite() || *height == 0.0 {

@@ -435,12 +435,27 @@ impl Outline {
     }
 }
 
+// A station has a construction point for the tangent directions and a
+// section centre for the mesh. At a drawn corner the two coincide.
+pub(crate) struct SweepStation {
+    pub crossing: P2,
+    pub centre: P2,
+    pub miter_scale: f64,
+}
+
+impl SweepStation {
+    fn at(point: P2) -> Self {
+        Self { crossing: point, centre: point, miter_scale: 1. }
+    }
+}
+
 impl crate::SweepPath {
-    // Use intersections of successive tangents. The first and last chords then follow the
-    // drawn arc tangents exactly, including at a tangent line/arc join. The deviation from
-    // the circle is bounded by the same angular tessellation as the displayed sketch.
-    pub(crate) fn stations(&self, stop: &dyn Fn() -> bool) -> Result<Vec<P2>, BuildError> {
-        let mut points = vec![self.start];
+    pub(crate) fn stations(
+        &self,
+        stop: &dyn Fn() -> bool,
+        legs: &mut Vec<crate::sweep::TangentLegs>,
+    ) -> Result<Vec<SweepStation>, BuildError> {
+        let mut points = vec![SweepStation::at(self.start)];
         let mut drawn = Vec::new();
         let mut from = self.start;
         for (i, segment) in self.segments.iter().enumerate() {
@@ -452,10 +467,24 @@ impl crate::SweepPath {
                     let arc = Arc::through(from, through, to).ok_or_else(|| BuildError::new("The path arc needs three points that are not in a straight line."))?;
                     let count = tolerance().segments(arc.radius, arc.sweep);
                     let step = arc.sweep / count as f64;
-                    let radius = arc.radius / (step / 2.).cos();
+                    let scale = (step / 2.).cos();
+                    legs.push(crate::sweep::TangentLegs::new(arc.radius, step, count));
+                    let radius = arc.radius / scale;
                     for j in 0..count {
                         let angle = arc.start + (j as f64 + 0.5) * step;
-                        points.push([arc.center[0] + radius * angle.cos(), arc.center[1] + radius * angle.sin()]);
+                        let crossing = [arc.center[0] + radius * angle.cos(), arc.center[1] + radius * angle.sin()];
+                        // ii-a (N-540). The facet correction assumes vertices on the drawn
+                        // wall. The tangent crossing is at R / cos(step/2), so scale both
+                        // its radius and the miter by that cosine to place the whole section.
+                        // Except at each end: keep the first and last legs tangent. This
+                        // keeps a line/arc join straight and an end exactly square to the
+                        // wall. Even a small tilt can leave a strip beside a rim finish.
+                        points.push(if j == 0 || j + 1 == count {
+                            SweepStation::at(crossing)
+                        } else {
+                            let centre = std::array::from_fn(|k| arc.center[k] + scale * (crossing[k] - arc.center[k]));
+                            SweepStation { crossing, centre, miter_scale: scale }
+                        });
                     }
                     Boundary::Round(arc)
                 }
@@ -468,7 +497,7 @@ impl crate::SweepPath {
                 }
             }
             drawn.push(edge);
-            points.push(to);
+            points.push(SweepStation::at(to));
             from = to;
         }
         if self.closed {
