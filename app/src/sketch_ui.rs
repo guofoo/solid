@@ -180,14 +180,27 @@ impl App {
         }
     }
     pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
-        if self.begin_sketch_picks(cx, command) { return; }
+        if let Some(answer) = self.sketch_command_result(cx, command) {
+            self.answer_fields(cx, SIZE, answer);
+        }
+    }
+
+    /// None means the command did not own Size (including a handoff to
+    /// the dimension ask). Opening a size command can itself be the exit:
+    /// the selection was insufficient and the command is asking for more.
+    fn sketch_command_result(&mut self, cx: &mut Cx, command: SketchCommand) -> Option<Answer> {
+        let uses_size = matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_));
+        if self.begin_sketch_picks(cx, command) {
+            return (uses_size && self.s.editor.as_ref().is_some_and(|e| e.gathering_picks()))
+                .then_some(Answer::Refused);
+        }
         let ends_chain = match command {
             SketchCommand::Finish => true,
             SketchCommand::Sections(sections::Sections::Sweep | sections::Sections::Rib) =>
                 self.s.editor.as_ref().is_some_and(|e| self.s.doc.parent_of(e.id).is_none()),
             _ => false,
         };
-        if ends_chain && self.defer_chain(cx, move |app, cx| app.sketch_command(cx, command)) { return; }
+        if ends_chain && self.defer_chain(cx, move |app, cx| app.sketch_command(cx, command)) { return None; }
         let finishing = self
             .s
             .editor
@@ -196,7 +209,7 @@ impl App {
             .map(|e| e.id);
         let revision = self.s.doc.revision();
         if let SketchCommand::Sections(tool) = command {
-            if self.ask_for_section_sketches(cx, tool) { return; }
+            if self.ask_for_section_sketches(cx, tool) { return None; }
         }
         if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
             if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
@@ -204,29 +217,30 @@ impl App {
         let pending_copy = self.s.editor.as_mut().and_then(|e| e.pending_copy.take());
         if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension))
             && self.s.editor.as_ref().is_some_and(|e| e.picked.is_empty() && e.source_picks.is_empty()) {
-            return self.sketch_command(cx, SketchCommand::Tool(SketchTool::Dimension));
+            self.sketch_command(cx, SketchCommand::Tool(SketchTool::Dimension));
+            return None;
         }
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
             SketchCommand::Part(action) => self.s.part_command(action),
-            SketchCommand::Edit => return self.request_editor(cx, SketchTool::Pick),
+            SketchCommand::Edit => { self.request_editor(cx, SketchTool::Pick); return None; }
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Copy(tool) => self.open_sketch_copy(cx, tool, pending_copy),
             SketchCommand::ApplyPattern(tool) => self.apply_pattern_fields(cx, tool, pending_copy == Some(tool)),
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Arc => {
-                let Some(e) = &mut self.s.editor else { return };
+                let Some(e) = &mut self.s.editor else { return None };
                 if !e.drawing.arc_armed() {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
                 e.picked.clear();
-                let Some(sk) = sketch(&self.s.doc, e.id) else { return };
+                let Some(sk) = sketch(&self.s.doc, e.id) else { return None };
                 e.drawing.arc_in_sketch(sk);
                 e.drawing.status()
             }
             SketchCommand::Tool(tool) => {
-                let Some(e) = &mut self.s.editor else { return };
+                let Some(e) = &mut self.s.editor else { return None };
                 let tool = if tool == SketchTool::Trim && e.drawing.tool == tool { SketchTool::Pick } else { tool };
                 if e.drawing.tool != tool || e.drawing.arc_armed() {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
@@ -242,18 +256,13 @@ impl App {
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
         if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) && self.s.doc.revision() == revision {
-            // A Fillet or a copy that read a size and made nothing refused it (law U (e)).
-            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_))
-                && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty() {
-                self.answer_fields(cx, SIZE, Answer::Refused);
-            }
             if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) {
                 self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 self.refresh_sketches(cx);
                 self.sync_sketch_tools(cx);
             }
             self.status(cx, &message);
-            return;
+            return uses_size.then_some(Answer::Refused);
         }
         let receipt = self.click_receipt(dimensions::ask::Click::Button);
         // Picking first places a dimension without changing tools. Its ask
@@ -261,15 +270,13 @@ impl App {
         let placing = matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension));
         if !placing {
             self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-            // The command took the size: the visit ends (law U (b)). Placing, the ask takes the
-            // standing text as its own draft and answers for it.
-            self.answer_fields(cx, SIZE, Answer::Took);
             if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
         }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
         if placing { self.open_ask(cx, receipt); }
+        (!placing).then_some(Answer::Took)
     }
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {

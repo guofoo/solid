@@ -176,7 +176,7 @@ pub(crate) struct PanelText {
 pub(crate) enum Answer {
     /// The form used the text: the visit ends (law U (b)).
     Took,
-    /// The form refused the text and said why: the refused draft is the same visit and keeps
+    /// The exit left the text unapplied, even silently. The draft is the same visit and keeps
     /// its history, wherever the focus went (law U (e)).
     Refused,
     /// The form found nothing to change: it has taken the text and the visit ends (law U (b),
@@ -488,6 +488,16 @@ impl App {
         if rebound || input.text() != value {
             input.set_text(cx, value);
             self.s.panel_text.refused.borrow_mut().remove(&path[0]);
+        }
+    }
+
+    /// A refusal may arrive after blur (on button release). It can still
+    /// speak for that visit, but a *later* input cannot resurrect it.
+    /// Already refused drafts live independently in refused. A copy's
+    /// file worker answers after the press, while the window is busy.
+    pub(crate) fn end_field_departure(&self, cx: &Cx) {
+        if !cx.key_focus_takes_text() && self.s.file.is_none() {
+            self.s.panel_text.last.set(None);
         }
     }
 

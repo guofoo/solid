@@ -514,18 +514,25 @@ impl App {
             return true;
         }
         let Some(pick) = self.s.feature_pick.take() else { return false; };
-        if self.s.inputs().rows().is_empty() && self.s.inputs().parts().is_empty() && pick.revision == self.s.doc.revision() {
-            // Nothing picked yet: the tool asks once for its first pick and stays open; the
-            // form has not taken its text (law U (e)).
-            self.s.feature_pick = Some(pick);
-            self.answer_fields(cx, FORM_FIELDS, Answer::Refused);
-            self.status(cx, &pick.tool.next_pick_words(&self.s));
-            return true;
-        }
         if pick.revision != self.s.doc.revision() {
             self.status(cx, "The document changed. Start the feature again.");
             self.document_changed(cx);
             return true;
+        }
+        if let Some(answer) = self.feature_pick_answer(cx, pick, axis_click) {
+            self.answer_fields(cx, FORM_FIELDS, answer);
+        }
+        true
+    }
+
+    // None only for a deferred Sweep. Its continuation submits the form.
+    fn feature_pick_answer(&mut self, cx: &mut Cx, pick: FeaturePick, axis_click: Option<PickedPart>) -> Option<Answer> {
+        if self.s.inputs().rows().is_empty() && self.s.inputs().parts().is_empty() {
+            // Nothing picked yet: the tool asks once for its first pick and stays open; the
+            // form has not taken its text (law U (e)).
+            self.s.feature_pick = Some(pick);
+            self.status(cx, &pick.tool.next_pick_words(&self.s));
+            return Some(Answer::Refused);
         }
         if matches!(pick.tool, FeaturePicker::Sections(sections::Sections::Sweep))
             && self.s.editor.as_ref().is_some_and(|e| self.s.doc.parent_of(e.id).is_none())
@@ -536,22 +543,22 @@ impl App {
                 // original revision, as it does for a synchronous path.
                 if app.s.feature_pick.is_some() { app.s.feature_pick = Some(pick); }
             }) {
-            return true;
+            return None;
         }
         let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
         let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
         let message = self.start_picked_feature(pick.tool, &value, &count, axis_click);
-        if self.s.pending_feature_name().is_none() && !self.s.pattern_waiting() {
+        let answer = if self.s.pending_feature_name().is_none() && !self.s.pattern_waiting() {
             self.s.feature_pick = Some(pick);
-            self.answer_fields(cx, FORM_FIELDS, Answer::Refused);
             self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));
+            Answer::Refused
         } else {
-            self.answer_fields(cx, FORM_FIELDS, Answer::Took);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             self.status(cx, &message);
-        }
+            Answer::Took
+        };
         self.document_changed(cx);
-        true
+        Some(answer)
     }
 
     fn start_picked_feature(&mut self, tool: FeaturePicker, text: &str, count: &str, axis_click: Option<PickedPart>) -> String {
