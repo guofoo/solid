@@ -1,0 +1,422 @@
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/chamferabout1/round3/takeout_copy/solid/vendor/csg_brep)
+   Compiling solid-sketch-solver v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/chamferabout1/round3/takeout_copy/solid/vendor/csg_constrain)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/chamferabout1/round3/takeout_copy/solid/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/chamferabout1/round3/takeout_copy/solid/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/chamferabout1/round3/takeout_copy/solid/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.12s
+     Running tests/chamferabout1.rs (/private/tmp/claude-501/s/283008210176/scratchpad/agy/chamferabout1/chainend1/main_archive/solid/target/release/build/solid-engine/5583aedf466eab82/out/chamferabout1-5583aedf466eab82)
+
+running 5 tests
+test fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence ... ok
+test tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail ... ok
+test every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence ... ok
+test moving_the_part_changes_no_answer ... FAILED
+test far_from_origin_and_tiny_cutter_table ... FAILED
+
+failures:
+
+---- moving_the_part_changes_no_answer stdout ----
+
+thread 'moving_the_part_changes_no_answer' (318250864) panicked at crates/engine/tests/chamferabout1.rs:1151:5:
+60 translation-invariance faults (max_vol_diff=5.464e-3):
+tiny:prism_60deg_bend Chamfer s=1e-6 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.000001 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Chamfer s=1e-6 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The 0.000001 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Fillet s=1e-6 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.000001 mm fillet cutter did not form a valid solid.
+tiny:prism_60deg_bend Chamfer s=1e-5 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.00001 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Chamfer s=2e-5 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.00002 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Chamfer s=2e-5 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The 0.00002 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Fillet s=2e-5 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.00002 mm fillet cutter did not form a valid solid.
+tiny:prism_60deg_bend Chamfer s=5e-5 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.00005 mm chamfer did not change one of the selected edges.
+tiny:prism_60deg_bend Chamfer s=5e-5 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The 0.00005 mm chamfer did not change one of the selected edges.
+tiny:prism_60deg_bend Fillet s=5e-5 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.00005 mm fillet cutter did not form a valid solid.
+tiny:prism_60deg_bend Fillet s=5e-5 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The 0.00005 mm fillet cutter did not form a valid solid.
+tiny:prism_60deg_bend Chamfer s=1e-4 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.0001 mm chamfer did not change one of the selected edges.
+tiny:prism_60deg_bend Chamfer s=1e-4 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Fillet s=1e-4 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.0001 mm fillet cutter did not form a valid solid.
+tiny:prism_60deg_bend Fillet s=1e-4 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The 0.0001 mm fillet did not change one of the selected edges.
+tiny:prism_60deg_bend Chamfer s=1e-3 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.001 mm chamfer cutter did not form a valid solid.
+tiny:prism_60deg_bend Fillet s=1e-3 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The 0.001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=1e-6 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.000001 mm chamfer cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-6 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.000001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=1e-5 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.00001 mm chamfer cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-5 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.00001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-5 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.00001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=2e-5 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.00002 mm chamfer cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=2e-5 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.00002 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=5e-5 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.00005 mm chamfer did not change one of the selected edges.
+tiny:box_90deg_bend Fillet s=5e-5 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.00005 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=1e-4 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=1e-4 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-4 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.0001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-4 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.0001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Chamfer s=1e-3 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.001 mm chamfer cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-3 at (1e5,1e5,1e5): origin ok (vol=8000.0000) but moved failed: The 0.001 mm fillet cutter did not form a valid solid.
+tiny:box_90deg_bend Fillet s=1e-3 at (-3e4,7e4,1e3): origin ok (vol=8000.0000) but moved failed: The 0.001 mm fillet cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=1e-6 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.000001 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=1e-5 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.00001 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=1e-5 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.00001 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=1e-5 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.00001 mm fillet cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=2e-5 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.00002 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=2e-5 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.00002 mm fillet cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=2e-5 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.00002 mm fillet did not change one of the selected edges.
+tiny:prism_120deg_bend Chamfer s=5e-5 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.00005 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=5e-5 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.00005 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=5e-5 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.00005 mm fillet did not change one of the selected edges.
+tiny:prism_120deg_bend Chamfer s=1e-4 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=1e-4 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=1e-4 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.0001 mm fillet cutter did not form a valid solid.
+tiny:prism_120deg_bend Chamfer s=1e-3 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.001 mm chamfer cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=1e-3 at (1e5,1e5,1e5): origin ok (vol=10392.3048) but moved failed: The 0.001 mm fillet cutter did not form a valid solid.
+tiny:prism_120deg_bend Fillet s=1e-3 at (-3e4,7e4,1e3): origin ok (vol=10392.3048) but moved failed: The 0.001 mm fillet cutter did not form a valid solid.
+tiny:loft_3sec_cap Chamfer s=1e-6 at (1e5,1e5,1e5): origin ok (vol=6506.6667) but moved failed: The 0.000001 mm chamfer cutter did not form a valid solid.
+tiny:loft_3sec_cap Chamfer s=1e-5 at (-3e4,7e4,1e3): origin ok (vol=6506.6667) but moved failed: The 0.00001 mm chamfer cutter did not form a valid solid.
+tiny:loft_3sec_cap Chamfer s=2e-5 at (1e5,1e5,1e5): origin ok (vol=6506.6667) but moved failed: The 0.00002 mm chamfer cutter did not form a valid solid.
+tiny:loft_3sec_cap Fillet s=2e-5 at (1e5,1e5,1e5): origin ok (vol=6506.6667) but moved failed: The 0.00002 mm fillet cutter did not form a valid solid.
+tiny:loft_3sec_cap Chamfer s=5e-5 at (1e5,1e5,1e5): origin ok (vol=6506.6667) but moved failed: The 0.00005 mm chamfer cutter did not form a valid solid.
+tiny:loft_3sec_cap Fillet s=5e-5 at (1e5,1e5,1e5): origin ok (vol=6506.6667) but moved failed: The 0.00005 mm fillet cutter did not form a valid solid.
+tiny:loft_3sec_cap Chamfer s=1e-4 at (1e5,1e5,1e5): origin ok (vol=6506.6667) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:loft_3sec_cap Chamfer s=1e-4 at (-3e4,7e4,1e3): origin ok (vol=6506.6667) but moved failed: The 0.0001 mm chamfer cutter did not form a valid solid.
+tiny:loft_3sec_cap Fillet s=1e-3 at (-3e4,7e4,1e3): origin ok (vol=6506.6667) but moved failed: The 0.001 mm fillet cutter did not form a valid solid.
+tiny:ball10 Fillet s=1e-5 at (1e5,1e5,1e5): origin failed (The 0.00001 mm fillet did not change one of the selected edges.) but moved ok (vol=2087.7580)
+tiny:ball10 Fillet s=1e-5 at (-3e4,7e4,1e3): origin failed (The 0.00001 mm fillet did not change one of the selected edges.) but moved ok (vol=2087.7580)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- far_from_origin_and_tiny_cutter_table stdout ----
+
+thread 'far_from_origin_and_tiny_cutter_table' (318250862) panicked at crates/engine/tests/chamferabout1.rs:988:5:
+323 round-4 class faults:
+f_diag50000_chamfer0.005 [app]: refused right body: The 0.005 mm chamfer cutter did not form a valid solid.
+f_diag50000_chamfer0.005 [mesh_only]: refused right body: The 0.005 mm chamfer cutter did not form a valid solid.
+f_diag50000_fillet0.005 [app]: refused right body: The 0.005 mm fillet cutter did not form a valid solid.
+f_diag50000_fillet0.005 [mesh_only]: refused right body: The 0.005 mm fillet cutter did not form a valid solid.
+f_diag100000_chamfer0.005 [app]: refused right body: The 0.005 mm chamfer cutter did not form a valid solid.
+f_diag100000_chamfer0.005 [mesh_only]: refused right body: The 0.005 mm chamfer cutter did not form a valid solid.
+f_diag100000_chamfer0.01 [app]: refused right body: The 0.01 mm chamfer cutter did not form a valid solid.
+f_diag100000_chamfer0.01 [mesh_only]: refused right body: The 0.01 mm chamfer cutter did not form a valid solid.
+f_diag100000_fillet0.005 [app]: refused right body: The 0.005 mm fillet cutter did not form a valid solid.
+f_diag100000_fillet0.005 [mesh_only]: refused right body: The 0.005 mm fillet cutter did not form a valid solid.
+f_diag100000_fillet0.01 [app]: refused right body: The 0.01 mm fillet cutter did not form a valid solid.
+f_diag100000_fillet0.01 [mesh_only]: refused right body: The 0.01 mm fillet cutter did not form a valid solid.
+box20_origin Chamfer 1e-9: refused right body: The 0.000000001 mm chamfer cutter did not form a valid solid.
+box20_origin Chamfer 2e-9: refused right body: The 0.000000002 mm chamfer cutter did not form a valid solid.
+box20_origin Chamfer 1e-8: refused right body: The 0.00000001 mm chamfer cutter did not form a valid solid.
+box100000 Fillet 5e-6: refused right body: The 0.000005 mm fillet cutter did not form a valid solid.
+box100000 Fillet 1e-5: refused right body: The 0.00001 mm fillet cutter did not form a valid solid.
+box100000 Fillet 5e-5: refused right body: The 0.00005 mm fillet cutter did not form a valid solid.
+box100000 Chamfer 5e-5: refused right body: The 0.00005 mm chamfer cutter did not form a valid solid.
+origin box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+origin box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+origin loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+origin loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+axis_1000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+axis_1000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-8)
+axis_1000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+axis_1000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=1.197e-13, hand=1.547e-7)
+axis_1000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+axis_1000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+fdiag_1000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_1000 box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_1000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_1000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_1000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+fdiag_1000 prism60 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_1000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+fdiag_1000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-8)
+fdiag_1000 prism60 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_1000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+fdiag_1000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+fdiag_1000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_1000 loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_1000 loft_3sec Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+bdiag_1000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_1000 box20 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_1000 prism60 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 prism60 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+bdiag_1000 prism60 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_1000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+bdiag_1000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+bdiag_1000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_1000 loft_3sec Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+axis_10000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+axis_10000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_10000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+axis_10000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-8)
+axis_10000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=1.819e-12, hand=5.000e-7)
+axis_10000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+axis_10000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=1.915e-12, hand=1.547e-7)
+axis_10000 prism60 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-6)
+axis_10000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+axis_10000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+axis_10000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+axis_10000 loft_3sec Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+axis_10000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_10000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_10000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+fdiag_10000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+fdiag_10000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=1.819e-12, hand=5.000e-8)
+fdiag_10000 prism60 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 prism60 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_10000 prism60 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+fdiag_10000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+fdiag_10000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+fdiag_10000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+fdiag_10000 loft_3sec Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_10000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+bdiag_10000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_10000 box20 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_10000 box20 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_10000 prism60 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+bdiag_10000 prism60 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=1.819e-12, hand=5.000e-7)
+bdiag_10000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+bdiag_10000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-7)
+bdiag_10000 prism60 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_10000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+bdiag_10000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+bdiag_10000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+bdiag_10000 loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 loft_3sec Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 loft_3sec Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_10000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_20000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+axis_20000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_20000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+axis_20000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-8)
+axis_20000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=3.638e-12, hand=5.000e-7)
+axis_20000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+axis_20000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-7)
+axis_20000 prism60 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-6)
+axis_20000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+axis_20000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+axis_20000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+axis_20000 loft_3sec Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+axis_20000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_20000 loft_3sec Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+fdiag_20000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_20000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+fdiag_20000 prism60 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 prism60 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+fdiag_20000 prism60 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+fdiag_20000 prism60 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-6)
+fdiag_20000 prism60 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+fdiag_20000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+fdiag_20000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+fdiag_20000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+fdiag_20000 loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 loft_3sec Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 loft_3sec Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 loft_3sec Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_20000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_20000 loft_3sec Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_20000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 box20 Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 box20 Chamfer s=1e-3: false volume/cutter refusal: The 0.001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+bdiag_20000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_20000 box20 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_20000 box20 Fillet s=1e-3: false volume/cutter refusal: The 0.001 mm fillet cutter did not form a valid solid.
+bdiag_20000 prism60 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 prism60 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=3.638e-12, hand=5.000e-8)
+bdiag_20000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-7)
+bdiag_20000 prism60 Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 prism60 Chamfer s=1e-3: false volume/cutter refusal: The 0.001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+bdiag_20000 prism60 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_20000 prism60 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_20000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+bdiag_20000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+bdiag_20000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+bdiag_20000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_20000 loft_3sec Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_20000 loft_3sec Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_20000 loft_3sec Fillet s=1e-3: false volume/cutter refusal: The 0.001 mm fillet cutter did not form a valid solid.
+axis_50000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+axis_50000 box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+axis_50000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+axis_50000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+axis_50000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_50000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+axis_50000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+axis_50000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-8)
+axis_50000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=7.276e-12, hand=5.000e-7)
+axis_50000 prism60 Chamfer s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-6)
+axis_50000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=7.276e-12, hand=1.547e-8)
+axis_50000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=7.663e-12, hand=1.547e-7)
+axis_50000 prism60 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-6)
+axis_50000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+axis_50000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+axis_50000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+axis_50000 ball10 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-6)
+axis_50000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+axis_50000 loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+axis_50000 loft_3sec Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+axis_50000 loft_3sec Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+axis_50000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_50000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_50000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_50000 box20 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+fdiag_50000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+fdiag_50000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=7.276e-12, hand=5.000e-8)
+fdiag_50000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-7)
+fdiag_50000 prism60 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_50000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+fdiag_50000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-7)
+fdiag_50000 prism60 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-6)
+fdiag_50000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+fdiag_50000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+fdiag_50000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+fdiag_50000 ball10 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-6)
+fdiag_50000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_50000 loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_50000 loft_3sec Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_50000 loft_3sec Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_50000 loft_3sec Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+fdiag_50000 loft_3sec Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_50000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 box20 Chamfer s=1e-3: false volume/cutter refusal: The 0.001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 box20 Chamfer s=5e-3: false volume/cutter refusal: The 0.005 mm chamfer cutter did not form a valid solid.
+bdiag_50000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_50000 box20 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_50000 box20 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_50000 box20 Fillet s=5e-3: false volume/cutter refusal: The 0.005 mm fillet cutter did not form a valid solid.
+bdiag_50000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+bdiag_50000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=7.276e-12, hand=5.000e-8)
+bdiag_50000 prism60 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 prism60 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 prism60 Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 prism60 Chamfer s=1e-3: false volume/cutter refusal: The 0.001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-8)
+bdiag_50000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-7)
+bdiag_50000 prism60 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_50000 prism60 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_50000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+bdiag_50000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+bdiag_50000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+bdiag_50000 ball10 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-6)
+bdiag_50000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 loft_3sec Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+bdiag_50000 loft_3sec Chamfer s=5e-3: false volume/cutter refusal: The 0.005 mm chamfer cutter did not form a valid solid.
+axis_100000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+axis_100000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_100000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+axis_100000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=6.302e-12, hand=5.000e-9)
+axis_100000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=1.455e-11, hand=5.000e-8)
+axis_100000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-7)
+axis_100000 prism60 Chamfer s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-6)
+axis_100000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=1.455e-11, hand=1.547e-8)
+axis_100000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-7)
+axis_100000 prism60 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-6)
+axis_100000 prism60 Fillet s=1e-4: unchanged body leaked outside silent band (d=4.743e-20, hand=1.547e-5)
+axis_100000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+axis_100000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+axis_100000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+axis_100000 ball10 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-6)
+axis_100000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+axis_100000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+axis_100000 loft_3sec Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+fdiag_100000 box20 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_100000 box20 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+fdiag_100000 box20 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+fdiag_100000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+fdiag_100000 prism60 Chamfer s=1e-7: false volume/cutter refusal: The 0.0000001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 prism60 Chamfer s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-7)
+fdiag_100000 prism60 Chamfer s=1e-5: unchanged body leaked outside silent band (d=1.455e-11, hand=5.000e-6)
+fdiag_100000 prism60 Fillet s=1e-7: unchanged body leaked outside silent band (d=1.776e-15, hand=1.547e-8)
+fdiag_100000 prism60 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-7)
+fdiag_100000 prism60 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+fdiag_100000 prism60 Fillet s=1e-4: unchanged body leaked outside silent band (d=0.000e0, hand=1.547e-5)
+fdiag_100000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+fdiag_100000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+fdiag_100000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+fdiag_100000 ball10 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-6)
+fdiag_100000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 loft_3sec Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 loft_3sec Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 loft_3sec Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+fdiag_100000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+fdiag_100000 loft_3sec Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=1e-8: false volume/cutter refusal: The 0.00000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=5e-3: false volume/cutter refusal: The 0.005 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Chamfer s=1e-2: false volume/cutter refusal: The 0.01 mm chamfer cutter did not form a valid solid.
+bdiag_100000 box20 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+bdiag_100000 box20 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_100000 box20 Fillet s=5e-3: false volume/cutter refusal: The 0.005 mm fillet cutter did not form a valid solid.
+bdiag_100000 box20 Fillet s=1e-2: false volume/cutter refusal: The 0.01 mm fillet cutter did not form a valid solid.
+bdiag_100000 prism60 Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 prism60 Chamfer s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=5.000e-9)
+bdiag_100000 prism60 Chamfer s=1e-7: unchanged body leaked outside silent band (d=1.455e-11, hand=5.000e-8)
+bdiag_100000 prism60 Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 prism60 Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 prism60 Chamfer s=5e-3: false volume/cutter refusal: The 0.005 mm chamfer cutter did not form a valid solid.
+bdiag_100000 prism60 Chamfer s=1e-2: false volume/cutter refusal: The 0.01 mm chamfer cutter did not form a valid solid.
+bdiag_100000 prism60 Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+bdiag_100000 prism60 Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_100000 prism60 Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_100000 prism60 Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_100000 prism60 Fillet s=1e-3: false volume/cutter refusal: The 0.001 mm fillet cutter did not form a valid solid.
+bdiag_100000 ball10 Chamfer s=1e-6: false volume/cutter refusal: The approximate result of this cut could not be trusted: it holds 2,088 mm3, where this stock and tool allow 2,040 to 2,088 mm3
+bdiag_100000 ball10 Chamfer s=1e-4: false volume/cutter refusal: The approximate result of this cut could not be trusted: it holds 2,088 mm3, where this stock and tool allow 2,039 to 2,088 mm3
+bdiag_100000 ball10 Chamfer s=1e-3: false volume/cutter refusal: The approximate result of this cut could not be trusted: it holds 2,088 mm3, where this stock and tool allow 2,039 to 2,088 mm3
+bdiag_100000 ball10 Chamfer s=1e-2: false volume/cutter refusal: The approximate result of this cut could not be trusted: it holds 2,088 mm3, where this stock and tool allow 2,036 to 2,088 mm3
+bdiag_100000 ball10 Fillet s=1e-8: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-9)
+bdiag_100000 ball10 Fillet s=1e-7: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-8)
+bdiag_100000 ball10 Fillet s=1e-6: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-7)
+bdiag_100000 ball10 Fillet s=1e-5: unchanged body leaked outside silent band (d=0.000e0, hand=4.142e-6)
+bdiag_100000 ball10 Fillet s=1e-1: false volume/cutter refusal: The approximate result of this cut could not be trusted: it holds 2,088 mm3, where this stock and tool allow 2,014 to 2,088 mm3
+bdiag_100000 loft_3sec Chamfer s=1e-9: false volume/cutter refusal: The 0.000000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Chamfer s=1e-6: false volume/cutter refusal: The 0.000001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Chamfer s=1e-5: false volume/cutter refusal: The 0.00001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Chamfer s=1e-4: false volume/cutter refusal: The 0.0001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Chamfer s=1e-3: false volume/cutter refusal: The 0.001 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Chamfer s=5e-3: false volume/cutter refusal: The 0.005 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Chamfer s=1e-2: false volume/cutter refusal: The 0.01 mm chamfer cutter did not form a valid solid.
+bdiag_100000 loft_3sec Fillet s=1e-7: false volume/cutter refusal: The 0.0000001 mm fillet cutter did not form a valid solid.
+bdiag_100000 loft_3sec Fillet s=1e-6: false volume/cutter refusal: The 0.000001 mm fillet cutter did not form a valid solid.
+bdiag_100000 loft_3sec Fillet s=1e-5: false volume/cutter refusal: The 0.00001 mm fillet cutter did not form a valid solid.
+bdiag_100000 loft_3sec Fillet s=1e-4: false volume/cutter refusal: The 0.0001 mm fillet cutter did not form a valid solid.
+bdiag_100000 loft_3sec Fillet s=5e-3: false volume/cutter refusal: The 0.005 mm fillet cutter did not form a valid solid.
+bdiag_100000 loft_3sec Fillet s=1e-2: false volume/cutter refusal: The approximate result of this cut could not be trusted: it holds 6,507 mm3, where this stock and tool allow 6,506 to 6,507 mm3
+
+
+failures:
+    far_from_origin_and_tiny_cutter_table
+    moving_the_part_changes_no_answer
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.76s
+
+error: test failed, to rerun pass `-p solid-engine --test chamferabout1`
+real 25.58
+user 27.27
+sys 3.63

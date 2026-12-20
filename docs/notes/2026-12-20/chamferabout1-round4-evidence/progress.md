@@ -1,0 +1,5 @@
+- Sun Dec 20 02:18:53 PST 2026: Committed f3ff8846 (engine), 7f8b22a4 (tests), d86cb939 (changelog). Take-out proof red (exit 101, 323 class faults + 60 translation faults). Starting Gate 1 (solid-engine whole crate).
+- Sun Dec 20 02:28:05 PST 2026: Gate 1 (solid-engine whole crate) passed (exit 0, real 520.37s). Starting Gate 2 (tools/gate/volumes.sh).
+- Sun Dec 20 02:30:52 PST 2026: Gate 2 (tools/gate/volumes.sh) passed (exit 0, 39 bodies compared, all as recorded, real 146.32s). Starting Gate 3 (app finish::).
+- Sun Dec 20 02:34:36 PST 2026: Gate 3 (app finish::) passed (exit 0, 116 passed, 0 failed, 0 ignored, real 201.08s). Starting Gate 4 (app seven guards).
+- Sun Dec 20 02:35:41 PST 2026: Gate 4 (app seven source guards) passed (exit 0, 44 passed, 0 failed, 0 ignored, real 43.04s). All four release gates green. Finalizing report4.md.
