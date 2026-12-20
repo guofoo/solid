@@ -17,13 +17,13 @@ Set by the owner on 2026-11-30.
   does not do routine development or routine testing. It keeps the work going without waiting
   for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
   Only a critical decision waits for the owner (decision N-045).
-- **Eight workers at once, of three kinds** (owner, 2026-12-18, decision N-438: "use this
-  ratio for the subagent/workers - 2 opus 5.5, 3 codex astra 6.3 and 3 agy neon models"):
-  at most **two Claude subagents on Opus 5.5**, **three Codex agents on `gpt-6.3-astra`**
-  and **three agy agents on Gemini Neon**, engineers, reviewers and by-hand testers
-  together. The architect reads the three numbers as places at once, eight in all; that
-  replaces the five of N-096 (owner, 2026-12-03) and N-404's "every worker is a Codex
-  agent". A whole run the architect starts (a trial merge's tests and demos, a release
+- **Ten workers at once, of three kinds** (owner, 2026-12-19, decision N-566: "update
+  subagent counts ratio: 2 opus 5.5, 4 codex astra 6.3, and 4 agy neon"): at most **two
+  Claude subagents on Opus 5.5**, **four Codex agents on `gpt-6.3-astra`** and **four agy
+  agents on Gemini Neon**, engineers, reviewers and by-hand testers together. The
+  architect reads the three numbers as places at once, ten in all; that replaces the
+  eight of N-438 (owner, 2026-12-18), the five of N-096 (owner, 2026-12-03) and N-404's
+  "every worker is a Codex agent". A whole run the architect starts (a trial merge's tests and demos, a release
   check) is no agent and still takes a share of the machine. What is waiting waits for a
   place of its kind; nothing running is stopped to make one. The main session stays the
   architect.
