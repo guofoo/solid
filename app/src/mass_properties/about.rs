@@ -191,6 +191,44 @@ fn exact_refused(d: &Document, id: ItemId) -> Arc<Mesh> {
     m
 }
 
+// Known departure to be removed with `chamferchain1` (N-628): on the flat Loft
+// Pair/Trio cells the triangle route cuts the picked side edge's bevel plane
+// alone, carried down until it runs out on the Fillet, and leaves the tangent
+// chain's other two edges (the Fillet arc and the bottom +X edge) sharp. When
+// the triangle route follows tangent chains, this assertion fails on purpose so
+// `flat_pair_trio_picked_edge_only_hand` and the `chamfersize1` CHANGELOG note
+// are updated with it.
+fn assert_bottom_plus_x_edge_uncut(name: &str, m: &Mesh, k: f64) {
+    let tol = 1e-3 * k;
+    let bottom_x = 8. * k;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut has_back_corner = false;
+    let mut has_fillet_end = false;
+    let mut setback_vertices = 0_usize;
+    for &[x, y, z] in &m.positions {
+        let (x, y, z) = (x as f64, y as f64, z as f64);
+        if y.abs() <= tol {
+            if x > max_x {
+                max_x = x;
+            }
+            if (x - bottom_x).abs() <= tol {
+                if (z + 4. * k).abs() <= tol {
+                    has_back_corner = true;
+                }
+                if z > 2.0 * k && z < 2.3 * k {
+                    has_fillet_end = true;
+                }
+            } else if x > 6.5 * k && x < bottom_x - tol && z > -4. * k + tol && z < 2.1 * k {
+                setback_vertices += 1;
+            }
+        }
+    }
+    assert!(
+        (max_x - bottom_x).abs() <= tol && has_back_corner && has_fillet_end && setback_vertices == 0,
+        "{name}: expected uncut bottom +X edge at x = {bottom_x} (max_x = {max_x}, back_corner = {has_back_corner}, fillet_end = {has_fillet_end}, setback_vertices = {setback_vertices}); update flat_pair_trio_picked_edge_only_hand and CHANGELOG when chamferchain1 lands"
+    );
+}
+
 fn reference(m: &Mesh, v: f64) -> [f64; 9] {
     let [l, h] = m.exact_bounds.unwrap();
     [
@@ -368,13 +406,23 @@ fn interpolated_lofts_and_exact_twins() {
                 let (d, id) = p.make(op, false, false, false, 2.);
                 let truth = if !round && matches!(op, Pair | Trio) {
                     let fallback = exact_refused(&d, id);
-                    let hand = flat_pair_trio_hand((op == Trio).then_some([0., 0.]), k);
+                    // Picked side edge's bevel plane alone, carried down until it runs
+                    // out on the Fillet; the Fillet arc and bottom +X edge stay sharp
+                    // (`chamferchain1`, N-628).
+                    assert_bottom_plus_x_edge_uncut(&format!("{name}Fallback"), &fallback, k);
+                    let hand = flat_pair_trio_picked_edge_only_hand((op == Trio).then_some([0., 0.]), k);
                     check(&format!("{name}Fallback"), d, id, fallback, hand, &mut bad);
                     hand
                 } else {
                     let twin = exact(&d, id);
+                    let expected = p.volume(op, twin.volume);
+                    let tol = 1e-4 * k.powi(3);
+                    assert!(
+                        (twin.volume - expected).abs() <= tol,
+                        "{name} exact twin {:.9} vs {expected:.9} (tol {tol})",
+                        twin.volume
+                    );
                     if !round && k == 1. {
-                        let expected = p.volume(op, twin.volume);
                         let step = shown_step(twin.shown_volume(d.sketch_miss(id)).error);
                         let [line, mass, note] = read(d, id, twin.clone());
                         println!("TWIN {op:?} {line} | {mass} | {note}");
@@ -382,10 +430,13 @@ fn interpolated_lofts_and_exact_twins() {
                         assert!((shown-expected).abs() <= step, "{op:?} {line} vs {expected}");
                         assert!(mass.starts_with("Mass ") && note.starts_with("area ") && note.contains("centre ("));
                     }
-                    reference(&twin, p.volume(op, twin.volume))
+                    reference(&twin, expected)
                 };
                 let (d, id) = p.make(op, true, false, false, 2.);
                 let m = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap()).unwrap();
+                if !round && matches!(op, Pair | Trio) {
+                    assert_bottom_plus_x_edge_uncut(&name, &m, k);
+                }
                 if op == Shell && !closed(&m) {
                     bad.push(format!("{name} open"));
                 }
@@ -417,7 +468,11 @@ fn review_bq_saved_files() {
         let name = format!("B{op:?}");
         let truth = if matches!(op, Pair | Trio) {
             let fallback = exact_refused(&d, id);
-            let hand = flat_pair_trio_hand((op == Trio).then_some([3., 3.]), 1.);
+            // Picked side edge's bevel plane alone, carried down until it runs
+            // out on the Fillet; the Fillet arc and bottom +X edge stay sharp
+            // (`chamferchain1`, N-628).
+            assert_bottom_plus_x_edge_uncut(&format!("{name}Fallback"), &fallback, 1.);
+            let hand = flat_pair_trio_picked_edge_only_hand((op == Trio).then_some([3., 3.]), 1.);
             check(
                 &format!("{name}Fallback"),
                 Document::from_json(&json).unwrap(),
@@ -429,7 +484,14 @@ fn review_bq_saved_files() {
             hand
         } else {
             let twin = exact(&d, id);
-            reference(&twin, p.volume(op, twin.volume))
+            let expected = p.volume(op, twin.volume);
+            let tol = 1e-4;
+            assert!(
+                (twin.volume - expected).abs() <= tol,
+                "{name} exact twin {:.9} vs {expected:.9} (tol {tol})",
+                twin.volume
+            );
+            reference(&twin, expected)
         };
         let built = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap());
         if op == Shell {
@@ -447,7 +509,11 @@ fn review_bq_saved_files() {
                 Ok(_) => bad.push("BShell accepted open result".into()),
             }
         }
-        check(&name, d, id, built.unwrap(), truth, &mut bad);
+        let built = built.unwrap();
+        if matches!(op, Pair | Trio) {
+            assert_bottom_plus_x_edge_uncut(&name, &built, 1.);
+        }
+        check(&name, d, id, built, truth, &mut bad);
     }
     verify(bad);
 }
@@ -498,12 +564,16 @@ fn original_readings_without_finishes() {
     }
 }
 
-// Independent Simpson quadrature for the flat Loft with bottom +Z Fillet (R = 2),
-// side +X/+Z Chamfer (d = 1 along each wall), and optional through-Hole (diameter 5
-// at `[cx, cz]`). The hole stays clear of the ±X walls and the side bevel; only the
-// +Z wall / bottom Fillet clips the off-centre hole. Parameterizing the Fillet by
-// arc angle φ avoids the vertical-slope singularity at y = 0.
-fn flat_pair_trio_hand(hole: Option<[f64; 2]>, k: f64) -> [f64; 9] {
+// Independent Simpson quadrature for the triangle fallback's body on the flat
+// Loft with bottom +Z Fillet (R = 2), side +X/+Z Chamfer (d = 1 along each wall),
+// and optional through-Hole (diameter 5 at `[cx, cz]`): the picked side edge's
+// bevel plane alone, carried down until it runs out on the Fillet, with the
+// tangent chain's other two edges (the Fillet arc and the bottom +X edge) left
+// sharp (`chamferchain1`, N-628). The hole stays clear of the ±X walls and the
+// side bevel; only the +Z wall / bottom Fillet clips the off-centre hole.
+// Parameterizing the Fillet by arc angle φ avoids the vertical-slope singularity
+// at y = 0.
+fn flat_pair_trio_picked_edge_only_hand(hole: Option<[f64; 2]>, k: f64) -> [f64; 9] {
     let (a, b) = (7_f64 / 40., 3.5_f64 / 40.);
     let (u, w) = (a.hypot(1.), b.hypot(1.));
     let r = 2_f64;
