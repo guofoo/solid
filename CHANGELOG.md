@@ -294,7 +294,8 @@ brings back the entry before it. This also works when a click can’t use
 a length, a command still needs a pick or the sketch is checking support
 edges. A drawing click that leaves Size unused, like placing a free
 corner of a Path, keeps that entry’s history too. Selecting a line with
-Select or making the first pick for Dimension leaves Size behind.
+Select or making the first pick for Dimension leaves Size as it is, and
+Cmd+Z in Size no longer goes back past that click.
 
 Save or Cmd+S leaves an open form out of the file. For example, type 3
 for Fillet’s Radius and save without pressing Apply. The field still
