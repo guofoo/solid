@@ -14,6 +14,7 @@ pub mod step;
 pub mod import;
 pub mod integral;
 
+pub(crate) use recipe::supported_length;
 pub(crate) const DISPLAY_CHORD: f64 = recipe::CHORD;
 
 const MAX_DEPTH: usize = 64;
@@ -227,7 +228,7 @@ impl Exact {
         // the measurements, picking and drawing of this same accepted body.
         let face_origins = if round.is_none() && !origins.tags.is_empty() {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
-            origins.face_origins(&faces)
+            origins.record_face_origins(&faces)
         } else { HashMap::new() };
         PhaseTrace::mark(&mut trace, "build+entities+names");
         let properties = worker.display_properties(steps.clone(), stop)?;
@@ -334,7 +335,11 @@ impl Exact {
         if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let up = solid.display_up();
-        mesh.makers = Some(Arc::new(crate::edge_match::Makers::from_tags(&origins.tags)));
+        mesh.makers = Some(Arc::new(crate::edge_match::Makers::from_build(
+            &origins.tags,
+            &face_origins,
+            std::mem::take(&mut origins.merged_originals),
+        )));
         let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,t)).collect();
         let mut vertical = HashMap::new();
         for face in &properties.faces {
@@ -361,9 +366,22 @@ impl Exact {
         if !named_faces.is_empty() {
             mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
         }
-        mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
+        mesh.fitted = crate::digits::fitted_trims(
+            &properties.edges,
+            &properties.faces,
+            &properties.cylinders,
+            &properties.non_plane_flat_faces,
+            &properties.non_plane_flat_trim_gaps,
+            [lo, hi],
+        );
         for face in properties.faces {
-            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
+            mesh.face_boundaries.push(crate::FaceBoundary {
+                centroid: face.at,
+                edges: 0,
+                kernel_plane: face.normal.is_some() && !properties.non_plane_flat_faces.contains(&face.id),
+                curved_trims: Vec::new(),
+                straight_trims: Vec::new(),
+            });
             mesh.quadric.push(matches!(face.kind, "cone" | "sphere") || properties.cylinders.contains_key(&face.id));
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,

@@ -1,0 +1,18 @@
+placing	probe	start	end	seconds	exit
+ii	class2	Sat Dec 19 11:00:00 PST 2026	Sat Dec 19 11:00:42 PST 2026	42	0
+ii	later	Sat Dec 19 11:02:46 PST 2026	Sat Dec 19 11:04:29 PST 2026	103	0
+ii	figures	Sat Dec 19 11:04:38 PST 2026	Sat Dec 19 11:04:41 PST 2026	3	0
+ii	faces3	Sat Dec 19 11:20:47 PST 2026	Sat Dec 19 11:20:55 PST 2026	8	0
+ii-a	class2	Sat Dec 19 11:13:18 PST 2026	Sat Dec 19 11:14:03 PST 2026	45	0
+ii-a	later	Sat Dec 19 11:14:03 PST 2026	Sat Dec 19 11:15:40 PST 2026	97	0
+ii-a	figures	Sat Dec 19 11:15:40 PST 2026	Sat Dec 19 11:15:43 PST 2026	3	0
+ii-a	faces3	Sat Dec 19 11:20:55 PST 2026	Sat Dec 19 11:21:00 PST 2026	5	0
+ii-b	class2	Sat Dec 19 11:15:43 PST 2026	Sat Dec 19 11:16:20 PST 2026	37	0
+ii-b	later	Sat Dec 19 11:16:20 PST 2026	Sat Dec 19 11:18:03 PST 2026	103	0
+ii-b	figures	Sat Dec 19 11:18:03 PST 2026	Sat Dec 19 11:18:05 PST 2026	2	0
+ii-b	faces3	Sat Dec 19 11:21:00 PST 2026	Sat Dec 19 11:21:05 PST 2026	5	0
+ii-c	class2	Sat Dec 19 11:18:05 PST 2026	Sat Dec 19 11:18:51 PST 2026	46	0
+ii-c	later	Sat Dec 19 11:18:51 PST 2026	Sat Dec 19 11:20:41 PST 2026	110	0
+ii-c	figures	Sat Dec 19 11:20:42 PST 2026	Sat Dec 19 11:20:44 PST 2026	2	0
+ii-c	faces3	Sat Dec 19 11:21:05 PST 2026	Sat Dec 19 11:21:10 PST 2026	5	0
+main	faces3	Sat Dec 19 11:21:10 PST 2026	Sat Dec 19 11:21:16 PST 2026	6	0

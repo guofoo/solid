@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyE/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.58s
+     Running tests/absent_original_instance.rs (target/release/build/solid-engine/28ef0ea2cd807f44/out/absent_original_instance-28ef0ea2cd807f44)
+
+running 3 tests
+test copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance ... ok
+test marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false ... FAILED
+test original_pick_survives_absent_repeat_across_every_engine_lookup ... ok
+
+failures:
+
+---- marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false stdout ----
+
+thread 'marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false' (298474395) panicked at crates/engine/tests/absent_original_instance.rs:263:42:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+error: test failed, to rerun pass `-p solid-engine --test absent_original_instance`

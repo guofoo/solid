@@ -1,0 +1,112 @@
+diff --git a/crates/engine/src/topology.rs b/crates/engine/src/topology.rs
+index a0f1748a..c4fec3ec 100644
+--- a/crates/engine/src/topology.rs
++++ b/crates/engine/src/topology.rs
+@@ -95,7 +95,7 @@ pub(super) fn sharp_chains(mesh: &TriMesh, rounded_box: bool) -> Vec<EdgeChain>
+     if rounded_box {
+         return Vec::new();
+     }
+-    let chains = feature_edges(mesh, CREASE_DEG);
++    let chains = split_by_face_pair(feature_edges(mesh, CREASE_DEG));
+     let max_cell = mesh.tags.iter().map(|&t| cavity_cell(t)).fold(0., f64::max);
+     if max_cell == 0. {
+         return chains;
+@@ -128,3 +128,98 @@ pub(super) fn sharp_chains(mesh: &TriMesh, rounded_box: bool) -> Vec<EdgeChain>
+     }
+     chains.into_iter().zip(min_keep).filter_map(|(c, min)| (c.length() >= min).then_some(c)).collect()
+ }
++
++fn same_face_pair(
++    a: (makepad_csg_math::Vec3d, makepad_csg_math::Vec3d),
++    b: (makepad_csg_math::Vec3d, makepad_csg_math::Vec3d),
++) -> bool {
++    let tol = 0.9998476951563913; // cos(1 deg)
++    (a.0.dot(b.0) > tol && a.1.dot(b.1) > tol) || (a.0.dot(b.1) > tol && a.1.dot(b.0) > tol)
++}
++
++fn build_sub_chain(c: &EdgeChain, seg_indices: &[usize]) -> EdgeChain {
++    let n = c.segment_normals.len();
++    let mut points = Vec::with_capacity(seg_indices.len() + 1);
++    let mut normals = Vec::with_capacity(seg_indices.len());
++    for (k, &idx) in seg_indices.iter().enumerate() {
++        let a = c.points[idx];
++        let b = c.points[(idx + 1) % c.points.len()];
++        if k == 0 {
++            points.push(a);
++        }
++        points.push(b);
++        normals.push(c.segment_normals[idx % n]);
++    }
++    let (n1, n2) = normals[0];
++    let a = points[0];
++    let b = *points.last().unwrap();
++    let dir = (b - a).normalize();
++    let collinear = points.iter().all(|&p| {
++        let d = p - a;
++        (d - dir * d.dot(dir)).length() <= 1e-3
++    });
++    let bend_deg = n1.dot(n2).clamp(-1., 1.).acos().to_degrees();
++    EdgeChain {
++        points,
++        closed: false,
++        shape: if collinear { makepad_csg_cad::EdgeShape::Line { a, b } } else { makepad_csg_cad::EdgeShape::Curve },
++        n1,
++        n2,
++        segment_normals: normals,
++        bend_deg,
++        concave: c.concave,
++    }
++}
++
++fn split_by_face_pair(chains: Vec<EdgeChain>) -> Vec<EdgeChain> {
++    let mut out = Vec::with_capacity(chains.len());
++    for c in chains {
++        let n = c.segment_normals.len();
++        if n <= 1 {
++            out.push(c);
++            continue;
++        }
++        let mut breaks = Vec::new();
++        let limit = if c.closed { n } else { n - 1 };
++        for i in 0..limit {
++            let next = (i + 1) % n;
++            if !same_face_pair(c.segment_normals[i], c.segment_normals[next]) {
++                breaks.push(next);
++            }
++        }
++        if breaks.is_empty() {
++            out.push(c);
++            continue;
++        }
++        if c.closed {
++            breaks.sort_unstable();
++            breaks.dedup();
++            for k in 0..breaks.len() {
++                let start = breaks[k];
++                let end = breaks[(k + 1) % breaks.len()];
++                let mut idxs = Vec::new();
++                let mut cur = start;
++                loop {
++                    idxs.push(cur);
++                    cur = (cur + 1) % n;
++                    if cur == end { break; }
++                }
++                out.push(build_sub_chain(&c, &idxs));
++            }
++        } else {
++            let mut prev = 0;
++            for &brk in &breaks {
++                let idxs: Vec<usize> = (prev..brk).collect();
++                if !idxs.is_empty() {
++                    out.push(build_sub_chain(&c, &idxs));
++                }
++                prev = brk;
++            }
++            let idxs: Vec<usize> = (prev..n).collect();
++            if !idxs.is_empty() {
++                out.push(build_sub_chain(&c, &idxs));
++            }
++        }
++    }
++    out
++}

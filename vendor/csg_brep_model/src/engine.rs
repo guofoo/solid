@@ -100,6 +100,11 @@ pub struct DisplayProperties {
     pub edges: Vec<BrepEntity>,
     pub faces: Vec<BrepEntity>,
     pub cylinders: HashMap<u32, ([f64; 3], [f64; 3], f64)>,
+    /// Faces reported flat (`normal.is_some()`) that the kernel does not hold as a `Plane`.
+    pub non_plane_flat_faces: HashSet<u32>,
+    /// For each `(edge_id, face_id)` touching a face in `non_plane_flat_faces`, the largest
+    /// distance (mm) between `surface(uv_trim)` and the edge's 3D curve, or `None` if unmeasured.
+    pub non_plane_flat_trim_gaps: HashMap<(u32, u32), Option<f64>>,
 }
 
 // A swept circular arc can be stored as a rational extrusion surface. Use
@@ -645,7 +650,16 @@ fn whole_round(k: &Kernel, body: &mut Body, original: &Body, op: &BrepOp) -> Res
     let centre = std::array::from_fn(|i| 0.5 * (bounds.0[i] + bounds.1[i]));
     let face = BrepEntity { id: original_id.index(), kind, size: area, at: centre, normal: None, convex: false, smooth: false,
         radius: None, names: Vec::new(), faces: Vec::new(), points: Vec::new() };
-    Ok(Some(DisplayProperties { volume, centre, bounds, edges: Vec::new(), faces: vec![face], cylinders: HashMap::new() }))
+    Ok(Some(DisplayProperties {
+        volume,
+        centre,
+        bounds,
+        edges: Vec::new(),
+        faces: vec![face],
+        cylinders: HashMap::new(),
+        non_plane_flat_faces: HashSet::new(),
+        non_plane_flat_trim_gaps: HashMap::new(),
+    }))
 }
 
 /// Body `body`'s (edges, faces) from `copy` (a copy of it), named as the body names them (`names`:
@@ -937,7 +951,55 @@ impl Worker {
                         }
                     }
                 }
-                Answer::Display(DisplayProperties { volume, centre, bounds, edges, faces, cylinders })
+                let mut non_plane_flat_faces = HashSet::new();
+                let mut non_plane_flat_trim_gaps = HashMap::new();
+                {
+                    use makepad_csg_brep::surface::surface::SurfaceKind;
+                    let flat_ids: HashSet<u32> = faces.iter().filter(|f| f.normal.is_some()).map(|f| f.id).collect();
+                    if !flat_ids.is_empty() {
+                        let copy_faces = brep::p1::faces(copy, None)?;
+                        let orig_faces = brep::p1::faces(&kept.body, None)?;
+                        let mut copy_non_plane = Vec::new();
+                        for (cf, of) in copy_faces.into_iter().zip(orig_faces) {
+                            if flat_ids.contains(&of.index())
+                                && !copy
+                                    .face(cf)?
+                                    .surface
+                                    .as_ref()
+                                    .is_some_and(|s| matches!(s.kind(), SurfaceKind::Plane(_)))
+                            {
+                                non_plane_flat_faces.insert(of.index());
+                                copy_non_plane.push((cf, of.index()));
+                            }
+                        }
+                        if !copy_non_plane.is_empty() {
+                            for &(cf, _) in &copy_non_plane {
+                                let _ = makepad_csg_brep::mass::integrator::properties::face_area(k, copy, cf, 1e-6);
+                            }
+                            let copy_edges = brep::p1::edges(copy, None)?;
+                            let orig_edges = brep::p1::edges(&kept.body, None)?;
+                            let face_map: HashMap<FaceId, u32> = copy_non_plane.into_iter().collect();
+                            for (ce, oe) in copy_edges.into_iter().zip(orig_edges) {
+                                for cf in names::edge_faces(copy, ce)? {
+                                    if let Some(&orig_fid) = face_map.get(&cf) {
+                                        let gap = query::trim_gap(k, copy, ce, cf);
+                                        non_plane_flat_trim_gaps.insert((oe.index(), orig_fid), gap);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Answer::Display(DisplayProperties {
+                    volume,
+                    centre,
+                    bounds,
+                    edges,
+                    faces,
+                    cylinders,
+                    non_plane_flat_faces,
+                    non_plane_flat_trim_gaps,
+                })
             }
             Want::Mesh(chord) => {
                 if let Some(job) = &job {

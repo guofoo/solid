@@ -234,7 +234,8 @@ impl App {
                 e.source_picks.clear();
                 e.choosing_reference = false;
                 e.drawing.choose(tool);
-                e.picked.clear();
+                // Q takes Pick. An open ask's label is already its pick.
+                if tool != SketchTool::Pick || self.ask.is_none() { e.picked.clear(); }
                 e.drawing.status()
             }
             SketchCommand::Sections(command) => self.s.start_sections(command),
@@ -254,12 +255,21 @@ impl App {
             self.status(cx, &message);
             return;
         }
-        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-        self.answer_fields(cx, SIZE, Answer::Took);
-        if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
+        let receipt = self.click_receipt(dimensions::ask::Click::Button);
+        // Picking first places a dimension without changing tools. Its ask
+        // owns the standing Size text. A reference leaves it untouched.
+        let placing = matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension));
+        if !placing {
+            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+            // The command took the size: the visit ends (law U (b)). Placing, the ask takes the
+            // standing text as its own draft and answers for it.
+            self.answer_fields(cx, SIZE, Answer::Took);
+            if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
+        }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
+        if placing { self.open_ask(cx, receipt); }
     }
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {

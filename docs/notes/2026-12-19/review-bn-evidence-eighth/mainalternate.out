@@ -1,0 +1,74 @@
+main-n-2-value-stand-tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-stand-tab {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-2-value-stand-tab open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-tab beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-tab answer part.solid - Solid 42.059482 42.059482 1 None Distance 1 = 42.059482 mm
+main-n-2-value-stand-tab end part.solid - Solid 42.059482 42.059482 1 None Distance 1 = 42.059482 mm
+main-n-2-value-stand-tab saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-stand-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-stand-click {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-2-value-stand-click open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-click beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-click answer part.solid - Solid None 42.059482 viewport None Selected Line 1. Press Delete to remove it
+main-n-2-value-stand-click end part.solid - Solid None 42.059482 viewport None Selected Line 1. Press Delete to remove it
+main-n-2-value-stand-click saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-stand-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-stand-save {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-2-value-stand-save open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-save beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-save answer part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-2-value-stand-save firstwrite [[42.059481736, 2.000000268]]
+main-n-2-value-stand-save end part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-2-value-stand-save saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-stand-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-stand-cmd {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-2-value-stand-cmd open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-cmd beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-cmd answer part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-2-value-stand-cmd firstwrite [[42.059481736, 2.000000268]]
+main-n-2-value-stand-cmd end part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-2-value-stand-cmd saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-2-value-stand-escape {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-2-value-stand-escape {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-2-value-stand-escape open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-escape beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-2-value-stand-escape answer part.solid - Solid 42.059482 42.059482 viewport None Edit cancelled
+main-n-2-value-stand-escape end part.solid - Solid 42.059482 42.059482 viewport None Edit cancelled
+main-n-2-value-stand-escape saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-stand-tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-stand-tab {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-200-value-stand-tab open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-tab beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-tab answer part.solid - Solid 42.059482 42.059482 1 None Distance 1 = 42.059482 mm
+main-n-200-value-stand-tab end part.solid - Solid 42.059482 42.059482 1 None Distance 1 = 42.059482 mm
+main-n-200-value-stand-tab saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-stand-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-stand-click {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-200-value-stand-click open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-click beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-click answer part.solid - Solid None 42.059482 viewport None No outline selected
+main-n-200-value-stand-click end part.solid - Solid None 42.059482 viewport None No outline selected
+main-n-200-value-stand-click saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-stand-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-stand-save {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-200-value-stand-save open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-save beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-save answer part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-200-value-stand-save firstwrite [[42.059481736, 2.000000268]]
+main-n-200-value-stand-save end part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-200-value-stand-save saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-stand-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-stand-cmd {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-200-value-stand-cmd open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-cmd beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-cmd answer part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-200-value-stand-cmd firstwrite [[42.059481736, 2.000000268]]
+main-n-200-value-stand-cmd end part.solid - Solid 42.059482 42.059482 viewport None Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/eighth/windows/main
+main-n-200-value-stand-cmd saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+main-n-200-value-stand-escape {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+main-n-200-value-stand-escape {'step': 'typed', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'sketch_size', 'value': None, 'sel': '9..9', 'size': '42.059482', 'sizeSel': '9..9'}
+main-n-200-value-stand-escape open part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-escape beforeexit part.solid - Solid 42.059482 42.059482 Value 0..9 Distance 1 = 42.059482 mm
+main-n-200-value-stand-escape answer part.solid - Solid 42.059482 42.059482 viewport None Edit cancelled
+main-n-200-value-stand-escape end part.solid - Solid 42.059482 42.059482 viewport None Edit cancelled
+main-n-200-value-stand-escape saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]

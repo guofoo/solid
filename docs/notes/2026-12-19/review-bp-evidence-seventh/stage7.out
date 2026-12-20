@@ -1,0 +1,31 @@
+takeout 1797697713 exit=101 seconds=6
+    records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p solid-model --test copykept`
+END takeout
+restored [PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model/src/document.rs'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model/src/document/finish_edges.rs')]
+restored 1797697719 exit=0 seconds=5
+running 1 test
+test records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.17s
+
+END restored
+fixtures-head 1797697721 exit=0 seconds=2
+running 1 test
+test controls_copy_unqualified_and_recessed_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.56s
+
+END fixtures-head
+restored [PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/trial/crates/model/tests/removealone1.rs')]
+fixtures-main 1797697724 exit=0 seconds=3
+running 1 test
+test controls_copy_unqualified_and_recessed_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.57s
+
+END fixtures-main
+restored [PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/control/crates/model/tests/removealone1.rs')]

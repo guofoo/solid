@@ -1,0 +1,20 @@
+cl-Fillet-Used-sketch	opened	row='Sketch 1'	bar='Opened fr-Fillet-x-Used.solid. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1'	props=[]
+cl-Fillet-Used-sketch	pressed 'Sketch 1' (0)	row='Sketch 1'	bar='Selected Sketch 1. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1'	props=['Sketch 1 position in Part 2 (mm)']
+{"ok":1}
+cl-Fillet-Used-sketch	exit=0
+cl-Fillet-Used-extrude	opened	row='Extrude 1'	bar='Opened fr-Fillet-x-Used.solid. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1'	props=[]
+cl-Fillet-Used-extrude	pressed 'Extrude 1' (0)	row='Extrude 1'	bar='Selected Extrude 1. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1'	props=[]
+{"ok":1}
+cl-Fillet-Used-extrude	exit=0
+cl-Fillet-Free	opened	row='Sketch 1'	bar='Opened fr-Fillet-x-Free.solid. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1'	props=[]
+cl-Fillet-Free	pressed 'Sketch 1' (0)	row='Sketch 1'	bar='Selected Sketch 1. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1'	props=['Sketch 1 position (mm)']
+{"ok":1}
+cl-Fillet-Free	exit=0
+cl-CutShell-Free	opened	row='Sketch 1 (failed)'	bar='Opened fr-Cut_Shell-x-Free.solid. Sketch 1 failed. Sketch 1: Box 1 edge (front / right) is gone. Shell 1 failed. A 50 mm wall fills the body along a 35.000 mm span. Showing Cut 1'	props=[]
+cl-CutShell-Free	pressed 'Sketch 1 (failed)' (0)	row='Sketch 1 (failed)'	bar='Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it. Shell 1 failed. A 50 mm wall fills the body along a 35.000 mm span. Showing Cut 1'	props=['Sketch 1 position (mm)']
+{"ok":1}
+cl-CutShell-Free	exit=0
+cl-CutShell-Used	opened	row='Sketch 1 (failed)'	bar='Opened fr-Cut_Shell-x-Used.solid. Shell 1 failed. A 50 mm wall fills the body along a 35.000 mm span. Showing Cut 1. Sketch 1 failed. 1 feature waits for it'	props=[]
+cl-CutShell-Used	pressed 'Sketch 1 (failed)' (0)	row='Sketch 1 (failed)'	bar='Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it. Shell 1 failed. A 50 mm wall fills the body along a 35.000 mm span. Showing Cut 1'	props=['Sketch 1 position in Part 2 (mm)']
+{"ok":1}
+cl-CutShell-Used	exit=0

@@ -1,0 +1,81 @@
+--- a/vendor/csg_brep/src/offset/offset_executive/p2.rs
++++ b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+@@ -561,10 +561,13 @@
+             // cpp:965: the stitch status is only asserted.
+             crate::error::ignore_status(stitch::stitch_into_solid(kernel, &mut result))?;
+             // cpp:1009–1027: label the regions only when MakeManifold succeeds.
++            let selected=if self.inset() && !self.shell_faces().is_empty(){
++                Some(cavity_regions(kernel,original,&mut result,self.shell_faces(),self.offset_distance())?)
++            }else{None};
+             if crate::error::ignored(crate::topology::brep::p5::make_manifold(
+                 kernel,
+                 &mut result,
+-                None,
++                selected.as_deref(),
+                 false,
+             ))?
+             .is_some()
+@@ -4973,3 +4976,29 @@
+         assert!(brep_is_manifold_solid(&thin).unwrap());
+     }
+ }
++
++fn cavity_regions(k:&Kernel,src:&mut Brep,b:&mut Brep,open:&[FaceId],t:f64)->Result<Vec<RegionId>>{
++ use crate::query::api_queries::{face_internal_point,face_classify_uv,surface_closest_point};
++ use crate::intersect::point_class::PointClassType;
++ let mut keep:Vec<_>=bp1::regions(b,None)?.into_iter().filter(|r|Some(*r)!=b.infinite_region()).collect();
++ if keep.len()<2{return Ok(keep)}
++ let ids=bp1::faces(src,None)?;
++ let mut bad=Vec::new();
++ for f in bp1::faces(b,None)?{
++   let (Some(a),Some(z))=face::faceuses(b,f)? else{continue};
++   let (Some(i),Some(j))=(eu::faceuse_region(b,a)?,eu::faceuse_region(b,z)?) else{continue};
++   if i==j||keep.contains(&i)==keep.contains(&j){continue}
++   let region=if keep.contains(&i){i}else{j};
++   let Ok(p)=face_internal_point(k,b,f) else{continue};
++   for &s in &ids{
++    if open.contains(&s){continue}
++    let Some(surface)=src.face(s)?.surface.as_ref() else{continue};
++    let Ok(q)=surface_closest_point(k,surface,p) else{continue};
++    if q.closest.distance<t-1e-5 && q.uvs.into_iter().any(|uv|matches!(face_classify_uv(k,src,s,uv),Ok(PointClassType::Face))){
++     if std::env::var_os("DTRACE").is_some(){eprintln!("reject {region:?} {f:?} {s:?} {p:?} d={}",q.closest.distance);}
++     bad.push(region);break
++    }
++   }
++ }
++ keep.retain(|r|!bad.contains(r));Ok(keep)
++}
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -321,6 +321,31 @@
+     let mut unverified = false;
+     for id in p1::faces(shell, None)? {
+         let Some(surface) = Carrier::read(k, shell, id)? else {
++            {
++                let face=shell.face(id)?;
++                let (a,b)=(face.uv_domain.min(),face.uv_domain.max());
++                if let Some(s)=face.surface.as_ref(){
++                    let sign=if crate::tess::material_use(shell,id)?.1 {1.}else{-1.};
++                    let mut ok=false;
++                    'test: for &(parent,c) in &parents {
++                        let SurfaceType::Cone{radius,slope}=c.kind else{continue};
++                        if open.contains(&parent)||slope.abs()<1e-8{continue}
++                        for i in 0..9{for j in 0..9{
++                            let uv=makepad_csg_brep::math::Point2::new(a.x+(b.x-a.x)*(i as f64+0.5)/9.,a.y+(b.y-a.y)*(j as f64+0.5)/9.);
++                            let (p,u,v)=s.evaluate_1st_derivatives(k,uv,false,false)?;
++                            let delta=p-c.origin;
++                            let z=delta.dot(c.axis);
++                            let radial=delta-c.axis*z;
++                            let h=radial.length();
++                            let n=u.cross(v)*sign;
++                            if h<1e-8 || n.length()<1e-12 || ((radius+slope*z-h)/slope.hypot(1.)-t*c.sign).abs()>1e-6
++                               || (radial*(1./h)-c.axis*slope).dot(n)*c.sign > -0.999999*n.length()*slope.hypot(1.){continue 'test}
++                        }}
++                        ok=true;break
++                    }
++                    if ok{inner.insert(id);continue}
++                }
++            }
+             unverified = true;
+             continue;
+         };

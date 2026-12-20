@@ -285,11 +285,8 @@ impl State {
                 }
             }
             (Part::Edge(i), PartGeometry::Edge(edge)) => {
-                point.edge = Some(format!(
-                    "Edge {origin}, {}{} mm",
-                    if surface.details.approximate { "about " } else { "" },
-                    show_number(edge.length)
-                ));
+                let length = crate::fields::edge_length(edge.length, surface.details.approximate);
+                point.edge = Some(format!("Edge {origin}, {length}"));
                 if let Some(round) = mesh.round_edge(i as usize) {
                     let line = axis(round);
                     point.shape = MeasureShape::line(line);

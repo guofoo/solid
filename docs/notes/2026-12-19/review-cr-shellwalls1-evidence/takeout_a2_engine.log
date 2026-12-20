@@ -1,0 +1,47 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 14.18s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 6 tests
+test rounded_lip_6630_must_leave_the_cavity ... ok
+test flat_stocks_by_wall_bevel_and_openings ... FAILED
+test through_prisms_keep_the_whole_section_at_large_sizes ... FAILED
+test solid_stock_1390_and_partly_hollow_1139 ... FAILED
+test flat_plane_controls_including_vanishing_partners ... FAILED
+test fallback_at_a_lip_must_leave_the_cavity ... ok
+
+failures:
+
+---- flat_stocks_by_wall_bevel_and_openings stdout ----
+
+thread 'flat_stocks_by_wall_bevel_and_openings' (314928696) panicked at crates/engine/tests/shell_flat/main.rs:84:39:
+cell 10 one scale=1 wall=0.5 c=0.295 open=1 The shell did not leave the requested walls and cavity. Try another thickness.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- through_prisms_keep_the_whole_section_at_large_sizes stdout ----
+
+thread 'through_prisms_keep_the_whole_section_at_large_sizes' (314928835) panicked at crates/engine/tests/shell_flat/main.rs:227:63:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell did not leave the requested walls and cavity. Try another thickness.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+
+---- solid_stock_1390_and_partly_hollow_1139 stdout ----
+
+thread 'solid_stock_1390_and_partly_hollow_1139' (314928832) panicked at crates/engine/tests/shell_flat/main.rs:53:62:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell did not leave the requested walls and cavity. Try another thickness.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+
+---- flat_plane_controls_including_vanishing_partners stdout ----
+
+thread 'flat_plane_controls_including_vanishing_partners' (314928695) panicked at crates/engine/tests/shell_flat/main.rs:117:83:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell did not leave the requested walls and cavity. Try another thickness.", hole_failure: None, feature: None, kind: General, beside: None, lost: None }
+
+
+failures:
+    flat_plane_controls_including_vanishing_partners
+    flat_stocks_by_wall_bevel_and_openings
+    solid_stock_1390_and_partly_hollow_1139
+    through_prisms_keep_the_whole_section_at_large_sizes
+
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.98s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_flat`
+error: 1 target failed:
+    `-p solid-engine --test shell_flat`

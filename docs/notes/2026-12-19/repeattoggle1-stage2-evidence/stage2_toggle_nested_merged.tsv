@@ -1,0 +1,158 @@
+group	case	pick_or_later	toggle	before_ok	after_ok	vol_after	place_ok	err
+nested	mirror_of_pattern/wide=true	a_orig	inner_whole_off_to_on	true	false	201998.750	false	Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+nested	mirror_of_pattern/wide=true	b_inner_copy	inner_whole_off_to_on	true	false	201998.750	false	Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+nested	mirror_of_pattern/wide=true	c_outer_copy	inner_whole_off_to_on	true	false	202000.000	false	Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 2 / end) is not there because Mirror 1 failed
+nested	mirror_of_pattern/wide=true	d_both_copy	inner_whole_off_to_on	true	false	202000.000	false	Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 edge (Line 2 / end) is not there because Mirror 1 failed
+nested	mirror_of_pattern/wide=true	r_plate	inner_whole_off_to_on	true	false	201987.500	false	Linear Pattern 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+nested	mirror_of_pattern/wide=true	a_orig	outer_whole_off_to_on	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	b_inner_copy	outer_whole_off_to_on	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	c_outer_copy	outer_whole_off_to_on	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	d_both_copy	outer_whole_off_to_on	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	r_plate	outer_whole_off_to_on	true	true	203987.500	true	
+nested	mirror_of_pattern/wide=true	a_orig	inner_whole_on_to_off	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	b_inner_copy	inner_whole_on_to_off	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	c_outer_copy	inner_whole_on_to_off	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	d_both_copy	inner_whole_on_to_off	true	true	203998.750	true	
+nested	mirror_of_pattern/wide=true	a_orig	outer_whole_on_to_off	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	b_inner_copy	outer_whole_on_to_off	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	c_outer_copy	outer_whole_on_to_off	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	d_both_copy	outer_whole_on_to_off	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	r_plate	outer_whole_on_to_off	true	true	103987.500	true	
+nested	mirror_of_pattern/wide=true	a_orig	outer_keep_on_to_off	true	false	102000.000	false	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	mirror_of_pattern/wide=true	b_inner_copy	outer_keep_on_to_off	true	false	102000.000	false	Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	mirror_of_pattern/wide=true	c_outer_copy	outer_keep_on_to_off	true	true	101998.750	true	
+nested	mirror_of_pattern/wide=true	d_both_copy	outer_keep_on_to_off	true	true	101998.750	true	
+nested	mirror_of_pattern/wide=true	r_plate	outer_keep_on_to_off	true	true	101987.500	true	
+nested	mirror_of_pattern/wide=true	a_orig	outer_keep_on_off_on	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	b_inner_copy	outer_keep_on_off_on	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	c_outer_copy	outer_keep_on_off_on	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	d_both_copy	outer_keep_on_off_on	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=true	r_plate	outer_keep_on_off_on	true	true	103987.500	true	
+nested	mirror_of_pattern/wide=false	a_orig	outer_keep_on_to_off_tableC	true	false	102000.000	false	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	mirror_of_pattern/wide=false	b_inner_copy	outer_keep_on_to_off_tableC	true	false	102000.000	false	Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	mirror_of_pattern/wide=false	c_outer_copy	outer_keep_on_to_off_tableC	true	true	101998.750	true	
+nested	mirror_of_pattern/wide=false	d_both_copy	outer_keep_on_to_off_tableC	true	true	101998.750	true	
+nested	mirror_of_pattern/wide=false	r_plate	outer_keep_on_to_off_tableC	true	true	101987.500	true	
+nested	mirror_of_pattern/wide=false	a_orig	outer_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=false	b_inner_copy	outer_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=false	c_outer_copy	outer_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=false	d_both_copy	outer_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	mirror_of_pattern/wide=false	r_plate	outer_keep_on_off_on_tableC	true	true	103987.500	true	
+nested	pattern_of_mirror/wide=true	a_orig	inner_whole_off_to_on	true	false	201998.750	false	Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+nested	pattern_of_mirror/wide=true	b_inner_copy	inner_whole_off_to_on	true	false	201998.750	false	Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+nested	pattern_of_mirror/wide=true	c_outer_copy	inner_whole_off_to_on	true	false	202000.000	false	Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is not there because Linear Pattern 1 failed
+nested	pattern_of_mirror/wide=true	d_both_copy	inner_whole_off_to_on	true	false	202000.000	false	Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union. || Chamfer 1: Extrude 2, the copy of Mirror 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is not there because Linear Pattern 1 failed
+nested	pattern_of_mirror/wide=true	r_plate	inner_whole_off_to_on	true	false	201987.500	false	Mirror 1 cannot be repeated as a feature. Select a Hole, Cut or Union.
+nested	pattern_of_mirror/wide=true	a_orig	outer_whole_off_to_on	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	b_inner_copy	outer_whole_off_to_on	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	c_outer_copy	outer_whole_off_to_on	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	d_both_copy	outer_whole_off_to_on	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	r_plate	outer_whole_off_to_on	true	true	203987.500	true	
+nested	pattern_of_mirror/wide=true	a_orig	inner_whole_on_to_off	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	b_inner_copy	inner_whole_on_to_off	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	c_outer_copy	inner_whole_on_to_off	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	d_both_copy	inner_whole_on_to_off	true	true	203998.750	true	
+nested	pattern_of_mirror/wide=true	r_plate	inner_whole_on_to_off	true	true	203987.500	true	
+nested	pattern_of_mirror/wide=true	a_orig	outer_whole_on_to_off	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	b_inner_copy	outer_whole_on_to_off	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	c_outer_copy	outer_whole_on_to_off	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	d_both_copy	outer_whole_on_to_off	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	r_plate	outer_whole_on_to_off	true	true	103987.500	true	
+nested	pattern_of_mirror/wide=true	a_orig	inner_keep_on_to_off	true	false	102000.000	false	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	pattern_of_mirror/wide=true	b_inner_copy	inner_keep_on_to_off	true	true	101998.750	true	
+nested	pattern_of_mirror/wide=true	c_outer_copy	inner_keep_on_to_off	true	false	102000.000	false	Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	pattern_of_mirror/wide=true	d_both_copy	inner_keep_on_to_off	true	true	101998.750	true	
+nested	pattern_of_mirror/wide=true	r_plate	inner_keep_on_to_off	true	true	101987.500	true	
+nested	pattern_of_mirror/wide=true	a_orig	inner_keep_on_off_on	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	b_inner_copy	inner_keep_on_off_on	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	c_outer_copy	inner_keep_on_off_on	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	d_both_copy	inner_keep_on_off_on	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=true	r_plate	inner_keep_on_off_on	true	true	103987.500	true	
+nested	pattern_of_mirror/wide=false	a_orig	inner_keep_on_to_off_tableC	true	false	102000.000	false	Chamfer 1: Extrude 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	pattern_of_mirror/wide=false	b_inner_copy	inner_keep_on_to_off_tableC	true	true	101998.750	true	
+nested	pattern_of_mirror/wide=false	c_outer_copy	inner_keep_on_to_off_tableC	true	false	102000.000	false	Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+nested	pattern_of_mirror/wide=false	d_both_copy	inner_keep_on_to_off_tableC	true	true	101998.750	true	
+nested	pattern_of_mirror/wide=false	r_plate	inner_keep_on_to_off_tableC	true	true	101987.500	true	
+nested	pattern_of_mirror/wide=false	a_orig	inner_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=false	b_inner_copy	inner_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=false	c_outer_copy	inner_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=false	d_both_copy	inner_keep_on_off_on_tableC	true	true	103998.750	true	
+nested	pattern_of_mirror/wide=false	r_plate	inner_keep_on_off_on_tableC	true	true	103987.500	true	
+merged42	boss_mirror_cut_feat	Chamfer	whole_off_to_on	true	true	135592.000	true	
+merged42	boss_mirror_cut_feat	Chamfer	keep_on_to_off	true	false	101000.000	false	Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_feat	Chamfer	keep_on_off_on	true	true	101592.000	true	
+merged42	boss_mirror_cut_feat	Fillet	whole_off_to_on	true	true	135596.566	true	
+merged42	boss_mirror_cut_feat	Fillet	keep_on_to_off	true	false	101000.000	false	Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_feat	Fillet	keep_on_off_on	true	true	101596.566	true	
+merged42	boss_mirror_cut_feat	HoleFace	whole_off_to_on	true	true	135571.726	true	
+merged42	boss_mirror_cut_feat	HoleFace	keep_on_to_off	true	false	101000.000	false	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_feat	HoleFace	keep_on_off_on	true	true	101571.726	true	
+merged42	boss_mirror_cut_feat	SketchFaceExtrude	whole_off_to_on	true	true	135621.206	true	
+merged42	boss_mirror_cut_feat	SketchFaceExtrude	keep_on_to_off	true	false	101000.000	false	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+merged42	boss_mirror_cut_feat	SketchFaceExtrude	keep_on_off_on	true	true	101621.206	true	
+merged42	boss_mirror_cut_feat	ShellOpen	whole_off_to_on	true	true	30880.000	true	
+merged42	boss_mirror_cut_feat	ShellOpen	keep_on_to_off	true	false	101000.000	false	Shell 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_feat	ShellOpen	keep_on_off_on	true	true	23536.000	true	
+merged42	boss_mirror_cut_feat	UpToFace	whole_off_to_on	true	true	135458.628	true	
+merged42	boss_mirror_cut_feat	UpToFace	keep_on_to_off	true	false	101000.000	false	Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again.
+merged42	boss_mirror_cut_feat	UpToFace	keep_on_off_on	true	true	101458.628	true	
+merged42	boss_mirror_cut_feat	PlaneAboveFinish	whole_off_to_on	true	true	37.699	true	
+merged42	boss_mirror_cut_feat	PlaneAboveFinish	keep_on_to_off	true	false	NaN	false	Plane 1: the end of Extrude 2 is gone. Pick a flat face. || Plane 1: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2 is gone. Pick a flat face.
+merged42	boss_mirror_cut_feat	PlaneAboveFinish	keep_on_off_on	true	true	37.699	true	
+merged42	boss_mirror_cut_whole	Chamfer	whole_on_to_off	true	true	101592.000	true	
+merged42	boss_mirror_cut_whole	Chamfer	keep_on_to_off	true	false	101000.000	false	Chamfer 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_whole	Chamfer	keep_on_off_on	true	true	135592.000	true	
+merged42	boss_mirror_cut_whole	Fillet	whole_on_to_off	true	true	101596.566	true	
+merged42	boss_mirror_cut_whole	Fillet	keep_on_to_off	true	false	101000.000	false	Fillet 1: Extrude 2 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_whole	Fillet	keep_on_off_on	true	true	135596.566	true	
+merged42	boss_mirror_cut_whole	HoleFace	whole_on_to_off	true	true	101571.726	true	
+merged42	boss_mirror_cut_whole	HoleFace	keep_on_to_off	true	false	101000.000	false	Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_whole	HoleFace	keep_on_off_on	true	true	135571.726	true	
+merged42	boss_mirror_cut_whole	SketchFaceExtrude	whole_on_to_off	true	true	101621.206	true	
+merged42	boss_mirror_cut_whole	SketchFaceExtrude	keep_on_to_off	true	false	101000.000	false	Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face. || Union 2: its tool Extrude 3 failed
+merged42	boss_mirror_cut_whole	SketchFaceExtrude	keep_on_off_on	true	true	135621.206	true	
+merged42	boss_mirror_cut_whole	ShellOpen	whole_on_to_off	true	true	23536.000	true	
+merged42	boss_mirror_cut_whole	ShellOpen	keep_on_to_off	true	false	101000.000	false	Shell 1: the end of Extrude 2 is gone. The saved pick needs a replacement.
+merged42	boss_mirror_cut_whole	ShellOpen	keep_on_off_on	true	true	30880.000	true	
+merged42	boss_mirror_cut_whole	UpToFace	whole_on_to_off	true	true	101458.628	true	
+merged42	boss_mirror_cut_whole	UpToFace	keep_on_to_off	true	false	101000.000	false	Up to Face: the end of Extrude 2 is gone. Pick a flat face and set End to Up to Face again.
+merged42	boss_mirror_cut_whole	UpToFace	keep_on_off_on	true	true	135458.628	true	
+merged42	boss_mirror_cut_whole	PlaneAboveFinish	whole_on_to_off	true	true	37.699	true	
+merged42	boss_mirror_cut_whole	PlaneAboveFinish	keep_on_to_off	true	false	NaN	false	Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement. || Plane 1: the end of Extrude 2 is gone. Pick a flat face. || Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2 is gone. Pick a flat face.
+merged42	boss_mirror_cut_whole	PlaneAboveFinish	keep_on_off_on	true	true	37.699	true	
+merged42	boss_touching_lin_feat	Chamfer	whole_off_to_on	true	true	111990.000	true	
+merged42	boss_touching_lin_feat	Fillet	whole_off_to_on	true	true	111995.708	true	
+merged42	boss_touching_lin_feat	HoleFace	whole_off_to_on	true	true	111971.726	true	
+merged42	boss_touching_lin_feat	SketchFaceExtrude	whole_off_to_on	true	true	112021.206	true	
+merged42	boss_touching_lin_feat	ShellOpen	whole_off_to_on	true	true	25744.000	true	
+merged42	boss_touching_lin_feat	UpToFace	whole_off_to_on	true	true	111858.628	true	
+merged42	boss_touching_lin_feat	PlaneAboveFinish	whole_off_to_on	true	true	37.699	true	
+merged42	boss_touching_lin_whole	Chamfer	whole_on_to_off	true	true	101990.000	true	
+merged42	boss_touching_lin_whole	Fillet	whole_on_to_off	true	true	101995.708	true	
+merged42	boss_touching_lin_whole	HoleFace	whole_on_to_off	true	true	101971.726	true	
+merged42	boss_touching_lin_whole	SketchFaceExtrude	whole_on_to_off	true	true	102021.206	true	
+merged42	boss_touching_lin_whole	ShellOpen	whole_on_to_off	true	true	23584.000	true	
+merged42	boss_touching_lin_whole	UpToFace	whole_on_to_off	true	true	101858.628	true	
+merged42	boss_touching_lin_whole	PlaneAboveFinish	whole_on_to_off	true	true	37.699	true	
+merged42	whole_mirror_cut	Chamfer	keep_on_to_off	true	false	5120.000	false	Chamfer 1: Extrude 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+merged42	whole_mirror_cut	Chamfer	keep_on_off_on	true	true	7029.000	true	
+merged42	whole_mirror_cut	Fillet	keep_on_to_off	true	false	5120.000	false	Fillet 1: Extrude 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+merged42	whole_mirror_cut	Fillet	keep_on_off_on	true	true	7035.279	true	
+merged42	whole_mirror_cut	HoleFace	keep_on_to_off	true	false	5120.000	false	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+merged42	whole_mirror_cut	HoleFace	keep_on_off_on	true	true	7011.726	true	
+merged42	whole_mirror_cut	SketchFaceExtrude	keep_on_to_off	true	false	5120.000	false	Sketch 2: the end of Extrude 1 is gone. Pick a flat face. || Extrude 2 waits for Sketch 2, which failed: the end of Extrude 1 is gone. Pick a flat face. || Union 1: its tool Extrude 2 failed
+merged42	whole_mirror_cut	SketchFaceExtrude	keep_on_off_on	true	true	7061.206	true	
+merged42	whole_mirror_cut	ShellOpen	keep_on_to_off	true	false	5120.000	false	Shell 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+merged42	whole_mirror_cut	ShellOpen	keep_on_off_on	true	true	1720.000	true	
+merged42	whole_mirror_cut	UpToFace	keep_on_to_off	true	false	5120.000	false	Up to Face: the end of Extrude 1 is gone. Pick a flat face and set End to Up to Face again.
+merged42	whole_mirror_cut	UpToFace	keep_on_off_on	true	true	6898.628	true	
+merged42	whole_mirror_cut	PlaneAboveFinish	keep_on_to_off	true	false	NaN	false	Chamfer 1: Extrude 1 edge (Line 4 / end) is gone. The saved pick needs a replacement. || Plane 1: the end of Extrude 1 is gone. Pick a flat face. || Extrude 2 waits for Sketch 2, which failed: Plane 1: the end of Extrude 1 is gone. Pick a flat face.
+merged42	whole_mirror_cut	PlaneAboveFinish	keep_on_off_on	true	true	37.699	true	
+half_merged	orig_far_wfalse	Chamfer	whole_off_to_on	true	true	135595.000	true	
+half_merged	orig_far_wfalse	Chamfer	keep_on_to_off	true	false	101000.000	false	Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+half_merged	orig_far_wfalse	Chamfer	keep_on_off_on	true	true	101595.000	true	
+half_merged	orig_far_wtrue	Chamfer	whole_on_to_off	true	true	101595.000	true	
+half_merged	orig_far_wtrue	Chamfer	keep_on_to_off	true	false	101000.000	false	Chamfer 1: Extrude 2 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+half_merged	orig_far_wtrue	Chamfer	keep_on_off_on	true	true	135595.000	true	
+overlapping_hole	overlapping_hole_linear_s6	HoleFace	whole_off_to_on	true	false	211821.082	false	The hole entry is outside its named face.
+overlapping_hole	overlapping_hole_linear_s6	HoleFace	whole_off_on_off	true	true	198894.007	true	

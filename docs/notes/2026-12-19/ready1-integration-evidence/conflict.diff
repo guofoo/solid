@@ -1,0 +1,16 @@
+diff --git a/app/src/fields/tests.rs b/app/src/fields/tests.rs
+remerge CONFLICT (content): Merge conflict in app/src/fields/tests.rs
+index aaa9a71c..3b914828 100644
+--- a/app/src/fields/tests.rs
++++ b/app/src/fields/tests.rs
+@@ -116 +115,0 @@ mod dimensions_from_geometry {
+-<<<<<<< a25b6ebd (Merge branch 'repeattoggle1' into ready1)
+@@ -128 +127,2 @@ mod dimensions_from_geometry {
+-=======
++    }
++
+@@ -132 +132 @@ mod dimensions_from_geometry {
+-    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
++    fn a_clicked_curve_stores_and_shows_the_rounded_length() {
+@@ -140 +139,0 @@ mod dimensions_from_geometry {
+->>>>>>> c3310ae7 (Keep Hole copy notices and restore main's pick words and owner records (N-532))

@@ -1,0 +1,101 @@
+option	demo	check	target	value	holds
+head	v0.10	handle20 volume	699.284 ± 2	700.0	True
+head	v0.10	handle20 size	[32, 32, 4]	[32.0, 32.0, 4.0]	True
+head	v0.10	handle30 volume	824.788 ± 10	826.0	True
+head	v0.10	handle30 size	[32, 42, 4]	[32.0, 42.0, 4.0]	True
+head	v0.10	funnel volume	7922.145 ± 100	7900.0	True
+head	v0.10	funnel size	[20, 40, 20]	[20.0, 40.0, 20.0]	True
+head	v0.10	boss volume	5247.895 ± 2	5247.895	True
+head	v0.10	boss size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+head	v0.10	undrafted volume	6283.185 ± 0	6283.185	True
+head	v0.10	undrafted size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+head	v0.10	STL bytes	84 + 50 × N, N>0	281984 (5638 triangles)	True
+head	v0.10	STL size	[120, 42, 20]	[120.0, 42.0, 20.0]	True
+head	v0.10	STL volume	13994.828 ± 1%	13968.5	True
+head	v0.6	Sweep 1	about	about 2870.000	True
+head	v0.6	Loft 1	about	about 9700.000	True
+head	v0.6	Extrude 1	volume	volume 5247.895	True
+head	v0.14	Sweep panel	mm3 present, fixed field rectangles	about 2870.000 mm3	number present; rectangles not run
+head	v0.18	STEP exported bodies	1	1	True
+head	v0.18	Sweep 1	approximate: this sweep	approximate: this sweep needs a straight path for an exact build	True
+head	v0.18	Loft 1	approximate: a loft	approximate: a loft between a round and a straight-sided section uses triangles	True
+a	v0.10	handle20 volume	699.284 ± 2	700.0	True
+a	v0.10	handle20 size	[32, 32, 4]	[32.0, 32.0, 4.0]	True
+a	v0.10	handle30 volume	824.788 ± 10	826.0	True
+a	v0.10	handle30 size	[32, 42, 4]	[32.0, 42.0, 4.0]	True
+a	v0.10	funnel volume	7922.145 ± 100	7900.0	True
+a	v0.10	funnel size	[20, 40, 20]	[20.0, 40.0, 20.0]	True
+a	v0.10	boss volume	5247.895 ± 2	5247.895	True
+a	v0.10	boss size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+a	v0.10	undrafted volume	6283.185 ± 0	6283.185	True
+a	v0.10	undrafted size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+a	v0.10	STL bytes	84 + 50 × N, N>0	281984 (5638 triangles)	True
+a	v0.10	STL size	[120, 42, 20]	[120.0, 42.0, 20.0]	True
+a	v0.10	STL volume	13994.828 ± 1%	13968.5	True
+a	v0.6	Sweep 1	about	about 2870.000	True
+a	v0.6	Loft 1	about	about 9700.000	True
+a	v0.6	Extrude 1	volume	volume 5247.895	True
+a	v0.14	Sweep panel	mm3 present, fixed field rectangles	about 2870.000 mm3	number present; rectangles not run
+a	v0.18	STEP exported bodies	1	1	True
+a	v0.18	Sweep 1	approximate: this sweep	approximate: this sweep needs a straight path for an exact build	True
+a	v0.18	Loft 1	approximate: a loft	approximate: a loft between a round and a straight-sided section uses triangles	True
+b	v0.10	handle20 volume	699.284 ± 2	700.0	True
+b	v0.10	handle20 size	[32, 32, 4]	[32.0, 32.0, 4.0]	True
+b	v0.10	handle30 volume	824.788 ± 10	826.0	True
+b	v0.10	handle30 size	[32, 42, 4]	[32.0, 42.0, 4.0]	True
+b	v0.10	funnel volume	7922.145 ± 100	7900.0	True
+b	v0.10	funnel size	[20, 40, 20]	[20.0, 40.0, 20.0]	True
+b	v0.10	boss volume	5247.895 ± 2	5247.895	True
+b	v0.10	boss size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+b	v0.10	undrafted volume	6283.185 ± 0	6283.185	True
+b	v0.10	undrafted size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+b	v0.10	STL bytes	84 + 50 × N, N>0	281984 (5638 triangles)	True
+b	v0.10	STL size	[120, 42, 20]	[120.0, 42.0, 20.0]	True
+b	v0.10	STL volume	13994.828 ± 1%	13968.5	True
+b	v0.6	Sweep 1	about	about 2870.000	True
+b	v0.6	Loft 1	about	about 9700.000	True
+b	v0.6	Extrude 1	volume	volume 5247.895	True
+b	v0.14	Sweep panel	mm3 present, fixed field rectangles	about 2870.000 mm3	number present; rectangles not run
+b	v0.18	STEP exported bodies	1	1	True
+b	v0.18	Sweep 1	approximate: this sweep	approximate: this sweep needs a straight path for an exact build	True
+b	v0.18	Loft 1	approximate: a loft	approximate: a loft between a round and a straight-sided section uses triangles	True
+c	v0.10	handle20 volume	699.284 ± 2	700.0	True
+c	v0.10	handle20 size	[32, 32, 4]	[32.0, 32.0, 4.0]	True
+c	v0.10	handle30 volume	824.788 ± 10	826.0	True
+c	v0.10	handle30 size	[32, 42, 4]	[32.0, 42.0, 4.0]	True
+c	v0.10	funnel volume	7922.145 ± 100	7900.0	True
+c	v0.10	funnel size	[20, 40, 20]	[20.0, 40.0, 20.0]	True
+c	v0.10	boss volume	5247.895 ± 2	5247.895	True
+c	v0.10	boss size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+c	v0.10	undrafted volume	6283.185 ± 0	6283.185	True
+c	v0.10	undrafted size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+c	v0.10	STL bytes	84 + 50 × N, N>0	281984 (5638 triangles)	True
+c	v0.10	STL size	[120, 42, 20]	[120.0, 42.0, 20.0]	True
+c	v0.10	STL volume	13994.828 ± 1%	13968.5	True
+c	v0.6	Sweep 1	about	about 2870.000	True
+c	v0.6	Loft 1	about	about 9700.000	True
+c	v0.6	Extrude 1	volume	volume 5247.895	True
+c	v0.14	Sweep panel	mm3 present, fixed field rectangles	about 2870.000 mm3	number present; rectangles not run
+c	v0.18	STEP exported bodies	1	1	True
+c	v0.18	Sweep 1	approximate: this sweep	approximate: this sweep needs a straight path for an exact build	True
+c	v0.18	Loft 1	approximate: a loft	approximate: a loft between a round and a straight-sided section uses triangles	True
+d	v0.10	handle20 volume	699.284 ± 2	700.0	True
+d	v0.10	handle20 size	[32, 32, 4]	[32.0, 32.0, 4.0]	True
+d	v0.10	handle30 volume	824.788 ± 10	826.0	True
+d	v0.10	handle30 size	[32, 42, 4]	[32.0, 42.0, 4.0]	True
+d	v0.10	funnel volume	7922.145 ± 100	7900.0	True
+d	v0.10	funnel size	[20, 40, 20]	[20.0, 40.0, 20.0]	True
+d	v0.10	boss volume	5247.895 ± 2	5247.895	True
+d	v0.10	boss size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+d	v0.10	undrafted volume	6283.185 ± 0	6283.185	True
+d	v0.10	undrafted size	[20, 20, 20]	[20.0, 20.0, 20.0]	True
+d	v0.10	STL bytes	84 + 50 × N, N>0	281984 (5638 triangles)	True
+d	v0.10	STL size	[120, 42, 20]	[120.0, 42.0, 20.0]	True
+d	v0.10	STL volume	13994.828 ± 1%	13968.5	True
+d	v0.6	Sweep 1	about	about 2870.000	True
+d	v0.6	Loft 1	about	about 9700.000	True
+d	v0.6	Extrude 1	volume	volume 5247.895	True
+d	v0.14	Sweep panel	mm3 present, fixed field rectangles	about 2870.000 mm3	number present; rectangles not run
+d	v0.18	STEP exported bodies	1	1	True
+d	v0.18	Sweep 1	approximate: this sweep	approximate: this sweep needs a straight path for an exact build	True
+d	v0.18	Loft 1	approximate: a loft	approximate: a loft between a round and a straight-sided section uses triangles	True

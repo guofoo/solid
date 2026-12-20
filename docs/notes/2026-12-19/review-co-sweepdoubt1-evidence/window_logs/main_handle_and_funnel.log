@@ -1,0 +1,32 @@
+[makepad-remote] pid=77422 app=solid socket=/tmp/makepad-501/makepad-remote-77422.sock
+[solid-engine] mesh volume=2867.610 triangles=3164 time_ms=22.338 process_cpu_ms=65.4
+[solid-engine] mesh volume=9718.568 triangles=860 time_ms=5.640 process_cpu_ms=9.9
+[solid-engine] mesh volume=5240.312 triangles=284 time_ms=1.244 process_cpu_ms=1.2
+[solid-exact] Sweep 1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build
+[solid-exact] Loft 1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] mesh fallback: approximate: a loft between a round and a straight-sided section uses triangles
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.2
+ phase build+entities+names: engine_cpu_ms=0.4
+  names.entities: calls=1 cpu_ms=0.3 items=0
+  read.entities: calls=1 cpu_ms=20.3 items=0
+  step.other: calls=1 cpu_ms=13.8 items=0
+  step.place: calls=2 cpu_ms=0.3 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=6.5 items=0
+  query.volume_centre: calls=1 cpu_ms=414.7 items=3
+  read.display: calls=1 cpu_ms=421.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=28.8 items=0
+ phase acceptance: engine_cpu_ms=1.5
+ phase names: engine_cpu_ms=0.3
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=5247.895 triangles=1614 time_ms=763.978 process_cpu_ms=505.0
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

@@ -1,0 +1,2047 @@
+diff --git a/app/src/combine.rs b/app/src/combine.rs
+index d03d158a..7bb5cfe2 100644
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -1029,8 +1029,8 @@ mod tests {
+     #[test]
+     fn selecting_a_partly_cut_hole_row_names_its_omission_once() {
+         for (file, copy) in [
+-            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "The copy turned 180°"),
+-            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "The mirrored copy"),
++            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "At copy 2, Drill at Point 1"),
++            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "At the mirrored copy, Drill at Point 1"),
+         ] {
+             let mut state = State::default();
+             state.doc = solid_model::Document::from_json(file).unwrap();
+@@ -1059,9 +1059,10 @@ mod tests {
+         state.accept_body(root, Ok(mesh));
+         let (caption, words) = state.copies_cut(root).unwrap();
+         assert_eq!(caption, "4 of 8 cut");
+-        for point in 1..=4 {
+-            let drill = format!("At the mirrored copy, the hole at point {point} of its seed row");
+-            assert_eq!(words.matches(&drill).count(), 1, "{words}");
++        // Each drill of the seed row by where it stands in the mirrors under this one (copysay1).
++        for drill in ["Hole 1", "Hole 1 in the copy of Mirror 1", "Hole 1 in the copy of Mirror 2", "Hole 1 in the copy of Mirror 1 in the copy of Mirror 2"] {
++            let drill = format!("At the mirrored copy, {drill} lands");
++            assert_eq!(words.split(". ").filter(|s| s.starts_with(&drill)).count(), 1, "{drill}: {words}");
+         }
+     }
+ 
+@@ -1075,9 +1076,10 @@ mod tests {
+         let result = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT);
+         state.accept_measure(mirror, result);
+         let (_, words) = state.copies_cut(mirror).unwrap();
+-        for position in ["the seed position", "the mirrored copy"] {
+-            let hole = format!("At {position}, the hole at point 6 of its seed row (sketch point 2)");
+-            assert_eq!(words.matches(&hole).count(), 1, "{words}");
++        // The bore at sketch point 2 of the pattern's third copy, at the mirror's original and in
++        // its copy, by the same words (copysay1).
++        for hole in ["Hole 1 at Point 2 in copy 3 of Linear Pattern 1 ", "At the mirrored copy, Hole 1 at Point 2 in copy 3 of Linear Pattern 1 "] {
++            assert_eq!(words.split(". ").filter(|s| s.starts_with(hole)).count(), 1, "{hole}: {words}");
+         }
+     }
+ 
+diff --git a/app/src/fields.rs b/app/src/fields.rs
+index 09df0be9..dcc7de37 100644
+--- a/app/src/fields.rs
++++ b/app/src/fields.rs
+@@ -11,7 +11,7 @@ pub(crate) fn show_number(v: f64) -> String {
+ }
+ 
+ // The original three-decimal tolerance is also used for construction
+-// decisions (N-181) and copy names. A finer label must not move a point.
++// decisions (N-181). A finer label must not move a point.
+ pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
+ 
+ pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
+diff --git a/app/src/fields/tests.rs b/app/src/fields/tests.rs
+index dece0db9..c455ca32 100644
+--- a/app/src/fields/tests.rs
++++ b/app/src/fields/tests.rs
+@@ -113,6 +113,19 @@ mod dimensions_from_geometry {
+         (q[0] - p[0]).hypot(q[1] - p[1])
+     }
+ 
++    // A dimension made from a measurement stores the rounded value.
++    // A typed dimension can keep more digits than its field shows.
++    #[test]
++    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
++        let mut s = State::default();
++        s.new_sketch(Plane::Xy);
++        let id = s.inputs().rows()[0];
++        s.doc.sketch_add(id, Outline::Rect { center: [0.; 2], size: [19.98765432109, 10.] }).unwrap();
++        let k = press(&mut s, &[Pick::Curve(1)]);
++        assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.987654));
++        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.987654".to_string())]);
++    }
++
+     #[test]
+     fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places() {
+         assert_eq!(without_noise(19.999999998), 20.);
+diff --git a/app/src/patterns.rs b/app/src/patterns.rs
+index 74772237..ba076dff 100644
+--- a/app/src/patterns.rs
++++ b/app/src/patterns.rs
+@@ -2,7 +2,7 @@
+ 
+ mod attached;
+ 
+-use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
++use super::{ensure_build_worker, read_value, App, Document, ItemId, PickedPart, Quantity, State, Tool};
+ use makepad_widgets::*;
+ use std::sync::Arc;
+ use solid_engine::{BuildError, Engine, Job, Mesh, PickName, RepeatReference, RepeatReferenceKind, Solid};
+@@ -183,7 +183,7 @@ impl Creation {
+         // The kind the row will be, read through the document's one maker, as its committed
+         // recipe reads it (N-367).
+         tag.repeat = kind.repeat_kind();
+-        kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed)
++        kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed, &tag.label)
+             .expect("pattern or mirror of a built body").tagged(tag)
+     }
+ 
+@@ -804,7 +804,7 @@ impl State {
+ 
+     /// The entries this row made that its last build left out because they have nothing to
+     /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
+-    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ..."); short when
++    /// its panel and the status ("3 of 4 holes cut. Copy 2 lands off the part ..."); short when
+     /// fewer were cut than the row makes or a copy was left out, from the counts, not the words.
+     fn counted_copies(&self, id: ItemId) -> Option<Counted> {
+         let item = self.doc.item(id)?;
+@@ -845,64 +845,11 @@ impl State {
+         Counted { caption: format!("{cut} of {of} cut"), words: detail, short }
+     }
+ 
++    /// Each entry of this row its build left out, in its sentence: the entry and the other one it
++    /// is too close to or lies in, each named by the engine from where it stands, by the same
++    /// match as a pick's words (`solid_engine::EntryName`, copysay1), then what it does.
+     fn omission_words(&self, item: &Item, all: &[solid_engine::LeftOutCopy]) -> Vec<String> {
+-        let id = item.id;
+-        all.iter().filter(|c| c.owner == id).map(|c| {
+-            // A copy in an earlier entry's cut: that entry named as the window names it.
+-            let reason = match c.lands_on {
+-                Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
+-                    c.coincides_with(&self.entry_name(item, slot)),
+-                _ => c.reason.clone(),
+-            };
+-            let copy = self.copy_words(item, c.slot);
+-            match c.point_description() {
+-                Some(drill) => format!("At {}, {drill} {reason}", copy.trim_end_matches(',').to_lowercase()),
+-                None => format!("{copy} {reason}"),
+-            }
+-        }).collect()
+-    }
+-
+-    /// An entry of the row named inside a sentence: the seed by its own name, a copy as
+-    /// `copy_words` names it.
+-    fn entry_name(&self, item: &Item, slot: u32) -> String {
+-        if slot == 0 && !matches!(item.kind, Kind::Hole { .. }) {
+-            if let Some(seed) = self.doc.inputs_of(item.id).first() { return seed.name.clone(); }
+-        }
+-        let words = self.copy_words(item, slot);
+-        let words = words.trim_end_matches(',');
+-        let mut chars = words.chars();
+-        chars.next().map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
+-    }
+-
+-    fn copy_words(&self, item: &Item, slot: u32) -> String {
+-        match item.kind {
+-            Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
+-                let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
+-                let angle = step * f64::from(slot);
+-                // Preserve the ordinal near the seed at the original
+-                // half-thousandth boundary, independent of number formatting.
+-                if slot > 0 && (crate::fields::below_half_thousandth(angle) || show_number(angle) == "360") {
+-                    format!("Copy {}", slot + 1)
+-                } else {
+-                    format!("The copy turned {}°", solid_engine::drill_measure(angle))
+-                }
+-            }
+-            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => {
+-                let (row, column) = solid_engine::grid_place(slot);
+-                format!("The copy in row {}, column {},", row + 1, column + 1)
+-            }
+-            Kind::Pattern { .. } => format!("Copy {}", slot + 1),
+-            Kind::Mirror { .. } if slot == 0 => "The seed position".into(),
+-            Kind::Mirror { .. } => "The mirrored copy".into(),
+-            Kind::Hole { sketch: Some(sketch), .. } => {
+-                let point = match self.doc.item(sketch).map(|i| &i.kind) {
+-                    Some(Kind::Sketch(s)) => s.point_name(slot),
+-                    _ => format!("Point {slot}"),
+-                };
+-                format!("The hole at {point}")
+-            }
+-            _ => "An entry".into(),
+-        }
++        all.iter().filter(|c| c.owner == item.id).map(solid_engine::LeftOutCopy::sentence).collect()
+     }
+ 
+     /// The panel's sentence for a feature repeat the tree marks "(X is suppressed)" (seed1,
+diff --git a/app/src/patterns/tests.rs b/app/src/patterns/tests.rs
+index b7aa8c63..e36451ae 100644
+--- a/app/src/patterns/tests.rs
++++ b/app/src/patterns/tests.rs
+@@ -56,7 +56,7 @@ fn check_close_circular_copy(angle: f64, radius: f64, name: &str, distance: &str
+     assert!((body.volume - 8992146.018).abs() < 0.001);
+     s.accept_measure(row, Ok(body));
+     assert_eq!(s.copies_cut(row), Some(("1 of 2 cut".into(),
+-        format!("1 of 2 holes cut. {name} is {distance} mm from copy 1, closer than two bores can be told apart: it is left out"))));
++        format!("1 of 2 holes cut. {name} is {distance} mm from Hole 1, closer than two bores can be told apart: it is left out"))));
+ }
+ 
+ #[test]
+@@ -69,9 +69,11 @@ fn circular_copy_whose_written_angle_is_a_full_turn_has_a_number() {
+     check_close_circular_copy(360. - 2. * (0.0001_f64 / 200.).asin().to_degrees(), 100., "Copy 2", "0.0001");
+ }
+ 
++/// A copy is named by the number the panel counts, whatever its turn (copysay1: it was "The
++/// copy turned 0.0005°"); the distance keeps its figures.
+ #[test]
+ fn the_written_turn_keeps_the_half_thousandth_of_a_degree() {
+-    check_close_circular_copy(0.0005, 5., "The copy turned 0.0005°", "0.000043633");
++    check_close_circular_copy(0.0005, 5., "Copy 2", "0.000043633");
+ }
+ 
+ #[test]
+@@ -873,7 +875,8 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
+             let job = s.pattern_job(PatternTool::Circular, Some(WorldPattern::Circular(Axis::Y))).unwrap();
+             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
+             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
+-            let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
++            // Each copy by the number the panel counts (copysay1), the original as copy 1.
++            let omissions = (2..7).map(|n| format!("Copy {n} lands where Hole 1 has already cut, and its drill fits entirely within that cut")).collect::<Vec<_>>();
+             assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1 (full circle). Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
+         } else {
+             let (_, message) = create(&mut s, PatternTool::Circular);
+@@ -1928,6 +1931,8 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
+ }
+ mod source_timing;
+ 
++mod copysay;
++
+ mod circular_axis;
+ 
+ /// N-162: a row whose stored edge its build found with an end it was picked at no longer at
+@@ -1963,6 +1968,8 @@ fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
+     }
+ }
+ 
++mod copy_sequences;
++
+ impl Pending {
+     /// The cylinder's creation words, before the Hole's copy report replaces them.
+     pub(crate) fn cylinder_spacing_words(&self) -> String {
+diff --git a/app/src/patterns/tests/copy_sequences.rs b/app/src/patterns/tests/copy_sequences.rs
+new file mode 100644
+index 00000000..57493d18
+--- /dev/null
++++ b/app/src/patterns/tests/copy_sequences.rs
+@@ -0,0 +1,868 @@
++//! N-410. Start at a real rim, walk the command tree, and keep a separate
++//! ledger of the names. No expected sentence comes from a pick or a recipe.
++use super::*;
++use solid_engine::{Plane, RepeatKind, RoundDistanceFrom, RoundMeasure};
++use solid_model::{Document, HoleSpec, PatternDirection};
++use std::collections::{HashMap, HashSet};
++
++const NAMES: &[&str] = &[
++    "Locating lugs",
++    "Rails (owner removed) East",
++    "(owner removed)",
++    "Rails (removed) East",
++    "(removed)",
++    "Rails: East",
++    "The \"East\" rail",
++    "copy 3",
++    "The long rail across the whole of the mounting channel beyond the second stop at the east end",
++];
++
++#[derive(Clone)]
++struct Row {
++    id: ItemId,
++    name: String,
++    left: bool,
++    phrase: &'static str,
++}
++
++impl Row {
++    fn label(&self) -> String {
++        if self.left {
++            format!("{} (removed)", self.name)
++        } else {
++            self.name.clone()
++        }
++    }
++}
++
++#[derive(Clone)]
++struct Ledger {
++    rows: Vec<Row>,
++    whole: bool,
++    at_pick: String,
++}
++
++impl Ledger {
++    fn hole(&self) -> String {
++        let mut hole = self.rows[1].label();
++        if !self.rows[1].left {
++            hole.push_str(" at Point 4");
++        }
++        for row in self.rows[2..].iter().filter(|row| !row.left) {
++            hole.push_str(&format!(", {} {}", row.phrase, row.label()));
++        }
++        hole
++    }
++
++    fn edge(&self) -> String {
++        let mut top = self.rows[0].label();
++        if self.whole && !self.rows[2].left {
++            top.push_str(&format!(", copy 3 of {}", self.rows[2].label()));
++        }
++        format!("edge at {top} top / {} wall", self.hole())
++    }
++
++    fn rim(&self) -> String {
++        if self.rows[1].left {
++            format!("the round rim at {}", self.edge())
++        } else {
++            format!("the rim of {}", self.hole())
++        }
++    }
++
++    // The initial edge and its supporting face keep their pick-time
++    // descriptions through every edit, including a second loss (N-512).
++    fn stored(&self, holder: Holder, slot: usize) -> &str {
++        match (holder, slot) {
++            (Holder::Dimension(_, _), 0) => {
++                if self.whole {
++                    "the top of Box 1, copy 3 of Linear Pattern 1"
++                } else {
++                    "the top of Box 1"
++                }
++            }
++            _ => &self.at_pick,
++        }
++    }
++
++    fn support(&self) -> String {
++        let mut face = format!("the top of {}", self.rows[0].label());
++        if self.whole && !self.rows[2].left {
++            face.push_str(&format!(", copy 3 of {}", self.rows[2].label()));
++        }
++        face
++    }
++
++    fn failed(&self) -> bool {
++        self.rows.iter().any(|r| r.left)
++    }
++
++    fn records(&self, dimension: bool) -> String {
++        // All names in this table have the same escaping in Rust debug and JSON.
++        let records = |support: bool| {
++            let records: Vec<_> = self
++                .rows
++                .iter()
++                .enumerate()
++                .filter(|(i, r)| r.left && (!support || *i == 0 || (self.whole && *i == 2)))
++                .map(|(_, r)| format!("[{},{:?}]", r.id, r.name))
++                .collect();
++            (!records.is_empty()).then(|| format!("[{}]", records.join(",")))
++        };
++        // A dimension has a second pick, its support. On a whole-body copy
++        // the pattern names both the supporting face and the projected rim.
++        let support = if dimension { records(true) } else { None };
++        support.into_iter().chain(records(false)).collect::<Vec<_>>().join("|")
++    }
++}
++
++#[derive(Clone, Copy, Debug)]
++enum Holder {
++    Chamfer(ItemId),
++    Dimension(ItemId, u32),
++}
++
++/// A 4 mm bore at x = -10. Mirror it about x = 0, step along z,
++/// or turn it half a turn about y. The grid steps 18 along x too.
++fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Holder, Ledger) {
++    let mut d = Document::new();
++    let stock = d.add(ShapeKind::Box);
++    d.set_shape(
++        stock,
++        Shape::Box {
++            width: 80.,
++            height: 10.,
++            depth: 60.,
++        },
++    );
++    d.set_position(stock, [0.; 3]);
++    let top = 5.;
++    let sketch = d.add_sketch_placed(Plane::Xz, [0., top, 0.], [0.; 3]).unwrap();
++    for x in [-25., -20., -15., -10.] {
++        d.sketch_add_point(sketch, [x, 0.], &[]).unwrap();
++    }
++    d.sketch_remove_points(sketch, &[1, 2, 3]).unwrap();
++    d.rename_row(sketch, "Rails East").unwrap();
++    let mut root = d
++        .hole_at_sketch_points(stock, sketch, HoleSpec::default(), 4., None)
++        .unwrap();
++    let row = |id, name: &str, phrase| Row {
++        id,
++        name: name.into(),
++        phrase,
++        left: false,
++    };
++    let mut rows = vec![row(stock, "Box 1", ""), row(root, "Hole 1", "")];
++    assert_eq!(d.item(root).unwrap().kind.repeat_kind(), RepeatKind::SketchPoints);
++    let (mut x, mut z) = (-10., 0.);
++    let mut mirrors = 0;
++    for &kind in kinds {
++        let (name, phrase) = match kind {
++            RepeatKind::LinearRow => {
++                let spacing = if whole { 70. } else { 8. };
++                root = d
++                    .pattern(
++                        root,
++                        PatternKind::Linear {
++                            axis: Axis::Z,
++                            spacing,
++                            count: 3,
++                        },
++                    )
++                    .unwrap();
++                if whole {
++                    assert!(d.set_whole_body(root, true));
++                }
++                z += 2. * spacing;
++                ("Linear Pattern 1", "copy 3 of")
++            }
++            RepeatKind::LinearGrid => {
++                root = d
++                    .pattern(
++                        root,
++                        PatternKind::LinearGrid {
++                            axis: Some(Axis::X),
++                            spacing: 18.,
++                            count: 2,
++                            second: PatternDirection {
++                                axis: Axis::Z,
++                                spacing: 8.,
++                                count: 2,
++                            },
++                        },
++                    )
++                    .unwrap();
++                x += 18.;
++                z += 8.;
++                ("Linear Pattern 1", "the copy in row 2, column 2 of")
++            }
++            RepeatKind::Mirror => {
++                mirrors += 1;
++                if mirrors == 1 {
++                    root = d.mirror_with_mode(root, Plane3::Yz, 0., true, false).unwrap();
++                    x = -x;
++                    ("Mirror 1", "the copy of")
++                } else {
++                    root = d.mirror_with_mode(root, Plane3::Xy, -4., true, false).unwrap();
++                    z = -8. - z;
++                    ("Mirror 2", "the copy of")
++                }
++            }
++            RepeatKind::Circular => {
++                root = d
++                    .pattern(
++                        root,
++                        PatternKind::Circular {
++                            axis: Axis::Y,
++                            center: [0.; 3],
++                            angle: 180.,
++                            count: 2,
++                        },
++                    )
++                    .unwrap();
++                x = -x;
++                ("Circular Pattern 1", "copy 2 of")
++            }
++            RepeatKind::Uncounted | RepeatKind::SketchPoints => unreachable!(),
++        };
++        assert_eq!(d.item(root).unwrap().kind.repeat_kind(), kind);
++        rows.push(row(root, name, phrase));
++    }
++    let mut engine = MeshEngine::new();
++    let body = engine.build(&d.tagged_solid_of(root).unwrap()).unwrap();
++    let at = [x - 2., top, z];
++    let edge = body
++        .edge_name(body.edge_at(at).expect("the bore rim") as usize)
++        .unwrap();
++    let holder = if dimension {
++        // Keep the support on the stock even for the second mirror at z = -24.
++        let support_z = if z < 0. { 0. } else { z - 12. };
++        let face = body.face_at([0., top, support_z], [0., 1., 0.]).unwrap();
++        let (name, grid, plane) = body.sketch_support(face as usize).unwrap();
++        let frame = body.resolve_sketch_plane(&name, &grid, plane).unwrap();
++        let id = d.add_sketch(plane);
++        d.attach_sketch(id, root, name, grid, plane, (frame.position, frame.rotation))
++            .unwrap();
++        let mesh = engine.build(&d.sketch_plane_query(id).unwrap()).unwrap();
++        let rim = mesh
++            .sketch_edges
++            .iter()
++            .find(|e| e.boundary && e.name.faces == edge.faces)
++            .expect("projected rim");
++        let [u, v] = rim.curve.unwrap().center().unwrap();
++        let p = d.sketch_add_point(id, [u + 9., v], &[]).unwrap();
++        let label = d
++            .edit_on_part(id, None, |doc| {
++                let curve = doc.convert_edges(id, std::slice::from_ref(rim), true)?[0];
++                let c = doc
++                    .sketch_geometry(id)
++                    .unwrap()
++                    .dimension_to_round(RoundDistanceFrom::Point(p), curve, RoundMeasure::Centre)
++                    .unwrap();
++                doc.sketch_constrain_dimension(id, c, None)
++            })
++            .unwrap();
++        Holder::Dimension(id, label)
++    } else {
++        let id = d.chamfer(root, 0.5, vec![at]).unwrap();
++        d.set_pick_names(id, vec![Some(edge)]);
++        Holder::Chamfer(id)
++    };
++    let mut book = Ledger {
++        rows,
++        whole,
++        at_pick: String::new(),
++    };
++    book.at_pick = book.edge();
++    (d, holder, book)
++}
++
++fn panel(doc: &Document, id: ItemId, engine: &mut MeshEngine) -> [String; 4] {
++    let mut s = State::default();
++    s.doc = doc.build_snapshot();
++    let history = s.doc.build_history(id, engine, &|| false).unwrap();
++    let view = history.rows[&id]
++        .mesh
++        .as_ref()
++        .map(|m| std::sync::Arc::new(crate::replies::view_mesh(m)));
++    s.install_history(crate::history::EvaluatedPart {
++        document: 0,
++        revision: s.doc.revision(),
++        root: id,
++        history,
++        view,
++    });
++    let caption = s
++        .tree_rows()
++        .into_iter()
++        .find(|r| r.id == id && !r.heading)
++        .unwrap()
++        .name;
++    let edges = s.doc.finish_edges(id).unwrap();
++    let input = s.finish_input_mesh(id, edges.input);
++    [
++        s.build_failure(id).map(|e| e.message).unwrap_or_default(),
++        caption,
++        s.failure_text(id).unwrap_or_default(),
++        edges.stored_words(input.as_deref(), s.finish_answer(id)),
++    ]
++}
++
++fn expected(book: &Ledger) -> [String; 4] {
++    expected_edge(&book.edge(), book.failed())
++}
++
++fn expected_edge(edge: &str, failed: bool) -> [String; 4] {
++    let line = format!("1 edge picked: {edge}");
++    if !failed {
++        return [String::new(), "Chamfer 1".into(), String::new(), line];
++    }
++    let why = format!("Chamfer 1: {edge} is gone. The saved pick needs a replacement.");
++    let properties = format!(
++        "{why} Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick"
++    );
++    [
++        why,
++        "Chamfer 1 (failed)".into(),
++        properties,
++        format!("{line}. How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails"),
++    ]
++}
++
++#[derive(Default)]
++struct Table {
++    cells: usize,
++    wrong: usize,
++    examples: Vec<String>,
++    events: [usize; 4],
++    cache: HashMap<String, [String; 4]>,
++}
++
++impl Table {
++    fn compare(&mut self, at: &str, field: &str, got: &str, want: &str) {
++        self.cells += 1;
++        if got != want {
++            self.wrong += 1;
++            if self.examples.len() < 8 {
++                self.examples.push(format!("{at} {field}: {got:?}, expected {want:?}"));
++            }
++        }
++    }
++
++    fn read(
++        &mut self,
++        d: &Document,
++        holder: Holder,
++        book: &Ledger,
++        at: &str,
++        engine: &mut MeshEngine,
++        files: &mut Files,
++    ) {
++        let file = d.to_json();
++        files.check(d, &file, holder, book, at, engine);
++        let found = file
++            .split("\"removed_owners\":")
++            .skip(1)
++            .map(|s| s.split_inclusive("]]").next().unwrap())
++            .collect::<Vec<_>>()
++            .join("|");
++        self.compare(
++            at,
++            "removed owners",
++            &found,
++            &book.records(matches!(holder, Holder::Dimension(..))),
++        );
++        let (id, slot) = match holder {
++            Holder::Dimension(id, label) => {
++                let rim = book.rim();
++                self.compare(
++                    at,
++                    "dimension",
++                    &d.sketch_constraint_name(id, label).unwrap_or_default(),
++                    &format!("Distance Point 1 to the centre of {rim} = 9 mm"),
++                );
++                (id, 1)
++            }
++            Holder::Chamfer(id) => {
++                // Reuse a build only for identical complete files. Still walk every
++                // edit, Undo and Redo and actually reopen each file.
++                let got = self.cache.entry(file).or_insert_with(|| panel(d, id, engine)).clone();
++                for ((field, actual), want) in ["notice", "caption", "Properties", "picked edge"]
++                    .into_iter()
++                    .zip(got)
++                    .zip(expected(book))
++                {
++                    self.compare(at, field, &actual, &want);
++                }
++                (id, 0)
++            }
++        };
++        let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
++        self.compare(at, "stored", &pick.description, &book.at_pick);
++        self.compare(at, "pick", &d.pick_description(pick), &book.edge());
++    }
++
++    fn walk(
++        &mut self,
++        doc: &Document,
++        holder: Holder,
++        book: &Ledger,
++        name: &str,
++        depth: usize,
++        path: &str,
++        engine: &mut MeshEngine,
++        files: &mut Files,
++    ) {
++        if depth == 4 {
++            return;
++        }
++        for (i, row) in book.rows.iter().enumerate().filter(|(_, r)| !r.left) {
++            for action in ["rename", "release", "delete"] {
++                let mut d = doc.build_snapshot();
++                let mut next = book.clone();
++                let change = &mut next.rows[i];
++                match action {
++                    "rename" => {
++                        let new = if row.name == name || book.rows.iter().any(|r| !r.left && r.name == name) {
++                            format!("{name} {i}-{depth}")
++                        } else {
++                            name.to_owned()
++                        };
++                        d.rename_row(row.id, &new).unwrap();
++                        change.name = new;
++                    }
++                    _ => {
++                        let accepted = if action == "release" {
++                            d.release(row.id)
++                        } else {
++                            d.delete_rows(&[row.id], &HashSet::new()).is_ok()
++                        };
++                        if !accepted {
++                            continue;
++                        }
++                        assert!(d.item(row.id).is_none());
++                        change.left = true;
++                    }
++                }
++                self.events[depth] += 1;
++                let path = format!("{path} {action} {}", row.id);
++                self.read(&d, holder, &next, &path, engine, files);
++                assert!(d.undo());
++                self.read(&d, holder, book, &format!("{path} Undo"), engine, files);
++                assert!(d.redo());
++                self.read(&d, holder, &next, &format!("{path} Redo"), engine, files);
++                let file = d.to_json();
++                let back = Document::from_json(&file).unwrap();
++                files.prefixes += 1;
++                files.bad_prefixes += usize::from(files.bad_files.contains(&file));
++                self.read(&back, holder, &next, &format!("{path} reopened"), engine, files);
++                self.walk(&d, holder, &next, name, depth + 1, &path, engine, files);
++            }
++        }
++    }
++}
++
++#[test]
++fn every_order_of_renames_and_losses_speaks_from_the_rows() {
++    use RepeatKind::*;
++    let mut cases: Vec<_> = RepeatKind::ALL
++        .into_iter()
++        .filter_map(|kind| match kind {
++            Uncounted => None, // No repeat command.
++            SketchPoints => Some((vec![], false)),
++            LinearRow | LinearGrid | Circular | Mirror => Some((vec![kind], false)),
++        })
++        .collect();
++    cases.extend([
++        (vec![LinearRow, Mirror], false),
++        (vec![Mirror, LinearRow], false),
++        (vec![LinearRow], true),
++    ]);
++    let mut files = Files::new();
++    let mut total = Table::default();
++    for (kinds, whole) in cases {
++        for dimension in [false, true] {
++            let (doc, holder, book) = drawing(&kinds, whole, dimension);
++            let mut engine = MeshEngine::new();
++            for &name in NAMES {
++                let path = format!("{kinds:?}, whole {whole}, {holder:?}, {name:?}");
++                let mut t = Table::default();
++                t.walk(&doc, holder, &book, name, 0, &path, &mut engine, &mut files);
++                println!("{path}: {:?} events, {} of {} wrong", t.events, t.wrong, t.cells);
++                assert!(t.events.iter().all(|&n| n > 0));
++                if name == NAMES[0] && t.wrong > 0 {
++                    println!("{}", t.examples.join("\n"));
++                }
++                total.cells += t.cells;
++                total.wrong += t.wrong;
++                total.examples.extend(t.examples);
++            }
++        }
++    }
++    files.finish();
++    assert_eq!(
++        total.wrong,
++        0,
++        "{} of {} cells wrong:\n{}",
++        total.wrong,
++        total.cells,
++        total.examples.join("\n")
++    );
++}
++
++// Every distinct state in the walk goes through the real disk writer twice.
++// Compare the in-memory names separately: an unchanged file can reuse its
++// original bytes even if a reader accidentally forgot part of a pick.
++struct Files {
++    dir: crate::tests::temp_place::TempPlace,
++    seen: HashSet<String>,
++    bad_files: HashSet<String>,
++    prefixes: usize,
++    bad_prefixes: usize,
++    described: usize,
++    written: Table,
++    returned: Table,
++    returns: usize,
++}
++
++impl Files {
++    fn new() -> Self {
++        Self {
++            dir: crate::tests::temp_place::TempPlace::new("copy-records"),
++            seen: HashSet::new(),
++            bad_files: HashSet::new(),
++            prefixes: 0,
++            bad_prefixes: 0,
++            described: 0,
++            written: Table::default(),
++            returned: Table::default(),
++            returns: 0,
++        }
++    }
++
++    fn check(&mut self, d: &Document, file: &str, holder: Holder, book: &Ledger, at: &str, engine: &mut MeshEngine) {
++        if self.seen.contains(file) {
++            return;
++        }
++        self.seen.insert(file.to_string());
++        let before = self.written.wrong + self.returned.wrong;
++        self.check_new(d, file, holder, book, at, engine);
++        if self.written.wrong + self.returned.wrong != before {
++            self.bad_files.insert(file.to_owned());
++        }
++    }
++
++    fn check_new(
++        &mut self,
++        d: &Document,
++        file: &str,
++        holder: Holder,
++        book: &Ledger,
++        at: &str,
++        engine: &mut MeshEngine,
++    ) {
++        let path = self.dir.join("state.solid");
++        d.prepare_save(&path).unwrap().write().unwrap();
++        let mut back = Document::open(&path).unwrap();
++        self.written.compare(
++            at,
++            "opening",
++            &format!("{:?} {:?}", back.open_notes(), back.unknown_fields()),
++            "[] None",
++        );
++        let bytes = std::fs::read_to_string(&path).unwrap();
++        self.written.compare(at, "first save", &bytes, file);
++        let mut same = true;
++        for item in d.items() {
++            for (slot, name) in item.pick_names.iter().enumerate() {
++                let Some(pick) = name else { continue };
++                if pick.removed_owners.is_empty() {
++                    continue;
++                }
++                self.described += 1;
++                let words = match (holder, slot) {
++                    (Holder::Dimension(_, _), 0) => book.support(),
++                    _ => book.edge(),
++                };
++                let shown = d.pick_description(pick);
++                self.written.compare(at, "shown at Save", &shown, &words);
++                let saved = back.item(item.id).unwrap().pick_names[slot].as_ref().unwrap();
++                self.written
++                    .compare(at, "description on disk", &saved.description, book.stored(holder, slot));
++            }
++            same &= back
++                .item(item.id)
++                .is_some_and(|other| item.pick_names == other.pick_names);
++        }
++        self.written
++            .compare(at, "pick records", if same { "equal" } else { "changed" }, "equal");
++        back.save(&path).unwrap();
++        self.written
++            .compare(at, "second save", &std::fs::read_to_string(&path).unwrap(), file);
++
++        if book.failed() {
++            self.returns += 1;
++            read_return(&mut self.returned, &back, holder, book, at, engine);
++        }
++    }
++
++    fn finish(&self) {
++        println!(
++            "{}/{} prefixes and {}/{} distinct files wrong, {} recorded picks",
++            self.bad_prefixes,
++            self.prefixes,
++            self.bad_files.len(),
++            self.seen.len(),
++            self.described
++        );
++        println!(
++            "{} distinct files, {} returns, written {}/{}, returned {}/{} wrong",
++            self.seen.len(),
++            self.returns,
++            self.written.wrong,
++            self.written.cells,
++            self.returned.wrong,
++            self.returned.cells
++        );
++        assert_eq!(
++            self.written.wrong + self.returned.wrong,
++            0,
++            "{}\n{}",
++            self.written.examples.join("\n"),
++            self.returned.examples.join("\n")
++        );
++    }
++}
++
++fn read_return(t: &mut Table, d: &Document, holder: Holder, book: &Ledger, at: &str, engine: &mut MeshEngine) {
++    let (id, slot) = match holder {
++        Holder::Chamfer(id) => {
++            // Rebuild the returned file. Never reuse the pre-return answer.
++            for ((field, got), want) in ["notice", "caption", "Properties", "picked edge"]
++                .into_iter()
++                .zip(panel(d, id, engine))
++                .zip(expected_edge(&book.edge(), true))
++            {
++                t.compare(at, field, &got, &want);
++            }
++            (id, 0)
++        }
++        Holder::Dimension(id, label) => {
++            t.compare(
++                at,
++                "dimension",
++                &d.sketch_constraint_name(id, label).unwrap_or_default(),
++                &format!("Distance Point 1 to the centre of {} = 9 mm", book.rim()),
++            );
++            (id, 1)
++        }
++    };
++    let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
++    t.compare(at, "raw description", &pick.description, &book.at_pick);
++    t.compare(at, "returned pick", &d.pick_description(pick), &book.edge());
++}
++
++#[test]
++fn an_older_save_drops_only_the_departed_kinds_through_a_rename_and_another_loss() {
++    use RepeatKind::*;
++    let mut t = Table::default();
++    let mut engine = MeshEngine::new();
++    for kinds in [&[LinearRow, Mirror][..], &[Mirror, LinearRow], &[LinearRow]] {
++        let whole = kinds.len() == 1;
++        for dimension in [false, true] {
++            let (start, holder, initial) = drawing(kinds, whole, dimension);
++            let first = if whole { 1 } else { 3 };
++            for &label in NAMES {
++                let mut book = initial.clone();
++                let mut d = start.build_snapshot();
++                let row = &mut book.rows[first];
++                d.rename_row(row.id, label).unwrap();
++                row.name = label.into();
++                row.left = true;
++                assert!(d.release(row.id));
++                let mut back = Document::from_json(&d.to_json()).unwrap();
++                let id = book.rows[2].id;
++                back.rename_row(id, "New row name").unwrap();
++                book.rows[2].name = "New row name".into();
++                read_return(&mut t, &back, holder, &book, "rename", &mut engine);
++                assert!(back.release(id));
++                book.rows[2].left = true;
++                read_return(&mut t, &back, holder, &book, "later loss", &mut engine);
++                let twice = Document::from_json(&back.to_json()).unwrap();
++                read_return(&mut t, &twice, holder, &book, "reopened", &mut engine);
++            }
++        }
++    }
++    assert_eq!(t.cells, 3 * 9 * 3 * (6 + 3));
++    assert_eq!(
++        t.wrong,
++        0,
++        "{} of {} wrong\n{}",
++        t.wrong,
++        t.cells,
++        t.examples.join("\n")
++    );
++}
++
++#[test]
++fn three_repeats_and_a_mirror_of_a_mirror() {
++    use RepeatKind::*;
++    let mut files = Files::new();
++    let mut engine = MeshEngine::new();
++    let mut t = Table::default();
++    for kinds in [&[LinearRow, Mirror, Mirror][..], &[Mirror, Mirror]] {
++        for dimension in [false, true] {
++            let (mut d, holder, mut book) = drawing(kinds, false, dimension);
++            for i in (2..book.rows.len()).rev() {
++                let id = book.rows[i].id;
++                let before = book.clone();
++                assert!(d.release(id));
++                book.rows[i].left = true;
++                t.read(&d, holder, &book, "outer loss", &mut engine, &mut files);
++                assert!(d.undo());
++                t.read(&d, holder, &before, "Undo", &mut engine, &mut files);
++                assert!(d.redo());
++                t.read(&d, holder, &book, "Redo", &mut engine, &mut files);
++                d = Document::from_json(&d.to_json()).unwrap();
++                t.read(&d, holder, &book, "reopened", &mut engine, &mut files);
++            }
++        }
++    }
++    println!("{} of {} nested readings wrong", t.wrong, t.cells);
++    files.finish();
++    assert_eq!(
++        t.wrong,
++        0,
++        "{} of {} wrong\n{}",
++        t.wrong,
++        t.cells,
++        t.examples.join("\n")
++    );
++}
++
++#[test]
++fn an_original_and_a_copy_on_the_same_finish_keep_separate_records() {
++    let (mut d, holder, book) = drawing(&[RepeatKind::LinearRow, RepeatKind::Mirror], false, false);
++    let Holder::Chamfer(id) = holder else { unreachable!() };
++    let mirror = book.rows[3].id;
++    let row = book.rows[2].id;
++    let body = MeshEngine::new().build(&d.tagged_solid_of(mirror).unwrap()).unwrap();
++    let points = vec![[-12., 5., 16.], [8., 5., 16.]];
++    let picks = points
++        .iter()
++        .map(|&p| body.edge_name(body.edge_at(p).unwrap() as usize))
++        .collect();
++    assert!(d.apply_repick(id, &solid_model::FinishPick::Edges(points), picks));
++    let dir = crate::tests::temp_place::TempPlace::new("original-and-copy");
++    let path = dir.join("pair.solid");
++    for (index, target) in [mirror, row].into_iter().enumerate() {
++        assert!(d.release(target));
++        let want = if index == 0 {
++            "edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall"
++        } else {
++            "edge at Box 1 top / Hole 1 at Point 4 wall"
++        };
++        d.save(&path).unwrap();
++        let before = d.to_json();
++        d = Document::open(&path).unwrap();
++        assert!(d.open_notes().is_empty());
++        d.save(&path).unwrap();
++        assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
++        let picks = &d.item(id).unwrap().pick_names;
++        assert_eq!(picks.len(), 2);
++        for pick in picks {
++            let pick = pick.as_ref().unwrap();
++            assert_eq!(d.pick_description(pick), want);
++            assert!(pick.removed_owners.contains_key(&mirror));
++            assert_eq!(pick.removed_owners.contains_key(&row), index == 1);
++        }
++    }
++}
++
++// BP's two reflected supports. A mirror in the Top plane turns a
++// generating bottom into the picked top, and the other way round.
++#[test]
++fn a_mirrored_sketch_keeps_the_picked_side_through_removal_and_an_older_save() {
++    let dir = crate::tests::temp_place::TempPlace::new("mirror-side");
++    let path = dir.join("support.solid");
++    let mut t = Table::default();
++    for (y, side, first, returned) in [
++        (50., 1., "the top of Box 1, the copy of Mirror 1", "the top of Box 1"),
++        (
++            -50.,
++            -1.,
++            "the bottom of Box 1, the copy of Mirror 1",
++            "the bottom of Box 1",
++        ),
++    ] {
++        let mut state = State::default();
++        let d = &mut state.doc;
++        let stock = d.add(ShapeKind::Box);
++        d.set_position(stock, [0., -40. * side, 0.]);
++        let mirror = d.mirror_with_mode(stock, Plane3::Xz, 0., true, true).unwrap();
++        let mesh = MeshEngine::new().build(&d.tagged_solid_of(mirror).unwrap()).unwrap();
++        let face = mesh.face_at([0., y, 0.], [0., side, 0.]).unwrap();
++        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
++        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
++        let id = d.add_sketch(plane);
++        d.attach_sketch(id, mirror, name, grid, plane, (frame.position, frame.rotation))
++            .unwrap();
++        d.try_sketch_add(
++            id,
++            solid_engine::Outline::Circle {
++                center: [0.; 2],
++                radius: 4.,
++            },
++        )
++        .unwrap();
++        for (stage, text, heading) in [
++            ("picked", first, first),
++            ("removed", first, returned),
++            ("undo", first, first),
++            ("redo", first, returned),
++            ("returned", first, returned),
++        ] {
++            let d = &mut state.doc;
++            match stage {
++                "removed" => assert!(d.release(mirror)),
++                "undo" => assert!(d.undo()),
++                "redo" => assert!(d.redo()),
++                "returned" => *d = Document::open(&path).unwrap(),
++                _ => (),
++            }
++            let at = format!("Y={y} {stage}");
++            t.compare(
++                &at,
++                "stored",
++                &d.item(id).unwrap().pick_names[0].as_ref().unwrap().description,
++                text,
++            );
++            d.save(&path).unwrap();
++            let bytes = std::fs::read_to_string(&path).unwrap();
++            let mut back = Document::open(&path).unwrap();
++            t.compare(
++                &at,
++                "file",
++                &back.item(id).unwrap().pick_names[0].as_ref().unwrap().description,
++                text,
++            );
++            back.save(&path).unwrap();
++            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
++            t.compare(
++                &at,
++                "heading",
++                &state.size_heading(state.doc.item(id).unwrap()),
++                &format!("Sketch on {heading}"),
++            );
++        }
++    }
++    assert_eq!(t.cells, 30);
++    assert_eq!(
++        t.wrong,
++        0,
++        "{} of {} wrong\n{}",
++        t.wrong,
++        t.cells,
++        t.examples.join("\n")
++    );
++}
+diff --git a/app/src/patterns/tests/copysay.rs b/app/src/patterns/tests/copysay.rs
+new file mode 100644
+index 00000000..68dd8d9b
+--- /dev/null
++++ b/app/src/patterns/tests/copysay.rs
+@@ -0,0 +1,173 @@
++//! copysay1: every sentence the program says about a row's entry names it as a pick's words do
++//! (decision N-367's law, extended by the copysay1 brief). The table: every kind of repeat (a
++//! Linear Pattern in one direction, one in two, a Circular Pattern, a Mirror, a Hole at a
++//! sketch's points alone, and that Hole under a repeat) by every notice the row can say about
++//! an entry (left out as too close to another, as landing where another has cut, as off the
++//! part) by the readings (the row's caption in the tree, the row's Properties and the status
++//! notice). Each document is made by the tools on a plate 100 x 100 x 20 (an Extrude) drilled
++//! from its top; every expected sentence is typed here, from where each entry stands: a copy by
++//! the number a person counts along its row or around its circle, a grid's copy by its row and
++//! column, a bore by its sketch point's id, the seed by its own name.
++use super::*;
++use solid_engine::{FacePick, Outline, Plane};
++use solid_model::{HoleSpec, PatternDirection};
++
++const CLOSE: &str = "closer than two bores can be told apart: it is left out";
++const INSIDE: &str = "and its drill fits entirely within that cut";
++const OFF: &str = "lands off the part and removes nothing: check the pattern's spacing, count or plane";
++
++/// The plate, an Extrude 100 x 100 x 20 from a sketch at z 0: its top is at z 20.
++fn plate(s: &mut State) -> ItemId {
++    let k = s.doc.add_sketch_placed(Plane::Xy, [0.; 3], [0.; 3]).unwrap();
++    s.doc.try_sketch_add(k, Outline::Rect { center: [0.; 2], size: [100., 100.] }).unwrap();
++    s.doc.extrude(k, 20.).unwrap()
++}
++
++/// Hole 1: one bore 4 across at (-10, 0), through.
++fn one_hole(s: &mut State) -> ItemId {
++    let stock = plate(s);
++    s.doc.hole(stock, 4., None, FacePick { point: [-10., 0., 20.], normal: [0., 0., 1.] }).unwrap()
++}
++
++/// Hole 1 at the points of a sketch on the top: points 1 at (-10, 0) and 4 at (10, 0) (2 and 3
++/// made and deleted first), and a point 5 at `fifth` when given.
++fn sketch_hole(s: &mut State, fifth: Option<[f64; 2]>) -> ItemId {
++    let stock = plate(s);
++    let k = s.doc.add_sketch_placed(Plane::Xy, [0., 0., 20.], [0.; 3]).unwrap();
++    let ids: Vec<u32> = [[-10., 0.], [0., 5.], [5., 5.], [10., 0.]].iter()
++        .map(|&at| s.doc.sketch_add_point(k, at, &[]).unwrap()).collect();
++    assert_eq!(ids, [1, 2, 3, 4]);
++    s.doc.sketch_remove_points(k, &[2, 3]).unwrap();
++    if let Some(at) = fifth { assert_eq!(s.doc.sketch_add_point(k, at, &[]).unwrap(), 5); }
++    s.doc.hole_at_sketch_points(stock, k, HoleSpec::default(), 4., None).unwrap()
++}
++
++fn grid(first: (Axis, f64, u32), second: (Axis, f64, u32)) -> PatternKind {
++    PatternKind::LinearGrid { axis: Some(first.0), spacing: first.1, count: first.2,
++        second: PatternDirection { axis: second.0, spacing: second.1, count: second.2 } }
++}
++
++/// The turn about an axis 100 from the bore that moves it 0.0001.
++fn tiny_turn() -> f64 { 2. * (0.00005_f64 / 100.).asin().to_degrees() }
++
++/// One arrangement: its kind, its notice, the row it makes and what the row says, typed.
++struct Case { kind: &'static str, notice: &'static str, make: fn(&mut State) -> ItemId, caption: &'static str, words: Vec<String> }
++
++fn cases() -> Vec<Case> {
++    let close = |who: &str, from: &str| format!("{who} is 0.0001 mm from {from}, {CLOSE}");
++    let lands = |who: &str, on: &str| format!("{who} lands where {on} has already cut, {INSIDE}");
++    let off = |who: &str| format!("{who} {OFF}");
++    vec![
++        Case { kind: "Linear Pattern", notice: "too close", caption: "1 of 2 cut", words: vec![close("Copy 2", "Hole 1")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 0.0001, count: 2 }).unwrap() } },
++        Case { kind: "Linear Pattern", notice: "where another cut", caption: "1 of 2 cut", words: vec![lands("Copy 2", "Hole 1")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, PatternKind::Linear { axis: Axis::Z, spacing: 30., count: 2 }).unwrap() } },
++        Case { kind: "Linear Pattern", notice: "off the part", caption: "1 of 2 cut", words: vec![off("Copy 2")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 200., count: 2 }).unwrap() } },
++        Case { kind: "Linear Pattern in two directions", notice: "too close", caption: "2 of 4 cut",
++            words: vec![close("The copy in row 1, column 2,", "Hole 1"), close("The copy in row 2, column 2,", "the copy in row 2, column 1")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, grid((Axis::X, 0.0001, 2), (Axis::Y, 30., 2))).unwrap() } },
++        // Column 2 is 0.0001 from column 1 and left out; column 3 is 0.0002 from column 1, which
++        // is told apart, and is cut (review BE's drawing: "from copy 401" on `main`).
++        Case { kind: "Linear Pattern in two directions (3 by 3)", notice: "too close", caption: "6 of 9 cut",
++            words: vec![close("The copy in row 1, column 2,", "Hole 1"), close("The copy in row 2, column 2,", "the copy in row 2, column 1"),
++                close("The copy in row 3, column 2,", "the copy in row 3, column 1")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, grid((Axis::X, 0.0001, 3), (Axis::Y, 20., 3))).unwrap() } },
++        Case { kind: "Linear Pattern in two directions", notice: "where another cut", caption: "2 of 4 cut",
++            words: vec![lands("The copy in row 2, column 1,", "Hole 1"), lands("The copy in row 2, column 2,", "the copy in row 1, column 2")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, grid((Axis::X, 30., 2), (Axis::Z, 30., 2))).unwrap() } },
++        Case { kind: "Linear Pattern in two directions", notice: "off the part", caption: "2 of 4 cut",
++            words: vec![off("The copy in row 1, column 2,"), off("The copy in row 2, column 2,")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, grid((Axis::X, 200., 2), (Axis::Y, 30., 2))).unwrap() } },
++        Case { kind: "Circular Pattern", notice: "too close", caption: "1 of 2 cut", words: vec![close("Copy 2", "Hole 1")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [-110., 0., 0.], angle: tiny_turn(), count: 2 }).unwrap() } },
++        Case { kind: "Circular Pattern", notice: "where another cut", caption: "1 of 4 cut",
++            words: vec![lands("Copy 2", "Hole 1"), lands("Copy 3", "Hole 1"), lands("Copy 4", "Hole 1")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [-10., 0., 0.], angle: 360., count: 4 }).unwrap() } },
++        Case { kind: "Circular Pattern", notice: "off the part", caption: "1 of 2 cut", words: vec![off("Copy 2")],
++            make: |s| { let h = one_hole(s); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [-110., 0., 0.], angle: 180., count: 2 }).unwrap() } },
++        Case { kind: "Mirror", notice: "too close", caption: "1 of 2 cut", words: vec![close("The mirrored copy", "Hole 1")],
++            make: |s| { let h = one_hole(s); s.doc.mirror_with_mode(h, Plane3::Yz, -10. + 0.00005, true, false).unwrap() } },
++        // A through bore mirrored across the plate's middle lands in itself: what it removes is
++        // measured, and the words give the tolerance.
++        Case { kind: "Mirror", notice: "where another cut", caption: "1 of 2 cut",
++            words: vec!["The mirrored copy lands where Hole 1 has already cut, and removes nothing more (under 0.0005 mm3, measured with the drill that cuts)".into()],
++            make: |s| { let h = one_hole(s); s.doc.mirror_with_mode(h, Plane3::Xy, 10., true, false).unwrap() } },
++        Case { kind: "Mirror", notice: "off the part", caption: "1 of 2 cut", words: vec![off("The mirrored copy")],
++            make: |s| { let h = one_hole(s); s.doc.mirror_with_mode(h, Plane3::Yz, 100., true, false).unwrap() } },
++        Case { kind: "Hole at a sketch's points", notice: "too close", caption: "2 of 3 cut",
++            words: vec![close("The hole at Point 5", "the hole at Point 4")], make: |s| sketch_hole(s, Some([10.0001, 0.])) },
++        Case { kind: "Hole at a sketch's points", notice: "off the part", caption: "2 of 3 cut",
++            words: vec!["The hole at Point 5 lands off the part and removes nothing: move the sketch point onto the part".into()],
++            make: |s| sketch_hole(s, Some([80., 0.])) },
++        Case { kind: "Hole at a sketch's points in a Linear Pattern in two directions", notice: "too close", caption: "4 of 8 cut",
++            words: vec![close("At the copy in row 1, column 2, Hole 1 at Point 1", "Hole 1 at Point 1"),
++                close("At the copy in row 1, column 2, Hole 1 at Point 4", "Hole 1 at Point 4"),
++                close("At the copy in row 2, column 2, Hole 1 at Point 1", "Hole 1 at Point 1 in the copy in row 2, column 1"),
++                close("At the copy in row 2, column 2, Hole 1 at Point 4", "Hole 1 at Point 4 in the copy in row 2, column 1")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, grid((Axis::X, 0.0001, 2), (Axis::Y, 30., 2))).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Linear Pattern in two directions", notice: "off the part", caption: "4 of 8 cut",
++            words: vec![off("At the copy in row 1, column 2, Hole 1 at Point 1"), off("At the copy in row 1, column 2, Hole 1 at Point 4"),
++                off("At the copy in row 2, column 2, Hole 1 at Point 1"), off("At the copy in row 2, column 2, Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, grid((Axis::X, 200., 2), (Axis::Y, 30., 2))).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Mirror", notice: "off the part", caption: "2 of 4 cut",
++            words: vec![off("At the mirrored copy, Hole 1 at Point 1"), off("At the mirrored copy, Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.mirror_with_mode(h, Plane3::Yz, 100., true, false).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Circular Pattern", notice: "too close", caption: "2 of 4 cut",
++            // Each point is 100.499 from the axis (10 across, 100 along): the turn moves it
++            // 100.499 x 0.0001 / 100 = 0.000100499.
++            words: vec![format!("At copy 2, Hole 1 at Point 1 is 0.000100499 mm from Hole 1 at Point 1, {CLOSE}"),
++                format!("At copy 2, Hole 1 at Point 4 is 0.000100499 mm from Hole 1 at Point 4, {CLOSE}")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [0., -100., 0.], angle: tiny_turn(), count: 2 }).unwrap() } },
++        // Round 2 (N-397): what the first brief asked for that the 19 did not hold.
++        Case { kind: "Hole at a sketch's points in a Mirror", notice: "too close", caption: "2 of 4 cut",
++            // Mirrored across x = 0.00005, Point 1 (x -10) lands at 10.0001 and Point 4 (x 10) at -9.9999.
++            words: vec![close("At the mirrored copy, Hole 1 at Point 1", "Hole 1 at Point 4"),
++                close("At the mirrored copy, Hole 1 at Point 4", "Hole 1 at Point 1")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.mirror_with_mode(h, Plane3::Yz, 0.00005, true, false).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Circular Pattern", notice: "off the part", caption: "2 of 4 cut",
++            words: vec![off("At copy 2, Hole 1 at Point 1"), off("At copy 2, Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [0., -100., 0.], angle: 180., count: 2 }).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Linear Pattern", notice: "too close", caption: "2 of 4 cut",
++            words: vec![close("At copy 2, Hole 1 at Point 1", "Hole 1 at Point 1"), close("At copy 2, Hole 1 at Point 4", "Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 0.0001, count: 2 }).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Linear Pattern", notice: "where another cut", caption: "2 of 4 cut",
++            words: vec![lands("At copy 2, Hole 1 at Point 1", "Hole 1 at Point 1"), lands("At copy 2, Hole 1 at Point 4", "Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::Z, spacing: 30., count: 2 }).unwrap() } },
++        Case { kind: "Hole at a sketch's points in a Linear Pattern", notice: "off the part", caption: "2 of 4 cut",
++            words: vec![off("At copy 2, Hole 1 at Point 1"), off("At copy 2, Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 200., count: 2 }).unwrap() } },
++        // Points that coincide under a repeat: a step of 20 puts copy 2's Point 1 (x -10 + 20)
++        // on the seed's Point 4 (x 10).
++        Case { kind: "Hole at a sketch's points in a Linear Pattern, points coinciding", notice: "where another cut", caption: "3 of 4 cut",
++            words: vec![lands("At copy 2, Hole 1 at Point 1", "Hole 1 at Point 4")],
++            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 20., count: 2 }).unwrap() } },
++    ]
++}
++
++/// The table: 25 arrangements by three readings (the caption, Properties' words, the status
++/// notice), 75 cells, each against the sentences typed above. A Hole's own row has no cell where
++/// an entry lands in another's cut: two points at one place are drilled once.
++#[test]
++fn every_notice_about_an_entry_names_it_as_a_picks_words_do() {
++    let mut cells = 0;
++    let mut faults = vec![];
++    for case in cases() {
++        let mut s = State::default();
++        let row = (case.make)(&mut s);
++        let mut engine = MeshEngine::new();
++        while let Some(job) = s.next_job() {
++            for (id, result) in evaluate(&mut engine, job).bodies { s.accept_body(id, result); }
++        }
++        let at = format!("{}, {}", case.kind, case.notice);
++        let words = format!("{} holes cut. {}", case.caption.trim_end_matches(" cut"), case.words.join(". "));
++        let (caption, said) = s.copies_cut(row).unwrap_or_default();
++        cells += 3;
++        if caption != case.caption { faults.push(format!("{at}, the caption: {caption:?}, typed {:?}", case.caption)); }
++        if said != words { faults.push(format!("{at}, Properties: {said:?}, typed {words:?}")); }
++        let notice = s.change_notice(row).unwrap_or_default();
++        if !notice.starts_with(&words) { faults.push(format!("{at}, the status: {notice:?}, typed {words:?}")); }
++    }
++    assert_eq!(cells, 75, "the table's size");
++    assert!(faults.is_empty(), "{} of {cells} cells say otherwise:\n{}", faults.len(), faults.join("\n"));
++}
+diff --git a/app/src/tests/copy_words.rs b/app/src/tests/copy_words.rs
+index e1c6071c..60a17845 100644
+--- a/app/src/tests/copy_words.rs
++++ b/app/src/tests/copy_words.rs
+@@ -1,47 +1,60 @@
+-//! The words for an instance in a name are made in one place (decision N-367): the one match over
+-//! the closed list of kinds of repeat, `instance_words` in `crates/engine/src/pick_words.rs`.
+-//! Three reads in a row found a number in the words for a pick that is nowhere on the part, each
+-//! by a route that made its own words from an instance's number. This guard reads the sources:
+-//! outside tests, a string that puts a number after "copy", "row" or "column" (anywhere), or
+-//! after "point" in the engine (where instances are), is one of those listed below with its
+-//! reason, and a grid's slot is read into a row and a column (`grid_place`) only in the same
+-//! places. Each listed string must still be where the list says, so the list cannot rot.
++//! The words for an instance are made in one place (decisions N-367, and copysay1 for every
++//! sentence): the one match over the closed list of kinds of repeat, `RepeatKind::place` in
++//! `crates/engine/src/pick_words.rs`, and the forms made from it there (a pick's words, a
++//! sentence's subject, inside a sentence). Three reads in a row found a number in the words for a
++//! pick that is nowhere on the part, each by a route that made its own words from an instance's
++//! number. This guard is a tripwire, and no more (N-397): no reading of source text closes that
++//! class; the law is held by the tables, which compare whole sentences by kind. It reads the
++//! sources for the word, not for one spelling: outside tests, a string that could put a number
++//! after "copy", "row" or "column" (anywhere), or "point" or "hole" in the engine (where
++//! instances are), by a placeholder after it or as a fragment to be joined ([`guarded`]), is one
++//! of those listed below with its reason, and a grid's slot is read into a row and a column
++//! (`grid_place`) only in the listed places. Each listed string must still be where the list
++//! says, so the list cannot rot.
++//!
++//! What it does not see (review BP passed it with each): a word and a number joined in pieces
++//! (a constant "the copy" pushed onto a string and a number after it, `push_str` or `write!`),
++//! a constant or a helper that returns the word, an ordinal ("the {n}th copy"), a plural
++//! ("copies {n}"), a number in brackets or parentheses after the word ("copy ({n})"), and
++//! another noun for a copy ("instance", "item", "position", "entry").
+ use std::path::{Path, PathBuf};
+ 
+ /// Where a number is put after one of the guarded words, and why it may be.
+ const ALLOWED: &[(&str, &str, &str)] = &[
+-    // The one match.
+-    ("crates/engine/src/pick_words.rs", ", copy {} of {label}", "the words for an instance: a Linear Pattern's copy along its row, a Circular Pattern's turn"),
+-    ("crates/engine/src/pick_words.rs", ", the copy in row {}, column {} of {label}", "the words for an instance: a grid's row and column"),
+-    ("crates/engine/src/pick_words.rs", " at Point {slot}", "the words for an instance: a Hole's bore by its point's id"),
+-    ("crates/engine/src/pick_words.rs", ", the hole of {label} at Point {slot}", "the words for an instance: another feature's bore by its point's id"),
+-    // Known exceptions, the Hole's own sentences about its row (N-359, N-367): listed for the
+-    // next piece of work, `copysay1`, and not repaired here. They count entries, not picks.
+-    ("crates/engine/src/bindings.rs", "Hole copy {}", "copysay1: the Hole's own sentence, an entry of its row by its index"),
+-    ("crates/engine/src/bindings.rs", "point {position}", "copysay1: the Hole's own sentence, a sketch's point by its id plus one"),
+-    ("crates/engine/src/bindings.rs", "point {p} of copy {position}", "copysay1: the Hole's own sentence, a copy by its slot plus one"),
+-    ("crates/engine/src/bindings.rs", "copy {position}", "copysay1: the Hole's own sentence, a copy by its slot plus one"),
+-    ("crates/engine/src/finish.rs", "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.", "copysay1: the Hole's own sentence, an entry of an explicit row by its index"),
+-    ("crates/engine/src/hole_copies.rs", "the hole at point {} of its seed row", "copysay1: the Hole's own sentence, an entry of the seed row by its index"),
+-    ("crates/engine/src/hole_copies.rs", "the hole at point {point}", "copysay1: the Hole's own sentence, a left-out entry's point"),
+-    ("crates/engine/src/hole_copies.rs", " (sketch point {point})", "copysay1: the Hole's own sentence, a left-out entry's point"),
+-    ("app/src/patterns.rs", "Copy {}", "copysay1: the lead-in of the Hole row's notice, an entry by its slot"),
+-    ("app/src/patterns.rs", "The copy in row {}, column {},", "copysay1: the lead-in of the Hole row's notice, a grid's entry"),
++    // The one maker (copysay1): where an instance stands, in the form each sentence needs.
++    ("crates/engine/src/pick_words.rs", "Copy {n}", "an instance as a sentence's subject: a copy counted along its row or around its circle"),
++    ("crates/engine/src/pick_words.rs", "The copy in row {row}, column {column},", "an instance as a sentence's subject: a grid's row and column"),
++    ("crates/engine/src/pick_words.rs", "The hole at Point {p}", "an instance as a sentence's subject: a bore by its point's id"),
++    ("crates/engine/src/pick_words.rs", "copy {n}", "an instance inside a sentence"),
++    ("crates/engine/src/pick_words.rs", "the copy in row {row}, column {column}", "an instance inside a sentence"),
++    ("crates/engine/src/pick_words.rs", "the hole at Point {p}", "an instance inside a sentence"),
++    ("crates/engine/src/pick_words.rs", "copy {n} of {label}", "an instance with its repeat's name: in a pick's words and in a nested entry"),
++    ("crates/engine/src/pick_words.rs", "the copy in row {row}, column {column} of {label}", "an instance with its repeat's name"),
++    ("crates/engine/src/pick_words.rs", "the hole of {label} at Point {p}", "an instance with its repeat's name: another feature's bore by its point's id"),
++    ("crates/engine/src/pick_words.rs", " at Point {p}", "an instance in a pick's words: a Hole's bore by its point's id"),
+     // Not an instance's number.
++    ("app/src/file_commands.rs", "{saving} Could not write the recovery copy: {e}. {ending} now loses {lost}. \\\n                 {again} again to close without waiting", "an error's text after a colon (N-397: the colon joins again, and this is the one string it finds)"),
+     ("app/src/recovery.rs", "Could not inspect recovery copy {}. {e}", "a folder's path"),
++    ("crates/engine/src/bindings.rs", "Hole", "a Hole's label where no tag gives one"),
++    ("crates/engine/src/mesh_engine.rs", "The {} mm diameter hole {} could not be drilled in this body.", "a depth: \"through the body\" or \"6 mm deep\""),
+     ("crates/engine/src/part_reference/solve.rs", "Point {p} cannot stay on {edge} within its ends.", "a sketch's point by its id"),
+     ("crates/engine/src/sketch/solver.rs", "Point {id} needs finite coordinates.", "a sketch's point by its id"),
+     ("crates/engine/src/sketch/solver/comparison.rs", "Point {p} {x:?} versus reference {q} {y:?}", "a sketch's point by its id"),
+     ("crates/engine/src/sketch/geometry.rs", "Missing point {id}.", "a sketch's point by its id"),
+     ("crates/engine/src/sketch/solver.rs", "Missing point {id}.", "a sketch's point by its id"),
+     ("crates/engine/src/sketch/solver.rs", "Duplicate point {id}.", "a sketch's point by its id"),
++    ("crates/model/src/file/sketch.rs", "row", "the file's name for a Sketch Row"),
++    ("crates/model/src/document/delete_plan.rs", "row", "the noun of Delete's message (\"Deleted 1 row: …\")"),
++    ("crates/model/src/document/sketch/trim.rs", "row", "the noun of a Sketch Row's message"),
++    ("app/src/sketch_copies/panel.rs", "row", "the noun of a Sketch Row's message"),
++    ("app/src/dimensions/display.rs", "Row", "the mark of a Sketch Row's relation"),
+     ("app/src/finish/reach_table.rs", "no body drawn for row {on}", "a test table's message (a module of tests in a file of its own), a tree row"),
+     ("app/src/finish/reach_table.rs", "row {on} is not drawn as it is", "a test table's message, a tree row"),
+     ("app/src/finish/reach_table.rs", "no edge of row {on} at {at:?}", "a test table's message, a tree row"),
+ ];
+ 
+ /// Where a grid's slot may be read into a row and a column.
+-const GRID_PLACE: &[&str] = &["crates/engine/src/lib.rs", "crates/engine/src/pick_words.rs", "app/src/patterns.rs"];
++const GRID_PLACE: &[&str] = &["crates/engine/src/lib.rs", "crates/engine/src/pick_words.rs"];
+ 
+ /// Every string literal of `code` (comments already out), as written between its quotes, with
+ /// the number (from 1) of its line.
+@@ -122,12 +135,45 @@ fn product_code(root: &Path, file: &Path) -> Option<String> {
+     Some(text.into_iter().collect())
+ }
+ 
+-/// The guarded words that a literal puts a number after, if any.
++/// The words that name a copy or where it stands: everywhere "copy", "row" and "column"; in the
++/// engine, where instances are, "point" and "hole" too.
++fn words(path: &str) -> &'static [&'static str] {
++    if path.starts_with("crates/engine/src/") { &["copy", "row", "column", "point", "hole"] } else { &["copy", "row", "column"] }
++}
++
++/// Whether a literal could name a copy by a number (copysay1: it reads for the word, not for one
++/// spelling): it holds one of the guarded words, as a word and not as a placeholder's name, and
++/// either a placeholder follows it, past spaces and signs that join a number to a word ("#",
++/// "-", "№", ":") and a word that says one ("number", "no", "nr"): "copy {}", "copy #{}", "copy
++/// number {n}", "copy: {n}", "row {r}"; or the word ends a fragment to be joined: nothing but signs after it,
++/// and nothing before it ("copy", which `format!("{word} {number}")` completes) or a space or a
++/// joining sign after it ("copy ", "Hole copy #", which `+ &n.to_string()` completes).
+ fn guarded(path: &str, literal: &str) -> bool {
+-    let lower = literal.to_lowercase();
+-    let mut words = vec!["copy {", "row {", "column {"];
+-    if path.starts_with("crates/engine/src/") { words.push("point {"); }
+-    words.iter().any(|w| lower.contains(w))
++    let lower: Vec<char> = literal.to_lowercase().chars().collect();
++    let n = lower.len();
++    let joining = |c: char| c.is_whitespace() || matches!(c, '#' | '-' | ':' | '\u{2116}');
++    let skip = |mut k: usize| { while k < n && joining(lower[k]) { k += 1; } k };
++    let starts = |k: usize, w: &str| {
++        let w: Vec<char> = w.chars().collect();
++        k + w.len() <= n && lower[k..k + w.len()] == w[..] && lower.get(k + w.len()).is_none_or(|c| !c.is_alphanumeric())
++    };
++    words(path).iter().any(|word| {
++        let len = word.chars().count();
++        (0..n).any(|at| {
++            if !starts(at, word) || (at > 0 && lower[at - 1].is_alphanumeric()) { return false; }
++            // A placeholder's own name ("{copy}") is a value formatted, not the word.
++            if lower[..at].iter().rposition(|&c| c == '{') > lower[..at].iter().rposition(|&c| c == '}') { return false; }
++            let end = at + len;
++            let mut k = skip(end);
++            if let Some(said) = ["number", "no.", "no", "nr.", "nr"].iter().find(|w| starts(k, w.trim_end_matches('.'))) {
++                k = skip(k + said.len().min(n - k));
++            }
++            if k < n && lower[k] == '{' && lower.get(k + 1) != Some(&'{') { return true; }
++            let content = |c: &char| c.is_alphanumeric() || *c == '{';
++            let after = &lower[end..];
++            !after.iter().any(content) && (!lower[..at].iter().any(content) || (!after.is_empty() && after.iter().all(|&c| joining(c))))
++        })
++    })
+ }
+ 
+ fn check(root: &Path, files: &[PathBuf]) -> Vec<String> {
+@@ -140,7 +186,7 @@ fn check(root: &Path, files: &[PathBuf]) -> Vec<String> {
+             if !guarded(&path, &literal) { continue; }
+             match ALLOWED.iter().position(|(p, l, _)| *p == path && *l == literal) {
+                 Some(k) => seen[k] = true,
+-                None => faults.push(format!("{path}:{line} makes words from a number: \"{literal}\"; the words for an instance are made by `instance_words` alone (N-367)")),
++                None => faults.push(format!("{path}:{line} makes words from a number: \"{literal}\"; the words for an instance are made from `RepeatKind::place` alone (N-367, copysay1)")),
+             }
+         }
+         if !GRID_PLACE.contains(&path.as_str()) {
+@@ -172,4 +218,44 @@ fn the_guard_finds_a_number_after_copy_where_it_is_not_listed() {
+     assert!(guarded("app/src/x.rs", "copy {} of {}") && guarded("app/src/x.rs", "the copy in row {}, column {}"));
+     assert!(guarded("crates/engine/src/x.rs", "point {p}") && !guarded("app/src/x.rs", "Point {p}"));
+     assert!(!guarded("app/src/x.rs", "copy 2 of Linear Pattern 1") && !guarded("app/src/x.rs", "{copy}"));
++    // copysay1: the word, not the spelling.
++    for caught in ["copy #{}", "copy", "copy ", "Copy number {n}", "copy no. {}", "Hole copy #", "row - {}", "copy: {n}", "row: {n}", "the recovery copy: {e}"] {
++        assert!(guarded("app/src/x.rs", caught), "{caught}");
++    }
++    for passed in ["Sketch Row", "{} copy", "Could not write the recovery copy. {e}", "the copy of Mirror 1", "At the mirrored copy, {drill} lands"] {
++        assert!(!guarded("app/src/x.rs", passed), "{passed}");
++    }
++}
++
++/// Review BE's sixth read (N-380): three spellings that put a number after "copy" and that the
++/// first guard missed, each added to a copy of a real source file of each crate (the engine's
++/// `names.rs`, the model's `document.rs`, the app's `patterns.rs`): nine cases, each caught where
++/// it is, and the file as it stands caught nowhere (the control: the guard read it).
++#[test]
++fn the_guard_catches_the_nine_spellings_of_review_be_in_each_crate() {
++    const SPELLINGS: [(&str, &str); 3] = [
++        ("format!(\"copy #{}\", slot + 1)", "copy #{}"),
++        ("{ let word = \"copy\"; let number = (slot + 1).to_string(); format!(\"{word} {number}\") }", "copy"),
++        ("\"copy \".to_owned() + &slot.to_string()", "copy "),
++    ];
++    const FILES: [&str; 3] = ["crates/engine/src/names.rs", "crates/model/src/document.rs", "app/src/patterns.rs"];
++    let place = crate::tests::temp_place::TempPlace::new("copy-words-guard");
++    let mut caught = 0;
++    for file in FILES {
++        let source = std::fs::read_to_string(super::root().join(file)).unwrap();
++        let path = place.join(file);
++        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
++        let ours = |faults: Vec<String>| -> Vec<String> { faults.into_iter().filter(|f| f.starts_with(&format!("{file}:"))).collect() };
++        std::fs::write(&path, &source).unwrap();
++        assert_eq!(ours(check(&place, std::slice::from_ref(&path))), Vec::<String>::new(), "{file} as it stands");
++        for (expression, literal) in SPELLINGS {
++            std::fs::write(&path, format!("{source}\nfn review_be_probe(slot: u32) -> String {{ {expression} }}\n")).unwrap();
++            let line = source.lines().count() + 2;
++            let faults = ours(check(&place, std::slice::from_ref(&path)));
++            let want = format!("{file}:{line} makes words from a number: \"{literal}\"");
++            assert!(faults.iter().any(|f| f.starts_with(&want)), "{file}, {expression}: {faults:?}");
++            caught += 1;
++        }
++    }
++    assert_eq!(caught, 9);
+ }
+diff --git a/crates/engine/src/bindings.rs b/crates/engine/src/bindings.rs
+index 671be086..f7a9e226 100644
+--- a/crates/engine/src/bindings.rs
++++ b/crates/engine/src/bindings.rs
+@@ -771,6 +771,7 @@ impl Bindings {
+                 if let Some(ids) = self.sketch_hole_points.take() {
+                     if matches!(**solid, Solid::Holes { .. }) && tag.hole_instances.is_empty() {
+                         tag.hole_instances = ids.into_iter().map(|id| vec![(tag.item, id)]).collect();
++                        tag.instance_kinds = vec![(tag.item, crate::RepeatName { label: tag.label.clone(), kind: tag.repeat })];
+                     }
+                 }
+                 if let Some(legacy) = tag.legacy.take() {
+@@ -1610,15 +1611,22 @@ fn land(
+             .or_else(|| paths.get(i)?.last().map(|p| p.1))
+             .unwrap_or(i as u32)
+     };
+-    let labels: Vec<_> = (0..count)
+-        .map(|i| {
+-            if i == 0 {
+-                label.to_owned()
+-            } else {
+-                format!("Hole copy {}", i + 1)
+-            }
++    // Each entry as its notices name it (copysay1): from where it stands in each row it lies in,
++    // by the same match as a pick's words. An explicit array, which no feature owns, is a row of
++    // drills in the order given, counted as a pattern in one direction counts its copies; a
++    // repeat the document did not tag has no kind, and its copies are said without a number.
++    let kinds = tag.map_or(&[][..], |t| &t.instance_kinds[..]);
++    let untagged = |kind| crate::RepeatName { label: String::new(), kind };
++    let name_of = |item: u64| kinds.iter().find(|(id, _)| *id == item).map_or_else(|| untagged(crate::RepeatKind::Uncounted), |(_, n)| n.clone());
++    let names: Vec<crate::EntryName> = (0..count)
++        .map(|i| match paths.get(i) {
++            Some(path) => crate::EntryName::new(label, path.iter().map(|&(item, slot)| (name_of(item), slot))),
++            None if explicit => crate::EntryName::new(label, [(untagged(crate::RepeatKind::LinearRow), i as u32)]),
++            None if repeated => crate::EntryName::new(label, [(untagged(crate::RepeatKind::Uncounted), slot(i))]),
++            None => crate::EntryName::new(label, []),
+         })
+         .collect();
++    let labels: Vec<String> = names.iter().map(crate::EntryName::inside).collect();
+     let mut row = HoleRow {
+         stock,
+         mesh: &mesh,
+@@ -1634,12 +1642,8 @@ fn land(
+     let mut round_seeds = Vec::new();
+     let mut next_supports = Vec::new();
+     let prior_ends = std::mem::take(ends);
+-    let mut slot_start = 0;
+     for (i, (&at, hits)) in axes.iter().zip(&lines).enumerate() {
+         crate::mesh_engine::check_cancelled(stop)?;
+-        if slot(i) != slot(slot_start) {
+-            slot_start = i;
+-        }
+         let support = layout.supports.get(i).copied().unwrap_or(common);
+         let seed_reach = prior_ends
+             .get(i)
+@@ -1677,13 +1681,7 @@ fn land(
+             }
+         }
+         round_seeds.push(round_seed);
+-        let sketch_row = !repeated && layout.sketch_points;
+-        let position = slot(i) + 1;
+-        let location = match (sketch_row, layout.points.get(i).copied().flatten()) {
+-            (true, _) => format!("point {position}"),
+-            (false, Some(p)) => format!("point {p} of copy {position}"),
+-            _ => format!("copy {position}"),
+-        };
++        let location = labels[i].clone();
+         let candidate = Candidate {
+             index: i,
+             own_sketch_point: layout.sketch_points && original,
+@@ -1719,7 +1717,7 @@ fn land(
+                 measured,
+             }) => {
+                 if explicit && kind == crate::LeftOutKind::OffPart {
+-                    return Err(crate::finish::copy_misses(i));
++                    return Err(crate::finish::copy_misses(&names[i]));
+                 }
+                 next_supports.push(support);
+                 ends.push(seed_reach.unwrap_or_default());
+@@ -1739,7 +1737,7 @@ fn land(
+                         .copied()
+                         .filter(|(id, _)| *id != hole && *id != owner)
+                         .collect(),
+-                    seed_ordinal: i - slot_start + 1,
++                    name: names[i].clone(),
+                     hole,
+                     kind,
+                     proof,
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 3629a4fd..cb458f88 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -79,10 +79,10 @@ impl crate::Solid {
+     }
+ }
+ 
+-pub(crate) fn copy_misses(index: usize) -> BuildError {
++pub(crate) fn copy_misses(entry: &crate::EntryName) -> BuildError {
+     BuildError::new(format!(
+-        "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
+-        index + 1
++        "{} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
++        entry.subject()
+     ))
+ }
+ 
+diff --git a/crates/engine/src/hole_copies.rs b/crates/engine/src/hole_copies.rs
+index a4fbf4bb..6ce4c135 100644
+--- a/crates/engine/src/hole_copies.rs
++++ b/crates/engine/src/hole_copies.rs
+@@ -65,8 +65,8 @@ pub struct LeftOutCopy {
+     pub point: Option<u32>,
+     /// Positions of the seed's inner repeaters, from the Hole outward.
+     pub seed_positions: Vec<(u64, u32)>,
+-    /// One-based nominal drill within the moved seed row, including its omitted drills.
+-    pub(crate) seed_ordinal: usize,
++    /// The entry as its notices name it (copysay1): `name.subject()` leads its sentence.
++    pub name: crate::EntryName,
+     /// The Hole whose drill this is.
+     pub hole: u64,
+     /// What the entry does, in words that follow "The copy ... ": "lands in ... and removes nothing".
+@@ -82,15 +82,9 @@ pub struct LeftOutCopy {
+ }
+ 
+ impl LeftOutCopy {
+-    pub fn point_description(&self) -> Option<String> {
+-        if self.seed_positions.is_empty() {
+-            return self.point.map(|point| format!("the hole at point {point}"));
+-        }
+-        let mut drill = format!("the hole at point {} of its seed row", self.seed_ordinal);
+-        if let Some(point) = self.point {
+-            drill.push_str(&format!(" (sketch point {point})"));
+-        }
+-        Some(drill)
++    /// The entry's sentence: its name, then what it does ("Copy 2 lands off the part …").
++    pub fn sentence(&self) -> String {
++        format!("{} {}", self.name.subject(), self.reason)
+     }
+ 
+     pub fn coincides_with(&self, earlier: &str) -> String {
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index 39b22202..8ae95c81 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -28,7 +28,7 @@ pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
+ pub use exact::step::{read_back_differs, StepError, StepFile, StepOmission};
+ mod names;
+ mod pick_words;
+-pub use pick_words::{FaceWords, RepeatKind, RepeatName};
++pub use pick_words::{EntryName, FaceWords, Place, RepeatKind, RepeatName};
+ 
+ /// The slots a row of a grid pattern's copies holds: a copy's slot is its row times this plus
+ /// its column, so that its name keeps its place when either count changes. Only
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 25dc72ca..1ab7a00b 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1015,6 +1015,7 @@ mod tests {
+         let row = crate::Repeat {
+             operation: crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear([30., 0., 0.]), count: 2 },
+             position: [0.; 3], rotation: [0.; 3], whole_body: false, seed: Some(6),
++            name: crate::RepeatName { label: "Linear Pattern 1".into(), kind: crate::RepeatKind::LinearRow },
+         }.solid_for(hole.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7)).unwrap();
+         for mut engine in [MeshEngine::for_command(), MeshEngine::new()] {
+             engine.first_allowance = Duration::ZERO;
+diff --git a/crates/engine/src/names.rs b/crates/engine/src/names.rs
+index 73ade9e9..1891ac01 100644
+--- a/crates/engine/src/names.rs
++++ b/crates/engine/src/names.rs
+@@ -289,6 +289,9 @@ pub struct NodeTag {
+     // Linear parts of the rigid transforms that made a hole pattern's entries.
+     copy_axes: Vec<[[u64; 3]; 3]>,
+     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
++    /// The name and kind of each row an entry of `hole_instances` lies in (the Hole's own, for
++    /// its sketch's points, and each repeat's), by which its notices name it (copysay1).
++    pub(crate) instance_kinds: Vec<(u64, crate::RepeatName)>,
+     pub(crate) repeat_tool: bool,
+     /// What kind of repeat the row is (N-367), from the document's one maker
+     /// (`solid_model::Kind::repeat_kind`); a tag the document did not make is
+@@ -373,6 +376,7 @@ impl NodeTag {
+             prior_hole: None,
+             copy_axes: vec![],
+             hole_instances: vec![],
++            instance_kinds: vec![],
+             repeat_tool: false,
+             repeat: crate::RepeatKind::Uncounted,
+         }
+diff --git a/crates/engine/src/pick_words.rs b/crates/engine/src/pick_words.rs
+index 12d1038c..ac69df48 100644
+--- a/crates/engine/src/pick_words.rs
++++ b/crates/engine/src/pick_words.rs
+@@ -1,36 +1,210 @@
+ //! One vocabulary for a pick on a built body and for its document reference.
+ use crate::{PartDetails, PickName, SurfaceName};
+ 
+-/// What kind of repeat an instance in a name belongs to (N-367): one closed list. The document
+-/// makes it from a feature's kind in one place (`solid_model::Kind::repeat_kind`, a match with no
+-/// default arm, so a new kind of feature does not compile until it says what it is); the
+-/// committed recipe's tags, a preview's tag and the words all read that one value. The words for
+-/// an instance are one match over this list ([`instance_words`]).
++/// Writes the closed list of kinds once: the enum and [`RepeatKind::ALL`] are made from the same
++/// list, so a kind added to one is in the other (copysay1: the list is closed by the compiler).
++macro_rules! repeat_kinds {
++    ($(#[$meta:meta])* pub enum $name:ident { $($(#[$doc:meta])* $kind:ident,)* }) => {
++        $(#[$meta])*
++        pub enum $name { $($(#[$doc])* $kind,)* }
++        impl $name {
++            /// Every kind, for tables that must meet each one: made from the enum's own list.
++            pub const ALL: [$name; [$(stringify!($kind)),*].len()] = [$($name::$kind),*];
++        }
++    };
++}
++
++repeat_kinds! {
++    /// What kind of repeat an instance in a name belongs to (N-367): one closed list. The document
++    /// makes it from a feature's kind in one place (`solid_model::Kind::repeat_kind`, a match with no
++    /// default arm, so a new kind of feature does not compile until it says what it is); the
++    /// committed recipe's tags, a preview's tag and the words all read that one value. Where an
++    /// instance stands is one match over this list ([`RepeatKind::place`]); every sentence's words
++    /// for it are made from that ([`Place`]).
++    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
++    pub enum RepeatKind {
++        /// A feature that makes no copies, or a tag the document did not make (an engine test's, a
++        /// sub-build's). No arm proves a number for it: a copy of it is said without one.
++        Uncounted,
++        /// A Mirror: one copy.
++        Mirror,
++        /// A Linear Pattern in one direction.
++        LinearRow,
++        /// A Linear Pattern in two directions.
++        LinearGrid,
++        /// A Circular Pattern.
++        Circular,
++        /// A Hole at the points of a sketch: an instance is the id of the point the bore is at.
++        SketchPoints,
++    }
++}
++
++/// Where an instance stands in its repeat, as a person counts it (N-367, copysay1): made by the
++/// one match ([`RepeatKind::place`]) and nowhere else. The law: a number here is one the window
++/// shows under the same name, or one a person would count on the part.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+-pub enum RepeatKind {
+-    /// A feature that makes no copies, or a tag the document did not make (an engine test's, a
+-    /// sub-build's). No arm proves a number for it: a copy of it is said without one.
++pub enum Place {
++    /// A repeat's original position: the seed itself.
++    Seed,
++    /// A copy counted along its row or around its circle, the original counting as 1: the
++    /// panel's "Copy 3".
++    Counted(u32),
++    /// A copy of a pattern in two directions, by the panel's row and column.
++    Grid { row: u32, column: u32 },
++    /// A Mirror's one copy.
++    Mirrored,
++    /// A bore at a sketch's point, by the point's id: Edit Sketch's "Point 4".
++    Point(u32),
++    /// A copy no arm proves a number for.
+     Uncounted,
+-    /// A Mirror: one copy.
+-    Mirror,
+-    /// A Linear Pattern in one direction.
+-    LinearRow,
+-    /// A Linear Pattern in two directions.
+-    LinearGrid,
+-    /// A Circular Pattern.
+-    Circular,
+-    /// A Hole at the points of a sketch: an instance is the id of the point the bore is at.
+-    SketchPoints,
+ }
+ 
+ impl RepeatKind {
+-    /// Every kind, for tables that must meet each one.
+-    pub const ALL: [RepeatKind; 6] = [RepeatKind::Uncounted, RepeatKind::Mirror, RepeatKind::LinearRow,
+-        RepeatKind::LinearGrid, RepeatKind::Circular, RepeatKind::SketchPoints];
++    /// Where the instance at `slot` (as a name keeps it: a pattern's slot, a Mirror's 1, a sketch's
++    /// point id) stands: the one match, with no default arm.
++    pub fn place(self, slot: u32) -> Place {
++        let (row, column) = crate::grid_place(slot);
++        match self {
++            // A sketch's point ids start at 1: a bore is always at a point.
++            RepeatKind::SketchPoints => Place::Point(slot),
++            // Slot 0 of every repeat is its original (a Mirror kept whole holds it at 0).
++            _ if slot == 0 => Place::Seed,
++            // No arm proves a number for this repeat: said without one (rule 3 of N-367).
++            RepeatKind::Uncounted => Place::Uncounted,
++            // A Mirror makes one copy (N-294): no number.
++            RepeatKind::Mirror => Place::Mirrored,
++            // A Linear Pattern in one direction: the copy's place along its row, the original
++            // counting as copy 1, which is what a person counts along the row and what the
++            // pattern's panel calls it ("Copy 3"); a row holds at most 200.
++            RepeatKind::LinearRow if row == 0 => Place::Counted(column + 1),
++            // A Linear Pattern's copy past its first row, in a pattern of two directions or of one
++            // that has since lost its second (the copy is then gone, N-359): its row and column, in
++            // the panel's words ("The copy in row 2, column 2"), never the slot.
++            RepeatKind::LinearRow | RepeatKind::LinearGrid => Place::Grid { row: row + 1, column: column + 1 },
++            // A Circular Pattern: the copy's turn from the original, counting the original as copy
++            // 1, as the panel names a copy ("Copy 3"); a count is 2 to 200, so a slot past that is
++            // none a person can count, and is said without a number.
++            RepeatKind::Circular if slot < crate::GRID_STRIDE => Place::Counted(slot + 1),
++            RepeatKind::Circular => Place::Uncounted,
++        }
++    }
+ }
+ 
+-/// A repeat as its copies are named: its name and its kind.
++impl Place {
++    /// The instance as a sentence's subject: "Copy 2", "The copy in row 2, column 1," (the
++    /// panel's words, a comma closing the place before the verb), "The mirrored copy", "The hole
++    /// at Point 4" (the Hole's own notice), "The seed position", "A copy".
++    pub fn subject(self) -> String {
++        match self {
++            Place::Seed => "The seed position".into(),
++            Place::Counted(n) => format!("Copy {n}"),
++            Place::Grid { row, column } => format!("The copy in row {row}, column {column},"),
++            Place::Mirrored => "The mirrored copy".into(),
++            Place::Point(p) => format!("The hole at Point {p}"),
++            Place::Uncounted => "A copy".into(),
++        }
++    }
++
++    /// The instance inside a sentence: "copy 2", "the copy in row 2, column 1", "the mirrored
++    /// copy", "the hole at Point 4"; the original by the name of the seed it is (`seed`), and a
++    /// copy with no number as "a copy of" the seed.
++    pub fn inside(self, seed: &str) -> String {
++        match self {
++            Place::Seed => seed.into(),
++            Place::Counted(n) => format!("copy {n}"),
++            Place::Grid { row, column } => format!("the copy in row {row}, column {column}"),
++            Place::Mirrored => "the mirrored copy".into(),
++            Place::Point(p) => format!("the hole at Point {p}"),
++            Place::Uncounted => format!("a copy of {seed}"),
++        }
++    }
++
++    /// The instance with the name of the repeat it is in (`label`): "copy 3 of Circular Pattern
++    /// 1", "the copy in row 2, column 2 of Linear Pattern 1", "the copy of Mirror 1", "a copy of
++    /// Extrude 3", "the hole of Hole 1 at Point 4"; the original by that name alone.
++    fn of(self, label: &str) -> String {
++        match self {
++            Place::Seed => label.into(),
++            Place::Uncounted => format!("a copy of {label}"),
++            Place::Mirrored => format!("the copy of {label}"),
++            Place::Counted(n) => format!("copy {n} of {label}"),
++            Place::Grid { row, column } => format!("the copy in row {row}, column {column} of {label}"),
++            Place::Point(p) => format!("the hole of {label} at Point {p}"),
++        }
++    }
++
++    /// The instance within a pick's words, after its owner's name: ", " and [`Place::of`], or
++    /// " at Point 4" for a bore of the owner's own Hole (`own`), which stays the bore's when
++    /// another point is deleted or added, as the name does. The original is the owner's name alone.
++    fn in_pick(self, label: &str, own: bool) -> String {
++        match self {
++            Place::Seed => String::new(),
++            Place::Point(p) if own => format!(" at Point {p}"),
++            _ => format!(", {}", self.of(label)),
++        }
++    }
++}
++
++/// An entry of a Hole's row as its notices name it (copysay1): the seed it is a drill of, and
++/// where it stands in each row it lies in, with that row's name, from the Hole outward (its
++/// sketch's point first where it has one, then each repeat, the row whose notice it is last).
++/// Made from the same match as a pick's words ([`RepeatKind::place`]).
+ #[derive(Clone, Debug, PartialEq)]
++pub struct EntryName {
++    seed: String,
++    places: Vec<(Place, String)>,
++}
++
++impl EntryName {
++    /// `seed` is the Hole's name; `steps` are each row's name and the entry's slot in it, from
++    /// the Hole outward.
++    pub fn new(seed: &str, steps: impl IntoIterator<Item = (RepeatName, u32)>) -> Self {
++        Self { seed: seed.into(), places: steps.into_iter().map(|(row, slot)| (row.kind.place(slot), row.label)).collect() }
++    }
++
++    /// The bore inside the row's own copy, as a pick's words name it: the seed's name, at its
++    /// point where it has one, then each inner repeat's copy by that repeat's name ("Hole 1 at
++    /// Point 4 in copy 2 of Linear Pattern 1"); the original of an inner repeat adds nothing.
++    fn bore(&self, inner: &[(Place, String)]) -> String {
++        let mut text = self.seed.clone();
++        for (place, label) in inner {
++            match place {
++                Place::Point(_) => text.push_str(&place.in_pick(label, true)),
++                Place::Seed => {}
++                _ => { text.push_str(" in "); text.push_str(&place.of(label)); }
++            }
++        }
++        text
++    }
++
++    /// The entry as the subject of its row's notice: the copy alone where the row is one repeat of
++    /// one drill ("Copy 2", "The mirrored copy"), the bore alone where it is a Hole's own row
++    /// ("The hole at Point 5") or stands at the row's original, else the row's copy first and then
++    /// the bore in it ("At the copy in row 1, column 2, Hole 1 at Point 4").
++    pub fn subject(&self) -> String {
++        match self.places.as_slice() {
++            [] => self.seed.clone(),
++            [(one, _)] => one.subject(),
++            [inner @ .., (Place::Seed, _)] => self.bore(inner),
++            [inner @ .., (outer, _)] => format!("At {}, {}", outer.inside(&self.seed), self.bore(inner)),
++        }
++    }
++
++    /// The entry inside a sentence, where it is the other one a notice names: "Hole 1", "copy 2",
++    /// "the copy in row 2, column 1", "the hole at Point 4", "Hole 1 at Point 4 in the copy in row
++    /// 2, column 1", and the seed's own bore by its pick's words, "Hole 1 at Point 4".
++    pub fn inside(&self) -> String {
++        match self.places.as_slice() {
++            [] => self.seed.clone(),
++            [(one, _)] => one.inside(&self.seed),
++            [inner @ .., (Place::Seed, _)] => self.bore(inner),
++            [inner @ .., (outer, _)] => format!("{} in {}", self.bore(inner), outer.inside(&self.seed)),
++        }
++    }
++}
++
++/// A repeat as its copies are named: its name and its kind.
++#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+ pub struct RepeatName {
+     pub label: String,
+     pub kind: RepeatKind,
+@@ -146,38 +320,12 @@ pub(crate) fn copy_label(
+     text
+ }
+ 
+-/// The words for one instance (N-367): the one match over the closed list, with no default arm.
+-/// The law: a number in these words is one the window shows under the same name, or one a person
+-/// would count on the part. `own`: the instance is of the feature whose face it is (a Hole's bore
++/// The words for one instance in a pick's words (N-367): where it stands, by the one match
++/// ([`RepeatKind::place`]). `own`: the instance is of the feature whose face it is (a Hole's bore
+ /// at one of its own points). A slot of 0 never comes here: it is a pattern's original, left out
+ /// with the name's plain words, and a sketch's point ids start at 1.
+ fn instance_words(kind: RepeatKind, slot: u32, label: &str, own: bool) -> String {
+-    let (row, column) = crate::grid_place(slot);
+-    match kind {
+-        // No arm proves a number for this repeat: said without one (rule 3 of N-367).
+-        RepeatKind::Uncounted => format!(", a copy of {label}"),
+-        // A Mirror makes one copy (N-294): "the copy of Mirror 1", no number.
+-        RepeatKind::Mirror => format!(", the copy of {label}"),
+-        // A Linear Pattern in one direction: the copy's place along its row, the original
+-        // counting as copy 1, which is what a person counts along the row and what the
+-        // pattern's panel calls it ("Copy 3"); a row holds at most 200.
+-        RepeatKind::LinearRow if row == 0 => format!(", copy {} of {label}", column + 1),
+-        // A Linear Pattern's copy past its first row, in a pattern of two directions or of one
+-        // that has since lost its second (the copy is then gone, N-359): its row and column, in
+-        // the panel's words ("The copy in row 2, column 2"), never the slot.
+-        RepeatKind::LinearRow | RepeatKind::LinearGrid => format!(", the copy in row {}, column {} of {label}", row + 1, column + 1),
+-        // A Circular Pattern: the copy's turn from the original, counting the original as copy
+-        // 1, as the panel names a copy ("Copy 3"); a count is 2 to 200, so a slot past that is
+-        // none a person can count, and is said without a number.
+-        RepeatKind::Circular if slot < crate::GRID_STRIDE => format!(", copy {} of {label}", slot + 1),
+-        RepeatKind::Circular => format!(", a copy of {label}"),
+-        // A Hole at a sketch's points: the slot is the point's id, the number the window shows
+-        // for that point: Edit Sketch's "Selected Point 4" and "Point on: Point 4, …", and the
+-        // Hole's own notice, "The hole at Point 4 lands off the part". It stays the bore's when
+-        // another point is deleted or added, as the name does.
+-        RepeatKind::SketchPoints if own => format!(" at Point {slot}"),
+-        RepeatKind::SketchPoints => format!(", the hole of {label} at Point {slot}"),
+-    }
++    kind.place(slot).in_pick(label, own)
+ }
+ 
+ impl PartDetails<'_> {
+diff --git a/crates/engine/src/repeat.rs b/crates/engine/src/repeat.rs
+index 93a304ac..e2568b92 100644
+--- a/crates/engine/src/repeat.rs
++++ b/crates/engine/src/repeat.rs
+@@ -146,6 +146,9 @@ pub struct Repeat {
+     /// a feature repeat. Handed for every feature repeat, `None` for a whole body. A placed
+     /// input is repeated only when what lies under the placement is this row's (seedoff).
+     pub seed: Option<u64>,
++    /// This repeat's name and how it names its copies (N-367), the kind from the document's one
++    /// maker (`solid_model::Kind::repeat_kind`): a Hole's notices name an entry by it (copysay1).
++    pub name: crate::RepeatName,
+ }
+ 
+ impl Repeat {
+@@ -253,6 +256,7 @@ impl Repeat {
+                         RepeatOperation::Mirror { keep, .. } | RepeatOperation::Across { keep, .. } => (u32::from(!keep)..2, None),
+                         _ => return None,
+                     };
++                    if !tag.instance_kinds.iter().any(|(id, _)| *id == item) { tag.instance_kinds.push((item, self.name.clone())); }
+                     let previous = std::mem::take(&mut tag.hole_instances);
+                     let previous = if previous.is_empty() { vec![vec![]] } else { previous };
+                     for i in indices {
+diff --git a/crates/model/src/document.rs b/crates/model/src/document.rs
+index c1a0612d..32a78c3d 100644
+--- a/crates/model/src/document.rs
++++ b/crates/model/src/document.rs
+@@ -936,14 +936,14 @@ impl Document {
+                             input.place(source)
+                         } else if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
+                             self.on_reference_plane(link.plane, Some(item.id),
+-                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id), self.feature_seed(input.id)), sources)?
++                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id), self.feature_seed(input.id), &item.name), sources)?
+                         } else {
+                             {
+                             // The engine repeats a placed input only under its seed's tag, so a
+                             // repeat about a picked line (the one whose input is placed) is always
+                             // built in a tagged recipe: a pick name makes the recipe tagged.
+                             assert!(tagged || name.is_none(), "{} has a pick but its recipe has no tags", item.name);
+-                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id), self.feature_seed(input.id))?
++                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id), self.feature_seed(input.id), &item.name)?
+                         }
+                         };
+                         let solid = if tagged {solid.tagged(tag_for())} else {solid};
+diff --git a/crates/model/src/document/patterns.rs b/crates/model/src/document/patterns.rs
+index 4ccca660..9b56b58b 100644
+--- a/crates/model/src/document/patterns.rs
++++ b/crates/model/src/document/patterns.rs
+@@ -273,7 +273,8 @@ impl Kind {
+     /// Evaluate a pattern or mirror in its own frame, including its input placement. `seed` is
+     /// the chain's seed below `input` (`Document::feature_seed`); a feature repeat names it to
+     /// the engine, which repeats that row's feature or nothing (seedoff).
+-    pub fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>, seed: ItemId) -> Option<Solid> {
++    /// `label` is the repeat's own name, by which a Hole's notices name a copy (copysay1).
++    pub fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>, seed: ItemId, label: &str) -> Option<Solid> {
+         let whole_body = self.whole_body()?;
+         if !whole_body && input.suppressed { return Some(input.place(source)); }
+         let operation = match *self {
+@@ -300,7 +301,8 @@ impl Kind {
+             Self::Mirror { plane, offset, keep, .. } => RepeatOperation::Mirror { plane, offset, keep },
+             _ => return None,
+         };
+-        let repeat = Repeat { operation, position: input.position, rotation: input.rotation, whole_body, seed: (!whole_body).then_some(seed) };
++        let repeat = Repeat { operation, position: input.position, rotation: input.rotation, whole_body, seed: (!whole_body).then_some(seed),
++            name: solid_engine::RepeatName { label: label.into(), kind: self.repeat_kind() } };
+         let repeated = (whole_body || input.kind.repeatable()).then(|| repeat.solid_for(source, owner)).flatten();
+         Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
+             "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
+diff --git a/crates/model/src/document/planes.rs b/crates/model/src/document/planes.rs
+index 34d0c68a..aa4b2188 100644
+--- a/crates/model/src/document/planes.rs
++++ b/crates/model/src/document/planes.rs
+@@ -300,7 +300,7 @@ impl Document {
+         let whole = self.default_whole_repeat(body);
+         // The kind `mirror_on_plane` commits, read through the one maker (N-367).
+         tag.repeat = Kind::Mirror { source: body, whole_body: whole, plane: Plane3::Yz, offset: 0., keep: true }.repeat_kind();
+-        let usage = Self::mirror_plane_use(&input, whole, solid, 0., true, Some(tag.item), self.feature_seed(body));
++        let usage = Self::mirror_plane_use(&input, whole, solid, 0., true, Some(tag.item), self.feature_seed(body), &tag.label);
+         Some(self.on_reference_plane(plane, None, usage, &mut sources)?.tagged(tag))
+     }
+ 
+@@ -335,6 +335,7 @@ impl Document {
+         keep: bool,
+         owner: Option<u64>,
+         seed: ItemId,
++        label: &str,
+     ) -> SketchPlaneUse {
+         let repeat = Repeat {
+             operation: RepeatOperation::Mirror {
+@@ -346,6 +347,9 @@ impl Document {
+             rotation: input.rotation,
+             whole_body,
+             seed: (!whole_body).then_some(seed),
++            // The kind `mirror_on_plane` commits, read through the one maker (N-367).
++            name: solid_engine::RepeatName { label: label.into(),
++                kind: Kind::Mirror { source: seed, whole_body, plane: Plane3::Yz, offset, keep }.repeat_kind() },
+         };
+         SketchPlaneUse::Mirror {
+             source: Box::new(source),

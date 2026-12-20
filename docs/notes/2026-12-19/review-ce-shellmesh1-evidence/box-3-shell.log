@@ -1,0 +1,40 @@
+[makepad-remote] pid=95592 app=solid socket=/tmp/makepad-501/makepad-remote-95592.sock
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.2
+  names.entities: calls=1 cpu_ms=0.3 items=0
+  read.entities: calls=1 cpu_ms=0.5 items=0
+  step.other: calls=1 cpu_ms=3.2 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.3 items=6
+  read.display: calls=1 cpu_ms=0.4 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.3 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Shell 1
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=3.2 items=0
+  names.input: calls=1 cpu_ms=0.0 items=0
+  query.volume: calls=1 cpu_ms=0.5 items=9
+  query.volume_area: calls=1 cpu_ms=1.0 items=0
+  query.volume_centre: calls=2 cpu_ms=0.8 items=15
+  read.entities: calls=1 cpu_ms=0.6 items=0
+  step.other: calls=1 cpu_ms=36.7 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.1 items=0
+  query.volume_centre: calls=1 cpu_ms=0.6 items=9
+  read.display: calls=1 cpu_ms=0.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.5 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.4
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=4848.000 triangles=24 time_ms=187.402 process_cpu_ms=60.6
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

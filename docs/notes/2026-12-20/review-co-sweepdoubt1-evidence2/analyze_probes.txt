@@ -1,0 +1,157 @@
+=== ITEM 1 SUMMARY (new route) ===
+F1_6deg_R100_round_0.1           | trial miss=miss=(0.533,0.066,0.345) | main miss=miss=(0.247,0.066,0.345)
+   main : (5.234735763,0.115291379,0.000000000) V[val=822.814245058 err=0.636584536 step=10 shown=820.000000] A[val=486.166195029 err=0.421362952 step=1 shown=486.000000] C[val=(5.235024902,0.109774289,0.000000000) err=0.028157266 step=0.1 shown=(5.200000,0.100000,0.000000)] sz=(10.980000,10.500000,10.000000) szerr=(0.002040430,0.041425649,0.011095072) read=(Some(820.0),Some(486.0),[Some(5.2), Some(0.1), Some(0.0)])
+   trial: (5.234469735,0.120367505,0.000000000) V[val=822.586917670 err=0.175189525 step=1 shown=823.000000] A[val=486.145171804 err=0.427324791 step=1 shown=486.000000] C[val=(5.234855205,0.113012298,0.000000000) err=0.015994445 step=0.1 shown=(5.200000,0.100000,0.000000)] sz=(10.980000,10.500000,10.000000) szerr=(0.002213195,0.041568056,0.011266250) read=(Some(823.0),Some(486.0),[Some(5.2), Some(0.1), Some(0.0)])
+F2_5deg_R30_round_0.5            | trial miss=miss=(0.362,0.201,0.301) | main miss=miss=(1.623,0.201,0.991)
+   main : (1.328686045,-0.431913656,0.000000000) V[val=462.802522779 err=0.040708228 step=0.1 shown=462.800000] A[val=476.846201686 err=0.312866212 step=1 shown=477.000000] C[val=(1.328843378,-0.435517191,0.000000000) err=0.003786412 step=0.01 shown=(1.330000,-0.440000,0.000000)] sz=(3.270000,15.100000,15.000000) szerr=(0.001919704,0.032063122,0.015315786) read=(Some(462.8),Some(477.0),[Some(1.33), Some(-0.44), Some(0.0)])
+   trial: (1.328686045,-0.431913656,0.000000000) V[val=462.802522779 err=0.274987070 step=1 shown=463.000000] A[val=476.846201686 err=0.312866212 step=1 shown=477.000000] C[val=(1.328843378,-0.435517191,0.000000000) err=0.025577494 step=0.1 shown=(1.300000,-0.400000,0.000000)] sz=(3.270000,15.100000,15.000000) szerr=(0.001919704,0.032063122,0.015315786) read=(Some(463.0),Some(477.0),[Some(1.3), Some(-0.4), Some(0.0)])
+F2_6deg_R5_round_0.5             | trial miss=miss=(0.021,0.298,0.344) | main miss=miss=(1.320,0.298,0.435)
+   main : (0.265672287,-0.069329215,-0.000000000) V[val=2.571529163 err=0.000240793 step=0.001 shown=2.571529] A[val=13.931779361 err=0.009658645 step=0.1 shown=13.900000] C[val=(0.265715319,-0.070150322,-0.000000000) err=0.000676012 step=0.01 shown=(0.270000,-0.070000,-0.000000)] sz=(0.653303,2.500000,2.500000) szerr=(0.000449619,0.006647770,0.002615328) read=(Some(2.5715291625651444),Some(13.9),[Some(0.27), Some(-0.07), Some(-0.0)])
+   trial: (0.265672287,-0.069329215,-0.000000000) V[val=2.571529163 err=0.002200204 step=0.01 shown=2.570000] A[val=13.931779361 err=0.009658645 step=0.1 shown=13.900000] C[val=(0.265715319,-0.070150322,-0.000000000) err=0.006176930 step=0.1 shown=(0.300000,-0.100000,-0.000000)] sz=(0.653303,2.500000,2.500000) szerr=(0.000449619,0.006647770,0.002615328) read=(Some(2.57),Some(13.9),[Some(0.30000000000000004), Some(-0.1), Some(-0.0)])
+F2_3deg_R200_round_0.5           | trial miss=miss=(0.533,0.217,0.317) | main miss=miss=(1.330,0.217,0.322)
+   main : (5.316694214,-3.036360600,0.000000000) V[val=82257.262418008 err=2.939877813 step=10 shown=82260.000000] A[val=18998.308548331 err=4.739628010 step=10 shown=19000.000000] C[val=(5.316926683,-3.045238207,0.000000000) err=0.010162332 step=0.1 shown=(5.300000,-3.000000,0.000000)] sz=(13.080000,100.000000,100.000000) szerr=(0.003023830,0.082112174,0.040970632) read=(Some(82260.0),Some(19000.0),[Some(5.300000000000001), Some(-3.0), Some(0.0)])
+   trial: (5.316694214,-3.036360600,0.000000000) V[val=82257.262418008 err=17.608713505 step=100 shown=82300.000000] A[val=18998.308548331 err=4.739628010 step=10 shown=19000.000000] C[val=(5.316926683,-3.045238207,0.000000000) err=0.060868380 step=1 shown=(5.000000,-3.000000,0.000000)] sz=(13.080000,100.000000,100.000000) szerr=(0.003023830,0.082112174,0.040970632) read=(Some(82300.0),Some(19000.0),[Some(5.0), Some(-3.0), Some(0.0)])
+F2_4deg_R100_round_0.3           | trial miss=miss=(0.520,0.169,0.192) | main miss=miss=(1.198,0.169,0.192)
+   main : (3.509021255,-0.485221431,0.000000000) V[val=4935.926289426 err=0.413078981 step=1 shown=4936.000000] A[val=2071.888688033 err=1.399767117 step=10 shown=2070.000000] C[val=(3.509268298,-0.492295815,0.000000000) err=0.007251128 step=0.1 shown=(3.500000,-0.500000,0.000000)] sz=(8.020000,30.000000,30.000000) szerr=(0.002900457,0.063476753,0.030541823) read=(Some(4936.0),Some(2070.0),[Some(3.5), Some(-0.5), Some(0.0)])
+   trial: (3.509021255,-0.485221431,0.000000000) V[val=4935.926289426 err=1.726868177 step=10 shown=4940.000000] A[val=2071.888688033 err=1.399767117 step=10 shown=2070.000000] C[val=(3.509268298,-0.492295815,0.000000000) err=0.030313192 step=0.1 shown=(3.500000,-0.500000,0.000000)] sz=(8.020000,30.000000,30.000000) szerr=(0.002900457,0.063476753,0.030541823) read=(Some(4940.0),Some(2070.0),[Some(3.5), Some(-0.5), Some(0.0)])
+F2_5deg_R15_round_0.3            | trial miss=miss=(0.187,0.141,0.422) | main miss=miss=(1.130,0.141,0.476)
+   main : (0.657809968,-0.066325291,0.000000000) V[val=20.826117427 err=0.001933317 step=0.01 shown=20.830000] A[val=50.321195616 err=0.036174928 step=0.1 shown=50.300000] C[val=(0.657879722,-0.067922907,0.000000000) err=0.001220291 step=0.01 shown=(0.660000,-0.070000,0.000000)] sz=(1.500000,4.500000,4.500000) szerr=(0.000649089,0.012468555,0.004724406) read=(Some(20.830000000000002),Some(50.300000000000004),[Some(0.66), Some(-0.07), Some(0.0)])
+   trial: (0.657809968,-0.066325291,0.000000000) V[val=20.826117427 err=0.011384465 step=0.1 shown=20.800000] A[val=50.321195616 err=0.036174928 step=0.1 shown=50.300000] C[val=(0.657879722,-0.067922907,0.000000000) err=0.007185762 step=0.1 shown=(0.700000,-0.100000,0.000000)] sz=(1.500000,4.500000,4.500000) szerr=(0.000649089,0.012468555,0.004724406) read=(Some(20.8),Some(50.300000000000004),[Some(0.7000000000000001), Some(-0.1), Some(0.0)])
+F2_9deg_R15_square_0.5           | trial miss=miss=(0.464,0.186,0.504) | main miss=miss=(0.464,1.142,0.504)
+   main : (1.200479021,-0.253532219,0.000000000) V[val=132.706403274 err=0.217370764 step=1 shown=133.000000] A[val=183.258545622 err=0.046569737 step=0.1 shown=183.300000] C[val=(1.200479021,-0.253532219,0.000000000) err=0.036361754 step=0.1 shown=(1.200000,-0.300000,0.000000)] sz=(2.930000,7.600000,7.500000) szerr=(0.003305247,0.028844255,0.000000000) read=(Some(133.0),Some(183.3),[Some(1.2000000000000002), Some(-0.30000000000000004), Some(0.0)])
+   trial: (1.200479021,-0.253532219,0.000000000) V[val=132.706403274 err=0.255746738 step=1 shown=133.000000] A[val=183.258545622 err=0.136398261 step=1 shown=183.000000] C[val=(1.200479021,-0.253532219,0.000000000) err=0.042781282 step=0.1 shown=(1.200000,-0.300000,0.000000)] sz=(2.930000,7.600000,7.500000) szerr=(0.003305247,0.028844255,0.000000000) read=(Some(133.0),Some(183.0),[Some(1.2000000000000002), Some(-0.30000000000000004), Some(0.0)])
+F2_2deg_R30_square_0.3           | trial miss=miss=(0.230,0.009,0.275) | main miss=miss=(0.230,1.089,0.275)
+   main : (0.527498991,-0.220396937,0.000000000) V[val=84.844536801 err=0.044039930 step=0.1 shown=84.800000] A[val=199.705332850 err=0.004175841 step=0.01 shown=199.710000] C[val=(0.527498991,-0.220396937,0.000000000) err=0.013283614 step=0.1 shown=(0.500000,-0.200000,0.000000)] sz=(1.204033,9.000000,9.000000) szerr=(0.000366788,0.010509835,0.000000000) read=(Some(84.80000000000001),Some(199.71),[Some(0.5), Some(-0.2), Some(0.0)])
+   trial: (0.527498991,-0.220396937,0.000000000) V[val=84.844536801 err=0.044039930 step=0.1 shown=84.800000] A[val=199.705332850 err=0.013209062 step=0.1 shown=199.700000] C[val=(0.527498991,-0.220396937,0.000000000) err=0.013283614 step=0.1 shown=(0.500000,-0.200000,0.000000)] sz=(1.204033,9.000000,9.000000) szerr=(0.000366788,0.010509835,0.000000000) read=(Some(84.80000000000001),Some(199.70000000000002),[Some(0.5), Some(-0.2), Some(0.0)])
+F2_chain_15x6deg_R5_round_0.5    | trial miss=miss=(0.469,0.497,0.328) | main miss=miss=(1.686,0.497,0.283)
+   main : (3.233141199,1.766858801,0.000000000) V[val=38.572937438 err=0.003611899 step=0.01 shown=38.570000] A[val=71.532111402 err=0.075165997 step=1 shown=72.000000] C[val=(3.233664888,1.766335112,0.000000000) err=0.001720243 step=0.01 shown=(3.230000,1.770000,0.000000)] sz=(6.300000,6.200000,2.500000) szerr=(0.006647770,0.006647770,0.002615328) read=(Some(38.57),Some(72.0),[Some(3.23), Some(1.77), Some(0.0)])
+   trial: (3.233141199,1.766858801,0.000000000) V[val=38.572937438 err=0.033003057 step=0.1 shown=38.600000] A[val=71.532111402 err=0.075165997 step=1 shown=72.000000] C[val=(3.233664888,1.766335112,0.000000000) err=0.015718400 step=0.1 shown=(3.200000,1.800000,0.000000)] sz=(6.300000,6.200000,2.500000) szerr=(0.006647770,0.006647770,0.002615328) read=(Some(38.6),Some(72.0),[Some(3.2), Some(1.8), Some(0.0)])
+F2_chain_18x5deg_R30_sq_0.333    | trial miss=miss=(0.239,0.504,0.275) | main miss=miss=(0.239,1.044,0.275)
+   main : (19.276961698,10.723038302,-0.000000000) V[val=4714.258565534 err=3.458880816 step=10 shown=4710.000000] A[val=2085.553808501 err=0.454871526 step=1 shown=2086.000000] C[val=(19.276961698,10.723038302,-0.000000000) err=0.074100696 step=1 shown=(19.000000,11.000000,-0.000000)] sz=(35.000000,35.000000,10.000000) szerr=(0.016660087,0.016660087,0.000000000) read=(Some(4710.0),Some(2086.0),[Some(19.0), Some(11.0), Some(-0.0)])
+   trial: (19.276961698,10.723038302,-0.000000000) V[val=4714.258565534 err=3.458880816 step=10 shown=4710.000000] A[val=2085.553808501 err=1.047033407 step=10 shown=2090.000000] C[val=(19.276961698,10.723038302,-0.000000000) err=0.074100696 step=1 shown=(19.000000,11.000000,-0.000000)] sz=(35.000000,35.000000,10.000000) szerr=(0.016660087,0.016660087,0.000000000) read=(Some(4710.0),Some(2090.0),[Some(19.0), Some(11.0), Some(-0.0)])
+ITEM1 trial max miss across all 30 case-routes: 0.5330 steps
+
+=== ITEM 3A SUMMARY (20 non-Sweep finishes x 2 routes = 40) ===
+ITEM3A checked 40 readings (20 distinct non-Sweep finishes): 0 diffs
+
+=== ITEM 3B SUMMARY (10 bent Sweep finishes x 3 routes = 30) ===
+c1_90_R30_round_c0.6     | miss=(0.192,0.443,0.416) | handV=8319.222607926 handA=2557.058977950 handC=(19.416058693,10.613513858,0.000000000)
+c2_90_R30_tube_c0.6      | miss=(0.374,0.421,0.497) | handV=6237.352929571 handA=3579.032179691 handC=(19.497119729,10.542323387,0.000000000)
+c3_180_R30_round_c0.6    | miss=(0.467,0.222,0.407) | handV=16646.701321345 handA=4777.719968195 handC=(19.406528967,30.014878814,0.000000000)
+c4_90_R5_round_c0.1      | miss=(0.485,0.103,0.360) | handV=38.514919481 handA=71.029416054 handC=(3.236009782,1.768918976,0.000000000)
+c5_6_R100_round_c0.4     | miss=(0.200,0.215,0.250) | handV=820.020779945 handA=478.497030128 handC=(5.249688885,0.120643260,0.000000000)
+f1_90_R30_sq_f0.6        | miss=(0.017,0.266,0.499) | handV=10601.716355948 handA=3273.416041850 handC=(19.498596996,10.505472746,0.000000000)
+f2_180_R30_sq_f0.6       | miss=(0.541,0.008,0.025) | handV=21204.591561813 handA=6100.849430080 handC=(19.497538705,30.002042084,0.000000000)
+f3_90_R5_sq_f0.1         | miss=(0.082,0.093,0.250) | handV=49.082020166 handA=90.928223385 handC=(3.249766166,1.750912124,0.000000000)
+f4_6_R100_sq_f0.4        | miss=(0.315,0.171,0.237) | handV=1046.854188258 handA=617.093533198 handC=(5.237251856,0.101132456,0.000000000)
+f5_15x6_R30_sq_f0.5      | miss=(0.119,0.173,0.278) | handV=4711.852475793 handA=2082.702272870 handC=(19.277614034,10.726345730,0.000000000)
+ITEM3B max miss across all 30 route-evals: 0.5410 steps
+
+=== ITEM 4A SUMMARY (6 coarsened cases) ===
+90_R5_round_end_chamfer           
+  main : (3.236973119,1.767952508,0.000000000) V[val=38.587370853 err=0.054202718 step=1 shown=39.000000] A[val=71.088810536 err=1.630261404 step=10 shown=70.000000] C[val=(3.239161976,1.765963825,0.000001351) err=0.025805529 step=0.1 shown=(3.200000,1.800000,0.000000)] sz=(6.300000,6.200000,2.500000) szerr=(0.014216475,0.014216475,0.002965603) read=(Some(39.0),Some(70.0),[Some(3.2), Some(1.8), Some(0.0)])
+  trial: (3.234056662,1.770877318,0.000000000) V[val=38.521603524 err=0.053446568 step=1 shown=39.000000] A[val=71.011220636 err=1.631232518 step=10 shown=70.000000] C[val=(3.236269144,1.768941381,0.000004036) err=0.025488974 step=0.1 shown=(3.200000,1.800000,0.000000)] sz=(6.300000,6.200000,2.500000) szerr=(0.016090232,0.016090232,0.003027966) read=(Some(39.0),Some(70.0),[Some(3.2), Some(1.8), Some(0.0)])
+90_R30_round_end_chamfer          
+  main : (19.419800456,10.609759518,0.000000000) V[val=8329.667726356 err=10.480317535 step=100 shown=8300.000000] A[val=2558.552989501 err=58.332725212 step=1000 shown=3000.000000] C[val=(19.428969030,10.601770819,0.000006160) err=0.138686728 step=1 shown=(19.000000,11.000000,0.000000)] sz=(38.000000,38.000000,15.000000) szerr=(0.061865103,0.061865103,0.016717009) read=(Some(8300.0),Some(3000.0),[Some(19.0), Some(11.0), Some(0.0)])
+  trial: (19.407949676,10.621644607,0.000000000) V[val=8319.910058628 err=10.204044760 step=100 shown=8300.000000] A[val=2556.636773879 err=58.350744641 step=1000 shown=3000.000000] C[val=(19.417506187,10.614124205,0.000006834) err=0.135189158 step=1 shown=(19.000000,11.000000,0.000000)] sz=(38.000000,38.000000,15.000000) szerr=(0.068417394,0.068417394,0.016973325) read=(Some(8300.0),Some(3000.0),[Some(19.0), Some(11.0), Some(0.0)])
+90_R30_round_end_fillet           
+  main : (19.407464913,10.602933900,0.000000000) V[val=8335.768988603 err=5.822516169 step=100 shown=8300.000000] A[val=2564.810830747 err=44.513244771 step=100 shown=2600.000000] C[val=(19.416508283,10.594918021,0.000006116) err=0.076993342 step=1 shown=(19.000000,11.000000,0.000000)] sz=(38.000000,38.000000,15.000000) szerr=(0.061865103,0.121217662,0.104811864) read=(Some(8300.0),Some(2600.0),[Some(19.0), Some(11.0), Some(0.0)])
+  trial: (19.395607457,10.614803417,0.000000000) V[val=8325.993550913 err=5.520459328 step=100 shown=8300.000000] A[val=2562.893652839 err=44.529339629 step=100 shown=2600.000000] C[val=(19.405021426,10.607246222,0.000006681) err=0.073084837 step=1 shown=(19.000000,11.000000,0.000000)] sz=(38.000000,38.000000,15.000000) szerr=(0.068417394,0.118363018,0.104811864) read=(Some(8300.0),Some(2600.0),[Some(19.0), Some(11.0), Some(0.0)])
+90_R30_tube_end_fillet            
+  main : (19.484262322,10.529604370,0.000000000) V[val=6251.205925929 err=6.734932676 step=100 shown=6300.000000] A[val=3587.629355080 err=45.999936609 step=100 shown=3600.000000] C[val=(19.493533654,10.521697023,0.000008207) err=0.118756555 step=1 shown=(19.000000,11.000000,0.000000)] sz=(38.000000,38.000000,15.000000) szerr=(0.061865103,0.121217662,0.104811864) read=(Some(6300.0),Some(3600.0),[Some(19.0), Some(11.0), Some(0.0)])
+  trial: (19.472360541,10.541522237,0.000000000) V[val=6243.861658338 err=6.390348210 step=100 shown=6200.000000] A[val=3584.754682044 err=46.026266548 step=100 shown=3600.000000] C[val=(19.482147750,10.534204779,0.000008960) err=0.112813063 step=1 shown=(19.000000,11.000000,0.000000)] sz=(38.000000,38.000000,15.000000) szerr=(0.068417394,0.118363018,0.104811864) read=(Some(6200.0),Some(3600.0),[Some(19.0), Some(11.0), Some(0.0)])
+closed_R30_square_wall_chamfer    
+  main : (0.000000000,30.000976786,-0.007374015) V[val=42406.901708251 err=84.162779009 step=1000 shown=42000.000000] A[val=11234.850644351 err=289.959570692 step=1000 shown=11000.000000] C[val=(0.000000000,30.000977245,-0.007377482) err=0.425196682 step=1 shown=(0.000000,30.000000,-0.000000)] sz=(75.000000,75.000000,15.000000) szerr=(0.091728272,0.091494559,0.037324914) read=(Some(42000.0),Some(11000.0),[Some(0.0), Some(30.0), Some(-0.0)])
+  trial: (-0.000000000,30.000000000,-0.007210501) V[val=42358.263930265 err=85.022728964 step=1000 shown=42000.000000] A[val=11225.108033526 err=287.930172087 step=1000 shown=11000.000000] C[val=(-0.000000000,30.000000000,-0.007213883) err=0.429900131 step=1 shown=(-0.000000,30.000000,-0.000000)] sz=(75.000000,75.000000,15.000000) szerr=(0.091669825,0.087265920,0.037173460) read=(Some(42000.0),Some(11000.0),[Some(-0.0), Some(30.0), Some(-0.0)])
+LAL_R30_round_shell               
+  main : (43.350132839,18.408696225,-0.000004988) V[val=3350.635806944 err=57.184143197 step=1000 shown=3000.000000] A[val=9970.298925645 err=145.531721284 step=1000 shown=10000.000000] C[val=(43.353950249,18.405295053,-0.000001195) err=3.298326895 step=10 shown=(40.000000,20.000000,-0.000000)] sz=(68.000000,68.000000,15.000000) szerr=(0.061865103,0.061865103,0.016717009) read=(Some(3000.0),Some(10000.0),[Some(40.0), Some(20.0), Some(-0.0)])
+  trial: (43.342697647,18.416793210,0.000016050) V[val=3349.336823885 err=57.159286686 step=1000 shown=3000.000000] A[val=9966.549374029 err=145.559316248 step=1000 shown=10000.000000] C[val=(43.346588461,18.413320011,0.000022167) err=3.298171839 step=10 shown=(40.000000,20.000000,0.000000)] sz=(68.000000,68.000000,15.000000) szerr=(0.068417394,0.068417394,0.016973325) read=(Some(3000.0),Some(10000.0),[Some(40.0), Some(20.0), Some(0.0)])
+
+=== ITEM 4B SUMMARY (Tracked parts & v0.10 handles: diffs in written figures) ===
+SAME WRITTEN crates/model/tests/shown-as-tag/newpath.solid#3(Sweep 1): showV=314.20000000000005 (step=0.1) showA=339 (step=1) showC=(12.5,0,-0) (step=0.01) sz=(25.0000000015,4,4)
+SAME WRITTEN crates/model/tests/shown-as-tag/path2.solid#3(Sweep 1): showV=314.20000000000005 (step=0.1) showA=339 (step=1) showC=(12.5,0,-0) (step=0.01) sz=(25.0000000015,4,4)
+SAME WRITTEN crates/model/tests/shown-as-tag/sweep.solid#3(Sweep 1): showV=1250.00000015625 (step=0.001) showA=1100.000000025 (step=0.001) showC=(12.5,2.5000000002375,-5.000000000166667) (step=0.001) sz=(25,5.0000000005,15)
+SAME WRITTEN docs/notes/2026-12-04/by-hand-9/parts/hf.solid#3(Sweep 1): showV=2870 (step=10) showA=1970 (step=10) showC=(36,18.8,-0) (step=0.1) sz=(50.1,64.5,6)
+SAME WRITTEN docs/notes/2026-12-04/by-hand-9/parts/hf.solid#6(Loft 1): showV=9700 (step=100) showA=2900 (step=100) showC=(-42,16,-10) (step=1) sz=(20,40,20)
+SAME WRITTEN docs/notes/2026-12-04/by-hand-9/parts/hf.solid#8(Extrude 1): showV=5247.894567709077 (step=0.001) showA=1679.071423481247 (step=0.001) showC=(-100,9.362773895285764,-9) (step=0.001) sz=(20,20,20)
+SAME WRITTEN docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid#3(Feature 3): showV=1580 (step=10) showA=890 (step=10) showC=(12.9,7.1000000000000005,0) (step=0.1) sz=(24,24,8)
+SAME WRITTEN docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid#4(Feature 4): showV=1540 (step=10) showA=960 (step=10) showC=(13,7.300000000000001,-0) (step=0.1) sz=(24,24,8)
+SAME WRITTEN docs/notes/2026-12-05/review-w-work/parts/arc-sweep.solid#3(Feature 3): showV=1580 (step=10) showA=890 (step=10) showC=(12.9,7.1000000000000005,0) (step=0.1) sz=(24,24,8)
+SAME WRITTEN samples/handle-and-funnel.solid#3(Sweep 1): showV=2870 (step=10) showA=1970 (step=10) showC=(36,18.8,-0) (step=0.1) sz=(50.1,64.5,6)
+SAME WRITTEN samples/handle-and-funnel.solid#6(Loft 1): showV=9700 (step=100) showA=2900 (step=100) showC=(-42,16,-10) (step=1) sz=(20,40,20)
+SAME WRITTEN samples/handle-and-funnel.solid#8(Extrude 1): showV=5247.894567709077 (step=0.001) showA=1679.071423481247 (step=0.001) showC=(-100,9.362773895285764,-9) (step=0.001) sz=(20,20,20)
+SAME WRITTEN v0.10_handle20: showV=700 (step=1) showA=730 (step=10) showC=(21.8,8.200000000000001,-0) (step=0.1) sz=(32,32,4)
+SAME WRITTEN v0.10_handle30: showV=826 (step=1) showA=850 (step=10) showC=(23.1,12.3,0) (step=0.1) sz=(32,42,4)
+
+=== ITEM 5B SUMMARY (All 30 Fillets: does trial worsen ANY?) ===
+#01 (stock miss  ) deg=1 R=30 round 0.3 f=0.021271200   | main miss=(0.28,0.22,0.33) | trial miss=(0.28,0.22,0.33) | reg=[] imp=[]
+#02 (partial miss) deg=1 R=30 round 0.3 f=0.051050881   | main miss=(0.06,0.58,0.37) | trial miss=(0.06,0.58,0.37) | reg=[] imp=[]
+#03 (stock miss  ) deg=3 R=5 tube 0.1 f=0.012271846     | main miss=(0.04,0.70,0.16) | trial miss=(0.04,0.70,0.16) | reg=[] imp=[]
+#04 (stock miss  ) deg=3 R=5 tube 0.1 f=0.029452431     | main miss=(0.28,1.89,0.19) | trial miss=(0.28,1.89,0.19) | reg=[] imp=[]
+#05 (stock miss  ) deg=4 R=5 round 0.3 f=0.014180800    | main miss=(0.34,2.95,0.25) | trial miss=(0.34,2.95,0.25) | reg=[] imp=[]
+#06 (stock miss  ) deg=4 R=5 round 0.3 f=0.034033920    | main miss=(0.43,7.01,0.24) | trial miss=(0.43,7.01,0.24) | reg=[] imp=[]
+#07 (stock miss  ) deg=4 R=15 tube 0.3 f=0.042542401    | main miss=(0.14,2.96,0.27) | trial miss=(0.14,2.96,0.27) | reg=[] imp=[]
+#08 (stock miss  ) deg=5 R=15 round 0.5 f=0.044996770   | main miss=(0.80,0.26,0.49) | trial miss=(0.80,0.26,0.36) | reg=[] imp=[]
+#09 (stock miss  ) deg=8 R=5 tube 0.5 f=0.023998277     | main miss=(0.31,0.93,0.45) | trial miss=(0.31,0.93,0.45) | reg=[] imp=[]
+#10 (partial miss) deg=8 R=5 tube 0.5 f=0.057595865     | main miss=(0.35,0.61,0.44) | trial miss=(0.35,0.61,0.44) | reg=[] imp=[]
+#11 (stock miss  ) deg=9 R=5 round 0.1 f=0.025000000    | main miss=(0.40,2.07,0.17) | trial miss=(0.40,2.07,0.17) | reg=[] imp=[]
+#12 (partial miss) deg=9 R=5 round 0.1 f=0.060000000    | main miss=(0.31,0.16,0.18) | trial miss=(0.31,0.16,0.18) | reg=[] imp=[]
+#13 (stock miss  ) deg=13 R=5 tube 0.3 f=0.046087601    | main miss=(0.01,1.24,0.30) | trial miss=(0.01,1.24,0.30) | reg=[] imp=[]
+#14 (stock miss  ) deg=14 R=5 round 0.5 f=0.041996985   | main miss=(0.06,1.29,0.28) | trial miss=(0.06,1.29,0.28) | reg=[] imp=[]
+#15 (stock miss  ) deg=18 R=5 tube 0.1 f=0.025000000    | main miss=(0.11,0.22,0.22) | trial miss=(0.31,0.22,0.22) | reg=[] imp=[]
+#16 (partial miss) deg=18 R=5 tube 0.1 f=0.060000000    | main miss=(0.02,0.46,0.22) | trial miss=(0.30,0.46,0.22) | reg=[] imp=[]
+#17 (stock miss  ) deg=24 R=5 round 0.1 f=0.025000000   | main miss=(0.10,2.46,0.42) | trial miss=(0.11,0.35,0.14) | reg=[] imp=['A']
+#18 (partial miss) deg=24 R=5 round 0.1 f=0.060000000   | main miss=(0.01,0.59,0.42) | trial miss=(0.10,0.59,0.14) | reg=[] imp=[]
+#19 (stock miss  ) deg=33 R=5 tube 0.1 f=0.025000000    | main miss=(0.39,0.37,0.32) | trial miss=(0.24,0.37,0.40) | reg=[] imp=[]
+#20 (partial miss) deg=33 R=5 tube 0.1 f=0.060000000    | main miss=(0.29,0.62,0.31) | trial miss=(0.29,0.62,0.31) | reg=[] imp=[]
+#21 (stock miss  ) deg=39 R=5 round 0.1 f=0.025000000   | main miss=(0.20,0.22,0.39) | trial miss=(0.20,0.22,0.39) | reg=[] imp=[]
+#22 (partial miss) deg=39 R=5 round 0.1 f=0.060000000   | main miss=(0.29,0.03,0.41) | trial miss=(0.29,0.03,0.41) | reg=[] imp=[]
+#23 (stock miss  ) deg=6 R=5 round 0.5 f=0.017998708    | main miss=(1.86,0.31,0.43) | trial miss=(0.03,0.31,0.34) | reg=[] imp=['V']
+#24 (stock miss  ) deg=6 R=5 round 0.5 f=0.043196899    | main miss=(4.44,1.16,0.40) | trial miss=(0.29,1.16,0.34) | reg=[] imp=['V']
+#25 (partial miss) deg=5 R=15 round 0.3 f=0.053178001   | main miss=(0.10,0.01,0.42) | trial miss=(0.10,0.01,0.42) | reg=[] imp=[]
+#26 (stock miss  ) deg=5 R=5 round 0.3 f=0.017726000    | main miss=(0.59,3.55,0.89) | trial miss=(0.59,3.55,0.18) | reg=[] imp=[]
+#27 (stock miss  ) deg=5 R=5 round 0.3 f=0.042542401    | main miss=(2.08,8.63,0.86) | trial miss=(2.08,8.63,0.18) | reg=[] imp=[]
+#28 (stock miss  ) deg=5 R=5 round 0.5 f=0.014998923    | main miss=(1.14,0.06,0.17) | trial miss=(0.15,0.06,0.17) | reg=[] imp=['V']
+#29 (stock miss  ) deg=5 R=5 round 0.5 f=0.035997416    | main miss=(2.93,0.77,0.17) | trial miss=(0.03,0.77,0.17) | reg=[] imp=['V']
+#30 (stock pass  ) deg=150 R=5 tube 0.1 f=0.025000000   | main miss=(0.27,0.80,0.43) | trial miss=(0.27,0.20,0.43) | reg=[] imp=[]
+ITEM5B worsened on trial vs main: 0 -> []
+
+=== ITEM 5C SUMMARY (8 partial Fillets rim setback) ===
+ITEM5C | #02 | deg=1 R=30 round 0.3 a=4.500000 f=0.051050881 | tris=428->1132 new_verts=424 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.001634 dr_bin0=0.001634 dr_bin18=0.001634 dr_max=0.003107 dr_med_v=0.001664 dr_mid_chg=0.001634 dx_med=0.001634 dx_max=0.001634 rim_dist=(min=0.001146,med=0.001634,max=0.003107) ratio_dr_max/f=0.0609 ratio_dx_max/f=0.0320 ratio_med_rd/f=0.0320
+ITEM5C | #10 | deg=8 R=5 tube 0.5 a=1.250000 f=0.057595865 | tris=1152->1738 new_verts=365 changed_bins=72/72 ang=[-179.9,180.0] dr_bin36=0.005597 dr_bin0=0.005597 dr_bin18=0.005597 dr_max=0.005619 dr_med_v=0.005619 dr_mid_chg=0.005597 dx_med=0.005597 dx_max=0.005597 rim_dist=(min=0.003857,med=0.005597,max=0.005721) ratio_dr_max/f=0.0976 ratio_dx_max/f=0.0972 ratio_med_rd/f=0.0972
+ITEM5C | #12 | deg=9 R=5 round 0.1 a=0.250000 f=0.060000000 | tris=572->1244 new_verts=408 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.007085 dr_bin0=0.007085 dr_bin18=0.007085 dr_max=0.007316 dr_med_v=0.007161 dr_mid_chg=0.007085 dx_med=0.007085 dx_max=0.007085 rim_dist=(min=0.004853,med=0.007085,max=0.007316) ratio_dr_max/f=0.1219 ratio_dx_max/f=0.1181 ratio_med_rd/f=0.1181
+ITEM5C | #16 | deg=18 R=5 tube 0.1 a=0.250000 f=0.060000000 | tris=1728->2304 new_verts=360 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.007085 dr_bin0=0.007085 dr_bin18=0.007085 dr_max=0.007111 dr_med_v=0.007111 dr_mid_chg=0.007085 dx_med=0.007085 dx_max=0.007085 rim_dist=(min=0.004853,med=0.007085,max=0.007111) ratio_dr_max/f=0.1185 ratio_dx_max/f=0.1181 ratio_med_rd/f=0.1181
+ITEM5C | #18 | deg=24 R=5 round 0.1 a=0.250000 f=0.060000000 | tris=1004->1676 new_verts=408 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.007085 dr_bin0=0.007085 dr_bin18=0.007085 dr_max=0.007316 dr_med_v=0.007161 dr_mid_chg=0.007085 dx_med=0.007085 dx_max=0.007085 rim_dist=(min=0.004853,med=0.007085,max=0.007316) ratio_dr_max/f=0.1219 ratio_dx_max/f=0.1181 ratio_med_rd/f=0.1181
+ITEM5C | #20 | deg=33 R=5 tube 0.1 a=0.250000 f=0.060000000 | tris=2592->3168 new_verts=360 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.007085 dr_bin0=0.007085 dr_bin18=0.007085 dr_max=0.007111 dr_med_v=0.007111 dr_mid_chg=0.007085 dx_med=0.007085 dx_max=0.007085 rim_dist=(min=0.004853,med=0.007085,max=0.007111) ratio_dr_max/f=0.1185 ratio_dx_max/f=0.1181 ratio_med_rd/f=0.1181
+ITEM5C | #22 | deg=39 R=5 round 0.1 a=0.250000 f=0.060000000 | tris=1436->2108 new_verts=408 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.007085 dr_bin0=0.007085 dr_bin18=0.007085 dr_max=0.007316 dr_med_v=0.007161 dr_mid_chg=0.007085 dx_med=0.007085 dx_max=0.007085 rim_dist=(min=0.004853,med=0.007085,max=0.007316) ratio_dr_max/f=0.1219 ratio_dx_max/f=0.1181 ratio_med_rd/f=0.1181
+ITEM5C | #25 | deg=5 R=15 round 0.3 a=2.250000 f=0.053178001 | tris=572->1276 new_verts=424 changed_bins=72/72 ang=[-180.0,180.0] dr_bin36=0.002908 dr_bin0=0.002908 dr_bin18=0.002908 dr_max=0.004824 dr_med_v=0.002961 dr_mid_chg=0.002908 dx_med=0.002908 dx_max=0.002908 rim_dist=(min=0.002027,med=0.002908,max=0.004824) ratio_dr_max/f=0.0907 ratio_dx_max/f=0.0547 ratio_med_rd/f=0.0547
+
+=== ITEM 7 SUMMARY ===
+--- ITEM7_UNDER2 ---
+  0.25deg_R100_round_0.03            | main miss=(0.005,0.505,0.469) | trial miss=(0.005,0.505,0.469)
+  0.5deg_R30_round_0.1               | main miss=(0.016,0.046,0.163) | trial miss=(0.016,0.046,0.163)
+  0.5deg_R100_square_0.05            | main miss=(0.338,0.180,0.358) | trial miss=(0.338,0.180,0.358)
+  1deg_R5_round_0.3                  | main miss=(0.006,0.447,0.096) | trial miss=(0.006,0.447,0.096)
+  1deg_R30_tube_0.3                  | main miss=(0.244,0.368,0.363) | trial miss=(0.244,0.368,0.363)
+  1.5deg_R200_round_0.5              | main miss=(0.234,0.290,0.341) | trial miss=(0.234,0.290,0.341)
+  1.5deg_R15_square_0.5              | main miss=(0.068,0.097,0.075) | trial miss=(0.068,0.097,0.075)
+--- ITEM7_CHAIN30 ---
+  30x3deg_R5_round_0.500             | main miss=(0.447,0.497,0.328) | trial miss=(0.447,0.497,0.328)
+  30x3deg_R30_square_0.333           | main miss=(0.761,1.044,0.275) | trial miss=(0.761,0.504,0.275)
+  30x3deg_R100_round_0.100           | main miss=(0.299,0.081,0.018) | trial miss=(0.299,0.081,0.298)
+  30x3deg_R30_tube_0.300             | main miss=(0.516,0.402,0.233) | trial miss=(0.516,0.402,0.233)
+--- ITEM7_TUBE ---
+  2deg_R30_tube_0.3                  | main miss=(0.351,0.161,0.520) | trial miss=(0.351,0.161,0.272)
+  3deg_R5_tube_0.1                   | main miss=(0.007,0.137,0.162) | trial miss=(0.007,0.137,0.162)
+  5deg_R30_tube_0.5                  | main miss=(0.022,0.127,0.529) | trial miss=(0.022,0.127,0.529)
+  6deg_R100_tube_0.1                 | main miss=(0.315,0.129,0.235) | trial miss=(0.150,0.129,0.353)
+  6deg_R5_tube_0.5                   | main miss=(0.234,0.316,0.333) | trial miss=(0.234,0.316,0.333)
+--- ITEM7_HOLE ---
+  5deg_R30_sq15_tophole_d2           | main miss=(0.075,0.044,0.396) | trial miss=(0.075,0.044,0.396)
+  6deg_R100_round10_endhole_d3_h4    | main miss=(0.419,0.234,0.504) | trial miss=(0.193,0.377,0.496)
+  6deg_R100_sq10_tophole_d2          | main miss=(0.422,0.572,0.236) | trial miss=(0.422,0.572,0.236)
+--- ITEM7_NONTANG ---
+  nontangent_sharp_45deg_s10   | main=REFUSED_DOC (The path corner is too sharp for this profile. Lengthen a leg or round the corne) | trial=REFUSED_DOC (The path corner is too sharp for this profile. Lengthen a leg or round the corne)
+  nontangent_sharp_60deg_s6    | main=REFUSED_DOC (The path corner is too sharp for this profile. Lengthen a leg or round the corne) | trial=REFUSED_DOC (The path corner is too sharp for this profile. Lengthen a leg or round the corne)
+  nontangent_gentle_10deg_s2   | main=BUILT (handV=92.566370614 handA=193.132741229) | trial=BUILT (handV=92.566370614 handA=193.132741229)
+  nontangent_gentle_5deg_s1    | main=BUILT (handV=23.141592654 handA=94.566370614) | trial=BUILT (handV=23.141592654 handA=94.566370614)

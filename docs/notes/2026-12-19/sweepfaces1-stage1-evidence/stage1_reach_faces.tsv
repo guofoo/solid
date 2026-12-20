@@ -1,0 +1,10 @@
+file	row	name	faces	edges	stored	words	resolved	covered	wall_area	saved_same	on_bent_sweep	hand_faces	hand_edges	coverage
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid	3	Sweep 1	3	2				None	1912.9438506783247	true	True	3	2	no pick
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid	6	Loft 1	3	9				None	1912.9438506783247	true	False			separate body
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid	8	Extrude 1	3	2				None	1912.9438506783247	true	False			separate body
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid	3	Feature 3	3	2				None	788.819770651582	true	True	3	2	no pick
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid	4	Feature 4	4	4	FacePick { point: [0.0, 0.0, 0.0], normal: [-1.0, 0.0, 0.0] }	unnamed face (point and normal)	face Some(1)	Some(50.2017078226511)	788.819770651582	true	True	4	4	whole start disk, no wall
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep.solid	3	Feature 3	3	2				None	788.819770651582	true	True	3	2	no pick
+samples/handle-and-funnel.solid	3	Sweep 1	3	2				None	1912.9438506783247	true	True	3	2	no pick
+samples/handle-and-funnel.solid	6	Loft 1	3	9				None	1912.9438506783247	true	False			separate body
+samples/handle-and-funnel.solid	8	Extrude 1	3	2				None	1912.9438506783247	true	False			separate body

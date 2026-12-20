@@ -1,0 +1,64 @@
+cube_f1_chamfer0.001.json	app	ok	pickdist=7.0838e-4	exact=false	vol=7995.690055818	shown=7995.703948	err=4.323837	tris=784	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+cube_f1_chamfer0.001.json	mesh	ok	pickdist=7.0838e-4	exact=false	vol=7995.690055818	shown=7995.703948	err=4.323837	tris=784	open=0	same_as_stock=false	reason=-	near=
+cube_f1_chamfer0.5.json	app	ok	pickdist=3.5355e-1	exact=true	vol=7990.794338653	shown=7990.794339	err=0.000000	tris=246	open=0	same_as_stock=false	reason=-	near=
+cube_f1_chamfer0.5.json	mesh	ok	pickdist=3.5355e-1	exact=false	vol=7990.776651077	shown=7990.784568	err=9.231279	tris=626	open=0	same_as_stock=false	reason=-	near=
+cube_f1_chamfer1.5.json	app	err	The exact kernel reports that the 1.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f1_chamfer1.5.json	mesh	err	The 1.5 mm chamfer could not be closed as a solid body.
+cube_f1_chamfer1.json	app	ok	pickdist=7.0711e-1	exact=true	vol=7976.184364494	shown=7976.184364	err=0.000000	tris=234	open=0	same_as_stock=false	reason=-	near=
+cube_f1_chamfer1.json	mesh	err	The 1 mm chamfer could not be closed as a solid body.
+cube_f1_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f1_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f1_fillet0.5.json	app	ok	pickdist=2.0711e-1	exact=true	vol=7993.594383931	shown=7993.594384	err=0.000001	tris=530	open=0	same_as_stock=false	reason=-	near=
+cube_f1_fillet0.5.json	mesh	ok	pickdist=1.8711e-1	exact=false	vol=7994.053313571	shown=7995.752257	err=7.645630	tris=2160	open=0	same_as_stock=false	reason=-	near=
+cube_f1_fillet1.5.json	app	err	The exact kernel reports that the 1.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f1_fillet1.5.json	mesh	err	The 1.5 mm fillet could not be closed as a solid body.
+cube_f1_fillet1.json	app	ok	pickdist=4.1421e-1	exact=true	vol=7987.291294096	shown=7987.291294	err=0.000000	tris=510	open=0	same_as_stock=false	reason=-	near=
+cube_f1_fillet1.json	mesh	ok	pickdist=3.9421e-1	exact=false	vol=7988.285973348	shown=7989.082963	err=12.511016	tris=1642	open=0	same_as_stock=false	reason=-	near=
+cube_f2_chamfer0.001.json	app	ok	pickdist=7.0978e-4	exact=false	vol=7982.760282909	shown=7982.817166	err=17.296600	tris=770	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+cube_f2_chamfer0.001.json	mesh	ok	pickdist=7.0978e-4	exact=false	vol=7982.760282909	shown=7982.817166	err=17.296600	tris=770	open=0	same_as_stock=false	reason=-	near=
+cube_f2_chamfer1.json	app	ok	pickdist=7.0711e-1	exact=true	vol=7963.522856135	shown=7963.522856	err=0.000000	tris=302	open=0	same_as_stock=false	reason=-	near=
+cube_f2_chamfer1.json	mesh	ok	pickdist=7.0711e-1	exact=false	vol=7963.452951404	shown=7963.478892	err=36.573091	tris=518	open=0	same_as_stock=false	reason=-	near=
+cube_f2_chamfer2.json	app	err	The 2 mm chamfer could not be closed as a solid body.
+cube_f2_chamfer2.json	mesh	err	The 2 mm chamfer could not be closed as a solid body.
+cube_f2_chamfer3.json	app	err	The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f2_chamfer3.json	mesh	err	The 3 mm chamfer could not be closed as a solid body.
+cube_f2_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f2_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f2_fillet1.json	app	ok	pickdist=4.1421e-1	exact=true	vol=7974.507291797	shown=7974.507292	err=0.000001	tris=574	open=0	same_as_stock=false	reason=-	near=
+cube_f2_fillet1.json	mesh	ok	pickdist=3.9422e-1	exact=false	vol=7975.437465996	shown=7978.199377	err=27.324445	tris=1644	open=0	same_as_stock=false	reason=-	near=
+cube_f2_fillet2.json	app	ok	pickdist=8.2843e-1	exact=true	vol=7949.834793505	shown=7949.834794	err=0.000000	tris=540	open=0	same_as_stock=false	reason=-	near=
+cube_f2_fillet2.json	mesh	ok	pickdist=7.8843e-1	exact=false	vol=7953.715605225	shown=7955.928105	err=48.496895	tris=1366	open=0	same_as_stock=false	reason=-	near=
+cube_f2_fillet3.json	app	err	The exact kernel reports that the 3 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f2_fillet3.json	mesh	err	The 3 mm fillet could not be closed as a solid body.
+cube_f3_chamfer0.001.json	app	ok	pickdist=7.1136e-4	exact=false	vol=7961.210661273	shown=7961.337761	err=38.916438	tris=754	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+cube_f3_chamfer0.001.json	mesh	ok	pickdist=7.1136e-4	exact=false	vol=7961.210661273	shown=7961.337761	err=38.916438	tris=754	open=0	same_as_stock=false	reason=-	near=
+cube_f3_chamfer1.5.json	app	ok	pickdist=1.0607e0	exact=true	vol=7918.703804746	shown=7918.703805	err=0.000000	tris=350	open=0	same_as_stock=false	reason=-	near=
+cube_f3_chamfer1.5.json	mesh	ok	pickdist=1.0607e0	exact=false	vol=7918.548491909	shown=7918.621530	err=81.525343	tris=478	open=0	same_as_stock=false	reason=-	near=
+cube_f3_chamfer3.json	app	ok	pickdist=2.1213e0	exact=true	vol=7794.234502474	shown=7794.234502	err=0.000000	tris=306	open=0	same_as_stock=false	reason=-	near=
+cube_f3_chamfer3.json	mesh	err	The 3 mm chamfer could not be closed as a solid body.
+cube_f3_chamfer4.5.json	app	err	The exact kernel reports that the 4.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f3_chamfer4.5.json	mesh	err	The 4.5 mm chamfer could not be closed as a solid body.
+cube_f3_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f3_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f3_fillet1.5.json	app	ok	pickdist=6.2132e-1	exact=true	vol=7942.933357739	shown=7942.933358	err=0.000001	tris=620	open=0	same_as_stock=false	reason=-	near=
+cube_f3_fillet1.5.json	mesh	ok	pickdist=5.9132e-1	exact=false	vol=7944.986563539	shown=7949.456439	err=59.483312	tris=1438	open=0	same_as_stock=false	reason=-	near=
+cube_f3_fillet3.json	app	ok	pickdist=1.2426e0	exact=true	vol=7888.634923948	shown=7888.634924	err=0.000001	tris=748	open=0	same_as_stock=false	reason=-	near=
+cube_f3_fillet3.json	mesh	ok	pickdist=1.1826e0	exact=false	vol=7897.146739195	shown=7901.421829	err=107.128351	tris=1240	open=0	same_as_stock=false	reason=-	near=
+cube_f3_fillet4.5.json	app	err	The exact kernel reports that the 4.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f3_fillet4.5.json	mesh	err	The 4.5 mm fillet could not be closed as a solid body.
+cube_f5_chamfer0.001.json	app	ok	pickdist=7.1514e-4	exact=false	vol=7892.251871818	shown=7892.401808	err=107.898064	tris=760	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+cube_f5_chamfer0.001.json	mesh	ok	pickdist=7.1514e-4	exact=false	vol=7892.251871818	shown=7892.401808	err=107.898064	tris=760	open=0	same_as_stock=false	reason=-	near=
+cube_f5_chamfer2.5.json	app	ok	pickdist=1.7678e0	exact=true	vol=7778.496004532	shown=7778.496005	err=0.000000	tris=358	open=0	same_as_stock=false	reason=-	near=
+cube_f5_chamfer2.5.json	mesh	ok	pickdist=1.7678e0	exact=false	vol=7778.078025718	shown=7778.234153	err=222.082726	tris=464	open=0	same_as_stock=false	reason=-	near=
+cube_f5_chamfer5.json	app	ok	pickdist=3.5355e0	exact=true	vol=7452.249234753	shown=7452.249235	err=0.000000	tris=646	open=0	same_as_stock=false	reason=-	near=
+cube_f5_chamfer5.json	mesh	err	The 5 mm chamfer could not be closed as a solid body.
+cube_f5_chamfer7.5.json	app	err	The exact kernel reports that the 7.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f5_chamfer7.5.json	mesh	err	The 7.5 mm chamfer could not be closed as a solid body.
+cube_f5_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f5_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+cube_f5_fillet2.5.json	app	ok	pickdist=1.0355e0	exact=true	vol=7843.103500400	shown=7843.103500	err=0.000001	tris=680	open=0	same_as_stock=false	reason=-	near=
+cube_f5_fillet2.5.json	mesh	ok	pickdist=9.8554e-1	exact=false	vol=7848.586124189	shown=7857.204787	err=160.032539	tris=1322	open=0	same_as_stock=false	reason=-	near=
+cube_f5_fillet5.json	app	ok	pickdist=2.0711e0	exact=true	vol=7699.022780779	shown=7699.022781	err=0.000001	tris=872	open=0	same_as_stock=false	reason=-	near=
+cube_f5_fillet5.json	mesh	ok	pickdist=1.9710e0	exact=false	vol=7721.440497362	shown=7731.858347	err=288.977353	tris=1214	open=0	same_as_stock=false	reason=-	near=
+cube_f5_fillet7.5.json	app	err	The exact kernel reports that the 7.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cube_f5_fillet7.5.json	mesh	err	The 7.5 mm fillet could not be closed as a solid body.

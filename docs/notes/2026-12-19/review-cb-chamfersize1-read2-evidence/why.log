@@ -1,0 +1,48 @@
+
+running 1 test
+test cb_fillet ... pairs 10 7
+rail ts=33 span=1
+measured 1.000000000000 1.000000000000 0.000000000000
+rail ts=33 span=1
+measured 1.000000000000 1.000000000000 0.000000000000
+rail ts=33 span=1
+measured 1.000000000000 1.000000000000 0.000000000000
+rail ts=33 span=1
+measured 1.000000000000 1.000000000000 0.000000000000
+presence true true
+presence true true
+presence false false
+cpu blend 15094375 measure 2612583 ns
+fillet 1 Err(Kernel("an exact chamfer could not keep the requested size along both faces")) post Ok((7976.184364494232, 2366.481364478051))
+pairs 10 7
+rail ts=33 span=1
+measured 2.000000000000 2.000000000000 0.000000000000
+rail ts=33 span=1
+measured 2.000000000000 2.000000000000 0.000000000000
+rail ts=33 span=1
+measured 2.000000000000 2.000000000000 0.000000000000
+rail ts=33 span=1
+measured 2.000000000000 2.000000000000 0.000000000000
+presence true true
+presence true true
+presence false false
+cpu blend 14682000 measure 2521333 ns
+fillet 2 Err(Kernel("an exact chamfer could not keep the requested size along both faces")) post Ok((7906.643062867727, 2329.95651984883))
+pairs 10 7
+rail ts=33 span=1
+measured 3.000000000000 3.000000000000 0.000000000000
+rail ts=33 span=1
+measured 3.000000000000 3.000000000000 0.000000000000
+rail ts=33 span=1
+measured 3.000000000000 3.000000000000 0.000000000000
+rail ts=33 span=1
+measured 3.000000000000 3.000000000000 0.000000000000
+presence true true
+presence true true
+presence false false
+cpu blend 15721500 measure 2479708 ns
+fillet 3 Err(Kernel("an exact chamfer could not keep the requested size along both faces")) post Ok((7794.2345024734495, 2290.425466112359))
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.13s
+

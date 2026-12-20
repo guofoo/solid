@@ -1,0 +1,46 @@
+case	row	damage	status	detail
+single_joined	Sketch	foreign_add	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+single_joined	Sketch	foreign_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+single_joined	Sketch	dup	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+single_joined	Sketch	empty	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+single_joined	Sketch	string_id	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+single_joined	Hole	foreign_add	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Hole	foreign_only	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Hole	dup	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Hole	empty	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Hole	string_id	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Plane	foreign_add	OK_REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+single_joined	Plane	foreign_only	OK_REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+single_joined	Plane	dup	OK_REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+single_joined	Plane	empty	OK_REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+single_joined	Plane	string_id	OK_REFUSED	This Solid document is damaged: item 7 needs a name for each of its plane faces.
+single_joined	Extrude	foreign_add	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=102002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+single_joined	Extrude	foreign_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=102002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+single_joined	Extrude	dup	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=102002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+single_joined	Extrude	empty	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=102002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+single_joined	Extrude	string_id	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=102002.000000	dv=2.000000	at=(-10.000000,-15.000000,21.000000)	exact=true	faults=
+single_joined	Cut	foreign_add	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=101998.000000	dv=-2.000000	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Cut	foreign_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=101998.000000	dv=-2.000000	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Cut	dup	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=101998.000000	dv=-2.000000	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Cut	empty	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=101998.000000	dv=-2.000000	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+single_joined	Cut	string_id	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=101998.000000	dv=-2.000000	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+nested_joined	Sketch	reversed_valid	OK	notes=empty
+nested_joined	Sketch	cut_inner_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+nested_joined	Sketch	cut_outer_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+nested_joined	Sketch	add_foreign	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] BASE_NO_MESH	faults=
+nested_joined	Hole	reversed_valid	OK	notes=empty
+nested_joined	Hole	cut_inner_only	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: The face is no longer at the stored point. Pick it again.
+nested_joined	Hole	cut_outer_only	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: The face is no longer at the stored point. Pick it again.
+nested_joined	Hole	add_foreign	OK_NOTICE	notes=[Hole 1 uses its stored point for a pick whose name could not be read] vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=8: The face is no longer at the stored point. Pick it again.
+nested_joined	Plane	reversed_valid	OK	notes=empty
+nested_joined	Plane	cut_inner_only	OK_REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+nested_joined	Plane	cut_outer_only	OK_REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+nested_joined	Plane	add_foreign	OK_REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+nested_joined	Extrude	reversed_valid	OK	notes=empty
+nested_joined	Extrude	cut_inner_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=104002.000000	dv=2.000000	at=(20.000000,-15.000000,21.000000)	exact=true	faults=
+nested_joined	Extrude	cut_outer_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=104002.000000	dv=2.000000	at=(20.000000,-15.000000,21.000000)	exact=true	faults=
+nested_joined	Extrude	add_foreign	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=104002.000000	dv=2.000000	at=(20.000000,-15.000000,21.000000)	exact=true	faults=
+nested_joined	Cut	reversed_valid	OK	notes=empty
+nested_joined	Cut	cut_inner_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=
+nested_joined	Cut	cut_outer_only	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=
+nested_joined	Cut	add_foreign	OK_NOTICE	notes=[Sketch 3 uses its saved plane because its face name could not be read] vol=104000.000000	dv=0.000000	at=NONE	exact=true	faults=

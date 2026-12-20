@@ -1,0 +1,22 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.53s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+test mesh_engine::tests::draft_validate_stop_inside_exact_attempt_reports_timeout_not_unsupported ... FAILED
+
+failures:
+
+---- mesh_engine::tests::draft_validate_stop_inside_exact_attempt_reports_timeout_not_unsupported stdout ----
+
+thread 'mesh_engine::tests::draft_validate_stop_inside_exact_attempt_reports_timeout_not_unsupported' (304195475) panicked at crates/engine/src/mesh_engine.rs:1636:49:
+clock expiry at poll 5 yielded Unsupported(Some("the exact kernel could not verify this shape")) instead of TimedOut
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::draft_validate_stop_inside_exact_attempt_reports_timeout_not_unsupported
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

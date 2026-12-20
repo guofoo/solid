@@ -1,0 +1,2 @@
+head	Sketch Row copy_spacing	copy_spacing 10: typed 14, given back 10; copy_count 1, a click on Apply Row	Enter counts that give between 2 and 200 instances, including the orig	copy_spacing reads '10'	Cmd+Z back in copy_spacing shows '14'
+head	Sketch Row copy_count	copy_count 2: typed 5, given back 2; copy_spacing oops, a click on Apply Row	Enter a length for Spacing	copy_count reads '2'	Cmd+Z back in copy_count shows '5'

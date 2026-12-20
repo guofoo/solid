@@ -113,19 +113,21 @@ impl State {
         let qualifier = if pick.details.approximate { "about " } else { "" };
         let message = match pick.details.geometry {
             PartGeometry::Edge(edge) => {
-                (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
+                let length = crate::fields::edge_length(edge.length, pick.details.approximate);
+                (format!("Edge {origin}, {length}"), "Fillet rounds it, Chamfer bevels it")
             }
             PartGeometry::Face(face) => {
                 // Written as the panel writes a body's numbers (N-088): to what the body bears.
-                let area = match hit.mesh_hit().part {
-                    solid_engine::MeshPart::Face(i) => mesh.shown_face_area(i, self.doc.sketch_miss(item.id))
-                        .map_or_else(|| show_number(face.area), |a| crate::show_within(a.value, Some(a.error))),
-                    _ => show_number(face.area),
-                };
+                let measure = match hit.mesh_hit().part {
+                    solid_engine::MeshPart::Face(i) => mesh.shown_face_area(i, self.doc.sketch_miss(item.id)),
+                    _ => None,
+                }.unwrap_or(solid_engine::Bounded { value: face.area, error: 0. });
+                let area = crate::fields::measure_text(measure, None)
+                    .map_or_else(|| "area unavailable".into(), |n| format!("{qualifier}{n} mm2"));
                 if face.normal.is_some() {
-                    (format!("Flat face {origin}, {qualifier}{area} mm2"), "Shell, Hole or Sketch on Face")
+                    (format!("Flat face {origin}, {area}"), "Shell, Hole or Sketch on Face")
                 } else {
-                    (format!("Curved face {origin}, {qualifier}{area} mm2"), "Hole can drill on a cylinder. Shell and Sketch on Face need flat faces")
+                    (format!("Curved face {origin}, {area}"), "Hole can drill on a cylinder. Shell and Sketch on Face need flat faces")
                 }
             }
         };
@@ -211,11 +213,18 @@ impl State {
         // the picks, then how far it runs, in the words its row says after the build (N-339).
         let reach = self.finish_reach().filter(|(_, reach)| reach.runs_on());
         let mut parts = Vec::new();
-        for (n, noun, total, error, unit, approximate) in [(count, "edge", length, None, "mm", approximate_edges), (self.inputs().parts().len() - count, "face", area, Some(area_error), "mm2", approximate_faces)] {
+        for (n, noun, total, error, unit, quantity, approximate) in [
+            (count, "edge", length, 0., "mm", "length", approximate_edges),
+            (self.inputs().parts().len() - count, "face", area, area_error, "mm2", "area", approximate_faces),
+        ] {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
                 let qualifier = if approximate { "about " } else { "" };
-                let figure = crate::show_within(total, error);
+                let measure = solid_engine::Bounded { value: total, error };
+                let Some(figure) = crate::fields::measure_text(measure, None) else {
+                    parts.push(format!("{n} {noun}{suffix}, {quantity} unavailable"));
+                    continue;
+                };
                 parts.push(match &reach {
                     Some((name, reach)) if noun == "edge" => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit}. {}", reach.words(name, n)),
                     _ => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit} in all"),

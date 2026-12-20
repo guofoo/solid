@@ -1,0 +1,104 @@
+[makepad-remote] pid=36316 app=solid socket=/tmp/makepad-501/makepad-remote-36316.sock
+[solid-engine] mesh volume=8000.000 triangles=12 time_ms=0.172 process_cpu_ms=0.3
+[solid-engine] mesh volume=8000.000 triangles=12 time_ms=0.032 process_cpu_ms=0.0
+[solid-engine] mesh volume=8000.000 triangles=12 time_ms=0.008 process_cpu_ms=0.0
+[solid-engine] kernel started live=1 retired=0
+[solid-engine] kernel started live=2 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.3
+  query.bounds: calls=1 cpu_ms=1.0 items=0
+  query.volume_centre: calls=1 cpu_ms=0.4 items=6
+  read.display: calls=1 cpu_ms=2.2 items=0
+  step.extrude: calls=2 cpu_ms=17.8 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.3 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=8000.267 triangles=30 time_ms=34.184 process_cpu_ms=35.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=2.3 items=0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=8000.267 triangles=30 time_ms=0.097 process_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=8000.267 triangles=30 time_ms=0.038 process_cpu_ms=0.2
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.2
+  read.entities: calls=1 cpu_ms=0.5 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.8 items=0
+  query.volume_centre: calls=1 cpu_ms=0.5 items=6
+  read.display: calls=1 cpu_ms=1.3 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.3 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Shell 1
+ phase lower: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+  names.input: calls=1 cpu_ms=0.0 items=0
+  query.volume: calls=1 cpu_ms=0.5 items=11
+  query.volume_area: calls=1 cpu_ms=0.9 items=0
+  query.volume_centre: calls=2 cpu_ms=1.1 items=17
+  step.other: calls=1 cpu_ms=90.6 items=0
+[solid-engine] mesh fallback: shell: the exact kernel could not verify a normal offset of 2 mm on every shell face
+[solid-engine] mesh volume=3392.000 triangles=40 time_ms=147.220 process_cpu_ms=134.8
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=1.1 items=0
+  read.entities: calls=1 cpu_ms=0.4 items=0
+  step.extrude: calls=1 cpu_ms=3.9 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.7 items=0
+  query.volume_centre: calls=1 cpu_ms=0.4 items=6
+  read.display: calls=1 cpu_ms=1.1 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.2 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Shell 2
+ phase lower: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.1
+  names.input: calls=1 cpu_ms=0.0 items=0
+  query.volume: calls=1 cpu_ms=0.5 items=10
+  query.volume_area: calls=1 cpu_ms=1.0 items=0
+  query.volume_centre: calls=2 cpu_ms=1.1 items=16
+  step.other: calls=1 cpu_ms=84.7 items=0
+[solid-engine] mesh fallback: shell: the exact kernel could not verify a normal offset of 2 mm on every shell face
+[solid-engine] mesh volume=2240.000 triangles=56 time_ms=183.857 process_cpu_ms=102.3
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=1.1 items=0
+  read.entities: calls=1 cpu_ms=0.4 items=0
+  step.extrude: calls=1 cpu_ms=3.9 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=0.7 items=0
+  query.volume_centre: calls=1 cpu_ms=0.4 items=6
+  read.display: calls=1 cpu_ms=1.1 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=0.2 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Shell 3
+ phase lower: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+  names.input: calls=1 cpu_ms=0.0 items=0
+  step.other: calls=1 cpu_ms=38.1 items=0
+[solid-engine] mesh fallback: shell: a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)
+[solid-engine] mesh volume=1920.000 triangles=52 time_ms=52.648 process_cpu_ms=51.3
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

@@ -1,0 +1,8 @@
+walkup-w40-used.solid	part1	omitted=[4]	box_vol=Some(24000.0)	fillet=Some("The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.")
+walkup-w40-used.solid	part2	omitted=[]	sketch_row=Some("Sketch 1: Box 1 edge (front / right) is gone.")	ext_vol=None	ext_bounds=None	ext_reason=Some("Extrude 1 waits for Sketch 1, which failed: Sketch 1: Box 1 edge (front / right) is gone.")	hand_vol=300	hand_x=10..20
+walkup-w40-free.solid	part1	omitted=[3]	box_vol=Some(24000.0)	fillet=Some("The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.")
+walkup-w40-free.solid	free	sketch_error=Ok(None)
+walkup-w60-used.solid	part1	omitted=[4]	box_vol=Some(36000.0)	fillet=Some("The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.")
+walkup-w60-used.solid	part2	omitted=[]	sketch_row=Some("Sketch 1: Box 1 edge (front / right) is gone.")	ext_vol=None	ext_bounds=None	ext_reason=Some("Extrude 1 waits for Sketch 1, which failed: Sketch 1: Box 1 edge (front / right) is gone.")	hand_vol=300	hand_x=20..30
+walkup-w60-free.solid	part1	omitted=[3]	box_vol=Some(36000.0)	fillet=Some("The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm.")
+walkup-w60-free.solid	free	sketch_error=Ok(None)

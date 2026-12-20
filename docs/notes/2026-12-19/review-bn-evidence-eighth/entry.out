@@ -1,0 +1,123 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid" test) generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid") generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.40s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 54 tests
+test edit_gate::tests::a_sketch_edited_alone_finished_and_opened_again_does_not_wait ... ok
+test edit_gate::tests::backspace_takes_a_corner_back_while_the_edges_are_checked ... ok
+test edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward ... ok
+test edit_gate::tests::doors::a_typed_field_is_refused_at_every_door_that_takes_it ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension ... ok
+test edit_gate::tests::doubles::the_platform_count_is_the_platforms ... ok
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo ... ok
+test edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo ... ok
+test edit_gate::tests::entries::a_refused_field_exit_keeps_the_typed_text_and_takes_it_after_the_answer ... ok
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand ... ok
+test edit_gate::tests::entries::a_refused_pick_given_again_after_the_answer_is_the_controls ... ok
+test edit_gate::tests::entries::a_refused_pick_leaves_the_selection_and_the_next_pick_writes_one_relation ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 ... ok
+test edit_gate::tests::picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked ... ok
+test edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick ... ok
+test edit_gate::tests::the_table_holds_every_input ... ok
+test editor_entry::tests::a_different_generation_is_not_the_answer ... ok
+test editor_entry::tests::a_new_selection_ends_entry ... ok
+test editor_entry::tests::a_part_edit_or_another_tool_ends_entry ... ok
+test editor_entry::tests::a_part_key_and_a_menu_wait_for_their_own_end ... ok
+test editor_entry::tests::a_ready_answer_waits_for_held_input ... ok
+test editor_entry::tests::a_recovered_projection_opens_at_the_built_point ... ok
+test editor_entry::tests::an_answer_cannot_take_a_name_being_typed ... ok
+test editor_entry::tests::bs3_shown_end ... ok
+test editor_entry::tests::bs3_unchanged_stock ... ok
+test editor_entry::tests::bs_reenter_after_cancelled_recovery ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 ... ok
+test editor_entry::tests::endings::reviewers_paths_as_shown ... ok
+test editor_entry::tests::endings::every_end_as_shown ... ok
+test editor_entry::tests::free_needs_no_worker_and_a_long_name_keeps_escape ... ok
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... ok
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is has been running for over 60 seconds
+test editor_entry::tests::entry_by_answer_by_input_order has been running for over 60 seconds
+test editor_entry::tests::jobs::jobs_at_opening has been running for over 60 seconds
+test editor_entry::tests::reentry::ended_after_stock has been running for over 60 seconds
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is ... ok
+test editor_entry::tests::reentry::ended_before_stock has been running for over 60 seconds
+test editor_entry::tests::entry_by_answer_by_input_order ... ok
+test editor_entry::tests::jobs::jobs_at_opening ... ok
+test editor_entry::tests::reentry::ended_during_stock has been running for over 60 seconds
+test editor_entry::tests::reentry::ended_after_stock ... ok
+test editor_entry::tests::reentry::extra_body_after has been running for over 60 seconds
+test editor_entry::tests::reentry::extra_body_before has been running for over 60 seconds
+test editor_entry::tests::reentry::ended_before_stock ... ok
+test editor_entry::tests::reentry::extra_body_during has been running for over 60 seconds
+test editor_entry::tests::reentry::extra_body_after ... ok
+test editor_entry::tests::reentry::ended_during_stock ... ok
+test editor_entry::tests::reentry::extra_body_before ... ok
+test editor_entry::tests::the_button_and_its_release_belong_to_the_part ... ok
+test editor_entry::tests::the_first_sketch_click_is_a_first_click ... ok
+test editor_entry::tests::the_part_gets_a_queued_click_before_a_ready_answer ... ok
+test editor_entry::tests::transition::bs_escape_while_save_owns_status ... ok
+test editor_entry::tests::transition::escape_ends_only_the_innermost ... ok
+test editor_entry::tests::transition::support_replies_keep_the_tool_ending ... ok
+test editor_entry::tests::transition::two_presses_in_the_document_view ... ok
+test editor_entry::tests::transition::two_presses_on_the_same_thing ... ok
+test editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request ... ok
+test editor_entry::tests::reentry::stair_after_cancelling has been running for over 60 seconds
+test editor_entry::tests::reentry::stock_between_requests has been running for over 60 seconds
+test editor_entry::tests::reentry::stock_between_requests ... ok
+test editor_entry::tests::reentry::extra_body_during ... ok
+test editor_entry::tests::reentry::stair_after_cancelling ... ok
+
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 1528 filtered out; finished in 1864.02s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/f8f0c06d163f1ea6/out/sketch_latency-f8f0c06d163f1ea6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/4e3308e909603f5a/out/sketch_parity-4e3308e909603f5a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/011fb28bf935fb50/out/step_exchange-011fb28bf935fb50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

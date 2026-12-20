@@ -1,0 +1,17 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.83s
+     Running tests/zz_r4_shell.rs (target/release/build/solid-engine/2c0d8a756a1182b7/out/zz_r4_shell-2c0d8a756a1182b7)
+
+running 1 test
+SHELL	deg=0	limit=3143.356478673	tri_loft=15000.000000000	tri_shell=3143.356478673	tri_cavity=11856.643521327	shown=3143.356478673	doubt=0.000000326	written=3143.356478672855	step=0.001	final_route=triangles	final=3143.356478673	final_doubt=0.000000326
+SHELL	deg=0.00001	limit=3143.356478673	tri_loft=15000.000000000	tri_shell=3143.356751410	tri_cavity=11856.643248590	shown=3143.356751410	doubt=0.000000326	written=3143.35675140984	step=0.001	final_route=triangles	final=3143.356751410	final_doubt=0.000000326
+SHELL	deg=-0.00001	limit=3143.356478673	tri_loft=15000.000000000	tri_shell=3143.356782575	tri_cavity=11856.643217425	shown=3143.356782575	doubt=0.000000326	written=3143.356782575202	step=0.001	final_route=triangles	final=3143.356782575	final_doubt=0.000000326
+SHELL	deg=0.0001	limit=3143.356478673	tri_loft=14999.999999992	tri_shell=3134.277393668	tri_cavity=11865.722606325	shown=3134.123914044	doubt=37.888982303	written=3100	step=100	final_route=triangles	final=3134.123914044	final_doubt=37.888982303
+SHELL	deg=-0.0001	limit=3143.356478673	tri_loft=14999.999999992	tri_shell=3134.277463303	tri_cavity=11865.722536689	shown=3134.124056143	doubt=37.888981451	written=3100	step=100	final_route=triangles	final=3134.124056143	final_doubt=37.888981451
+SHELL	deg=0.001	limit=3143.356478673	tri_loft=14999.999999238	tri_shell=3134.277520178	tri_cavity=11865.722479061	shown=3134.124099309	doubt=37.891635601	written=3100	step=100	final_route=triangles	final=3134.124099309	final_doubt=37.891635601
+SHELL	deg=0.01	limit=3143.356478673	tri_loft=14999.999923846	tri_shell=3134.293556186	tri_cavity=11865.706367659	shown=3134.146306316	doubt=38.231128790	written=3100	step=100	final_route=triangles	final=3134.146306316	final_doubt=38.231128790
+SHELL	deg=0.1	limit=3143.356478673	tri_loft=14999.992384566	tri_shell=3134.224178870	tri_cavity=11865.768205696	shown=3134.145366539	doubt=38.680361751	written=3100	step=100	final_route=triangles	final=3134.145366539	final_doubt=38.680361751
+test zz_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.34s
+

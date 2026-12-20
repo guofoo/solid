@@ -2,7 +2,7 @@
 
 mod attached;
 
-use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
+use super::{ensure_build_worker, read_value, App, Document, ItemId, PickedPart, Quantity, State, Tool};
 use makepad_widgets::*;
 use std::sync::Arc;
 use solid_engine::{BuildError, Engine, Job, Mesh, PickName, RepeatReference, RepeatReferenceKind, Solid};
@@ -183,7 +183,7 @@ impl Creation {
         // The kind the row will be, read through the document's one maker, as its committed
         // recipe reads it (N-367).
         tag.repeat = kind.repeat_kind();
-        kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed)
+        kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed, &tag.label)
             .expect("pattern or mirror of a built body").tagged(tag)
     }
 
@@ -804,7 +804,7 @@ impl State {
 
     /// The entries this row made that its last build left out because they have nothing to
     /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
-    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ..."); short when
+    /// its panel and the status ("3 of 4 holes cut. Copy 2 lands off the part ..."); short when
     /// fewer were cut than the row makes or a copy was left out, from the counts, not the words.
     fn counted_copies(&self, id: ItemId) -> Option<Counted> {
         let item = self.doc.item(id)?;
@@ -845,64 +845,11 @@ impl State {
         Counted { caption: format!("{cut} of {of} cut"), words: detail, short }
     }
 
+    /// Each entry of this row its build left out, in its sentence: the entry and the other one it
+    /// is too close to or lies in, each named by the engine from where it stands, by the same
+    /// match as a pick's words (`solid_engine::EntryName`, copysay1), then what it does.
     fn omission_words(&self, item: &Item, all: &[solid_engine::LeftOutCopy]) -> Vec<String> {
-        let id = item.id;
-        all.iter().filter(|c| c.owner == id).map(|c| {
-            // A copy in an earlier entry's cut: that entry named as the window names it.
-            let reason = match c.lands_on {
-                Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
-                    c.coincides_with(&self.entry_name(item, slot)),
-                _ => c.reason.clone(),
-            };
-            let copy = self.copy_words(item, c.slot);
-            match c.point_description() {
-                Some(drill) => format!("At {}, {drill} {reason}", copy.trim_end_matches(',').to_lowercase()),
-                None => format!("{copy} {reason}"),
-            }
-        }).collect()
-    }
-
-    /// An entry of the row named inside a sentence: the seed by its own name, a copy as
-    /// `copy_words` names it.
-    fn entry_name(&self, item: &Item, slot: u32) -> String {
-        if slot == 0 && !matches!(item.kind, Kind::Hole { .. }) {
-            if let Some(seed) = self.doc.inputs_of(item.id).first() { return seed.name.clone(); }
-        }
-        let words = self.copy_words(item, slot);
-        let words = words.trim_end_matches(',');
-        let mut chars = words.chars();
-        chars.next().map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
-    }
-
-    fn copy_words(&self, item: &Item, slot: u32) -> String {
-        match item.kind {
-            Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
-                let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
-                let angle = step * f64::from(slot);
-                // Preserve the ordinal near the seed at the original
-                // half-thousandth boundary, independent of number formatting.
-                if slot > 0 && (crate::fields::below_half_thousandth(angle) || show_number(angle) == "360") {
-                    format!("Copy {}", slot + 1)
-                } else {
-                    format!("The copy turned {}°", solid_engine::drill_measure(angle))
-                }
-            }
-            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => {
-                let (row, column) = solid_engine::grid_place(slot);
-                format!("The copy in row {}, column {},", row + 1, column + 1)
-            }
-            Kind::Pattern { .. } => format!("Copy {}", slot + 1),
-            Kind::Mirror { .. } if slot == 0 => "The seed position".into(),
-            Kind::Mirror { .. } => "The mirrored copy".into(),
-            Kind::Hole { sketch: Some(sketch), .. } => {
-                let point = match self.doc.item(sketch).map(|i| &i.kind) {
-                    Some(Kind::Sketch(s)) => s.point_name(slot),
-                    _ => format!("Point {slot}"),
-                };
-                format!("The hole at {point}")
-            }
-            _ => "An entry".into(),
-        }
+        all.iter().filter(|c| c.owner == item.id).map(solid_engine::LeftOutCopy::sentence).collect()
     }
 
     /// The panel's sentence for a feature repeat the tree marks "(X is suppressed)" (seed1,

@@ -1,0 +1,17 @@
+door	stage	status	detail
+sketch_circles_cut	join	MEASURED	before=[vol=100987.433629	dv=-12.566371	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=] after=[vol=101987.433629	dv=-12.566371	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=]
+sketch_holes_points	join	MEASURED	before=[vol=100987.433629	dv=-12.566371	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=] after=[vol=101987.433629	dv=-12.566371	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=]
+hole_to_next	join	MEASURED	before=[vol=2000.000000	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth.] after=[vol=4000.000000	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth.]
+radial_hole_mirror	sym_and_ov	MEASURED	before=[vol=103079.076556	dv=-62.516098	at=(-0.000000,-15.000000,20.000000)	exact=true	faults=] sym=[vol=101539.538278	dv=-31.258049	at=(-20.000000,-15.000000,20.000000)	exact=true	faults=] ov=[vol=102921.700754	dv=-56.390791	at=(-16.000000,-15.000000,20.000000)	exact=true	faults=]
+radial_hole_linz_fuse	join	MEASURED	before=[vol=1539.538278	dv=-31.258048	at=(-0.000000,-0.000000,25.000000)	exact=true	faults=] after=[vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,5.000000)	exact=true	faults=]
+side_face_mirror_Sketch	join	OK	before=[vol=2.000000	dv=2.000000	at=(-10.000000,-9.000000,15.000000)	exact=true	faults=] after=[vol=2.000000	dv=2.000000	at=(-10.000000,-9.000000,15.000000)	exact=true	faults=]
+side_face_mirror_Hole	join	OK	before=[vol=100993.716815	dv=-6.283185	at=(-10.000000,-11.000000,15.000000)	exact=true	faults=] after=[vol=101993.716815	dv=-6.283185	at=(-10.000000,-11.000000,15.000000)	exact=true	faults=]
+side_face_mirror_Plane	join	OK	before=[vol=2.000000	dv=2.000000	at=(-10.000000,-6.000000,15.000000)	exact=true	faults=] after=[vol=2.000000	dv=2.000000	at=(-10.000000,-6.000000,15.000000)	exact=true	faults=]
+side_face_mirror_Extrude	join	OK	before=[vol=101002.000000	dv=2.000000	at=(-10.000000,-9.000000,15.000000)	exact=true	faults=] after=[vol=102002.000000	dv=2.000000	at=(-10.000000,-9.000000,15.000000)	exact=true	faults=]
+side_face_mirror_Cut	join	OK	before=[vol=100998.000000	dv=-2.000000	at=(-10.000000,-11.000000,15.000000)	exact=true	faults=] after=[vol=101998.000000	dv=-2.000000	at=(-10.000000,-11.000000,15.000000)	exact=true	faults=]
+side_face_lin1d_Sketch	join	OK	BASE_NO_MESH	faults=
+side_face_lin1d_Hole	join	OK	vol=102993.716815	dv=-6.283185	at=(-10.000000,-11.000000,15.000000)	exact=true	faults=
+side_face_lin1d_Plane	join	OK	BASE_NO_MESH	faults=
+side_face_lin1d_Extrude	join	OK	vol=103002.000000	dv=2.000000	at=(-10.000000,-9.000000,15.000000)	exact=true	faults=
+side_face_lin1d_Cut	join	OK	vol=102998.000000	dv=-2.000000	at=(-10.000000,-11.000000,15.000000)	exact=true	faults=
+up_to_face	join	MEASURED	before=[vol=101040.000000	dv=40.000000	at=(-10.000000,20.000000,15.000000)	exact=true	faults=] after=[vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=9: Up to Face: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face and set End to Up to Face again.]

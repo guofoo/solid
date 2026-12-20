@@ -1,0 +1,61 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/probe-trial2/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.70s
+     Running unittests src/main.rs (target/release/build/solid/ef84cd113f3d07b6/out/solid-ef84cd113f3d07b6)
+
+running 2 tests
+test editor_entry::tests::law_v::freeread::interim_read ... FAILED
+test editor_entry::tests::law_v::freeread::selection_read ... ok
+
+failures:
+
+---- editor_entry::tests::law_v::freeread::interim_read stdout ----
+[bar-longest] 97 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm
+[bar-longest] 121 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm. 1 feature waits for it
+
+thread 'editor_entry::tests::law_v::freeread::interim_read' (318566870) panicked at app/src/editor_entry/tests/law_v.rs:1273:9:
+assertion `left == right` failed: ([Fillet], None) Free history held
+  left: ("Sketch 1 (waiting for Fillet 1)", "Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm.")
+ right: ("Sketch 1 (checking)", "Checking feature history")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    editor_entry::tests::law_v::freeread::interim_read
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 23.94s
+
+error: test failed, to rerun pass `-p solid --bin solid`

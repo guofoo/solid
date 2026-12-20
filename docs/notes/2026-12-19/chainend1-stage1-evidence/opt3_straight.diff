@@ -1,0 +1,165 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 9e99ce39..441bddf1 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -483,6 +483,137 @@ pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64,
+ /// beyond its facets. A native round box is sampled directly. Parallel
+ /// fillets on a plain box run between square ends, with constant section
+ /// r²(1-π/4). Neither has a setback, tangent-run or end ambiguity.
++/// Option (iii): if the picked member of an EdgeShape::Curve chain is a straight run
++/// (meets a neighbour at > 6 deg, or is > 4x longer than an adjacent curve chord),
++/// return just that maximal straight run as an EdgeShape::Line; otherwise keep the whole chain.
++fn straight_run_for_pick(c: &cad::EdgeChain, pick: P3) -> Option<cad::EdgeChain> {
++    if !matches!(c.shape, cad::EdgeShape::Curve) {
++        return None;
++    }
++    let n = c.segment_normals.len();
++    if n <= 1 {
++        return None;
++    }
++    let segs: Vec<(P3, P3)> = segments(c).collect();
++    // Find segment nearest pick
++    let mut best_seg = 0usize;
++    let mut best_d2 = f64::INFINITY;
++    for (i, &(a, b)) in segs.iter().enumerate() {
++        let ab = sub(b, a);
++        let ap = sub(pick, a);
++        let ab2 = dot(ab, ab);
++        let k = if ab2 > 0. { (dot(ap, ab) / ab2).clamp(0., 1.) } else { 0. };
++        let d = sub(ap, ab.map(|x| x * k));
++        let d2 = dot(d, d);
++        if d2 < best_d2 {
++            best_d2 = d2;
++            best_seg = i;
++        }
++    }
++    let seg_dir = |i: usize| -> Option<P3> {
++        let (a, b) = segs[i];
++        unit(sub(b, a))
++    };
++    let same_run = |i: usize, j: usize| -> bool {
++        let (Some(d1), Some(d2)) = (seg_dir(i), seg_dir(j)) else { return true };
++        if dot(d1, d2) < 0.9999619 { // cos(0.5 deg)
++            return false;
++        }
++        let (a1, a2) = c.segment_normals[i];
++        let (b1, b2) = c.segment_normals[j];
++        let tol = 0.9998477; // cos(1 deg)
++        (a1.dot(b1) > tol && a2.dot(b2) > tol) || (a1.dot(b2) > tol && a2.dot(b1) > tol)
++    };
++    // Expand backward and forward from best_seg while collinear & same face pair
++    let mut run = vec![best_seg];
++    let mut cur = best_seg;
++    let mut steps = 0;
++    while steps + 1 < n {
++        let next = if cur + 1 < n { cur + 1 } else if c.closed { 0 } else { break };
++        if next == best_seg || !same_run(cur, next) { break; }
++        run.push(next);
++        cur = next;
++        steps += 1;
++    }
++    let mut pre = Vec::new();
++    cur = best_seg;
++    while run.len() + pre.len() < n {
++        let prev = if cur > 0 { cur - 1 } else if c.closed { n - 1 } else { break };
++        if prev == *run.last().unwrap() || !same_run(prev, cur) { break; }
++        pre.push(prev);
++        cur = prev;
++    }
++    pre.reverse();
++    pre.extend(run);
++    if pre.len() == n {
++        return None;
++    }
++    let run_len: f64 = pre.iter().map(|&i| {
++        let d = sub(segs[i].1, segs[i].0);
++        dot(d, d).sqrt()
++    }).sum();
++    // Inspect adjacent non-micro segments outside the run to tell a straight edge from a curve chord
++    let next_non_micro = |start: usize, forward: bool| -> Option<(P3, f64)> {
++        let mut idx = start;
++        for _ in 0..n {
++            let nxt = if forward {
++                if idx + 1 < n { idx + 1 } else if c.closed { 0 } else { return None }
++            } else {
++                if idx > 0 { idx - 1 } else if c.closed { n - 1 } else { return None }
++            };
++            let d = sub(segs[nxt].1, segs[nxt].0);
++            let l = dot(d, d).sqrt();
++            if l >= 1e-3 {
++                return Some(([d[0] / l, d[1] / l, d[2] / l], l));
++            }
++            idx = nxt;
++        }
++        None
++    };
++    let d_start = seg_dir(pre[0])?;
++    let d_end = seg_dir(*pre.last().unwrap())?;
++    let mut is_straight_member = false;
++    if let Some((dp, lp)) = next_non_micro(pre[0], false) {
++        let turn = dot(dp, d_start).clamp(-1., 1.).acos().to_degrees();
++        if turn > 6.0 || run_len > 4.0 * lp {
++            is_straight_member = true;
++        }
++    }
++    if let Some((dn, ln)) = next_non_micro(*pre.last().unwrap(), true) {
++        let turn = dot(d_end, dn).clamp(-1., 1.).acos().to_degrees();
++        if turn > 6.0 || run_len > 4.0 * ln {
++            is_straight_member = true;
++        }
++    }
++    if !is_straight_member {
++        return None;
++    }
++    let mut points = Vec::with_capacity(pre.len() + 1);
++    let mut normals = Vec::with_capacity(pre.len());
++    for (k, &idx) in pre.iter().enumerate() {
++        let (a, b) = segs[idx];
++        if k == 0 {
++            points.push(makepad_csg_math::Vec3d::new(a[0], a[1], a[2]));
++        }
++        points.push(makepad_csg_math::Vec3d::new(b[0], b[1], b[2]));
++        normals.push(c.segment_normals[idx]);
++    }
++    let (n1, n2) = normals[0];
++    let a = points[0];
++    let b = *points.last().unwrap();
++    let bend_deg = n1.dot(n2).clamp(-1., 1.).acos().to_degrees();
++    Some(cad::EdgeChain {
++        points,
++        closed: false,
++        shape: cad::EdgeShape::Line { a, b },
++        n1,
++        n2,
++        segment_normals: normals,
++        bend_deg,
++        concave: c.concave,
++    })
++}
++
+ pub(super) fn blend(
+     g: &mut Graph,
+     source: NodeId,
+@@ -498,7 +629,7 @@ pub(super) fn blend(
+     if size > diagonal {
+         return Err(crate::finish_refusal::refusal(round, size, None, None));
+     }
+-    let chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
++    let mut chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
+     if chains.is_empty() {
+         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
+     }
+@@ -514,7 +645,12 @@ pub(super) fn blend(
+         if distance2 > tolerance.powi(2) {
+             return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
+         }
+-        chosen[i] = true;
++        if let Some(sub_chain) = straight_run_for_pick(&chains[i], *p) {
++            chains.push(sub_chain);
++            chosen.push(true);
++        } else {
++            chosen[i] = true;
++        }
+     }
+     let count = chosen.iter().filter(|x| **x).count();
+     if count > cad::edges::MAX_EDGES {

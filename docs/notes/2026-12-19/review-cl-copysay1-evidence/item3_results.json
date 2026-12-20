@@ -1,0 +1,156 @@
+{
+  "notices": {
+    "grid_one_off": {
+      "ok": false,
+      "caption_ok": true,
+      "in_status": false,
+      "in_props": false,
+      "status": "Selected Linear Pattern 1. 5 of 6 holes cut. The copy in row 2, column 3, lands in the opening bounded by the side of Extrude 1 along Line 3 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)",
+      "hand": "L-plate X[-40,60]xY[-30,50] minus notch X[20,60]xY[10,50]; row 2 col 3 at (40,30) is in notch, 5 others inside",
+      "rename": null
+    },
+    "grid_2x2_close": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Linear Pattern 1. 2 of 4 holes cut. The copy in row 1, column 2, is 0.0001 mm from Hole 1, closer than two bores can be told apart: it is left out. The copy in row 2, column 2, is 0.0001 mm from the copy in row 2, column 1, closer than two bores can be told apart: it is left out",
+      "hand": "cols at X=-10, -9.9999 (0.0001 apart); rows at Z=-10, +20",
+      "rename": null
+    },
+    "grid_3x3_close": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Linear Pattern 1. 6 of 9 holes cut. The copy in row 1, column 2, is 0.0001 mm from Hole 1, closer than two bores can be told apart: it is left out. The copy in row 2, column 2, is 0.0001 mm from the copy in row 2, column 1, closer than two bores can be told apart: it is left out. The copy in row 3, column 2, is 0.0001 mm from the copy in row 3, column 1, closer than two bores can be told apart: it is left out",
+      "hand": "col 2 at +0.0001 left out; col 3 at +0.0002 cut; across 3 rows",
+      "rename": null
+    },
+    "circular_copy3_off": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Circular Pattern 1. 3 of 4 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane",
+      "hand": "Box X[-50,30] Z[-40,40]; R=35: Copy 1 (-35,0), Copy 2 (0,\u00b135), Copy 4 (0,\u221335) inside; Copy 3 (+35,0) off part",
+      "rename": null
+    },
+    "circular_6_coincide": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Circular Pattern 1. 1 of 6 holes cut. Copy 2 lands where Hole 1 has already cut, and its drill fits entirely within that cut. Copy 3 lands where Hole 1 has already cut, and its drill fits entirely within that cut. Copy 4 lands where Hole 1 has already cut, and its drill fits entirely within that cut. Copy 5 lands where Hole 1 has already cut, and its drill fits entirely within that cut. Copy 6 lands where Hole 1 has already cut, and its drill fits entirely within that cut",
+      "hand": "Axis (0,y,0) equals Hole 1 axis: all 5 copies coincide with Hole 1",
+      "rename": null
+    },
+    "pattern_of_mirror": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Linear Pattern 1. 3 of 4 holes cut. At copy 2, Hole 1 in the copy of Mirror 1 lands off the part and removes nothing: check the pattern's spacing, count or plane",
+      "hand": "Box X[-60,60]; Copy 1: -10 & +10; Copy 2: +45 (in) & +65 (off: mirrored copy)",
+      "rename": {
+        "target": "Mirror 1",
+        "new_name": "Twin Side",
+        "ok": true,
+        "status": "Selected Linear Pattern 1. 3 of 4 holes cut. At copy 2, Hole 1 in the copy of Twin Side lands off the part and removes nothing: check the pattern's spacing, count or plane"
+      }
+    },
+    "mirror_of_pattern": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Mirror 1. 4 of 6 holes cut. At the mirrored copy, Hole 1 lands off the part and removes nothing: check the pattern's spacing, count or plane. At the mirrored copy, Hole 1 in copy 2 of Linear Pattern 1 lands off the part and removes nothing: check the pattern's spacing, count or plane",
+      "hand": "Box X[-60,60]; seed -50,-30,-10 all in; mirrored across x=20 -> +90(off), +70(off), +50(in)",
+      "rename": {
+        "target": "Linear Pattern 1",
+        "new_name": "Bolt Line",
+        "ok": true,
+        "status": "Selected Mirror 1. 4 of 6 holes cut. At the mirrored copy, Hole 1 lands off the part and removes nothing: check the pattern's spacing, count or plane. At the mirrored copy, Hole 1 in copy 2 of Bolt Line lands off the part and removes nothing: check the pattern's spacing, count or plane"
+      }
+    },
+    "sketch_points_close": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Hole 1. 2 of 3 holes cut. The hole at Point 5 is 0.0001 mm from the hole at Point 4, closer than two bores can be told apart: it is left out",
+      "hand": "Points 1(-20,0), 4(10,0), 5(10.0001,0): Point 5 is 0.0001 mm from Point 4",
+      "rename": null
+    },
+    "sketch_points_under_pattern": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Linear Pattern 1. 5 of 6 holes cut. At copy 3, Hole 1 at Point 4 lands off the part and removes nothing: check the pattern's spacing, count or plane",
+      "hand": "Box X[-40,60]; Sketch origin X=10 -> P1=-25, P4=10; Copy 1 (-25,10), Copy 2 (5,40), Copy 3 (35 in, 70 off)",
+      "rename": {
+        "target": "Hole 1",
+        "new_name": "Dowel Bore",
+        "ok": true,
+        "status": "Selected Linear Pattern 1. 5 of 6 holes cut. At copy 3, Dowel Bore at Point 4 lands off the part and removes nothing: check the pattern's spacing, count or plane"
+      }
+    },
+    "sketch_points_in_grid_close": {
+      "ok": false,
+      "caption_ok": true,
+      "in_status": false,
+      "in_props": true,
+      "status": "Selected Linear Pattern 1. The rest is in Properties",
+      "hand": "2x2 grid with X spacing 0.0001, Z spacing 30; Points 1(-10,0) & 4(10,0)",
+      "rename": null
+    },
+    "count_above_nine": {
+      "ok": true,
+      "caption_ok": true,
+      "in_status": true,
+      "in_props": true,
+      "status": "Selected Linear Pattern 1. 10 of 12 holes cut. Copy 11 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 12 lands off the part and removes nothing: check the pattern's spacing, count or plane",
+      "hand": "Box X[-6,94]; Copies 1..10 at X=0..90 inside; Copy 11 at X=100 & Copy 12 at X=110 off part",
+      "rename": null
+    }
+  },
+  "picks": [
+    {
+      "label": "pick_count11",
+      "want": "Hole 1, copy 11 of Linear Pattern 1 wall",
+      "got": null,
+      "matched": false
+    },
+    {
+      "label": "pick_grid_r2c3",
+      "want": "Hole 1, the copy in row 2, column 3 of Linear Pattern 1 wall",
+      "got": null,
+      "matched": false
+    },
+    {
+      "label": "pick_circular_c3",
+      "want": "Hole 1, copy 3 of Circular Pattern 1 wall",
+      "got": null,
+      "matched": false
+    },
+    {
+      "label": "pick_pat_of_mir",
+      "want": "Hole 1, the copy of Mirror 1, copy 2 of Linear Pattern 1 wall",
+      "got": null,
+      "matched": false
+    },
+    {
+      "label": "pick_mir_of_pat",
+      "want": "Hole 1, copy 2 of Linear Pattern 1, the copy of Mirror 1 wall",
+      "got": null,
+      "matched": false
+    },
+    {
+      "label": "pick_pts_under_pat",
+      "want": "Hole 1 at Point 4, copy 3 of Linear Pattern 1 wall",
+      "got": null,
+      "matched": false
+    }
+  ]
+}

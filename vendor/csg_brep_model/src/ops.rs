@@ -20,7 +20,10 @@ use makepad_csg_brep::kernel::{Kernel, UpstreamFixes};
 use makepad_csg_brep::math::{Point3, Vec3};
 use makepad_csg_brep::nurbs::b_spline_curve::BSplineCurve;
 use makepad_csg_brep::nurbs::crv_fit::p1::ParamMethod;
-use makepad_csg_brep::offset::offset_executive::p2::{offset_brep_simple, shell_brep_simple, OffsetOptions, ShellOptions};
+use makepad_csg_brep::offset::offset_executive::p2::{
+    offset_brep_simple, put_planar_face_on_its_plane_simple, shell_brep_simple, OffsetOptions,
+    ShellOptions,
+};
 use makepad_csg_brep::primitive::api_curves;
 use makepad_csg_brep::primitive::api_primitives as prim;
 use makepad_csg_brep::primitive::primitive_creation::SweepOptions;
@@ -382,6 +385,15 @@ fn through(points: &[Point3], params: &[f64]) -> Result<BSplineCurve, BrepError>
     Ok(BSplineCurve::interpolate_points(points, Some(params), 3.min(points.len() - 1), None, None, false, ParamMethod::Centripetal)?)
 }
 
+/// Test-only switch for holding a Loft's planar side walls on their original bilinear B-spline
+/// surfaces instead of promoting them onto exact planes (`shellexact1`, N-446).
+static PROMOTE_LOFT_PLANES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+#[doc(hidden)]
+pub fn set_promote_loft_planes(on: bool) -> bool {
+    PROMOTE_LOFT_PLANES.swap(on, std::sync::atomic::Ordering::SeqCst)
+}
+
 /// A solid through sketches each at its own frame, of `degree` along the loft.
 pub fn loft(k: &mut Kernel, sections: &[(Sketch, Frame)], degree: usize) -> Result<Body, BrepError> {
     if sections.len() < 2 {
@@ -397,7 +409,20 @@ pub fn loft(k: &mut Kernel, sections: &[(Sketch, Frame)], degree: usize) -> Resu
     if counts.iter().any(|c| *c != counts[0]) {
         return Err(input(format!("a loft's sections need the same number of curves; they have {counts:?}")));
     }
-    Ok(create_skin_primitive(k, &counts, &refs(&all), degree, true)?.brep)
+    let brep = create_skin_primitive(k, &counts, &refs(&all), degree, true)?.brep;
+    if PROMOTE_LOFT_PLANES.load(std::sync::atomic::Ordering::SeqCst) {
+        if let Ok(mut promoted) = copy_body(k, &brep, 1) {
+            if let Ok(faces) = makepad_csg_brep::topology::brep::p1::faces(&promoted, None) {
+                if faces
+                    .into_iter()
+                    .all(|f| put_planar_face_on_its_plane_simple(k, &mut promoted, f, false).is_ok())
+                {
+                    return Ok(promoted);
+                }
+            }
+        }
+    }
+    Ok(brep)
 }
 
 /// A boolean. Both inputs are taken.

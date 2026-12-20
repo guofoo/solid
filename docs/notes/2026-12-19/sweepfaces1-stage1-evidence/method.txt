@@ -1,0 +1,113 @@
+N-558. Reproduce with D the report folder, W the worktree at 623ce5a8.
+All TSV indices start at zero for display faces and edges. A route is one reading.
+faces5.rs uses real saved documents, built from lists via Document, then re-read,
+tagged_solid_of, Engine::build and the three MeshEngine constructors. Each route
+has its own engine per stock. The initial pick is on the new() stock. One row
+per case per route includes slots that cannot be drawn or cannot take the pick.
+Duplicates by design include an edge picked once and along its entire chain.
+Source bins live in D/src/bin. D/faces5/docs, picks and oldpicks are private data.
+Each kept new part has suffix .solid.unchecked. D/trial contains private variants
+gated by MODE. D/main5 takes main's two differing engine source files and otherwise
+identical engine/model sources. Trial manifest paths point at read-only dependencies.
+
+Class
+R = 5 or 30 mm. s = R/2. Rail starts along X, in XY. Positive profile displacement
+is toward the first centre. Square s by s, rect axial s and radial .75s, in the
+same rectangle displaced .25s toward that centre. Round diameter s. Tube OD s
+ID s/2. One positive arc in degrees, closed two semicircles, S opposite quarters,
+LAL quarter between tangents of length R. Straight control length 2R. No native
+spline Segment. A polygon in its place would test several Line segments.
+wall follows the upper outer longitudinal corner. end selects the outer start
+edge. chain picks every segment middle on the same rail, or on the outer start
+rim for round and tube. rim picks the entire start perimeter including the tube's
+bore. Finish size .04s. Shell thickness .045s, start open or both ends open.
+Hole through along a radial line midway on the arc (first quarter in S, 45 degrees
+on closed), diameter .1s. Box through Z, footprint .22s by .31s. Mirror joined on
+YZ at the start, offset -2R and separate for closed. Linear Pattern 2 along Z,
+spacing 2s. No requested operation invents an edge on a smooth round wall.
+
+Hand count
+Use the N-538 and sweep_measures/counts.rs convention. Smooth wall as one, with
+separate supporting planes and distinct finish bands and their two limits even
+where tangent. Count corners on an open run, no edge along a periodic seam.
+Round 1 wall plus two ends and two circles. Tube 2 walls, two ends, four circles.
+Rectangles 4 walls plus two ends, four rails plus two sets of four. LAL adds
+two flat panels per bent side. A closed path drops ends and end rims. Mirror
+joins at the start, except the closed pair. The half bend then has no ends.
+Pattern and separate Mirror double. Each pierced layer adds a bore and two
+loops or four box walls, four corners and two four-sided rims. Radial drilling
+on a closed circle pierces the opposite side too. One open Shell doubles the
+body count, with the two coplanar openings forming one rim, so 2F-1 and 2E.
+Both open gives 2F-2 and 2E. A hollow section retains two lips, four walls,
+two far faces (or four lips with both ends open), eight circles.
+One finished end circle adds one band and one net circle. The open rectangle
+adds one band, one longitudinal line and two connections. A closed rectangle
+adds one band and one net loop. A full rectangular rim adds four bands and
+eight net edges. A bevel on the LAL rail has two planes plus the curved patch.
+table.py counts() holds the arithmetic. Missing includes unsplit tangent regions,
+so is distinct from claiming missing material. table.py truth() uses area times
+centroid travel, doubles for copies and subtracts the transported local section
+for rail finishes. For a start-open Shell only the far cap strip is retained
+inside the cavity. Its travel in a bend is rho asin(h/rho), integrated across
+the inset profile. For a cutter integrate the vertical or radial intercepted
+chords over its footprint less the tube void. 128 vs 256 Simpson panels per
+coordinate, 1024 vs 2048 for the cap strip, absolute change below 1e-7 mm3.
+No truth assigned for 720 built bent end finishes with a curved neighbour.
+step_miss and estimate_miss are excess over each bound. Negative is inside.
+
+Locations
+Follow detail to stage1_locations.tsv. All members of an overfull family are
+included, even the large ones. Separate routes share the list if the ordered
+face areas, edge lengths and middles hash alike in one document. X Y Z are
+points on the entity, not area centroids. F measure in mm2, E in mm.
+faces.rs uses a largest triangle's centroid, display.rs half of chain length.
+Each description is a spatial classification at that point, not a claim that
+the feature was born at a particular vertex. Arc distance uses path radius.
+Station index within an arc is zero based. Each semicircle of a closed path
+restarts, as does the second quarter of S. See entities.py for windows. A
+station flag on an offset wall compares polar angle. A mitre is near a station
+in a finish band. A split has no canonical original piece. Rank past hand count
+is just an accounting convention, never a test of which entity is false.
+
+Later picks
+The 33 pairs name one face and one edge separately. They need not be incident.
+The stored points are the engine's own middles. Compare them with face_at and
+edge_at, including the area or length found. The Hole uses the local triangle
+normal for a curved pick, the fixed Sketch needs a planar face. Hole and
+inward sketch Cut are diameter .03 and depth .04 mm. An initial outward +.04
+Cut was a direction control. It is superseded by inward.tsv (height -.04).
+The stock sketches are fixed by placement, not live attachments. Shell .025,
+Fillet and Chamfer .01. Compare raw volume removed, new vertices relative to
+the stock after 1e-7 mm rounding, their bounds, and for the closed stock the
+number of touched five-degree bins. For verify5 compare the entire unordered
+multiset of triangles using f64 bits (zero sign normalized), no coordinate
+tolerance. Cases share an engine per stock but are loaded afresh.
+A blind disk clear of the sides removes pi*.015^2*.04. A 90 degree bevel
+of size f in a straight section removes f^2/2. A radius removes f^2(1-pi/4).
+At a 135 degree corner these are f^2/sqrt(8) and f^2(tan(pi/8)-pi/8).
+Multiply by the travel of the removed section's centroid. For the second
+lower bevel use 2pi*(5.3125-f/(3sqrt(2))). For the upper use
+2pi*(5.2125+f*(1/sqrt(2)-1)/3). The lip-edge areas times full circle
+lengths use a tangent end as the local reference. Actual profile curvature
+and nearby edges can clip a bore. No ideal wall has a sharp edge at the
+Shell prism transition or across a rounded-out square mouth corner. See
+losses.py for centroid and inset annular cavity arithmetic. Non-applicability
+and rough local references are explicit in hand_basis. Treat comparisons on
+the exact straight control with caution, since adding a triangle finish
+replaces the exact parent with a tessellated one.
+
+Timing and scope
+main here is ca43d553 (N-558) and branch is 623ce5a8. main moved to
+ba2b65b1 (aboutdigits1) during the runs. No rebase or merge was requested.
+The only engine/model source differences at N-558 were sketch.rs and sweep.rs.
+Both older copies compare byte for byte to git show ca43d553:<path>.
+The full follow-up groups in stage1_together.tsv are all open edges in a
+closed finish band, E2+3+4 of the round Shell, E11+12+14 across the inset
+square side and its two corners, coinciding E4+5+6 of the rectangular rim
+and E2+3 of the straight exact cut. Point sets come from new(). The
+reverse join E21 has only a single-pick probe. 78 readings, 54 built.
+The 96-edge maximum is csg_cad/src/edges.rs:573 and engine finish.rs:324-338.
+The repeated arm on the straight exact Cut gave the same removal for one
+half and both. Its display split does not establish a partial cut.
+A zero net volume change with new vertices is recorded separately from an
+identical triangle multiset.

@@ -1,0 +1,34 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/second-mutant/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/second-mutant/crates/model)
+warning: unused variable: `target`
+   --> crates/model/src/document/history.rs:714:25
+    |
+714 |             if let Some(target) = beside {
+    |                         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_target`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.18s
+     Running tests/repeatin1.rs (target/release/build/solid-model/342ea27e2a35e07c/out/repeatin1-342ea27e2a35e07c)
+
+running 1 test
+test split_face_piece_beside_reindexed_on_insert ... FAILED
+
+failures:
+
+---- split_face_piece_beside_reindexed_on_insert stdout ----
+
+thread 'split_face_piece_beside_reindexed_on_insert' (306093741) panicked at crates/model/tests/repeatin1.rs:1979:9:
+assertion `left == right` failed: piece_beside/Linear1D: toggling Whole body off must shift piece_beside back to 0
+  left: Some(1)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    split_face_piece_beside_reindexed_on_insert
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.22s
+
+error: test failed, to rerun pass `-p solid-model --test repeatin1`

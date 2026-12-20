@@ -1,0 +1,10 @@
+windows 178 178
+pending []
+DIFF cap-bottom-head saved.solid ['Box 1, the copy of Mirror 1 (removed) edge (right / top)', 'Box 1 edge (bottom / left)'] ['Box 1 edge (right / top)', 'Box 1 edge (bottom / left)']
+DIFF cap-top-head saved.solid ['Box 1, the copy of Mirror 1 (removed) edge (bottom / right)', 'Box 1 edge (left / top)'] ['Box 1 edge (bottom / right)', 'Box 1 edge (left / top)']
+DIFF edge-head Redo.solid ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall', 'edge at Box 1 top / Hole 1 at Point 4 wall'] ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4 wall', 'edge at Box 1 top / Hole 1 at Point 4 wall']
+DIFF edge-head saved.solid ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall', 'edge at Box 1 top / Hole 1 at Point 4 wall'] ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4 wall', 'edge at Box 1 top / Hole 1 at Point 4 wall']
+DIFF edge-head-cold cold.solid ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall', 'edge at Box 1 top / Hole 1 at Point 4 wall'] ['the top of Box 1', 'edge at Box 1 top / Hole 1 at Point 4 wall', 'edge at Box 1 top / Hole 1 at Point 4 wall']
+Counter({'primary-paired': 124, 'primary-strip': 122, 'primary-descriptions': 122, 'primary-identical': 44, 'edge-paired': 5, 'edge-strip': 2, 'edge-descriptions': 2}) changed vs input ['/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/seventh/grid-rim-head/removed.solid']
+volume-list 310 113
+json 903

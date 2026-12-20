@@ -1,0 +1,42 @@
+ROW	A-broken-bare-F	exact=false	volume=14998.549397	shown=14998.557003	err=0.007607	written=14998.6	step=0.1
+MESH	A-broken-bare-F	exact=false	volume=14998.549397	shown=14998.557003	err=0.007607
+ROW	A-broken-bare	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000	written=14996.634271995537	step=0.001
+MESH	A-broken-bare	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000
+ROW	A-broken-cut-F	exact=false	volume=14898.549397	shown=14898.557435	err=0.008039	written=14898.6	step=0.1
+MESH	A-broken-cut-F	exact=false	volume=14898.549397	shown=14898.557435	err=0.008039
+ROW	A-broken-cut	exact=false	volume=14896.634272	shown=14896.634272	err=0.000000	written=14896.634271995537	step=0.001
+MESH	A-broken-cut	exact=false	volume=14896.634272	shown=14896.634272	err=0.000000
+ROW	A-control-F	exact=true	volume=9998.555420	shown=9998.555420	err=0.000062	written=9998.555419810886	step=0.001
+MESH	A-control-F	exact=false	volume=9998.549397	shown=9998.557297	err=0.007901
+ROW	A-control	exact=true	volume=9996.634272	shown=9996.634272	err=0.000000	written=9996.634271995541	step=0.001
+MESH	A-control	exact=false	volume=9996.634272	shown=9996.634272	err=0.000000
+ROW	A-slope-bare-F	exact=false	volume=14998.549397	shown=14998.557006	err=0.007610	written=14998.6	step=0.1
+MESH	A-slope-bare-F	exact=false	volume=14998.549397	shown=14998.557006	err=0.007610
+ROW	A-slope-bare	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000	written=14996.634271995537	step=0.001
+MESH	A-slope-bare	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000
+ROW	A-slope-cut-F	exact=false	volume=14898.549397	shown=14898.557438	err=0.008041	written=14898.6	step=0.1
+MESH	A-slope-cut-F	exact=false	volume=14898.549397	shown=14898.557438	err=0.008041
+ROW	A-slope-cut	exact=false	volume=14896.634272	shown=14896.634272	err=0.000000	written=14896.634271995541	step=0.001
+MESH	A-slope-cut	exact=false	volume=14896.634272	shown=14896.634272	err=0.000000
+ROW	A-tilt-bare-F	exact=false	volume=14998.549396	shown=14998.555515	err=0.006119	written=14998.6	step=0.1
+MESH	A-tilt-bare-F	exact=false	volume=14998.549396	shown=14998.555515	err=0.006119
+ROW	A-tilt-bare	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000	written=14996.634271642366	step=0.001
+MESH	A-tilt-bare	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000
+ROW	A-tilt-cut-F	exact=false	volume=14898.549396	shown=14898.557888	err=0.008492	written=14898.6	step=0.1
+MESH	A-tilt-cut-F	exact=false	volume=14898.549396	shown=14898.557888	err=0.008492
+ROW	A-tilt-cut	exact=false	volume=14896.634272	shown=14896.634272	err=0.000000	written=14896.634271642368	step=0.001
+MESH	A-tilt-cut	exact=false	volume=14896.634272	shown=14896.634272	err=0.000000
+ROW	broken-chamfer	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000	written=14996.634271995543	step=0.001
+MESH	broken-chamfer	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000
+ROW	broken-fillet	exact=false	volume=14998.549397	shown=14998.557662	err=0.008265	written=14998.6	step=0.1
+MESH	broken-fillet	exact=false	volume=14998.549397	shown=14998.557662	err=0.008265
+ROW	slope-chamfer	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000	written=14996.634271995541	step=0.001
+MESH	slope-chamfer	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000
+ROW	slope-fillet	exact=false	volume=14998.549397	shown=14998.557664	err=0.008268	written=14998.6	step=0.1
+MESH	slope-fillet	exact=false	volume=14998.549397	shown=14998.557664	err=0.008268
+ROW	tilt-chamfer	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000	written=14996.634271642362	step=0.001
+MESH	tilt-chamfer	exact=false	volume=14996.634272	shown=14996.634272	err=0.000000
+ROW	tilt-fillet	exact=false	volume=14998.549396	shown=14998.558599	err=0.009203	written=14998.6	step=0.1
+MESH	tilt-fillet	exact=false	volume=14998.549396	shown=14998.558599	err=0.009203
+ROW	tilt-shell	exact=false	volume=3143.356751	shown=3143.356751	err=0.000000	written=3143.35675140984	step=0.001
+MESH	tilt-shell	exact=false	volume=3143.356751	shown=3143.356751	err=0.000000

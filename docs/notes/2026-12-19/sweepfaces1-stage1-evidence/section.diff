@@ -1,0 +1,35 @@
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -793,6 +793,32 @@
+             }
+             let source = lower(graph, body, engine, stop, picks)?;
+             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
++            // Probe only. Restrict to the generated closed XY rails, centred at (0,r),
++            // YZ rectangles, and verified points on the outer top corner.
++            if std::env::var("MODE").as_deref()==Ok("section") {
++                let mut base=body.as_ref();
++                while let Solid::Tagged{solid,..} | Solid::Placed{solid,..}=base {base=solid;}
++                if let Solid::Sweep {profile,path}=base {
++                    if path.closed && path.frame.plane==crate::Plane::Xy && profile.frame.plane==crate::Plane::Yz {
++                        if let [outline]=&profile.profile.outlines[..] {
++                            let [[x,y],[xx,yy]]=outline.bounds();
++                            let r=match path.segments[0] {crate::Segment::Arc{to,..}=>to[1]/2.,_=>0.};
++                            let f=*size;
++                            if r>0. && f<0.5*(xx-x).min(yy-y) && !edges.is_empty() &&
++                               edges.iter().all(|[u,v,z]|(z+x).abs()<1e-5 && (u.hypot(v-r)-(r-y)).abs()<0.004*r) {
++                                use crate::Segment::{Line,Arc};
++                                let mut sec=profile.as_ref().clone();
++                                let t=f*(1.-std::f64::consts::FRAC_1_SQRT_2);
++                                let to=[x+f,y];
++                                sec.profile.outlines=vec![crate::Outline::Path{
++                                    start:[x,y+f],segments:vec![if round {Arc{through:[x+t,y+t],to}}else{Line{to}},
++                                      Line{to:[xx,y]},Line{to:[xx,yy]},Line{to:[x,yy]}]}];
++                                return push(graph,crate::sweep::sweep(&sec,path,stop)?);
++                            }
++                        }
++                    }
++                }
++            }
+             let node = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+             let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
+             crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;

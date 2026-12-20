@@ -1,0 +1,5 @@
+option	recomputed	different_state	extra_faces_to_hand	extra_edges_to_hand	excess_pair_to_hand	right_pair_lost	right_f_lost	right_e_lost	extra_left	deficit	faces_changed	edges_changed	extra_faces_before	extra_faces_after	extra_edges_before	extra_edges_after	raw_moved	digits_moved	step_out	estimate_out	main_bytes_lost	stored	words	resolved	tracked_changed	unique	lost	extent	number	lost_build	now_built	bytes_lost	new_geometry
+section	72	0	36	36	36	0	0	0	220	609	72	72	228579	223257	24321	10005	72	66	0	20	0	0	0	0	0	64	4	12	3	2	2	0	27
+offset	150	0	150	105	150	0	0	0	142	528	150	150	228579	5508	24321	14352	150	81	0	20	0	0	0	0	0	64	2	18	2	3	0	0	53
+smooth	420	0	9	0	0	0	0	0	250	618	150	0	228579	7398	24321	24321	0	0	0	20	0	0	0	0	0	64	0	8	3	0	0	0	0
+chains	420	0	0	3	0	0	0	0	292	615	87	102	228579	223356	24321	19251	0	0	0	20	0	0	0	0	0	64	1	0	1	2	0	0	0

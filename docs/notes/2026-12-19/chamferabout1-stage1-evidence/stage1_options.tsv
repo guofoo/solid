@@ -1,0 +1,21 @@
+option	scope	cells	right_today	wrong_today	failed_today	wrong_to_right	wrong_to_failed	right_to_failed	still_wrong	notes
+(i) chain_selector_expansion	table1_chain	126	29	97	0	0	0	0	97	Measured in stage1_chain_opt1.tsv: 0/126 cells change because feature_edges already merges all smooth tangent chains into one EdgeShape::Curve. Only helps degree>2 sharp-vertex splits (e.g. split_vertex probe).
+(i) chain_selector_expansion	table2_curved_and_ctrl	83	43	38	2	0	0	0	38	No tangent-chain breaks in Table 2.
+(i) chain_selector_expansion	combined	209	72	135	2	0	0	0	135	Fixes neither Fault 1 nor Fault 2.
+(ii-a) curved_face_bound_only	table1_chain	126	29	97	0	0	0	0	97	Table 1 faces do not curve across bevel (delta_across=0): 72 other-part non-manifold + 25 Fillet-overhang stay wrong.
+(ii-a) curved_face_bound_only	table2_curved_and_ctrl	83	43	38	2	34	0	0	4	Measured in probe_options.rs: 20/20 cyl, 2/2 cone, 6/6 sphere, 2/2 torus, 4/8 sweep_cap go wrong->right; 4 small-s sweep_cap still wrong due to sweep.rs stock +23.4 mm3 error; 0 controls flagged.
+(ii-a) curved_face_bound_only	combined	209	72	135	2	34	0	0	101	0 right cells lost; cannot fix 72 non-manifold other-part cells in Table 1.
+(ii-b) curved_face_plus_curve_overhang_bound	table1_chain	126	29	97	0	25	0	0	72	Adding edge_tool ~1.5% section-overhang bound on nm=0 EdgeShape::Curve fixes all 25 Size<R Fillet cells; 72 nm>0 other-part cells remain wrong.
+(ii-b) curved_face_plus_curve_overhang_bound	table2_curved_and_ctrl	83	43	38	2	34	0	0	4	Same as (ii-a): 34 wrong->right, 4 sweep_cap stock-error remain, 0 right lost.
+(ii-b) curved_face_plus_curve_overhang_bound	combined	209	72	135	2	59	0	0	76	0 right cells lost; 72 Table 1 other-part + 4 sweep stock remain.
+(iii-a) fail_nm_and_curved_across_strict	table1_chain	126	29	97	0	0	72	0	25	Check A (fail nm>0 / un-bevelled / Size>=R on convex Curve) fails all 72 other-part with 0/29 right lost; 25 Size<R Fillet cells stay outside doubt unless bounded.
+(iii-a) fail_nm_and_curved_across_strict	table2_curved_and_ctrl	83	43	38	2	0	38	31	0	Check B (fail any face curving across bevel, delta>1e-5*s) fails all 38 wrong curved cells and all 31 right curved cells; 0/12 right controls lost (box, prism, cyl_rim all kept).
+(iii-a) fail_nm_and_curved_across_strict	combined	209	72	135	2	0	110	31	25	Eliminates all 72 other-part and all 38 curved misses; loses 31 right small-s curved cells (0 controls, 0 Table 1 right, 0 tracked .solid, 0 demos).
+(iii-a-1e-3) fail_nm_and_curved_across_1e-3	table1_chain	126	29	97	0	0	72	0	25	Same as (iii-a) on Table 1.
+(iii-a-1e-3) fail_nm_and_curved_across_1e-3	table2_curved_and_ctrl	83	43	38	2	0	37	21	1	Measured in probe_options.rs at delta>1e-3*s: 37/38 wrong->failed (sweep_cap_outer_s1 delta=0.0008 missed), 21/31 right curved lost, 0/12 controls lost.
+(iii-a-1e-3) fail_nm_and_curved_across_1e-3	combined	209	72	135	2	0	109	21	26	Looser threshold leaves 1 sweep_cap cell and saves 10 small-s curved cells.
+(iii-b) fail_nm_and_cbound_gt_err	table1_chain	126	29	97	0	0	72	0	25	Same Check A on Table 1: 72 wrong->failed, 0/29 right lost.
+(iii-b) fail_nm_and_cbound_gt_err	table2_curved_and_ctrl	83	43	38	2	0	35	10	3	Measured in probe_options.rs (cbound > existing err): 35/38 wrong->failed, 10/31 right curved lost, 0/12 controls lost, 3 still wrong (cyl_h15_s6, sweep_cap_outer/inner_s1).
+(iii-b) fail_nm_and_cbound_gt_err	combined	209	72	135	2	0	107	10	28	Fewer right cells lost (10 vs 31), but lets cyl_h15_s6 (miss 720 vs err 632) slip through.
+hybrid_A_checkA_plus_ii_b	combined	209	72	135	2	59	72	0	4	Check A (fail nm>0/un-bevelled) + Option (ii-b) bound: 0 right lost, 0 other-part, 4 sweep-stock-only misses left; large curved bevels still geometrically short with wider 'about' digits.
+hybrid_B_checkA_plus_iii_a_plus_overhang	combined	209	72	135	2	25	110	31	0	PROPOSED NARROWEST STRICT REPAIR: Check A + fail curved-across-bevel (delta>1e-5*s) + EdgeShape::Curve overhang bound: 0 wrong parts, 0 unheld doubts, 0 controls/Table-1-right/tracked/demos lost; 31 small-s curved cells fail with clear sentence.

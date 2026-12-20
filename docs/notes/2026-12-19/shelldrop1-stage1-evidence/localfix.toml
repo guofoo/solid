@@ -1,0 +1,5 @@
+[patch.crates-io]
+bitflags = { path = "/Users/edwardtan/git/solid-new/.worktrees/new/shellW/../mp/makepad/libs/bitflags" }
+smallvec = { path = "/Users/edwardtan/git/solid-new/.worktrees/new/shellW/../mp/makepad/libs/smallvec" }
+unicode-segmentation = { path = "/Users/edwardtan/git/solid-new/.worktrees/new/shellW/../mp/makepad/libs/unicode/unicode-segmentation" }
+

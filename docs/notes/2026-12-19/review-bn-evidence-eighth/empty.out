@@ -1,0 +1,156 @@
+trial-empty-2-once {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-once open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-once valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-once valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-once beforeexit part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-once answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-once end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-once saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-empty-2-switch {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-switch open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-switch valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-switch valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-switch beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-switch answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-switch end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-switch saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-empty-2-twice {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-twice open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-twice valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-twice valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-twice sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-twice sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-twice beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-twice answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-twice end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-twice saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-2-tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-tab open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-tab valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-tab valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-tab sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-tab sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-tab beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-tab answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-tab end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-tab saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-2-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-click open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-click valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-click valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-click sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-click sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-click beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-click answer part.solid * - Solid None  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move. Select
+trial-empty-2-click end part.solid * - Solid None  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move. Select
+trial-empty-2-click saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-2-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-save open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-save valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-save valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-save sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-save sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-save beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-save answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move. Saved 
+trial-empty-2-save firstwrite [[42.059482, 2.000000268]]
+trial-empty-2-save end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move. Saved 
+trial-empty-2-save saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-2-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-cmd open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-cmd valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-cmd valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-cmd sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-cmd sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-cmd beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-cmd answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move. Saved 
+trial-empty-2-cmd firstwrite [[42.059482, 2.000000268]]
+trial-empty-2-cmd end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move. Saved 
+trial-empty-2-cmd saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-2-escape {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-2-escape open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-escape valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-escape valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-escape sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-escape sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-escape beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-2-escape answer part.solid - Solid 42.059482  viewport None Distance 1 kept at 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-escape end part.solid - Solid 42.059482  viewport None Distance 1 kept at 42.059482 mm. Sketch 1 has 2 degrees of freedom left. Point 39 can still move
+trial-empty-2-escape saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-empty-200-once {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-once open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-once valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-once valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-once beforeexit part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-once answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-once end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-once saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-empty-200-switch {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-switch open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-switch valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-switch valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-switch beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-switch answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-switch end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-switch saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]
+trial-empty-200-twice {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-twice open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-twice valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-twice valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-twice sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-twice sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-twice beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-twice answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-twice end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-twice saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-200-tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-tab open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-tab valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-tab valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-tab sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-tab sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-tab beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-tab answer part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-tab end part.solid * - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-tab saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-200-click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-click open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-click valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-click valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-click sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-click sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-click beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-click answer part.solid * - Solid None  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-click end part.solid * - Solid None  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-click saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-200-save {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-save open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-save valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-save valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-save sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-save sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-save beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-save answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-save firstwrite [[42.059482, 2.000000268]]
+trial-empty-200-save end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-save saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-200-cmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-cmd open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-cmd valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-cmd valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-cmd sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-cmd sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-cmd beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-cmd answer part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-cmd firstwrite [[42.059482, 2.000000268]]
+trial-empty-200-cmd end part.solid - Solid 42.059482  viewport None Distance 1 = 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still change rad
+trial-empty-200-cmd saved Saved <file> [[('distance', 42.059482), ('diameter', 2.000000268)]]
+trial-empty-200-escape {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': '', 'sizeSel': None}
+trial-empty-200-escape open part.solid - Solid 42.059482  Value 0..9 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-escape valuecaret part.solid - Solid 42.059482  Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-escape valueback part.solid - Solid 42.059482 42.059482 Value 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-escape sizecaret part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-escape sizeback part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-escape beforeexit part.solid - Solid 42.059482 42.059482 sketch_size 0..0 Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 
+trial-empty-200-escape answer part.solid - Solid 42.059482  viewport None Distance 1 kept at 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still chan
+trial-empty-200-escape end part.solid - Solid 42.059482  viewport None Distance 1 kept at 42.059482 mm. Sketch 1 has 596 degrees of freedom left. Circle 1 can still chan
+trial-empty-200-escape saved Saved <file> [[('distance', 42.059481736), ('diameter', 2.000000268)]]

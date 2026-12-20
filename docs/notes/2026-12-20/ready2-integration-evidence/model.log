@@ -1,0 +1,128 @@
+   Compiling makepad-strict-json v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/strict_json)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/ready2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.12s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 12 tests
+test a_nested_copy_moves_in_recipe_order ... ok
+test removing_the_last_copy_reference_restores_the_old_file_bytes ... ok
+test legacy_main_documents_keep_their_open_and_toggle_results ... ok
+test the_angular_zero_of_a_radial_hole_stays_on_the_copy ... ok
+test the_hole_anchor_uses_the_resolved_face_mirror ... ok
+test the_mark_belongs_to_the_picked_copy_even_in_a_duplicate ... ok
+test a_point_and_a_repeat_can_both_name_a_drill_floor ... ok
+test the_new_extrusion_follows_the_repeat ... ok
+test ticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test unticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test the_copy_grid_reaches_through_later_features ... ok
+test damaged_copy_marks_report_an_unreadable_name ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+
+     Running tests/copysay.rs (target/release/build/solid-model/7112a789572fa145/out/copysay-7112a789572fa145)
+
+running 1 test
+test a_repeat_removed_alone_leaves_its_copys_pick_named_as_it_stood ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.16s
+
+     Running tests/copywords.rs (target/release/build/solid-model/69d4b6ca98f4e0c1/out/copywords-69d4b6ca98f4e0c1)
+
+running 4 tests
+test a_sketch_point_is_called_by_its_id_in_every_sentence ... ok
+test two_sketch_holes_on_a_loft_side_have_no_fifth_rim ... ok
+test an_old_file_with_copy_5_of_hole_1_reads_by_its_point_and_saves_as_it_was ... ok
+test a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route has been running for over 60 seconds
+test a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.37s
+
+     Running tests/hole_copies.rs (target/release/build/solid-model/ac11fd939280d11a/out/hole_copies-ac11fd939280d11a)
+
+running 29 tests
+test a_grid_whose_second_direction_lands_on_its_first_counts_three_of_six ... ok
+test a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver ... ok
+test a_counterbore_across_a_slot_is_left_out_because_its_seat_would_not_be_whole ... ok
+test a_repeater_retries_every_nominal_drill_including_a_missed_seed_station ... ok
+test an_omitted_row_still_supplies_its_nominal_drills_to_a_later_repeater ... ok
+test a_zero_turn_names_the_same_opening_wall_as_the_drill_in_its_seed_row ... ok
+test a_repeated_extrude_cut_and_revolve_cut_count_the_copies_that_cut ... ok
+test n1_counts_every_point_of_every_position_including_the_seed ... ok
+test n2_checks_the_whole_counterbore_even_when_the_axis_is_on_stock ... ok
+test n3_long_near_coincident_drills_cut_a_measurable_crescent ... ok
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... ok
+test n4_legacy_hole_row_and_fillet_agree ... ok
+test n9_lateral_translation_keeps_the_raised_pad_whole ... ok
+test n6_moves_the_pocket_floor_drill_under_all_three_repeaters ... ok
+test n2_a_partial_seat_preserves_the_other_bores_and_sinks_at_the_first_void ... ok
+test review_r::a_holes_own_missed_point_says_how_to_fix_the_sketch ... ok
+test review_r::a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position ... ok
+test designers_sheave_repeats_three_of_four_to_the_first_void ... ok
+test review_r::a_round_seat_compares_only_the_stock_beneath_its_own_ring ... ok
+test review_r::a_translated_thin_pad_keeps_its_volume_without_a_hole ... ok
+test review_r::distinct_bore_positions_at_a_large_coordinate_still_name_their_distance ... ok
+test review_r::a_missing_nested_drill_names_the_point_inside_its_copy ... ok
+test overlapping_large_seats_retain_their_own_exposed_material ... ok
+test the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat ... ok
+test three_overlapping_drills_retain_the_volumes_of_their_exposed_arcs ... ok
+test two_cuts::a_copy_over_what_is_already_cut_is_measured_against_everything_cut_together ... ok
+test review_r::seats_on_surfaces_of_revolution ... ok
+test review_r::three_large_seats_retain_the_distinguishable_drills ... ok
+test repeated_drill_table has been running for over 60 seconds
+test repeated_drill_table ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 687.58s
+
+     Running tests/imported_step.rs (target/release/build/solid-model/093e6838f006fc68/out/imported_step-093e6838f006fc68)
+
+running 16 tests
+test a_step_product_name_is_the_default_heading_and_a_native_rename_survives_a_new_feature ... ok
+test a_native_edit_keeps_the_embedded_step_source_verbatim ... ok
+test an_auxiliary_trim_without_an_authored_chart_is_named_on_import ... ok
+test five_thousand_mapped_gauges ... ignored, 5,000-placement process memory and timing measurement
+test a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_27 ... ok
+test imported_sources_alone_require_their_file_version_and_reject_damaged_geometry ... ok
+test coincident_and_rotated_maps_share_geometry_and_keep_their_pose_after_save ... ok
+test identically_named_coincident_solids_keep_distinct_face_owners_after_reopen ... ok
+test imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25 ... ok
+test a_separate_boss_keeps_its_imported_support_when_the_hole_misses ... ok
+test mapped_occurrences_share_their_source_and_keep_their_individual_placements ... ok
+test one_line_rib_closes_against_imported_bracket_faces_and_rebuilds_after_reopen ... ok
+test reopening_a_native_import_leaves_geometry_for_the_build_worker ... ok
+test imported_stock_survives_native_save_and_named_sketch_boss_and_pocket ... ok
+test m8_counterbore_floor_on_imported_stock_retains_its_name_and_sketch_plane_after_reopen ... ok
+test losing_a_mirror_plane_preserves_its_imported_seed_for_the_next_feature ... ok
+
+test result: ok. 15 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+     Running tests/loft_grids.rs (target/release/build/solid-model/cd6a0401b4b0ccac/out/loft_grids-cd6a0401b4b0ccac)
+
+running 3 tests
+test old_points_finish_their_own_rim_and_a_fixed_sketch_stays_fixed ... ok
+test stored_reversed_pairs_keep_their_first_section_and_sides ... ok
+test two_sections_on_every_pair_of_sketch_grids has been running for over 60 seconds
+test two_sections_on_every_pair_of_sketch_grids ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 385.32s
+
+     Running tests/projection_history.rs (target/release/build/solid-model/c3bdeb5a57f95000/out/projection_history-c3bdeb5a57f95000)
+
+running 4 tests
+test non_passing_walk_up_failure_makes_sketch_wait_not_is_gone ... ok
+test built_walk_up_stock_that_removes_edge_still_says_is_gone ... ok
+test walk_up_failing_fillet_omitted_in_follower_history ... ok
+test all_routes_follow_stock_with_omissions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+
+     Running tests/repeat_history.rs (target/release/build/solid-model/a23bb454a0f4364d/out/repeat_history-a23bb454a0f4364d)
+
+running 5 tests
+test a_loose_copy_is_reported_even_when_another_copy_bridges_a_gap ... ok
+test another_feature_repeat_can_use_the_mirrored_slots ... ok
+test retrying_the_stock_keeps_an_intersection_with_the_union_of_copies ... ok
+test a_hole_after_the_mirrored_slots_stays_exact_and_exports ... ok
+test finishes_on_the_mirrored_slots_match_the_same_finishes_on_the_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.87s
+

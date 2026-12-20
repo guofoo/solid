@@ -1,0 +1,6 @@
+PASS v0.10
+PASS v0.14
+demos: 2 passed, 0 did not
+real 103.96
+user 81.86
+sys 8.40

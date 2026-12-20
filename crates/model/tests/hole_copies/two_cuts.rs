@@ -252,12 +252,24 @@ fn build_cell(over: Over, how: How, repeat: Repeat) -> Option<(Built, f64, (u32,
         count: count(&built, row),
         volume: built.shown_volume(0.),
         words: left.iter().map(|c| c.reason.clone()).collect(),
-        names: left.iter().filter_map(|c| c.point_description()).collect(),
+        names: left.iter().map(|c| c.name.subject()).collect(),
     };
     let each = removed(&lay, &all, inside);
     let hand = stock_volume - each.iter().filter(|v| **v >= 5e-4).sum::<f64>();
     let cut = each.iter().filter(|v| **v >= 5e-4).count() as u32;
-    let label = |i: usize| if i == 0 { d.item(seed).unwrap().name.clone() } else { format!("Hole copy {}", i + 1) };
+    // Each drill as the notices name it (copysay1): its sketch point (ids 1 up, in the order
+    // drawn), then the pattern's copy and the mirror's, typed from its place in the row.
+    let label = |i: usize| {
+        let (point, copy) = (i % seed_points + 1, i / seed_points);
+        match repeat {
+            Repeat::Row => format!("the hole at Point {point}"),
+            Repeat::Linear | Repeat::Circular if copy == 1 => format!("Hole 1 at Point {point} in copy 2"),
+            Repeat::Mirror if copy == 1 => format!("Hole 1 at Point {point} in the mirrored copy"),
+            Repeat::MirrorOfPattern => format!("Hole 1 at Point {point}{}{}",
+                if copy % 2 == 1 { " in copy 2 of Linear Pattern 1" } else { "" }, if copy >= 2 { " in the mirrored copy" } else { "" }),
+            _ => format!("Hole 1 at Point {point}"),
+        }
+    };
     let last = all.len() - 1;
     let on = |at: [f64; 2]| all[..last].iter().rposition(|p| *p == at).unwrap();
     // A drill on an earlier one is on it: contained, or for a turned copy within the bound of

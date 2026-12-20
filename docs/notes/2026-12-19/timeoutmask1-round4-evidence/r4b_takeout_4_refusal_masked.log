@@ -1,0 +1,41 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.19s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 4 tests
+test mesh_engine::tests::chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out ... FAILED
+test mesh_engine::tests::named_chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out ... FAILED
+test mesh_engine::tests::fresh_torus_late_after_attempt_keeps_exact_body_and_already_expired_times_out ... ok
+test mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances ... FAILED
+
+failures:
+
+---- mesh_engine::tests::chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out stdout ----
+
+thread 'mesh_engine::tests::chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out' (311110326) panicked at crates/engine/src/mesh_engine.rs:1512:13:
+assertion `left == right` failed
+  left: "Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again."
+ right: "The face is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- mesh_engine::tests::named_chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out stdout ----
+
+thread 'mesh_engine::tests::named_chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out' (311110329) panicked at crates/engine/src/mesh_engine.rs:1548:13:
+assertion `left == right` failed: named chamfer (first): wrong refusal words
+  left: "Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again."
+ right: "The face of Plate is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm."
+
+---- mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances stdout ----
+
+thread 'mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances' (311110328) panicked at crates/engine/src/mesh_engine.rs:1436:25:
+chamfer_width_box_25mm (first) late_after_attempt: unexpected answer Ok("TimedOut")
+
+
+failures:
+    mesh_engine::tests::chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out
+    mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances
+    mesh_engine::tests::named_chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.49s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

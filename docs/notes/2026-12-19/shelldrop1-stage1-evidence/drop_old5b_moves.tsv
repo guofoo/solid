@@ -1,0 +1,322 @@
+id	route	before	after	reason
+height120000001_13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000000_13	new	right to a step	right to a step	a dimension is outside the exact size range
+height120000000_13	for_command	right to a step	right to a step	a dimension is outside the exact size range
+height120000000_13	mesh_only	right to a step	right to a step	-
+beside4_12_0.05999999	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+beside4_12_0.05999999	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+beside4_12_0.05999999	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+beside4_12_100000.01	new	right to a step	right to a step	the 100000.01 mm shell wall is outside the verified range of 0.05 to 100000 mm
+beside4_12_100000.01	for_command	right to a step	right to a step	a dimension is outside the exact size range
+beside4_12_100000.01	mesh_only	right to a step	right to a step	-
+beside4_13_0.05999999	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+beside4_13_0.05999999	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+beside4_13_0.05999999	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+beside4_13_100000.01	new	right to a step	right to a step	the 100000.01 mm shell wall is outside the verified range of 0.05 to 100000 mm
+beside4_13_100000.01	for_command	right to a step	right to a step	a dimension is outside the exact size range
+beside4_13_100000.01	mesh_only	right to a step	right to a step	-
+height100000000_12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000000_29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height100000001_29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000001_29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000002_29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000003_29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+height120000004_29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000.1_12_0.06	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000.1_12_0.06	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000.1_12_0.06	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000.1_13_0.06	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000.1_13_0.06	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000.1_13_0.06	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000_12_0.05999999	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000_12_0.05999999	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000_12_0.05999999	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000_13_0.05999999	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000_13_0.05999999	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+shore5000000_13_0.05999999	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-0-63	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+block-100000000-0-63	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+block-100000000-0-63	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+block-100000000-1-1	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-1	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-1	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-2	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-2	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-2	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-4	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-4	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-4	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-8	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-8	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-8	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-100000000-1-16	new	right to a step	right to a step	a dimension is outside the exact size range
+block-100000000-1-16	for_command	right to a step	right to a step	-
+block-100000000-1-16	mesh_only	right to a step	right to a step	-
+slab-100000000-4-63	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 10000 mm walls. Try a thinner wall.
+slab-100000000-4-63	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 10000 mm walls. Try a thinner wall.
+slab-100000000-4-63	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 10000 mm walls. Try a thinner wall.
+tri-100000000-0-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+tri-100000000-0-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+tri-100000000-0-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+tri-100000000-1-12	new	right to a step	right to a step	the exact kernel could not verify this shape
+tri-100000000-1-12	for_command	right to a step	right to a step	-
+tri-100000000-1-12	mesh_only	right to a step	right to a step	-
+tri-100000000-4-12	new	right to a step	right to a step	the 1000000 mm shell wall is outside the verified range of 0.05 to 100000 mm
+tri-100000000-4-12	for_command	right to a step	right to a step	-
+tri-100000000-4-12	mesh_only	right to a step	right to a step	-
+hex-100000000-0-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-100000000-0-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-100000000-0-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-100000000-1-12	new	right to a step	right to a step	the exact kernel could not verify this shape
+hex-100000000-1-12	for_command	right to a step	right to a step	-
+hex-100000000-1-12	mesh_only	right to a step	right to a step	-
+L-100000000-4-12	new	right to a step	right to a step	the 1000000 mm shell wall is outside the verified range of 0.05 to 100000 mm
+L-100000000-4-12	for_command	right to a step	right to a step	-
+L-100000000-4-12	mesh_only	right to a step	right to a step	-
+cube-1000000000-0-1	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-1	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-1	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-2	new	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-2	for_command	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-2	mesh_only	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-4	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-4	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-4	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-8	new	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-8	for_command	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-8	mesh_only	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-16	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+cube-1000000000-0-16	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+cube-1000000000-0-16	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+cube-1000000000-0-32	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-32	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-32	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+cube-1000000000-0-3	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+cube-1000000000-0-3	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+cube-1000000000-0-3	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+block-1000000000-0-4	new	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-0-4	for_command	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-0-4	mesh_only	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-0-8	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-0-8	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-0-8	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-0-16	new	failed with a sentence	failed with a sentence	The shell must leave a cavity and some material. Reduce its thickness.
+block-1000000000-0-16	for_command	failed with a sentence	failed with a sentence	The shell must leave a cavity and some material. Reduce its thickness.
+block-1000000000-0-16	mesh_only	failed with a sentence	failed with a sentence	The shell must leave a cavity and some material. Reduce its thickness.
+block-1000000000-2-2	new	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-2	for_command	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-2	mesh_only	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-4	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-4	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-4	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-8	new	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-8	for_command	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-8	mesh_only	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-16	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-16	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-16	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-32	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-32	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-32	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+block-1000000000-2-3	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+block-1000000000-2-3	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+block-1000000000-2-3	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+block-1000000000-4-63	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 6000000 mm walls. Try a thinner wall.
+block-1000000000-4-63	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 6000000 mm walls. Try a thinner wall.
+block-1000000000-4-63	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 6000000 mm walls. Try a thinner wall.
+slab-1000000000-0-1	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-1	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-1	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-2	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-2	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-2	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-4	new	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-4	for_command	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-0-4	mesh_only	failed with a sentence	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+slab-1000000000-2-16	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+slab-1000000000-2-16	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+slab-1000000000-2-16	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+slab-1000000000-2-32	new	walls missing	walls missing	a dimension is outside the exact size range
+slab-1000000000-2-32	for_command	walls missing	walls missing	-
+slab-1000000000-2-32	mesh_only	walls missing	walls missing	-
+slab-1000000000-2-3	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+slab-1000000000-2-3	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+slab-1000000000-2-3	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+tri-1000000000-2-12	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+tri-1000000000-2-12	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+tri-1000000000-2-12	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.1 mm walls. Try a thinner wall.
+tri-1000000000-3-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+tri-1000000000-3-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+tri-1000000000-3-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+tri-1000000000-4-12	new	right to a step	right to a step	the 10000000 mm shell wall is outside the verified range of 0.05 to 100000 mm
+tri-1000000000-4-12	for_command	right to a step	right to a step	-
+tri-1000000000-4-12	mesh_only	right to a step	right to a step	-
+hex-1000000000-0-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-1000000000-0-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-1000000000-0-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-1000000000-1-12	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.06 mm walls. Try a thinner wall.
+hex-1000000000-1-12	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.06 mm walls. Try a thinner wall.
+hex-1000000000-1-12	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.06 mm walls. Try a thinner wall.
+hex-1000000000-4-12	new	right to a step	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-1000000000-4-12	for_command	right to a step	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+hex-1000000000-4-12	mesh_only	right to a step	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-0-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-0-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-0-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-1-12	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.06 mm walls. Try a thinner wall.
+L-1000000000-1-12	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.06 mm walls. Try a thinner wall.
+L-1000000000-1-12	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.06 mm walls. Try a thinner wall.
+L-1000000000-2-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-2-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-2-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+L-1000000000-3-12	new	right to a step	right to a step	the exact kernel could not verify this shape
+L-1000000000-3-12	for_command	right to a step	right to a step	-
+L-1000000000-3-12	mesh_only	right to a step	right to a step	-
+edge-119999998-0.05999999-61	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-119999998-0.05999999-61	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-119999998-0.05999999-61	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-119999998-0.06-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999998-0.06-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-119999998-0.06-61	for_command	off outside its doubt	off outside its doubt	-
+edge-119999998-0.06-61	mesh_only	off outside its doubt	off outside its doubt	-
+edge-119999999-0.05999999-61	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-119999999-0.05999999-61	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-119999999-0.05999999-61	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-119999999-0.06-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-119999999-0.06-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-119999999-0.06-61	for_command	off outside its doubt	off outside its doubt	-
+edge-119999999-0.06-61	mesh_only	off outside its doubt	off outside its doubt	-
+edge-120000000-0.05999999-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000000-0.05999999-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-120000000-0.05999999-61	for_command	off outside its doubt	off outside its doubt	-
+edge-120000000-0.05999999-61	mesh_only	off outside its doubt	off outside its doubt	-
+edge-120000001-0.05999999-61	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000001-0.05999999-61	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000001-0.05999999-61	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000001-0.06-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000001-0.06-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-120000001-0.06-61	for_command	off outside its doubt	off outside its doubt	-
+edge-120000001-0.06-61	mesh_only	off outside its doubt	off outside its doubt	-
+edge-120000002-0.05999999-61	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000002-0.05999999-61	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000002-0.05999999-61	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000002-0.06-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000002-0.06-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-120000002-0.06-61	for_command	off outside its doubt	off outside its doubt	-
+edge-120000002-0.06-61	mesh_only	off outside its doubt	off outside its doubt	-
+edge-120000003-0.05999999-61	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000003-0.05999999-61	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000003-0.05999999-61	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000003-0.06-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000003-0.06-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-120000003-0.06-61	for_command	off outside its doubt	off outside its doubt	-
+edge-120000003-0.06-61	mesh_only	off outside its doubt	off outside its doubt	-
+edge-120000004-0.05999999-61	new	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000004-0.05999999-61	for_command	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000004-0.05999999-61	mesh_only	failed with a sentence	failed with a sentence	The body could not be hollowed with 0.05999999 mm walls. Try a thinner wall.
+edge-120000004-0.06-12	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-12	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-12	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-13	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-13	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-13	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-29	new	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-29	for_command	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-29	mesh_only	walls missing	failed with a sentence	The shell lost a wall or its inside face. Try a thicker wall.
+edge-120000004-0.06-61	new	off outside its doubt	off outside its doubt	a dimension is outside the exact size range
+edge-120000004-0.06-61	for_command	off outside its doubt	off outside its doubt	-
+edge-120000004-0.06-61	mesh_only	off outside its doubt	off outside its doubt	-

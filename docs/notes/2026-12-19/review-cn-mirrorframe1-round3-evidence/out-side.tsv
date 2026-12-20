@@ -1,0 +1,59 @@
+SIDE	3deep-feat-Extrude	made	marks=["[6, 7, 8]"]	vol=108002.000000 dv=2.000000 at=(28.0000,10.0000,21.0000) exact=true
+SIDE	3deep-feat-Extrude	p1=13	vol=108002.000000 dv=2.000000 at=(27.0000,10.0000,21.0000) exact=true
+SIDE	3deep-feat-Extrude	m1-off11-nokeep	vol=104002.000000 dv=2.000000 at=(29.0000,10.0000,21.0000) exact=true
+SIDE	3deep-feat-Extrude	p2=27	vol=104002.000000 dv=2.000000 at=(29.0000,12.0000,21.0000) exact=true
+SIDE	3deep-feat-Extrude	dup	Ok((104002.00000000003, true))
+SIDE	3deep-feat-Hole	made	marks=["[6, 7, 8]"]	vol=107993.716815 dv=-6.283185 at=(28.0000,10.0000,19.0000) exact=true
+SIDE	3deep-feat-Hole	p1=13	vol=107993.716815 dv=-6.283185 at=(27.0000,10.0000,19.0000) exact=true
+SIDE	3deep-feat-Hole	m1-off11-nokeep	vol=103993.716815 dv=-6.283185 at=(29.0000,10.0000,19.0000) exact=true
+SIDE	3deep-feat-Hole	p2=27	vol=103993.716815 dv=-6.283185 at=(29.0000,12.0000,19.0000) exact=true
+SIDE	3deep-feat-Hole	dup	Ok((103993.71681469404, true))
+SIDE	3deep-feat-Plane	made	marks=["[6, 7, 8]"]	vol=2.000000 dv=2.000000 at=(28.0000,10.0000,24.0000) exact=true
+SIDE	3deep-feat-Plane	p1=13	vol=2.000000 dv=2.000000 at=(27.0000,10.0000,24.0000) exact=true
+SIDE	3deep-feat-Plane	m1-off11-nokeep	vol=2.000000 dv=2.000000 at=(29.0000,10.0000,24.0000) exact=true
+SIDE	3deep-feat-Plane	p2=27	vol=2.000000 dv=2.000000 at=(29.0000,12.0000,24.0000) exact=true
+SIDE	3deep-feat-Plane	dup	Ok((2.0000000000000004, true))
+SIDE	3deep-whole-Extrude	made	marks=["[6, 7, 8]"]	vol=158002.000000 dv=2.000000 at=(28.0000,10.0000,21.0000) exact=true
+SIDE	3deep-whole-Extrude	p1=13	vol=158002.000000 dv=2.000000 at=(27.0000,10.0000,21.0000) exact=true
+SIDE	3deep-whole-Extrude	m1-off11-nokeep	vol=145252.000000 dv=2.000000 at=(29.0000,10.0000,21.0000) exact=true
+SIDE	3deep-whole-Extrude	p2=27	vol=147512.000000 dv=2.000000 at=(29.0000,12.0000,21.0000) exact=true
+SIDE	3deep-whole-Extrude	dup	Ok((147512.0, true))
+SIDE	3deep-whole-Hole	made	marks=["[6, 7, 8]"]	vol=157993.716815 dv=-6.283185 at=(28.0000,10.0000,19.0000) exact=true
+SIDE	3deep-whole-Hole	p1=13	vol=157993.716815 dv=-6.283185 at=(27.0000,10.0000,19.0000) exact=true
+SIDE	3deep-whole-Hole	m1-off11-nokeep	vol=145243.716815 dv=-6.283185 at=(29.0000,10.0000,19.0000) exact=true
+SIDE	3deep-whole-Hole	p2=27	vol=147503.716815 dv=-6.283185 at=(29.0000,12.0000,19.0000) exact=true
+SIDE	3deep-whole-Hole	dup	Ok((147503.7168146883, true))
+SIDE	3deep-whole-Plane	made	marks=["[6, 7, 8]"]	vol=2.000000 dv=2.000000 at=(28.0000,10.0000,24.0000) exact=true
+SIDE	3deep-whole-Plane	p1=13	vol=2.000000 dv=2.000000 at=(27.0000,10.0000,24.0000) exact=true
+SIDE	3deep-whole-Plane	m1-off11-nokeep	vol=2.000000 dv=2.000000 at=(29.0000,10.0000,24.0000) exact=true
+SIDE	3deep-whole-Plane	p2=27	vol=2.000000 dv=2.000000 at=(29.0000,12.0000,24.0000) exact=true
+SIDE	3deep-whole-Plane	dup	Ok((2.0000000000000004, true))
+SIDE	3deep-MMM	made	marks=["[6, 7, 8]"]	vol=208002.000000 dv=2.000000 at=(20.0000,15.0000,-21.0000) exact=true
+SIDE	3deep-MMM	edited	vol=101002.000000 dv=2.000000 at=(22.0000,19.0000,-23.0000) exact=true
+SIDE	3deep-drill	made	marks=["[5, 6, 7]"]	vol=285457.309950 dv=2.000000 at=(40.0000,28.0000,15.0000) exact=true
+SIDE	3deep-drill	edited	vol=287474.477098 dv=2.000000 at=(42.0000,29.0000,15.0000) exact=true
+SIDE	insert-between-pattern	inserted=Some(11)
+SIDE	insert-between-pattern	after	marks=["[6, 7]"]	BUILT-WITH-FAULTS vol=128000.000000 exact=true [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]
+SIDE	insert-between-pattern	mid-suppressed	vol=124002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+SIDE	insert-between-pattern	undone	vol=124002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+SIDE	insert-between-mirror	inserted=Some(12)
+SIDE	insert-between-mirror	after	marks=["[6, 7]"]	BUILT-WITH-FAULTS vol=128000.000000 exact=true [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]
+SIDE	insert-between-chamfer	inserted=Some(13)
+SIDE	insert-between-chamfer	after	vol=124002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+SIDE	count-lower	count=2	marks=["[6]"]	BUILT-WITH-FAULTS vol=102000.000000 exact=true [7: Sketch 3: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]
+SIDE	count-lower	count=3,pitch=21	vol=103002.000000 dv=2.000000 at=(22.0000,-15.0000,21.0000) exact=true
+SIDE	nested-count	count=2	BUILT-WITH-FAULTS vol=104000.000000 exact=true [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 3 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 3 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]
+SIDE	nested-count	count=3,pitch=14	vol=106002.000000 dv=2.000000 at=(32.0000,-15.0000,21.0000) exact=true
+SIDE	repeat-mode	outer-whole=true	vol=124002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+SIDE	mirror-plane-xz	vol=104002.000000 dv=2.000000 at=(-5.0000,35.0000,21.0000) exact=true
+SIDE	suppress	inner	BUILT-WITH-FAULTS vol=101000.000000 exact=true [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]
+SIDE	suppress	outer	BUILT-WITH-FAULTS vol=102000.000000 exact=true [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]
+SIDE	suppress	maker	BUILT-WITH-FAULTS vol=100000.000000 exact=true [10: Union 2: its tool Extrude 3 failed | 8: Sketch 3: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. Pick a flat face.]
+SIDE	delete-outer-alone	marks=[]	FAILED [10: No body to build at item 10]
+SIDE	hole-centred	edited	marks=["[6]"]	vol=100993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+SIDE	hole-from-edges	edited	marks=["[6]"]	vol=100993.716815 dv=-6.283185 at=(23.0000,-14.0000,19.0000) exact=true
+SIDE	hole-on-piece	edited	marks=["[6]"]	vol=100993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+SIDE	radial-nested	marks=["[3, 4]"]	vol=4514.534323 dv=-9.359098 at=(26.4896,22.0000,10.0000) exact=true
+SIDE	rib-over-mirror	edited	BUILT-WITH-FAULTS vol=101002.000000 exact=true [8: Rib is open at its first end: the line does not reach the part.]
+SIDE_SUMMARY	checks=69	findings=1
+SIDE_FINDING	rib-over-mirror-edited: no centroid in `BUILT-WITH-FAULTS vol=101002.000000 exact=true [8: Rib is open at its first end: the line does not reach the part.]`

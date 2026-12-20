@@ -172,7 +172,7 @@ impl App {
             return;
         }
         let exit = FieldExit::Return(value);
-        if self.start_field_edit(cx, key, id, field, &exit) { return; }
+        if self.start_field_edit(cx, key, id, field, &exit, dimensions::ask::WorkerExit::Independent) { return; }
         if let Some(message) = exit.finish_displayed(&mut self.s, id, field) {
             self.field_answer(cx, &message);
             self.document_changed(cx);

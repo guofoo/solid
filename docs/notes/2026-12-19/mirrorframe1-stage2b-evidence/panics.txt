@@ -1,0 +1,39 @@
+Sat Dec 19 07:07:00 PST 2026
+out-capture
+thread 'a_nested_copy_moves_in_recipe_order' (304386598) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [25.000000000029104, -14.999999999938154, 20.99999999996362], expected [27.0, -15.0, 21.0]
+--
+thread 'a_point_and_a_repeat_can_both_name_a_drill_floor' (304386599) panicked at crates/model/tests/copy_frames.rs:244:5:
+assertion `left == right` failed
+--
+thread 'the_mark_belongs_to_the_picked_copy_even_in_a_duplicate' (304386641) panicked at crates/model/tests/copy_frames.rs:188:5:
+assertion failed: text.contains(&mark) && text.contains(r#""version": 46"#)
+--
+thread 'the_hole_anchor_uses_the_resolved_face_mirror' (304386634) panicked at crates/model/tests/copy_frames.rs:12:9:
+row 7 failed: Some("The hole entry is outside its named face.")
+--
+thread 'the_angular_zero_of_a_radial_hole_stays_on_the_copy' (304386601) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [15.510379675551137, 1.0104814833622605e-9, 9.999999996129514], expected [24.48962, 0.0, 10.0]
+--
+thread 'the_new_extrusion_follows_the_repeat' (304386651) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [20.00000000006014, -14.999999999943611, 20.99999999996362], expected [22.0, -15.0, 21.0]
+--
+thread 'ticking_keep_leaves_the_new_extrusion_on_the_copy' (304386657) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [-19.999999999647088, 14.999999999839929, 20.99999999996362], expected [20.0, -15.0, 21.0]
+--
+thread 'unticking_keep_leaves_the_new_extrusion_on_the_copy' (304386664) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [-19.99999999964166, 14.999999999833562, 20.999999999934516], expected [20.0, -15.0, 21.0]
+Sat Dec 19 07:07:15 PST 2026
+out-legacy
+thread 'legacy_main_documents_keep_their_open_and_toggle_results' (304391429) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [-20.0, 15.0, 10.999999999883585], expected [20.0, -15.0, 11.0]
+Sat Dec 19 07:07:27 PST 2026
+out-guess
+thread 'legacy_main_documents_keep_their_open_and_toggle_results' (304396495) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [-20.0, 15.0, 10.999999999883585], expected [20.0, -15.0, 11.0]
+Sat Dec 19 07:07:38 PST 2026
+Sat Dec 19 07:07:38 PST 2026
+out-toggle
+thread 'legacy_main_documents_keep_their_open_and_toggle_results' (304402457) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [20.000000000067303, -14.999999999949068, 20.999999999934516], expected [-20.0, 15.0, 21.0]
+Sat Dec 19 07:07:51 PST 2026

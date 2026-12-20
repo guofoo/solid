@@ -1,0 +1,123 @@
+id	stock	pick_kind	size	status	exact	volume	hand_vol	abs_err	unmeasured	expect_exact	reason
+box_one_s2	box_20	one_edge	2	ok	true	7960.000000	7960.000000	0.000000e0	0	true	-
+box_one_s5	box_20	one_edge	5	ok	true	7750.000000	7750.000000	0.000000e0	0	true	-
+box_one_s9	box_20	one_edge	9	ok	true	7190.000000	7190.000000	0.000000e0	0	true	-
+box_one_s10	box_20	one_edge	10	ok	true	7000.000000	7000.000000	9.094947e-13	0	true	-
+box_one_s11	box_20	one_edge	11	ok	true	6790.000000	6790.000000	0.000000e0	0	true	-
+box_one_s21	box_20	one_edge	21	err	false	-	-	-	0	false	The face is 20 mm wide beside this edge. A 21 mm chamfer needs 21 mm.
+thin_box_w4_s1	thin_box_w4	one_edge	1	ok	true	1590.000000	1590.000000	2.273737e-13	0	true	-
+thin_box_w4_s2	thin_box_w4	one_edge	2	ok	true	1560.000000	1560.000000	0.000000e0	0	true	-
+thin_box_w4_s4	thin_box_w4	one_edge	4	err	false	-	-	-	0	false	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+thin_box_w4_s5	thin_box_w4	one_edge	5	err	false	-	-	-	0	false	The face is 4 mm wide beside this edge. A 5 mm chamfer needs 5 mm.
+box_2edge_corner_s2	box_20	multi_good	2	ok	true	7922.666667	7922.666667	9.094947e-13	0	true	-
+box_3edge_corner_s2	box_20	multi_good	2	ok	true	7886.000000	7886.000000	9.094947e-13	0	true	-
+box_4top_edges_s2	box_20	multi_good	2	ok	true	7850.666667	7850.666667	9.094947e-13	0	true	-
+box_fillet_r1_chain_s0.5	box_fillet_r1	tangent_chain	0.5	ok	true	7990.794339	7990.794339	2.026354e-9	0	true	-
+box_fillet_r1_chain_s1	box_fillet_r1	tangent_chain	1	ok	false	7993.187730	7976.184364	1.700337e1	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_fillet_r1_chain_s1.5	box_fillet_r1	tangent_chain	1.5	ok	false	7987.516311	-	-	0	false	The exact kernel reports that the 1.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+box_fillet_r2_chain_s1	box_fillet_r2	tangent_chain	1	ok	true	7963.522856	7963.522856	2.666638e-9	0	true	-
+box_fillet_r2_chain_s2	box_fillet_r2	tangent_chain	2	ok	false	7972.529545	7906.643063	6.588648e1	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_fillet_r2_chain_s3	box_fillet_r2	tangent_chain	3	ok	false	7951.372272	-	-	0	false	The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+box_fillet_r3_chain_s1	box_fillet_r3	tangent_chain	1	ok	true	7942.277274	7942.277274	3.472451e-9	0	true	-
+box_fillet_r3_chain_s2	box_fillet_r3	tangent_chain	2	ok	true	7886.041287	7886.041287	3.836249e-9	0	true	-
+box_fillet_r3_chain_s3	box_fillet_r3	tangent_chain	3	ok	false	7937.406228	7794.234502	1.431717e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_fillet_r3_chain_s4	box_fillet_r3	tangent_chain	4	ok	false	7900.954586	-	-	0	false	The exact kernel reports that the 4 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+box_fillet_r5_chain_s2	box_fillet_r5	tangent_chain	2	ok	true	7819.085514	7819.085514	5.229595e-9	0	true	-
+box_fillet_r5_chain_s3	box_fillet_r5	tangent_chain	3	ok	true	7729.424748	7729.424748	4.562025e-9	0	true	-
+box_fillet_r5_chain_s5	box_fillet_r5	tangent_chain	5	ok	false	7452.033806	7452.249235	2.154285e-1	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_fillet_r5_chain_s6	box_fillet_r5	tangent_chain	6	ok	false	7745.201554	-	-	0	false	The exact kernel reports that the 6 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+box_2fillet_r3_chain5_s2	box_2fillet_r3	tangent_chain	2	ok	true	7812.082573	7812.082573	1.162789e-8	0	true	-
+box_2fillet_r3_chain5_s3	box_2fillet_r3	tangent_chain	3	ok	false	7795.999010	7678.469005	1.175300e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_2fillet_r3_chain5_s4	box_2fillet_r3	tangent_chain	4	ok	false	7621.625855	-	-	0	false	The exact kernel reports that the 4 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+box_fillet_r3_both_chains_s3	box_fillet_r3	multi_good	3	ok	false	7812.765963	7627.097336	1.856686e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_fillet_r3_opp_edge_s2	box_fillet_r3	one_edge	2	ok	true	7921.371669	7921.371669	3.172318e-9	0	true	-
+box_fillet_r3_opp_edge_s3	box_fillet_r3	one_edge	3	ok	true	7871.371669	7871.371669	3.171408e-9	0	true	-
+box_fillet_r3_opp_edge_s4	box_fillet_r3	one_edge	4	ok	true	7801.371669	7801.371669	3.172318e-9	0	true	-
+box_chamfer_c3_ortho_s1	box_chamfer_c3	one_edge	1	ok	true	7901.333333	7901.333333	1.175977e-9	0	true	-
+box_chamfer_c3_ortho_s2	box_chamfer_c3	one_edge	2	ok	true	7874.666667	7874.666667	9.094947e-13	0	true	-
+box_chamfer_c3_ortho_s3	box_chamfer_c3	one_edge	3	ok	true	7829.000000	7829.000000	0.000000e0	0	true	-
+box_chamfer_c3_ortho_s4	box_chamfer_c3	one_edge	4	ok	true	7763.500000	7763.500000	0.000000e0	0	true	-
+notch_w1_l5.5_s2_2	box_chamfer_notch_w1	one_edge	2	ok	true	4742.000000	4742.000000	9.094947e-13	0	true	-
+notch_w1_l5.5_s2_3	box_chamfer_notch_w1	one_edge	3	ok	true	4728.250000	4728.250000	0.000000e0	0	true	-
+notch_w2_l4_s2_2	box_chamfer_notch_w2	one_edge	2	ok	true	9882.000000	9882.000000	0.000000e0	0	true	-
+split_vertex_sym_s1	split_vertex_sym	tangent_chain	1	ok	false	7990.000000	7990.000000	0.000000e0	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+split_vertex_sym_s2	split_vertex_sym	tangent_chain	2	ok	false	7960.000000	7960.000000	0.000000e0	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+split_vertex_sym_s5	split_vertex_sym	tangent_chain	5	ok	false	7750.000000	7750.000000	0.000000e0	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+split_vertex_sym_plus_back_s2	split_vertex_sym	multi_good	2	ok	false	7920.000000	7920.000000	0.000000e0	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+split_vertex_asym_s2	split_vertex_asym	tangent_chain	2	ok	false	7960.000000	7960.000000	0.000000e0	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+notch_elsewhere_on_face_s2	notch_elsewhere	one_edge	2	ok	true	7924.000000	7924.000000	9.094947e-13	0	true	-
+notch_elsewhere_on_face_s5	notch_elsewhere	one_edge	5	ok	true	7714.000000	7714.000000	9.094947e-13	0	true	-
+split_face_boss_s2	split_face_boss	tangent_chain	2	ok	true	8560.000000	8560.000000	0.000000e0	0	true	-
+split_face_stepped_union_s2	split_face_stepped	tangent_chain	2	ok	true	8960.000000	8960.000000	0.000000e0	0	true	-
+split_face_stepped_union_s5	split_face_stepped	tangent_chain	5	ok	true	8750.000000	8750.000000	0.000000e0	0	true	-
+L_concave_s1	L_concave_w10	one_edge	1	ok	true	6010.000000	6010.000000	9.094947e-13	0	true	-
+L_concave_s2	L_concave_w10	one_edge	2	ok	true	6040.000000	6040.000000	0.000000e0	0	true	-
+L_concave_s5	L_concave_w10	one_edge	5	ok	true	6250.000000	6250.000000	1.818989e-12	0	true	-
+L_concave_s9	L_concave_w10	one_edge	9	ok	true	6810.000000	6810.000000	0.000000e0	0	true	-
+L_concave_s10	L_concave_w10	one_edge	10	err	false	-	-	-	0	false	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+L_concave_s11	L_concave_w10	one_edge	11	err	false	-	-	-	0	false	The face is 10 mm wide beside this edge. A 11 mm chamfer needs 11 mm.
+prism_convex_60deg_s2	prism_convex_60	one_edge	2	ok	true	15553.816252	15553.816252	1.818989e-12	0	true	-
+prism_concave_60deg_s2	prism_concave_60	one_edge	2	ok	true	13539.793809	13539.793809	3.637979e-12	0	true	-
+prism_convex_120deg_s2	prism_convex_120	one_edge	2	ok	true	15553.816252	15553.816252	1.818989e-12	0	true	-
+prism_concave_120deg_s2	prism_concave_120	one_edge	2	ok	true	15099.793809	15099.793809	0.000000e0	0	true	-
+prism_convex_150deg_s2	prism_convex_150	one_edge	2	ok	true	8980.000000	8980.000000	1.818989e-12	0	true	-
+prism_concave_150deg_s2	prism_concave_150	one_edge	2	ok	true	14030.999630	14030.999630	1.818989e-12	0	true	-
+prism_narrow60_w3_s1	prism_narrow60_w3	one_edge	1	ok	true	147.224319	147.224319	2.842171e-14	0	true	-
+prism_narrow60_w3_s2	prism_narrow60_w3	one_edge	2	ok	true	121.243557	121.243557	2.842171e-14	0	true	-
+prism_narrow60_w3_s3	prism_narrow60_w3	one_edge	3	err	false	-	-	-	0	false	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+prism_narrow60_w3_s4	prism_narrow60_w3	one_edge	4	err	false	-	-	-	0	false	The face is 3 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+cyl_rim_r10_s1	cyl_r10_h20	one_edge	1	ok	true	6252.816578	6252.816578	4.044523e-9	0	true	-
+cyl_rim_r10_s2	cyl_r10_h20	one_edge	2	ok	true	6165.899181	6165.899181	3.718014e-9	0	true	-
+cyl_rim_r10_s5	cyl_r10_h20	one_edge	5	ok	true	5628.686838	5628.686838	2.866727e-9	0	true	-
+cyl_rim_r10_s9	cyl_r10_h20	one_edge	9	ok	true	4501.902273	4501.902273	1.880835e-9	0	true	-
+cyl_rim_r10_s10	cyl_r10_h20	one_edge	10	err	false	-	-	-	0	false	The triangle model could not verify the 10 mm chamfer.
+cyl_rim_r10_s11	cyl_r10_h20	one_edge	11	err	false	-	-	-	0	false	The triangle model could not verify the 11 mm chamfer.
+cyl_thin_h3_s1	cyl_r10_h3	one_edge	1	ok	true	912.109067	912.109067	2.092975e-10	0	true	-
+cyl_thin_h3_s2	cyl_r10_h3	one_edge	2	ok	true	825.191670	825.191670	3.149125e-10	0	true	-
+cyl_thin_h3_s3	cyl_r10_h3	one_edge	3	err	false	-	-	-	0	false	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+cyl_thin_h3_s4	cyl_r10_h3	one_edge	4	err	false	-	-	-	0	false	The wall is 3 mm high beside this edge. A 4 mm chamfer needs 4 mm.
+cone_bot_rim_s2	cone_20_10_h20	one_edge	2	ok	true	14446.815813	14446.815813	4.029062e-9	0	true	-
+cone_top_rim_s2	cone_20_10_h20	one_edge	2	ok	true	14552.510785	14552.510785	3.577952e-9	0	true	-
+hole_rim_r5_s1	box30_hole_d10	one_edge	1	ok	true	16412.448512	16412.448512	2.411980e-9	0	true	-
+hole_rim_r5_s2	box30_hole_d10	one_edge	2	ok	true	16357.994240	16357.994240	1.911758e-9	0	true	-
+hole_rim_r5_s5	box30_hole_d10	one_edge	5	ok	false	15908.262174	15905.604898	2.657276e0	0	true	the finish is too large for this rim. Try a smaller size
+hole_rim_r5_s6	box30_hole_d10	one_edge	6	ok	false	15640.519732	15637.522325	2.997408e0	0	true	the finish is too large for this rim. Try a smaller size
+hole_rim_r5_s10	box30_hole_d10	one_edge	10	ok	false	16431.196631	-	-	0	false	the finish is too large for this rim. Try a smaller size
+hole_rim_r5_s11	box30_hole_d10	one_edge	11	err	false	-	-	-	0	false	The triangle model could not verify the 11 mm chamfer.
+slot_boss_r5_s1	slot_boss_r5_l10	tangent_chain	1	ok	true	3546.135561	3546.135561	3.766672e-9	0	true	-
+slot_boss_r5_s2	slot_boss_r5_l10	tangent_chain	2	ok	true	3476.342054	3476.342054	4.321919e-9	0	true	-
+slot_boss_r5_s4	slot_boss_r5_l10	tangent_chain	4	ok	true	3226.489558	3226.489558	3.604782e-9	0	true	-
+slot_boss_r5_s5	slot_boss_r5_l10	tangent_chain	5	ok	false	3391.252390	3058.996939	3.322555e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+slot_boss_r5_s6	slot_boss_r5_l10	tangent_chain	6	err	false	-	-	-	0	false	The face is 10 mm wide beside this edge. Two 6 mm chamfers need 12 mm.
+slot_cut_r5_h10_s1	slot_cut_r5_l10_h10	tangent_chain	1	ok	true	10187.846676	10187.846676	2.128218e-10	0	true	-
+slot_cut_r5_h10_s2	slot_cut_r5_l10_h10	tangent_chain	2	ok	true	10103.392403	10103.392403	7.275958e-12	0	true	-
+slot_cut_r5_h10_s4	slot_cut_r5_l10_h10	tangent_chain	4	ok	true	9736.253781	9736.253781	1.798981e-9	0	true	-
+slot_cut_r5_h10_s5	slot_cut_r5_l10_h10	tangent_chain	5	ok	true	9441.003061	9441.003061	5.264155e-9	0	true	-
+slot_cut_r5_h10_s6	slot_cut_r5_l10_h10	tangent_chain	6	ok	true	9062.920488	9062.920488	8.805728e-9	0	true	-
+slot_cut_r5_h10_s10	slot_cut_r5_l10_h10	tangent_chain	10	err	false	-	-	-	0	false	The triangle model could not verify the 10 mm chamfer.
+slot_cut_r5_h10_s11	slot_cut_r5_l10_h10	tangent_chain	11	err	false	-	-	-	0	false	The triangle model could not verify the 11 mm chamfer.
+shaft_flat_h-10_s1	shaft_flat_h-10	one_edge	1	ok	false	9788.831548	9809.727599	2.089605e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h-10_s2	shaft_flat_h-10	one_edge	2	ok	false	9738.336821	9758.456636	2.011982e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h-10_s4	shaft_flat_h-10	one_edge	4	ok	false	9544.596654	9556.974673	1.237802e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h0_s1	shaft_flat_h0	one_edge	1	ok	false	25080.872947	25112.582915	3.170997e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h0_s2	shaft_flat_h0	one_edge	2	ok	false	25021.035225	25051.541829	3.050660e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h0_s4	shaft_flat_h0	one_edge	4	ok	false	24789.563753	24804.224946	1.466119e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h10_s1	shaft_flat_h10	one_edge	1	ok	false	40378.268229	40420.794983	4.252675e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h10_s2	shaft_flat_h10	one_edge	2	ok	false	40325.147196	40366.027248	4.088005e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h10_s4	shaft_flat_h10	one_edge	4	ok	false	40120.028433	40136.648477	1.662004e1	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+shaft_flat_h10_good_and_bad_s2	shaft_flat_h10	multi_good_and_bad	2	ok	false	40005.158236	-	-	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+pattern_3x_chamfer_box_s2	box_20_under_pattern	one_edge	2	ok	true	23880.000000	23880.000000	0.000000e0	0	true	-
+mirror_keep_chamfer_box_s2	box_20_under_mirror	one_edge	2	ok	true	15920.000000	15920.000000	1.818989e-12	0	true	-
+mirror_nokeep_chamfer_box_s2	box_20_under_mirror_nokeep	one_edge	2	ok	true	7960.000000	7960.000000	0.000000e0	0	true	-
+pattern_2x_fil3_ch3	box_fillet_r3_under_pattern	tangent_chain	3	ok	false	15874.812456	15588.469005	2.863435e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+mirror_keep_fil3_ch3	box_fillet_r3_under_mirror	tangent_chain	3	ok	false	15809.369157	15588.469005	2.209002e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+pattern_2x_prism60_s2	prism_convex_60_under_pattern	one_edge	2	ok	true	31107.632504	31107.632504	3.637979e-12	0	true	-
+chamfer_after_touching_pattern_s2	pattern_2x_touching	tangent_chain	2	ok	true	15920.000000	15920.000000	1.818989e-12	0	true	-
+chamfer_after_touching_mirror_s2	mirror_touching	tangent_chain	2	ok	true	15920.000000	15920.000000	1.818989e-12	0	true	-
+box_tab_w4_3edges_s1	box_tab_w4	multi_good	1	ok	true	1578.666667	1578.666667	0.000000e0	0	true	-
+box_tab_w4_3edges_s2	box_tab_w4	multi_good	2	err	false	-	1517.333333	-	0	true	The exact kernel reports that the 2 mm chamfer cannot be built along a selected edge (Fillet Surface Computation Failure: Fillet Face Creation Error).
+rev_fil3_3	fil3_3.solid.unchecked	tangent_chain	3	ok	false	7937.406228	7794.234502	1.431717e2	0	true	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+rev_multi	multi.solid.unchecked	multi_good_and_bad	2	ok	false	40005.158236	-	-	0	false	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+rev_high0.01	high0.01.solid.unchecked	one_edge	2	ok	false	50944.000000	50944.000002	1.948225e-6	0	false	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+rev_between	between.solid.unchecked	one_edge	2	ok	false	50944.012759	50944.000000	1.275852e-2	0	false	the exact kernel could not verify this shape
+rev_ac0.05	ac0.05.solid.unchecked	one_edge	2	ok	true	19960.000000	19960.215304	2.153040e-1	0	false	-

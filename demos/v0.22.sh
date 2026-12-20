@@ -190,7 +190,7 @@ for as_hole in [False,True]:
             for x,y,v in [(40,6,20),(0,30,15)]:
                 w.expect('Pick a support edge or face'); wall(x,y); w.expect('Shift-click a sketch item')
                 wall(20,15,shift=True); w.press('Dimension')
-                w.expect('Added D'); w.field(2,v)
+                w.expect('Type its value and press Return'); w.field(2,v)
             w.frame('bracket-dimensions')
             w.finish(); w.press('Extrude Cut')
             w.volume(result,stock(80,60)-6*math.pi*3.5**2)

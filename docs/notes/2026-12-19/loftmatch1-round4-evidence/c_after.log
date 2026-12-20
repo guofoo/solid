@@ -1,0 +1,25 @@
+ROW	narrow-top	chamfer	stock=15000.000000	mesh=14996.634272	hand=14996.634272	final_route=exact	shown=14996.634272	doubt=0.000000	written=14996.634271995532	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=[[0.0, 0.0], [0.0, -0.0]]
+ROW	narrow-bottom	chamfer	stock=15000.000000	mesh=14996.634272	hand=14996.634272	final_route=exact	shown=14996.634272	doubt=0.000000	written=14996.634271995543	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=[[0.0, 0.0], [0.0, -0.0]]
+ROW	concave	chamfer	ERROR	The triangle model could not verify the 0.5 mm chamfer.
+ROW	corner-cut-edge1	chamfer	stock=19979.166667	mesh=19978.430600	hand=19978.430600	final_route=triangles	shown=19978.749121	doubt=0.318521	written=19979	step=1	minz=0.000000	stock_minz=0.000000	rail_gaps=[[0.0, -1e-6], [-0.0, 0.0]]
+ROW	corner-cut-edge2	chamfer	stock=19979.166667	mesh=19978.430600	hand=19978.430600	final_route=triangles	shown=19978.590136	doubt=0.159536	written=19979	step=1	minz=0.000000	stock_minz=0.000000	rail_gaps=[[0.0, -1e-6], [0.0, 0.0]]
+ROW	corner-both-one-feature	chamfer	ERROR	The triangle model could not verify the 0.5 mm chamfer.
+ROW	corner-both-two-features	chamfer	stock=19979.166667	mesh=19975.238547	hand=-	final_route=triangles	shown=19975.670871	doubt=0.463378	written=19976	step=1	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	top-edge-first	chamfer	stock=15000.000000	mesh=14997.483333	hand=-	final_route=exact	shown=14997.483333	doubt=0.000000	written=14997.48333333333	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	top-edge-then-side	chamfer	stock=15000.000000	mesh=14994.162482	hand=-	final_route=exact	shown=14994.162482	doubt=0.000000	written=14994.16248170216	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	boss-on-plate	chamfer	stock=27000.000000	mesh=26996.600939	hand=26996.634272	final_route=exact	shown=26996.634272	doubt=0.000000	written=26996.63427199567	step=0.001	minz=-5.000000	stock_minz=-5.000000	rail_gaps=[[-0.2, 0.0], [0.0, -0.0]]
+ROW	curved-top	chamfer	stock=14911.125985	mesh=14907.819008	hand=-	final_route=exact	shown=14962.810676	doubt=0.000028	written=14962.810676002695	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	narrow-top	fillet	stock=15000.000000	mesh=14998.549397	hand=14998.555417	final_route=exact	shown=14998.555420	doubt=0.000062	written=14998.555419812801	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=[[-0.000134, 0.0], [0.0, -6e-6]]
+ROW	narrow-bottom	fillet	stock=15000.000000	mesh=14998.549397	hand=14998.555417	final_route=exact	shown=14998.555420	doubt=0.000062	written=14998.555419813954	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=[[0.0, 0.0], [0.0, -0.0]]
+ROW	concave	fillet	ERROR	The triangle model could not verify the 0.5 mm fillet.
+ROW	corner-cut-edge1	fillet	stock=19979.166667	mesh=19979.094464	hand=19979.095537	final_route=triangles	shown=19979.095144	doubt=0.000679	written=19979.100000000002	step=0.01	minz=0.000000	stock_minz=0.000000	rail_gaps=[[0.0, -0.0], [-0.0, -0.0]]
+ROW	corner-cut-edge2	fillet	stock=19979.166667	mesh=19979.094464	hand=19979.095537	final_route=triangles	shown=19979.095212	doubt=0.000748	written=19979.100000000002	step=0.01	minz=0.000000	stock_minz=0.000000	rail_gaps=[[-0.0, -0.0], [-0.0, -0.0]]
+ROW	corner-both-one-feature	fillet	stock=19979.166667	mesh=19979.023536	hand=-	final_route=triangles	shown=19979.178767	doubt=0.155238	written=19979	step=1	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	corner-both-two-features	fillet	stock=19979.166667	mesh=19978.243551	hand=-	final_route=triangles	shown=19978.857493	doubt=0.658635	written=19980	step=10	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	top-edge-first	fillet	stock=15000.000000	mesh=14998.917693	hand=-	final_route=exact	shown=14998.922169	doubt=0.000388	written=14998.922169201456	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	top-edge-then-side	fillet	stock=15000.000000	mesh=14997.572093	hand=-	final_route=triangles	shown=15008.971752	doubt=11.432655	written=15000	step=100	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+ROW	boss-on-plate	fillet	stock=27000.000000	mesh=26998.521984	hand=26998.555417	final_route=exact	shown=26998.555420	doubt=0.000063	written=26998.55541981628	step=0.001	minz=-5.000000	stock_minz=-5.000000	rail_gaps=[[-0.2, 0.0], [0.0, -6e-6]]
+ROW	curved-top	fillet	stock=14911.125985	mesh=14909.700855	hand=-	final_route=exact	shown=14964.712971	doubt=0.000420	written=14964.712970673503	step=0.001	minz=0.000000	stock_minz=0.000000	rail_gaps=-
+test zz_side ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s

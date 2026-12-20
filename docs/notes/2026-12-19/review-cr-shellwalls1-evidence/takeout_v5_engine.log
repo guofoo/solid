@@ -1,0 +1,45 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.24s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 6 tests
+test rounded_lip_6630_must_leave_the_cavity ... FAILED
+test flat_plane_controls_including_vanishing_partners ... ok
+test through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test fallback_at_a_lip_must_leave_the_cavity ... FAILED
+test solid_stock_1390_and_partly_hollow_1139 ... ok
+test flat_stocks_by_wall_bevel_and_openings ... FAILED
+
+failures:
+
+---- rounded_lip_6630_must_leave_the_cavity stdout ----
+
+thread 'rounded_lip_6630_must_leave_the_cavity' (314936407) panicked at crates/engine/tests/shell_flat/main.rs:135:5:
+assertion `left == right` failed: cell 6630
+  left: "The shell walls do not close. Change the thickness or choose another opening."
+ right: "The shell did not leave the requested walls and cavity. Try another thickness."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- fallback_at_a_lip_must_leave_the_cavity stdout ----
+
+thread 'fallback_at_a_lip_must_leave_the_cavity' (314936404) panicked at crates/engine/tests/shell_flat/main.rs:133:9:
+cell 2170 returned a body
+
+---- flat_stocks_by_wall_bevel_and_openings stdout ----
+
+thread 'flat_stocks_by_wall_bevel_and_openings' (314936406) panicked at crates/engine/tests/shell_flat/main.rs:24:9:
+cell 2170 lip scale=0.1 wall=1 c=0.7 open=1 raw volume 133.86733332197022 expected 134.61456274847714
+
+
+failures:
+    fallback_at_a_lip_must_leave_the_cavity
+    flat_stocks_by_wall_bevel_and_openings
+    rounded_lip_6630_must_leave_the_cavity
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.63s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_flat`
+error: 1 target failed:
+    `-p solid-engine --test shell_flat`

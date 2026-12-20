@@ -1,0 +1,32 @@
+trial2-Free	selected 'Fillet 1 (failed)'	row='Sketch 1 (waiting for Intersect 1)'	bar='Selected Fillet 1. Properties measures Box 1. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Type a smaller radius. Fillet 1 and Intersect '
+trial2-Free	saved	bar='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/third/win/save/trial2-Free/fr-Fillet_Intersect-x-Free.solid. Fillet 1 and Intersect 1 failed. 1 feature waits for them'
+trial2-Free	quit {"ok":1}
+trial2-Free	exit=0
+trial2-Free	file changed by Save: False	bytes=2500
+trial2-Free	reopened	row='Sketch 1 (waiting for Intersect 1)'	bar='Selected Sketch 1. Sketch 1 waits for Intersect 1, which failed: The intersection is empty because the bodies share no volume. Press Use Pick, then click the new flat face. Fillet 1 and Intersect 1 failed. 1 feature waits for them'
+trial2-Free	quit {"ok":1}
+trial2-Free	exit=0
+trial2-PlaneOnly	selected 'Fillet 1 (failed)'	row='Plane 1 (waiting for Intersect 1)'	bar='Selected Fillet 1. Properties measures Box 1. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Type a smaller radius. Fillet 1 and Intersect '
+trial2-PlaneOnly	saved	bar='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/third/win/save/trial2-PlaneOnly/fr-Fillet_Intersect-x-PlaneOnly.solid. Fillet 1 and Intersect 1 failed. 1 feature waits for them'
+trial2-PlaneOnly	quit {"ok":1}
+trial2-PlaneOnly	exit=0
+trial2-PlaneOnly	file changed by Save: False	bytes=1556
+trial2-PlaneOnly	reopened	row='Plane 1 (waiting for Intersect 1)'	bar='Selected Plane 1. Plane 1 waits for Intersect 1, which failed: The intersection is empty because the bodies share no volume. Press Use Pick, then click the new flat face. Fillet 1 and Intersect 1 failed. 1 feature waits for them'
+trial2-PlaneOnly	quit {"ok":1}
+trial2-PlaneOnly	exit=0
+main2-Free	selected 'Fillet 1 (failed)'	row='Sketch 1 (failed)'	bar='Selected Fillet 1. Properties measures Box 1. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Type a smaller radius. Sketch 1 failed. Sketch'
+main2-Free	saved	bar='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/third/win/save/main2-Free/fr-Fillet_Intersect-x-Free.solid. Sketch 1 failed. Sketch 1: Box 1 edge (front / right) is gone. Fillet'
+main2-Free	quit {"ok":1}
+main2-Free	exit=0
+main2-Free	file changed by Save: False	bytes=2500
+main2-Free	reopened	row='Sketch 1 (failed)'	bar='Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it. Fillet 1 and Intersect 1 failed. Nothing of Part 1 is shown'
+main2-Free	quit {"ok":1}
+main2-Free	exit=0
+main2-PlaneOnly	selected 'Fillet 1 (failed)'	row='Plane 1 (waiting for Fillet 1)'	bar='Selected Fillet 1. Properties measures Box 1. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Type a smaller radius. Fillet 1 and Intersect '
+main2-PlaneOnly	saved	bar='Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ch/third/win/save/main2-PlaneOnly/fr-Fillet_Intersect-x-PlaneOnly.solid. Fillet 1 and Intersect 1 failed. 1 feature waits for them'
+main2-PlaneOnly	quit {"ok":1}
+main2-PlaneOnly	exit=0
+main2-PlaneOnly	file changed by Save: False	bytes=1556
+main2-PlaneOnly	reopened	row='Plane 1 (waiting for Fillet 1)'	bar='Selected Plane 1. Plane 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Press Use Pick, then click the new flat face. Fillet 1 and Intersect 1 failed. 1 feature wai'
+main2-PlaneOnly	quit {"ok":1}
+main2-PlaneOnly	exit=0

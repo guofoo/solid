@@ -102,6 +102,8 @@ pub(crate) struct Walls {
 /// the mesh is made (`display::facet_shortfall`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Facets {
+    pub(crate) finish: crate::finish_spread::FinishSpread,
+    pub(crate) sag: P3,
     pub(crate) sides: [FacetSide; 2],
     pub(crate) walls: Walls,
     pub(crate) area: f64,
@@ -113,7 +115,7 @@ impl Facets {
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
         let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
         let w = -self.walls.offset;
-        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread)
+        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread + self.finish.volume)
     }
 }
 
@@ -159,13 +161,28 @@ pub(crate) fn fitted_trims(
     edges: &[makepad_csg_graph::BrepEntity],
     faces: &[makepad_csg_graph::BrepEntity],
     cylinders: &std::collections::HashMap<u32, (P3, P3, f64)>,
+    non_plane_flat_faces: &std::collections::HashSet<u32>,
+    non_plane_flat_trim_gaps: &std::collections::HashMap<(u32, u32), Option<f64>>,
     [lo, hi]: [P3; 2],
 ) -> Fitted {
     use crate::display::{dot, sub};
     let middle = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.);
-    let planes: std::collections::HashMap<u32, (P3, P3)> = faces.iter().filter_map(|f| Some((f.id, (f.at, f.normal?)))).collect();
-    let miss = |face: u32, points: &[P3]| -> f64 {
-        if let Some(&(centre, axis, radius)) = cylinders.get(&face) {
+    let planes: std::collections::HashMap<u32, (P3, P3)> = faces
+        .iter()
+        .filter(|f| !non_plane_flat_faces.contains(&f.id))
+        .filter_map(|f| Some((f.id, (f.at, f.normal?))))
+        .collect();
+    let trim_gap = |edge_id: u32, face_id: u32| -> f64 {
+        non_plane_flat_trim_gaps
+            .get(&(edge_id, face_id))
+            .copied()
+            .flatten()
+            .unwrap_or(ASSUMED_FIT)
+    };
+    let miss = |edge_id: u32, face: u32, points: &[P3]| -> f64 {
+        if non_plane_flat_faces.contains(&face) {
+            trim_gap(edge_id, face)
+        } else if let Some(&(centre, axis, radius)) = cylinders.get(&face) {
             points.iter().map(|p| {
                 let d = sub(*p, centre);
                 let along = dot(d, axis);
@@ -187,8 +204,25 @@ pub(crate) fn fitted_trims(
         "circle" => e.radius.is_none_or(|r| !(r.abs() < 50. * e.size.abs())),
         _ => true,
     };
-    for e in edges.iter().filter(|e| fitted_edge(e)) {
-        let strip = e.size.abs() * e.faces.iter().map(|&f| miss(f, &e.points)).sum::<f64>();
+    for e in edges {
+        let curved = fitted_edge(e);
+        let touches_non_plane_flat = e.faces.iter().any(|f| non_plane_flat_faces.contains(f));
+        if !curved && !touches_non_plane_flat {
+            continue;
+        }
+        let strip = e.size.abs()
+            * e.faces
+                .iter()
+                .map(|&f| {
+                    if curved {
+                        miss(e.id, f, &e.points)
+                    } else if non_plane_flat_faces.contains(&f) {
+                        trim_gap(e.id, f)
+                    } else {
+                        0.
+                    }
+                })
+                .sum::<f64>();
         // The kernel integrates z n_z about the box's middle (vendor/csg_brep, face/p2.rs): a
         // strip along this edge counts by how far it stands above or below that middle.
         let reach = e.points.iter().map(|p| (p[2] - middle[2]).abs()).fold(0., f64::max);
@@ -207,8 +241,9 @@ impl Mesh {
         (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt()
     }
 
-    /// The area of the faces the integral cannot take exactly: every face but a flat one with
-    /// straight edges. All of it when the faces are not known.
+    /// The area of the faces the integral cannot take exactly: every face that the kernel does
+    /// not hold as a `Plane` with straight edges only (N-446). All of it when the faces are not
+    /// known.
     fn integrated_area(&self) -> f64 {
         if self.face_info.is_empty() || self.face_boundaries.len() != self.face_info.len() {
             return self.area.abs();
@@ -216,7 +251,11 @@ impl Mesh {
         self.face_info
             .iter()
             .zip(&self.face_boundaries)
-            .filter(|(face, boundary)| face.normal.is_none() || !boundary.curved_trims.is_empty())
+            .filter(|(face, boundary)| {
+                face.normal.is_none()
+                    || !boundary.kernel_plane
+                    || !boundary.curved_trims.is_empty()
+            })
             .map(|(face, _)| face.area.abs())
             .sum()
     }
@@ -275,6 +314,38 @@ impl Mesh {
         Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
+    /// Separation of the two supporting planes of the evaluated
+    /// triangles. Translation cancels, even far from the origin.
+    pub fn shown_span(&self, axis: P3) -> f64 {
+        let [lo, hi] = self.facet_bounds;
+        for i in 0..3 {
+            if axis[i].abs() == 1. && axis[(i+1)%3] == 0. && axis[(i+2)%3] == 0. {
+                return hi[i]-lo[i];
+            }
+        }
+        let mut lower = f64::INFINITY;
+        let mut upper = f64::NEG_INFINITY;
+        for p in &self.source_positions {
+            let d = (p[0]-lo[0])*axis[0] + (p[1]-lo[1])*axis[1] + (p[2]-lo[2])*axis[2];
+            lower = lower.min(d);
+            upper = upper.max(d);
+        }
+        upper - lower
+    }
+
+    /// Widths in the body's own frame. Two ends can each miss by a
+    /// facet's sag and the sketch miss. Use the original double bounds.
+    pub fn shown_size(&self, sketch_miss: f64) -> [Bounded; 3] {
+        let [lo, hi] = self.exact_bounds.unwrap_or(self.facet_bounds);
+        let facets = self.facets.unwrap_or_default();
+        std::array::from_fn(|i| Bounded {
+            value: hi[i] - lo[i],
+            error: if self.exact { 0. } else {
+                2. * (facets.sag[i] + sketch_miss.max(self.projected_miss)) + facets.finish.span[i]
+            },
+        })
+    }
+
     /// The area (mm2) as the window writes it, with how far it can be off ([`Mesh::shown_volume`]).
     pub fn shown_area(&self, sketch_miss: f64) -> Bounded {
         let (_, from_sketch) = self.sketch_spread(sketch_miss);
@@ -282,7 +353,7 @@ impl Mesh {
             return Bounded { value: self.area, error: error + from_sketch };
         }
         let facets = self.facets.unwrap_or_default();
-        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+        Bounded { value: self.area + facets.area, error: facets.area_size + facets.finish.area + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
     /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:
@@ -336,16 +407,20 @@ impl Mesh {
     }
 }
 
+// The uncertainty alone, before the display's decimal limit.
+fn doubt_step(error: f64) -> f64 {
+    if error > 0. && error.is_finite() {
+        10f64.powf((2. * error).log10().ceil())
+    } else {
+        0.
+    }
+}
+
 /// The step a number that can be off by `error` is written to: the smallest power of ten, and
 /// no finer than 0.001, that is at least twice the error. A number rounded to it is within
 /// one step of the truth.
 pub fn shown_step(error: f64) -> f64 {
-    const FINEST: f64 = 1e-3;
-    if !(error.is_finite() && error > 0.) {
-        return FINEST;
-    }
-    let step = 10f64.powf((2. * error).log10().ceil());
-    step.max(FINEST)
+    doubt_step(error).max(1e-3)
 }
 
 /// `value` rounded to the step [`shown_step`] gives for `error`.
@@ -355,6 +430,22 @@ pub fn rounded_within(value: f64, error: f64) -> f64 {
         return value;
     }
     (value / step).round() * step
+}
+
+impl Bounded {
+    /// N-425. A positive measure has to survive rounding, including the
+    /// writer's final three decimal places. For a centre coordinate zero
+    /// is meaningful, but a step spanning the entire axis is not.
+    /// Pass the unrounded span on that axis for a coordinate only.
+    pub fn readable(self, axis_span: Option<f64>) -> Option<f64> {
+        let value = self.shown();
+        if !self.error.is_finite() || !value.is_finite() { return None; }
+        let kept = match axis_span {
+            Some(span) => doubt_step(self.error) < span,
+            None => value >= shown_step(0.) / 2.,
+        };
+        kept.then_some(value)
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,28 @@
+two_parts_two_failed_free	history answer 1 (left out now 1 before 0)	root+0 nested+1 rev+1
+two_parts_two_failed_free	nested replies after the histories	root+0 nested+0 rev+0
+two_parts_two_failed_free	settle: root+0 nested+1 rev+1	extra settles: root+0 nested+0 rev+0
+two_parts_two_failed_free	at rest	row=Sketch 1	fail=None	cause=Some("Fillet 1")	ext_row=-	ext_vol=None	bar=Selected Sketch 1. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1. Fillet 2 failed. The face of Box 2 is 20 mm wide beside this edge, Box 2 edge (front / right). Two 200 mm fillets need 400 mm. Showing Box 2
+one_stock_two_failed_free	history answer 1 (left out now 2 before 0)	root+0 nested+1 rev+1
+one_stock_two_failed_free	nested replies after the histories	root+0 nested+0 rev+0
+one_stock_two_failed_free	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+one_stock_two_failed_free	at rest	row=Sketch 1	fail=None	cause=Some("Fillet 1")	ext_row=-	ext_vol=None	bar=Selected Sketch 1. Fillet 1 and Chamfer 1 failed. Showing Box 1
+walkup_free	history answer 1 (left out now 1 before 0)	root+0 nested+1 rev+1
+walkup_free	nested replies after the histories	root+0 nested+0 rev+0
+walkup_free first	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+walkup_free repaired (r=1)	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+walkup_free repaired	at rest	row=Sketch 1 (failed)	fail=Some("Sketch 1: Box 1 edge (front / right) is gone.")	cause=None	ext_row=-	ext_vol=None	bar=Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it
+walkup_free made again (r=200)	history answer 1 (left out now 1 before 0)	root+0 nested+1 rev+1
+walkup_free made again (r=200)	nested replies after the histories	root+0 nested+0 rev+0
+walkup_free made again (r=200)	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+walkup_free made again	at rest	row=Sketch 1	fail=None	cause=Some("Fillet 1")	ext_row=-	ext_vol=None	bar=Selected Sketch 1. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1
+walkup_free undo	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+walkup_free undo	at rest	row=Sketch 1 (failed)	fail=Some("Sketch 1: Box 1 edge (front / right) is gone.")	cause=None	ext_row=-	ext_vol=None	bar=Selected Sketch 1. Sketch 1: Box 1 edge (front / right) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it
+walkup_free redo	history answer 1 (left out now 1 before 0)	root+0 nested+1 rev+1
+walkup_free redo	nested replies after the histories	root+0 nested+0 rev+0
+walkup_free redo	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+walkup_free redo	at rest	row=Sketch 1	fail=None	cause=Some("Fillet 1")	ext_row=-	ext_vol=None	bar=Selected Sketch 1. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1
+edit_open_free	Edit Sketch pressed	root+0 nested+0 rev+0	bar=Checking support edges for Sketch 1. Esc cancels. Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm. 1 feature waits for it
+edit_open_free	history answer 1 (left out now 1 before 0)	root+0 nested+1 rev+1
+edit_open_free	nested replies after the histories	root+0 nested+0 rev+0
+edit_open_free	settle: root+0 nested+0 rev+0	extra settles: root+0 nested+0 rev+0
+edit_open_free	at rest	editor=Some(2)	fail=None	bar=Pick: click an outline to edit it

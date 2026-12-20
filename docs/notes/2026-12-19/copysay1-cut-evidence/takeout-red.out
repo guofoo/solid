@@ -1,0 +1,50 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.31s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+test patterns::tests::copysay::every_notice_about_an_entry_names_it_as_a_picks_words_do ... FAILED
+
+failures:
+
+---- patterns::tests::copysay::every_notice_about_an_entry_names_it_as_a_picks_words_do stdout ----
+
+thread 'patterns::tests::copysay::every_notice_about_an_entry_names_it_as_a_picks_words_do' (307020571) panicked at app/src/patterns/tests/copysay.rs:172:5:
+2 of 75 cells say otherwise:
+Circular Pattern, off the part, Properties: "1 of 2 holes cut. The copy turned 180° lands off the part and removes nothing: check the pattern's spacing, count or plane", typed "1 of 2 holes cut. Copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane"
+Circular Pattern, off the part, the status: "1 of 2 holes cut. The copy turned 180° lands off the part and removes nothing: check the pattern's spacing, count or plane", typed "1 of 2 holes cut. Copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    patterns::tests::copysay::every_notice_about_an_entry_names_it_as_a_picks_words_do
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1499 filtered out; finished in 3.40s
+
+error: test failed, to rerun pass `-p solid --bin solid`

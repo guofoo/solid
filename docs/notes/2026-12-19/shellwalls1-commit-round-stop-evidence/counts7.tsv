@@ -1,0 +1,10 @@
+trial	route	count	right	refused	overTenth	overHalf	regressedBody	changedOutside
+base	new	7798	4771	1891	291	117	0	0
+base	for_command	7797	4289	1891	1237	462	0	0
+base	mesh_only	7797	3277	3107	1237	462	0	0
+a2	new	7798	5561	1195	410	136	0	0
+a2	for_command	7797	5328	1195	1468	514	0	0
+a2	mesh_only	7797	4552	1972	1468	514	0	0
+both	new	7798	5561	1199	406	132	0	0
+both	for_command	7797	5328	1199	1464	510	0	0
+both	mesh_only	7797	4552	1976	1464	510	0	0

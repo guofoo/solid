@@ -1,0 +1,28 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.20s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 17 tests
+test mesh_engine::tests::a_retired_exact_worker_keeps_a_verified_named_preview ... ok
+test mesh_engine::tests::an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation ... ok
+test mesh_engine::tests::a_retry_waits_for_the_retired_workers_cpu_slot_then_returns_exact ... ok
+test mesh_engine::tests::a_drag_rebuilds_only_what_moved_and_old_steps_are_forgotten ... ok
+test mesh_engine::tests::a_command_waits_for_the_measurement_after_the_first_allowance_is_used ... ok
+test mesh_engine::tests::chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out ... ok
+test mesh_engine::tests::build_named_cancelled_preview_and_final_build_stay_cancelled_after_timeout ... ok
+test mesh_engine::tests::elapsed_time_and_cpu_exhaustion_give_distinct_final_answers ... ok
+test mesh_engine::tests::fresh_torus_late_after_attempt_keeps_exact_body_and_already_expired_times_out ... ok
+test mesh_engine::tests::draft_validate_stop_inside_exact_attempt_reports_timeout_not_unsupported ... ok
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_chamfer_refusal_late_after_attempt_keeps_own_words_and_already_expired_times_out ... ok
+test mesh_engine::tests::late_exact_answers_table_keeps_body_refusal_and_input_error_across_allowances ... ok
+test mesh_engine::tests::superseded_graph_construction_stays_cancelled_after_exact_timeout ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+test mesh_engine::tests::dead_exact_worker_is_retired_and_subsequent_builds_stay_exact ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 1.52s
+
+real 6.34
+user 7.71
+sys 0.87

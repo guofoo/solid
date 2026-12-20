@@ -1,0 +1,13 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/meshS/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.34s
+     Running tests/chamferabout1.rs (target/release/build/solid-engine/cd950df259c5d2ab/out/chamferabout1-cd950df259c5d2ab)
+
+running 2 tests
+test fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence ... ok
+test every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+real 10.39
+user 16.05
+sys 1.08

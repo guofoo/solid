@@ -20,6 +20,7 @@ pub use edge_set::{same_edge_name, LostAs, NamedEdge, StoredEdge, UnheldEnd};
 mod exact;
 mod exact_cost;
 mod digits;
+mod finish_spread;
 pub use digits::{rounded_within, shown_step, Bounded};
 pub use exact_cost::{exact_cost, ExactCost};
 #[doc(hidden)]
@@ -28,7 +29,7 @@ pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
 pub use exact::step::{read_back_differs, StepError, StepFile, StepOmission};
 mod names;
 mod pick_words;
-pub use pick_words::{FaceWords, RepeatKind, RepeatName};
+pub use pick_words::{EntryName, FaceWords, Place, RepeatKind, RepeatName};
 
 /// The slots a row of a grid pattern's copies holds: a copy's slot is its row times this plus
 /// its column, so that its name keeps its place when either count changes. Only
@@ -331,6 +332,8 @@ pub struct BuiltHoleRow {
 pub(crate) struct FaceBoundary {
     centroid: P3,
     edges: usize,
+    // True only when the kernel holds this face as an exact `Plane` surface (N-446).
+    kernel_plane: bool,
     // A curved trim lies on its adjacent plane, when that face is planar.
     curved_trims: Vec<Option<(P3, P3)>>,
     // The ends of each straight trim. A chord along one of them has no error.

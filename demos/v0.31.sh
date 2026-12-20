@@ -176,7 +176,7 @@ def toggle(w,name):
 def dimension(w, *picks):
     for i, (u,v) in enumerate(picks):
         point(w,u,v,shift=i==0 and len(picks)==2)
-    w.expect('Dimension added')
+    w.expect('Type its value and press Return')
 
 def save(w,path):
     w.press('Save')
