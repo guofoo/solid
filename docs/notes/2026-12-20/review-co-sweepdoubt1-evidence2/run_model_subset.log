@@ -1,0 +1,97 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.08s
+     Running tests/sketch_tools.rs (target/release/build/solid-model/fbb5bb025123e658/out/sketch_tools-fbb5bb025123e658)
+
+running 44 tests
+test a_batch_fillet_names_the_corner_whose_trim_would_exhaust_a_dimensioned_side ... ok
+test a_drawn_axis_revolve_needs_an_available_feature_id ... ok
+test a_fillet_preserves_shared_and_constrained_corners_and_refuses_an_unusable_radius_or_non_line_join ... ok
+test a_free_circle_moves_to_the_picked_plate_side_without_resizing_either ... ok
+test a_free_length_moves_both_ends_and_a_two_point_distance_keeps_its_reference ... ok
+test a_relation_that_makes_outlines_overlap_commits_and_undo_restores_buildability ... ok
+test a_second_radius_on_an_equal_arc_names_the_existing_driver_and_changes_nothing ... ok
+test a_fillet_that_outgrows_its_sides_uses_the_free_solution_or_refuses_the_edit_atomically ... ok
+test a_slanted_slot_follows_its_arc_radius_and_centre_distance ... ok
+test a_dimension_from_a_fixed_centreline_drives_the_profile_and_its_extrusion ... ok
+test adding_a_relation_leaves_the_neighbouring_line_in_place_when_one_end_can_move ... ok
+test all_arc_and_stadium_paths_keep_their_geometry_after_saving ... ok
+test a_shared_radius_resizes_an_equal_free_arc_along_with_the_rounded_corners ... ok
+test an_oversize_shared_radius_cannot_reverse_a_side_or_enlarge_the_rectangle ... ok
+test changing_a_circle_radius_keeps_its_free_centre ... ok
+test conflicting_or_misindexed_drawing_relations_never_commit_a_collapsed_or_unrelated_edge ... ok
+test editing_a_corner_angle_keeps_its_free_vertex_in_place ... ok
+test editing_each_fillet_from_twelve_to_eight_keeps_the_plate_sides_and_extruded_volume ... ok
+test equal_circles_follow_the_dimensioned_radius_whichever_circle_is_picked_first ... ok
+test equal_circles_take_the_radius_of_the_first_pick_in_either_order ... ok
+test equal_lines_take_the_length_of_the_first_pick ... ok
+test exhausting_a_sketch_id_during_a_drawing_edit_preserves_the_whole_document ... ok
+test an_equal_arc_can_take_its_coincident_endpoint_along_on_a_shared_radius_edit ... ok
+test inferring_horizontal_on_a_new_line_keeps_its_existing_joint_still ... ok
+test loose_curves_share_only_requested_points_and_do_not_fill_or_extrude ... ok
+test a_version_six_revolve_and_its_loose_line_open_about_the_original_vertical_axis ... ok
+test making_two_lines_perpendicular_preserves_both_lengths ... ok
+test only_a_loose_line_and_a_nonempty_root_sketch_can_start_an_axis_revolve ... ok
+test outline_relations_bind_the_new_segments_and_refusals_leave_no_history_or_ids ... ok
+test outlines_and_slots_can_use_the_last_file_id_once ... ok
+test reopening_a_self_touching_sketch_keeps_one_drawn_path_and_extrudes_both_lobes ... ok
+test resizing_a_fillet_between_sloping_sides_slides_both_contacts_along_the_original_lines ... ok
+test extending_the_demo_sweep_keeps_its_start_and_bend_in_place ... ok
+test sketch_buildability_reports_coincident_and_crossing_outlines_without_changing_the_document ... ok
+test tangency_keeps_the_radius_when_moving_the_line_requires_other_lengths_to_change ... ok
+test tangency_moves_a_free_line_to_a_fixed_centre_and_changes_radius_only_when_both_are_held ... ok
+test making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outlines_touch ... ok
+test the_line_tools_through_click_and_explicit_closing_segment_round_trip_exactly ... ok
+test the_exact_rounded_plate_uses_four_quarter_circles_after_a_radius_edit ... ok
+test widening_a_free_rectangle_moves_its_right_side_and_keeps_its_left_side ... ok
+test widening_the_fully_constrained_demo_plates_keeps_the_hole_and_slot_in_place ... ok
+test two_rounded_corners_keep_the_lines_dimensions_and_rebuild_the_extrusion ... ok
+test rounding_the_demo_bracket_rebuilds_the_cut_above_it ... ok
+test a_saved_revolve_keeps_its_axis_slot_fillet_and_all_loose_geometry ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/sweep_loft_draft.rs (target/release/build/solid-model/9ad349334152c4eb/out/sweep_loft_draft-9ad349334152c4eb)
+
+running 21 tests
+test a_draft_that_closes_a_wall_reverses_an_edge_or_merges_outlines_is_refused ... ok
+test a_closed_path_joins_its_last_leg_to_its_first ... ok
+test a_path_shares_its_joints_and_fills_only_when_closed ... ok
+test a_2000_link_mixed_history_opens_builds_on_the_worker_and_saves ... ok
+test both_caps_of_an_arc_are_square_to_the_drawn_endpoint_tangents ... ok
+test committing_a_worker_section_checks_its_revision_and_file_invariants ... ok
+test describing_the_same_square_with_the_opposite_normal_keeps_the_loft_straight ... ok
+test every_section_input_counts_inside_nested_patterns_and_mirrors ... ok
+test a_loft_follows_ordered_placed_sections_on_every_base_plane_in_either_direction ... ok
+test legacy_sweep_and_loft_files_require_the_sections_their_writer_guaranteed ... ok
+test loft_refuses_missing_repeated_occupied_nonparallel_coincident_or_out_of_order_sections ... ok
+test opening_checks_every_input_and_old_versions_keep_zero_draft ... ok
+test path_entry_checks_new_coordinates_and_keeps_crossing_rails_editable ... ok
+test straight_mitered_and_quarter_circle_sweeps_have_area_times_length ... ok
+test sweep_refuses_invalid_inputs_crossings_and_corners_that_fold_the_profile ... ok
+test the_sweep_obeys_the_placed_path_and_the_lateral_offset_drawn_on_the_profile ... ok
+test exhausted_item_ids_refuse_new_features_and_every_sketch_link_counts_toward_the_depth_limit ... ok
+test three_sections_follow_a_radius_edit_and_can_be_patterned_and_mirrored ... ok
+test a_positive_draft_narrows_from_the_start_even_for_negative_heights_and_both_sides ... ok
+test a_driving_length_rebuilds_the_sweep_and_the_sweep_can_cut_a_box_and_take_a_fillet ... ok
+test the_three_demo_bodies_build_and_the_funnel_volume_lies_between_geometric_bounds ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+
+     Running tests/sweep_measures/main.rs (target/release/build/solid-model/ae89f63314c5f50b/out/sweep_measures-ae89f63314c5f50b)
+
+running 8 tests
+test original_quarter_and_half_bends ... ok
+test hole_after_a_quarter_bend ... ok
+test short_arcs::fifteen_six_degree_arcs_volume ... ok
+test short_arcs::short_thin_bars ... ok
+test short_arcs::six_degree_round_bar_centre ... ok
+test counts::later_faces_and_edges_stay_whole ... ok
+test bent_sweep_figures_follow_the_drawn_path ... ok
+test short_arcs::single_arcs_and_tangent_chains has been running for over 60 seconds
+test short_arcs::single_arcs_and_tangent_chains ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 90.45s
+
+real 97.01
+user 161.61
+sys 1.59

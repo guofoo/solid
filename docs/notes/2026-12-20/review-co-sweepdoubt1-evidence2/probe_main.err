@@ -1,0 +1,63 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+     Locking 89 packages to highest compatible versions
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewLm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewLm/crates/model)
+   Compiling probe_second_main v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-co/second/probe_main)
+warning: unused imports: `Axis`, `CombineMode`, `FixedFace`, and `PatternKind`
+ --> ../probe_second.rs:2:19
+  |
+2 | ...el::{Axis, CombineMode, Document, FixedFace, ItemId, PatternKind, Shap...
+  |         ^^^^  ^^^^^^^^^^^            ^^^^^^^^^          ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `vstep`
+   --> ../probe_second.rs:162:9
+    |
+162 |     let vstep = shown_step(v.error);
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_vstep`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `astep`
+   --> ../probe_second.rs:163:9
+    |
+163 |     let astep = shown_step(a.error);
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_astep`
+
+warning: variable does not need to be mutable
+   --> ../probe_second.rs:363:9
+    |
+363 |     let mut changed_bin_indices: Vec<usize> = (0..72)
+    |         ----^^^^^^^^^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `mid_bin_dr` is never read
+   --> ../probe_second.rs:282:26
+    |
+282 |     let mut mid_bin_dr = 0.0f64;
+    |                          ^^^^^^ this value is reassigned later and never used
+...
+360 |     mid_bin_dr = bin36_dr;
+    |     --------------------- `mid_bin_dr` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `mid` is never used
+  --> ../probe_second.rs:18:4
+   |
+18 | fn mid([a, b, c]: [P3; 3]) -> P3 {
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `probe_second_main` (bin "probe_second_main") generated 6 warnings (run `cargo fix --bin "probe_second_main" -p probe_second_main` to apply 4 suggestions)
+    Finished `release` profile [optimized] target(s) in 43.83s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-co/probe_target_main/release/probe_second_main main`

@@ -1,0 +1,39 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.44s
+     Running tests/sweep_measures/main.rs (target/release/build/solid-model/ae89f63314c5f50b/out/sweep_measures-ae89f63314c5f50b)
+
+running 3 tests
+test short_arcs::six_degree_round_bar_centre ... FAILED
+test short_arcs::fifteen_six_degree_arcs_volume ... FAILED
+test short_arcs::short_thin_bars ... FAILED
+
+failures:
+
+---- short_arcs::six_degree_round_bar_centre stdout ----
+
+thread 'short_arcs::six_degree_round_bar_centre' (318313543) panicked at crates/model/tests/sweep_measures/main.rs:124:5:
+1x6deg R100 round 0.1 new y wrote 0.11 at step 0.01 for 0.12028443183437787
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- short_arcs::fifteen_six_degree_arcs_volume stdout ----
+
+thread 'short_arcs::fifteen_six_degree_arcs_volume' (318313541) panicked at crates/model/tests/sweep_measures/main.rs:124:5:
+15x6deg R5 round 0.5 new volume wrote 38.57 at step 0.01 for 38.553142191755306
+
+---- short_arcs::short_thin_bars stdout ----
+
+thread 'short_arcs::short_thin_bars' (318313542) panicked at crates/model/tests/sweep_measures/main.rs:125:5:
+1x0.5deg R5 round 0.01 new y 0.000008429871822146278 ± 0.000012710022009658365 for 0.000032212117446306365
+
+
+failures:
+    short_arcs::fifteen_six_degree_arcs_volume
+    short_arcs::short_thin_bars
+    short_arcs::six_degree_round_bar_centre
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p solid-model --test sweep_measures`
+error: 1 target failed:
+    `-p solid-model --test sweep_measures`

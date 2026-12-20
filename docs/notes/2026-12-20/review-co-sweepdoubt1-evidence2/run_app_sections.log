@@ -1,0 +1,82 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.83s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 19 tests
+test sections::draft_tests::a_draft_edit_uses_degrees_preserves_height_and_both_sides_and_undo_restores_the_exact_measure ... ok
+test sections::tests::a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_without_an_edit ... ok
+test sections::draft_tests::a_draft_that_collapses_keeps_the_last_good_mesh_marks_failure_and_rebuilds_on_undo ... ok
+test sections::draft_tests::draft_follows_depth_precedes_both_sides_and_defaults_to_zero_in_the_properties ... ok
+test sections::tests::finishing_a_sketch_counts_both_its_outlines_and_its_paths ... ok
+test sections::tests::finishing_a_sketch_says_a_centreline_as_a_centreline ... ok
+test sections::tests::loft_orders_three_sections_by_signed_distance_along_the_first_selected_normal_in_one_undo ... ok
+test sections::tests::missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_untouched ... ok
+test sections::tests::section_commands_refuse_planes_in_either_slot_without_changing_selection ... ok
+test sections::tests::a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep ... ok
+test sections::tests::sweep_and_loft_buttons_keep_an_empty_sketch_open_and_report_exhaustion ... ok
+test sections::tests::sweep_prefers_the_first_selected_profile_when_both_orders_build ... ok
+test sections::tests::sweep_rejects_missing_extra_duplicate_body_and_owned_inputs ... ok
+test sections::tests::a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_selecting_the_body ... ok
+test sections::tests::section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_owned_sketches ... ok
+test sections::tests::sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_takes_one_undo ... ok
+test sections::tests::the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_changes_the_handle ... ok
+test sections::draft_tests::the_properties_panel_shows_the_exact_volume_of_the_drafted_boss ... ok
+test sections::tests::the_v010_boss_built_from_its_sketch_has_the_exact_frustum_volume ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 1605 filtered out; finished in 0.48s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+real 7.97
+user 8.04
+sys 2.28

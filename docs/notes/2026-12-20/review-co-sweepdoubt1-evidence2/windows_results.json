@@ -1,0 +1,742 @@
+[
+  {
+    "tag": "main_item1_F1_6deg_R100_round_0_1_solid",
+    "pid": "92402",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 10.98 x 10.5 x 10 mm, about 820 mm3",
+      "about 486 mm2, centre (5.2, 0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F1_6deg_R100_round_0_1_solid",
+    "pid": "92423",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 10.98 x 10.5 x 10 mm, about 823 mm3",
+      "about 486 mm2, centre (5.2, 0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_5deg_R30_round_0_5_solid",
+    "pid": "92450",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 3.27 x 15.1 x 15 mm, about 462.8 mm3",
+      "about 477 mm2, centre (1.33, -0.44, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_5deg_R30_round_0_5_solid",
+    "pid": "92457",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 3.27 x 15.1 x 15 mm, about 463 mm3",
+      "about 477 mm2, centre (1.3, -0.4, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_6deg_R5_round_0_5_solid",
+    "pid": "92473",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 0.653 x 2.5 x 2.5 mm, about 2.572 mm3",
+      "about 13.9 mm2, centre (0.27, -0.07, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_6deg_R5_round_0_5_solid",
+    "pid": "92485",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 0.653 x 2.5 x 2.5 mm, about 2.57 mm3",
+      "about 13.9 mm2, centre (0.3, -0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_3deg_R200_round_0_5_solid",
+    "pid": "92493",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 13.08 x 100 x 100 mm, about 82260 mm3",
+      "about 19000 mm2, centre (5.3, -3, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_3deg_R200_round_0_5_solid",
+    "pid": "92502",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 13.08 x 100 x 100 mm, about 82300 mm3",
+      "about 19000 mm2, centre (5, -3, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_4deg_R100_round_0_3_solid",
+    "pid": "92511",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 8.02 x 30 x 30 mm, about 4936 mm3",
+      "about 2070 mm2, centre (3.5, -0.5, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_4deg_R100_round_0_3_solid",
+    "pid": "92520",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 8.02 x 30 x 30 mm, about 4940 mm3",
+      "about 2070 mm2, centre (3.5, -0.5, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_5deg_R15_round_0_3_solid",
+    "pid": "92527",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 1.5 x 4.5 x 4.5 mm, about 20.83 mm3",
+      "about 50.3 mm2, centre (0.66, -0.07, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_5deg_R15_round_0_3_solid",
+    "pid": "92550",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 1.5 x 4.5 x 4.5 mm, about 20.8 mm3",
+      "about 50.3 mm2, centre (0.7, -0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_9deg_R15_square_0_5_solid",
+    "pid": "92596",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 2.93 x 7.6 x 7.5 mm, about 133 mm3",
+      "about 183.3 mm2, centre (1.2, -0.3, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_9deg_R15_square_0_5_solid",
+    "pid": "92606",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 2.93 x 7.6 x 7.5 mm, about 133 mm3",
+      "about 183 mm2, centre (1.2, -0.3, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_2deg_R30_square_0_3_solid",
+    "pid": "92626",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 1.204 x 9 x 9 mm, about 84.8 mm3",
+      "about 199.71 mm2, centre (0.5, -0.2, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_2deg_R30_square_0_3_solid",
+    "pid": "92656",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 1.204 x 9 x 9 mm, about 84.8 mm3",
+      "about 199.7 mm2, centre (0.5, -0.2, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_chain_15x6deg_R5_round_0_5_solid",
+    "pid": "92664",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 6.3 x 6.2 x 2.5 mm, about 38.57 mm3",
+      "about 72 mm2, centre (3.23, 1.77, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_chain_15x6deg_R5_round_0_5_solid",
+    "pid": "92672",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 6.3 x 6.2 x 2.5 mm, about 38.6 mm3",
+      "about 72 mm2, centre (3.2, 1.8, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item1_F2_chain_18x5deg_R30_sq_0_333_solid",
+    "pid": "92680",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 35 x 35 x 10 mm, about 4710 mm3",
+      "about 2086 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item1_F2_chain_18x5deg_R30_sq_0_333_solid",
+    "pid": "92688",
+    "btn": "Sweep 1",
+    "kind": "built",
+    "measures": [
+      "about 35 x 35 x 10 mm, about 4710 mm3",
+      "about 2090 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Sweep 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item4_90_R5_round_end_chamfer_solid",
+    "pid": "92696",
+    "btn": "Chamfer 1",
+    "kind": "built",
+    "measures": [
+      "about 6.3 x 6.2 x 2.5 mm, about 39 mm3",
+      "about 70 mm2, centre (3.2, 1.8, 0) (approximate)"
+    ],
+    "status": [
+      "main_item4_90_R5_round_end_chamfer_solid.solid.unchecked - Solid [remote]",
+      "Selected Chamfer 1",
+      "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item4_90_R5_round_end_chamfer_solid",
+    "pid": "92705",
+    "btn": "Chamfer 1",
+    "kind": "built",
+    "measures": [
+      "about 6.3 x 6.2 x 2.5 mm, about 39 mm3",
+      "about 70 mm2, centre (3.2, 1.8, 0) (approximate)"
+    ],
+    "status": [
+      "trial_item4_90_R5_round_end_chamfer_solid.solid.unchecked - Solid [remote]",
+      "Selected Chamfer 1",
+      "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item4_90_R30_round_end_chamfer_solid",
+    "pid": "92715",
+    "btn": "Chamfer 1",
+    "kind": "built",
+    "measures": [
+      "about 38 x 38 x 15 mm, about 8300 mm3",
+      "about 3000 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "main_item4_90_R30_round_end_chamfer_solid.solid.unchecked - Solid [remote]",
+      "Selected Chamfer 1",
+      "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item4_90_R30_round_end_chamfer_solid",
+    "pid": "92722",
+    "btn": "Chamfer 1",
+    "kind": "built",
+    "measures": [
+      "about 38 x 38 x 15 mm, about 8300 mm3",
+      "about 3000 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "trial_item4_90_R30_round_end_chamfer_solid.solid.unchecked - Solid [remote]",
+      "Selected Chamfer 1",
+      "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item4_90_R30_round_end_fillet_solid",
+    "pid": "92731",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 38 x 38 x 15 mm, about 8300 mm3",
+      "about 2600 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "main_item4_90_R30_round_end_fillet_solid.solid.unchecked - Solid [remote]",
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item4_90_R30_round_end_fillet_solid",
+    "pid": "92740",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 38 x 38 x 15 mm, about 8300 mm3",
+      "about 2600 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "trial_item4_90_R30_round_end_fillet_solid.solid.unchecked - Solid [remote]",
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item4_90_R30_tube_end_fillet_solid",
+    "pid": "92747",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 38 x 38 x 15 mm, about 6300 mm3",
+      "about 3600 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "main_item4_90_R30_tube_end_fillet_solid.solid.unchecked - Solid [remote]",
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item4_90_R30_tube_end_fillet_solid",
+    "pid": "92765",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 38 x 38 x 15 mm, about 6200 mm3",
+      "about 3600 mm2, centre (19, 11, 0) (approximate)"
+    ],
+    "status": [
+      "trial_item4_90_R30_tube_end_fillet_solid.solid.unchecked - Solid [remote]",
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item4_closed_R30_square_wall_chamfer_solid",
+    "pid": "92782",
+    "btn": "Chamfer 1",
+    "kind": "built",
+    "measures": [
+      "about 75 x 75 x 15 mm, about 42000 mm3",
+      "about 11000 mm2, centre (0, 30, 0) (approximate)"
+    ],
+    "status": [
+      "main_item4_closed_R30_square_wall_chamfer_solid.solid.unchecked - Solid [remote]",
+      "Selected Chamfer 1",
+      "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item4_closed_R30_square_wall_chamfer_solid",
+    "pid": "92793",
+    "btn": "Chamfer 1",
+    "kind": "built",
+    "measures": [
+      "about 75 x 75 x 15 mm, about 42000 mm3",
+      "about 11000 mm2, centre (0, 30, 0) (approximate)"
+    ],
+    "status": [
+      "trial_item4_closed_R30_square_wall_chamfer_solid.solid.unchecked - Solid [remote]",
+      "Selected Chamfer 1",
+      "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item4_LAL_R30_round_shell_solid",
+    "pid": "92818",
+    "btn": "Shell 1",
+    "kind": "built",
+    "measures": [
+      "about 68 x 68 x 15 mm, about 3000 mm3",
+      "about 10000 mm2, centre (40, 20, 0) (approximate)"
+    ],
+    "status": [
+      "main_item4_LAL_R30_round_shell_solid.solid.unchecked - Solid [remote]",
+      "Selected Shell 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item4_LAL_R30_round_shell_solid",
+    "pid": "92861",
+    "btn": "Shell 1",
+    "kind": "built",
+    "measures": [
+      "about 68 x 68 x 15 mm, about 3000 mm3",
+      "about 10000 mm2, centre (40, 20, 0) (approximate)"
+    ],
+    "status": [
+      "trial_item4_LAL_R30_round_shell_solid.solid.unchecked - Solid [remote]",
+      "Selected Shell 1",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item5_06_stock_4deg_R5_round_0_3_solid",
+    "pid": "92923",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.401 x 1.51 x 1.5 mm, about 0.62 mm3",
+      "about 5.18 mm2, centre (0.2, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: the exact kernel could not verify this shape"
+    ]
+  },
+  {
+    "tag": "trial_item5_06_stock_4deg_R5_round_0_3_solid",
+    "pid": "92932",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.401 x 1.51 x 1.5 mm, about 0.62 mm3",
+      "about 5.18 mm2, centre (0.2, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: the exact kernel could not verify this shape"
+    ]
+  },
+  {
+    "tag": "probe_item5_06_stock_4deg_R5_round_0_3_solid",
+    "pid": "92941",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.401 x 1.51 x 1.5 mm, about 0.62 mm3",
+      "about 5.18 mm2, centre (0.2, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1. Showing Sweep 1. The 0.034033920413889425 mm fillet did not change one of the selected edges.",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails",
+      "The 0.034033920413889425 mm fillet did not change one of the selected edges."
+    ]
+  },
+  {
+    "tag": "main_item5_11_stock_9deg_R5_round_0_1_solid",
+    "pid": "93004",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.82 x 0.6 x 0.5 mm, about 0.15 mm3",
+      "about 1.63 mm2, centre (0.4, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: the exact kernel could not verify this shape"
+    ]
+  },
+  {
+    "tag": "trial_item5_11_stock_9deg_R5_round_0_1_solid",
+    "pid": "93012",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.82 x 0.6 x 0.5 mm, about 0.15 mm3",
+      "about 1.63 mm2, centre (0.4, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: the exact kernel could not verify this shape"
+    ]
+  },
+  {
+    "tag": "probe_item5_11_stock_9deg_R5_round_0_1_solid",
+    "pid": "93021",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.82 x 0.6 x 0.5 mm, about 0.15 mm3",
+      "about 1.63 mm2, centre (0.4, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1. Showing Sweep 1. The 0.025 mm fillet did not change one of the selected edges.",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails",
+      "The 0.025 mm fillet did not change one of the selected edges."
+    ]
+  },
+  {
+    "tag": "main_item5_14_stock_14deg_R5_round_0_5_solid",
+    "pid": "93033",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 1.51 x 2.6 x 2.5 mm, about 6 mm3",
+      "about 19.4 mm2, centre (0.6, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: the exact kernel could not verify this shape"
+    ]
+  },
+  {
+    "tag": "trial_item5_14_stock_14deg_R5_round_0_5_solid",
+    "pid": "93040",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 1.51 x 2.6 x 2.5 mm, about 6 mm3",
+      "about 19.4 mm2, centre (0.6, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: the exact kernel could not verify this shape"
+    ]
+  },
+  {
+    "tag": "probe_item5_14_stock_14deg_R5_round_0_5_solid",
+    "pid": "93049",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 1.51 x 2.6 x 2.5 mm, about 6 mm3",
+      "about 19.4 mm2, centre (0.6, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1. Showing Sweep 1. The 0.04199698512611356 mm fillet did not change one of the selected edges.",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails",
+      "The 0.04199698512611356 mm fillet did not change one of the selected edges."
+    ]
+  },
+  {
+    "tag": "main_item5_02_partial_1deg_R30_round_0_3_solid",
+    "pid": "93059",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.6 x 9 x 9 mm, about 33.3 mm3",
+      "about 142 mm2, centre (0.3, -0.2, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item5_02_partial_1deg_R30_round_0_3_solid",
+    "pid": "93067",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.6 x 9 x 9 mm, about 33.3 mm3",
+      "about 142 mm2, centre (0.3, -0.2, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "probe_item5_02_partial_1deg_R30_round_0_3_solid",
+    "pid": "93087",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.6 x 9 x 9 mm, about 33.3 mm3",
+      "about 142 mm2, centre (0.3, -0.2, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item5_10_partial_8deg_R5_tube_0_5_solid",
+    "pid": "93095",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.87 x 2.5 x 2.5 mm, about 2.6 mm3",
+      "about 16 mm2, centre (0.4, -0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item5_10_partial_8deg_R5_tube_0_5_solid",
+    "pid": "93106",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.87 x 2.5 x 2.5 mm, about 2.6 mm3",
+      "about 16 mm2, centre (0.4, -0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "probe_item5_10_partial_8deg_R5_tube_0_5_solid",
+    "pid": "93128",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.87 x 2.5 x 2.5 mm, about 2.6 mm3",
+      "about 16 mm2, centre (0.4, -0.1, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "main_item5_12_partial_9deg_R5_round_0_1_solid",
+    "pid": "93136",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.82 x 0.6 x 0.5 mm, about 0.15 mm3",
+      "about 1.6 mm2, centre (0.4, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "trial_item5_12_partial_9deg_R5_round_0_1_solid",
+    "pid": "93144",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.82 x 0.6 x 0.5 mm, about 0.15 mm3",
+      "about 1.6 mm2, centre (0.4, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  },
+  {
+    "tag": "probe_item5_12_partial_9deg_R5_round_0_1_solid",
+    "pid": "93152",
+    "btn": "Fillet 1",
+    "kind": "built",
+    "measures": [
+      "about 0.82 x 0.6 x 0.5 mm, about 0.15 mm3",
+      "about 1.6 mm2, centre (0.4, 0, 0) (approximate)"
+    ],
+    "status": [
+      "Selected Fillet 1",
+      "1 edge picked. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body",
+      "approximate: this sweep needs a straight path for an exact build"
+    ]
+  }
+]
