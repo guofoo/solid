@@ -1,0 +1,27 @@
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 900.00s
+     Running tests/corners.rs (target/release/build/makepad-csg-brep-model/a5089c64a4060d74/out/corners-a5089c64a4060d74)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+     Running tests/corpus.rs (target/release/build/makepad-csg-brep-model/0b8dc998d88e767e/out/corpus-0b8dc998d88e767e)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.52s
+     Running tests/face_width.rs (target/release/build/makepad-csg-brep-model/b40b92b51abbaebe/out/face_width-b40b92b51abbaebe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+     Running tests/fillet_words.rs (target/release/build/makepad-csg-brep-model/3533856ac9db0e24/out/fillet_words-3533856ac9db0e24)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/kept_answer.rs (target/release/build/makepad-csg-brep-model/578b923843539929/out/kept_answer-578b923843539929)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+     Running tests/kept_used.rs (target/release/build/makepad-csg-brep-model/b35957253e3401f7/out/kept_used-b35957253e3401f7)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/kernel_close_faces.rs (target/release/build/makepad-csg-brep-model/9f3d18a12dcb4fdb/out/kernel_close_faces-9f3d18a12dcb4fdb)
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.26s
+     Running tests/kernel_faults.rs (target/release/build/makepad-csg-brep-model/6a538b102d6321b5/out/kernel_faults-6a538b102d6321b5)
+test result: ok. 3 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 121.80s
+     Running tests/kernel_fitted_edges.rs (target/release/build/makepad-csg-brep-model/4d31fdc4dfd69450/out/kernel_fitted_edges-4d31fdc4dfd69450)
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 328.15s
+     Running tests/kernel_seam_trims.rs (target/release/build/makepad-csg-brep-model/1fb14c4e98f8200f/out/kernel_seam_trims-1fb14c4e98f8200f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.34s
+     Running tests/kernel_tangent_end.rs (target/release/build/makepad-csg-brep-model/ee21294054bd2c95/out/kernel_tangent_end-ee21294054bd2c95)
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1225.95s
+     Running tests/unmade_refused.rs (target/release/build/makepad-csg-brep-model/12e689a5cddcc989/out/unmade_refused-12e689a5cddcc989)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
