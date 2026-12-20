@@ -311,11 +311,15 @@ comes up for you to type in has the keys before anything you type can
 reach the part. Keys typed before it is drawn wait and then go into it.
 
 Clicking a choice field opened its list but left the keys with the part.
-Among them are a Sketch Row’s Direction, the section’s Plane, a
-pattern’s Axis and a Hole’s Depth, Kind and Size. A letter could
-switch the tool, and Backspace or Cmd+Z could change the part. Now the
-click gives the field the keys. While its list is open no key reaches
-the part, and Escape closes the list.
+Among them are a Sketch Row’s Direction, the section’s Plane, an
+Extrude’s End, a pattern’s Axis and a Hole’s Depth, Kind and Size. A
+letter could switch the tool, and Backspace or Cmd+Z could change the
+part. Now the click gives the field the keys. While its list is open no
+key reaches the part, and Escape closes the list.
+
+The Mirror’s “Plane ▾” was the same: with its list open, Backspace
+deleted the body. Now a key on it does nothing to the part; Escape
+closes the list and cancels the Mirror, as before.
 
 **Still open** (`focusheld1`)
 
