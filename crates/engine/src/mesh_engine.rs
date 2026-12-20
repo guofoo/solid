@@ -1332,6 +1332,7 @@ mod tests {
             rotation: [0.; 3],
             whole_body: false,
             seed: Some(6),
+            name: crate::RepeatName { label: "Linear Pattern 1".into(), kind: crate::RepeatKind::LinearRow },
         }
         .solid_for(hole_seed.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7))
         .unwrap();
