@@ -1,0 +1,65 @@
+{
+  "linear_row_remove": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 5,
+    "texts_total": 5,
+    "diffs": []
+  },
+  "linear_row_delete_only": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 5,
+    "texts_total": 5,
+    "diffs": []
+  },
+  "linear_grid_remove": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 5,
+    "texts_total": 5,
+    "diffs": []
+  },
+  "circular_remove": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 5,
+    "texts_total": 5,
+    "diffs": []
+  },
+  "mirror_sketch_remove": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 5,
+    "texts_total": 5,
+    "diffs": []
+  },
+  "shell_circular_remove": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 5,
+    "texts_total": 5,
+    "diffs": []
+  },
+  "nested_rename_and_owner_rm": {
+    "bytes_equal": 4,
+    "bytes_total": 4,
+    "texts_equal": 6,
+    "texts_total": 6,
+    "diffs": []
+  },
+  "edges_keep_retained": {
+    "bytes_equal": 5,
+    "bytes_total": 5,
+    "texts_equal": 7,
+    "texts_total": 7,
+    "diffs": []
+  },
+  "old_removed_repeats_key": {
+    "bytes_equal": 2,
+    "bytes_total": 2,
+    "texts_equal": 4,
+    "texts_total": 4,
+    "diffs": []
+  }
+}

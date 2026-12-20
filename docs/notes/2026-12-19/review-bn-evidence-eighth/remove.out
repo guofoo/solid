@@ -1,0 +1,7 @@
+ROWS [('Chamfer', ''), ('Linear Pattern', ''), ('Circular Pattern', ''), ('Linear Pattern 1', ''), ('Chamfer 1', '')]
+PROPS trial-pattern initial [('Selected Chamfer 1', 'Selected Chamfer 1'), ('Chamfer 1', ''), ('1 edge picked: Boss edge (front / top)', '1 edge picked: Boss edge (front / top)'), ('100 x 20 x 100 mm, volume 101995 mm3', '100 x 20 x 100 mm, volume 101995 mm3')]
+trial-pattern {'step': 'initial', 'bar': 'Selected Chamfer 1', 'pick': None, 'focus': '', 'value': None, 'sel': None, 'size': None}
+trial-pattern {'step': 'deleted', 'bar': 'Removed Linear Pattern 1. Shift+Delete removes the whole part', 'pick': None, 'focus': 'delete', 'value': None, 'sel': None, 'size': None}
+PROPS trial-pattern after [('Selected Chamfer 1', 'Selected Chamfer 1'), ('Chamfer 1', ''), ('1 edge picked: Boss edge (front / top)', '1 edge picked: Boss edge (front / top)'), ('100 x 20 x 100 mm, volume 100995 mm3', '100 x 20 x 100 mm, volume 100995 mm3')]
+trial-pattern {'step': 'after', 'bar': 'Selected Chamfer 1', 'pick': None, 'focus': '', 'value': None, 'sel': None, 'size': None}
+trial-pattern saved Saved <file> []

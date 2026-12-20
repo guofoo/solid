@@ -1,0 +1,23 @@
+law2_open 1667 Counter({('', 'same'): 1667})
+tracked 22 43
+cases Counter()
+unique inputs with changes 0
+law2_keep 1944 Counter({('new', 'right'): 838, ('legacy', 'right'): 718, ('legacy', 'failed'): 168, ('new', 'failed'): 134, ('legacy', 'silent'): 44, ('legacy', 'warn'): 42})
+legacy made Counter({'right': 308, 'failed': 16})
+legacy toggle Counter({'failed': 136, 'right': 102, 'silent': 44, 'warn': 42})
+legacy back Counter({'right': 308, 'failed': 16})
+new made Counter({'right': 308, 'failed': 16})
+new toggle Counter({'right': 222, 'failed': 102})
+new back Counter({'right': 308, 'failed': 16})
+legacy agreement Counter({'same': 972})
+silent []
+law2_travel 1116 Counter({('legacy', 'same'): 558, ('new', 'right'): 432, ('new', 'failed'): 126})
+changes []
+comparison Counter({('pass', 'right'): 369, ('-', 'failed'): 126, ('-', 'right'): 63})
+law2_else 2002 Counter({('legacy', 'same'): 752, ('new', 'same'): 752, ('corpus', 'same'): 387, ('opened', 'same'): 72, ('volumes', 'same'): 39})
+all history 3528
+law2_file 5211 Counter({('legacy', 'same'): 1608, ('opened', 'same'): 1608, ('new', 'same'): 827, ('new', 'refused'): 781, ('corpus', 'same'): 387})
+all v46 Counter({'This document was saved by a newer version of Solid (file version 46; this version of Solid reads up to version 45). Update Solid to open it.': 781})
+off pick Counter({'marked': 162})
+round trips clean
+radial Counter({('legacy', 'same'): 6, ('new', 'same'): 4, ('new', 'different'): 2})

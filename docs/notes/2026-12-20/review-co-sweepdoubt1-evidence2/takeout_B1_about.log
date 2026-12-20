@@ -1,0 +1,93 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 48.41s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+test mass_properties::about::review_bq_saved_files ... FAILED
+
+failures:
+
+---- mass_properties::about::review_bq_saved_files stdout ----
+CASE BChamfer about 30 x 40 x 15 mm, about 10891.782 mm3 | Mass about 10.892 g | about 3338.474 mm2, centre (0, 23.915, -0.01) (approximate)
+CASE BSide about 30 x 40 x 15 mm, about 10886.333 mm3 | Mass about 10.886 g | about 3335.502 mm2, centre (-0.021, 23.944, -0.01) (approximate)
+CASE BFillet about 30 x 40 x 15 mm, about 10895.49 mm3 | Mass about 10.895 g | about 3349 mm2, centre (0, 23.961, -0.004) (approximate)
+CASE BPair about 30 x 40 x 15 mm, about 10876 mm3 | Mass about 10.876 g | about 3324 mm2, centre (-0.02, 23.97, -0.01) (approximate)
+CASE BTrio about 30 x 40 x 15 mm, about 10130 mm3 | Mass about 10.13 g | about 3800 mm2, centre (-0.2, 24.2, -0.2) (approximate)
+
+thread 'mass_properties::about::review_bq_saved_files' (318307237) panicked at app/src/mass_properties/about.rs:331:5:
+12 bad cells
+BChamfer V 10891.782 vs 10888.945189900345 step 0.001
+BChamfer M 10.892 vs 10.888945189900346 step 0.001
+BChamfer A 3338.474 vs 3336.491809356973 step 0.001
+BChamfer Cy 23.915 vs 23.910875800162536 step 0.001
+BChamfer Cz -0.01 vs -0.011561899449228162 step 0.001
+BSide V 10886.333 vs 10886.893046673818 step 0.001
+BSide A 3335.502 vs 3334.9282661490734 step 0.001
+BFillet V 10895.49 vs 10895.39629957801 step 0.01
+BFillet A 3349 vs 3346.518676374317 step 1
+BPair V 10876 vs 10873.374203004129 step 1
+BPair M 10.876 vs 10.87337420300413 step 0.001
+BPair A 3324 vs 3319.545792098686 step 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mass_properties::about::review_bq_saved_files
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1623 filtered out; finished in 0.66s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p solid --bin solid`

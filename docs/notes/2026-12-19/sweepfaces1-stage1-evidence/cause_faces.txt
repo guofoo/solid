@@ -1,0 +1,103 @@
+Source locations for 623ce5a8. The engine files are in crates/engine/src.
+Platform files are under ../mp/makepad/libs/csg, read only.
+
+Sweep alone
+sketch.rs:81-84 and 460-499, sweep.rs:35-69,198-247. A station uses the
+tangent construction for the frame. All interior crossings except those next
+to an end of each arc are scaled radially and in mitre by cos(step/2). Adjacent
+stations supply two triangles for each profile side, including an ordinary
+diagonal. Only an open path gets caps. No wall or station identity is passed
+through as a face id. A closed R5 pair of semicircles has 2*(36+1) legs, the
+two seams included, 74*4*2 = 592 stock triangles. Adjacent curved facets turn
+about five degrees, far below 30. At a seam the two short legs are tangent.
+Each real rectangular corner runs through. The stock has 4 faces and 4 edges.
+
+Picking lists
+display.rs:15,151-187. An exact mesh follows its own tags. Otherwise the
+engine collects the segments of sharp_chains under one id per chain and hands
+the sharp set to faces. The edge middle is halfway by distance. Face planarity
+also affects the facet correction. display.rs:650-686 resolves a remembered
+face by distance, with alignment for ties, and a remembered edge by distance,
+with tolerance 0.05 mm plus span times (1-cos(2.5 degrees)).
+topology.rs:53-58,90-127 and platform csg_cad/src/edges.rs:103-224. Weld on a
+1e-5 mm grid. Skip collapsed triangles for the edge search. Compare directed
+neighbours at at least 30 degrees. Continue a chain only at degree two with
+the same concavity and at most 35 degrees of turn. A branch can therefore
+break a perfectly good circular edge. Keep all chains except short cavity
+chains below three nominal cells. One incident exterior triangle protects a
+lip. This test neither rejoins a divided chain nor checks whether it bounds
+two different design faces.
+display/faces.rs:8-10,53-78,87-106,114-166,168-230. The face search crosses
+common welded non-sharp sides. Only ROUND slivers have special attachment to
+one neighbour. A patch uses one plane, normal dot > 1-1e-10 and distance at
+most 1e-5 mm. An ordinary patch remains flat if its area is at least eight
+times each smooth neighbour's. An isolated one passes without a comparison.
+PLANAR bypasses that area test. Flood one patch or connected nonflats. The
+representative is on the largest triangle. One artificial barrier, a break in
+adjacency, or a dominant local plane can split the pick. Conversely a tangent
+limit between two curved regions may disappear entirely.
+
+Shell
+mesh_engine.rs:852-884, finish.rs:89-149, topology.rs:27-51,62-85. Opening an
+extreme plane is a different operation from selecting a whole connected wall.
+Two ends on the same extreme plane of a half turn cannot be opened one at a
+time here. A multi-opening curved shell without an exact path is refused.
+Platform csg_graph/src/eval.rs:986-1044. Sample distance from the faceted stock
+on the cavity grid. Nominal cell clamp(t/3,0.1,2) mm, depth 4..8. Extend the
+section t+cell inside as a prism a cell farther into the cavity, union it and
+subtract. At R5 t=.1125, cell=.1, the overlap ends at x=.3125. The extra neck
+edges E5 and E6 of 90_R5_round_shell1 lie exactly there and are 3.643762 and
+3.656202 mm long. They cannot be rail stations. E2, E3 and E4 divide the one
+inner opening in plane x=0. E3 is only .101981 mm. F2 on the lip is 3.39e-11
+mm2. Other patches are scattered across the curved wall, including straight
+legs and reversals. tag_shell recovers exterior triangles if the middle is
+within 1e-5 mm of the input. The other triangles carry the positive wall as
+f32 bits. Exact offsets use the negative sign. The tag supplies a scale, no
+identity for the floor, lip or a continuous wall.
+
+Finishes
+mesh_engine.rs:788-801, finish.rs:287-395. The same sharp_chains supplies
+the nearest candidate and the machining tools. Choosing one short chain cuts
+just that one. A Fillet sets ROUND on its tool triangles. Chamfer has no such
+exemption. The bounds check only rules out growth. It cannot prove that
+anything was removed or that the tool went round a whole edge.
+Platform csg_cad/src/edges.rs:229-269,342-401. A chain fitting a circle to
+relative radial tolerance .002 and plane tolerance .001 is machined by an
+independent revolution of a tool section. The extra radial fraction at the
+end crossings is sec(2.5 degrees)-1 = .000953 at R5. The tool and stock
+polygons need not have the same stations or phase. At R5 the bevel tool extends
+past its intended contact by max(.02d,.005) = .005 along the bevel per
+edges.rs:294-301. The cap of that tool reaches z=1.15-.005/sqrt(2) =
+1.146464466. F4 and F8 and short rail pieces are at that height. A second
+horizontal ledge is actual geometry left where the cutter terminates. At
+the other boundary E6 still forms one 32.740712 mm loop. On open curves
+edges.rs:405-562 instead builds sections from neighbouring normals along the
+chain. A line uses engine finish.rs:396-450. Four adjacent straight tools on
+a rectangular start leave some sub-weld end fragments. In 90_R30_in_rim_chamfer
+F6 is 9.70476e-6 mm2 and F10 is 7.51340e-6 mm2 at x=.599999501 for a .6 mm
+bevel. In 30_R30_rect_rim_chamfer E4 and E5 cover 7.282904 and 7.717096 mm on
+the same line as E6's 15 mm. A short-edge cutoff cannot identify this.
+For a curved Fillet edges.rs:20-25,302-324 enlarges radius by at least .02.
+At a square corner of radius .01 the .03 tool radius exceeds the centre's
+.014142 distance to the original corner. This can leave no contact. A fully
+connected input circle is a control for this independent size effect.
+The straight round Cut exception takes the exact route. exact.rs:554 copies
+the kernel edge size and point, outside the triangle chain pass. At x=4.725
+the two lower half arcs of length .393991 each meet at y=0 while the upper
+arc has length .787983. Both triangle routes offer the full arc. A later
+triangle finish may rebuild a different edge set than the exact pick table.
+
+Private instrumentation in faces5/trace/trace5.txt, CASE and TRACE delimiters.
+In the closed off-centre R5 stock the four input edges are all circles.
+After Chamfer, 1,892 ordinary triangles, 74 planar faces among 77, 220 chains
+both before and after filtering. F4 and F8 each contain two ordinary triangles.
+After Fillet, 1,090 ordinary triangles plus 1,222 ROUND, only 2 planar faces
+but 77 faces and 218 chains. F4 and F8 have three and two ROUND triangles.
+Thus changing flat recognition alone cannot remove this split. On the round
+R5 Shell, 31,846 sampled and 3,906 exterior triangles, 20 planar faces among
+25. There are 2,393 chains before and 7 after the engine filter. On the
+square, 34,022 sampled and 536 exterior triangles, 46 planar faces among
+181, 2,108 chains down to 22. One can have both surplus and missing edges.
+On the open R5 off-centre quarter wall Fillet 765 ROUND triangles leave 7/15.
+At R30 1,675 ROUND triangles give 6/9. The disappearance of a tangent limit
+and the proliferation of slivers are different effects.

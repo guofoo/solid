@@ -1,0 +1,205 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.26s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 132 tests
+test combine::a_hidden_root_created_first_is_refined_after_the_visible_root ... ok
+test combine::an_ordinary_diagnostic_is_not_read_as_a_feature_name ... ok
+test combine::a_refused_delete_names_the_consumer_and_an_available_way_out ... ok
+test combine::delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_body_mirror ... ok
+test combine::every_refusal_of_delete_and_remove_feature_says_first_what_was_not_done ... ok
+test combine::deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic ... ok
+test combine::deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selection ... ok
+test combine::tests::a_feature_deep_in_a_part_is_placed_in_its_part_and_a_tool_in_its_cut ... ok
+test combine::refreshing_the_selected_sketch_reuses_its_area_until_the_document_changes ... ok
+test combine::tests::a_sketch_under_a_feature_is_placed_in_its_part_as_a_feature_is ... ok
+test combine::tests::an_empty_intersection_loses_its_mesh_and_undo_restores_its_row_and_measure ... ok
+test combine::tests::combining_needs_two_roots_and_keeps_the_first_pick_as_base ... ok
+test combine::tests::delete_counts_removed_requests_and_explains_each_refused_input ... ok
+test combine::tests::duplicate_refuses_loose_inputs_and_copies_only_the_selected_roots ... ok
+test combine::tests::inputs_mark_their_outermost_visible_root_and_only_selected_roots_get_handles ... ok
+test combine::tests::measure_reports_updating_while_a_previous_mesh_is_visible ... ok
+test combine::inspecting_nested_rows_adds_missing_measurements_without_replanning_the_displayed_parts ... ok
+test combine::tests::nested_combinations_have_their_own_measure_without_becoming_scene_bodies ... ok
+test combine::tests::nested_rows_follow_their_parent_in_base_first_order_at_each_depth ... ok
+test combine::tests::only_root_solids_are_submitted_and_only_input_placement_rebuilds_them ... ok
+test combine::tests::selecting_a_partly_cut_hole_row_names_its_omission_once ... ok
+test combine::tests::shallow_nested_measures_stay_eager_in_a_large_document ... ok
+test combine::tests::n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build ... ok
+test combine::tests::a_mirror_keeps_its_seed_row_and_its_moved_row_distinct_in_the_status ... ok
+test combine::combination_feedback_follows_the_built_result_after_a_tool_moves ... ok
+test combine::the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts ... ok
+test combine::time_row_selection_and_one_box_edit ... ignored, controller timing on a release build
+test combine::whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directions ... ok
+test combine::the_settled_history_reports_the_missing_hole_and_each_later_features_own_result ... ok
+test editor_entry::tests::a_different_generation_is_not_the_answer ... ok
+test editor_entry::tests::a_new_selection_ends_entry ... ok
+test combine::the_status_never_says_failed_while_the_rows_are_being_checked ... ok
+test editor_entry::tests::a_part_key_and_a_menu_wait_for_their_own_end ... ok
+test editor_entry::tests::a_ready_answer_waits_for_held_input ... ok
+test editor_entry::tests::a_part_edit_or_another_tool_ends_entry ... ok
+test editor_entry::tests::bs3_shown_end ... ok
+test editor_entry::tests::an_answer_cannot_take_a_name_being_typed ... ok
+test editor_entry::tests::bs3_unchanged_stock ... ok
+test editor_entry::tests::a_recovered_projection_opens_at_the_built_point ... ok
+test editor_entry::tests::bs_reenter_after_cancelled_recovery ... ok
+test editor_entry::tests::endings::reviewers_paths_as_shown ... ok
+test combine::tests::the_selected_mirror_numbers_every_omitted_drill_in_its_seed_row ... ok
+test editor_entry::tests::free_needs_no_worker_and_a_long_name_keeps_escape ... ok
+test editor_entry::tests::endings::every_end_as_shown ... ok
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... ok
+test editor_entry::tests::jobs::walkup_entry_follows_recovered_stock ... ok
+test editor_entry::tests::law_v::finding1_cut_removes_edge_under_failing_fillet ... ok
+test editor_entry::tests::law_v::finding2_failing_fillet_below_disjoint_intersect ... ok
+test editor_entry::tests::law_v::finding1_fillet1_rounds_edge_under_failing_chamfer ... ok
+test editor_entry::tests::law_v::freeread::interim_read ... ok
+test editor_entry::tests::entry_by_answer_by_input_order has been running for over 60 seconds
+test editor_entry::tests::jobs::jobs_at_opening has been running for over 60 seconds
+test editor_entry::tests::law_v::law_v_orders_used_and_free_clean_at_rest ... ok
+test editor_entry::tests::law_v::law_v_restored_support_refreshes_free_sketch_once ... ok
+test editor_entry::tests::law_v::freeread::selection_read ... ok
+test editor_entry::tests::law_v::law_v_review_ch_120_random_orders has been running for over 60 seconds
+test editor_entry::tests::law_v::law_v_routes_used_and_free_table has been running for over 60 seconds
+test editor_entry::tests::law_v::law_v_review_ch_120_random_orders ... ok
+test editor_entry::tests::law_v::law_v_routes_used_and_free_table ... ok
+test editor_entry::tests::reentry::ended_after_stock has been running for over 60 seconds
+test editor_entry::tests::reentry::ended_before_stock has been running for over 60 seconds
+test editor_entry::tests::entry_by_answer_by_input_order ... ok
+test editor_entry::tests::reentry::ended_during_stock has been running for over 60 seconds
+test editor_entry::tests::jobs::jobs_at_opening ... ok
+test editor_entry::tests::reentry::extra_body_after has been running for over 60 seconds
+test editor_entry::tests::reentry::ended_after_stock ... ok
+test editor_entry::tests::reentry::ended_before_stock ... ok
+test editor_entry::tests::reentry::extra_body_before has been running for over 60 seconds
+test editor_entry::tests::reentry::extra_body_during has been running for over 60 seconds
+test editor_entry::tests::reentry::ended_during_stock ... ok
+test editor_entry::tests::reentry::extra_body_after ... ok
+test editor_entry::tests::reentry::stair_after_cancelling has been running for over 60 seconds
+test editor_entry::tests::reentry::stock_between_requests has been running for over 60 seconds
+test editor_entry::tests::reentry::extra_body_before ... ok
+test editor_entry::tests::the_button_and_its_release_belong_to_the_part ... ok
+test editor_entry::tests::the_first_sketch_click_is_a_first_click ... ok
+test editor_entry::tests::reentry::stock_between_requests ... ok
+test editor_entry::tests::the_part_gets_a_queued_click_before_a_ready_answer ... ok
+test editor_entry::tests::transition::bs_escape_while_save_owns_status ... ok
+test editor_entry::tests::transition::support_replies_keep_the_tool_ending ... ok
+test editor_entry::tests::transition::two_presses_in_the_document_view ... ok
+test editor_entry::tests::transition::escape_ends_only_the_innermost ... ok
+test editor_entry::tests::transition::waiting_words_last_exactly_as_long_as_the_request ... ok
+test mass_properties::a_build_status_or_long_mass_readout_cannot_move_the_position_field ... ok
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... ok
+test mass_properties::a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volume_is_read_from ... ok
+test mass_properties::a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done ... ok
+test mass_properties::a_settled_approximate_body_names_the_obstacle_on_its_measure_block ... ok
+test editor_entry::tests::transition::two_presses_on_the_same_thing ... ok
+test mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis ... ok
+test mass_properties::about::digits::each_side_keeps_only_positive_digits ... ok
+test mass_properties::about::digits::mixed_centre_fits_slot ... ok
+test mass_properties::about::digits::oblique_support_planes ... ok
+test mass_properties::about::digits::openings_at_three_scales ... ok
+test mass_properties::about::digits::picked_face_and_selection_total ... ok
+test mass_properties::about::digits::slit_centres_and_doubt_below_display_precision ... ok
+test mass_properties::about::digits::tiny_edge_and_total ... ok
+test mass_properties::about::digits::volume_mass_area_and_coordinates ... ok
+test mass_properties::about::carried_by_each_operation ... ok
+test mass_properties::about::original_readings_without_finishes ... ok
+test mass_properties::about::review_bq_saved_files ... ok
+test mass_properties::about::size_between_facets_and_on_slivers ... ok
+test mass_properties::about::wall_sweep ... ok
+test mass_properties::about::walls::a_right_shell_with_collapsed_triangles_is_built ... ok
+test mass_properties::about::interpolated_lofts_and_exact_twins ... ok
+test mass_properties::about::walls::outside_the_shell_range ... ok
+test mass_properties::about::walls::the_named_thin_shells_are_refused_or_right ... ok
+test mass_properties::an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason ... ok
+test mass_properties::cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status ... ok
+test mass_properties::every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body ... ok
+test mass_properties::fallback_primitive_properties_label_triangle_estimates ... ok
+test mass_properties::measured_volume_and_density_give_grams_and_then_kilograms ... ok
+test mass_properties::no_volume_or_mass_when_the_precision_leaves_no_significant_digit ... ok
+test mass_properties::tests::a_translated_box_keeps_the_original_measure_line_and_reports_mass_on_its_own_line ... ok
+test mass_properties::tests::rotating_a_built_body_moves_its_reported_centre_and_keeps_its_original_measure_line ... ok
+test mass_properties::tests::selecting_a_nested_primitive_builds_its_area_and_uses_its_ancestors_current_placement ... ok
+test mass_properties::tests::the_mass_note_is_hidden_until_the_current_body_mesh_is_ready ... ok
+test mass_properties::tests::the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them ... ok
+test mass_properties::the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives ... ok
+test mass_properties::the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_axis_on_small_ones ... ok
+test editor_entry::tests::reentry::extra_body_during ... ok
+test mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit ... ok
+test sections::draft_tests::a_draft_edit_uses_degrees_preserves_height_and_both_sides_and_undo_restores_the_exact_measure ... ok
+test sections::draft_tests::a_draft_that_collapses_keeps_the_last_good_mesh_marks_failure_and_rebuilds_on_undo ... ok
+test sections::draft_tests::draft_follows_depth_precedes_both_sides_and_defaults_to_zero_in_the_properties ... ok
+test sections::draft_tests::the_properties_panel_shows_the_exact_volume_of_the_drafted_boss ... ok
+test sections::tests::a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_without_an_edit ... ok
+test sections::tests::a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep ... ok
+test sections::tests::a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_selecting_the_body ... ok
+test sections::tests::finishing_a_sketch_counts_both_its_outlines_and_its_paths ... ok
+test sections::tests::finishing_a_sketch_says_a_centreline_as_a_centreline ... ok
+test sections::tests::loft_orders_three_sections_by_signed_distance_along_the_first_selected_normal_in_one_undo ... ok
+test sections::tests::missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_untouched ... ok
+test sections::tests::section_commands_refuse_planes_in_either_slot_without_changing_selection ... ok
+test sections::tests::section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_owned_sketches ... ok
+test sections::tests::sweep_and_loft_buttons_keep_an_empty_sketch_open_and_report_exhaustion ... ok
+test sections::tests::sweep_prefers_the_first_selected_profile_when_both_orders_build ... ok
+test sections::tests::sweep_rejects_missing_extra_duplicate_body_and_owned_inputs ... ok
+test sections::tests::sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_takes_one_undo ... ok
+test sections::tests::the_v010_boss_built_from_its_sketch_has_the_exact_frustum_volume ... ok
+test sections::tests::the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_changes_the_handle ... ok
+test mass_properties::about::walls::ordinary_shell_walls has been running for over 60 seconds
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit has been running for over 60 seconds
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit ... ok
+test editor_entry::tests::reentry::stair_after_cancelling ... ok
+test mass_properties::about::walls::ordinary_shell_walls ... ok
+
+test result: ok. 131 passed; 0 failed; 1 ignored; 0 measured; 1502 filtered out; finished in 1510.97s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

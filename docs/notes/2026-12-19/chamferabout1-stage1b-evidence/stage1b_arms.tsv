@@ -1,0 +1,21 @@
+solid_arm	lower_lines	builds_mesh_via	closed_check	manifold_check	boolean_vol_check	other_checks	check_locations
+Solid::Embedded	mesh_engine.rs:673	Op::Mesh (STEP preview_mesh)	no	no	no	validated at STEP import; display_vertices finite/non-empty	display.rs:30-150
+Solid::Imported	mesh_engine.rs:674	Op::Mesh (STEP preview_mesh)	no	no	no	validated at STEP import; display_vertices finite/non-empty	display.rs:30-150
+Solid::Rib	mesh_engine.rs:702-708	rib::tool + Op::Boolean(Union)	no	no	no	rib::tool section/contact checks only; Union result UNCHECKED	rib.rs; mesh_engine.rs:707
+Solid::Box	mesh_engine.rs:710-715	Op::Box (primitive)	no	no	no	positive(size[0..3])	mesh_engine.rs:711-713
+Solid::Cylinder	mesh_engine.rs:716-724	Op::Cylinder (primitive)	no	no	no	positive(radius, height), finite & >=0 top_radius	mesh_engine.rs:717-722
+Solid::Sphere	mesh_engine.rs:725-728	Op::Sphere (primitive)	no	no	no	positive(radius)	mesh_engine.rs:726
+Solid::Torus	mesh_engine.rs:729-736	Op::Torus (primitive)	no	no	no	positive(radius, tube), tube < radius	mesh_engine.rs:730-734
+Solid::Sweep	mesh_engine.rs:737	sweep::sweep -> Op::Mesh	no	no	no	rail self-crossing/miter check, cap triangulate non-empty	sweep.rs:103-134,236
+Solid::Loft	mesh_engine.rs:738	sections::loft -> Op::Mesh	no	no	no	parallel non-folding sections, cap triangulate non-empty	sections.rs:71-106,294
+Solid::Extrude / DraftedExtrude	mesh_engine.rs:739-760	Op::Extrude (+ Op::Transform)	no	no	no	finite nonzero height; draft::validate for DraftedExtrude	mesh_engine.rs:740-748; draft.rs
+Solid::Revolve / RevolveAbout	mesh_engine.rs:761-774	Op::Revolve (+ Op::Transform)	no	no	no	angle in (0,360], sketch on +X side of axis	mesh_engine.rs:762-769; sketch/revolve.rs
+Solid::Placed	mesh_engine.rs:775-785	Op::Transform (rigid)	no	no	no	finite position & rotation (preserves child topology)	mesh_engine.rs:776-780
+Solid::Fillet / Chamfer	mesh_engine.rs:786-800	finish::blend (Op::Boolean Diff/Union)	no	no	no	bounds only (check_blend_bounds); fit() ray & Circle-only radius check	finish.rs:193-224,297-307; mesh_engine.rs:795-797
+Solid::Hole / Holes	mesh_engine.rs:801-844	boolean_in_stock_frame(Difference)	no	no	yes	mesh_boolean::check_volume on heads & shafts; positive diameter/depth	mesh_engine.rs:837,842,960; mesh_boolean.rs:64
+Solid::Shell	mesh_engine.rs:845-888	shell::exact_shell or Op::Shell -> Op::Mesh	yes	yes	no (shell vol check)	shell::closure::closed (closed+manifold) + 0 < vol < stock_vol + check_cavity	shell.rs:422,470-482; shell/closure.rs:9
+Solid::Mirror	mesh_engine.rs:889-900	Op::Mirror	no	no	no	finite offset; keep=true mirror UNCHECKED	mesh_engine.rs:890-899
+Solid::Pattern	mesh_engine.rs:901-918	Op::Boolean(Union)	no	no	yes	mesh_boolean::check_volume; grid/count limits	mesh_engine.rs:902-904,916; mesh_boolean.rs:64
+Solid::Boolean	mesh_engine.rs:919-931	boolean_in_stock_frame (Union/Diff/Int)	no	no	yes	touching_pieces split + mesh_boolean::check_volume	mesh_engine.rs:924-928,960; mesh_boolean.rs:64
+(non-mesh arms)	mesh_engine.rs:675-701,709	DeferredRepeat/ExtrudeUntil/OnPlane/OnFace/SketchHoles/RadialHole/HoleToNext/Invalid/Tagged	n/a	n/a	n/a	return Err or delegate (Tagged)	mesh_engine.rs:675-701,709
+(common display pass)	mesh_engine.rs:212	display::display_mesh_with_box -> display_vertices	no	no	no	finite vertices, valid indices, non-empty non-degenerate tris, finite bounds	display.rs:30-150

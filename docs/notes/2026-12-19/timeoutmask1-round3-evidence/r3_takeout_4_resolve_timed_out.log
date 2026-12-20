@@ -1,0 +1,22 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.51s
+     Running tests/timeoutmask.rs (target/release/build/solid-engine/1bc6840ed537500d/out/timeoutmask-1bc6840ed537500d)
+
+running 1 test
+test build_named_late_refusal_keeps_own_words_instead_of_timeout ... FAILED
+
+failures:
+
+---- build_named_late_refusal_keeps_own_words_instead_of_timeout stdout ----
+
+thread 'build_named_late_refusal_keeps_own_words_instead_of_timeout' (304243679) panicked at crates/engine/tests/timeoutmask.rs:178:5:
+expected named 25 mm chamfer refusal to keep its own words after spending past its allowance (base=ExactCost { booleans: 0, volume_integrals: 1, faces_integrated: 6, cpu: 8.441ms })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    build_named_late_refusal_keeps_own_words_instead_of_timeout
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p solid-engine --test timeoutmask`

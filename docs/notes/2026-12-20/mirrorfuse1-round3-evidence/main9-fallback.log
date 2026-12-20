@@ -1,0 +1,60 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/main9/crates/model)
+warning: unused import: `Plane3`
+ --> crates/model/examples/fallback.rs:2:83
+  |
+2 |     FacePick, HolePlacement, Mesh, MeshEngine, MeshHit, MeshPart, Outline, Plane, Plane3, P3,
+  |                                                                                   ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ExtrusionEnd`, `PatternDirection`, `PlaneFace`, `PlaneSupport`, and `ReferencePlane`
+ --> crates/model/examples/fallback.rs:5:34
+  |
+5 |     Axis, CombineMode, Document, ExtrusionEnd, ItemId, PatternDirection, PatternKind, PlaneFace,
+  |                                  ^^^^^^^^^^^^          ^^^^^^^^^^^^^^^^               ^^^^^^^^^
+6 |     PlaneSupport, ReferencePlane,
+  |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashSet`
+ --> crates/model/examples/fallback.rs:8:5
+  |
+8 | use std::collections::HashSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::f64::consts::PI`
+ --> crates/model/examples/fallback.rs:9:5
+  |
+9 | use std::f64::consts::PI;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> crates/model/examples/fallback.rs:10:5
+   |
+10 | use std::fs;
+   |     ^^^^^^^
+
+warning: unused import: `std::path::Path`
+  --> crates/model/examples/fallback.rs:11:5
+   |
+11 | use std::path::Path;
+   |     ^^^^^^^^^^^^^^^
+
+warning: function `square_on` is never used
+  --> crates/model/examples/fallback.rs:85:4
+   |
+85 | fn square_on(doc: &mut Document, body: ItemId, p: P3, normal: P3, size: f64, height: f64, mode: CombineMode) -> ItemId {
+   |    ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `plate_with_boss` is never used
+   --> crates/model/examples/fallback.rs:100:4
+    |
+100 | fn plate_with_boss(with_post: bool) -> (Document, ItemId, Option<ItemId>) {
+    |    ^^^^^^^^^^^^^^^
+
+warning: `solid-model` (example "fallback") generated 8 warnings (run `cargo fix --example "fallback" -p solid-model` to apply 6 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.82s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/main9/tools/gate/cargo-runner.sh target/release/examples/fallback`
+chamfer	vol=1531.946095	dv=-31.258049	at=(-0.000000,-0.000000,14.000000)	exact=true	faults=
+round	vol=1489.045772	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.

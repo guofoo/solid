@@ -1,0 +1,8 @@
+[makepad-remote] pid=77317 app=solid socket=/tmp/makepad-501/makepad-remote-77317.sock
+[solid-engine] mesh volume=18857.568 triangles=188 time_ms=0.859 process_cpu_ms=3.1
+[solid-exact] Sweep 1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit

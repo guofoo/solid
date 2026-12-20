@@ -1,0 +1,228 @@
+maker	rule_file_line	size_dependent	kind	radius_mm	status	chain_closed	segs	chain_len	pick_d	raw_max_deg	thin_1e3_max_deg	thin_rel_max_deg	median_deg	note
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	0.1	ok	true	72	0.628119	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	0.1	ok	true	144	0.628119	0.000000	5.0001	5.0001	5.0001	4.9999	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	0.1	ok	false	72	0.314060	0.000000	5.0001	5.0001	5.0001	0.0001	
+sketch_arc_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_arc_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	0.1	ok	false	72	0.314060	0.000000	5.0001	5.0001	5.0001	0.0001	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	0.1	ok	true	75	1.028124	0.000090	5.0001	5.0001	5.0001	4.8649	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	0.1	ok	false	39	0.514065	0.000090	4.8650	4.8650	4.8650	4.8649	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	0.1	ok	true	152	1.028124	0.000090	5.0003	5.0003	5.0003	0.0059	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	0.1	ok	false	78	0.514065	0.000090	4.8652	4.8652	4.8652	0.0004	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	closed	0.1	ok	true	72	0.628119	0.000000	5.0001	5.0001	5.0001	5.0000	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+revolve_profile_arc	sketch.rs:120 + Op::Revolve	yes_above_chord	open	0.1	ok	false	37	0.314065	0.000090	4.8652	4.8652	4.8652	4.8649	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	0.1	ok	false	19	0.188615	0.000000	5.0001	5.0001	5.0001	5.0000	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	closed	0.1	ok	true	74	0.754461	0.000000	5.0001	5.0001	5.0001	5.0000	
+sweep_s_curve	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	0.1	ok	false	38	0.314359	0.000000	5.0001	5.0001	5.0001	5.0000	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	closed	0.1	ok	true	72	0.628119	0.000000	5.0001	5.0001	5.0001	5.0000	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	0.1	ok	true	72	0.628119	0.000000	5.0001	5.0001	5.0001	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	0.1	ok	true	72	0.942179	0.000000	5.0001	5.0001	5.0001	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	0.1	ok	false	36	0.471089	0.000000	5.0001	5.0001	5.0001	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	closed	0.1	ok	true	72	0.628119	0.000000	5.0001	5.0001	5.0001	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	closed	0.1	ok	true	144	0.313760	0.000048	5.0001	5.0001	5.0001	4.9997	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	open	0.1	ok	false	72	0.156880	0.000048	5.0001	5.0001	5.0001	0.0003	
+fillet_arc_on_flat	finish.rs:610 tol.segments(r,sweep).max(4)	yes_above_chord	open	0.1	ok	false	41	1.157035	0.000085	4.7398	4.7371	4.7398	2.3685	
+fillet_closed_rim	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	closed	0.1	ok	true	145	2.512477	0.000000	5.0007	5.0007	5.0007	0.0007	
+fillet_curved_transverse	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	open	0.1	ok	false	5	0.047918	0.019904	4.5771	4.5771	4.5771	4.5771	
+mirror_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	0.1	ok	false	36	0.314060	0.000000	5.0003	5.0003	5.0003	5.0000	
+pattern_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	0.1	ok	false	36	0.314060	0.000000	5.0002	5.0002	5.0002	5.0000	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	closed	0.1	ok	true	212	0.457588	0.000000	7.0667	7.0667	7.0667	0.0015	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	open	0.1	ok	false	106	0.228794	0.000025	6.7783	6.7783	6.7783	0.0014	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	closed	0.1	ok	true	208	0.598864	0.000100	5.2374	6.1316	5.2374	1.4048	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	open	0.1	ok	false	104	0.299432	0.000100	5.2374	6.1316	5.2374	1.3315	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	closed	0.1	ok	true	72	0.628119	0.000000	5.0001	5.0001	5.0001	5.0000	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	open	0.1	ok	false	36	0.314060	0.000000	5.0001	5.0001	5.0001	5.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	closed	0.1	ok	true	36	0.627521	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	open	0.1	ok	false	18	0.313761	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	closed	0.1	ok	true	144	0.499636	0.040604	6.8211	6.8204	6.8211	4.2336	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	open	0.1	ok	false	72	0.249818	0.040604	6.7889	6.7901	6.7889	0.0012	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1	ok	true	72	6.281192	0.000000	5.0000	5.0000	5.0000	5.0000	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1	ok	true	144	6.281192	0.000000	5.0002	5.0002	5.0002	4.9999	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1	ok	false	72	3.140596	0.000000	5.0002	5.0002	5.0002	0.0002	
+sketch_arc_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+sketch_arc_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1	ok	false	72	3.140596	0.000000	5.0002	5.0002	5.0002	0.0002	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1	ok	true	74	10.281192	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1	ok	false	38	5.140596	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1	ok	true	150	10.281192	0.000000	5.0002	5.0002	5.0002	0.0020	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1	ok	false	76	5.140596	0.000000	5.0002	5.0002	5.0002	0.0020	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	closed	1	ok	true	72	6.281192	0.000000	5.0000	5.0000	5.0000	5.0000	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+revolve_profile_arc	sketch.rs:120 + Op::Revolve	yes_above_chord	open	1	ok	false	36	3.140596	0.000000	5.0001	5.0001	5.0001	5.0000	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	1	ok	false	19	1.886153	0.000000	5.0000	5.0000	5.0000	5.0000	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	closed	1	ok	true	74	7.544611	0.000000	5.0000	5.0000	5.0000	5.0000	
+sweep_s_curve	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	1	ok	false	38	3.143588	0.000000	5.0002	5.0002	5.0002	5.0000	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	closed	1	ok	true	72	6.281192	0.000000	5.0000	5.0000	5.0000	5.0000	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	1	ok	true	72	6.281192	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	1	ok	true	72	9.421788	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	1	ok	false	36	4.710894	0.000000	5.0000	5.0000	5.0000	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	closed	1	ok	true	72	6.281192	0.000000	5.0000	5.0000	5.0000	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	closed	1	ok	true	144	5.023757	0.000191	5.0004	5.0004	5.0004	4.9993	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	open	1	ok	false	72	2.511878	0.000191	5.0004	5.0004	5.0004	0.0007	
+fillet_arc_on_flat	finish.rs:610 tol.segments(r,sweep).max(4)	yes_above_chord	open	1	ok	false	41	11.570349	0.000854	4.7606	4.7371	4.7371	2.3685	
+fillet_closed_rim	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	closed	1	ok	true	72	25.124767	0.000000	5.0000	5.0000	5.0000	5.0000	
+fillet_curved_transverse	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	open	1	ok	false	33	19.198426	0.019982	13.7673	13.7673	13.7673	4.8051	
+mirror_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	1	ok	false	36	3.140596	0.000000	5.0001	5.0001	5.0001	5.0000	
+pattern_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	1	ok	false	36	3.140596	0.000000	5.0001	5.0001	5.0001	5.0000	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	closed	1	ok	true	212	4.575885	0.000000	7.0666	7.0666	7.0666	0.0013	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	open	1	ok	false	106	2.287942	0.000248	6.7781	6.7781	6.7781	0.0009	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	closed	1	ok	true	208	5.988638	0.000998	5.2374	5.2374	5.2374	1.4043	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	open	1	ok	false	104	2.994319	0.000998	5.2374	5.2374	5.2374	1.3315	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	closed	1	ok	true	72	6.281192	0.000000	5.0000	5.0000	5.0000	5.0000	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	open	1	ok	false	36	3.140596	0.000000	5.0000	5.0000	5.0000	5.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	closed	1	ok	true	36	6.275213	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	open	1	ok	false	18	3.137607	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	closed	1	ok	true	144	4.996356	0.406040	6.8201	6.8201	6.8201	4.2337	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	open	1	ok	false	72	2.498178	0.406040	6.7906	6.7906	6.7906	0.0009	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	10	ok	true	72	62.811918	0.000000	5.0000	5.0000	5.0000	5.0000	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	10	ok	true	144	62.811918	0.000000	5.0002	5.0002	5.0002	4.9998	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	10	ok	false	72	31.405959	0.000000	5.0002	5.0002	5.0002	0.0003	
+sketch_arc_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+sketch_arc_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	10	ok	false	72	31.405959	0.000000	5.0002	5.0002	5.0002	0.0003	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	10	ok	true	74	102.811918	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	10	ok	false	38	51.405959	0.000000	5.0001	5.0001	5.0001	5.0000	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	10	ok	true	150	102.811918	0.000000	5.0004	5.0004	5.0004	0.0114	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	10	ok	false	76	51.405959	0.000000	5.0004	5.0004	5.0004	0.0114	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	closed	10	ok	true	72	62.811918	0.000000	5.0000	5.0000	5.0000	5.0000	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+revolve_profile_arc	sketch.rs:120 + Op::Revolve	yes_above_chord	open	10	ok	false	36	31.405959	0.000000	5.0001	5.0001	5.0001	5.0000	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	10	ok	false	19	18.861527	0.000000	5.0000	5.0000	5.0000	5.0000	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	closed	10	ok	true	74	75.446109	0.000000	5.0000	5.0000	5.0000	5.0000	
+sweep_s_curve	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	10	ok	false	38	31.435879	0.000000	5.0001	5.0001	5.0001	5.0000	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	closed	10	ok	true	72	62.811918	0.000000	5.0000	5.0000	5.0000	5.0000	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	10	ok	true	72	62.811918	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	10	ok	true	72	94.217877	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	10	ok	false	36	47.108938	0.000000	5.0000	5.0000	5.0000	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	closed	10	ok	true	72	62.811918	0.000000	5.0000	5.0000	5.0000	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	closed	10	ok	true	144	50.237566	0.001905	5.0004	5.0004	5.0004	4.9996	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	open	10	ok	false	72	25.118783	0.001905	5.0004	5.0004	5.0004	0.0004	
+fillet_arc_on_flat	finish.rs:610 tol.segments(r,sweep).max(4)	yes_above_chord	open	10	ok	false	41	115.703490	0.008543	4.9392	4.7370	4.7370	2.3684	
+fillet_closed_rim	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	closed	10	ok	true	72	251.247671	0.000000	5.0000	5.0000	5.0000	5.0000	
+fillet_curved_transverse	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	open	10	ok	false	61	87.945722	0.193121	13.7708	13.7708	13.7708	0.0006	
+mirror_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	10	ok	false	36	31.405959	0.000000	5.0001	5.0001	5.0001	5.0000	
+pattern_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	10	ok	false	36	31.405959	0.000000	5.0003	5.0003	5.0003	5.0000	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	closed	10	ok	true	212	45.758850	0.000000	7.0665	7.0665	7.0665	0.0012	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	open	10	ok	false	106	22.879425	0.002483	6.7781	6.7781	6.7781	0.0011	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	closed	10	ok	true	208	59.886383	0.009977	5.2374	5.2374	5.2374	1.4040	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	open	10	ok	false	104	29.943192	0.009977	5.2374	5.2374	5.2374	1.3315	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	closed	10	ok	true	72	62.811918	0.000000	5.0000	5.0000	5.0000	5.0000	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	open	10	ok	false	36	31.405959	0.000000	5.0000	5.0000	5.0000	5.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	closed	10	ok	true	36	62.752135	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	open	10	ok	false	18	31.376067	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	closed	10	ok	true	144	49.963564	4.060400	6.8197	6.8197	6.8197	4.2337	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	open	10	ok	false	72	24.981782	4.060400	6.7896	6.7896	6.7896	0.0011	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	100	ok	true	158	628.277130	0.000000	2.2786	2.2786	2.2786	2.2785	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	100	ok	false	80	314.138565	0.000000	2.2786	2.2786	2.2786	2.2785	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	100	ok	true	318	628.277130	0.000000	2.2790	2.2790	2.2790	0.5697	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	100	ok	false	160	314.138565	0.000000	2.2790	2.2790	2.2790	0.5697	
+sketch_arc_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	100	ok	false	79	314.138565	0.019768	2.2786	2.2786	2.2786	2.2785	
+sketch_arc_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	100	ok	false	159	314.138565	0.019768	2.2790	2.2790	2.2790	0.0005	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	100	ok	true	160	1028.277130	0.019760	2.2787	2.2787	2.2787	2.2785	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	100	ok	false	81	514.138565	0.019760	2.2787	2.2787	2.2787	2.2785	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	100	ok	true	322	1028.277130	0.019760	2.2792	2.2792	2.2792	0.0009	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	100	ok	false	162	514.138565	0.019760	2.2792	2.2792	2.2792	0.0009	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	closed	100	ok	true	223	628.297747	0.000000	1.6146	1.6146	1.6146	1.6143	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	open	100	ok	false	112	314.148966	0.000000	1.6073	1.6073	1.6073	1.6071	
+revolve_profile_arc	sketch.rs:120 + Op::Revolve	yes_above_chord	open	100	ok	false	79	314.138565	0.019775	2.2790	2.2790	2.2790	2.2785	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	100	ok	false	41	188.519787	0.000000	2.2501	2.2501	2.2501	2.2500	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	closed	100	ok	true	160	754.081616	0.000000	2.2786	2.2786	2.2786	2.2785	
+sweep_s_curve	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	100	ok	false	82	314.199644	0.000000	2.2504	2.2504	2.2504	2.2500	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	closed	100	ok	true	278	628.277130	0.000000	2.2796	2.2796	2.2796	2.2782	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	open	100	ok	false	140	314.138565	0.000000	2.2796	2.2796	2.2796	2.2782	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	100	ok	true	72	628.119178	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	100	ok	false	36	314.059589	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	100	ok	true	72	942.178767	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	100	ok	false	36	471.089384	0.000000	5.0000	5.0000	5.0000	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	closed	100	ok	true	158	628.277130	0.000000	2.2786	2.2786	2.2786	2.2785	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	open	100	ok	false	80	314.138565	0.000000	2.2786	2.2786	2.2786	2.2785	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	closed	100	ok	true	144	502.375662	0.019051	5.0009	5.0009	5.0009	4.9998	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	open	100	ok	false	72	251.187831	0.019051	5.0009	5.0009	5.0009	0.0009	
+fillet_arc_on_flat	finish.rs:610 tol.segments(r,sweep).max(4)	yes_above_chord	open	100	ok	false	82	1157.069540	0.000021	8.4116	2.2504	2.2504	2.9403	
+fillet_closed_rim	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	closed	100	ok	true	72	2512.476712	0.000000	5.0000	5.0000	5.0000	5.0000	
+fillet_curved_transverse	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	open	100	ok	false	125	879.672853	1.990732	12.4865	12.4865	12.4865	0.0020	
+mirror_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	100	ok	false	36	314.059589	0.000000	5.0002	5.0002	5.0002	5.0000	
+pattern_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	100	ok	false	36	314.059589	0.000000	5.0002	5.0002	5.0002	5.0000	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	closed	100	ok	true	212	457.588498	0.000000	7.0664	7.0664	7.0664	0.0014	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	open	100	ok	false	106	228.794249	0.024833	6.7781	6.7781	6.7781	0.0008	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	closed	100	ok	true	208	598.863831	0.099769	5.2373	5.2373	5.2373	1.4047	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	open	100	ok	false	104	299.431916	0.099769	5.2373	5.2373	5.2373	1.3315	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	closed	100	ok	true	72	628.119178	0.000000	5.0000	5.0000	5.0000	5.0000	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	open	100	ok	false	36	314.059589	0.000000	5.0000	5.0000	5.0000	5.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	closed	100	ok	true	36	627.521348	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	open	100	ok	false	18	313.760674	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	closed	100	ok	true	144	499.635635	40.603996	6.8210	6.8210	6.8210	4.2337	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	open	100	ok	false	72	249.817818	40.603996	6.7900	6.7900	6.7900	0.0011	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1000	ok	true	497	6283.143465	0.000000	0.7248	0.7248	0.7248	0.7243	
+sketch_circle_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1000	ok	false	250	3141.571796	0.000000	0.7248	0.7248	0.7248	0.7243	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1000	ok	true	996	6283.143465	0.000000	0.7260	0.7260	0.7260	0.0039	
+sketch_circle_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1000	ok	false	500	3141.571796	0.000000	0.7256	0.7256	0.7256	0.1804	
+sketch_arc_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1000	ok	false	249	3141.571816	0.019897	0.7233	0.7233	0.7233	0.7229	
+sketch_arc_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1000	ok	false	499	3141.571816	0.019897	45.1811	0.7242	0.7242	0.7215	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1000	ok	true	500	10283.143633	0.019897	0.7238	0.7238	0.7238	0.7229	
+sketch_slot_extrude	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1000	ok	false	251	5141.571816	0.019897	0.7238	0.7238	0.7238	0.7229	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	closed	1000	ok	true	1002	10283.143633	0.019897	0.7253	0.7253	0.7253	0.0022	
+sketch_slot_cut	sketch.rs:120 min_segments=72 (Tolerance)	yes_above_chord	open	1000	ok	false	502	5141.571816	0.019897	0.7253	0.7253	0.7253	0.0022	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	closed	1000	ok	true	512	6283.145881	0.000000	0.7036	0.7036	0.7036	0.7031	
+revolve_axis	mesh_engine.rs:774 Op::Revolve (tol min_segments=72)	yes_above_chord	open	1000	ok	false	256	3141.572940	0.000000	0.7036	0.7036	0.7036	0.7031	
+revolve_profile_arc	sketch.rs:120 + Op::Revolve	yes_above_chord	open	1000	ok	false	249	3141.571816	0.020020	0.7243	0.7243	0.7243	0.7229	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	1000	ok	false	126	1884.980398	0.023650	0.7207	0.7207	0.7207	0.7200	
+sweep_arc	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	closed	1000	ok	true	500	7539.922389	0.000000	0.7236	0.7236	0.7236	0.7229	
+sweep_s_curve	sketch.rs:453 tolerance().segments(r,sweep)	yes_above_chord	open	1000	ok	false	252	3141.633996	0.023650	0.7212	0.7212	0.7212	0.7200	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	closed	1000	ok	true	882	6283.143465	0.000000	0.7834	0.7834	0.7272	0.7237	
+loft_circles	sections.rs + sketch.rs:120 min_segments=72	yes_above_chord	open	1000	ok	false	442	3141.571796	0.000000	0.7478	0.7478	0.7317	0.7238	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	1000	ok	true	72	6281.191781	0.000000	5.0001	5.0001	5.0001	5.0000	
+hole_rim	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	1000	ok	false	36	3140.595890	0.000000	5.0001	5.0001	5.0001	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	closed	1000	ok	true	72	9421.787671	0.000000	5.0000	5.0000	5.0000	5.0000	
+hole_countersink	mesh_engine.rs:23,863 ROUND_SEGMENTS=72	no_fixed_72	open	1000	ok	false	36	4710.893835	0.000000	5.0000	5.0000	5.0000	5.0000	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	closed	1000	ok	true	497	6283.143465	0.000000	0.7248	0.7248	0.7248	0.7243	
+draft_round	mesh_engine.rs:753 Op::Extrude draft (tol min=72)	yes_above_chord	open	1000	ok	false	250	3141.571796	0.000000	0.7248	0.7248	0.7248	0.7243	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	closed	1000	ok	true	144	5023.756625	0.190552	5.0006	5.0006	5.0006	4.9995	
+shell_inside_cyl	mesh_engine.rs:23,726 ROUND_SEGMENTS=72 + shell.rs	no_fixed_72	open	1000	ok	false	72	2511.878312	0.190552	5.0006	5.0006	5.0006	0.0006	
+fillet_arc_on_flat	finish.rs:610 tol.segments(r,sweep).max(4)	yes_above_chord	open	1000	ok	false	253	11570.785991	0.019810	68.7608	0.7220	0.7220	0.7212	
+fillet_closed_rim	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	closed	1000	ok	true	72	25124.767122	0.000000	5.0001	5.0001	5.0001	5.0000	
+fillet_curved_transverse	finish.rs:552 cad::edge_tool (tol min=72)	yes_above_chord	open	1000	ok	false	191	19199.112200	19.979780	11.7269	11.7269	11.7269	0.7234	
+mirror_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	1000	ok	false	36	3140.595890	0.000000	5.0002	5.0002	5.0002	5.0000	
+pattern_open_arc	mesh_engine.rs:726 ROUND_SEGMENTS=72	no_fixed_72	open	1000	ok	false	36	3140.595890	0.000000	5.0002	5.0002	5.0002	5.0000	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	closed	1000	ok	true	212	4575.884982	0.000000	7.0667	7.0667	7.0667	0.0015	
+bool_cyl_cyl	mesh_engine.rs:23 ROUND_SEGMENTS=72 x 72	no_fixed_72	open	1000	ok	false	106	2287.942491	0.248326	6.7781	6.7781	6.7781	0.0015	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	closed	1000	ok	true	208	5988.638313	0.997673	5.2373	5.2373	5.2373	1.4039	
+bool_sphere_offcenter_x	mesh_engine.rs:23,25,730 ROUND=72 rings=36	no_fixed_72x36	open	1000	ok	false	104	2994.319157	0.997673	5.2373	5.2373	5.2373	1.3315	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	closed	1000	ok	true	72	6281.191781	0.000000	5.0001	5.0001	5.0001	5.0000	
+bool_sphere_meridian	mesh_engine.rs:25,730 CROSS_SEGMENTS=36 rings	no_fixed_36	open	1000	ok	false	36	3140.595890	0.000000	5.0001	5.0001	5.0001	5.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	closed	1000	ok	true	36	6275.213478	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_torus_tube_plane	mesh_engine.rs:25,738 CROSS_SEGMENTS=36	no_fixed_36	open	1000	ok	false	18	3137.606739	0.000000	10.0001	10.0001	10.0001	10.0000	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	closed	1000	ok	true	144	4996.356350	406.039978	6.8205	6.8205	6.8205	4.2334	
+bool_cone_aslant	mesh_engine.rs:23,726 ROUND_SEGMENTS=72	no_fixed_72	open	1000	ok	false	72	2498.178175	406.039978	6.7905	6.7905	6.7905	0.0009	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	closed	0.1	ok	false	18	0.085362	0.000000	2.8440	2.8440	2.8440	2.7050	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	open	0.1	ok	false	18	0.085362	0.000000	2.8440	2.8440	2.8440	2.7050	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	closed	1	ok	true	128	6.282550	0.000000	2.9659	2.9659	2.9659	2.8441	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	open	1	ok	false	64	3.141275	0.000000	2.9659	2.9659	2.9659	2.8441	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	closed	10	ok	true	128	62.825504	0.000000	2.9660	2.9660	2.9660	2.8441	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	open	10	ok	false	64	31.412752	0.000000	2.9660	2.9660	2.9660	2.8441	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	closed	100	ok	true	128	628.255037	0.000000	2.9660	2.9660	2.9660	2.8441	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	open	100	ok	false	64	314.127518	0.000000	2.9660	2.9660	2.9660	2.8441	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	closed	1000	ok	true	512	6283.145621	0.000000	0.7420	0.7420	0.7420	0.7113	
+step_import_cylinder	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	open	1000	ok	false	256	3141.572811	0.000000	0.7420	0.7420	0.7420	0.7113	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	closed	0.1	ok	false	1	0.141421	0.029289	0.0000	0.0000	0.0000	0.0000	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	open	0.1	ok	false	1	0.141421	0.029289	0.0000	0.0000	0.0000	0.0000	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	closed	1	ok	true	30	6.266360	0.000000	21.5982	21.5982	21.5982	11.7009	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	open	1	ok	false	15	3.133180	0.000000	21.5982	21.5982	21.5982	11.7009	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	closed	10	ok	false	49	29.606180	0.000000	10.2690	10.2690	10.2690	2.9482	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	open	10	ok	false	49	29.606180	0.000000	10.2690	10.2690	10.2690	2.9482	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	closed	100	ok	false	182	311.930148	0.000000	2.5429	2.5429	2.5429	0.7177	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	open	100	ok	false	182	311.930148	0.000000	2.5429	2.5429	2.5429	0.7177	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	closed	1000	ok	false	445	3119.436901	0.000043	0.7091	0.7091	0.7091	0.3649	
+step_import_sphere_cut	exact/import.rs:235 + tess.rs:298 CHORD=0.05	yes_chord_0.05	open	1000	ok	false	445	3119.436901	0.000043	0.7091	0.7091	0.7091	0.3649	
+step_import_cone	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	closed	2	ok	true	128	62.825504	0.000000	2.9660	2.9660	2.9660	2.8441	
+step_import_cone	exact/recipe.rs:8 CHORD=0.05 (import preview)	yes_chord_0.05	open	2	ok	false	64	31.412752	0.000000	2.9660	2.9660	2.9660	2.8441	

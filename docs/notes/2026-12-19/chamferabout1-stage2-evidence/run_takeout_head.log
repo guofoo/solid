@@ -1,0 +1,60 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/meshS/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.21s
+     Running tests/chamferabout1.rs (target/release/build/solid-engine/cd950df259c5d2ab/out/chamferabout1-cd950df259c5d2ab)
+
+running 2 tests
+test fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence ... FAILED
+test every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence ... FAILED
+
+failures:
+
+---- fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence stdout ----
+
+thread 'fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence' (310531369) panicked at crates/engine/tests/chamferabout1.rs:446:41:
+Fault 1 must fail under Law A1 on app instead of showing an open mesh: Mesh { exact: false, approximation: OnceLock(Triangles), named_root: None, sketch_frame: None, item_frames: {}, face_names: [], edge_names: [], sketch_face_fill: [], incomplete_reference_faces: {}, sketch_error: None, sketch_edge
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence stdout ----
+
+thread 'every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence' (310531368) panicked at crates/engine/tests/chamferabout1.rs:584:5:
+568 faults:
+cube_fillet_R1 Chamfer S1 s=1: shown open/non-manifold mesh (nm=39)
+cube_fillet_R1 Chamfer S1 s=1: member S1 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer S1 s=1: member A1 unchanged (cutback=0.0009 <= 0.1500)
+cube_fillet_R1 Chamfer S1 s=1: member S2 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer S1 s=1: shown 7993.196 outside doubt 9.241 vs hand 7976.184 (miss=17.012)
+cube_fillet_R1 Chamfer S1 s=1.5: shown open/non-manifold mesh (nm=39)
+cube_fillet_R1 Chamfer S1 s=1.5: member S1 unchanged (cutback=0.0000 <= 0.2250)
+cube_fillet_R1 Chamfer S1 s=1.5: member A1 unchanged (cutback=0.0009 <= 0.2250)
+cube_fillet_R1 Chamfer S1 s=1.5: member S2 unchanged (cutback=0.0000 <= 0.2250)
+cube_fillet_R1 Chamfer S1 s=1.5: shown 7987.525 outside doubt 19.379 vs hand 7952.083 (miss=35.442)
+cube_fillet_R1 Fillet S1 s=1.5: shown open/non-manifold mesh (nm=5)
+cube_fillet_R1 Fillet S1 s=1.5: member S1 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Fillet S1 s=1.5: member A1 unchanged (cutback=0.0009 <= 0.1500)
+cube_fillet_R1 Fillet S1 s=1.5: member S2 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer A1 s=1: shown open/non-manifold mesh (nm=39)
+cube_fillet_R1 Chamfer A1 s=1: member S1 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer A1 s=1: member A1 unchanged (cutback=0.0009 <= 0.1500)
+cube_fillet_R1 Chamfer A1 s=1: member S2 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer A1 s=1: shown 7993.196 outside doubt 9.241 vs hand 7976.184 (miss=17.012)
+cube_fillet_R1 Chamfer A1 s=1.5: shown open/non-manifold mesh (nm=39)
+cube_fillet_R1 Chamfer A1 s=1.5: member S1 unchanged (cutback=0.0000 <= 0.2250)
+cube_fillet_R1 Chamfer A1 s=1.5: member A1 unchanged (cutback=0.0009 <= 0.2250)
+cube_fillet_R1 Chamfer A1 s=1.5: member S2 unchanged (cutback=0.0000 <= 0.2250)
+cube_fillet_R1 Chamfer A1 s=1.5: shown 7987.525 outside doubt 19.379 vs hand 7952.083 (miss=35.442)
+cube_fillet_R1 Fillet A1 s=1.5: shown open/non-manifold mesh (nm=5)
+cube_fillet_R1 Fillet A1 s=1.5: member S1 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Fillet A1 s=1.5: member A1 unchanged (cutback=0.0009 <= 0.1500)
+cube_fillet_R1 Fillet A1 s=1.5: member S2 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer S2 s=1: shown open/non-manifold mesh (nm=39)
+cube_fillet_R1 Chamfer S2 s=1: member S1 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer S2 s=1: member A1 unchanged (cutback=0.0009 <= 0.1500)
+cube_fillet_R1 Chamfer S2 s=1: member S2 unchanged (cutback=0.0000 <= 0.1500)
+cube_fillet_R1 Chamfer S2 s=1: shown 7993.196 outside doubt 9.241 vs hand 7976.184 (miss=17.012)
+cube_fillet_R1 Chamfer S2 s=1.5: shown open/non-manifold mesh (nm=39)
+cube_fillet_R1 Chamfer S2 s=1.5: member S1 unchanged (cutback=0.0000 <= 0.2250)
+cube_fillet_R1 Chamfer S2 s=1.5: member A1 unchanged (cutback=0.0009 <= 0.2250)
+cube_fillet_R1 Chamfer S2 s=1.5: member S2 unchanged (cutback=0.0000 <= 0.2250)
+cube_fillet_R1 Chamfer S2 s=1.5: shown 7987.525 outside doubt 19.379 vs hand 7952.083 (miss=35.442)
+cube_fillet_R1 Fillet S2 s=1.5: shown open/non-manifold mesh (nm=5)
+cube_fillet_R1 Fillet S2 s=1.5: member S1 unchanged (cutback=0.0000 <= 0.1500)

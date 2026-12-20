@@ -1,0 +1,164 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/bytemuck)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax/session)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax_api/phase)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax_api/macro_impl)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax/lex)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax_api/macro)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax/base)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax_api)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/cpu_budget)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/micro_serde)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/key_code)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax/backend)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/ttf-parser)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/script/derive)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/math)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/shader)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/html)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/stack_budget)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/regex)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/script)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_exact)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/core_util)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/simd-adler32)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/script/compute)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/bitflags)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/fast_inflate)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/byteorder)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/fxhash)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/rustybuzz)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/sdfer)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/apple_sys)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/font_core)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-remote-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/remote_core)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/gpu_trace)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/a11y)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/platform/hal)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/jobs)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/vendor/csg_brep)
+   Compiling solid-sketch-solver v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/vendor/csg_constrain)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/civil_time)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/worker)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/mp/makepad/libs/strict_json)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+warning: unused imports: `ExtrusionEnd`, `PatternDirection`, `PlaneFace`, `PlaneSupport`, and `ReferencePlane`
+ --> crates/model/examples/both.rs:5:34
+  |
+5 |     Axis, CombineMode, Document, ExtrusionEnd, ItemId, PatternDirection, PatternKind, PlaneFace,
+  |                                  ^^^^^^^^^^^^          ^^^^^^^^^^^^^^^^               ^^^^^^^^^
+6 |     PlaneSupport, ReferencePlane,
+  |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::HashSet`
+ --> crates/model/examples/both.rs:8:5
+  |
+8 | use std::collections::HashSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::f64::consts::PI`
+ --> crates/model/examples/both.rs:9:5
+  |
+9 | use std::f64::consts::PI;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> crates/model/examples/both.rs:10:5
+   |
+10 | use std::fs;
+   |     ^^^^^^^
+
+warning: unused import: `std::path::Path`
+  --> crates/model/examples/both.rs:11:5
+   |
+11 | use std::path::Path;
+   |     ^^^^^^^^^^^^^^^
+
+warning: `solid-model` (example "both") generated 5 warnings (run `cargo fix --example "both" -p solid-model` to apply 5 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 16s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/tools/gate/cargo-runner.sh target/release/examples/both`
+linear	original	anchor	[-20.0, -15.0, 19.0]	false	true	vol=102993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+linear	original	centre	[-20.0, -15.0, 19.0]	false	true	vol=102993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+linear	original	offset	[-19.0, -15.0, 19.0]	false	true	vol=102993.716815	dv=-6.283185	at=(-9.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	original	anchor	[-20.0, -15.0, 19.0]	false	true	vol=101993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	original	centre	[-20.0, -15.0, 19.0]	false	true	vol=101993.716815	dv=-6.283185	at=(-15.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	original	offset	[-19.0, -15.0, 19.0]	false	true	vol=101993.716815	dv=-6.283185	at=(-14.000000,-15.000000,19.000000)	exact=true	faults=
+circle	original	anchor	[-20.0, -15.0, 19.0]	false	true	vol=104730.452246	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+circle	original	centre	[-20.0, -15.0, 19.0]	false	true	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: The hole entry is outside its named face.
+circle	original	offset	[-19.0, -15.0, 19.0]	false	true	vol=104732.919053	dv=-3.816378	at=(-2.686036,-21.197829,19.000000)	exact=true	faults=
+axial	original	lower	[0.0, 0.0, 3.0]	false	true	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+axial	original	upper	[0.0, 0.0, 7.0]	false	true	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=
+mirror-z	original	lower	[0.0, 0.0, 3.0]	false	true	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+mirror-z	original	upper	[0.0, 0.0, 7.0]	false	true	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=
+linear	copy	anchor	[0.0, -15.0, 19.0]	true	false	vol=102993.716815	dv=-6.283185	at=(-0.000000,-15.000000,19.000000)	exact=true	faults=
+linear	copy	centre	[0.0, -15.0, 19.0]	true	false	vol=102993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+linear	copy	offset	[1.0, -15.0, 19.0]	true	false	vol=102993.716815	dv=-6.283185	at=(-9.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	copy	anchor	[-10.0, -15.0, 19.0]	true	false	vol=101993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	copy	centre	[-10.0, -15.0, 19.0]	true	false	vol=101993.716815	dv=-6.283185	at=(-15.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	copy	offset	[-9.0, -15.0, 19.0]	true	false	vol=101993.716815	dv=-6.283185	at=(-16.000000,-15.000000,19.000000)	exact=true	faults=
+circle	copy	anchor	[11.299152741, -22.300877726, 19.0]	true	false	vol=104730.452246	dv=-6.283185	at=(11.299153,-22.300878,19.000000)	exact=true	faults=
+circle	copy	centre	[11.299152741, -22.300877726, 19.0]	true	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: The hole entry is outside its named face.
+circle	copy	offset	[12.299152741, -22.300877726, 19.0]	true	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: The hole entry is outside its named face.
+axial	copy	lower	[0.0, 0.0, 13.0]	true	false	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+axial	copy	upper	[0.0, 0.0, 17.0]	true	false	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=
+mirror-z	copy	lower	[0.0, 0.0, 17.0]	true	false	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=
+mirror-z	copy	upper	[0.0, 0.0, 13.0]	true	false	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+linear	legacy	anchor	[0.0, -15.0, 19.0]	false	false	vol=103000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+linear	legacy	centre	[0.0, -15.0, 19.0]	false	false	vol=103000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+linear	legacy	offset	[1.0, -15.0, 19.0]	false	false	vol=103000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+mirror	legacy	anchor	[-10.0, -15.0, 19.0]	false	false	vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+mirror	legacy	centre	[-10.0, -15.0, 19.0]	false	false	vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+mirror	legacy	offset	[-9.0, -15.0, 19.0]	false	false	vol=102000.000000	dv=0.000000	at=NONE	exact=true	faults=7: Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+circle	legacy	anchor	[11.299152741, -22.300877726, 19.0]	false	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: Hole 1: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+circle	legacy	centre	[11.299152741, -22.300877726, 19.0]	false	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: Hole 1: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+circle	legacy	offset	[12.299152741, -22.300877726, 19.0]	false	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: Hole 1: the end of Extrude 3, copy 4 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+axial	legacy	lower	[0.0, 0.0, 13.0]	false	false	vol=1570.796327	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+axial	legacy	upper	[0.0, 0.0, 17.0]	false	false	vol=1570.796327	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+mirror-z	legacy	lower	[0.0, 0.0, 17.0]	false	false	vol=1570.796327	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+mirror-z	legacy	upper	[0.0, 0.0, 13.0]	false	false	vol=1570.796327	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+linear	bare	anchor	[-20.0, -15.0, 19.0]	false	false	vol=102993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+linear	bare	centre	[-20.0, -15.0, 19.0]	false	false	vol=102993.716815	dv=-6.283185	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+linear	bare	offset	[-19.0, -15.0, 19.0]	false	false	vol=102993.716815	dv=-6.283185	at=(-9.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	bare	anchor	[-20.0, -15.0, 19.0]	false	false	vol=101993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	bare	centre	[-20.0, -15.0, 19.0]	false	false	vol=101993.716815	dv=-6.283185	at=(-15.000000,-15.000000,19.000000)	exact=true	faults=
+mirror	bare	offset	[-19.0, -15.0, 19.0]	false	false	vol=101993.716815	dv=-6.283185	at=(-14.000000,-15.000000,19.000000)	exact=true	faults=
+circle	bare	anchor	[-20.0, -15.0, 19.0]	false	false	vol=104730.452246	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true	faults=
+circle	bare	centre	[-20.0, -15.0, 19.0]	false	false	vol=104736.735431	dv=0.000000	at=NONE	exact=true	faults=10: The hole entry is outside its named face.
+circle	bare	offset	[-19.0, -15.0, 19.0]	false	false	vol=104732.919053	dv=-3.816378	at=(-2.686036,-21.197829,19.000000)	exact=true	faults=
+axial	bare	lower	[0.0, 0.0, 3.0]	false	false	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+axial	bare	upper	[0.0, 0.0, 7.0]	false	false	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=
+mirror-z	bare	lower	[0.0, 0.0, 3.0]	false	false	vol=1539.538277	dv=-31.258050	at=(0.000000,0.000000,3.000000)	exact=true	faults=
+mirror-z	bare	upper	[0.0, 0.0, 7.0]	false	false	vol=1539.538278	dv=-31.258049	at=(-0.000000,-0.000000,17.000000)	exact=true	faults=

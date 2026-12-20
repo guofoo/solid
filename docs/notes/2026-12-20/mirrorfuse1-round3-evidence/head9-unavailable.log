@@ -1,0 +1,68 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+warning: unused import: `Plane3`
+ --> crates/model/examples/unavailable.rs:2:83
+  |
+2 |     FacePick, HolePlacement, Mesh, MeshEngine, MeshHit, MeshPart, Outline, Plane, Plane3, P3,
+  |                                                                                   ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ExtrusionEnd`, `PatternDirection`, `PlaneFace`, `PlaneSupport`, and `ReferencePlane`
+ --> crates/model/examples/unavailable.rs:5:34
+  |
+5 |     Axis, CombineMode, Document, ExtrusionEnd, ItemId, PatternDirection, PatternKind, PlaneFace,
+  |                                  ^^^^^^^^^^^^          ^^^^^^^^^^^^^^^^               ^^^^^^^^^
+6 |     PlaneSupport, ReferencePlane,
+  |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashSet`
+ --> crates/model/examples/unavailable.rs:8:5
+  |
+8 | use std::collections::HashSet;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::f64::consts::PI`
+ --> crates/model/examples/unavailable.rs:9:5
+  |
+9 | use std::f64::consts::PI;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::fs`
+  --> crates/model/examples/unavailable.rs:10:5
+   |
+10 | use std::fs;
+   |     ^^^^^^^
+
+warning: unused import: `std::path::Path`
+  --> crates/model/examples/unavailable.rs:11:5
+   |
+11 | use std::path::Path;
+   |     ^^^^^^^^^^^^^^^
+
+warning: function `square_on` is never used
+  --> crates/model/examples/unavailable.rs:85:4
+   |
+85 | fn square_on(doc: &mut Document, body: ItemId, p: P3, normal: P3, size: f64, height: f64, mode: CombineMode) -> ItemId {
+   |    ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `plate_with_boss` is never used
+   --> crates/model/examples/unavailable.rs:100:4
+    |
+100 | fn plate_with_boss(with_post: bool) -> (Document, ItemId, Option<ItemId>) {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `cyl` is never used
+   --> crates/model/examples/unavailable.rs:149:4
+    |
+149 | fn cyl()->(Document,u64){
+    |    ^^^
+
+warning: `solid-model` (example "unavailable") generated 9 warnings (run `cargo fix --example "unavailable" -p solid-model` to apply 6 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.20s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/tools/gate/cargo-runner.sh target/release/examples/unavailable`
+made	false	vol=1930.884962	dv=-6.283185	at=(20.000000,0.000000,9.000000)	exact=true	faults=
+joined	false	vol=1937.168147	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+made	true	vol=1482.039750	dv=-25.924724	at=(-0.000000,-0.000000,24.000000)	exact=true	faults=
+joined	true	vol=1507.964474	dv=0.000000	at=NONE	exact=true	faults=4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.

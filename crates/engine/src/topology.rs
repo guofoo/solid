@@ -42,6 +42,10 @@ pub(super) fn offset_wall_tag(wall: f64) -> u32 {
     (-(wall as f32)).to_bits()
 }
 
+pub(super) fn sampled_wall(tag: u32) -> bool {
+    f32::from_bits(tag) > 0. && cavity_wall(tag) > 0.
+}
+
 /// The cell the kernel's Shell samples its cavity at (`csg_graph` eval, `shell`), for a wall;
 /// none for a cavity offset exactly.
 fn cavity_cell(tag: u32) -> f64 {

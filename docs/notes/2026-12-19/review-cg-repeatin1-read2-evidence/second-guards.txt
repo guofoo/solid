@@ -1,0 +1,95 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-repeatin1/8ad485e5/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 48.31s
+     Running unittests src/main.rs (target/release/build/solid/ce4a45c6c5b364e4/out/solid-ce4a45c6c5b364e4)
+
+running 43 tests
+test tests::demo_lines::the_classifier_finds_each_way_of_printing_a_pass ... ok
+test tests::clocks::the_classifier_finds_each_kind_of_literal_clock_and_passes_a_wait_for_the_gate ... ok
+test tests::demo_lines::only_demo_passed_prints_the_agreed_line_and_every_demo_ends_with_it ... ok
+test tests::clocks::no_test_waits_on_a_literal_clock_outside_the_allowed_places ... ok
+test tests::new_features::new_hole_cut_and_mirror_rows_report_the_exact_build_before_the_first_reply ... ok
+test tests::new_features::the_panel_rebuild_button_restarts_the_build_without_editing_the_document ... ok
+test tests::seam::replace_reference_asks_the_document_which_part_a_face_belongs_to ... ok
+test tests::seam::the_guard_allows_locals_after_a_range_or_struct_update ... ok
+test tests::seam::the_guard_catches_a_name_read_in_each_way_code_would_write_it ... ok
+test tests::seam::the_guard_distinguishes_lookup_and_parsing_from_drawing_and_display_text ... ok
+test tests::seam::the_window_asks_the_engine_for_pick_meaning ... ok
+test tests::sources::comments_go_and_strings_stay ... ok
+test tests::sources::copy_words::only_the_one_match_makes_words_from_an_instance_number ... ok
+test tests::sources::copy_words::the_guard_finds_a_number_after_copy_where_it_is_not_listed ... ok
+test tests::sources::every_caller_of_commit_fields_stops_on_refused ... ok
+test tests::sources::every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first ... ok
+test tests::sources::every_reader_of_a_tap_count_is_known ... ok
+test tests::sources::one_place_hands_events_to_the_widgets ... ok
+test tests::sources::one_place_says_why_a_sketch_support_was_refused ... ok
+test tests::sources::only_checked_entry_makes_an_editor ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test tests::sources::set_promote_loft_planes_stays_inside_its_locked_test_guard ... ok
+test tests::sources::the_walk_reads_every_folder_of_tests ... ok
+test tests::temp_places::a_child_process_never_removes_its_parents_folder ... ok
+test tests::temp_places::a_failing_test_still_removes_its_folder ... ok
+test tests::temp_places::a_name_left_by_an_earlier_run_is_passed_over_and_left_as_it_was ... ok
+test tests::temp_places::a_place_removes_only_the_folder_it_made ... ok
+test tests::temp_places::an_old_place_never_removes_the_folder_of_a_later_one ... ok
+test tests::temp_places::no_test_names_a_place_in_the_temporary_directory_itself ... ok
+test tests::temp_places::the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alikes ... ok
+test tests::window::a_double_click_edits_an_owned_sketch_and_backspace_removes_only_its_picked_outline ... ok
+test tests::window::alt_return_closes_the_outline_at_the_free_coordinates ... ok
+test tests::window::alt_return_in_the_size_field_completes_a_free_rectangle ... ok
+test tests::window::back_bottom_and_left_are_available_on_the_standard_view_toolbar ... ok
+test tests::window::the_section_strip_follows_both_sets_of_toolbar_rows ... ok
+test tests::new_features::a_mirror_of_a_hole_on_the_cover_makes_its_row ... ok
+test tests::new_features::a_new_hole_on_the_vented_cover_makes_its_row_and_ends_exact ... ok
+test tests::new_features::a_cut_from_a_plane_above_the_cover_is_answered_in_words_or_makes_its_row ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 1449 filtered out; finished in 39.39s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/cb7fd81751a8d298/out/sketch_latency-cb7fd81751a8d298)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/180efafcba4906c7/out/sketch_parity-180efafcba4906c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/4579bb98addc598d/out/step_exchange-4579bb98addc598d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

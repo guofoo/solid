@@ -1,0 +1,59 @@
+# C-nested ids: inner=6 outer=7
+F1	C-Extrude	as-saved	OPENED	notes=[]	marks=["[6, 7]"]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	cut-inner-6	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	cut-outer-7	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	reversed-7-6	OPENED	notes=[]	marks=["[7, 6]"]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	field-removed	OPENED	notes=[]	marks=[]	vol=104002.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true	after-untick=vol=102002.000000 dv=2.000000 at=(40.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	empty	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	non-repeat-1	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	absent-999	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	dup-6-6	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	dup-6-7-7	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	superset-1-6-7	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	string	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	negative	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	fraction	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	object	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	null	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Extrude	v45-with-mark	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	marks=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+F1	C-Hole	as-saved	OPENED	notes=[]	marks=["[6, 7]"]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	cut-inner-6	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	cut-outer-7	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	reversed-7-6	OPENED	notes=[]	marks=["[7, 6]"]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	field-removed	OPENED	notes=[]	marks=[]	BUILT-WITH-FAULTS vol=104000.000000 exact=true [8: The hole entry is outside its named face.]	after-untick=BUILT-WITH-FAULTS vol=102000.000000 exact=true [8: The hole entry is outside its named face.]
+F1	C-Hole	empty	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	non-repeat-1	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	absent-999	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	dup-6-6	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	dup-6-7-7	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	superset-1-6-7	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	string	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	negative	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	fraction	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	object	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	null	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Hole	v45-with-mark	OPENED	notes=[Hole 1 uses its stored point for a pick whose name could not be read]	marks=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+F1	C-Plane	as-saved	OPENED	notes=[]	marks=["[6, 7]"]	vol=2.000000 dv=2.000000 at=(25.0000,-15.0000,24.0000) exact=true
+F1	C-Plane	cut-inner-6	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	cut-outer-7	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	reversed-7-6	OPENED	notes=[]	marks=["[7, 6]"]	vol=2.000000 dv=2.000000 at=(25.0000,-15.0000,24.0000) exact=true
+F1	C-Plane	field-removed	OPENED	notes=[]	marks=[]	vol=2.000000 dv=2.000000 at=(-20.0000,15.0000,24.0000) exact=true	after-untick=vol=2.000000 dv=2.000000 at=(40.0000,-15.0000,24.0000) exact=true
+F1	C-Plane	empty	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	non-repeat-1	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	absent-999	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	dup-6-6	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	dup-6-7-7	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	superset-1-6-7	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	string	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	negative	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	fraction	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	object	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	null	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+F1	C-Plane	v45-with-mark	REFUSED	This Solid document is damaged: item 8 needs a name for each of its plane faces.
+# G-hole ids: hole=4 mirror=5 pat=6
+F1	G-Extrude	as-saved	OPENED	notes=[]	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+F1	G-Extrude	with-drill-point-4-5-6	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+F1	G-Extrude	cut-mirror-5	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+F1	G-Extrude	cut-pattern-6	OPENED	notes=[Sketch 3 uses its saved plane because its face name could not be read]	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+F1	G-Extrude	reversed-6-5	OPENED	notes=[]	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+F1	G-Extrude	field-removed	OPENED	notes=[]	NO-MATERIAL vol=197486.725877 exact=true

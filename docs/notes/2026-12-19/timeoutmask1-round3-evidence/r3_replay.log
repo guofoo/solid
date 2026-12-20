@@ -1,0 +1,25 @@
+warning: function `expired_reason` is never used
+   --> crates/engine/src/mesh_engine.rs:119:4
+    |
+119 | fn expired_reason(spent: Duration, allowance: Duration) -> Approximation {
+    |    ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.44s
+     Running tests/round3_measure.rs (target/release/build/solid-model/d95d6f94b54c85aa/out/round3_measure-d95d6f94b54c85aa)
+
+running 1 test
+REPLAY torus_ready_late_first	Ready(exact=true vol=222066.099)	retired=false
+REPLAY torus_ready_late_last	Ready(exact=true vol=222066.099)	retired=false
+REPLAY kept_torus_zero_allowance	Ok(exact vol=222066.099025 faces=1 edges=0)
+REPLAY scan_torus	cpu=12.934041ms	expired={"Ready(exact=true vol=222066.099)": 18, "TimedOut": 27}	door={"Ok(approx reason=\"the exact build timed out\" given_up=true vol=220660.075442)": 27, "Ok(exact vol=222066.099025 faces=1 edges=0)": 22}
+REPLAY scan_chamfer25	cpu=5.431832ms	expired={"Err(kind=InvalidFeature(FinishWidth) \"The face is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm.\")": 16, "TimedOut": 11}	door={"Err(kind=InvalidFeature(FinishWidth) gave_up=false msg=\"The face is 20 mm wide beside this edge. A 25 mm chamfer needs 25 mm.\")": 37, "Err(kind=Refused(TimedOut) gave_up=true msg=\"Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.\")": 12}
+REPLAY scan_hole_off_body	cpu=1.166625ms	expired={"TimedOut": 1, "Unsupported(Some(\"the exact kernel could not verify this shape\"))": 39}	door={"Err(kind=General gave_up=false msg=\"The hole axis no longer meets the body.\")": 48, "Err(kind=Refused(TimedOut) gave_up=true msg=\"Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.\")": 1}
+REPLAY superseded_unnamed_poll1	Err(kind=Cancelled gave_up=false msg="Build cancelled.")
+REPLAY superseded_unnamed_poll5	Err(kind=Cancelled gave_up=false msg="Build cancelled.")
+test r3_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.89s
+

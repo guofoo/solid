@@ -1,0 +1,457 @@
+build	family	stock	edge_idx	edge_len	tool	size	status	closed	vol_removed	min_sample_dist	max_sample_dist	mid_dist	msg
+head	bent_sweep	sweep_sq20_r30_90	0	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	0	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	0	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	1	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	1	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	1	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	2	31.429280	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	2	31.429280	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	2	31.429280	Chamfer	0.01	ok	true	1.571224468e-3	7.068038441e-3	7.071780628e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	3	20.000000	Fillet	0.01	ok	true	4.309924334e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	3	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	3	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	4	62.858559	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	4	62.858559	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	4	62.858559	Chamfer	0.01	ok	true	3.142006313e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	5	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	5	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	5	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	6	62.858559	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	6	62.858559	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	6	62.858559	Chamfer	0.01	ok	true	3.142006310e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	7	31.429280	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	7	31.429280	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq20_r30_90	7	31.429280	Chamfer	0.01	ok	true	1.571224471e-3	7.068038441e-3	7.071780628e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	8	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	8	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	8	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	9	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	9	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	9	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	10	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	10	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	10	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq20_r30_90	11	20.000000	Fillet	0.01	ok	true	4.309924407e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq20_r30_90	11	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq20_r30_90	11	20.000000	Chamfer	0.01	ok	true	1.000000004e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	0	10.000000	Fillet	0.01	ok	true	2.154962190e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq10_r25_90	0	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq10_r25_90	0	10.000000	Chamfer	0.01	ok	true	5.000000006e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	1	10.000000	Fillet	0.01	ok	true	2.154962190e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq10_r25_90	1	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq10_r25_90	1	10.000000	Chamfer	0.01	ok	true	5.000000015e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	2	31.432086	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	2	31.432086	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	2	31.432086	Chamfer	0.01	ok	true	1.571259461e-3	7.067399687e-3	7.071939180e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	3	10.000000	Fillet	0.01	ok	true	2.154962190e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq10_r25_90	3	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq10_r25_90	3	10.000000	Chamfer	0.01	ok	true	5.000000015e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	4	47.148128	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	4	47.148128	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	4	47.148128	Chamfer	0.01	ok	true	2.356546460e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	5	10.000000	Fillet	0.01	ok	true	2.154962199e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq10_r25_90	5	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq10_r25_90	5	10.000000	Chamfer	0.01	ok	true	5.000000015e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	6	47.148128	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	6	47.148128	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	6	47.148128	Chamfer	0.01	ok	true	2.356546460e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	7	31.432086	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	7	31.432086	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq10_r25_90	7	31.432086	Chamfer	0.01	ok	true	1.571259460e-3	7.067399687e-3	7.071939180e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	8	10.000000	Fillet	0.01	ok	true	2.154962181e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq10_r25_90	8	10.000000	Fillet	0.05	ok	true	5.387405451e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq10_r25_90	8	10.000000	Chamfer	0.01	ok	true	5.000000006e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	9	10.000000	Fillet	0.01	ok	true	2.155983166e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_sq10_r25_90	9	10.000000	Fillet	0.05	ok	true	5.389957883e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_sq10_r25_90	9	10.000000	Chamfer	0.01	ok	true	5.000000015e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	10	10.000000	Fillet	0.01	ok	true	2.155983166e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_sq10_r25_90	10	10.000000	Fillet	0.05	ok	true	5.389957883e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_sq10_r25_90	10	10.000000	Chamfer	0.01	ok	true	5.000000006e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq10_r25_90	11	10.000000	Fillet	0.01	ok	true	2.154962190e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq10_r25_90	11	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq10_r25_90	11	10.000000	Chamfer	0.01	ok	true	5.000000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	0	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	0	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	0	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	1	10.000000	Fillet	0.01	ok	true	2.154962185e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	1	10.000000	Fillet	0.05	ok	true	5.387405448e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	1	10.000000	Chamfer	0.01	ok	true	5.000000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	2	31.429280	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	2	31.429280	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	2	31.429280	Chamfer	0.01	ok	true	1.571224471e-3	7.068038441e-3	7.071780628e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	3	10.000000	Fillet	0.01	ok	true	2.154962185e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	3	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	3	10.000000	Chamfer	0.01	ok	true	5.000000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	4	62.858559	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	4	62.858559	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	4	62.858559	Chamfer	0.01	ok	true	3.142006319e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	5	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	5	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	5	20.000000	Chamfer	0.01	ok	true	1.000000000e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	6	62.858559	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	6	62.858559	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	6	62.858559	Chamfer	0.01	ok	true	3.142006321e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	7	31.429280	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	7	31.429280	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect20x10_r30_90	7	31.429280	Chamfer	0.01	ok	true	1.571224473e-3	7.068038441e-3	7.071780628e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	8	20.000000	Fillet	0.01	ok	true	4.309924389e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	8	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	8	20.000000	Chamfer	0.01	ok	true	1.000000002e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	9	10.000000	Fillet	0.01	ok	true	2.154962185e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	9	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	9	10.000000	Chamfer	0.01	ok	true	5.000000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	10	10.000000	Fillet	0.01	ok	true	2.154962185e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	10	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	10	10.000000	Chamfer	0.01	ok	true	5.000000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	11	20.000000	Fillet	0.01	ok	true	4.309924389e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect20x10_r30_90	11	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect20x10_r30_90	11	20.000000	Chamfer	0.01	ok	true	1.000000002e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	0	10.000000	Fillet	0.01	ok	true	2.154962131e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	0	10.000000	Fillet	0.05	ok	true	5.387405447e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	0	10.000000	Chamfer	0.01	ok	true	4.999999983e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	1	20.000000	Fillet	0.01	ok	true	4.309924298e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	1	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	1	20.000000	Chamfer	0.01	ok	true	9.999999966e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	2	78.573199	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	2	78.573199	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	2	78.573199	Chamfer	0.01	ok	true	3.927931240e-3	7.068034297e-3	7.071796963e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	3	20.000000	Fillet	0.01	ok	true	4.309924298e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	3	20.000000	Fillet	0.05	ok	true	1.077481089e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	3	20.000000	Chamfer	0.01	ok	true	9.999999966e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	4	110.002479	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	4	110.002479	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	4	110.002479	Chamfer	0.01	ok	true	5.498438975e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	5	10.000000	Fillet	0.01	ok	true	2.154962203e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	5	10.000000	Fillet	0.05	ok	true	5.387405447e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	5	10.000000	Chamfer	0.01	ok	true	4.999999983e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	6	110.002479	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	6	110.002479	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	6	110.002479	Chamfer	0.01	ok	true	5.498438954e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	7	78.573199	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	7	78.573199	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_rect10x20_r30_180	7	78.573199	Chamfer	0.01	ok	true	3.927931248e-3	7.068034297e-3	7.071796963e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	8	10.000000	Fillet	0.01	ok	true	2.154962131e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	8	10.000000	Fillet	0.05	ok	true	5.387405443e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	8	10.000000	Chamfer	0.01	ok	true	4.999999946e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	9	20.000000	Fillet	0.01	ok	true	4.309924334e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	9	20.000000	Fillet	0.05	ok	true	1.077481090e-2	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	9	20.000000	Chamfer	0.01	ok	true	9.999999966e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	10	20.000000	Fillet	0.01	ok	true	4.311966222e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	10	20.000000	Fillet	0.05	ok	true	1.077991576e-2	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	10	20.000000	Chamfer	0.01	ok	true	9.999999893e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	11	10.000000	Fillet	0.01	ok	true	2.154962131e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_rect10x20_r30_180	11	10.000000	Fillet	0.05	ok	true	5.387405443e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_rect10x20_r30_180	11	10.000000	Chamfer	0.01	ok	true	4.999999946e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	0	16.000000	Fillet	0.01	ok	true	3.447939634e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	0	16.000000	Fillet	0.05	ok	true	8.619848726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq16_r40_120	0	16.000000	Chamfer	0.01	ok	true	8.000000162e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	1	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	1	16.000000	Fillet	0.05	ok	true	8.619848726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq16_r40_120	1	16.000000	Chamfer	0.01	ok	true	8.000000016e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	2	67.041844	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	2	67.041844	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	2	67.041844	Chamfer	0.01	ok	true	3.351645846e-3	7.068808936e-3	7.071615239e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	3	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	3	16.000000	Fillet	0.05	ok	true	8.619848722e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq16_r40_120	3	16.000000	Chamfer	0.01	ok	true	8.000000016e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	4	100.562766	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	4	100.562766	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	4	100.562766	Chamfer	0.01	ok	true	5.027000243e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	5	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	5	16.000000	Fillet	0.05	ok	true	8.619848733e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq16_r40_120	5	16.000000	Chamfer	0.01	ok	true	8.000000016e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	6	100.562766	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	6	100.562766	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	6	100.562766	Chamfer	0.01	ok	true	5.027000218e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	7	67.041844	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	7	67.041844	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq16_r40_120	7	67.041844	Chamfer	0.01	ok	true	3.351645846e-3	7.068808936e-3	7.071615239e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	8	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	8	16.000000	Fillet	0.05	ok	true	8.619848719e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq16_r40_120	8	16.000000	Chamfer	0.01	ok	true	7.999999980e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	9	16.000000	Fillet	0.01	ok	true	3.449573051e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_sq16_r40_120	9	16.000000	Fillet	0.05	ok	true	8.623932612e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_sq16_r40_120	9	16.000000	Chamfer	0.01	ok	true	8.000000016e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	10	16.000000	Fillet	0.01	ok	true	3.447939598e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	10	16.000000	Fillet	0.05	ok	true	8.623932627e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_sq16_r40_120	10	16.000000	Chamfer	0.01	ok	true	7.999999943e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq16_r40_120	11	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq16_r40_120	11	16.000000	Fillet	0.05	ok	true	8.619848781e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq16_r40_120	11	16.000000	Chamfer	0.01	ok	true	8.000000125e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	0	8.000000	Fillet	0.01	ok	true	1.723969740e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	0	8.000000	Fillet	0.05	ok	true	4.309924360e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	0	8.000000	Chamfer	0.01	ok	true	3.999999999e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	1	8.000000	Fillet	0.01	ok	true	1.723969744e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	1	8.000000	Fillet	0.05	ok	true	4.309924360e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	1	8.000000	Chamfer	0.01	ok	true	4.000000004e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	2	50.297406	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	2	50.297406	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	2	50.297406	Chamfer	0.01	ok	true	2.514196080e-3	7.066542232e-3	7.072129594e-3	7.071067811e-3	
+head	bent_sweep	sweep_sq8_r20_180	3	8.000000	Fillet	0.01	ok	true	1.723969744e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	3	8.000000	Fillet	0.05	ok	true	4.309924360e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	3	8.000000	Chamfer	0.01	ok	true	4.000000004e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	4	75.446109	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	4	75.446109	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	4	75.446109	Chamfer	0.01	ok	true	3.770593606e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	5	8.000000	Fillet	0.01	ok	true	1.723969740e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	5	8.000000	Fillet	0.05	ok	true	4.309924361e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	5	8.000000	Chamfer	0.01	ok	true	4.000000004e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	6	75.446109	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	6	75.446109	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	6	75.446109	Chamfer	0.01	ok	true	3.770593604e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	7	50.297406	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	7	50.297406	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_sq8_r20_180	7	50.297406	Chamfer	0.01	ok	true	2.514196080e-3	7.066542232e-3	7.072129594e-3	7.071067811e-3	
+head	bent_sweep	sweep_sq8_r20_180	8	8.000000	Fillet	0.01	ok	true	1.723969740e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	8	8.000000	Fillet	0.05	ok	true	4.309924360e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	8	8.000000	Chamfer	0.01	ok	true	3.999999990e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	9	8.000000	Fillet	0.01	ok	true	1.723969744e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	9	8.000000	Fillet	0.05	ok	true	4.309924359e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	9	8.000000	Chamfer	0.01	ok	true	3.999999999e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	10	8.000000	Fillet	0.01	ok	true	1.724786521e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_sq8_r20_180	10	8.000000	Fillet	0.05	ok	true	4.311966305e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_sq8_r20_180	10	8.000000	Chamfer	0.01	ok	true	3.999999999e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_sq8_r20_180	11	8.000000	Fillet	0.01	ok	true	1.723969740e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_sq8_r20_180	11	8.000000	Fillet	0.05	ok	true	4.309924360e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_sq8_r20_180	11	8.000000	Chamfer	0.01	ok	true	3.999999990e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	0	10.000000	Fillet	0.01	ok	true	2.154962194e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	0	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	0	10.000000	Chamfer	0.01	ok	true	5.000000015e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	1	10.000000	Fillet	0.01	ok	true	2.154962194e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	1	10.000000	Fillet	0.05	ok	true	5.387405452e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	1	10.000000	Chamfer	0.01	ok	true	5.000000015e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	2	39.286600	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	2	39.286600	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	2	39.286600	Chamfer	0.01	ok	true	1.963965316e-3	7.068034297e-3	7.071796963e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	3	5.000000	Fillet	0.01	ok	true	1.077481111e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	3	5.000000	Fillet	0.05	ok	true	2.693702727e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	3	5.000000	Chamfer	0.01	ok	true	2.500000019e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	4	55.001239	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	4	55.001239	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	4	55.001239	Chamfer	0.01	ok	true	2.749222802e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	5	5.000000	Fillet	0.01	ok	true	1.077481097e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	5	5.000000	Fillet	0.05	ok	true	2.693702726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	5	5.000000	Chamfer	0.01	ok	true	2.500000005e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	6	55.001239	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	6	55.001239	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	6	55.001239	Chamfer	0.01	ok	true	2.749222801e-3	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	7	5.000000	Fillet	0.01	ok	true	1.077481097e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	7	5.000000	Fillet	0.05	ok	true	2.693702726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	7	5.000000	Chamfer	0.01	ok	true	2.500000010e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	8	47.143920	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet could not be closed as a solid body.
+head	bent_sweep	sweep_L_r30_90	8	47.143920	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	8	47.143920	Chamfer	0.01	err	-	-	-	-	-	The triangle model could not verify the 0.01 mm chamfer.
+head	bent_sweep	sweep_L_r30_90	9	5.000000	Fillet	0.01	ok	true	1.077481111e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	9	5.000000	Fillet	0.05	ok	true	2.693702726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	9	5.000000	Chamfer	0.01	ok	true	2.500000019e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	10	47.143920	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	10	47.143920	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	10	47.143920	Chamfer	0.01	ok	true	2.356439295e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	11	39.286600	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	11	39.286600	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r30_90	11	39.286600	Chamfer	0.01	ok	true	1.963965314e-3	7.068034297e-3	7.071796963e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	12	10.000000	Fillet	0.01	ok	true	2.154962176e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	12	10.000000	Fillet	0.05	ok	true	5.387405450e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	12	10.000000	Chamfer	0.01	ok	true	4.999999992e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	13	10.000000	Fillet	0.01	ok	true	2.154962185e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	13	10.000000	Fillet	0.05	ok	true	5.387405451e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	13	10.000000	Chamfer	0.01	ok	true	5.000000010e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	14	5.000000	Fillet	0.01	ok	true	1.077481097e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	14	5.000000	Fillet	0.05	ok	true	2.693702726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	14	5.000000	Chamfer	0.01	ok	true	2.500000010e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	15	5.000000	Fillet	0.01	ok	true	1.077481102e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	15	5.000000	Fillet	0.05	ok	true	2.693702726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	15	5.000000	Chamfer	0.01	ok	true	2.500000019e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	16	5.000000	Fillet	0.01	ok	true	1.077481102e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	16	5.000000	Fillet	0.05	ok	true	2.693702727e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	16	5.000000	Chamfer	0.01	ok	true	2.500000019e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r30_90	17	5.000000	Fillet	0.01	ok	true	1.077481102e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r30_90	17	5.000000	Fillet	0.05	ok	true	2.693702726e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r30_90	17	5.000000	Chamfer	0.01	ok	true	2.500000010e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	0	10.000000	Fillet	0.01	ok	true	2.154962167e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	0	10.000000	Fillet	0.05	ok	true	5.387405449e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	0	10.000000	Chamfer	0.01	ok	true	4.999999992e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	1	10.000000	Fillet	0.01	ok	true	2.154962176e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	1	10.000000	Fillet	0.05	ok	true	5.387405449e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	1	10.000000	Chamfer	0.01	ok	true	4.999999992e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	2	62.864171	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	2	62.864171	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	2	62.864171	Chamfer	0.01	ok	true	3.142519669e-3	7.067399687e-3	7.071939180e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	3	5.000000	Fillet	0.01	ok	true	1.077481093e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	3	5.000000	Fillet	0.05	ok	true	2.693702725e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	3	5.000000	Chamfer	0.01	ok	true	2.500000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	4	94.296257	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	4	94.296257	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	4	94.296257	Chamfer	0.01	ok	true	4.713085353e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	5	5.000000	Fillet	0.01	ok	true	1.077481093e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	5	5.000000	Fillet	0.05	ok	true	2.693702725e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	5	5.000000	Chamfer	0.01	ok	true	2.500000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	6	94.296257	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	6	94.296257	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	6	94.296257	Chamfer	0.01	ok	true	4.713085349e-3	7.071067811e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	7	5.000000	Fillet	0.01	ok	true	1.077481093e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	7	5.000000	Fillet	0.05	ok	true	2.693702725e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	7	5.000000	Chamfer	0.01	ok	true	2.500000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	8	78.580214	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet could not be closed as a solid body.
+head	bent_sweep	sweep_L_r25_180	8	78.580214	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	8	78.580214	Chamfer	0.01	err	-	-	-	-	-	The triangle model could not verify the 0.01 mm chamfer.
+head	bent_sweep	sweep_L_r25_180	9	5.000000	Fillet	0.01	ok	true	1.077481093e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	9	5.000000	Fillet	0.05	ok	true	2.693702725e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	9	5.000000	Chamfer	0.01	ok	true	2.500000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	10	78.580214	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	10	78.580214	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	10	78.580214	Chamfer	0.01	ok	true	3.926971979e-3	7.067396137e-3	7.071958182e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	11	62.864171	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	11	62.864171	Fillet	0.05	err	-	-	-	-	-	The 0.05 mm fillet did not change one of the selected edges.
+head	bent_sweep	sweep_L_r25_180	11	62.864171	Chamfer	0.01	ok	true	3.142519671e-3	7.067399687e-3	7.071939180e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	12	10.000000	Fillet	0.01	ok	true	2.154962158e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	12	10.000000	Fillet	0.05	ok	true	5.387405449e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	12	10.000000	Chamfer	0.01	ok	true	4.999999983e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	13	10.000000	Fillet	0.01	ok	true	2.155983138e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_L_r25_180	13	10.000000	Fillet	0.05	ok	true	5.389957881e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_L_r25_180	13	10.000000	Chamfer	0.01	ok	true	4.999999983e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	14	5.000000	Fillet	0.01	ok	true	1.077991592e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_L_r25_180	14	5.000000	Fillet	0.05	ok	true	2.694978940e-3	2.071067812e-2	2.071067812e-2	2.071067812e-2	
+head	bent_sweep	sweep_L_r25_180	14	5.000000	Chamfer	0.01	ok	true	2.500000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	15	5.000000	Fillet	0.01	ok	true	1.077481093e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	15	5.000000	Fillet	0.05	ok	true	2.693702725e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	15	5.000000	Chamfer	0.01	ok	true	2.500000001e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	16	5.000000	Fillet	0.01	ok	true	1.077991556e-4	4.142135624e-3	4.142135624e-3	4.142135624e-3	
+head	bent_sweep	sweep_L_r25_180	16	5.000000	Fillet	0.05	ok	true	2.693702722e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	16	5.000000	Chamfer	0.01	ok	true	2.499999973e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	bent_sweep	sweep_L_r25_180	17	5.000000	Fillet	0.01	ok	true	1.077481056e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	bent_sweep	sweep_L_r25_180	17	5.000000	Fillet	0.05	ok	true	2.693702721e-3	2.075339020e-2	2.075339020e-2	2.075339020e-2	
+head	bent_sweep	sweep_L_r25_180	17	5.000000	Chamfer	0.01	ok	true	2.499999964e-4	7.071067812e-3	7.071067812e-3	7.071067812e-3	
+head	side_step	loft_3sec	0	20.000000	Fillet	0.001	ok	true	6.735008355e-6	5.782007337e-4	5.782022390e-4	5.782007337e-4	
+head	side_step	loft_3sec	0	20.000000	Fillet	0.01	ok	true	6.734672643e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	1	20.000000	Fillet	0.001	ok	true	6.735010174e-6	5.782007337e-4	5.782007337e-4	5.782007337e-4	
+head	side_step	loft_3sec	1	20.000000	Fillet	0.01	ok	true	6.734672661e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	2	20.784610	Fillet	0.001	err	-	-	-	-	-	The 0.001 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	2	20.784610	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	3	20.000000	Fillet	0.001	ok	true	6.735008355e-6	5.782007337e-4	5.782007337e-4	5.782007337e-4	
+head	side_step	loft_3sec	3	20.000000	Fillet	0.01	ok	true	6.734672661e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	4	20.784610	Fillet	0.001	err	-	-	-	-	-	The 0.001 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	4	20.784610	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	5	20.000000	Fillet	0.001	ok	true	6.735010174e-6	5.782007337e-4	5.782007337e-4	5.782007337e-4	
+head	side_step	loft_3sec	5	20.000000	Fillet	0.01	ok	true	6.734672670e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	6	20.784610	Fillet	0.001	err	-	-	-	-	-	The 0.001 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	6	20.784610	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	7	20.784610	Fillet	0.001	err	-	-	-	-	-	The 0.001 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	7	20.784610	Fillet	0.01	err	-	-	-	-	-	The 0.01 mm fillet did not change one of the selected edges.
+head	side_step	loft_3sec	8	20.000000	Fillet	0.001	ok	true	6.735007446e-6	5.782007337e-4	5.782038425e-4	5.782007337e-4	
+head	side_step	loft_3sec	8	20.000000	Fillet	0.01	ok	true	6.734672643e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	9	20.000000	Fillet	0.001	ok	true	6.735008355e-6	5.782007337e-4	5.782007337e-4	5.782007337e-4	
+head	side_step	loft_3sec	9	20.000000	Fillet	0.01	ok	true	6.734672661e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	10	20.000000	Fillet	0.001	ok	true	6.735007446e-6	5.782007337e-4	5.782007337e-4	5.782007337e-4	
+head	side_step	loft_3sec	10	20.000000	Fillet	0.01	ok	true	6.734672661e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	loft_3sec	11	20.000000	Fillet	0.001	ok	true	6.735007446e-6	5.782007337e-4	5.782007337e-4	5.782007337e-4	
+head	side_step	loft_3sec	11	20.000000	Fillet	0.01	ok	true	6.734672643e-4	5.782007337e-3	5.782007337e-3	5.782007337e-3	
+head	side_step	draft_box_5deg	0	20.000000	Fillet	0.001	ok	true	5.266568223e-6	4.811390113e-4	4.811390113e-4	4.811390113e-4	
+head	side_step	draft_box_5deg	0	20.000000	Fillet	0.01	ok	true	5.266465232e-4	4.811390113e-3	4.811390113e-3	4.811390113e-3	
+head	side_step	draft_box_5deg	1	20.000000	Fillet	0.001	ok	true	5.266567314e-6	4.811390113e-4	4.811390113e-4	4.811390113e-4	
+head	side_step	draft_box_5deg	1	20.000000	Fillet	0.01	ok	true	5.266465232e-4	4.811390113e-3	4.811390113e-3	4.811390113e-3	
+head	side_step	draft_box_5deg	2	20.152504	Fillet	0.001	ok	true	4.268586054e-6	4.088727001e-4	4.088727001e-4	4.088727001e-4	
+head	side_step	draft_box_5deg	2	20.152504	Fillet	0.01	ok	true	4.268511320e-4	4.088727001e-3	4.088727001e-3	4.088727001e-3	
+head	side_step	draft_box_5deg	3	20.000000	Fillet	0.001	ok	true	5.266568223e-6	4.811390113e-4	4.811390113e-4	4.811390113e-4	
+head	side_step	draft_box_5deg	3	20.000000	Fillet	0.01	ok	true	5.266465223e-4	4.811390113e-3	4.811390113e-3	4.811390113e-3	
+head	side_step	draft_box_5deg	4	20.152504	Fillet	0.001	ok	true	4.268586054e-6	4.088727001e-4	4.088727001e-4	4.088727001e-4	
+head	side_step	draft_box_5deg	4	20.152504	Fillet	0.01	ok	true	4.268511320e-4	4.088727001e-3	4.088727001e-3	4.088727001e-3	
+head	side_step	draft_box_5deg	5	20.000000	Fillet	0.001	ok	true	5.266567314e-6	4.811390113e-4	4.811390113e-4	4.811390113e-4	
+head	side_step	draft_box_5deg	5	20.000000	Fillet	0.01	ok	true	5.266465223e-4	4.811390113e-3	4.811390113e-3	4.811390113e-3	
+head	side_step	draft_box_5deg	6	20.152504	Fillet	0.001	ok	true	4.268586054e-6	4.088727001e-4	4.088727001e-4	4.088727001e-4	
+head	side_step	draft_box_5deg	6	20.152504	Fillet	0.01	ok	true	4.268511320e-4	4.088727001e-3	4.088727001e-3	4.088727001e-3	
+head	side_step	draft_box_5deg	7	20.152504	Fillet	0.001	ok	true	4.268586054e-6	4.088727001e-4	4.088727001e-4	4.088727001e-4	
+head	side_step	draft_box_5deg	7	20.152504	Fillet	0.01	ok	true	4.268511320e-4	4.088727001e-3	4.088727001e-3	4.088727001e-3	
+head	side_step	draft_box_5deg	8	16.500453	Fillet	0.001	ok	true	2.894265890e-6	3.563417049e-4	3.563417049e-4	3.563417049e-4	
+head	side_step	draft_box_5deg	8	16.500453	Fillet	0.01	ok	true	2.895951084e-4	3.572934833e-3	3.572934833e-3	3.572934833e-3	
+head	side_step	draft_box_5deg	9	16.500453	Fillet	0.001	ok	true	2.894271347e-6	3.563417049e-4	3.563417049e-4	3.563417049e-4	
+head	side_step	draft_box_5deg	9	16.500453	Fillet	0.01	ok	true	2.895951111e-4	3.572934833e-3	3.572934833e-3	3.572934833e-3	
+head	side_step	draft_box_5deg	10	16.500453	Fillet	0.001	ok	true	2.894265890e-6	3.563417049e-4	3.563417049e-4	3.563417049e-4	
+head	side_step	draft_box_5deg	10	16.500453	Fillet	0.01	ok	true	2.895951084e-4	3.572934833e-3	3.572934833e-3	3.572934833e-3	
+head	side_step	draft_box_5deg	11	16.500453	Fillet	0.001	ok	true	2.894267709e-6	3.563417049e-4	3.563417049e-4	3.563417049e-4	
+head	side_step	draft_box_5deg	11	16.500453	Fillet	0.01	ok	true	2.895951084e-4	3.572934833e-3	3.572934833e-3	3.572934833e-3	
+head	side_step	shell_box_open	0	20.000000	Fillet	0.001	ok	true	4.309920314e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	0	20.000000	Fillet	0.01	ok	true	4.309924375e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	1	20.000000	Fillet	0.001	ok	true	4.309920314e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	1	20.000000	Fillet	0.01	ok	true	4.309924352e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	2	20.000000	Fillet	0.001	ok	true	4.309920314e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	2	20.000000	Fillet	0.01	ok	true	4.309924384e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	3	20.000000	Fillet	0.001	ok	true	4.309918950e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	3	20.000000	Fillet	0.01	ok	true	4.309924375e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	4	20.000000	Fillet	0.001	ok	true	4.309920769e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	4	20.000000	Fillet	0.01	ok	true	4.309924375e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	5	20.000000	Fillet	0.001	ok	true	4.309919404e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	5	20.000000	Fillet	0.01	ok	true	4.309924389e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	6	20.000000	Fillet	0.001	ok	true	4.309919404e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	6	20.000000	Fillet	0.01	ok	true	4.309924384e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	7	20.000000	Fillet	0.001	ok	true	4.309920314e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	7	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	8	16.000000	Fillet	0.001	ok	true	3.447940344e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	8	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	9	16.000000	Fillet	0.001	ok	true	3.447941708e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	9	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	10	18.000000	Fillet	0.001	ok	true	-3.878931693e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	10	18.000000	Fillet	0.01	ok	true	-3.878931934e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	shell_box_open	11	16.000000	Fillet	0.001	ok	true	3.447940344e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	shell_box_open	11	16.000000	Fillet	0.01	ok	true	3.447939525e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	0	20.000000	Fillet	0.001	ok	true	4.309920769e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	0	20.000000	Fillet	0.01	ok	true	4.309924361e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	1	20.000000	Fillet	0.001	ok	true	4.309918040e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	1	20.000000	Fillet	0.01	ok	true	4.309924379e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	2	20.000000	Fillet	0.001	ok	true	4.309920769e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	2	20.000000	Fillet	0.01	ok	true	4.309924379e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	3	20.000000	Fillet	0.001	ok	true	4.309920769e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	3	20.000000	Fillet	0.01	ok	true	4.309924370e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	4	10.000000	Fillet	0.001	ok	true	2.154961294e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	4	10.000000	Fillet	0.01	ok	true	2.154962194e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	5	20.000000	Fillet	0.001	ok	true	4.309919859e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	5	20.000000	Fillet	0.01	ok	true	4.309924379e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	6	10.000000	Fillet	0.001	ok	true	2.154961294e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	6	10.000000	Fillet	0.01	ok	true	2.154962194e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	7	20.000000	Fillet	0.001	ok	true	4.309920769e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	7	20.000000	Fillet	0.01	ok	true	4.309924379e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	8	20.000000	Fillet	0.001	ok	true	4.309920769e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	8	20.000000	Fillet	0.01	ok	true	4.309924361e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	9	10.000000	Fillet	0.001	ok	true	2.154961294e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	9	10.000000	Fillet	0.01	ok	true	2.154962176e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	10	10.000000	Fillet	0.001	ok	true	2.154961294e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	concave_L_step	10	10.000000	Fillet	0.01	ok	true	2.154962176e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	concave_L_step	11	10.000000	Fillet	0.001	ok	true	2.154959475e-6	4.150678040e-4	4.150678131e-4	4.150678040e-4	
+head	side_step	concave_L_step	11	10.000000	Fillet	0.01	ok	true	2.154962194e-4	4.150678040e-3	4.150678040e-3	4.150678040e-3	
+head	side_step	cube_fillet_r2	0	20.000000	Fillet	0.001	ok	true	4.309908036e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	0	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	0	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	0	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	
+head	side_step	cube_fillet_r2	1	20.000000	Fillet	0.001	ok	true	4.309908945e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	1	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	1	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	1	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	
+head	side_step	cube_fillet_r2	2	39.140698	Fillet	0.001	err	-	-	-	-	-	The 0.001 mm fillet did not change one of the selected edges.
+head	side_step	cube_fillet_r2	2	39.140698	Chamfer	2	err	-	-	-	-	-	The 2 mm chamfer could not be closed as a solid body.
+head	side_step	cube_fillet_r2	2	39.140698	Fillet	2	ok	true	2.904445172e1	7.880904431e-1	7.884271247e-1	7.880904431e-1	
+head	side_step	cube_fillet_r2	2	39.140698	Fillet	3	err	-	-	-	-	-	The 3 mm fillet could not be closed as a solid body.
+head	side_step	cube_fillet_r2	3	20.000000	Fillet	0.001	ok	true	4.309909855e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	3	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	3	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	3	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	
+head	side_step	cube_fillet_r2	4	39.140698	Fillet	0.001	err	-	-	-	-	-	The 0.001 mm fillet did not change one of the selected edges.
+head	side_step	cube_fillet_r2	4	39.140698	Chamfer	2	err	-	-	-	-	-	The 2 mm chamfer could not be closed as a solid body.
+head	side_step	cube_fillet_r2	4	39.140698	Fillet	2	ok	true	2.904469733e1	7.880952527e-1	7.884295370e-1	7.880952479e-1	
+head	side_step	cube_fillet_r2	4	39.140698	Fillet	3	err	-	-	-	-	-	The 3 mm fillet could not be closed as a solid body.
+head	side_step	cube_fillet_r2	5	20.000000	Fillet	0.001	ok	true	4.309909855e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	5	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	5	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	5	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	
+head	side_step	cube_fillet_r2	6	20.000000	Fillet	0.001	ok	true	4.309904398e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	6	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	6	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	6	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	
+head	side_step	cube_fillet_r2	7	20.000000	Fillet	0.001	ok	true	4.309908945e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	7	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	7	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	7	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	
+head	side_step	cube_fillet_r2	8	20.000000	Fillet	0.001	ok	true	4.309900760e-6	4.150678040e-4	4.150678040e-4	4.150678040e-4	
+head	side_step	cube_fillet_r2	8	20.000000	Chamfer	2	ok	true	4.000000000e1	1.414213562e0	1.414213562e0	1.414213562e0	
+head	side_step	cube_fillet_r2	8	20.000000	Fillet	2	ok	true	1.723969744e1	8.301356080e-1	8.301356080e-1	8.301356080e-1	
+head	side_step	cube_fillet_r2	8	20.000000	Fillet	3	ok	true	3.878931924e1	1.245203412e0	1.245203412e0	1.245203412e0	

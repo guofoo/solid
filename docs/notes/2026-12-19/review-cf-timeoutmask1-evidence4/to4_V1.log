@@ -1,0 +1,29 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-timeoutmask1/t4/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.57s
+     Running unittests src/lib.rs (target/release/build/solid-engine/a491b89d8b708404/out/solid_engine-a491b89d8b708404)
+
+running 1 test
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... FAILED
+
+failures:
+
+---- mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts stdout ----
+
+thread 'mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts' (316866311) panicked at crates/engine/src/mesh_engine.rs:1959:13:
+child test did not run mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_count alone and pass (exit status: 0):
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 161 filtered out; finished in 0.00s
+
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

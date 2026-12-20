@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewL/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 19.52s
+     Running tests/sweep_measures/main.rs (target/release/build/solid-model/ae89f63314c5f50b/out/sweep_measures-ae89f63314c5f50b)
+
+running 2 tests
+test short_arcs::six_degree_round_bar_centre ... ok
+test short_arcs::fifteen_six_degree_arcs_volume ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.15s
+

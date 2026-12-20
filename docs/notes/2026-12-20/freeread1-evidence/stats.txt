@@ -1,0 +1,39 @@
+interim
+([Fillet], None) before errors -> after errors (free, used, plane) {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} 
+([Shell], None) before errors -> after errors (free, used, plane) {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} 
+([Cut], None) before errors -> after errors (free, used, plane) {'gone': 2} {'gone': 2} {'gone': 2} {'gone': 2} {'gone': 2} {'gone': 2} 
+([Cut, Shell], None) before errors -> after errors (free, used, plane) {'wrong': 1, 'gone': 1} {'check': 1, 'gone': 1} {'wrong': 1, 'gone': 1} {'check': 1, 'gone': 1} {'check': 1, 'gone': 1} {'check': 1, 'gone': 1} 
+([Cut, Fillet, Chamfer], None) before errors -> after errors (free, used, plane) {'wrong': 1, 'gone': 1} {'check': 1, 'gone': 1} {'wrong': 1, 'gone': 1} {'check': 1, 'gone': 1} {'check': 1, 'gone': 1} {'check': 1, 'gone': 1} 
+([Intersect], None) before errors -> after errors (free, used, plane) {'I': 2} {'check': 1, 'I': 1} {'I': 2} {'check': 1, 'I': 1} {'check': 1, 'I': 1} {'check': 1, 'I': 1} 
+([Shell, Intersect], None) before errors -> after errors (free, used, plane) {'wrong': 1, 'I': 1} {'check': 1, 'I': 1} {'wrong': 1, 'I': 1} {'check': 1, 'I': 1} {'check': 1, 'I': 1} {'check': 1, 'I': 1} 
+([], Some([])) before errors -> after errors (free, used, plane) {'ok': 2} {'ok': 2} {'ok': 2} {'ok': 2} {'ok': 2} {'ok': 2} 
+([], Some([Fillet])) before errors -> after errors (free, used, plane) {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} 
+([Shell], Some([Shell])) before errors -> after errors (free, used, plane) {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'wrong': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} {'check': 1, 'ok': 1} 
+([], Some([Cut])) before errors -> after errors (free, used, plane) {'gone': 2} {'gone': 2} {'gone': 2} {'gone': 2} {'gone': 2} {'gone': 2} 
+([], Some([Cut, Fillet])) before errors -> after errors (free, used, plane) {'wrong': 1, 'gone': 1} {'check': 1, 'gone': 1} {'wrong': 1, 'gone': 1} {'check': 1, 'gone': 1} {'check': 1, 'gone': 1} {'check': 1, 'gone': 1} 
+([], Some([Intersect])) before errors -> after errors (free, used, plane) {'I': 2} {'check': 1, 'I': 1} {'I': 2} {'check': 1, 'I': 1} {'check': 1, 'I': 1} {'check': 1, 'I': 1} 
+([Fillet], Some([Intersect])) before errors -> after errors (free, used, plane) {'I': 2} {'check': 1, 'I': 1} {'I': 2} {'check': 1, 'I': 1} {'check': 1, 'I': 1} {'check': 1, 'I': 1} 
+3 Counter({'held': 14, 'final': 14})
+4 Counter({'held': 14, 'final': 14})
+5 Counter({'held': 14, 'final': 14})
+6 Counter({'held': 14, 'final': 14})
+7 Counter({'held': 14, 'final': 14})
+8 Counter({'held': 14, 'final': 14})
+total used 28
+selection
+([Fillet, Intersect], None) before errors -> after errors (free, used, plane) {'I': 4, 'wrong': 6} {'I': 13} {'I': 3, 'wrong': 7} {'I': 10} {'I': 13} {'I': 10} 
+([Shell, Intersect], None) before errors -> after errors (free, used, plane) {'I': 4, 'wrong': 6} {'I': 13} {'I': 3, 'wrong': 7} {'I': 10} {'I': 13} {'I': 10} 
+([Hole, Intersect], None) before errors -> after errors (free, used, plane) {'I': 4, 'wrong': 6} {'I': 13} {'I': 3, 'wrong': 7} {'I': 10} {'I': 13} {'I': 10} 
+([Fillet], Some([Intersect])) before errors -> after errors (free, used, plane) {'I': 12} {'I': 15} {'I': 12} {'I': 12} {'I': 15} {'I': 12} 
+([Intersect], None) before errors -> after errors (free, used, plane) {'I': 8} {'I': 11} {'I': 8} {'I': 8} {'I': 11} {'I': 8} 
+([Intersect, Fillet], None) before errors -> after errors (free, used, plane) {'I': 10} {'I': 13} {'I': 10} {'I': 10} {'I': 13} {'I': 10} 
+3 Counter({'1': 37, '2': 17, '0': 6})
+4 Counter({'1': 49, '2': 23, '0': 6})
+5 Counter({'1': 37, '2': 17, '0': 6})
+6 Counter({'1': 37, '2': 17, '0': 6})
+7 Counter({'1': 49, '2': 23, '0': 6})
+8 Counter({'1': 37, '2': 17, '0': 6})
+total used 78
+clicks 180
+pairs on click 54
+combined used 106

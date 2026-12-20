@@ -65,8 +65,8 @@ pub struct LeftOutCopy {
     pub point: Option<u32>,
     /// Positions of the seed's inner repeaters, from the Hole outward.
     pub seed_positions: Vec<(u64, u32)>,
-    /// One-based nominal drill within the moved seed row, including its omitted drills.
-    pub(crate) seed_ordinal: usize,
+    /// The entry as its notices name it (copysay1): `name.subject()` leads its sentence.
+    pub name: crate::EntryName,
     /// The Hole whose drill this is.
     pub hole: u64,
     /// What the entry does, in words that follow "The copy ... ": "lands in ... and removes nothing".
@@ -82,15 +82,9 @@ pub struct LeftOutCopy {
 }
 
 impl LeftOutCopy {
-    pub fn point_description(&self) -> Option<String> {
-        if self.seed_positions.is_empty() {
-            return self.point.map(|point| format!("the hole at point {point}"));
-        }
-        let mut drill = format!("the hole at point {} of its seed row", self.seed_ordinal);
-        if let Some(point) = self.point {
-            drill.push_str(&format!(" (sketch point {point})"));
-        }
-        Some(drill)
+    /// The entry's sentence: its name, then what it does ("Copy 2 lands off the part …").
+    pub fn sentence(&self) -> String {
+        format!("{} {}", self.name.subject(), self.reason)
     }
 
     pub fn coincides_with(&self, earlier: &str) -> String {

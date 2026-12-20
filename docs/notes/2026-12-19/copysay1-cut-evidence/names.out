@@ -1,0 +1,8 @@
+generated ['open', 'closed', 'rounded', 'chamfered', 'cone', 'square', 'pocket']
+892ca67c 3048 functions 3048 path/name pairs 3048 different names
+ab26729c 3076 functions 3076 path/name pairs 3076 different names
+HEAD 3071 functions 3071 path/name pairs 3071 different names
+missing from 892ca67c []
+missing from ab26729c [('crates/model/src/document.rs', 'a_row_taken_out_by_a_way_not_yet_written_keeps_its_copys_words'), ('crates/model/tests/copykept.rs', 'only_the_removal_primitive_shortens_the_live_item_list'), ('crates/model/tests/copykept/records.rs', 'bad_entries_leave_the_named_pick_and_every_body_alone'), ('crates/model/tests/copykept/records.rs', 'a_stale_pair_cannot_detach_the_sketch_or_lose_the_plane'), ('crates/model/tests/copykept/records.rs', 'a_loss_replaces_stale_records_in_memory_even_before_save'), ('crates/model/tests/copykept/records.rs', 'a_live_slot_has_no_removed_repeat_but_an_edge_end_can_have_one')]
+missing from HEAD []
+extra [('crates/model/tests/copykept/records.rs', 'a_failed_hole_keeps_the_picked_side_in_the_chamfer_reason')]

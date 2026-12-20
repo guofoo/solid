@@ -1,0 +1,97 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.41s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 28 tests
+test dimensions::ask_ends::undo::law_u_e_the_asks_refused_text_keeps_its_visit ... ignored, reported in fieldundo1 round 6, not repaired: the ask's refusal (laws 3 and B) empties the history
+test dimensions::ask_ends::undo::law_u_the_ask_opens_with_no_entry_before_its_draft ... ok
+test dimensions::ask_ends::undo::law_u_a_the_other_field_of_the_ask_keeps_no_history_of_its_own ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_across_rows ... ok
+test dimensions::ask_ends::undo::the_asks_refusal_applies_nothing_and_keeps_one_text ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_across_visits ... ok
+test dimensions::ask_ends::undo::law_u_b_every_end_of_the_ask_takes_its_text_and_history_with_it ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_a_click has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_cmd_s has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_escape has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_return has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_a_click ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_escape ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_return ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::law_u_arrival_print ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_box_volume_by_hand ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_composition_at_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_controls ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_meaning_changes_under_the_focus ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_section ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_sketch_pattern ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_save has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_b_an_apply_with_nothing_to_change ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_tab has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_cmd_s ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_tab ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_save ... ok
+
+failures:
+
+---- refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying stdout ----
+LAW-U Save As, Position X UndoOnce Return: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce Tab: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce Click: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce Save: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoOnce CmdS: focus stayed true, seen ["0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoToEnd Return: focus stayed true, seen ["0", "0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoToEnd Tab: focus stayed true, seen ["0", "0"]: X 0 for 2.5
+LAW-U Save As, Position X UndoToEnd Click: focus stayed true, seen ["0", "0"]: X 0 for 2.5
+LAW-U focus staying: 48 cells, 20 faults
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying' (319055242) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits.rs:971:5:
+assertion failed: faults.is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying
+
+test result: FAILED. 26 passed; 1 failed; 1 ignored; 0 measured; 1628 filtered out; finished in 569.47s
+
+error: test failed, to rerun pass `-p solid --bin solid`

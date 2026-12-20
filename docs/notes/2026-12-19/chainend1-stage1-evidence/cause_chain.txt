@@ -1,0 +1,53 @@
+# Cause in the code: from stored edge pick to EdgeChain on the triangle route
+
+## 1. Stored pick in the document (`solid-model`)
+
+- `crates/model/src/document/finish.rs:51-52`: `Kind::Fillet { radius, edges, .. }` and `Kind::Chamfer { size, edges, .. }` store a `Vec<P3>` of 3D click coordinates (`edges`).
+- `crates/model/src/document.rs:688-691` and `crates/engine/src/names.rs:13-29`: each feature `Item` also carries `pick_names: Vec<Option<PickName>>`. Each `PickName` records:
+  - `faces: Vec<SurfaceName>` — the two incident drawing faces (`item: u64`, `role: String`, `curve: Option<u32>`, `parents: Vec<SurfaceName>`),
+  - `ends: Vec<Vec<SurfaceName>>` — the extra incident faces at each open end of the edge,
+  - `description`, `curve_labels`, `location`.
+- `crates/model/src/document.rs:678-680` (`tagged_solid_of`) and `crates/model/src/document.rs:805` (`recipe_of`): lowers the feature to `Solid::Tagged { tag: NodeTag, solid: Box<Solid::Fillet | Solid::Chamfer> }` where `NodeTag` carries `picks: Vec<Option<PickName>>` and the feature's `edges: Vec<P3>` live inside `Solid::Fillet` / `Solid::Chamfer`. (Untagged `Solid`s built directly through `MeshEngine` have only `edges: Vec<P3>` and no `PickName`s.)
+
+## 2. How the three engine entry routes dispatch (`crates/engine/src/mesh_engine.rs`)
+
+- `MeshEngine::new()` (`mesh_engine.rs:462-477`): `exact: Some(..)`, `preview_first: false`.
+  - For tagged solids (`needs_pick_resolution()`), `build_named` (`mesh_engine.rs:285-404`) runs `bindings.prepare`, then `exact(&prepared, Exact)`; if exact returns `Unsupported` or `TimedOut`, it falls back to `build_preview` (the triangle route).
+  - For untagged solids, `build_cancellable` (`mesh_engine.rs:494-544`) tries `exact_until` first, falling back to `build_preview` on `Unsupported` / `TimedOut`.
+- `MeshEngine::for_command()` (`mesh_engine.rs:124-128`): `exact: Some(..)`, `preview_first: true`, `exact.reuse_kept = true`.
+  - For tagged solids, `build_named` runs `bindings.prepare` (resolving names on the exact input when available) and then calls `build_preview(&prepared)` FIRST (`mesh_engine.rs:351-364`), only calling `exact_until` if `build_preview` returns `Err`.
+  - For untagged solids, `build_cancellable` sets `refinement = Refinement::Unsupported(None)` (`mesh_engine.rs:519`) and runs `build_preview` FIRST, only calling `refine` (exact) if `build_preview` fails (`mesh_engine.rs:538`).
+- `MeshEngine::mesh_only()` (`mesh_engine.rs:121`): `exact: None`. Always runs `build_preview` (or `named_preview` for deferred/hole-layout nodes), never invoking the B-rep kernel.
+
+## 3. Name resolution drops edge bounds down to a single P3 (`crates/engine/src/bindings.rs`)
+
+- `crates/engine/src/bindings.rs:957-1102` (`Bindings::finish`):
+  - Only runs when `exact` is available and the input stock builds exact (`build(source)?` returns `Some(mesh)`). When the stock is approximate (e.g., Loft, Sweep, triangle Shell, Draft), `build(source)` returns `Ok(None)`: if `tag.picks` is empty, `edges: Vec<P3>` passes through unchanged; if `tag.picks` is non-empty, `bindings.finish` returns an error (`"could not verify ... on its input"`).
+  - When the stock IS exact, `mesh.require_finish_edge(n, click.point, &tag.label, &others)` (`crates/engine/src/edge_set.rs:177`, backed by `bindings::index_of_edge_ends` at `bindings.rs:106-120`) finds the exact display edge `id` matching `PickName.faces` and `PickName.ends`.
+  - **Information loss (`bindings.rs:1056` and `1087-1091`):** `Bindings::finish` writes ONLY `resolved[i].point = mesh.edge_info[id].middle` back into `Solid::Fillet { edges }` / `Solid::Chamfer { edges }`. The exact edge's endpoints, length, `part_edges` face names, straight/curve identity, and tangent-run membership are discarded before `build_preview` ever sees the `Solid`.
+
+## 4. Triangle-route lowering strips `Solid::Tagged` and extracts chains by angle alone
+
+- `crates/engine/src/mesh_engine.rs:677-699` (`lower`): for `Solid::Tagged { tag, solid }`, when the inner node is `Solid::Fillet` or `Solid::Chamfer`, `tag` is ignored completely and `lower` recurses on `solid`.
+- `crates/engine/src/mesh_engine.rs:792-830`: evaluates `source` to a raw `TriMesh`, then calls `crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)`.
+- `crates/engine/src/finish.rs:495-575` (`finish::blend`):
+  - Line 501: calls `crate::topology::sharp_chains(mesh, rounded_box_node(g, source).is_some())`.
+  - `crates/engine/src/topology.rs:94-130` (`sharp_chains`): calls `makepad_csg_cad::feature_edges(mesh, CREASE_DEG)` where `CREASE_DEG = 30.0` (`crates/engine/src/display.rs:15`), and only filters out short chains on sampled Shell cavities (`max_cell > 0`).
+  - Inside the read-only platform `feature_edges(mesh, 30.0)`:
+    1. An undirected mesh edge is marked "sharp" iff the dihedral angle between its two incident triangles exceeds `CREASE_DEG` (30°). Any real B-rep edge whose faces bend <= 30° (interior angle >= 150°, or a shallow chamfer rail such as 27° on a 125° corner) is **invisible** to `feature_edges` — it is not a sharp edge at all, and therefore does NOT raise the sharp-edge degree at its endpoints.
+    2. Sharp edges are chained across any vertex where **exactly two** sharp edges meet and their directions turn by **less than 35°** (equivalently, an interior polygon corner angle > 145°, or a leaning edge meeting a box edge at 20°–25° after an earlier chamfer's <30° rails vanish).
+    3. `feature_edges` then classifies the resulting polyline as `EdgeShape::Line` (if collinear), `EdgeShape::Circle`, or `EdgeShape::Curve`.
+  - `crates/engine/src/finish.rs:505-516`: for each pick point `p` in `edges`, selects the single `EdgeChain` minimizing `distance(c, *p)` within `display::mesh_pick_tolerance(mesh)`. The ENTIRE `EdgeChain` is marked `chosen[i] = true`.
+  - `crates/engine/src/finish.rs:549-555`: builds one cutter for the entire `EdgeChain` via `straight_tool` (`finish.rs:582-642`) if `EdgeShape::Line`, or `cad::edge_tool` if `EdgeShape::Circle` or `EdgeShape::Curve`.
+  - By contrast, the exact route (`crates/engine/src/exact/recipe.rs:478-549` -> `crates/engine/src/exact/chains.rs:48-128`) receives real B-rep edges (`BrepEntity` with exact `faces: [face_a, face_b]`, `smooth: bool`, `points`), chains only sharp B-rep edges that meet **tangentially** (`makepad_csg_brep_model::names::chain`), and sends each member edge as an individual `EdgeFilter { near }` to `Op::Chamfer` / `Op::Fillet`.
+
+## 5. What the triangle route knows about drawing faces when it cuts
+
+**Nothing about drawing faces, feature origins, or face names.**
+
+- Every `TriMesh` produced by `makepad_csg_graph::Evaluator` on the triangle route carries `mesh.tags: Vec<u32>`. Auditing every write to `.tags` in `crates/engine/src/`:
+  - Primitives (`Box`, `Cylinder`, `Sphere`, `Torus`), `Extrude`, `DraftedExtrude`, `Revolve`, `Loft`, `Sweep`, `Boolean`, `Chamfer`, `Hole`, `Rib`, `Pattern`, `Mirror`: all triangles have `tag == 0`.
+  - `Fillet` cutter (`crates/engine/src/finish.rs:558`): sets `tag = topology::ROUND` (`u32::MAX`) so `display::faces` won't treat faceted fillet strips as flat faces.
+  - `Shell` (`crates/engine/src/topology.rs:73,89` and `crates/engine/src/shell.rs:346`): sets `tag = topology::PLANAR` (`u32::MAX - 1`) for planar offset cavities, `offset_wall_tag(t)` (`(-(t as f32)).to_bits()`) for non-planar exact offset cavities, or `(thickness as f32).to_bits()` for grid-sampled cavities.
+- `display_vertices` (`crates/engine/src/display.rs:84-90`) leaves `face_names`, `edge_names`, `part_edges`, `makers`, `straight_edges`, `tangent_runs`, `round_edges`, and `face_boundaries` empty on all triangle meshes (`exact: false`).
+- Even the geometric face grouping in `crates/engine/src/display/faces.rs` (`smooth_neighbors` + `flat_patches`) is purely post-hoc geometry clustering built *after* `sharp_chains` has already chosen the sharp edges (`display.rs:157-179`), and `finish::blend` does not call it. However, `TriMesh` *does* contain exact double-precision triangle vertices and normals, so coplanar flat faces CAN be reconstructed geometrically from triangle normals and plane distances (just as `display/faces.rs:171-228` does, though note that `smooth_neighbors` there stops only at `sharp` edges, whereas coplanar grouping directly on triangle normals (`dot(n, other) > 1 - 1e-10` and vertex plane distance `<= 1e-5 mm`) splits faces across ANY dihedral > ~0.0008°, even below `CREASE_DEG = 30°`).

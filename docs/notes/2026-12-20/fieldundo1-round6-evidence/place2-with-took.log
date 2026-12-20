@@ -1,0 +1,684 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.09s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 5 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 146 chars, 1 lines at 1320: Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK opening AtOnce Tool Value: the field read "10", Cmd+Z shows "10"; Value Some("10"), Size "": holds
+[bar-longest] 163 chars, 2 lines at 1320: Length 1 stays 10 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK refusal AtOnce Tool Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK other AtOnce Tool refused in Value: Size read "", "7" typed and taken back ""; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "10"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK opening AtOnce Tool Size: the field read "", Cmd+Z shows ""; Value Some("10"), Size "": holds
+LAW-U-ASK refusal AtOnce Tool Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK other AtOnce Tool refused in Size: Value read "10", "7" typed and taken back "10"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "10"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK opening AtOnce ToolStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK refusal AtOnce Tool Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK other AtOnce ToolStanding refused in Value: Size read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched TakenByClick: ended Deselected; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK opening AtOnce ToolStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK refusal AtOnce Tool Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK other AtOnce ToolStanding refused in Size: Value read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK opening AtOnce PicksStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK other AtOnce PicksStanding refused in Value: Size read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce Tool Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Untouched TakenByCommand: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK opening AtOnce PicksStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK refusal AtOnce Tool Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK other AtOnce PicksStanding refused in Size: Value read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched Deselected: ended Deselected; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening AtOnce PicksRefused Value: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce Tool Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK other AtOnce PicksRefused refused in Value: Size read "0", "7" typed and taken back "0"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "0"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched Deleted: ended Deleted; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening AtOnce PicksRefused Size: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce Tool Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK other AtOnce PicksRefused refused in Size: Value read "0", "7" typed and taken back "0"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "0"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Untouched Undone: ended Undone; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK opening Worker Tool Value: the field read "10", Cmd+Z shows "10"; Value Some("10"), Size "": holds
+LAW-U-ASK refusal AtOnce ToolStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Untouched SketchLeft: ended SketchLeft; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+[bar-longest] 164 chars, 2 lines at 1320: Length 1 stays 10 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK other Worker Tool refused in Value: Size read "", "7" typed and taken back ""; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "10"); Value Some("0"), Size "0": holds
+LAW-U-ASK opening Worker Tool Size: the field read "", Cmd+Z shows ""; Value Some("10"), Size "": holds
+LAW-U-ASK refusal AtOnce ToolStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Untouched AnotherAsk: ended AnotherAsk; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK other Worker Tool refused in Size: Value read "10", "7" typed and taken back "10"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "10"); Value Some("0"), Size "0": holds
+LAW-U-ASK opening Worker ToolStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK refusal AtOnce ToolStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK other Worker ToolStanding refused in Value: Size read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce ToolStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK opening Worker ToolStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK closing AtOnce Tool Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK other Worker ToolStanding refused in Size: Value read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+[bar-longest] 249 chars, 2 lines at 1320: Length 1 = 14 mm. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius. Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+LAW-U-ASK refusal AtOnce ToolStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK opening Worker PicksStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK refusal AtOnce ToolStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK other Worker PicksStanding refused in Value: Size read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce Tool Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK opening Worker PicksStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK refusal AtOnce ToolStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK other Worker PicksStanding refused in Size: Value read "18", "7" typed and taken back "18"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "18"); Value Some("0"), Size "0": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening Worker PicksRefused Value: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce ToolStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK other Worker PicksRefused refused in Value: Size read "0", "7" typed and taken back "0"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "0"); Value Some("0"), Size "0": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening Worker PicksRefused Size: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce PicksStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+CELLS ask openings: 16 made, 0 red
+test dimensions::ask_ends::undo::law_u_the_ask_opens_with_no_entry_before_its_draft ... ok
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK other Worker PicksRefused refused in Size: Value read "0", "7" typed and taken back "0"; after the refusal it read "0", Cmd+Z shows "0" (the entry before the refused text "0"); Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce PicksStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce Tool Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+CELLS ask other fields: 16 made, 0 red
+LAW-U-ASK closing AtOnce Tool Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+test dimensions::ask_ends::undo::law_u_a_the_other_field_of_the_ask_keeps_no_history_of_its_own ... ok
+LAW-U-ASK refusal AtOnce PicksStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce Tool Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal AtOnce PicksStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce Tool Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal AtOnce PicksStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce Tool Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal AtOnce PicksStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce Tool Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal AtOnce PicksStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+[bar-longest] 321 chars, 3 lines at 1320: Length 1 stays 10 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius. Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+LAW-U-ASK refusal AtOnce Tool Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal AtOnce PicksStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce Tool Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce Tool Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce ToolStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce ToolStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce ToolStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce ToolStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce Tool Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce ToolStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce Tool Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal AtOnce ToolStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce ToolStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce PicksRefused Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal AtOnce ToolStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal Worker Tool Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce PicksStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal Worker Tool Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce PicksStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal Worker Tool Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce PicksStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal AtOnce PicksStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker Tool Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK refusal AtOnce PicksStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker Tool Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce PicksStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal Worker Tool Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal AtOnce PicksStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Untouched AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal Worker Tool Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal AtOnce PicksStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker Tool Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce ToolStanding Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker ToolStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce ToolStanding Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker ToolStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker ToolStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce ToolStanding Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker ToolStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK refusal Worker ToolStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce ToolStanding Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal AtOnce PicksRefused Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker ToolStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing AtOnce ToolStanding Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker Tool Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker ToolStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker Tool Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker ToolStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker Tool Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "10"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker PicksStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker Tool Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "10"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker PicksStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing AtOnce ToolStanding Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker Tool Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker PicksStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker Tool Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker PicksStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK refusal Worker Tool Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before ""; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker PicksStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK refusal Worker Tool Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before ""; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker PicksStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce ToolStanding Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing AtOnce ToolStanding Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker PicksStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker ToolStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK refusal Worker PicksStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker ToolStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal Worker ToolStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing AtOnce PicksStanding Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker ToolStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK refusal Worker ToolStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker ToolStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksStanding Untouched Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker ToolStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker PicksRefused Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce PicksStanding Untouched SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker ToolStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker PicksRefused Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Untouched AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksStanding Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker PicksRefused Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce PicksStanding Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksStanding Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK refusal Worker PicksStanding Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK refusal Worker PicksRefused Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+BROKEN AtOnce Tool Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN AtOnce Tool Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN AtOnce Tool Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN AtOnce Tool Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN AtOnce Tool Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN AtOnce Tool Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN AtOnce Tool Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN AtOnce Tool Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN AtOnce ToolStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce ToolStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksRefused Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN AtOnce PicksRefused Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN AtOnce PicksRefused Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+BROKEN AtOnce PicksRefused Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+BROKEN Worker Tool Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN Worker Tool Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN Worker Tool Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN Worker Tool Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN Worker Tool Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN Worker Tool Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN Worker Tool Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN Worker Tool Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN Worker ToolStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker ToolStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker ToolStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker ToolStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksRefused Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN Worker PicksRefused Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN Worker PicksRefused Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+BROKEN Worker PicksRefused Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+CELLS ask refusals, law U (e): 64 made, 56 red
+
+thread 'dimensions::ask_ends::undo::law_u_e_the_asks_refused_text_keeps_its_visit' (318963534) panicked at app/src/dimensions/ask_ends.rs:100:5:
+ask refusals, law U (e): 56 of 64 cells red
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::ask_ends::undo::law_u_e_the_asks_refused_text_keeps_its_visit ... FAILED
+LAW-U-ASK refusal Worker PicksStanding Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce PicksStanding Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker PicksStanding Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing AtOnce PicksStanding Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker PicksStanding Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK refusal Worker PicksStanding Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing AtOnce PicksStanding Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK refusal Worker PicksStanding Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "18"; Value Some("0"), Size "0": broken
+LAW-U-ASK closing AtOnce PicksStanding Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing AtOnce PicksStanding Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK refusal Worker PicksStanding Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "18"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce PicksStanding Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing AtOnce PicksStanding Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce PicksStanding Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Value Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Size Return "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce PicksStanding Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksStanding Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK refusal Worker PicksRefused Size Return "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+LAW-U-ASK closing AtOnce PicksStanding Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Size Tab "0": the field read "0", Cmd+Z shows "0" for the entry before "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK closing AtOnce PicksStanding Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK refusal Worker PicksRefused Size Tab "abc": the field read "abc", Cmd+Z shows "abc" for the entry before "0"; Value Some("abc"), Size "abc": broken
+BROKEN AtOnce Tool Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN AtOnce Tool Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN AtOnce Tool Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN AtOnce Tool Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN AtOnce Tool Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN AtOnce Tool Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN AtOnce Tool Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN AtOnce Tool Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN AtOnce ToolStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce ToolStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce ToolStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN AtOnce PicksStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN AtOnce PicksRefused Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN AtOnce PicksRefused Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN AtOnce PicksRefused Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+BROKEN AtOnce PicksRefused Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+BROKEN Worker Tool Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN Worker Tool Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN Worker Tool Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "10"
+BROKEN Worker Tool Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "10"
+BROKEN Worker Tool Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN Worker Tool Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN Worker Tool Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was ""
+BROKEN Worker Tool Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was ""
+BROKEN Worker ToolStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker ToolStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker ToolStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker ToolStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker ToolStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Value Return "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Value Tab "0": Cmd+Z in Value after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Size Return "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksStanding Size Tab "0": Cmd+Z in Size after the refusal shows "0", the entry before was "18"
+BROKEN Worker PicksStanding Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "18"
+BROKEN Worker PicksRefused Value Return "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN Worker PicksRefused Value Tab "abc": Cmd+Z in Value after the refusal shows "abc", the entry before was "0"
+BROKEN Worker PicksRefused Size Return "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+BROKEN Worker PicksRefused Size Tab "abc": Cmd+Z in Size after the refusal shows "abc", the entry before was "0"
+LAW-U-E ask refusals: 64 cells, 56 broken (reported, not repaired: fieldundo1 round 6)
+CELLS ask refusals: 64 made, 0 red
+[bar-longest] 327 chars, 3 lines at 1320: Length 1 stays 10 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius. Dimension needs one line, two points, a point and a line, a circle or arc, or two lines. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius
+test dimensions::ask_ends::undo::the_asks_refusal_applies_nothing_and_keeps_one_text ... ok
+LAW-U-ASK closing AtOnce PicksStanding Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Untouched AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing AtOnce PicksRefused Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched TakenByClick: ended Deselected; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched TakenByCommand: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched Deselected: ended Deselected; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched Deleted: ended Deleted; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker Tool Untouched Undone: ended Undone; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker Tool Untouched SketchLeft: ended SketchLeft; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Untouched AnotherAsk: ended AnotherAsk; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker Tool Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker Tool Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker Tool Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker Tool Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker Tool Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker ToolStanding Untouched Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Untouched AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker ToolStanding Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker ToolStanding Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker ToolStanding Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker ToolStanding Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "18", Cmd+Z shows "18"; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker PicksStanding Untouched Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Untouched AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(18.0) for Some(18.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker PicksStanding Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK closing Worker PicksStanding Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker PicksStanding Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK closing Worker PicksStanding Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+[bar-longest] 329 chars, 3 lines at 1320: Length 1 stays 10 mm. Length must be finite and positive. Conflicts with Length 1 = 0 mm. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius. Dimension needs one line, two points, a point and a line, a circle or arc, or two lines. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK closing Worker PicksStanding Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Untouched AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Typed AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused Answered: ended Answered; Size read "", Cmd+Z shows ""; Value read "14", Cmd+Z shows "14"; the file Some(14.0) for Some(14.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused Kept: ended Kept; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused TakenByClick: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused TakenBySave: ended TakenBySave; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused TakenByCommand: ended TakenByCommand; Size read "", Cmd+Z shows ""; Value read "10", Cmd+Z shows "10"; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused Deselected: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused Deleted: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused Undone: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file None for None: holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused SketchLeft: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK closing Worker PicksRefused Refused AnotherAsk: ended TakenByClick; Size read "", Cmd+Z shows ""; Value not shown for Length 1; the file Some(10.0) for Some(10.0): holds
+CELLS ask closings: 240 made, 0 red
+test dimensions::ask_ends::undo::law_u_b_every_end_of_the_ask_takes_its_text_and_history_with_it ... ok
+
+failures:
+
+failures:
+    dimensions::ask_ends::undo::law_u_e_the_asks_refused_text_keeps_its_visit
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 1651 filtered out; finished in 21.59s
+
+error: test failed, to rerun pass `-p solid --bin solid`

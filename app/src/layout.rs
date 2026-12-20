@@ -451,7 +451,7 @@ script_mod! {
                                     body_mass := Label{width: Fill height: 20 draw_text.color: #x6b7280}
                                     mass_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                        mass_note := PropertyNote{visible: false}
+                                        mass_note := PropertyNote{visible: false padding: Inset{top: 3 bottom: 3}}
                                     }
                                     View{width: Fill height: Fill flow: Right spacing: 4
                                         View{width: Fill height: Fill

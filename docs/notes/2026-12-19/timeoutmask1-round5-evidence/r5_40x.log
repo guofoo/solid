@@ -1,0 +1,403 @@
+START Sat Dec 19 23:04:04 PST 2026 23:04  up 15 days,  8:22, 4 users, load averages: 8.98 12.85 16.53
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.10s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.11s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.12s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.11s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.15s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.12s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.13s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.12s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.11s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.11s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.14s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.12s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.17s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.16s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.19s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.21s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.26s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.22s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.26s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.21s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.22s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.22s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.22s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.26s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.24s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.24s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.20s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.23s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.29s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.27s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.24s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.25s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.24s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test mesh_engine::tests::late_truth_runs_a_single_exact_pass_by_kernel_counts ... ok
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... ok
+test mesh_engine::tests::build_named_retires_timed_out_worker_without_exact_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 1.25s
+
+SUMMARY_R5_40X pass=40/40 fail=0 cases=120/120
+END Sat Dec 19 23:04:58 PST 2026 23:04  up 15 days,  8:23, 4 users, load averages: 11.32 12.85 16.31

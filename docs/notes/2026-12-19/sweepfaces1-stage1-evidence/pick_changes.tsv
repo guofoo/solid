@@ -1,0 +1,661 @@
+option	case	where	op	kind	unique	pick	before	after	status	base_state	state	why	bytes_equal	base_raw	raw	different_raw
+section	closed_R5_in_wall_chamfer	mitre	fillet	edge	True	3	Some(3)/Some(0.2717792779792733)	Some(1)/Some(33.370707718616245)	extent changed	failed	built		true		128.5388700531693	False
+section	closed_R5_in_wall_chamfer	mitre	chamfer	edge	False	3	Some(3)/Some(0.2717792779792733)	Some(1)/Some(33.370707718616245)	extent changed	failed	built		true		128.53696478079175	False
+section	closed_R5_in_wall_chamfer	mitre	hole	face	True	4	Some(4)/Some(0.0008938086692541424)	Some(1)/Some(80.08969852467897)	extent changed	built	built		true	128.53777844092772	128.53884887407045	True
+section	closed_R5_in_wall_chamfer	mitre	sketch_cut	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(1)/Some(80.08969852467897)	extent changed	built	built		true	128.53777844092772	128.5388507539363	True
+section	closed_R5_in_wall_chamfer	mitre	shell	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(1)/Some(80.08969852467897)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+section	closed_R5_in_wall_chamfer	station	fillet	edge	True	10	Some(10)/Some(0.3939466953239058)	Some(1)/Some(33.370707718616245)	extent changed	built	built		true	128.53779774016144	128.5388700531693	True
+section	closed_R5_in_wall_chamfer	station	chamfer	edge	False	10	Some(10)/Some(0.3939466953239058)	Some(1)/Some(33.370707718616245)	extent changed	built	built		true	128.5377823936665	128.53696478079175	True
+section	closed_R5_in_wall_chamfer	station	hole	face	True	8	Some(8)/Some(5.3206486534760036e-5)	Some(1)/Some(80.08969852467897)	extent changed	built	built		true	128.5377831175182	128.53885322332607	True
+section	closed_R5_in_wall_chamfer	station	sketch_cut	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(1)/Some(80.08969852467897)	extent changed	built	built		true	128.5377831175182	128.53885543052672	True
+section	closed_R5_in_wall_chamfer	station	shell	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(1)/Some(80.08969852467897)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+section	closed_R5_in_wall_chamfer	seam	fillet	edge	True	2	Some(2)/Some(0.16210837058857147)	Some(1)/Some(33.370707718616245)	extent changed	built	built		true	128.53779774016144	128.5388700531693	True
+section	closed_R5_in_wall_chamfer	seam	chamfer	edge	False	2	Some(2)/Some(0.16210837058857147)	Some(1)/Some(33.370707718616245)	extent changed	built	built		true	128.5377902849305	128.53696478079175	True
+section	closed_R5_in_wall_chamfer	seam	hole	face	True	39	Some(39)/Some(0.0008938086692545209)	Some(1)/Some(80.08969852467897)	extent changed	built	built		true	128.53777894497043	128.53884924254365	True
+section	closed_R5_in_wall_chamfer	seam	sketch_cut	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(1)/Some(80.08969852467897)	extent changed	built	built		true	128.53777894497043	128.53885125797905	True
+section	closed_R5_in_wall_chamfer	seam	shell	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(1)/Some(80.08969852467897)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+section	closed_R5_in_wall_chamfer	whole	fillet	edge	True	6	Some(6)/Some(32.74071215642122)	Some(0)/Some(32.742553220383456)	extent changed	built	built		true	128.5377977401619	128.53887005317	True
+section	closed_R5_in_wall_chamfer	whole	chamfer	edge	False	6	Some(6)/Some(32.74071215642122)	Some(0)/Some(32.742553220383456)	extent changed	built	built		true	128.53664149952778	128.5375612227041	True
+section	closed_R5_in_wall_chamfer	whole	hole	face	True	3	Some(3)/Some(4.675464321234567)	Some(0)/Some(4.672805199371125)	extent changed	built	built		true	128.53776950170075	128.53884181470934	True
+section	closed_R5_in_wall_chamfer	whole	sketch_cut	face	False	3	Some(3)/Some(4.675464321234567)	Some(0)/Some(4.672805199371125)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_chamfer	whole	shell	face	False	3	Some(3)/Some(4.675464321234567)	Some(0)/Some(4.672805199371125)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_chamfer	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(2)/Some(33.370707718616245)	renumbered	built	built		true	128.53779774016286	128.5388700531702	True
+section	closed_R5_in_wall_chamfer	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(2)/Some(33.370707718616245)	renumbered	built	built		true	128.53588590053033	128.53695821353529	True
+section	closed_R5_in_wall_chamfer	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(2)/Some(51.48181083201002)	renumbered	built	built		true	128.5377695017008	128.53884181470931	True
+section	closed_R5_in_wall_chamfer	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(2)/Some(51.48181083201002)	renumbered	built	built		true	128.5377695017008	128.53884181470931	True
+section	closed_R5_in_wall_chamfer	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(2)/Some(51.48181083201002)	renumbered	built	built		true	4.681435538591331	4.682394292051804	True
+section	closed_R5_in_wall_fillet	mitre	fillet	edge	True	2	Some(2)/Some(0.4175541386135739)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+section	closed_R5_in_wall_fillet	mitre	chamfer	edge	False	2	Some(2)/Some(0.4175541386135739)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+section	closed_R5_in_wall_fillet	mitre	hole	face	True	4	Some(4)/Some(0.002109781436463105)	Some(0)/Some(85.29167267630676)	extent changed	built	built		true	128.68766491183723	128.63292451014507	True
+section	closed_R5_in_wall_fillet	mitre	sketch_cut	face	False	4	Some(4)/Some(0.002109781436463105)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	mitre	shell	face	False	4	Some(4)/Some(0.002109781436463105)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	station	fillet	edge	True	12	Some(12)/Some(0.23183832473534205)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+section	closed_R5_in_wall_fillet	station	chamfer	edge	False	12	Some(12)/Some(0.23183832473534205)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+section	closed_R5_in_wall_fillet	station	hole	face	True	8	Some(8)/Some(0.0005855668481647477)	Some(0)/Some(85.29167267630676)	extent changed	built	built		true	128.68766847008592	128.6329259356282	True
+section	closed_R5_in_wall_fillet	station	sketch_cut	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	station	shell	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	seam	fillet	edge	True	110	Some(110)/Some(0.41755413861356616)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+section	closed_R5_in_wall_fillet	seam	chamfer	edge	False	110	Some(110)/Some(0.41755413861356616)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+section	closed_R5_in_wall_fillet	seam	hole	face	True	39	Some(39)/Some(0.0021097814364630595)	Some(0)/Some(85.29167267630676)	extent changed	built	built		true	128.68766513287878	128.63292460538716	True
+section	closed_R5_in_wall_fillet	seam	sketch_cut	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	seam	shell	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	whole	fillet	edge	True	7	Some(7)/Some(33.157359283872054)	None/None	lost	built	failed	The edge is no longer at the stored point. Pick it again.	true	128.6876863206057		False
+section	closed_R5_in_wall_fillet	whole	chamfer	edge	False	7	Some(7)/Some(33.157359283872054)	None/None	lost	built	failed	The edge is no longer at the stored point. Pick it again.	true	128.6867166869198		False
+section	closed_R5_in_wall_fillet	whole	hole	face	True	3	Some(3)/Some(1.5263719824392268)	Some(0)/Some(85.29167267630676)	extent changed	built	built		true	128.68765818561812	128.63292037859915	True
+section	closed_R5_in_wall_fillet	whole	sketch_cut	face	False	3	Some(3)/Some(1.5263719824392268)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	whole	shell	face	False	3	Some(3)/Some(1.5263719824392268)	Some(0)/Some(85.29167267630676)	extent changed	na	na	needs a planar pick	-			False
+section	closed_R5_in_wall_fillet	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.6876863206049	128.63294841410513	True
+section	closed_R5_in_wall_fillet	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.68577448097167	128.63103657447022	True
+section	closed_R5_in_wall_fillet	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(1)/Some(51.48181083201002)	renumbered	built	built		true	128.68765808214474	128.632920175643	True
+section	closed_R5_in_wall_fillet	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(1)/Some(51.48181083201002)	renumbered	built	built		true	128.68765808214474	128.632920175643	True
+section	closed_R5_in_wall_fillet	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(1)/Some(51.48181083201002)	renumbered	built	built		true	4.713614566408717	4.684993966489718	True
+section	90_R5_round_shell1	lip	fillet	edge	True	3	Some(3)/Some(0.10198097635791965)	Some(3)/Some(0.10198097635791965)	same	built	built		true	7.10372911410116	7.10372911410116	False
+section	90_R5_round_shell1	lip	chamfer	edge	False	3	Some(3)/Some(0.10198097635791965)	Some(3)/Some(0.10198097635791965)	same	built	built		true	7.103721813878891	7.103721813878891	False
+section	90_R5_round_shell1	lip	hole	face	True	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	7.103715144769139	7.103715144769139	False
+section	90_R5_round_shell1	lip	sketch_cut	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	7.103715144769139	7.103715144769139	False
+section	90_R5_round_shell1	lip	shell	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	6.021491289757587	6.021491289757587	False
+section	90_R5_round_shell1	neck	fillet	edge	True	5	Some(5)/Some(3.6437616454905077)	Some(5)/Some(3.6437616454905077)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+section	90_R5_round_shell1	neck	chamfer	edge	False	5	Some(5)/Some(3.6437616454905077)	Some(5)/Some(3.6437616454905077)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+section	90_R5_round_shell1	neck	hole	face	True	5	Some(5)/Some(0.012806988925969204)	Some(5)/Some(0.012806988925969204)	same	built	built		true	7.103710545232929	7.103710545232929	False
+section	90_R5_round_shell1	neck	sketch_cut	face	False	5	Some(5)/Some(0.012806988925969204)	Some(5)/Some(0.012806988925969204)	same	built	built		true	7.103710545232929	7.103710545232929	False
+section	90_R5_round_shell1	neck	shell	face	False	5	Some(5)/Some(0.012806988925969204)	Some(5)/Some(0.012806988925969204)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -0.312 mm and the outermost is at 0.000 mm along its normal.	true			False
+section	90_R5_round_shell1	wall	fillet	edge	True	6	Some(6)/Some(3.656201692251196)	Some(6)/Some(3.656201692251196)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+section	90_R5_round_shell1	wall	chamfer	edge	False	6	Some(6)/Some(3.656201692251196)	Some(6)/Some(3.656201692251196)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+section	90_R5_round_shell1	wall	hole	face	True	19	Some(19)/Some(0.03747071378052937)	Some(19)/Some(0.03747071378052937)	same	built	built		true	7.103700875640507	7.103700875640507	False
+section	90_R5_round_shell1	wall	sketch_cut	face	False	19	Some(19)/Some(0.03747071378052937)	Some(19)/Some(0.03747071378052937)	same	built	built		true	7.103700875640507	7.103700875640507	False
+section	90_R5_round_shell1	wall	shell	face	False	19	Some(19)/Some(0.03747071378052937)	Some(19)/Some(0.03747071378052937)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.452 mm and the outermost is at 1.235 mm along its normal.	true			False
+section	90_R5_round_shell1	whole	fillet	edge	True	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103729114101214	7.103729114101214	False
+section	90_R5_round_shell1	whole	chamfer	edge	False	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103337959127764	7.103337959127764	False
+section	90_R5_round_shell1	whole	hole	face	True	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(56.32061073240161)	same	built	built		true	7.103700875640512	7.103700875640512	False
+section	90_R5_round_shell1	whole	sketch_cut	face	False	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(56.32061073240161)	same	na	na	needs a planar pick	-			False
+section	90_R5_round_shell1	whole	shell	face	False	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(56.32061073240161)	same	na	na	needs a planar pick	-			False
+section	90_R5_round_shell1	end	fillet	edge	True	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103729114100972	7.103729114100972	False
+section	90_R5_round_shell1	end	chamfer	edge	False	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103337959127519	7.103337959127519	False
+section	90_R5_round_shell1	end	hole	face	True	24	Some(24)/Some(4.902510529555773)	Some(24)/Some(4.902510529555773)	same	built	built		true	7.103700875640322	7.103700875640322	False
+section	90_R5_round_shell1	end	sketch_cut	face	False	24	Some(24)/Some(4.902510529555773)	Some(24)/Some(4.902510529555773)	same	built	built		true	7.103700875640327	7.103700875640327	False
+section	90_R5_round_shell1	end	shell	face	False	24	Some(24)/Some(4.902510529555773)	Some(24)/Some(4.902510529555773)	same	built	built		true	5.516500819763064	5.516500819763064	False
+section	90_R5_square_shell1	strip	fillet	edge	True	11	Some(11)/Some(0.09328547677895269)	Some(11)/Some(0.09328547677895269)	same	built	built		true	9.067443947601339	9.067443947601339	False
+section	90_R5_square_shell1	strip	chamfer	edge	False	11	Some(11)/Some(0.09328547677895269)	Some(11)/Some(0.09328547677895269)	same	built	built		true	9.067441293594243	9.067441293594243	False
+section	90_R5_square_shell1	strip	hole	face	True	7	Some(7)/Some(0.026764428840434056)	Some(7)/Some(0.026764428840434056)	same	built	built		true	9.06741771940744	9.06741771940744	False
+section	90_R5_square_shell1	strip	sketch_cut	face	False	7	Some(7)/Some(0.026764428840434056)	Some(7)/Some(0.026764428840434056)	same	built	built		true	9.06741771940744	9.06741771940744	False
+section	90_R5_square_shell1	strip	shell	face	False	7	Some(7)/Some(0.026764428840434056)	Some(7)/Some(0.026764428840434056)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 5.000 mm along its normal.	true			False
+section	90_R5_square_shell1	wall	fillet	edge	True	12	Some(12)/Some(2.1416870815059466)	Some(12)/Some(2.1416870815059466)	same	built	built		true	9.067445957868083	9.067445957868083	False
+section	90_R5_square_shell1	wall	chamfer	edge	False	12	Some(12)/Some(2.1416870815059466)	Some(12)/Some(2.1416870815059466)	same	built	built		true	9.06733049658036	9.06733049658036	False
+section	90_R5_square_shell1	wall	hole	face	True	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(0.9411440720702783)	same	built	built		true	9.06741771940744	9.06741771940744	False
+section	90_R5_square_shell1	wall	sketch_cut	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(0.9411440720702783)	same	built	built		true	9.06741771940744	9.06741771940744	False
+section	90_R5_square_shell1	wall	shell	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(0.9411440720702783)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.158 mm and the outermost is at 4.608 mm along its normal.	true			False
+section	90_R5_square_shell1	whole	fillet	edge	True	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.067445957866331	9.067445957866331	False
+section	90_R5_square_shell1	whole	chamfer	edge	False	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.066955899476827	9.066955899476827	False
+section	90_R5_square_shell1	whole	hole	face	True	179	Some(179)/Some(19.614194706165502)	Some(179)/Some(19.614194706165502)	same	built	built		true	9.06741771940718	9.06741771940718	False
+section	90_R5_square_shell1	whole	sketch_cut	face	False	179	Some(179)/Some(19.614194706165502)	Some(179)/Some(19.614194706165502)	same	built	built		true	9.067417719407175	9.067417719407175	False
+section	90_R5_square_shell1	whole	shell	face	False	179	Some(179)/Some(19.614194706165502)	Some(179)/Some(19.614194706165502)	same	built	built		true	8.637252428698554	8.637252428698554	False
+section	LAL_R5_square_shell1	join	fillet	edge	True	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649515552413	19.833649515552413	False
+section	LAL_R5_square_shell1	join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649482636275	19.833649482636275	False
+section	LAL_R5_square_shell1	join	hole	face	True	145	Some(145)/Some(10.196081347338032)	Some(145)/Some(10.196081347338032)	same	built	built		true	19.833621302023925	19.833621302023925	False
+section	LAL_R5_square_shell1	join	sketch_cut	face	False	145	Some(145)/Some(10.196081347338032)	Some(145)/Some(10.196081347338032)	same	built	built		true	19.833621302023925	19.833621302023925	False
+section	LAL_R5_square_shell1	join	shell	face	False	145	Some(145)/Some(10.196081347338032)	Some(145)/Some(10.196081347338032)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 1.250 mm along its normal.	true			False
+section	LAL_R5_square_shell1	whole	fillet	edge	True	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.2695117839712253)	same	built	built		true	19.833600633364	19.833600633364	False
+section	LAL_R5_square_shell1	whole	chamfer	edge	False	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.2695117839712253)	same	built	built		true	19.833536064895412	19.833536064895412	False
+section	LAL_R5_square_shell1	whole	hole	face	True	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(11.456081784726706)	same	built	built		true	19.833621302023953	19.833621302023953	False
+section	LAL_R5_square_shell1	whole	sketch_cut	face	False	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(11.456081784726706)	same	built	built		true	19.833621302023953	19.833621302023953	False
+section	LAL_R5_square_shell1	whole	shell	face	False	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(11.456081784726706)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 10.000 mm along its normal.	true			False
+section	90_R30_in_rim_chamfer	strip	fillet	edge	True	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.870369525484	6943.870369525484	False
+section	90_R30_in_rim_chamfer	strip	chamfer	edge	False	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.869996503319	6943.869996503319	False
+section	90_R30_in_rim_chamfer	strip	hole	face	True	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.870368272358	6943.870368272358	False
+section	90_R30_in_rim_chamfer	strip	sketch_cut	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.8703682737205	6943.8703682737205	False
+section	90_R30_in_rim_chamfer	strip	shell	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	61.88864618745462	61.88864618745462	False
+section	90_R30_in_rim_chamfer	corner	fillet	edge	True	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.87036115802	6943.87036115802	False
+section	90_R30_in_rim_chamfer	corner	chamfer	edge	False	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.869863914558	6943.869863914558	False
+section	90_R30_in_rim_chamfer	corner	hole	face	True	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.87036827343	6943.87036827343	False
+section	90_R30_in_rim_chamfer	corner	sketch_cut	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.870368273719	6943.870368273719	False
+section	90_R30_in_rim_chamfer	corner	shell	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	62.091074777750435	62.091074777750435	False
+section	90_R30_in_rim_chamfer	whole	fillet	edge	True	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.870394266706	6943.870394266706	False
+section	90_R30_in_rim_chamfer	whole	chamfer	edge	False	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.8679218914995	6943.8679218914995	False
+section	90_R30_in_rim_chamfer	whole	hole	face	True	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+section	90_R30_in_rim_chamfer	whole	sketch_cut	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+section	90_R30_in_rim_chamfer	whole	shell	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	50.70839382847513	50.70839382847513	False
+section	line_R5_round_cut	split	fillet	edge	True	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.977500841933484	47.977500841933484	False
+section	line_R5_round_cut	split	chamfer	edge	False	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.97727428699605	47.97727428699605	False
+section	line_R5_round_cut	split	hole	face	True	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+section	line_R5_round_cut	split	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+section	line_R5_round_cut	split	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+section	line_R5_round_cut	whole	fillet	edge	True	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.977500841933484	47.977500841933484	False
+section	line_R5_round_cut	whole	chamfer	edge	False	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.97727428699604	47.97727428699604	False
+section	line_R5_round_cut	whole	hole	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+section	line_R5_round_cut	whole	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+section	line_R5_round_cut	whole	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+section	30_R30_rect_rim_chamfer	fragment	fillet	edge	True	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+section	30_R30_rect_rim_chamfer	fragment	chamfer	edge	False	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+section	30_R30_rect_rim_chamfer	fragment	hole	face	True	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.3742902146573	2640.3742902146573	False
+section	30_R30_rect_rim_chamfer	fragment	sketch_cut	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.374290217319	2640.374290217319	False
+section	30_R30_rect_rim_chamfer	fragment	shell	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	28.151158840534908	28.151158840534908	False
+section	30_R30_rect_rim_chamfer	overlap	fillet	edge	True	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+section	30_R30_rect_rim_chamfer	overlap	chamfer	edge	False	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+section	30_R30_rect_rim_chamfer	overlap	hole	face	True	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742902168938	2640.3742902168938	False
+section	30_R30_rect_rim_chamfer	overlap	sketch_cut	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374290217319	2640.374290217319	False
+section	30_R30_rect_rim_chamfer	overlap	shell	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.15115882918168	28.15115882918168	False
+section	30_R30_rect_rim_chamfer	whole	fillet	edge	True	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+section	30_R30_rect_rim_chamfer	whole	chamfer	edge	False	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+section	30_R30_rect_rim_chamfer	whole	hole	face	True	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742879718475	2640.3742879718475	False
+section	30_R30_rect_rim_chamfer	whole	sketch_cut	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374287971849	2640.374287971849	False
+section	30_R30_rect_rim_chamfer	whole	shell	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.151158831064276	28.151158831064276	False
+section	90_R5_round_shell1	lip_plane	fillet	edge	True	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(6.656913467297616)	same	built	built		true	7.103729114101227	7.103729114101227	False
+section	90_R5_round_shell1	lip_plane	chamfer	edge	False	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(6.656913467297616)	same	built	built		true	7.103399291737829	7.103399291737829	False
+section	90_R5_round_shell1	lip_plane	hole	face	True	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	7.103700875640516	7.103700875640516	False
+section	90_R5_round_shell1	lip_plane	sketch_cut	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	7.103700875640516	7.103700875640516	False
+section	90_R5_round_shell1	lip_plane	shell	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	6.021491289757588	6.021491289757588	False
+section	LAL_R5_square_shell1	arc_join	fillet	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649515552413	19.833649515552413	False
+section	LAL_R5_square_shell1	arc_join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649482636275	19.833649482636275	False
+section	LAL_R5_square_shell1	arc_join	hole	face	True	171	Some(171)/Some(0.006940228748854775)	Some(171)/Some(0.006940228748854775)	same	built	built		true	19.833621302023925	19.833621302023925	False
+section	LAL_R5_square_shell1	arc_join	sketch_cut	face	False	171	Some(171)/Some(0.006940228748854775)	Some(171)/Some(0.006940228748854775)	same	na	na	needs a planar pick	-			False
+section	LAL_R5_square_shell1	arc_join	shell	face	False	171	Some(171)/Some(0.006940228748854775)	Some(171)/Some(0.006940228748854775)	same	na	na	needs a planar pick	-			False
+section	LAL_R5_square_shell1	outer	fillet	edge	True	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.833649540512134	19.833649540512134	False
+section	LAL_R5_square_shell1	outer	chamfer	edge	False	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.83265948100103	19.83265948100103	False
+section	LAL_R5_square_shell1	outer	hole	face	True	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	built	built		true	19.833621302024437	19.833621302024437	False
+section	LAL_R5_square_shell1	outer	sketch_cut	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+section	LAL_R5_square_shell1	outer	shell	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+section	S_R5_in_shell1	reverse	fillet	edge	True	21	Some(21)/Some(0.5809244120548296)	Some(21)/Some(0.5809244120548296)	same	built	built		true	15.145694228121718	15.145694228121718	False
+section	S_R5_in_shell1	reverse	chamfer	edge	False	21	Some(21)/Some(0.5809244120548296)	Some(21)/Some(0.5809244120548296)	same	built	built		true	15.146456385828657	15.146456385828657	False
+section	S_R5_in_shell1	reverse	hole	face	True	148	Some(148)/Some(0.8558737504503854)	Some(148)/Some(0.8558737504503854)	same	built	built		true	15.14566598966106	15.14566598966106	False
+section	S_R5_in_shell1	reverse	sketch_cut	face	False	148	Some(148)/Some(0.8558737504503854)	Some(148)/Some(0.8558737504503854)	same	built	built		true	15.14566598966106	15.14566598966106	False
+section	S_R5_in_shell1	reverse	shell	face	False	148	Some(148)/Some(0.8558737504503854)	Some(148)/Some(0.8558737504503854)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 3.550 mm and the outermost is at 10.000 mm along its normal.	true			False
+section	S_R5_in_shell1	outer	fillet	edge	True	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.145694228109619	15.145694228109619	False
+section	S_R5_in_shell1	outer	chamfer	edge	False	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.144909715627156	15.144909715627156	False
+section	S_R5_in_shell1	outer	hole	face	True	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	built	built		true	15.145665989660628	15.145665989660628	False
+section	S_R5_in_shell1	outer	sketch_cut	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+section	S_R5_in_shell1	outer	shell	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_chamfer	mitre	fillet	edge	True	3	Some(3)/Some(0.2717792779792733)	Some(3)/Some(0.2717792779792733)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+offset	closed_R5_in_wall_chamfer	mitre	chamfer	edge	False	3	Some(3)/Some(0.2717792779792733)	Some(3)/Some(0.2717792779792733)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+offset	closed_R5_in_wall_chamfer	mitre	hole	face	True	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	built	built		true	128.53777844092772	128.53777844092772	False
+offset	closed_R5_in_wall_chamfer	mitre	sketch_cut	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	built	built		true	128.53777844092772	128.53777844092772	False
+offset	closed_R5_in_wall_chamfer	mitre	shell	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+offset	closed_R5_in_wall_chamfer	station	fillet	edge	True	10	Some(10)/Some(0.3939466953239058)	Some(10)/Some(0.3939466953239058)	same	built	built		true	128.53779774016144	128.53779774016144	False
+offset	closed_R5_in_wall_chamfer	station	chamfer	edge	False	10	Some(10)/Some(0.3939466953239058)	Some(10)/Some(0.3939466953239058)	same	built	built		true	128.5377823936665	128.5377823936665	False
+offset	closed_R5_in_wall_chamfer	station	hole	face	True	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	built	built		true	128.5377831175182	128.5377831175182	False
+offset	closed_R5_in_wall_chamfer	station	sketch_cut	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	built	built		true	128.5377831175182	128.5377831175182	False
+offset	closed_R5_in_wall_chamfer	station	shell	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+offset	closed_R5_in_wall_chamfer	seam	fillet	edge	True	2	Some(2)/Some(0.16210837058857147)	Some(2)/Some(0.16210837058857147)	same	built	built		true	128.53779774016144	128.53779774016144	False
+offset	closed_R5_in_wall_chamfer	seam	chamfer	edge	False	2	Some(2)/Some(0.16210837058857147)	Some(2)/Some(0.16210837058857147)	same	built	built		true	128.5377902849305	128.5377902849305	False
+offset	closed_R5_in_wall_chamfer	seam	hole	face	True	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	built	built		true	128.53777894497043	128.53777894497043	False
+offset	closed_R5_in_wall_chamfer	seam	sketch_cut	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	built	built		true	128.53777894497043	128.53777894497043	False
+offset	closed_R5_in_wall_chamfer	seam	shell	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+offset	closed_R5_in_wall_chamfer	whole	fillet	edge	True	6	Some(6)/Some(32.74071215642122)	Some(6)/Some(32.74071215642122)	same	built	built		true	128.5377977401619	128.5377977401619	False
+offset	closed_R5_in_wall_chamfer	whole	chamfer	edge	False	6	Some(6)/Some(32.74071215642122)	Some(6)/Some(32.74071215642122)	same	built	built		true	128.53664149952778	128.53664149952778	False
+offset	closed_R5_in_wall_chamfer	whole	hole	face	True	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	built	built		true	128.53776950170075	128.53776950170075	False
+offset	closed_R5_in_wall_chamfer	whole	sketch_cut	face	False	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_chamfer	whole	shell	face	False	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_chamfer	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.53779774016286	128.53779774016286	False
+offset	closed_R5_in_wall_chamfer	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.53588590053033	128.53588590053033	False
+offset	closed_R5_in_wall_chamfer	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.5377695017008	128.5377695017008	False
+offset	closed_R5_in_wall_chamfer	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.5377695017008	128.5377695017008	False
+offset	closed_R5_in_wall_chamfer	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	4.681435538591331	4.681435538591331	False
+offset	closed_R5_in_wall_fillet	mitre	fillet	edge	True	2	Some(2)/Some(0.4175541386135739)	Some(2)/Some(0.4175541386135739)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+offset	closed_R5_in_wall_fillet	mitre	chamfer	edge	False	2	Some(2)/Some(0.4175541386135739)	Some(2)/Some(0.4175541386135739)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+offset	closed_R5_in_wall_fillet	mitre	hole	face	True	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	built	built		true	128.68766491183723	128.68766491183723	False
+offset	closed_R5_in_wall_fillet	mitre	sketch_cut	face	False	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	mitre	shell	face	False	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	station	fillet	edge	True	12	Some(12)/Some(0.23183832473534205)	Some(12)/Some(0.23183832473534205)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+offset	closed_R5_in_wall_fillet	station	chamfer	edge	False	12	Some(12)/Some(0.23183832473534205)	Some(12)/Some(0.23183832473534205)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+offset	closed_R5_in_wall_fillet	station	hole	face	True	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	built	built		true	128.68766847008592	128.68766847008592	False
+offset	closed_R5_in_wall_fillet	station	sketch_cut	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	station	shell	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	seam	fillet	edge	True	110	Some(110)/Some(0.41755413861356616)	Some(110)/Some(0.41755413861356616)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+offset	closed_R5_in_wall_fillet	seam	chamfer	edge	False	110	Some(110)/Some(0.41755413861356616)	Some(110)/Some(0.41755413861356616)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+offset	closed_R5_in_wall_fillet	seam	hole	face	True	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	built	built		true	128.68766513287878	128.68766513287878	False
+offset	closed_R5_in_wall_fillet	seam	sketch_cut	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	seam	shell	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	whole	fillet	edge	True	7	Some(7)/Some(33.157359283872054)	Some(7)/Some(33.157359283872054)	same	built	built		true	128.6876863206057	128.6876863206057	False
+offset	closed_R5_in_wall_fillet	whole	chamfer	edge	False	7	Some(7)/Some(33.157359283872054)	Some(7)/Some(33.157359283872054)	same	built	built		true	128.6867166869198	128.6867166869198	False
+offset	closed_R5_in_wall_fillet	whole	hole	face	True	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	built	built		true	128.68765818561812	128.68765818561812	False
+offset	closed_R5_in_wall_fillet	whole	sketch_cut	face	False	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	whole	shell	face	False	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	na	na	needs a planar pick	-			False
+offset	closed_R5_in_wall_fillet	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.6876863206049	128.6876863206049	False
+offset	closed_R5_in_wall_fillet	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.68577448097167	128.68577448097167	False
+offset	closed_R5_in_wall_fillet	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.68765808214474	128.68765808214474	False
+offset	closed_R5_in_wall_fillet	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.68765808214474	128.68765808214474	False
+offset	closed_R5_in_wall_fillet	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	4.713614566408717	4.713614566408717	False
+offset	90_R5_round_shell1	lip	fillet	edge	True	3	Some(3)/Some(0.10198097635791965)	Some(2)/Some(7.144855650442034)	extent changed	built	built		true	7.10372911410116	7.068602827239023	True
+offset	90_R5_round_shell1	lip	chamfer	edge	False	3	Some(3)/Some(0.10198097635791965)	Some(2)/Some(7.144855650442034)	extent changed	built	built		true	7.103721813878891	7.068244878603565	True
+offset	90_R5_round_shell1	lip	hole	face	True	2	Some(2)/Some(3.387687608726954e-11)	Some(1)/Some(0.8427415600306374)	extent changed	built	built		true	7.103715144769139	7.068503170638579	True
+offset	90_R5_round_shell1	lip	sketch_cut	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(1)/Some(0.8427415600306374)	extent changed	built	built		true	7.103715144769139	7.068589127224736	True
+offset	90_R5_round_shell1	lip	shell	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(1)/Some(0.8427415600306374)	extent changed	built	failed	There is no flat outer face at the picked point. Pick a flat outer face to open.	true	6.021491289757587		False
+offset	90_R5_round_shell1	neck	fillet	edge	True	5	Some(5)/Some(3.6437616454905077)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+offset	90_R5_round_shell1	neck	chamfer	edge	False	5	Some(5)/Some(3.6437616454905077)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+offset	90_R5_round_shell1	neck	hole	face	True	5	Some(5)/Some(0.012806988925969204)	Some(2)/Some(55.27635930908615)	extent changed	built	built		true	7.103710545232929	7.068531509232642	True
+offset	90_R5_round_shell1	neck	sketch_cut	face	False	5	Some(5)/Some(0.012806988925969204)	Some(2)/Some(55.27635930908615)	extent changed	built	built		true	7.103710545232929	7.068584603553674	True
+offset	90_R5_round_shell1	neck	shell	face	False	5	Some(5)/Some(0.012806988925969204)	Some(2)/Some(55.27635930908615)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -0.312 mm and the outermost is at 0.000 mm along its normal.	true			False
+offset	90_R5_round_shell1	wall	fillet	edge	True	6	Some(6)/Some(3.656201692251196)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+offset	90_R5_round_shell1	wall	chamfer	edge	False	6	Some(6)/Some(3.656201692251196)	None/None	lost	failed	failed	The edge is no longer at the stored point. Pick it again.	true			False
+offset	90_R5_round_shell1	wall	hole	face	True	19	Some(19)/Some(0.03747071378052937)	Some(2)/Some(55.27635930908615)	extent changed	built	built		true	7.103700875640507	7.068574588778358	True
+offset	90_R5_round_shell1	wall	sketch_cut	face	False	19	Some(19)/Some(0.03747071378052937)	Some(2)/Some(55.27635930908615)	extent changed	built	built		true	7.103700875640507	7.06857466791183	True
+offset	90_R5_round_shell1	wall	shell	face	False	19	Some(19)/Some(0.03747071378052937)	Some(2)/Some(55.27635930908615)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.452 mm and the outermost is at 1.235 mm along its normal.	true			False
+offset	90_R5_round_shell1	whole	fillet	edge	True	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103729114101214	7.068602827238987	True
+offset	90_R5_round_shell1	whole	chamfer	edge	False	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103337959127764	7.068211672265535	True
+offset	90_R5_round_shell1	whole	hole	face	True	3	Some(3)/Some(56.32061073240161)	Some(2)/Some(55.27635930908615)	extent changed	built	built		true	7.103700875640512	7.068574532857331	True
+offset	90_R5_round_shell1	whole	sketch_cut	face	False	3	Some(3)/Some(56.32061073240161)	Some(2)/Some(55.27635930908615)	extent changed	na	na	needs a planar pick	-			False
+offset	90_R5_round_shell1	whole	shell	face	False	3	Some(3)/Some(56.32061073240161)	Some(2)/Some(55.27635930908615)	extent changed	na	na	needs a planar pick	-			False
+offset	90_R5_round_shell1	end	fillet	edge	True	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103729114100972	7.068602827238888	True
+offset	90_R5_round_shell1	end	chamfer	edge	False	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103337959127519	7.068211672265446	True
+offset	90_R5_round_shell1	end	hole	face	True	24	Some(24)/Some(4.902510529555773)	Some(4)/Some(4.902510529555773)	renumbered	built	built		true	7.103700875640322	7.068574588778343	True
+offset	90_R5_round_shell1	end	sketch_cut	face	False	24	Some(24)/Some(4.902510529555773)	Some(4)/Some(4.902510529555773)	renumbered	built	built		true	7.103700875640327	7.068574588778348	True
+offset	90_R5_round_shell1	end	shell	face	False	24	Some(24)/Some(4.902510529555773)	Some(4)/Some(4.902510529555773)	renumbered	built	built		true	5.516500819763064	5.721247176106267	True
+offset	90_R5_square_shell1	strip	fillet	edge	True	11	Some(11)/Some(0.09328547677895269)	Some(12)/Some(2.275)	extent changed	built	built		true	9.067443947601339	9.011408962085087	True
+offset	90_R5_square_shell1	strip	chamfer	edge	False	11	Some(11)/Some(0.09328547677895269)	Some(12)/Some(2.275)	extent changed	built	built		true	9.067441293594243	9.011344237474686	True
+offset	90_R5_square_shell1	strip	hole	face	True	7	Some(7)/Some(0.026764428840434056)	Some(3)/Some(21.672304121985178)	extent changed	built	built		true	9.06741771940744	9.01142974901403	True
+offset	90_R5_square_shell1	strip	sketch_cut	face	False	7	Some(7)/Some(0.026764428840434056)	Some(3)/Some(21.672304121985178)	extent changed	built	built		true	9.06741771940744	9.011429749014034	True
+offset	90_R5_square_shell1	strip	shell	face	False	7	Some(7)/Some(0.026764428840434056)	Some(3)/Some(21.672304121985178)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 5.000 mm along its normal.	true			False
+offset	90_R5_square_shell1	wall	fillet	edge	True	12	Some(12)/Some(2.1416870815059466)	Some(11)/Some(2.275)	extent changed	built	built		true	9.067445957868083	9.011408962085087	True
+offset	90_R5_square_shell1	wall	chamfer	edge	False	12	Some(12)/Some(2.1416870815059466)	Some(11)/Some(2.275)	extent changed	built	built		true	9.06733049658036	9.011344237474686	True
+offset	90_R5_square_shell1	wall	hole	face	True	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(21.672304121985178)	extent changed	built	built		true	9.06741771940744	9.01142974901403	True
+offset	90_R5_square_shell1	wall	sketch_cut	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(21.672304121985178)	extent changed	built	built		true	9.06741771940744	9.01142979154698	True
+offset	90_R5_square_shell1	wall	shell	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(21.672304121985178)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.158 mm and the outermost is at 4.608 mm along its normal.	true			False
+offset	90_R5_square_shell1	whole	fillet	edge	True	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.067445957866331	9.011457987474687	True
+offset	90_R5_square_shell1	whole	chamfer	edge	False	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.066955899476827	9.010967929085215	True
+offset	90_R5_square_shell1	whole	hole	face	True	179	Some(179)/Some(19.614194706165502)	Some(9)/Some(19.614194706165502)	renumbered	built	built		true	9.06741771940718	9.01142974901404	True
+offset	90_R5_square_shell1	whole	sketch_cut	face	False	179	Some(179)/Some(19.614194706165502)	Some(9)/Some(19.614194706165502)	renumbered	built	built		true	9.067417719407175	9.01142974901404	True
+offset	90_R5_square_shell1	whole	shell	face	False	179	Some(179)/Some(19.614194706165502)	Some(9)/Some(19.614194706165502)	renumbered	built	built		true	8.637252428698554	7.81359452680935	True
+offset	LAL_R5_square_shell1	join	fillet	edge	True	12	Some(12)/Some(0.001156966537274281)	Some(11)/Some(2.275)	extent changed	built	built		true	19.833649515552413	19.75515896208526	True
+offset	LAL_R5_square_shell1	join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(11)/Some(2.275)	extent changed	built	built		true	19.833649482636275	19.75509423747485	True
+offset	LAL_R5_square_shell1	join	hole	face	True	145	Some(145)/Some(10.196081347338032)	Some(11)/Some(11.758656891763888)	extent changed	built	built		true	19.833621302023925	19.75517974901423	True
+offset	LAL_R5_square_shell1	join	sketch_cut	face	False	145	Some(145)/Some(10.196081347338032)	Some(11)/Some(11.758656891763888)	extent changed	built	built		true	19.833621302023925	19.75517974901423	True
+offset	LAL_R5_square_shell1	join	shell	face	False	145	Some(145)/Some(10.196081347338032)	Some(11)/Some(11.758656891763888)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 1.250 mm along its normal.	true			False
+offset	LAL_R5_square_shell1	whole	fillet	edge	True	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.275)	extent changed	built	built		true	19.833600633364	19.75515896208526	True
+offset	LAL_R5_square_shell1	whole	chamfer	edge	False	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.275)	extent changed	built	built		true	19.833536064895412	19.75509423747485	True
+offset	LAL_R5_square_shell1	whole	hole	face	True	5	Some(5)/Some(11.456081784726706)	Some(10)/Some(11.984629559404755)	extent changed	built	built		true	19.833621302023953	19.755179749014246	True
+offset	LAL_R5_square_shell1	whole	sketch_cut	face	False	5	Some(5)/Some(11.456081784726706)	Some(10)/Some(11.984629559404755)	extent changed	built	built		true	19.833621302023953	19.75517974901423	True
+offset	LAL_R5_square_shell1	whole	shell	face	False	5	Some(5)/Some(11.456081784726706)	Some(10)/Some(11.984629559404755)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 10.000 mm along its normal.	true			False
+offset	90_R30_in_rim_chamfer	strip	fillet	edge	True	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.870369525484	6943.870369525484	False
+offset	90_R30_in_rim_chamfer	strip	chamfer	edge	False	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.869996503319	6943.869996503319	False
+offset	90_R30_in_rim_chamfer	strip	hole	face	True	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.870368272358	6943.870368272358	False
+offset	90_R30_in_rim_chamfer	strip	sketch_cut	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.8703682737205	6943.8703682737205	False
+offset	90_R30_in_rim_chamfer	strip	shell	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	61.88864618745462	61.88864618745462	False
+offset	90_R30_in_rim_chamfer	corner	fillet	edge	True	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.87036115802	6943.87036115802	False
+offset	90_R30_in_rim_chamfer	corner	chamfer	edge	False	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.869863914558	6943.869863914558	False
+offset	90_R30_in_rim_chamfer	corner	hole	face	True	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.87036827343	6943.87036827343	False
+offset	90_R30_in_rim_chamfer	corner	sketch_cut	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.870368273719	6943.870368273719	False
+offset	90_R30_in_rim_chamfer	corner	shell	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	62.091074777750435	62.091074777750435	False
+offset	90_R30_in_rim_chamfer	whole	fillet	edge	True	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.870394266706	6943.870394266706	False
+offset	90_R30_in_rim_chamfer	whole	chamfer	edge	False	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.8679218914995	6943.8679218914995	False
+offset	90_R30_in_rim_chamfer	whole	hole	face	True	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+offset	90_R30_in_rim_chamfer	whole	sketch_cut	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+offset	90_R30_in_rim_chamfer	whole	shell	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	50.70839382847513	50.70839382847513	False
+offset	line_R5_round_cut	split	fillet	edge	True	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.977500841933484	47.977500841933484	False
+offset	line_R5_round_cut	split	chamfer	edge	False	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.97727428699605	47.97727428699605	False
+offset	line_R5_round_cut	split	hole	face	True	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+offset	line_R5_round_cut	split	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+offset	line_R5_round_cut	split	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+offset	line_R5_round_cut	whole	fillet	edge	True	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.977500841933484	47.977500841933484	False
+offset	line_R5_round_cut	whole	chamfer	edge	False	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.97727428699604	47.97727428699604	False
+offset	line_R5_round_cut	whole	hole	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+offset	line_R5_round_cut	whole	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+offset	line_R5_round_cut	whole	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+offset	30_R30_rect_rim_chamfer	fragment	fillet	edge	True	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+offset	30_R30_rect_rim_chamfer	fragment	chamfer	edge	False	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+offset	30_R30_rect_rim_chamfer	fragment	hole	face	True	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.3742902146573	2640.3742902146573	False
+offset	30_R30_rect_rim_chamfer	fragment	sketch_cut	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.374290217319	2640.374290217319	False
+offset	30_R30_rect_rim_chamfer	fragment	shell	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	28.151158840534908	28.151158840534908	False
+offset	30_R30_rect_rim_chamfer	overlap	fillet	edge	True	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+offset	30_R30_rect_rim_chamfer	overlap	chamfer	edge	False	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+offset	30_R30_rect_rim_chamfer	overlap	hole	face	True	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742902168938	2640.3742902168938	False
+offset	30_R30_rect_rim_chamfer	overlap	sketch_cut	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374290217319	2640.374290217319	False
+offset	30_R30_rect_rim_chamfer	overlap	shell	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.15115882918168	28.15115882918168	False
+offset	30_R30_rect_rim_chamfer	whole	fillet	edge	True	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+offset	30_R30_rect_rim_chamfer	whole	chamfer	edge	False	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+offset	30_R30_rect_rim_chamfer	whole	hole	face	True	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742879718475	2640.3742879718475	False
+offset	30_R30_rect_rim_chamfer	whole	sketch_cut	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374287971849	2640.374287971849	False
+offset	30_R30_rect_rim_chamfer	whole	shell	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.151158831064276	28.151158831064276	False
+offset	90_R5_round_shell1	lip_plane	fillet	edge	True	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(7.144855650442034)	extent changed	built	built		true	7.103729114101227	7.068602827239023	True
+offset	90_R5_round_shell1	lip_plane	chamfer	edge	False	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(7.144855650442034)	extent changed	built	built		true	7.103399291737829	7.068244878603565	True
+offset	90_R5_round_shell1	lip_plane	hole	face	True	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8427415600306374)	extent changed	built	built		true	7.103700875640516	7.068574588778361	True
+offset	90_R5_round_shell1	lip_plane	sketch_cut	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8427415600306374)	extent changed	built	built		true	7.103700875640516	7.068574588778361	True
+offset	90_R5_round_shell1	lip_plane	shell	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8427415600306374)	extent changed	built	built		true	6.021491289757588	5.731894279284087	True
+offset	LAL_R5_square_shell1	arc_join	fillet	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(11)/Some(2.275)	extent changed	built	built		true	19.833649515552413	19.75515896208526	True
+offset	LAL_R5_square_shell1	arc_join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(11)/Some(2.275)	extent changed	built	built		true	19.833649482636275	19.75509423747485	True
+offset	LAL_R5_square_shell1	arc_join	hole	face	True	171	Some(171)/Some(0.006940228748854775)	Some(8)/Some(40.34297968261059)	extent changed	built	built		true	19.833621302023925	19.75517292959961	True
+offset	LAL_R5_square_shell1	arc_join	sketch_cut	face	False	171	Some(171)/Some(0.006940228748854775)	Some(8)/Some(40.34297968261059)	extent changed	na	na	needs a planar pick	-			False
+offset	LAL_R5_square_shell1	arc_join	shell	face	False	171	Some(171)/Some(0.006940228748854775)	Some(8)/Some(40.34297968261059)	extent changed	na	na	needs a planar pick	-			False
+offset	LAL_R5_square_shell1	outer	fillet	edge	True	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.833649540512134	19.7552079874747	True
+offset	LAL_R5_square_shell1	outer	chamfer	edge	False	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.83265948100103	19.754217927963317	True
+offset	LAL_R5_square_shell1	outer	hole	face	True	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	built	built		true	19.833621302024437	19.755179749014207	True
+offset	LAL_R5_square_shell1	outer	sketch_cut	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+offset	LAL_R5_square_shell1	outer	shell	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+offset	S_R5_in_shell1	reverse	fillet	edge	True	21	Some(21)/Some(0.5809244120548296)	Some(17)/Some(15.592245460117853)	extent changed	built	failed	The triangle model could not verify the 0.01 mm fillet.	true	15.145694228121718		False
+offset	S_R5_in_shell1	reverse	chamfer	edge	False	21	Some(21)/Some(0.5809244120548296)	Some(17)/Some(15.592245460117853)	extent changed	built	failed	The triangle model could not verify the 0.01 mm chamfer.	true	15.146456385828657		False
+offset	S_R5_in_shell1	reverse	hole	face	True	148	Some(148)/Some(0.8558737504503854)	Some(5)/Some(35.472358421768114)	extent changed	built	built		true	15.14566598966106	15.074072082045012	True
+offset	S_R5_in_shell1	reverse	sketch_cut	face	False	148	Some(148)/Some(0.8558737504503854)	Some(5)/Some(35.472358421768114)	extent changed	built	built		true	15.14566598966106	15.074072082045012	True
+offset	S_R5_in_shell1	reverse	shell	face	False	148	Some(148)/Some(0.8558737504503854)	Some(5)/Some(35.472358421768114)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at 3.550 mm and the outermost is at 10.000 mm along its normal.	true			False
+offset	S_R5_in_shell1	outer	fillet	edge	True	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.145694228109619	15.07410032050555	True
+offset	S_R5_in_shell1	outer	chamfer	edge	False	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.144909715627156	15.073315808023088	True
+offset	S_R5_in_shell1	outer	hole	face	True	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	built	built		true	15.145665989660628	15.074072082045026	True
+offset	S_R5_in_shell1	outer	sketch_cut	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+offset	S_R5_in_shell1	outer	shell	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_chamfer	mitre	fillet	edge	True	3	Some(3)/Some(0.2717792779792733)	Some(3)/Some(0.2717792779792733)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	closed_R5_in_wall_chamfer	mitre	chamfer	edge	False	3	Some(3)/Some(0.2717792779792733)	Some(3)/Some(0.2717792779792733)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	closed_R5_in_wall_chamfer	mitre	hole	face	True	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	built	built		true	128.53777844092772	128.53777844092772	False
+smooth	closed_R5_in_wall_chamfer	mitre	sketch_cut	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	built	built		true	128.53777844092772	128.53777844092772	False
+smooth	closed_R5_in_wall_chamfer	mitre	shell	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+smooth	closed_R5_in_wall_chamfer	station	fillet	edge	True	10	Some(10)/Some(0.3939466953239058)	Some(10)/Some(0.3939466953239058)	same	built	built		true	128.53779774016144	128.53779774016144	False
+smooth	closed_R5_in_wall_chamfer	station	chamfer	edge	False	10	Some(10)/Some(0.3939466953239058)	Some(10)/Some(0.3939466953239058)	same	built	built		true	128.5377823936665	128.5377823936665	False
+smooth	closed_R5_in_wall_chamfer	station	hole	face	True	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	built	built		true	128.5377831175182	128.5377831175182	False
+smooth	closed_R5_in_wall_chamfer	station	sketch_cut	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	built	built		true	128.5377831175182	128.5377831175182	False
+smooth	closed_R5_in_wall_chamfer	station	shell	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+smooth	closed_R5_in_wall_chamfer	seam	fillet	edge	True	2	Some(2)/Some(0.16210837058857147)	Some(2)/Some(0.16210837058857147)	same	built	built		true	128.53779774016144	128.53779774016144	False
+smooth	closed_R5_in_wall_chamfer	seam	chamfer	edge	False	2	Some(2)/Some(0.16210837058857147)	Some(2)/Some(0.16210837058857147)	same	built	built		true	128.5377902849305	128.5377902849305	False
+smooth	closed_R5_in_wall_chamfer	seam	hole	face	True	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	built	built		true	128.53777894497043	128.53777894497043	False
+smooth	closed_R5_in_wall_chamfer	seam	sketch_cut	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	built	built		true	128.53777894497043	128.53777894497043	False
+smooth	closed_R5_in_wall_chamfer	seam	shell	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+smooth	closed_R5_in_wall_chamfer	whole	fillet	edge	True	6	Some(6)/Some(32.74071215642122)	Some(6)/Some(32.74071215642122)	same	built	built		true	128.5377977401619	128.5377977401619	False
+smooth	closed_R5_in_wall_chamfer	whole	chamfer	edge	False	6	Some(6)/Some(32.74071215642122)	Some(6)/Some(32.74071215642122)	same	built	built		true	128.53664149952778	128.53664149952778	False
+smooth	closed_R5_in_wall_chamfer	whole	hole	face	True	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	built	built		true	128.53776950170075	128.53776950170075	False
+smooth	closed_R5_in_wall_chamfer	whole	sketch_cut	face	False	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_chamfer	whole	shell	face	False	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_chamfer	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.53779774016286	128.53779774016286	False
+smooth	closed_R5_in_wall_chamfer	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.53588590053033	128.53588590053033	False
+smooth	closed_R5_in_wall_chamfer	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.5377695017008	128.5377695017008	False
+smooth	closed_R5_in_wall_chamfer	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.5377695017008	128.5377695017008	False
+smooth	closed_R5_in_wall_chamfer	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	4.681435538591331	4.681435538591331	False
+smooth	closed_R5_in_wall_fillet	mitre	fillet	edge	True	2	Some(2)/Some(0.4175541386135739)	Some(2)/Some(0.4175541386135739)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	closed_R5_in_wall_fillet	mitre	chamfer	edge	False	2	Some(2)/Some(0.4175541386135739)	Some(2)/Some(0.4175541386135739)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	closed_R5_in_wall_fillet	mitre	hole	face	True	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	built	built		true	128.68766491183723	128.68766491183723	False
+smooth	closed_R5_in_wall_fillet	mitre	sketch_cut	face	False	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	mitre	shell	face	False	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	station	fillet	edge	True	12	Some(12)/Some(0.23183832473534205)	Some(12)/Some(0.23183832473534205)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	closed_R5_in_wall_fillet	station	chamfer	edge	False	12	Some(12)/Some(0.23183832473534205)	Some(12)/Some(0.23183832473534205)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	closed_R5_in_wall_fillet	station	hole	face	True	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	built	built		true	128.68766847008592	128.68766847008592	False
+smooth	closed_R5_in_wall_fillet	station	sketch_cut	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	station	shell	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	seam	fillet	edge	True	110	Some(110)/Some(0.41755413861356616)	Some(110)/Some(0.41755413861356616)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	closed_R5_in_wall_fillet	seam	chamfer	edge	False	110	Some(110)/Some(0.41755413861356616)	Some(110)/Some(0.41755413861356616)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	closed_R5_in_wall_fillet	seam	hole	face	True	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	built	built		true	128.68766513287878	128.68766513287878	False
+smooth	closed_R5_in_wall_fillet	seam	sketch_cut	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	seam	shell	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	whole	fillet	edge	True	7	Some(7)/Some(33.157359283872054)	Some(7)/Some(33.157359283872054)	same	built	built		true	128.6876863206057	128.6876863206057	False
+smooth	closed_R5_in_wall_fillet	whole	chamfer	edge	False	7	Some(7)/Some(33.157359283872054)	Some(7)/Some(33.157359283872054)	same	built	built		true	128.6867166869198	128.6867166869198	False
+smooth	closed_R5_in_wall_fillet	whole	hole	face	True	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	built	built		true	128.68765818561812	128.68765818561812	False
+smooth	closed_R5_in_wall_fillet	whole	sketch_cut	face	False	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	whole	shell	face	False	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	na	na	needs a planar pick	-			False
+smooth	closed_R5_in_wall_fillet	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.6876863206049	128.6876863206049	False
+smooth	closed_R5_in_wall_fillet	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.68577448097167	128.68577448097167	False
+smooth	closed_R5_in_wall_fillet	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.68765808214474	128.68765808214474	False
+smooth	closed_R5_in_wall_fillet	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.68765808214474	128.68765808214474	False
+smooth	closed_R5_in_wall_fillet	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	4.713614566408717	4.713614566408717	False
+smooth	90_R5_round_shell1	lip	fillet	edge	True	3	Some(3)/Some(0.10198097635791965)	Some(3)/Some(0.10198097635791965)	same	built	built		true	7.10372911410116	7.10372911410116	False
+smooth	90_R5_round_shell1	lip	chamfer	edge	False	3	Some(3)/Some(0.10198097635791965)	Some(3)/Some(0.10198097635791965)	same	built	built		true	7.103721813878891	7.103721813878891	False
+smooth	90_R5_round_shell1	lip	hole	face	True	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	7.103715144769139	7.103715144769139	False
+smooth	90_R5_round_shell1	lip	sketch_cut	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	7.103715144769139	7.103715144769139	False
+smooth	90_R5_round_shell1	lip	shell	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	6.021491289757587	6.021491289757587	False
+smooth	90_R5_round_shell1	neck	fillet	edge	True	5	Some(5)/Some(3.6437616454905077)	Some(5)/Some(3.6437616454905077)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	90_R5_round_shell1	neck	chamfer	edge	False	5	Some(5)/Some(3.6437616454905077)	Some(5)/Some(3.6437616454905077)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	90_R5_round_shell1	neck	hole	face	True	5	Some(5)/Some(0.012806988925969204)	Some(4)/Some(0.012806988925969204)	renumbered	built	built		true	7.103710545232929	7.103710545232929	False
+smooth	90_R5_round_shell1	neck	sketch_cut	face	False	5	Some(5)/Some(0.012806988925969204)	Some(4)/Some(0.012806988925969204)	renumbered	built	built		true	7.103710545232929	7.103710545232929	False
+smooth	90_R5_round_shell1	neck	shell	face	False	5	Some(5)/Some(0.012806988925969204)	Some(4)/Some(0.012806988925969204)	renumbered	failed	failed	Only the outermost face can be opened. The picked plane is at -0.312 mm and the outermost is at 0.000 mm along its normal.	true			False
+smooth	90_R5_round_shell1	wall	fillet	edge	True	6	Some(6)/Some(3.656201692251196)	Some(6)/Some(3.656201692251196)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	90_R5_round_shell1	wall	chamfer	edge	False	6	Some(6)/Some(3.656201692251196)	Some(6)/Some(3.656201692251196)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	90_R5_round_shell1	wall	hole	face	True	19	Some(19)/Some(0.03747071378052937)	Some(3)/Some(59.54652509331094)	extent changed	built	built		true	7.103700875640507	7.103700875640507	False
+smooth	90_R5_round_shell1	wall	sketch_cut	face	False	19	Some(19)/Some(0.03747071378052937)	Some(3)/Some(59.54652509331094)	extent changed	built	built		true	7.103700875640507	7.103700875640507	False
+smooth	90_R5_round_shell1	wall	shell	face	False	19	Some(19)/Some(0.03747071378052937)	Some(3)/Some(59.54652509331094)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.452 mm and the outermost is at 1.235 mm along its normal.	true			False
+smooth	90_R5_round_shell1	whole	fillet	edge	True	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103729114101214	7.103729114101214	False
+smooth	90_R5_round_shell1	whole	chamfer	edge	False	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103337959127764	7.103337959127764	False
+smooth	90_R5_round_shell1	whole	hole	face	True	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(59.54652509331094)	extent changed	built	built		true	7.103700875640512	7.103700875640512	False
+smooth	90_R5_round_shell1	whole	sketch_cut	face	False	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(59.54652509331094)	extent changed	na	na	needs a planar pick	-			False
+smooth	90_R5_round_shell1	whole	shell	face	False	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(59.54652509331094)	extent changed	na	na	needs a planar pick	-			False
+smooth	90_R5_round_shell1	end	fillet	edge	True	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103729114100972	7.103729114100972	False
+smooth	90_R5_round_shell1	end	chamfer	edge	False	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103337959127519	7.103337959127519	False
+smooth	90_R5_round_shell1	end	hole	face	True	24	Some(24)/Some(4.902510529555773)	Some(5)/Some(4.902510529555773)	renumbered	built	built		true	7.103700875640322	7.103700875640322	False
+smooth	90_R5_round_shell1	end	sketch_cut	face	False	24	Some(24)/Some(4.902510529555773)	Some(5)/Some(4.902510529555773)	renumbered	built	built		true	7.103700875640327	7.103700875640327	False
+smooth	90_R5_round_shell1	end	shell	face	False	24	Some(24)/Some(4.902510529555773)	Some(5)/Some(4.902510529555773)	renumbered	built	built		true	5.516500819763064	5.516500819763064	False
+smooth	90_R5_square_shell1	strip	fillet	edge	True	11	Some(11)/Some(0.09328547677895269)	Some(11)/Some(0.09328547677895269)	same	built	built		true	9.067443947601339	9.067443947601339	False
+smooth	90_R5_square_shell1	strip	chamfer	edge	False	11	Some(11)/Some(0.09328547677895269)	Some(11)/Some(0.09328547677895269)	same	built	built		true	9.067441293594243	9.067441293594243	False
+smooth	90_R5_square_shell1	strip	hole	face	True	7	Some(7)/Some(0.026764428840434056)	Some(3)/Some(75.47613373193926)	extent changed	built	built		true	9.06741771940744	9.06741771940744	False
+smooth	90_R5_square_shell1	strip	sketch_cut	face	False	7	Some(7)/Some(0.026764428840434056)	Some(3)/Some(75.47613373193926)	extent changed	built	built		true	9.06741771940744	9.06741771940744	False
+smooth	90_R5_square_shell1	strip	shell	face	False	7	Some(7)/Some(0.026764428840434056)	Some(3)/Some(75.47613373193926)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 5.000 mm along its normal.	true			False
+smooth	90_R5_square_shell1	wall	fillet	edge	True	12	Some(12)/Some(2.1416870815059466)	Some(12)/Some(2.1416870815059466)	same	built	built		true	9.067445957868083	9.067445957868083	False
+smooth	90_R5_square_shell1	wall	chamfer	edge	False	12	Some(12)/Some(2.1416870815059466)	Some(12)/Some(2.1416870815059466)	same	built	built		true	9.06733049658036	9.06733049658036	False
+smooth	90_R5_square_shell1	wall	hole	face	True	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(75.47613373193926)	extent changed	built	built		true	9.06741771940744	9.06741771940744	False
+smooth	90_R5_square_shell1	wall	sketch_cut	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(75.47613373193926)	extent changed	built	built		true	9.06741771940744	9.06741771940744	False
+smooth	90_R5_square_shell1	wall	shell	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(75.47613373193926)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.158 mm and the outermost is at 4.608 mm along its normal.	true			False
+smooth	90_R5_square_shell1	whole	fillet	edge	True	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.067445957866331	9.067445957866331	False
+smooth	90_R5_square_shell1	whole	chamfer	edge	False	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.066955899476827	9.066955899476827	False
+smooth	90_R5_square_shell1	whole	hole	face	True	179	Some(179)/Some(19.614194706165502)	Some(5)/Some(19.614194706165502)	renumbered	built	built		true	9.06741771940718	9.06741771940718	False
+smooth	90_R5_square_shell1	whole	sketch_cut	face	False	179	Some(179)/Some(19.614194706165502)	Some(5)/Some(19.614194706165502)	renumbered	built	built		true	9.067417719407175	9.067417719407175	False
+smooth	90_R5_square_shell1	whole	shell	face	False	179	Some(179)/Some(19.614194706165502)	Some(5)/Some(19.614194706165502)	renumbered	built	built		true	8.637252428698554	8.637252428698554	False
+smooth	LAL_R5_square_shell1	join	fillet	edge	True	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649515552413	19.833649515552413	False
+smooth	LAL_R5_square_shell1	join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649482636275	19.833649482636275	False
+smooth	LAL_R5_square_shell1	join	hole	face	True	145	Some(145)/Some(10.196081347338032)	Some(5)/Some(166.26646006483782)	extent changed	built	built		true	19.833621302023925	19.833621302023925	False
+smooth	LAL_R5_square_shell1	join	sketch_cut	face	False	145	Some(145)/Some(10.196081347338032)	Some(5)/Some(166.26646006483782)	extent changed	built	built		true	19.833621302023925	19.833621302023925	False
+smooth	LAL_R5_square_shell1	join	shell	face	False	145	Some(145)/Some(10.196081347338032)	Some(5)/Some(166.26646006483782)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 1.250 mm along its normal.	true			False
+smooth	LAL_R5_square_shell1	whole	fillet	edge	True	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.2695117839712253)	same	built	built		true	19.833600633364	19.833600633364	False
+smooth	LAL_R5_square_shell1	whole	chamfer	edge	False	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.2695117839712253)	same	built	built		true	19.833536064895412	19.833536064895412	False
+smooth	LAL_R5_square_shell1	whole	hole	face	True	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(166.26646006483782)	extent changed	built	built		true	19.833621302023953	19.833621302023953	False
+smooth	LAL_R5_square_shell1	whole	sketch_cut	face	False	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(166.26646006483782)	extent changed	built	built		true	19.833621302023953	19.833621302023953	False
+smooth	LAL_R5_square_shell1	whole	shell	face	False	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(166.26646006483782)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 10.000 mm along its normal.	true			False
+smooth	90_R30_in_rim_chamfer	strip	fillet	edge	True	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.870369525484	6943.870369525484	False
+smooth	90_R30_in_rim_chamfer	strip	chamfer	edge	False	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.869996503319	6943.869996503319	False
+smooth	90_R30_in_rim_chamfer	strip	hole	face	True	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.870368272358	6943.870368272358	False
+smooth	90_R30_in_rim_chamfer	strip	sketch_cut	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.8703682737205	6943.8703682737205	False
+smooth	90_R30_in_rim_chamfer	strip	shell	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	61.88864618745462	61.88864618745462	False
+smooth	90_R30_in_rim_chamfer	corner	fillet	edge	True	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.87036115802	6943.87036115802	False
+smooth	90_R30_in_rim_chamfer	corner	chamfer	edge	False	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.869863914558	6943.869863914558	False
+smooth	90_R30_in_rim_chamfer	corner	hole	face	True	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.87036827343	6943.87036827343	False
+smooth	90_R30_in_rim_chamfer	corner	sketch_cut	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.870368273719	6943.870368273719	False
+smooth	90_R30_in_rim_chamfer	corner	shell	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	62.091074777750435	62.091074777750435	False
+smooth	90_R30_in_rim_chamfer	whole	fillet	edge	True	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.870394266706	6943.870394266706	False
+smooth	90_R30_in_rim_chamfer	whole	chamfer	edge	False	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.8679218914995	6943.8679218914995	False
+smooth	90_R30_in_rim_chamfer	whole	hole	face	True	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+smooth	90_R30_in_rim_chamfer	whole	sketch_cut	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+smooth	90_R30_in_rim_chamfer	whole	shell	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	50.70839382847513	50.70839382847513	False
+smooth	line_R5_round_cut	split	fillet	edge	True	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.977500841933484	47.977500841933484	False
+smooth	line_R5_round_cut	split	chamfer	edge	False	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.97727428699605	47.97727428699605	False
+smooth	line_R5_round_cut	split	hole	face	True	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+smooth	line_R5_round_cut	split	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+smooth	line_R5_round_cut	split	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+smooth	line_R5_round_cut	whole	fillet	edge	True	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.977500841933484	47.977500841933484	False
+smooth	line_R5_round_cut	whole	chamfer	edge	False	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.97727428699604	47.97727428699604	False
+smooth	line_R5_round_cut	whole	hole	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+smooth	line_R5_round_cut	whole	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+smooth	line_R5_round_cut	whole	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+smooth	30_R30_rect_rim_chamfer	fragment	fillet	edge	True	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+smooth	30_R30_rect_rim_chamfer	fragment	chamfer	edge	False	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+smooth	30_R30_rect_rim_chamfer	fragment	hole	face	True	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.3742902146573	2640.3742902146573	False
+smooth	30_R30_rect_rim_chamfer	fragment	sketch_cut	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.374290217319	2640.374290217319	False
+smooth	30_R30_rect_rim_chamfer	fragment	shell	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	28.151158840534908	28.151158840534908	False
+smooth	30_R30_rect_rim_chamfer	overlap	fillet	edge	True	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	30_R30_rect_rim_chamfer	overlap	chamfer	edge	False	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	30_R30_rect_rim_chamfer	overlap	hole	face	True	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742902168938	2640.3742902168938	False
+smooth	30_R30_rect_rim_chamfer	overlap	sketch_cut	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374290217319	2640.374290217319	False
+smooth	30_R30_rect_rim_chamfer	overlap	shell	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.15115882918168	28.15115882918168	False
+smooth	30_R30_rect_rim_chamfer	whole	fillet	edge	True	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+smooth	30_R30_rect_rim_chamfer	whole	chamfer	edge	False	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+smooth	30_R30_rect_rim_chamfer	whole	hole	face	True	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742879718475	2640.3742879718475	False
+smooth	30_R30_rect_rim_chamfer	whole	sketch_cut	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374287971849	2640.374287971849	False
+smooth	30_R30_rect_rim_chamfer	whole	shell	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.151158831064276	28.151158831064276	False
+smooth	90_R5_round_shell1	lip_plane	fillet	edge	True	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(6.656913467297616)	same	built	built		true	7.103729114101227	7.103729114101227	False
+smooth	90_R5_round_shell1	lip_plane	chamfer	edge	False	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(6.656913467297616)	same	built	built		true	7.103399291737829	7.103399291737829	False
+smooth	90_R5_round_shell1	lip_plane	hole	face	True	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	7.103700875640516	7.103700875640516	False
+smooth	90_R5_round_shell1	lip_plane	sketch_cut	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	7.103700875640516	7.103700875640516	False
+smooth	90_R5_round_shell1	lip_plane	shell	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	6.021491289757588	6.021491289757588	False
+smooth	LAL_R5_square_shell1	arc_join	fillet	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649515552413	19.833649515552413	False
+smooth	LAL_R5_square_shell1	arc_join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649482636275	19.833649482636275	False
+smooth	LAL_R5_square_shell1	arc_join	hole	face	True	171	Some(171)/Some(0.006940228748854775)	Some(5)/Some(166.26646006483782)	extent changed	built	built		true	19.833621302023925	19.833621302023925	False
+smooth	LAL_R5_square_shell1	arc_join	sketch_cut	face	False	171	Some(171)/Some(0.006940228748854775)	Some(5)/Some(166.26646006483782)	extent changed	na	na	needs a planar pick	-			False
+smooth	LAL_R5_square_shell1	arc_join	shell	face	False	171	Some(171)/Some(0.006940228748854775)	Some(5)/Some(166.26646006483782)	extent changed	na	na	needs a planar pick	-			False
+smooth	LAL_R5_square_shell1	outer	fillet	edge	True	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.833649540512134	19.833649540512134	False
+smooth	LAL_R5_square_shell1	outer	chamfer	edge	False	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.83265948100103	19.83265948100103	False
+smooth	LAL_R5_square_shell1	outer	hole	face	True	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	built	built		true	19.833621302024437	19.833621302024437	False
+smooth	LAL_R5_square_shell1	outer	sketch_cut	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+smooth	LAL_R5_square_shell1	outer	shell	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+smooth	S_R5_in_shell1	reverse	fillet	edge	True	21	Some(21)/Some(0.5809244120548296)	Some(21)/Some(0.5809244120548296)	same	built	built		true	15.145694228121718	15.145694228121718	False
+smooth	S_R5_in_shell1	reverse	chamfer	edge	False	21	Some(21)/Some(0.5809244120548296)	Some(21)/Some(0.5809244120548296)	same	built	built		true	15.146456385828657	15.146456385828657	False
+smooth	S_R5_in_shell1	reverse	hole	face	True	148	Some(148)/Some(0.8558737504503854)	Some(3)/Some(125.68854430941242)	extent changed	built	built		true	15.14566598966106	15.14566598966106	False
+smooth	S_R5_in_shell1	reverse	sketch_cut	face	False	148	Some(148)/Some(0.8558737504503854)	Some(3)/Some(125.68854430941242)	extent changed	built	built		true	15.14566598966106	15.14566598966106	False
+smooth	S_R5_in_shell1	reverse	shell	face	False	148	Some(148)/Some(0.8558737504503854)	Some(3)/Some(125.68854430941242)	extent changed	failed	failed	Only the outermost face can be opened. The picked plane is at 3.550 mm and the outermost is at 10.000 mm along its normal.	true			False
+smooth	S_R5_in_shell1	outer	fillet	edge	True	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.145694228109619	15.145694228109619	False
+smooth	S_R5_in_shell1	outer	chamfer	edge	False	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.144909715627156	15.144909715627156	False
+smooth	S_R5_in_shell1	outer	hole	face	True	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	built	built		true	15.145665989660628	15.145665989660628	False
+smooth	S_R5_in_shell1	outer	sketch_cut	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+smooth	S_R5_in_shell1	outer	shell	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_chamfer	mitre	fillet	edge	True	3	Some(3)/Some(0.2717792779792733)	Some(3)/Some(0.2717792779792733)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	closed_R5_in_wall_chamfer	mitre	chamfer	edge	False	3	Some(3)/Some(0.2717792779792733)	Some(3)/Some(0.2717792779792733)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	closed_R5_in_wall_chamfer	mitre	hole	face	True	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	built	built		true	128.53777844092772	128.53777844092772	False
+chains	closed_R5_in_wall_chamfer	mitre	sketch_cut	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	built	built		true	128.53777844092772	128.53777844092772	False
+chains	closed_R5_in_wall_chamfer	mitre	shell	face	False	4	Some(4)/Some(0.0008938086692541424)	Some(4)/Some(0.0008938086692541424)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+chains	closed_R5_in_wall_chamfer	station	fillet	edge	True	10	Some(10)/Some(0.3939466953239058)	Some(10)/Some(0.3939466953239058)	same	built	built		true	128.53779774016144	128.53779774016144	False
+chains	closed_R5_in_wall_chamfer	station	chamfer	edge	False	10	Some(10)/Some(0.3939466953239058)	Some(10)/Some(0.3939466953239058)	same	built	built		true	128.5377823936665	128.5377823936665	False
+chains	closed_R5_in_wall_chamfer	station	hole	face	True	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	built	built		true	128.5377831175182	128.5377831175182	False
+chains	closed_R5_in_wall_chamfer	station	sketch_cut	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	built	built		true	128.5377831175182	128.5377831175182	False
+chains	closed_R5_in_wall_chamfer	station	shell	face	False	8	Some(8)/Some(5.3206486534760036e-5)	Some(8)/Some(5.3206486534760036e-5)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+chains	closed_R5_in_wall_chamfer	seam	fillet	edge	True	2	Some(2)/Some(0.16210837058857147)	Some(2)/Some(0.16210837058857147)	same	built	built		true	128.53779774016144	128.53779774016144	False
+chains	closed_R5_in_wall_chamfer	seam	chamfer	edge	False	2	Some(2)/Some(0.16210837058857147)	Some(2)/Some(0.16210837058857147)	same	built	built		true	128.5377902849305	128.5377902849305	False
+chains	closed_R5_in_wall_chamfer	seam	hole	face	True	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	built	built		true	128.53777894497043	128.53777894497043	False
+chains	closed_R5_in_wall_chamfer	seam	sketch_cut	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	built	built		true	128.53777894497043	128.53777894497043	False
+chains	closed_R5_in_wall_chamfer	seam	shell	face	False	39	Some(39)/Some(0.0008938086692545209)	Some(39)/Some(0.0008938086692545209)	same	failed	failed	Only the outermost face can be opened. The picked plane is at 1.146 mm and the outermost is at 1.250 mm along its normal.	true			False
+chains	closed_R5_in_wall_chamfer	whole	fillet	edge	True	6	Some(6)/Some(32.74071215642122)	Some(6)/Some(32.74071215642122)	same	built	built		true	128.5377977401619	128.5377977401619	False
+chains	closed_R5_in_wall_chamfer	whole	chamfer	edge	False	6	Some(6)/Some(32.74071215642122)	Some(6)/Some(32.74071215642122)	same	built	built		true	128.53664149952778	128.53664149952778	False
+chains	closed_R5_in_wall_chamfer	whole	hole	face	True	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	built	built		true	128.53776950170075	128.53776950170075	False
+chains	closed_R5_in_wall_chamfer	whole	sketch_cut	face	False	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_chamfer	whole	shell	face	False	3	Some(3)/Some(4.675464321234567)	Some(3)/Some(4.675464321234567)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_chamfer	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.53779774016286	128.53779774016286	False
+chains	closed_R5_in_wall_chamfer	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.53588590053033	128.53588590053033	False
+chains	closed_R5_in_wall_chamfer	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.5377695017008	128.5377695017008	False
+chains	closed_R5_in_wall_chamfer	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.5377695017008	128.5377695017008	False
+chains	closed_R5_in_wall_chamfer	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	4.681435538591331	4.681435538591331	False
+chains	closed_R5_in_wall_fillet	mitre	fillet	edge	True	2	Some(2)/Some(0.4175541386135739)	Some(2)/Some(0.4175541386135739)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	closed_R5_in_wall_fillet	mitre	chamfer	edge	False	2	Some(2)/Some(0.4175541386135739)	Some(2)/Some(0.4175541386135739)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	closed_R5_in_wall_fillet	mitre	hole	face	True	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	built	built		true	128.68766491183723	128.68766491183723	False
+chains	closed_R5_in_wall_fillet	mitre	sketch_cut	face	False	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	mitre	shell	face	False	4	Some(4)/Some(0.002109781436463105)	Some(4)/Some(0.002109781436463105)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	station	fillet	edge	True	12	Some(12)/Some(0.23183832473534205)	Some(12)/Some(0.23183832473534205)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	closed_R5_in_wall_fillet	station	chamfer	edge	False	12	Some(12)/Some(0.23183832473534205)	Some(12)/Some(0.23183832473534205)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	closed_R5_in_wall_fillet	station	hole	face	True	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	built	built		true	128.68766847008592	128.68766847008592	False
+chains	closed_R5_in_wall_fillet	station	sketch_cut	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	station	shell	face	False	8	Some(8)/Some(0.0005855668481647477)	Some(8)/Some(0.0005855668481647477)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	seam	fillet	edge	True	110	Some(110)/Some(0.41755413861356616)	Some(110)/Some(0.41755413861356616)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	closed_R5_in_wall_fillet	seam	chamfer	edge	False	110	Some(110)/Some(0.41755413861356616)	Some(110)/Some(0.41755413861356616)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	closed_R5_in_wall_fillet	seam	hole	face	True	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	built	built		true	128.68766513287878	128.68766513287878	False
+chains	closed_R5_in_wall_fillet	seam	sketch_cut	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	seam	shell	face	False	39	Some(39)/Some(0.0021097814364630595)	Some(39)/Some(0.0021097814364630595)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	whole	fillet	edge	True	7	Some(7)/Some(33.157359283872054)	Some(7)/Some(33.157359283872054)	same	built	built		true	128.6876863206057	128.6876863206057	False
+chains	closed_R5_in_wall_fillet	whole	chamfer	edge	False	7	Some(7)/Some(33.157359283872054)	Some(7)/Some(33.157359283872054)	same	built	built		true	128.6867166869198	128.6867166869198	False
+chains	closed_R5_in_wall_fillet	whole	hole	face	True	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	built	built		true	128.68765818561812	128.68765818561812	False
+chains	closed_R5_in_wall_fillet	whole	sketch_cut	face	False	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	whole	shell	face	False	3	Some(3)/Some(1.5263719824392268)	Some(3)/Some(1.5263719824392268)	same	na	na	needs a planar pick	-			False
+chains	closed_R5_in_wall_fillet	bottom	fillet	edge	True	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.6876863206049	128.6876863206049	False
+chains	closed_R5_in_wall_fillet	bottom	chamfer	edge	False	0	Some(0)/Some(33.370707718616245)	Some(0)/Some(33.370707718616245)	same	built	built		true	128.68577448097167	128.68577448097167	False
+chains	closed_R5_in_wall_fillet	bottom	hole	face	True	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.68765808214474	128.68765808214474	False
+chains	closed_R5_in_wall_fillet	bottom	sketch_cut	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	128.68765808214474	128.68765808214474	False
+chains	closed_R5_in_wall_fillet	bottom	shell	face	False	76	Some(76)/Some(51.48181083201002)	Some(76)/Some(51.48181083201002)	same	built	built		true	4.713614566408717	4.713614566408717	False
+chains	90_R5_round_shell1	lip	fillet	edge	True	3	Some(3)/Some(0.10198097635791965)	Some(3)/Some(0.10198097635791965)	same	built	built		true	7.10372911410116	7.10372911410116	False
+chains	90_R5_round_shell1	lip	chamfer	edge	False	3	Some(3)/Some(0.10198097635791965)	Some(3)/Some(0.10198097635791965)	same	built	built		true	7.103721813878891	7.103721813878891	False
+chains	90_R5_round_shell1	lip	hole	face	True	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	7.103715144769139	7.103715144769139	False
+chains	90_R5_round_shell1	lip	sketch_cut	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	7.103715144769139	7.103715144769139	False
+chains	90_R5_round_shell1	lip	shell	face	False	2	Some(2)/Some(3.387687608726954e-11)	Some(2)/Some(3.387687608726954e-11)	same	built	built		true	6.021491289757587	6.021491289757587	False
+chains	90_R5_round_shell1	neck	fillet	edge	True	5	Some(5)/Some(3.6437616454905077)	Some(5)/Some(3.6437616454905077)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	90_R5_round_shell1	neck	chamfer	edge	False	5	Some(5)/Some(3.6437616454905077)	Some(5)/Some(3.6437616454905077)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	90_R5_round_shell1	neck	hole	face	True	5	Some(5)/Some(0.012806988925969204)	Some(5)/Some(0.012806988925969204)	same	built	built		true	7.103710545232929	7.103710545232929	False
+chains	90_R5_round_shell1	neck	sketch_cut	face	False	5	Some(5)/Some(0.012806988925969204)	Some(5)/Some(0.012806988925969204)	same	built	built		true	7.103710545232929	7.103710545232929	False
+chains	90_R5_round_shell1	neck	shell	face	False	5	Some(5)/Some(0.012806988925969204)	Some(5)/Some(0.012806988925969204)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -0.312 mm and the outermost is at 0.000 mm along its normal.	true			False
+chains	90_R5_round_shell1	wall	fillet	edge	True	6	Some(6)/Some(3.656201692251196)	Some(6)/Some(3.656201692251196)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	90_R5_round_shell1	wall	chamfer	edge	False	6	Some(6)/Some(3.656201692251196)	Some(6)/Some(3.656201692251196)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	90_R5_round_shell1	wall	hole	face	True	19	Some(19)/Some(0.03747071378052937)	Some(19)/Some(0.03747071378052937)	same	built	built		true	7.103700875640507	7.103700875640507	False
+chains	90_R5_round_shell1	wall	sketch_cut	face	False	19	Some(19)/Some(0.03747071378052937)	Some(19)/Some(0.03747071378052937)	same	built	built		true	7.103700875640507	7.103700875640507	False
+chains	90_R5_round_shell1	wall	shell	face	False	19	Some(19)/Some(0.03747071378052937)	Some(19)/Some(0.03747071378052937)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.452 mm and the outermost is at 1.235 mm along its normal.	true			False
+chains	90_R5_round_shell1	whole	fillet	edge	True	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103729114101214	7.103729114101214	False
+chains	90_R5_round_shell1	whole	chamfer	edge	False	0	Some(0)/Some(7.851489725760477)	Some(0)/Some(7.851489725760477)	same	built	built		true	7.103337959127764	7.103337959127764	False
+chains	90_R5_round_shell1	whole	hole	face	True	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(56.32061073240161)	same	built	built		true	7.103700875640512	7.103700875640512	False
+chains	90_R5_round_shell1	whole	sketch_cut	face	False	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(56.32061073240161)	same	na	na	needs a planar pick	-			False
+chains	90_R5_round_shell1	whole	shell	face	False	3	Some(3)/Some(56.32061073240161)	Some(3)/Some(56.32061073240161)	same	na	na	needs a planar pick	-			False
+chains	90_R5_round_shell1	end	fillet	edge	True	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103729114100972	7.103729114100972	False
+chains	90_R5_round_shell1	end	chamfer	edge	False	1	Some(1)/Some(7.851489725760477)	Some(1)/Some(7.851489725760477)	same	built	built		true	7.103337959127519	7.103337959127519	False
+chains	90_R5_round_shell1	end	hole	face	True	24	Some(24)/Some(4.902510529555773)	Some(24)/Some(4.902510529555773)	same	built	built		true	7.103700875640322	7.103700875640322	False
+chains	90_R5_round_shell1	end	sketch_cut	face	False	24	Some(24)/Some(4.902510529555773)	Some(24)/Some(4.902510529555773)	same	built	built		true	7.103700875640327	7.103700875640327	False
+chains	90_R5_round_shell1	end	shell	face	False	24	Some(24)/Some(4.902510529555773)	Some(24)/Some(4.902510529555773)	same	built	built		true	5.516500819763064	5.516500819763064	False
+chains	90_R5_square_shell1	strip	fillet	edge	True	11	Some(11)/Some(0.09328547677895269)	Some(11)/Some(0.09328547677895269)	same	built	built		true	9.067443947601339	9.067443947601339	False
+chains	90_R5_square_shell1	strip	chamfer	edge	False	11	Some(11)/Some(0.09328547677895269)	Some(11)/Some(0.09328547677895269)	same	built	built		true	9.067441293594243	9.067441293594243	False
+chains	90_R5_square_shell1	strip	hole	face	True	7	Some(7)/Some(0.026764428840434056)	Some(7)/Some(0.026764428840434056)	same	built	built		true	9.06741771940744	9.06741771940744	False
+chains	90_R5_square_shell1	strip	sketch_cut	face	False	7	Some(7)/Some(0.026764428840434056)	Some(7)/Some(0.026764428840434056)	same	built	built		true	9.06741771940744	9.06741771940744	False
+chains	90_R5_square_shell1	strip	shell	face	False	7	Some(7)/Some(0.026764428840434056)	Some(7)/Some(0.026764428840434056)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 5.000 mm along its normal.	true			False
+chains	90_R5_square_shell1	wall	fillet	edge	True	12	Some(12)/Some(2.1416870815059466)	Some(12)/Some(2.1416870815059466)	same	built	built		true	9.067445957868083	9.067445957868083	False
+chains	90_R5_square_shell1	wall	chamfer	edge	False	12	Some(12)/Some(2.1416870815059466)	Some(12)/Some(2.1416870815059466)	same	built	built		true	9.06733049658036	9.06733049658036	False
+chains	90_R5_square_shell1	wall	hole	face	True	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(0.9411440720702783)	same	built	built		true	9.06741771940744	9.06741771940744	False
+chains	90_R5_square_shell1	wall	sketch_cut	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(0.9411440720702783)	same	built	built		true	9.06741771940744	9.06741771940744	False
+chains	90_R5_square_shell1	wall	shell	face	False	3	Some(3)/Some(0.9411440720702783)	Some(3)/Some(0.9411440720702783)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.158 mm and the outermost is at 4.608 mm along its normal.	true			False
+chains	90_R5_square_shell1	whole	fillet	edge	True	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.067445957866331	9.067445957866331	False
+chains	90_R5_square_shell1	whole	chamfer	edge	False	2	Some(2)/Some(9.815465912573664)	Some(2)/Some(9.815465912573664)	same	built	built		true	9.066955899476827	9.066955899476827	False
+chains	90_R5_square_shell1	whole	hole	face	True	179	Some(179)/Some(19.614194706165502)	Some(179)/Some(19.614194706165502)	same	built	built		true	9.06741771940718	9.06741771940718	False
+chains	90_R5_square_shell1	whole	sketch_cut	face	False	179	Some(179)/Some(19.614194706165502)	Some(179)/Some(19.614194706165502)	same	built	built		true	9.067417719407175	9.067417719407175	False
+chains	90_R5_square_shell1	whole	shell	face	False	179	Some(179)/Some(19.614194706165502)	Some(179)/Some(19.614194706165502)	same	built	built		true	8.637252428698554	8.637252428698554	False
+chains	LAL_R5_square_shell1	join	fillet	edge	True	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649515552413	19.833649515552413	False
+chains	LAL_R5_square_shell1	join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649482636275	19.833649482636275	False
+chains	LAL_R5_square_shell1	join	hole	face	True	145	Some(145)/Some(10.196081347338032)	Some(145)/Some(10.196081347338032)	same	built	built		true	19.833621302023925	19.833621302023925	False
+chains	LAL_R5_square_shell1	join	sketch_cut	face	False	145	Some(145)/Some(10.196081347338032)	Some(145)/Some(10.196081347338032)	same	built	built		true	19.833621302023925	19.833621302023925	False
+chains	LAL_R5_square_shell1	join	shell	face	False	145	Some(145)/Some(10.196081347338032)	Some(145)/Some(10.196081347338032)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 1.250 mm along its normal.	true			False
+chains	LAL_R5_square_shell1	whole	fillet	edge	True	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.2695117839712253)	same	built	built		true	19.833600633364	19.833600633364	False
+chains	LAL_R5_square_shell1	whole	chamfer	edge	False	11	Some(11)/Some(2.2695117839712253)	Some(11)/Some(2.2695117839712253)	same	built	built		true	19.833536064895412	19.833536064895412	False
+chains	LAL_R5_square_shell1	whole	hole	face	True	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(11.456081784726706)	same	built	built		true	19.833621302023953	19.833621302023953	False
+chains	LAL_R5_square_shell1	whole	sketch_cut	face	False	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(11.456081784726706)	same	built	built		true	19.833621302023953	19.833621302023953	False
+chains	LAL_R5_square_shell1	whole	shell	face	False	5	Some(5)/Some(11.456081784726706)	Some(5)/Some(11.456081784726706)	same	failed	failed	Only the outermost face can be opened. The picked plane is at -1.137 mm and the outermost is at 10.000 mm along its normal.	true			False
+chains	90_R30_in_rim_chamfer	strip	fillet	edge	True	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.870369525484	6943.870369525484	False
+chains	90_R30_in_rim_chamfer	strip	chamfer	edge	False	5	Some(5)/Some(11.249999993328696)	Some(5)/Some(11.249999993328696)	same	built	built		true	6943.869996503319	6943.869996503319	False
+chains	90_R30_in_rim_chamfer	strip	hole	face	True	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.870368272358	6943.870368272358	False
+chains	90_R30_in_rim_chamfer	strip	sketch_cut	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	6943.8703682737205	6943.8703682737205	False
+chains	90_R30_in_rim_chamfer	strip	shell	face	False	6	Some(6)/Some(9.704764330198348e-6)	Some(6)/Some(9.704764330198348e-6)	same	built	built		true	61.88864618745462	61.88864618745462	False
+chains	90_R30_in_rim_chamfer	corner	fillet	edge	True	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.87036115802	6943.87036115802	False
+chains	90_R30_in_rim_chamfer	corner	chamfer	edge	False	4	Some(4)/Some(14.99999999372999)	Some(4)/Some(14.99999999372999)	same	built	built		true	6943.869863914558	6943.869863914558	False
+chains	90_R30_in_rim_chamfer	corner	hole	face	True	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.87036827343	6943.87036827343	False
+chains	90_R30_in_rim_chamfer	corner	sketch_cut	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	6943.870368273719	6943.870368273719	False
+chains	90_R30_in_rim_chamfer	corner	shell	face	False	10	Some(10)/Some(7.513395096665883e-6)	Some(10)/Some(7.513395096665883e-6)	same	built	built		true	62.091074777750435	62.091074777750435	False
+chains	90_R30_in_rim_chamfer	whole	fillet	edge	True	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.870394266706	6943.870394266706	False
+chains	90_R30_in_rim_chamfer	whole	chamfer	edge	False	1	Some(1)/Some(49.46158091703466)	Some(1)/Some(49.46158091703466)	same	built	built		true	6943.8679218914995	6943.8679218914995	False
+chains	90_R30_in_rim_chamfer	whole	hole	face	True	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+chains	90_R30_in_rim_chamfer	whole	sketch_cut	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	6943.870366028251	6943.870366028251	False
+chains	90_R30_in_rim_chamfer	whole	shell	face	False	1	Some(1)/Some(456.78549295162344)	Some(1)/Some(456.78549295162344)	same	built	built		true	50.70839382847513	50.70839382847513	False
+chains	line_R5_round_cut	split	fillet	edge	True	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.977500841933484	47.977500841933484	False
+chains	line_R5_round_cut	split	chamfer	edge	False	2	Some(2)/Some(0.3939912905007577)	Some(2)/Some(0.3939912905007577)	same	built	built		true	47.97727428699605	47.97727428699605	False
+chains	line_R5_round_cut	split	hole	face	True	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+chains	line_R5_round_cut	split	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+chains	line_R5_round_cut	split	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+chains	line_R5_round_cut	whole	fillet	edge	True	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.977500841933484	47.977500841933484	False
+chains	line_R5_round_cut	whole	chamfer	edge	False	4	Some(4)/Some(0.7879825810147112)	Some(4)/Some(0.7879825810147112)	same	built	built		true	47.97727428699604	47.97727428699604	False
+chains	line_R5_round_cut	whole	hole	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	built	built		true	47.977472603472826	47.977472603472826	False
+chains	line_R5_round_cut	whole	sketch_cut	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+chains	line_R5_round_cut	whole	shell	face	False	2	Some(2)/Some(77.67303550058382)	Some(2)/Some(77.67303550058382)	same	na	na	needs a planar pick	-			False
+chains	30_R30_rect_rim_chamfer	fragment	fillet	edge	True	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+chains	30_R30_rect_rim_chamfer	fragment	chamfer	edge	False	4	Some(4)/Some(7.282903582245717)	Some(4)/Some(7.282903582245717)	same	built	built		true	2640.3743162103096	2640.3743162103096	False
+chains	30_R30_rect_rim_chamfer	fragment	hole	face	True	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.3742902146573	2640.3742902146573	False
+chains	30_R30_rect_rim_chamfer	fragment	sketch_cut	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	2640.374290217319	2640.374290217319	False
+chains	30_R30_rect_rim_chamfer	fragment	shell	face	False	10	Some(10)/Some(7.713144973675514e-6)	Some(10)/Some(7.713144973675514e-6)	same	built	built		true	28.151158840534908	28.151158840534908	False
+chains	30_R30_rect_rim_chamfer	overlap	fillet	edge	True	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	30_R30_rect_rim_chamfer	overlap	chamfer	edge	False	5	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	30_R30_rect_rim_chamfer	overlap	hole	face	True	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742902168938	2640.3742902168938	False
+chains	30_R30_rect_rim_chamfer	overlap	sketch_cut	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374290217319	2640.374290217319	False
+chains	30_R30_rect_rim_chamfer	overlap	shell	face	False	11	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.15115882918168	28.15115882918168	False
+chains	30_R30_rect_rim_chamfer	whole	fillet	edge	True	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm fillet.	true			False
+chains	30_R30_rect_rim_chamfer	whole	chamfer	edge	False	6	Some(5)/Some(7.717096417754282)	Some(5)/Some(7.717096417754282)	same	failed	failed	The triangle model could not verify the 0.01 mm chamfer.	true			False
+chains	30_R30_rect_rim_chamfer	whole	hole	face	True	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.3742879718475	2640.3742879718475	False
+chains	30_R30_rect_rim_chamfer	whole	sketch_cut	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	2640.374287971849	2640.374287971849	False
+chains	30_R30_rect_rim_chamfer	whole	shell	face	False	9	Some(9)/Some(12.218789292770591)	Some(9)/Some(12.218789292770591)	same	built	built		true	28.151158831064276	28.151158831064276	False
+chains	90_R5_round_shell1	lip_plane	fillet	edge	True	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(6.656913467297616)	same	built	built		true	7.103729114101227	7.103729114101227	False
+chains	90_R5_round_shell1	lip_plane	chamfer	edge	False	2	Some(2)/Some(6.656913467297616)	Some(2)/Some(6.656913467297616)	same	built	built		true	7.103399291737829	7.103399291737829	False
+chains	90_R5_round_shell1	lip_plane	hole	face	True	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	7.103700875640516	7.103700875640516	False
+chains	90_R5_round_shell1	lip_plane	sketch_cut	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	7.103700875640516	7.103700875640516	False
+chains	90_R5_round_shell1	lip_plane	shell	face	False	1	Some(1)/Some(0.8404003283395217)	Some(1)/Some(0.8404003283395217)	same	built	built		true	6.021491289757588	6.021491289757588	False
+chains	LAL_R5_square_shell1	arc_join	fillet	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649515552413	19.833649515552413	False
+chains	LAL_R5_square_shell1	arc_join	chamfer	edge	False	12	Some(12)/Some(0.001156966537274281)	Some(12)/Some(0.001156966537274281)	same	built	built		true	19.833649482636275	19.833649482636275	False
+chains	LAL_R5_square_shell1	arc_join	hole	face	True	171	Some(171)/Some(0.006940228748854775)	Some(171)/Some(0.006940228748854775)	same	built	built		true	19.833621302023925	19.833621302023925	False
+chains	LAL_R5_square_shell1	arc_join	sketch_cut	face	False	171	Some(171)/Some(0.006940228748854775)	Some(171)/Some(0.006940228748854775)	same	na	na	needs a planar pick	-			False
+chains	LAL_R5_square_shell1	arc_join	shell	face	False	171	Some(171)/Some(0.006940228748854775)	Some(171)/Some(0.006940228748854775)	same	na	na	needs a planar pick	-			False
+chains	LAL_R5_square_shell1	outer	fillet	edge	True	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.833649540512134	19.833649540512134	False
+chains	LAL_R5_square_shell1	outer	chamfer	edge	False	2	Some(2)/Some(19.815465912573668)	Some(2)/Some(19.815465912573668)	same	built	built		true	19.83265948100103	19.83265948100103	False
+chains	LAL_R5_square_shell1	outer	hole	face	True	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	built	built		true	19.833621302024437	19.833621302024437	False
+chains	LAL_R5_square_shell1	outer	sketch_cut	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+chains	LAL_R5_square_shell1	outer	shell	face	False	2	Some(2)/Some(23.174260315543158)	Some(2)/Some(23.174260315543158)	same	na	na	needs a planar pick	-			False
+chains	S_R5_in_shell1	reverse	fillet	edge	True	21	Some(21)/Some(0.5809244120548296)	None/None	lost	built	failed	The edge is no longer at the stored point. Pick it again.	true	15.145694228121718		False
+chains	S_R5_in_shell1	reverse	chamfer	edge	False	21	Some(21)/Some(0.5809244120548296)	None/None	lost	built	failed	The edge is no longer at the stored point. Pick it again.	true	15.146456385828657		False
+chains	S_R5_in_shell1	reverse	hole	face	True	148	Some(148)/Some(0.8558737504503854)	Some(147)/Some(0.8558737504503854)	renumbered	built	built		true	15.14566598966106	15.14566598966106	False
+chains	S_R5_in_shell1	reverse	sketch_cut	face	False	148	Some(148)/Some(0.8558737504503854)	Some(147)/Some(0.8558737504503854)	renumbered	built	built		true	15.14566598966106	15.14566598966106	False
+chains	S_R5_in_shell1	reverse	shell	face	False	148	Some(148)/Some(0.8558737504503854)	Some(147)/Some(0.8558737504503854)	renumbered	failed	failed	Only the outermost face can be opened. The picked plane is at 3.550 mm and the outermost is at 10.000 mm along its normal.	true			False
+chains	S_R5_in_shell1	outer	fillet	edge	True	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.145694228109619	15.145694228109619	False
+chains	S_R5_in_shell1	outer	chamfer	edge	False	2	Some(2)/Some(15.704745460117861)	Some(2)/Some(15.704745460117861)	same	built	built		true	15.144909715627156	15.144909715627156	False
+chains	S_R5_in_shell1	outer	hole	face	True	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	built	built		true	15.145665989660628	15.145665989660628	False
+chains	S_R5_in_shell1	outer	sketch_cut	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False
+chains	S_R5_in_shell1	outer	shell	face	False	1	Some(1)/Some(39.26186365029462)	Some(1)/Some(39.26186365029462)	same	na	na	needs a planar pick	-			False

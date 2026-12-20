@@ -1,0 +1,8 @@
+Input inventory Counter({'class': 34760, 'tracked': 1345, 'demo fixture': 3})
+Gate 1 Counter({'right': 18030, 'true': 9520}) Counter({'words': 1058}) states 1058 distinct edits 330
+1 Counter({'Hole': 602, 'Cut': 114, 'Extrude': 114, 'Plane': 114, 'Sketch': 114})
+2 Counter({'count': 194, 'redo-count': 194, 'reopen-count': 194, 'delete': 68, 'redo-delete': 68, 'redo-suppress': 68, 'reopen-delete': 68, 'reopen-suppress': 68, 'suppress': 68, 'undo-resume': 68})
+3 Counter({'count': 582, 'suppress': 272, 'delete': 204})
+5 Counter({'overlap': 996, 'fused': 62})
+Gate 2: no implementation run
+Gate 3: target only Counter({('wrong', 'true'): 3520, ('wrong', 'wrong'): 1800, ('untrue', 'right'): 696, ('wrong', 'right'): 654, ('untrue', 'untrue'): 540})

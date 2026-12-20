@@ -1,0 +1,45 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "yz", "next_ids": [3, 3, 1], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 1.25}, {"id": 2, "number": 2, "type": "circle", "center": 2, "radius": 0.625}], "constraints": [], "outlines": [{"id": 1, "curves": [1]}, {"id": 2, "curves": [2]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "next_ids": [4, 2, 1], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [0.6958655048003272, 0.04865965629214819]}, {"id": 3, "at": [-8.779622951023896e-15, 5.000000000000148]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 3, "start": 1, "end": 2, "clockwise": false}], "constraints": [], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sweep 1",
+      "sweep": {"profile": 1, "path": 2},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Fillet 1",
+      "fillet": {"source": 3, "radius": 0.05759586531581287, "edges": [[0.0, -1.2476217150688171, -0.05447233840823162]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+app/src/actions.rs:209:            (ids!(sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
+app/src/actions.rs:220:            (ids!(sketch_sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
+app/src/combine.rs:40:// A sweep rail can be open by design. A sketch used as a section needs a profile.
+app/src/combine.rs:46:            // A sweep's rail, a Rib's line and a Hole's points are not profiles (v0.34.1: a part
+app/src/combine.rs:48:            let rail = matches!(input.kind, Kind::Sweep { path, .. } if path == child.id)
+app/src/combine.rs:460:            Kind::Sweep { .. } | Kind::Loft { .. } => super::sections::description(&self.doc, &item.kind),
+app/src/commands/picking.rs:36:            Command::Sketch(SketchCommand::Sections(tool @ (sections::Sections::Sweep | sections::Sections::Loft))) =>
+app/src/commands/picking.rs:86:            Self::Sections(sections::Sections::Sweep) => "Pick the closed profile and one path for Sweep. Press Return or Apply.",
+app/src/commands/picking.rs:107:            Self::Sections(sections::Sections::Sweep) if rows.len() == 1 => {
+app/src/commands/picking.rs:109:                    "Pick the sketch path for Sweep. Press Return or Apply."
+app/src/commands/picking.rs:111:                    "Pick the closed profile for Sweep. Press Return or Apply."
+app/src/commands/picking.rs:114:            Self::Sections(sections::Sections::Sweep) if rows.len() == 2 => "Press Return or Apply to make the Sweep.",
+app/src/commands/picking.rs:527:        if matches!(pick.tool, FeaturePicker::Sections(sections::Sections::Sweep))
+app/src/commands/picking.rs:581:                        return "Enter a sweep of at most 360 degrees with distinct copy angles".into();
+app/src/commands/picking/tests.rs:111:fn command_first_circular_pattern_uses_the_typed_sweep_and_count() {
+app/src/commands/picking/tests.rs:330:    Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)),
+app/src/commands/picking/tests.rs:361:        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => { app.command(cx, Command::Pick(Some(f.body), false)); }
+app/src/commands/picking/tests.rs:383:        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => { app.command(cx, Command::Pick(Some(f.sketch), false)); }
+app/src/commands/tests.rs:57:        "Extrude", "Extrude Cut", "Revolve", "Revolve Cut", "Sweep", "Loft", "Fillet", "Chamfer", "Shell", "Hole",
+app/src/commands/tests.rs:62:        "Extrude", "Extrude Cut", "Revolve", "Rib", "Sweep", "Loft", "Hole",
+app/src/dimensions.rs:55:            let sweep = |q| {
+app/src/dimensions.rs:60:            if sweep(p) <= sweep(b) {
+app/src/dimensions/ask_table.rs:733:                handled: std::cell::Cell::new(Area::Empty), sweep_lock: std::cell::Cell::new(Area::Empty) };
+app/src/dimensions/display/guides.rs:73:    let sweep = directed_degrees.map_or(turn, |degrees| {
+app/src/dimensions/display/guides.rs:79:    if sweep.abs() <= 1e-9 {
+app/src/dimensions/display/guides.rs:85:    let bisector = ray(start + sweep * 0.5);
+app/src/dimensions/display/guides.rs:103:    let steps = ((sweep.abs() / TAU * 48.).ceil() as usize).max(4);
+app/src/dimensions/display/guides.rs:105:        .map(|i| along(center, ray(start + sweep * i as f64 / steps as f64), radius))
+app/src/dimensions/display/guides.rs:108:    let size = (radius * sweep.abs() * 0.17).min(2.5);
+app/src/dimensions/tests.rs:1474:        assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+app/src/edit_gate/tests.rs:744:    // The gate's inputs: each has its rows. Pick's are the sweep's pick of the view with Select in
+app/src/edit_gate/tests/entries.rs:18://! `a_refused_field_exit_*` and `a_refused_click_*`); the reviewer's sweep (`second/matrix.rs`,
+app/src/edit_gate/tests/entries.rs:19://! 37 states by the inputs) is `the_sweep_*`. Its states are made as the reviewer made them, in
+app/src/edit_gate/tests/entries.rs:610:// --- The reviewer's sweep, entering where the window's inputs enter. ---
+app/src/edit_gate/tests/entries.rs:785:fn sweep(hand: Hand) -> (usize, Vec<String>) {
+app/src/edit_gate/tests/entries.rs:855:    eprintln!("edit gate sweep {hand:?}: {} inputs, {refused} refused, {} faults", inputs.len(), faults.len());
+app/src/edit_gate/tests/entries.rs:859:fn sweep_lane(lane: usize) {
+app/src/edit_gate/tests/entries.rs:863:        let (n, f) = sweep(hand);
+app/src/edit_gate/tests/entries.rs:867:    eprintln!("edit gate sweep lane {lane}: {cells} cells, {} faults", faults.len());
+app/src/edit_gate/tests/entries.rs:872:fn the_sweep_by_the_windows_entries_0() { sweep_lane(0) }
+app/src/edit_gate/tests/entries.rs:874:fn the_sweep_by_the_windows_entries_1() { sweep_lane(1) }
+app/src/edit_gate/tests/entries.rs:876:fn the_sweep_by_the_windows_entries_2() { sweep_lane(2) }
+app/src/edit_gate/tests/entries.rs:878:fn the_sweep_by_the_windows_entries_3() { sweep_lane(3) }
+app/src/editor_entry/tests/transition.rs:219:        FeaturePicker::Sections(Sweep) => "Pick the sketch path for Sweep. Press Return or Apply.",
+app/src/features/sketch_inputs.rs:24:    /// A path is a valid input for a rib, or the path side of a sweep.
+app/src/fields.rs:32:            | PatternKind::CircularPick { angle, .. }, .. } => sweep_note(*angle),
+app/src/fields.rs:48:pub(crate) fn sweep_note(angle: f64) -> &'static str {
+app/src/fields/tests.rs:388:            Kind::Imported(_) | Kind::Sketch(_) | Kind::Sweep { .. } | Kind::Loft { .. } | Kind::Combine { .. } => {}
+app/src/finish/face_sketch.rs:270:    fn either_flat_end_of_the_sample_sweep_and_loft_takes_a_fixed_sketch() {
+app/src/finish/face_sketch.rs:271:        let sample = include_str!("../../../samples/handle-and-funnel.solid");
+app/src/finish/face_sketch.rs:318:        use solid_engine::{NodeTag, Segment, SketchFrame, Solid, SweepPath};
+app/src/finish/face_sketch.rs:323:            path: Box::new(SweepPath {
+app/src/layout.rs:187:                            sweep := ToolbarButton{text: "Sweep" draw_icon.svg: crate_resource("self:resources/icons/feature.sweep.svg")}
+app/src/layout.rs:250:                            sketch_sweep := ToolbarButton{text: "Sweep" draw_icon.svg: crate_resource("self:resources/icons/feature.sweep.svg")}
+app/src/mass_properties/about.rs:36:    fn make(self, op: Op, middle: bool, carry: bool, sweep: bool, wall: f64) -> (Document, ItemId) {
+app/src/mass_properties/about.rs:41:            if y == 20. && !middle || sweep && y != 0. {
+app/src/mass_properties/about.rs:63:        let mut id = if sweep {
+app/src/mass_properties/about.rs:67:            d.sweep(ids[0], path).unwrap()
+app/src/mass_properties/about.rs:449:    for sweep in [false, true] {
+app/src/mass_properties/about.rs:451:            let (d, id) = Part { round: true, k: 2. }.make(op, true, false, sweep, 2.);
+app/src/mass_properties/about.rs:457:                "{sweep} {op:?}"
+app/src/mass_properties/about.rs:496:fn wall_sweep() {
+app/src/measurement/tests.rs:300:        (Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)), "Sweep 1: Sketch 1 along Sketch 2"),
+app/src/measurement/tests.rs:316:                let b = if command == sections::Sections::Sweep {
+app/src/patterns.rs:43:const SWEEP: f64 = 360.;
+app/src/patterns.rs:47:    /// Spacing for a linear pattern, sweep angle for a circular one.
+app/src/patterns.rs:115:// Two names precede the sweep or the copy count. Keep both ends of
+app/src/patterns.rs:140:                Self::Circular { axis, angle: SWEEP, count: CIRCULAR_COUNT, on_axis }
+app/src/patterns.rs:213:                let word = crate::fields::sweep_note(angle);
+app/src/patterns.rs:230:                let word = crate::fields::sweep_note(angle);
+app/src/patterns.rs:516:                            Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
+app/src/patterns.rs:645:                Creation::AboutPick { name, angle: SWEEP, count }
+app/src/patterns.rs:1240:            if !(0. < value && value <= SWEEP) { return Err(message.into()); }
+app/src/patterns.rs:1242:            crate::fields::qualified(format!("Angle {} degrees", crate::fields::field_number(*angle)), crate::fields::sweep_note(*angle))
+app/src/patterns/tests.rs:1986:    pub(crate) fn sweep_receipts(
+app/src/patterns/tests.rs:2068:        // Two copies means one repeat. A near-full sweep puts it back
+app/src/patterns/tests.rs:2069:        // on the seed, so use three for the partial sweep.
+app/src/refresh/tests.rs:238:    let (mut cx, mut app) = opened(include_str!("../../../samples/handle-and-funnel.solid"));
+app/src/refresh/tests.rs:239:    // Sweep 1 is approximate (a curved path); its Mirror in the middle is approximate too,
+app/src/refresh/tests/bar_answers/numbers.rs:108:            for (route, words) in State::sweep_receipts(&name, &source, angle) {
+app/src/refresh/tests/bar_answers/support.rs:692:fn circular_sweep_beside_its_field() {
+app/src/refresh/tests/bar_answers/support.rs:779:fn sweep_words_identify_the_built_arrangement() {
+app/src/refresh/tests/bar_answers/support.rs:832:    eprintln!("sweep: 10 cells, {} faults", wrong.len());
+app/src/sections.rs:8:    Sweep,
+app/src/sections.rs:64:        Kind::Sweep { profile, path } => format!("{} along {}", name(*profile), name(*path)),
+app/src/sections.rs:82:            Sections::Sweep if self.inputs().rows().len() != 2 => return Err("Sweep needs a profile sketch and a path sketch: Shift-click them in the list".into()),
+app/src/sections.rs:87:            Sections::Sweep => self.doc.sweep_candidates(self.inputs().rows()[0], self.inputs().rows()[1])?,
+app/src/sections/editor.rs:6:        match self.s.prepare_feature_sketch(tool == Sections::Sweep, false) {
+app/src/sections/editor.rs:20:        let omissions = match self.prepare_feature_sketch(tool == Sections::Sweep, false) {
+app/src/sections/tests.rs:36:fn sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_takes_one_undo() {
+app/src/sections/tests.rs:48:        let msg = run(&mut s, Sections::Sweep);
+app/src/sections/tests.rs:49:        assert_eq!(msg, "Sweep 1: Sketch 1 along Sketch 2");
+app/src/sections/tests.rs:51:        assert_eq!(s.doc.item(body).unwrap().kind, Kind::Sweep { profile, path });
+app/src/sections/tests.rs:60:fn sweep_prefers_the_first_selected_profile_when_both_orders_build() {
+app/src/sections/tests.rs:68:    assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 2 along Sketch 1");
+app/src/sections/tests.rs:95:    assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 2 along Sketch 1");
+app/src/sections/tests.rs:110:fn missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_untouched() {
+app/src/sections/tests.rs:138:        refused(&mut s, Sections::Sweep, reason);
+app/src/sections/tests.rs:143:fn sweep_rejects_missing_extra_duplicate_body_and_owned_inputs() {
+app/src/sections/tests.rs:150:    refused(&mut s, Sections::Sweep, "closed outline");
+app/src/sections/tests.rs:165:            "Sweep needs a profile sketch and a path sketch"
+app/src/sections/tests.rs:167:        refused(&mut s, Sections::Sweep, reason);
+app/src/sections/tests.rs:172:fn a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep() {
+app/src/sections/tests.rs:179:        let reply = build(s.section_job(Sections::Sweep).unwrap());
+app/src/sections/tests.rs:281:    for command in [Sections::Sweep, Sections::Loft] {
+app/src/sections/tests.rs:303:                ids!(sweep)
+app/src/sections/tests.rs:347:        if command == Sections::Sweep {
+app/src/sections/tests.rs:368:fn sweep_and_loft_buttons_keep_an_empty_sketch_open_and_report_exhaustion() {
+app/src/sections/tests.rs:371:    for path in [ids!(sweep), ids!(loft)] {
+app/src/sections/tests.rs:384:    for path in [ids!(sweep), ids!(loft)] {
+app/src/sections/tests.rs:450:    assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 1 along Sketch 2");
+app/src/sections/tests.rs:489:    for command in [Sections::Sweep, Sections::Loft] {
+app/src/sections/tests.rs:494:            Sections::Sweep => {
+app/src/sections/tests.rs:534:            Sections::Sweep => "Sweep 1: Base section along Sketch 2",
+app/src/sections/tests.rs:576:    for command in [Sections::Loft, Sections::Sweep] {
+app/src/sketch_tools/chain_exit_tests.rs:16:    Sweep,
+app/src/sketch_tools/chain_exit_tests.rs:17:    ApplySweep,
+app/src/sketch_tools/chain_exit_tests.rs:46:        &[Sweep, ApplySweep, Rib],
+app/src/sketch_tools/chain_exit_tests.rs:232:        Sweep => Command::Sketch(SketchCommand::Sections(Sections::Sweep)),
+app/src/sketch_tools/chain_exit_tests.rs:233:        ApplySweep => {
+app/src/sketch_tools/chain_exit_tests.rs:236:                crate::commands::picking::FeaturePicker::Sections(Sections::Sweep),
+app/src/sketch_tools/held_exit_tests.rs:44:            Repeat(ApplySweep) => app.s.feature_pick.is_some(),
+app/src/sketch_tools/held_exit_tests.rs:61:            Repeat(ApplySweep) => {
+app/src/sketch_tools/join_tests.rs:8:    ClickPoint, ReturnPoint, Finish, Coincident, Sweep, Rib, Hole,
+app/src/sketch_tools/join_tests.rs:15:            ClickPoint, ReturnPoint, Finish, Coincident, Sweep, Rib, Hole]
+app/src/sketch_tools/join_tests.rs:106:    let command = matches!(act, End::Finish | End::Coincident | End::Sweep | End::Rib | End::Hole);
+app/src/sketch_tools/join_tests.rs:181:        End::Sweep | End::Rib => {
+app/src/sketch_tools/join_tests.rs:182:            let tool = if act == End::Sweep { crate::sections::Sections::Sweep } else { crate::sections::Sections::Rib };
+app/src/sketch_tools/tangent_tests.rs:243:mod sweep;
+app/src/sketch_tools/tangent_tests/meetings.rs:186:        Some(Command::Sketch(SketchCommand::Sections(Sections::Sweep))),
+app/src/sketch_tools/tangent_tests/sweep.rs:240:fn sweep(case: Case, chain: &Chain, sign: f64) -> usize {
+app/src/sketch_tools/tangent_tests/sweep.rs:352:                            cells += sweep(case, &chain, sign);
+app/src/sketch_ui.rs:185:            SketchCommand::Sections(sections::Sections::Sweep | sections::Sections::Rib) =>
+app/src/state/tests.rs:162:    roots.push(doc.sweep(sk, rail).unwrap());
+app/src/tests/toolbar_wrap/main_1320.txt:47:part operation_bar.sweep 265.112 83.000 44.671 34.000
+app/src/tests/toolbar_wrap/main_1320.txt:104:section operation_bar.sweep 265.112 83.000 44.671 34.000
+app/src/tests/toolbar_wrap/main_1320.txt:166:plane operation_bar.sweep 265.112 83.000 44.671 34.000
+app/src/tests/toolbar_wrap/main_1320.txt:227:mirror operation_bar.sweep 265.112 83.000 44.671 34.000
+app/src/tests/toolbar_wrap/main_1320.txt:289:delete operation_bar.sweep 265.112 83.000 44.671 34.000
+app/src/tests/toolbar_wrap/main_1320.txt:351:sketch sketch_bar.sketch_sweep 1202.651 43.000 44.671 34.000
+app/src/tests/toolbar_wrap/main_1320.txt:417:faceSketch sketch_bar.sketch_sweep 1205.609 43.000 44.671 34.000
+app/src/visit/tests.rs:17:enum Tool { Fillet, Chamfer, Shell, Hole, Mirror, Linear, Circular, Rib, Cut, Revolve, RevolveCut, Sweep, Loft, Plane, UsePick, Edges, HoleEdges }
+app/src/visit/tests.rs:21:    Tool::Cut, Tool::Revolve, Tool::RevolveCut, Tool::Sweep, Tool::Loft, Tool::Plane, Tool::UsePick, Tool::Edges, Tool::HoleEdges,
+app/src/visit/tests.rs:39:        FeaturePicker::Sections(sections::Sections::Sweep) => Tool::Sweep,
+app/src/visit/tests.rs:68:        Tool::Linear | Tool::Rib | Tool::Cut | Tool::Sweep | Tool::Loft | Tool::UsePick | Tool::Edges => &[Nothing, FirstPick],
+app/src/visit/tests.rs:132:            Tool::Cut | Tool::Revolve | Tool::RevolveCut | Tool::Sweep | Tool::Loft => f.profile,
+app/src/visit/tests.rs:233:        Tool::Hole | Tool::Linear | Tool::Circular | Tool::Revolve | Tool::RevolveCut | Tool::Sweep | Tool::Loft => &[Control::None],
+app/src/visit/tests.rs:349:        Tool::Sweep => Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)),
+app/src/visit/tests.rs:375:        (Stage::FirstPick, Tool::Cut | Tool::Sweep | Tool::Loft) => { app.command(cx, Command::Pick(Some(f.profile), false)); }
+app/src/visit/tests/body_timing.rs:254:        | Tool::Sweep => {}
+app/src/visit/tests/body_timing.rs:261:        Tool::Sweep => Some("Sweep needs a profile sketch and a path sketch"),
+app/src/visit/tests/field_returns.rs:9:        Tool::Revolve | Tool::RevolveCut | Tool::Sweep | Tool::Loft => f.profile,
+app/src/visit/tests/field_returns.rs:21:        Tool::Sweep | Tool::Loft => {
+app/src/visit/tests/history_delete.rs:13:    commands.extend([sections::Sections::Rib, sections::Sections::Sweep, sections::Sections::Loft]
+app/src/visit/tests/history_delete.rs:55:        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => {
+app/src/visit/tests/operands.rs:28:    for tool in [Tool::Sweep, Tool::Loft, Tool::Hole] {
+app/src/visit/tests/operands.rs:31:        let second = if tool == Tool::Sweep {
+app/src/visit/tests/question_escape.rs:6:    for tool in TOOLS.into_iter().filter(|tool| stages(*tool).contains(&Stage::Question) || matches!(tool, Tool::Sweep | Tool::Loft | Tool::Hole)) {
+app/src/visit/tests/question_escape.rs:17:            let operand_question = matches!(tool, Tool::Sweep | Tool::Loft | Tool::Hole);
+app/src/visit/tests/savehand/cells.txt:201:Visit(Sweep, Nothing) | both | built/built/built | Y/N/N | Select Sweep form=""/"" visit -> Select Sweep form=""/"" visit | Saved <file>. Pick the closed profile and one path for Sweep. Press Return or Apply.
+app/src/visit/tests/savehand/cells.txt:202:Visit(Sweep, FirstPick) | both | built/built/built | N/Y/N | Select rows=[6] Sweep form=""/"" visit -> Select rows=[6] Sweep form=""/"" visit | Saved <file>. Sweep is still open and is not in the file. Pick the sketch path for Sweep. Press Return or Apply.
+app/src/visit/tests/savehand/cells.txt:203:Form(Sweep, "ready") | Escape | built/edit-71254f06283960c6/built | N/Y/N | Select rows=[1, 2] Sweep form=""/"" visit -> Select rows=[1, 2] Sweep form=""/"" visit | Saved <file>. Sweep is still open and is not in the file. Press Return or Apply to make the Sweep.
+app/src/visit/tests/savehand/cells.txt:204:Form(Sweep, "in-sketch") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" | Saved <file>. Sweep is still open and is not in the file. Pick the sketch path for Sweep. Press Return or Apply.
+app/src/visit/tests/savehand/cells.txt:205:Form(Sweep, "ready-in-sketch") | Escape | built/edit-71254f06283960c6/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1, 2] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1, 2] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" | Saved <file>. Sweep is still open and is not in the file. Press Return or Apply to make the Sweep.
+app/src/visit/tests/savehand/cells.txt:263:Submitted("sweep") | Escape | built/edit-71254f06283960c6/built | N/Y/N | Select rows=[1, 2] visit building=Sweep -> Select props=3 blue=[(3, false)] rows=[3] | Saved <file>. Sweep 1 was still being made and is not in the file. Sweep 1: Sketch 1 along Sketch 2
+app/src/visit/tests/savehand/first_save.txt:201:Visit(Sweep, Nothing) | asked=true | Select Sweep form=""/"" visit -> Select | Choose where to save the document. Sweep cancelled
+app/src/visit/tests/savehand/first_save.txt:202:Visit(Sweep, FirstPick) | asked=true | Select rows=[6] Sweep form=""/"" visit -> Select | Choose where to save the document. Sweep cancelled
+app/src/visit/tests/savehand/first_save.txt:203:Form(Sweep, "ready") | asked=true | Select rows=[1, 2] Sweep form=""/"" visit -> Select | Choose where to save the document. Sweep cancelled
+app/src/visit/tests/savehand/first_save.txt:204:Form(Sweep, "in-sketch") | asked=true | Select props=1 blue=[(1, false)] rows=[1] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Choose where to save the document. Sweep cancelled
+app/src/visit/tests/savehand/first_save.txt:205:Form(Sweep, "ready-in-sketch") | asked=true | Select props=1 blue=[(1, false)] rows=[1, 2] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Choose where to save the document. Sweep cancelled
+app/src/visit/tests/savehand/first_save.txt:263:Submitted("sweep") | asked=true | Select rows=[1, 2] visit building=Sweep -> Select building=Sweep | Choose where to save the document
+app/src/visit/tests/savehand/inventory.rs:106:        Sweep | Loft => &["ready", "in-sketch", "ready-in-sketch"],
+app/src/visit/tests/savehand/inventory.rs:317:    out.extend(["fillet", "edges", "cut", "revolve", "sweep", "plane", "face"].map(Case::Submitted));
+app/src/visit/tests/savehand/law.rs:16:                | Submitted("fillet" | "cut" | "sweep" | "revolve" | "face" | "plane")
+app/src/visit/tests/savehand/law.rs:34:            Submitted("sweep") => "Sweep 1",
+app/src/visit/tests/savehand/part.rs:58:        Tool::Sweep => (circle(doc, Plane::Yz), line(doc, [0., 0.], [20., 0.])),
+app/src/visit/tests/savehand/part.rs:102:        Cut | Rib | Sweep | Loft => pair(&mut app.s.doc, tool),
+app/src/visit/tests/savehand/part.rs:105:    if !matches!(tool, Sweep | Loft) {
+app/src/visit/tests/savehand/part.rs:176:            Rib | Cut | Sweep | Loft => {
+app/src/visit/tests/savehand/part.rs:608:        "sweep" => form(Tool::Sweep, "ready"),
+app/src/visit/tests/savehand/part.rs:631:        "fillet" | "sweep" | "cut" => assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey)),
+app/src/working_files.rs:30:    Sweep,
+app/src/working_files.rs:176:            Work::Sweep => sweep(&root).map(|_| ()),
+app/src/working_files.rs:214:fn sweep(root: &Path) -> std::io::Result<usize> {
+app/src/working_files.rs:758:            files.queue(Work::Sweep);
+app/src/working_files/tests.rs:1223:    assert_eq!(sweep(&root).unwrap(), 2);
+app/tests/step_exchange.rs:76:            "/../samples/handle-and-funnel.solid"
+crates/model/tests/copykept.rs:365:            | Kind::Sweep { .. } | Kind::Loft { .. } | Kind::Revolve { .. } => return None,
+crates/model/tests/copywords.rs:117:            | Kind::Sweep { .. } | Kind::Loft { .. } | Kind::Revolve { .. } | Kind::Fillet { .. } | Kind::Chamfer { .. }
+crates/model/tests/delete_designer_parts.rs:3://! Mirror, and the handle-and-funnel's Loft. Each asserts the bar's words and buttons, the
+crates/model/tests/delete_designer_parts.rs:12:const HANDLE_AND_FUNNEL: &str = include_str!("../../../samples/handle-and-funnel.solid");
+crates/model/tests/delete_designer_parts.rs:191:    let mut d = Document::from_json(HANDLE_AND_FUNNEL).unwrap();
+crates/model/tests/delete_designer_parts.rs:207:    let mut d = Document::from_json(HANDLE_AND_FUNNEL).unwrap();
+crates/model/tests/delete_table.rs:845:const OWNERS: [&str; 4] = ["Loft", "Sweep", "Extrude with its own sketch selected", "Two sketches selected together"];
+crates/model/tests/delete_table.rs:863:            "Sweep" => {
+crates/model/tests/delete_table.rs:866:                match d.sweep(low, path) {
+crates/model/tests/delete_table.rs:868:                    Err(why) => { out.push(Err(format!("cannot be built: Sweep: {why}"))); continue; }
+crates/model/tests/delete_table_mutations.md:15:| U3 | A receipt without the row's own sketches (third pass, 3) | `deletion.rs :: objects.push(match under.as_slice() { => objects.push(name.clone()); drop(match under.as_slice() {` | `Loft` | caught, 2 cells (Loft, Sweep) |
+crates/model/tests/face_sketch.rs:329:fn sweeping_on_an_attached_path_uses_the_current_plane_of_the_path() {
+crates/model/tests/face_sketch.rs:350:    let sweep = d.sweep(profile, path).unwrap();
+crates/model/tests/face_sketch.rs:354:        let mesh = e.build(&d.solid_of(sweep).unwrap()).unwrap();
+crates/model/tests/fixtures/opens-as-main/corpus.txt:7516:file samples/handle-and-funnel.solid
+crates/model/tests/gridwords.rs:280:            // was when the count changes (a partial sweep includes both ends).
+crates/model/tests/loftnames.rs:6://! Box, Cylinder, Sphere, Torus, Extrude, Revolve, Sweep, Loft) as a designer reaches them
+crates/model/tests/loftnames.rs:7://! through the document (a Shape, an Extrude with and without a draft, a Revolve, a Sweep, a
+crates/model/tests/loftnames.rs:8://! Loft), with the Loft and the Sweep in the forms the engine lowers differently
+crates/model/tests/loftnames.rs:11://! counts of curves the triangles; a Sweep along a straight path is an Extrude tagged as the
+crates/model/tests/loftnames.rs:12://! Sweep, along a bent one the triangles.
+crates/model/tests/loftnames.rs:41:/// A Sweep of `profile` (on the YZ plane at the origin) along a path on XY from the origin.
+crates/model/tests/loftnames.rs:42:fn sweep(d: &mut Document, profile: Outline, segments: &[Segment]) -> ItemId {
+crates/model/tests/loftnames.rs:46:    d.sweep(p, path).unwrap()
+crates/model/tests/loftnames.rs:84:    add("Sweep, a circle, straight path", &|d| sweep(d, circle(2.), &straight()));
+crates/model/tests/loftnames.rs:85:    add("Sweep, a rectangle (four curves), straight path", &|d| sweep(d, rect([0.; 2], 4., 2.), &straight()));
+crates/model/tests/loftnames.rs:86:    add("Sweep, a circle, bent path", &|d| sweep(d, circle(2.), &bent()));
+crates/model/tests/loftnames.rs:87:    add("Sweep, a rectangle (four curves), bent path", &|d| sweep(d, rect([0.; 2], 4., 2.), &bent()));
+crates/model/tests/loftnames/faces.txt:11:Sweep, a circle, straight path | exact | faces 3 | named 3 | names: bottom, side (curve 1), top | without: none
+crates/model/tests/loftnames/faces.txt:12:Sweep, a rectangle (four curves), straight path | exact | faces 6 | named 6 | names: bottom, side (curve 1), side (curve 2), side (curve 3), side (curve 4), top | without: none
+crates/model/tests/loftnames/faces.txt:13:Sweep, a circle, bent path | triangles | faces 3 | named 0 | names: none | without: curved at (6.667, -1.049, -1.701); plane (-1.00, 0.00, 0.00) at (0.000, 0.058, 0.664); plane (0.00, 1.00, 0.00) at (29.942, 10.000, 0.664)
+crates/model/tests/loftnames/faces.txt:14:Sweep, a rectangle (four curves), bent path | triangles | faces 8 | named 0 | names: none | without: plane (0.00, -1.00, 0.00) at (6.667, -1.000, -0.667); plane (0.00, 0.00, -1.00) at (6.667, 0.333, -2.000); plane (0.00, 1.00, 0.00) at (6.667, 1.000, 0.667); plane (0.00, 0.00, 1.00) at (6.667, -0.333, 2.000); curved at (20.757, -0.972, -0.667); curved at (28.954, 9.134, 0.667); plane (-1.00, 0.00, 0.00) at (0.000, -0.333, -0.667); plane (0.00, 1.00, 0.00) at (30.333, 10.000, -0.667)
+crates/model/tests/named_files.rs:113:            "Sweep",
+crates/model/tests/named_files.rs:114:            format!(r#""sweep":{{"profile":{p},"path":{rail}}}"#),
+crates/model/tests/named_files.rs:189:    for name in ["bracket", "flange", "handle-and-funnel", "plate"] {
+crates/model/tests/old_files.txt:429:docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid	ef1aa6c63d10b22f		1:Under 5 [1, 2, 3] [1] []; 2:Under 3 [1] [1] []
+crates/model/tests/old_files.txt:430:docs/notes/2026-12-05/review-w-work/parts/arc-sweep.solid	1a7f87c18bea5794		1:Under 5 [1, 2, 3] [1] []; 2:Under 3 [1] [1] []
+crates/model/tests/one_pose-lists.txt:220:samples/handle-and-funnel.solid	1	Under	4	[1, 2, 3, 4, 5]	[2]	[]
+crates/model/tests/one_pose-lists.txt:221:samples/handle-and-funnel.solid	2	Under	3	[1]	[1]	[]
+crates/model/tests/one_pose-lists.txt:222:samples/handle-and-funnel.solid	4	Under	4	[1, 2, 3, 4]	[]	[]
+crates/model/tests/one_pose-lists.txt:223:samples/handle-and-funnel.solid	5	Under	3	[2]	[2]	[]
+crates/model/tests/one_pose-lists.txt:224:samples/handle-and-funnel.solid	7	Under	3	[1]	[1]	[]
+crates/model/tests/opens_as_main.rs:412:            let (c2, r2, sweep) = match cell.shape {
+crates/model/tests/opens_as_main.rs:419:            let quarter = sweep * 90f64.to_radians();
+crates/model/tests/outlines.rs:305:fn opening_a_sweep_profile_or_a_revolve_keeps_a_named_failure_through_save_and_reopen() {
+crates/model/tests/outlines.rs:306:    for sweep in [false, true] {
+crates/model/tests/outlines.rs:309:        let profile = if sweep {
+crates/model/tests/outlines.rs:321:        let body = if sweep {
+crates/model/tests/outlines.rs:325:            d.sweep(s, rail).unwrap()
+crates/model/tests/reference_planes.rs:672:fn mixed_datum_and_face_sections_build_in_both_loft_orders_and_sweep_roles() {
+crates/model/tests/reference_planes.rs:675:    for sweep in [false, true] {
+crates/model/tests/reference_planes.rs:684:                support: PlaneSupport::Base(if sweep { Plane::Yz } else { Plane::Xz }),
+crates/model/tests/reference_planes.rs:685:                offset: if sweep { 0. } else { 40. },
+crates/model/tests/reference_planes.rs:691:            let (kind, solid, volume) = if sweep {
+crates/model/tests/reference_planes.rs:693:                (Kind::Sweep { profile: ids[0], path: ids[1] }, Solid::Sweep {
+crates/model/tests/reference_planes.rs:711:            assert!((preview.volume - volume).abs() < 1., "{sweep}/{face_first}: {}", preview.volume);
+crates/model/tests/reference_planes.rs:717:            let entered = if sweep { doc.sweep(ids[0], ids[1]) } else { doc.loft(&ids) }.unwrap();
+crates/model/tests/reference_planes.rs:743:fn a_body_mirrored_on_a_datum_cannot_be_used_as_a_sweep_path() {
+crates/model/tests/refgone.rs:210:            let mut sweep = a1 - a0;
+crates/model/tests/refgone.rs:211:            if clockwise { if sweep > 0. { sweep -= std::f64::consts::TAU } } else if sweep < 0. { sweep += std::f64::consts::TAU }
+crates/model/tests/refgone.rs:212:            let m = a0 + sweep / 2.;
+crates/model/tests/refgone.rs:1394:    // its end. The round's end meets the circle's wall, a curved face, which the square sweep
+crates/model/tests/refsay.rs:36://! - a Sweep of the 10 x 10 square along a straight path (an Extrude tagged as the Sweep: its
+crates/model/tests/refsay.rs:62://! an exact Loft say the move; the four on bodies of triangles (a bent Sweep, a Loft of three
+crates/model/tests/refsay.rs:102:enum Change { Longer, Shorter, SplitWhole, SplitPiece, Merged, Gone, Loft, SweepStraight, SweepBent, LoftThree, LoftTaper, LoftCone }
+crates/model/tests/refsay.rs:105:    Change::SweepStraight, Change::SweepBent, Change::LoftThree, Change::LoftTaper, Change::LoftCone];
+crates/model/tests/refsay.rs:116:            Self::SweepStraight => "end at a straight Sweep's side, moved",
+crates/model/tests/refsay.rs:117:            Self::SweepBent => "end at a bent Sweep's side, moved",
+crates/model/tests/refsay.rs:154:            Self::Loft | Self::SweepStraight | Self::SweepBent | Self::LoftThree | Self::LoftTaper => (b - 1000., b - 2000.),
+crates/model/tests/refsay.rs:182:            Self::Longer | Self::Loft | Self::SweepStraight | Self::SweepBent | Self::LoftThree | Self::LoftTaper | Self::LoftCone => Some(100.),
+crates/model/tests/refsay.rs:189:    /// A change of `loftnames1`: the tool is a Sweep or a Loft, moved 12 inward.
+crates/model/tests/refsay.rs:190:    fn tool(self) -> bool { matches!(self, Self::SweepStraight | Self::SweepBent | Self::LoftThree | Self::LoftTaper | Self::LoftCone) }
+crates/model/tests/refsay.rs:255:            Change::SweepStraight | Change::SweepBent => {
+crates/model/tests/refsay.rs:263:                if change == Change::SweepBent {
+crates/model/tests/refsay.rs:268:                (a, d.sweep(a, p).unwrap())
+crates/model/tests/refsay.rs:531:    ("a Fillet's pick | end at a bent Sweep's side, moved", "row as made", "the round of a part of triangles is facets"),
+crates/model/tests/refsay.rs:532:    ("a Fillet's pick | end at a bent Sweep's side, moved", "row after", "the round of a part of triangles is facets"),
+crates/model/tests/refsay.rs:701:        if !(l.contains("| end at a bent Sweep's side, moved |") || l.contains("| end at a three-section Loft's side, moved |")) {
+crates/model/tests/refsay/cells.txt:8:a Fillet's pick | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 9.657 -> 21.460 (by hand 21.460) | at  ->  | Fillet 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; it is rounded from end to end, 100 mm | said
+crates/model/tests/refsay/cells.txt:9:a Fillet's pick | end at a bent Sweep's side, moved | part 79000.000 -> 78000.000 | row 9.697 -> 21.550 (by hand 21.460) | at  ->  | nothing said | silent and a number moved | differs from the hand figure: the row as made builds 9.697, by hand 9.657 (the round of a part of triangles is facets); the row after builds 21.550, by hand 21.460 (the round of a part of triangles is facets)
+crates/model/tests/refsay/cells.txt:20:a Chamfer's pick | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | Chamfer 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; it is bevelled from end to end, 100 mm | said
+crates/model/tests/refsay/cells.txt:21:a Chamfer's pick | end at a bent Sweep's side, moved | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | nothing said | silent and a number moved
+crates/model/tests/refsay/cells.txt:32:a Hole's edge distance | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 251.327 -> 251.327 (by hand 251.327) | at z(-30.000, -8.000) -> z(-30.000, -8.000) | nothing said | silent and the same number
+crates/model/tests/refsay/cells.txt:33:a Hole's edge distance | end at a bent Sweep's side, moved | not made: Pick a named straight edge of the part.
+crates/model/tests/refsay/cells.txt:44:a Linear Pattern's direction | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 753.982 -> 753.982 (by hand 753.982) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) | nothing said | silent and the same number
+crates/model/tests/refsay/cells.txt:45:a Linear Pattern's direction | end at a bent Sweep's side, moved | not made: Pick a part with a unique name on an exact body.
+crates/model/tests/refsay/cells.txt:56:a Circular Pattern's axis | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 157497.345 -> 155497.345 (by hand 155497.345) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) | nothing said | silent and the same number
+crates/model/tests/refsay/cells.txt:57:a Circular Pattern's axis | end at a bent Sweep's side, moved | not made: the edge has no name to take an axis from
+crates/model/tests/refsay/cells.txt:68:a sketch's line on the face | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; the edge is 100 mm now | said
+crates/model/tests/refsay/cells.txt:69:a sketch's line on the face | end at a bent Sweep's side, moved | not made: the top face offers no sketch support
+crates/model/tests/refsay/cells.txt:80:a sketch's line on a free plane | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; the edge is 100 mm now | said
+crates/model/tests/refsay/cells.txt:81:a sketch's line on a free plane | end at a bent Sweep's side, moved | not made: no named piece of the top front edge from 5 to 50 to convert
+crates/model/tests/shown-as-tag/newpath.solid:27:      "name": "Sweep 1",
+crates/model/tests/shown-as-tag/newpath.solid:28:      "sweep": {"profile": 1, "path": 2},
+crates/model/tests/shown-as-tag/path2.solid:27:      "name": "Sweep 1",
+crates/model/tests/shown-as-tag/path2.solid:28:      "sweep": {"profile": 1, "path": 2},
+crates/model/tests/shown-as-tag/sweep.solid:27:      "name": "Sweep 1",
+crates/model/tests/shown-as-tag/sweep.solid:28:      "sweep": {"profile": 1, "path": 2},
+crates/model/tests/shown-as-tag/words.tsv:59:crates/model/tests/shown-as-tag/sweep.solid	Sketch 1	Fully constrained	1 closed outline, area 50 mm2	Sketch 1: 1 closed outline. Its feature uses this sketch	Sketch 1 is fully constrained
+crates/model/tests/shown-as-tag/words.tsv:60:crates/model/tests/shown-as-tag/sweep.solid	Sketch 2	Under-constrained: 1 degree of freedom. The outline is open at 2 points	0 closed outlines, area 0 mm2	Sketch 2 has no closed outline to extrude	Sketch 2 has 1 degree of freedom left. Point 2 can still move
+crates/model/tests/sketch_more.rs:588:fn sweep_uses_the_drawn_rail_even_beside_construction_guides_after_reopen() {
+crates/model/tests/sketch_review.rs:402:    assert!(d.sweep(1, rail).unwrap_err().contains("overlap"));
+crates/model/tests/sketch_tools.rs:513:    // sweep rounds just above 90 degrees). Bound the mesh using the inscribed triangles.
+crates/model/tests/sketch_tools.rs:646:fn extending_the_demo_sweep_keeps_its_start_and_bend_in_place() {
+crates/model/tests/sketch_tools.rs:657:    let f = d.sweep(p, s).unwrap();
+crates/model/tests/sweep_loft_draft.rs:62:    let body = step(d, |d| d.sweep(p, path).unwrap());
+crates/model/tests/sweep_loft_draft.rs:183:    assert!(d.sweep(profile, s).unwrap_err().contains("branch"));
+crates/model/tests/sweep_loft_draft.rs:186:fn straight_mitered_and_quarter_circle_sweeps_have_area_times_length() {
+crates/model/tests/sweep_loft_draft.rs:202:        assert_eq!(d.item(b).unwrap().name, "Sweep 1");
+crates/model/tests/sweep_loft_draft.rs:205:        assert!(matches!(d.item(b).unwrap().kind,Kind::Sweep{profile,path:q} if profile==p && q==path));
+crates/model/tests/sweep_loft_draft.rs:216:fn sweep_refuses_invalid_inputs_crossings_and_corners_that_fold_the_profile() {
+crates/model/tests/sweep_loft_draft.rs:222:        assert!(d.sweep(a, b).is_err());
+crates/model/tests/sweep_loft_draft.rs:227:    assert!(d.sweep(s, p).is_err());
+crates/model/tests/sweep_loft_draft.rs:240:        assert!(d.sweep(p, q).is_err());
+crates/model/tests/sweep_loft_draft.rs:247:        assert!(d.sweep(p, path).unwrap_err().contains(word));
+crates/model/tests/sweep_loft_draft.rs:252:fn the_sweep_obeys_the_placed_path_and_the_lateral_offset_drawn_on_the_profile() {
+crates/model/tests/sweep_loft_draft.rs:275:        let b = d.sweep(p, q).unwrap();
+crates/model/tests/sweep_loft_draft.rs:284:    let b = d.sweep(p, q).unwrap();
+crates/model/tests/sweep_loft_draft.rs:288:fn a_driving_length_rebuilds_the_sweep_and_the_sweep_can_cut_a_box_and_take_a_fillet() {
+crates/model/tests/sweep_loft_draft.rs:427:    for tag in ["sweep", "loft"] {
+crates/model/tests/sweep_loft_draft.rs:433:            let payload = if tag == "sweep" {
+crates/model/tests/sweep_loft_draft.rs:434:                format!(r#""sweep":{{"profile":{a},"path":{input}}}"#)
+crates/model/tests/sweep_loft_draft.rs:445:            let payload = if tag == "sweep" {
+crates/model/tests/sweep_loft_draft.rs:446:                format!(r#""sweep":{{"profile":{a},"path":{input}}}"#)
+crates/model/tests/sweep_loft_draft.rs:524:    assert!(full.sweep(a, p).is_err());
+crates/model/tests/sweep_loft_draft.rs:551:            doc.sweep(a, p).unwrap()
+crates/model/tests/sweep_loft_draft.rs:598:fn legacy_sweep_and_loft_files_require_the_sections_their_writer_guaranteed() {
+crates/model/tests/sweep_loft_draft.rs:604:    d.sweep(p, q).unwrap();
+crates/model/tests/sweep_loft_draft.rs:669:    assert!(d.sweep(profile, path).unwrap_err().contains("cross"));
+crates/model/tests/sweep_loft_draft.rs:676:    let (_, _, sweep) = pipe(&mut doc, &[line([10., 0.])]);
+crates/model/tests/sweep_loft_draft.rs:683:    let union = doc.combine(CombineMode::Union, &[sweep, loft, tapered]).unwrap();
+crates/model/tests/sweep_loft_draft.rs:718:        Kind::Sweep { profile: a, path: b }, Kind::Sweep { profile: a, path: b + 1 }] {
+crates/model/tests/sweep_measures/counts.rs:17:    "join_sweep",
+crates/model/tests/sweep_measures/counts.rs:20:    let (solid, _) = sweep(r, k, p, r / 2.);
+crates/model/tests/sweep_measures/counts.rs:21:    let Solid::Sweep { profile, path } = solid else { unreachable!() };
+crates/model/tests/sweep_measures/counts.rs:29:    let id = d.sweep(a, b).unwrap();
+crates/model/tests/sweep_measures/counts.rs:109:        "join_sweep" => {
+crates/model/tests/sweep_measures/counts.rs:115:            let sw = d.sweep(sk, a).unwrap();
+crates/model/tests/sweep_measures/counts.rs:124:// sweepfaces1 leaves no bent Shell or closed-path wall finish to hold yet.
+crates/model/tests/sweep_measures/counts.rs:158:        "join_sweep" if straight && !rect => None,
+crates/model/tests/sweep_measures/counts.rs:159:        "join_sweep" if tube => add(5, 6),
+crates/model/tests/sweep_measures/counts.rs:160:        "join_sweep" => add(4, 4),
+crates/model/tests/sweep_measures/main.rs:1://! A bent Sweep and its later features (N-540). The same profiles and paths
+crates/model/tests/sweep_measures/main.rs:17:fn rail(r: f64, kind: &str) -> (SweepPath, f64, f64) {
+crates/model/tests/sweep_measures/main.rs:50:    (SweepPath { frame: frame(Plane::Xy), start: [0.; 2], segments, closed: kind == "closed" }, l, t)
+crates/model/tests/sweep_measures/main.rs:52:fn sweep(r: f64, k: &str, p: &str, s: f64) -> (Solid, Measures) {
+crates/model/tests/sweep_measures/main.rs:68:        Solid::Sweep {
+crates/model/tests/sweep_measures/main.rs:133:fn bent_sweep_figures_follow_the_drawn_path() {
+crates/model/tests/sweep_measures/main.rs:138:                    let (body, hand) = sweep(r, path, shape, r * size);
+crates/model/tests/sweep_measures/main.rs:185:    // arc-sweep-hole.solid, made here so this test needs no external part.
+crates/model/tests/sweep_measures/main.rs:186:    let (stock, _) = sweep(20., "90", "round", 8.);
+crates/model/tests/sweep_measures/main.rs:213:        let (mut body, hand) = sweep(r, path, shape, size);
+crates/model/tests/sweep_measures/main.rs:214:        let Solid::Sweep { profile, path: rail } = &mut body else { unreachable!() };
+crates/model/tests/sweep_measures/short_arcs.rs:7:    let (mut body, hand) = sweep(radius, &degrees.to_string(), shape, radius * ratio);
+crates/model/tests/sweep_measures/short_arcs.rs:12:    let Solid::Sweep { path, .. } = &mut body else { unreachable!() };
+crates/model/tests/trim_meetings/trim_table.rs:161:                        let sweep = if towards.rem_euclid(360.) < 180. { 60. } else { -60. };
+crates/model/tests/trim_meetings/trim_table.rs:162:                        arc(&mut d, s, c, 5., a, a + sweep, shared)
+crates/model/tests/trim_meetings/trim_table.rs:248:                let sweep = |from: f64, to: f64| if clockwise { (from - to).rem_euclid(360.) } else { (to - from).rem_euclid(360.) };
+crates/model/tests/trim_meetings/trim_table.rs:249:                sweep(sa, sc) < sweep(sa, sb)
+crates/model/tests/up_to_next_drills.rs:93:    // Moving the same sketch to +20 makes a +X sweep point away from the
+demos/v0.10.sh:2:# v0.10 "Sweep, loft and draft": plays the demo script of docs/ROADMAP.md on a hidden window and checks
+demos/v0.10.sh:475:TREE_ALL="Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Part 3, >Extrude 1, >>Sketch 5"
+demos/v0.10.sh:543:CHECK="3 sweep"
+demos/v0.10.sh:545:press Sweep
+demos/v0.10.sh:546:expect_status "Sweep needs a profile sketch and a path sketch: Shift-click them in the list"
+demos/v0.10.sh:550:press Sweep
+demos/v0.10.sh:551:expect_status "Sweep 1: Sketch 1 along Sketch 2"
+demos/v0.10.sh:552:expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2" tree
+demos/v0.10.sh:553:expect "the sweep's name" "Sweep 1" field 0
+demos/v0.10.sh:564:step "3 Sweep with Sketch 1 alone refused; Sketch 1, Shift Sketch 2, Sweep: Sweep 1, 32 x 32 x 4 mm, about $HANDLE mm3 (engine $V_HANDLE)"
+demos/v0.10.sh:568:expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Sketch 3" tree
+demos/v0.10.sh:585:expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Sketch 3, Sketch 4" tree
+demos/v0.10.sh:606:expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4" tree
+demos/v0.10.sh:619:expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Sketch 5" tree
+demos/v0.10.sh:653:expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Part 3, >Extrude 1 (failed), >>Sketch 5" tree
+demos/v0.10.sh:675:press "Sweep 1"
+demos/v0.10.sh:683:press "Sweep 1"
+demos/v0.10.sh:688:press "Sweep 1"
+demos/v0.10.sh:692:press "Sweep 1"
+demos/v0.10.sh:709:grep -q '"sweep": {"profile": [0-9]*, "path": [0-9]*}' "$FILE" || fail "$FILE has no sweep"
+demos/v0.10.sh:713:step "10 save: $FILE (version $SAVED_VERSION: the sweep, the loft, the draft)"
+demos/v0.10.sh:747:press "Sweep 1"
+demos/v0.14.sh:240:    ('handle-and-funnel',[('sweep','Sweep 1'),('loft','Loft 1')])
+demos/v0.18.sh:37:for stem,count in [('bracket',1),('flange',1),('plate',2),('handle-and-funnel',1)]:
+demos/v0.18.sh:40:    if stem=='handle-and-funnel':
+demos/v0.18.sh:42:        assert 'Left out Part 1: approximate: this sweep' in message and 'Part 2: approximate: a loft' in message,message
+demos/v0.27.sh:63:    ('handle-and-funnel', [5247.895], 1679.071, [3]),
+demos/v0.6.sh:44:        for feature in ['combine','pattern','mirror','hole','fillet','chamfer','shell','loft','sweep','revolve','extrude']:
+demos/v0.6.sh:121:    'handle-and-funnel': {'Extrude 1'},

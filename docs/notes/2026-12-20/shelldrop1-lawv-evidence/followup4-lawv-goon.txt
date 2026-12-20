@@ -1,0 +1,69 @@
+(Architect's header, not part of the message below.) Your folder is `/private/tmp/claude-501/s/283008210176/scratchpad/agy/shallowarc1`; the round's message is `/private/tmp/claude-501/s/283008210176/scratchpad/agy/shallowarc1/followup3-lawv.txt`, unchanged and still the brief; `/private/tmp/claude-501/s/283008210176/scratchpad/agy/shallowarc1/notes/DECISIONS.md` is today's (search it for a row id; do not read it whole). Your worktree is `/Users/edwardtan/git/solid-new/.worktrees/new/agyD`, on `shelldrop1` at `cbfc0379`, with your uncommitted change to `vendor/csg_brep_model/src/ops/shell_check.rs` (+1843 -156) as you left it.
+
+Read with your file tool only under your worktree and your folder, and never open `.git` with it: ask `git` in the shell. Write `/private/tmp/claude-501/s/283008210176/scratchpad/agy/shallowarc1/report3.md`.
+
+---
+
+# Law V round, go on: your turn ended at 00:33 with a task still in the background
+
+Your last turn ended on "Waiting for `extra312` with the Euclidean
+Lagrange normal bound to finish" with one background task running;
+the run closed and that task ended with it. Nothing of yours is
+running now. Your logs up to 00:31 (`part2_extra_v3.log` and before)
+and your tables are in your folder; your working tree is as you left
+it. Part 1 is measured (`part1_closed_shell.tsv`); part 2's item 1
+looks measured (`part2_fallback_kinds.tsv`); you were in item 2 and
+item 4, tightening the bound against the reviewer's 312.
+
+Go on from there, to the end of the round's message.
+
+**Three things about how, and they are not optional:**
+
+1. **Every command in the foreground, waited for in the same turn.
+   No background task, no "waiting for" as the end of a turn.** A
+   probe that takes twenty minutes is waited for twenty minutes. The
+   round is finished only when `report3.md` is written and is your
+   last message.
+2. **One run at a time, on four threads,** your probes included
+   (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`, and a program of yours
+   that starts its own threads starts four). The machine's load was
+   28 on 18 cores while your probes ran beside five other workers.
+3. One command of yours was refused by your permission mode. Say in
+   the report which, and what you did instead. Do not end a turn on a
+   refusal.
+
+**First, before any run,** write into `progress.md`, with the time
+from `date`: the bound as it stands for each kind (one sentence
+each), which of the reviewer's 312 and your 60 it refused that it
+should keep and why, and what is left to do.
+
+**For my read of the change** (a change under `vendor/` is read by
+me in person before it merges), the report has, beside what the
+round's message asks:
+
+- For each kind the bound accepts: what is bounded by what, and why
+  that encloses the whole face and not its stations (the sentence
+  beside the code, and the argument in the report).
+- Every constant with its reason. I see `MAX_SUBDIV_DEPTH = 4` and
+  `MAX_BERN_DEG = 8` in your tree: **where the subdivision ends
+  without a proof, or the degree is over the cap, the face is not
+  verified** (v2). No path accepts on the stations when the bound was
+  not made. Show the lines, and put a cell in the class's table for
+  each: a face that needs depth 5, and one of degree 9.
+- Floating point: the bound is made of sums and products of control
+  values; say what margin covers the rounding of that arithmetic, so
+  that a face at the tolerance's edge is refused and not accepted by
+  a last bit.
+- The size of it: the change is about 1,700 lines in one file of
+  1,242. If the polynomial arithmetic (`Bern2`, `VecBern2`, the
+  `bern1_*` functions) can stand in a file of its own beside
+  `shell_check.rs` with its own unit tests, put it there; `verify`
+  and what decides stay in `shell_check.rs`. The `vendor/` change
+  is still one commit of its own.
+- The cost in counts: for the 50 Shells you timed, CPU before and
+  after, and the most patches any one face was split into.
+
+Do not stop on what a measurement shows: where the bound cannot be
+made for a kind in this round, that kind is refused, the cells it
+loses are counted and listed, and the changelog says which Shells
+still show "about".

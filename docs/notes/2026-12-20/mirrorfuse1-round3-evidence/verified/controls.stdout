@@ -1,0 +1,53 @@
+
+running 20 tests
+test a_nested_copy_moves_in_recipe_order ... ok
+test a_point_and_a_repeat_can_both_name_a_drill_floor ... ok
+test extents::an_unmeasured_seed_does_not_borrow_the_joined_extent ... ok
+test extents::centre_and_offset_follow_the_contributing_top ... ok
+test extents::losing_the_two_named_edges_keeps_the_missing_face_sentence ... ok
+test extents::centre_follows_a_turn_about_a_picked_axis ... ok
+test joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick ... ok
+test damaged_copy_marks_report_an_unreadable_name ... ok
+test joined::keep_joins_the_marked_top_to_the_original ... ok
+test removing_the_last_copy_reference_restores_the_old_file_bytes ... ok
+test legacy_main_documents_keep_their_open_and_toggle_results ... ok
+test the_angular_zero_of_a_radial_hole_stays_on_the_copy ... ok
+test the_hole_anchor_uses_the_resolved_face_mirror ... ok
+test the_mark_belongs_to_the_picked_copy_even_in_a_duplicate ... ok
+test the_new_extrusion_follows_the_repeat ... ok
+test ticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test unticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test the_copy_grid_reaches_through_later_features ... ok
+test extents::axial_limits_belong_to_one_cylinder ... ok
+test joined::changing_the_sweep_or_count_joins_consecutive_tops ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.70s
+
+
+running 13 tests
+test records::a_bad_kind_cannot_move_a_chamfer_to_the_other_bore ... ok
+test records::a_failed_hole_keeps_the_picked_side_in_the_chamfer_reason ... ok
+test records::a_plane_keeps_the_side_of_its_mirrored_support ... ok
+test records::a_returned_piece_names_the_border_without_the_lost_kind ... ok
+test records::a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return ... ok
+test records::an_older_save_keeps_the_literal_name_only_in_the_stored_sentence ... ok
+test records::an_untouched_file_keeps_its_original_description_and_bytes ... ok
+test records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk ... ok
+test records_outlive_two_losses_and_overrule_the_saved_sentence ... ok
+test a_missing_kind_does_not_hide_the_remaining_rows ... ok
+test a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further ... ok
+test review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.95s
+
+
+running 5 tests
+test documents_saved_broken_by_main_build_cleanly_when_opened_here ... ok
+test controls_copy_unqualified_and_recessed_shell ... ok
+test added_pick_kinds_survive_removing_repeat_alone ... ok
+test original_picks_survive_removing_repeat_alone_with_hand_volumes_and_places ... ok
+test neighbours_suppress_with_unrelated_and_chained_repeats ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.04s
+

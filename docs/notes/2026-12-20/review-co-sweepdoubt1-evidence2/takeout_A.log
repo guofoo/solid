@@ -1,0 +1,30 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.15s
+     Running tests/sweep_measures/main.rs (target/release/build/solid-model/ae89f63314c5f50b/out/sweep_measures-ae89f63314c5f50b)
+
+running 2 tests
+test short_arcs::six_degree_round_bar_centre ... FAILED
+test short_arcs::fifteen_six_degree_arcs_volume ... FAILED
+
+failures:
+
+---- short_arcs::six_degree_round_bar_centre stdout ----
+
+thread 'short_arcs::six_degree_round_bar_centre' (318286250) panicked at crates/model/tests/sweep_measures/main.rs:124:5:
+1x6deg R100 round 0.1 new y wrote 0.11 at step 0.01 for 0.12028443183437787
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- short_arcs::fifteen_six_degree_arcs_volume stdout ----
+
+thread 'short_arcs::fifteen_six_degree_arcs_volume' (318286249) panicked at crates/model/tests/sweep_measures/main.rs:124:5:
+15x6deg R5 round 0.5 new volume wrote 38.57 at step 0.01 for 38.553142191755306
+
+
+failures:
+    short_arcs::fifteen_six_degree_arcs_volume
+    short_arcs::six_degree_round_bar_centre
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p solid-model --test sweep_measures`
+error: 1 target failed:
+    `-p solid-model --test sweep_measures`

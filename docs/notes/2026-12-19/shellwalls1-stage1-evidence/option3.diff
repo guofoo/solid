@@ -1,0 +1,204 @@
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -32,6 +32,7 @@
+ // support plane and each plane must carry the full area of its rectangle.
+ // In particular a notch, a through-hole or a second island won't do.
+ fn block_cavity(
++    direct: bool, expected: &mut f64,
+     mesh: &TriMesh,
+     frame: PlaneFrame,
+     open: &[(usize, FacePick)],
+@@ -77,6 +78,11 @@
+     if picked.iter().flatten().any(|&count| count > 1) {
+         return Err(BuildError::new("The same shell opening was picked twice."));
+     }
++    let inside=[0,1,2].map(|i|span[i]-t*(2-picked[i][0]-picked[i][1]) as f64);
++    *expected=span.iter().product::<f64>()-inside.iter().product::<f64>();
++    if direct && inside.iter().all(|&v|v>0.) {
++        return Ok(Some(block_skin(frame,limits,picked,t)));
++    }
+     for i in 0..3 {
+         limits[i][0] += if picked[i][0] == 1 { -t } else { t };
+         limits[i][1] += if picked[i][1] == 1 { t } else { -t };
+@@ -96,6 +102,7 @@
+ // lie on one of its two ends. This works on the evaluated boolean, including
+ // through-holes and placements, without guessing from the feature history.
+ fn prism(
++    direct: bool, expected: &mut f64,
+     mesh: &TriMesh,
+     open: &[(usize, FacePick)],
+     t: f64,
+@@ -116,9 +123,9 @@
+         .find(|v| v.is_finite() && v.length_sq() > 0.9 && v.dot(first).abs() < 1. - 1e-10)
+     {
+         let cross = first.cross(other).normalize();
+-        if open.len() > 1 && first.dot(other).abs() < 1e-10 {
++        if (open.len() > 1 || direct) && first.dot(other).abs() < 1e-10 {
+             let frame = PlaneFrame { at: center, u: first, v: cross.cross(first), n: cross };
+-            if let Some(tool) = block_cavity(mesh, frame, open, t, stop)? {
++            if let Some(tool) = block_cavity(direct,expected,mesh, frame, open, t, stop)? {
+                 return Ok(Some(tool));
+             }
+         }
+@@ -166,6 +173,7 @@
+             continue;
+         }
+         let mut cavity = TriMesh::new();
++        *expected=0.;
+         let picked: Vec<_> = open.iter().map(|(_, p)| {
+             let delta = sub(p.point, [frame.at.x, frame.at.y, frame.at.z]);
+             let u = dot(delta, [frame.u.x, frame.u.y, frame.u.z]);
+@@ -193,6 +201,12 @@
+             let floors = ends.iter().filter(|&&opened| !opened).count() as f64;
+             if hi - lo <= floors * t {
+                 return Err(BuildError::new(format!("The {t} mm walls fill the {:.3} mm body.", hi - lo)));
++            }
++            *expected+=r.area()*(hi-lo)-s.area()*(hi-lo-floors*t);
++            if direct{
++                let h=[lo-mid,hi-mid];
++                prism_skin(&mut cavity,frame,r,&s,h,[bottom.max(h[0]),top.min(h[1])],ends);
++                continue;
+             }
+             let mut tool = makepad_csg_cad::extrude(&[s], top - bottom, 0., false)
+                 .map_err(|_| BuildError::new(format!("The {t} mm cavity outline could not be filled.")))?;
+@@ -203,6 +217,7 @@
+             cavity.merge(&tool);
+         }
+         if matched == open.len() {
++            if direct {cavity.weld_vertices(1e-9);}
+             return Ok(Some(cavity));
+         }
+     }
+@@ -288,12 +303,22 @@
+     // commands on those bodies with the exact kernel as before.
+     let planar = known_planar(solid)
+         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
++    let option=setting();
++    let mut expected=0.;
++    let bb=mesh.bounding_box();
++    let max_coord=[bb.min,bb.max].iter().flat_map(|v|[v.x.abs(),v.y.abs(),v.z.abs()]).fold(1f64,f64::max);
++    let direct=planar && (option==3 || (option==4 && t <= (max_coord+t)*(1e-9+64.*f64::EPSILON)));
+     let prism_tool = if open.len() <= 1 || planar {
+-        prism(mesh, open, t, stop)?
++        prism(direct,&mut expected,mesh, open, t, stop)?
+     } else {
+         None
+     };
++    let checked=planar && prism_tool.is_some();
+     let (inner, planar) = if let Some(tool) = prism_tool {
++        if direct {
++            if !closed(&tool) {return Err(BuildError::new("The direct shell did not close."))}
++            return push(graph,Op::Mesh{mesh:Arc::new(tool)}).map(Some)
++        }
+         (push(graph, Op::Mesh { mesh: Arc::new(tool) })?, planar)
+     } else {
+         let mut opened = std::collections::HashSet::new();
+@@ -345,7 +370,19 @@
+     // wall, so that the volume measures it against them (`display::cavity_walls`).
+     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
+     let inner = push(graph, Op::Tag { source: inner, tag })?;
+-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
++    let id=push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] })?;
++    if checked && (option==1 || option==2) {
++        let built=evaluator.mesh(graph,id,Some(stop)).map_err(|e|shell_error(e,t))?;
++        if option==1 {
++            let v=display_mesh(&built)?.shown_volume(0.);
++            if !(expected>0. && (v.value-expected).abs()<=v.error) {
++                return Err(BuildError::new("The shell did not retain the expected volume. Try a thicker wall."))
++            }
++        } else if !wall_pairs(mesh,&built,open,t) {
++            return Err(BuildError::new("The shell lost a wall or its inside face. Try a thicker wall."))
++        }
++    }
++    Ok(Some(id))
+ }
+ 
+ // Erode the source by a convex polyhedron tangent to each face normal at t.
+@@ -467,4 +504,87 @@
+     let material = volume(shell);
+     if material > 0. && material < volume(source) { return Ok(()); }
+     Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
++}
++
++
++fn setting()->u8{3}
++fn closed(m:&TriMesh)->bool{
++ let mut edges=std::collections::HashMap::new();
++ for &[a,b,c] in &m.triangles{for (u,v) in [(a,b),(b,c),(c,a)]{
++ if u==v{return false}
++ *edges.entry((u,v)).or_insert(0)+=1;
++ }}
++ !edges.is_empty() && edges.iter().all(|(&(u,v),&count)|count==1 && edges.contains_key(&(v,u)))
++}
++fn wall_pairs(stock:&TriMesh,built:&TriMesh,open:&[(usize,FacePick)],t:f64)->bool{
++ let b=stock.bounding_box();
++ let eps=(64.*f64::EPSILON*b.size().length()).max(1e-8).min(t*0.125);
++ let mut seen:Vec<(makepad_csg_math::Vec3d,makepad_csg_math::Vec3d)>=vec![];
++ for (j,tri) in stock.triangles.iter().enumerate(){
++ let n=stock.triangle_normal(j);
++ let p=stock.vertices[tri[0] as usize];
++ if open.iter().any(|(k,_)| n.dot(stock.triangle_normal(*k))>1.-1e-10 && (stock.triangle_vertices(*k).0-p).dot(n).abs()<eps){continue}
++ if seen.iter().any(|&(a,m)|m.dot(n)>1.-1e-10 && (p-a).dot(n).abs()<eps){continue}
++ seen.push((p,n));
++ for (offset,sign) in [(0.,1.),(t,-1.)]{
++ if !built.triangles.iter().enumerate().any(|(i,c)|sign*built.triangle_normal(i).dot(n)>1.-1e-9 && c.iter().all(|v|((built.vertices[*v as usize]-p).dot(n)+offset).abs()<eps)){
++ return false
++ }
++ }
++ }
++ true
+ }
++use makepad_csg_math::Vec3d;
++fn quad(out:&mut TriMesh, corners:[Vec3d;4], reverse:bool,tag:u32) {
++ let [a,b,c,d]=corners.map(|v|out.add_vertex(v));
++ for [x,y,z] in [[a,b,c],[a,c,d]]{
++ if reverse{out.add_tagged_triangle(z,y,x,tag)}else{out.add_tagged_triangle(x,y,z,tag)}
++ }
++}
++fn block_skin(frame:PlaneFrame,limits:[[f64;2];3],picked:[[usize;2];3],t:f64)->TriMesh{
++ let mut out=TriMesh::new();
++ let axes=[frame.u,frame.v,frame.n];
++ let grid= [0,1,2].map(|i|{
++ let [lo,hi]=limits[i];
++ let mut v=vec![lo];
++ if picked[i][0]==0{v.push(lo+t)}
++ if picked[i][1]==0{v.push(hi-t)}
++ v.push(hi);v
++ });
++ for i in 0..3{
++ let j=(i+1)%3;let k=(i+2)%3;
++ let inner=|a:usize| [grid[a][1-picked[a][0]],grid[a][grid[a].len()-2+picked[a][1]]];
++ for side in 0..2{
++ let at=|x:f64,y:f64,z:f64|frame.at+axes[0]*[x,y,z][(3-i)%3]+axes[1]*[x,y,z][(4-i)%3]+axes[2]*[x,y,z][(5-i)%3];
++ let face=|x:f64,y:f64,u:f64,z:f64,v:f64|[at(x,y,z),at(x,u,z),at(x,u,v),at(x,y,v)];
++ for ys in grid[j].windows(2){for zs in grid[k].windows(2){
++ if picked[i][side]==1 && ys==inner(j) && zs==inner(k){continue}
++ quad(&mut out,face(limits[i][side],ys[0],ys[1],zs[0],zs[1]),side==0,0);
++ }}
++ if picked[i][side]==0{
++ let [y,u]=inner(j);let [z,v]=inner(k);
++ quad(&mut out,face(inner(i)[side],y,u,z,v),side==1,crate::topology::PLANAR);
++ }
++ }
++ }
++ out.weld_vertices(1e-9);out
++}
++fn prism_skin(out:&mut TriMesh,f:PlaneFrame,r:&Region,s:&Region,h:[f64;2],inset:[f64;2],ends:[bool;2]){
++ let pt=|p:[f64;2],z:f64|f.point(p)+f.n*z;
++ for (ring,shift) in r.loops().zip(s.loops()){
++ for i in 0..ring.len(){
++ let j=(i+1)%ring.len();let (a,b,c,d)=(ring[i],ring[j],shift[i],shift[j]);
++ quad(out,[pt(a,h[0]),pt(b,h[0]),pt(b,h[1]),pt(a,h[1])],false,0);
++ quad(out,[pt(c,inset[0]),pt(d,inset[0]),pt(d,inset[1]),pt(c,inset[1])],true,crate::topology::PLANAR);
++ for k in 0..2{if ends[k]{let z=h[k];quad(out,[pt(a,z),pt(b,z),pt(d,z),pt(c,z)],k==0,0)}}
++ }}
++ for k in 0..2{if !ends[k]{
++ for (reg,z,rev,tag) in [(r,h[k],k==0,0),(s,inset[k],k==1,crate::topology::PLANAR)]{
++ let (points,tris)=reg.triangulate();
++ for tri in tris{
++ let [a,b,c]=tri.map(|i|out.add_vertex(pt(points[i as usize],z)));
++ if rev{out.add_tagged_triangle(c,b,a,tag)}else{out.add_tagged_triangle(a,b,c,tag)}
++ }
++ }
++ }}
++}

@@ -1,0 +1,51 @@
+main chev 1296 Counter({'right': 820, 'off': 365, 'fail': 111}) Counter({'': 1296})
+covered []
+before chev 1296 Counter({'right': 790, 'off': 365, 'fail': 141}) Counter({'/AV5': 934, '': 362})
+covered []
+after chev 1296 Counter({'right': 820, 'off': 365, 'fail': 111}) Counter({'/AV5': 934, '': 362})
+covered []
+Counter({('right', 'right', 'right'): 790, ('off', 'off', 'off'): 365, ('fail', 'fail', 'fail'): 111, ('right', 'fail', 'right'): 30})
+before draft 1008 Counter({'right': 771, 'fail': 225, 'digits': 9, 'off': 3}) Counter({'/V': 897, '': 108, '/': 3})
+covered [(('draft:3525:draft:0.1:1:2:2', '0'), 1), (('draft:3525:draft:0.1:1:2:2', '1'), 1), (('draft:3525:draft:0.1:1:2:2', '2'), 1), (('draft:3533:draft:0.1:2:0.5:2', '0'), 1), (('draft:3533:draft:0.1:2:0.5:2', '1'), 1), (('draft:3533:draft:0.1:2:0.5:2', '2'), 1), (('draft:3535:draft:0.1:2:0.55:2', '0'), 1), (('draft:3535:draft:0.1:2:0.55:2', '1'), 1), (('draft:3535:draft:0.1:2:0.55:2', '2'), 1)]
+after draft 1008 Counter({'right': 900, 'fail': 108}) Counter({'/A2': 870, '': 108, '/AV5': 30})
+covered [(('draft:3525:draft:0.1:1:2:2', '0'), 1), (('draft:3525:draft:0.1:1:2:2', '1'), 1), (('draft:3525:draft:0.1:1:2:2', '2'), 1), (('draft:3533:draft:0.1:2:0.5:2', '0'), 1), (('draft:3533:draft:0.1:2:0.5:2', '1'), 1), (('draft:3533:draft:0.1:2:0.5:2', '2'), 1), (('draft:3535:draft:0.1:2:0.55:2', '0'), 1), (('draft:3535:draft:0.1:2:0.55:2', '1'), 1), (('draft:3535:draft:0.1:2:0.55:2', '2'), 1)]
+Counter({('right', 'right'): 771, ('fail', 'right'): 117, ('fail', 'fail'): 108, ('digits', 'right'): 9, ('off', 'right'): 3})
+before wrap 507 Counter({'right': 457, 'off': 38, 'fail': 12}) Counter({'/V': 179, '/A2': 166, '': 106, '/A2/A2': 32, '/V/V': 24})
+covered []
+tag Counter({('right', '/A2'): 16, ('right', '/V'): 7, ('off', '/V'): 1})
+placed Counter({('right', '/A2'): 16, ('right', '/V'): 6, ('fail', '/V'): 1, ('off', '/V'): 1})
+pattern Counter({('right', '/A2'): 16, ('right', '/V'): 8})
+mirror Counter({('right', '/V'): 23, ('fail', '/V'): 1, ('off', '/V'): 1})
+chamfer Counter({('right', '/A2'): 16, ('off', '/V'): 8})
+shell Counter({('right', '/A2/A2'): 16, ('right', '/V/V'): 6, ('fail', '/V/V'): 2})
+boolean Counter({('right', '/A2'): 16, ('right', '/V'): 7, ('off', '/V'): 1})
+after wrap 507 Counter({'right': 481, 'off': 26}) Counter({'/A2': 321, '': 106, '/A2/A2': 32, '/AV5': 24, '/A2/AV5': 24})
+covered []
+tag Counter({('right', '/A2'): 24})
+placed Counter({('right', '/A2'): 24})
+pattern Counter({('right', '/A2'): 24})
+mirror Counter({('right', '/A2'): 25})
+chamfer Counter({('right', '/A2'): 16, ('off', '/AV5'): 8})
+shell Counter({('right', '/A2/A2'): 16, ('right', '/A2/AV5'): 8})
+boolean Counter({('right', '/A2'): 24})
+Counter({('right', 'right'): 457, ('off', 'off'): 26, ('off', 'right'): 12, ('fail', 'right'): 12})
+before rib 72 Counter({'right': 48, 'off': 24}) Counter({'/V': 56, '': 16})
+covered []
+after rib 72 Counter({'right': 48, 'off': 24}) Counter({'/A2': 32, '/AV5': 24, '': 16})
+covered []
+Counter({('right', 'right'): 48, ('off', 'off'): 24})
+before flat 13383 Counter({'right': 10933, 'fail': 1587, 'off': 798, 'digits': 35, 'invalid': 30}) Counter({'/A2': 9944, '': 3196, '/A': 156, '/AV5': 54, '-': 30, '/V': 3})
+covered [(('flat:2176:lip:0.1:1:1.2:1', '0'), 1), (('flat:2176:lip:0.1:1:1.2:1', '1'), 1), (('flat:2176:lip:0.1:1:1.2:1', '2'), 1), (('flat:2177:lip:0.1:1:1.2:2', '0'), 1), (('flat:2177:lip:0.1:1:1.2:2', '1'), 1), (('flat:2177:lip:0.1:1:1.2:2', '2'), 1)]
+after flat 13383 Counter({'right': 10933, 'fail': 1587, 'off': 798, 'digits': 35, 'invalid': 30}) Counter({'/A2': 9944, '': 3196, '/A': 156, '/AV5': 54, '-': 30, '/V': 3})
+covered [(('flat:2176:lip:0.1:1:1.2:1', '0'), 1), (('flat:2176:lip:0.1:1:1.2:1', '1'), 1), (('flat:2176:lip:0.1:1:1.2:1', '2'), 1), (('flat:2177:lip:0.1:1:1.2:2', '0'), 1), (('flat:2177:lip:0.1:1:1.2:2', '1'), 1), (('flat:2177:lip:0.1:1:1.2:2', '2'), 1)]
+Counter({('right', 'right'): 10933, ('fail', 'fail'): 1587, ('off', 'off'): 798, ('digits', 'digits'): 35, ('invalid', 'invalid'): 30})
+before cr 1482 Counter({'right': 1116, 'fail': 229, 'tri': 68, 'off': 39, 'exact': 30}) Counter({'/A2': 707, '/V': 381, '': 266, '/AV5': 73, '/A': 51, '/': 4})
+covered [(('cr:side_L:L_open_thin_arm_end_t2', '0'), 1), (('cr:side_L:L_open_thin_arm_end_t2', '1'), 1), (('cr:side_L:L_open_thin_arm_end_t2', '2'), 1)]
+after cr 1482 Counter({'right': 1173, 'fail': 170, 'tri': 72, 'off': 39, 'exact': 28}) Counter({'/A2': 1061, '': 266, '/AV5': 73, '/A': 51, '/V': 27, '/': 4})
+covered [(('cr:side_L:L_open_thin_arm_end_t2', '0'), 1), (('cr:side_L:L_open_thin_arm_end_t2', '1'), 1), (('cr:side_L:L_open_thin_arm_end_t2', '2'), 1)]
+Counter({('right', 'right'): 1116, ('fail', 'fail'): 170, ('tri', 'tri'): 68, ('fail', 'right'): 57, ('off', 'off'): 39, ('exact', 'exact'): 28, ('exact', 'tri'): 2, ('fail', 'tri'): 2})
+before later 180 Counter({'tri': 180}) Counter({'/A2': 180})
+covered []
+after later 180 Counter({'tri': 180}) Counter({'/A2': 180})
+covered []
+Counter({('tri', 'tri'): 180})

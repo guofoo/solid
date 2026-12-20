@@ -1,0 +1,17 @@
+variant	kind	t	ratio	open	route	state	V	A	handV	handA	verdict	minWall	then_state	then_sentence	then_V	then_A	then_verdict	then_minWall
+4	top	2.0	0.5	1	new	fail			33193.33333333334	33649.75440072005	refused		exact	-	33193.333	33649.754	right	2.0
+4	top	2.0	0.5	1	for_command	fail			33193.33333333334	33649.75440072005	refused		exact	-	33193.333	33649.754	right	2.0
+4	top	2.0	1.0	1	new	fail			32918.77325812046	33394.35498012183	refused		exact	-	32918.773	33394.355	right	2.0
+4	top	2.0	1.0	1	for_command	fail			32918.77325812046	33394.35498012183	refused		exact	-	32918.773	33394.355	right	2.0
+4	top	0.5	0.2	1	new	fail			8679.301333333307	34827.92455695446	refused		exact	-	8679.301	34827.925	right	0.5
+4	top	0.5	0.2	1	for_command	fail			8679.301333333307	34827.92455695446	refused		exact	-	8679.301	34827.925	right	0.5
+4	top	0.5	0.55	1	new	fail			8671.45272916666	34803.212795514	refused		exact	-	8671.453	34803.213	right	0.5
+4	top	0.5	0.55	1	for_command	fail			8671.45272916666	34803.212795514	refused		exact	-	8671.453	34803.213	right	0.5
+4	top	0.5	0.58	1	new	fail			8670.44051866667	34801.08992249879	refused		exact	-	8670.441	34801.09	right	0.5
+4	top	0.5	0.58	1	for_command	fail			8670.44051866667	34801.08992249879	refused		exact	-	8670.441	34801.09	right	0.5
+4	top	5.0	0.4	1	new	fail			76030.66666666666	31512.195092941118	refused		exact	-	76030.667	31512.195	right	5.0
+4	top	5.0	0.4	1	for_command	fail			76030.66666666666	31512.195092941118	refused		exact	-	76030.667	31512.195	right	5.0
+4	oct	5.0	0.5	2	new	fail			51500.0	23140.68542494924	refused		exact	-	51500.0	23140.685	right	5.0
+4	oct	5.0	0.5	2	for_command	fail			51500.0	23140.68542494924	refused		exact	-	51500.0	23140.685	right	5.0
+4	top	5.0	0.8	1	new	fail			74778.4136733951	31083.751231866503	refused		exact	-	74778.414	31083.751	right	5.0
+4	top	5.0	0.8	1	for_command	fail			74778.4136733951	31083.751231866503	refused		exact	-	74778.414	31083.751	right	5.0

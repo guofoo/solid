@@ -61,10 +61,16 @@ impl App {
         let mut ended = false;
         let mut refused = false;
         let mut cancel_dimension = false;
-        for (key, field, _) in self.s.shown_fields.clone() {
+        let mut asked = None;
+        for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
+            // N-357, N-393: the open ask's Value field, whose one text the Size field shows too.
+            let asking = self.ask_owns(field);
             let exit = if let Some(actions) = actions {
-                if input.escaped(actions) {
+                if asking {
+                    let Some(exit) = self.ask_exit(cx, key, shown, actions) else { continue };
+                    exit
+                } else if input.escaped(actions) {
                     FieldExit::Escape
                 } else if let Some((text, _)) = input.returned(actions) {
                     FieldExit::Return(text)
@@ -73,32 +79,57 @@ impl App {
                 } else {
                     continue;
                 }
-            } else if self.s.panel_text.edited(key) {
+            } else {
                 // A worker reply or native close can precede focus loss. The panel
                 // still names the original item and only rendered fields are here.
                 FieldExit::Blur(input.text())
-            } else {
-                continue;
             };
             // N-348: a refused exit leaves the field as it was, its text and the focus (the
             // batch's own entry, `refuse_field_entry`, asks first; this is for the other callers,
             // which stop on the answer, N-360).
             let typed = !matches!(exit, FieldExit::Escape);
             if typed && !self.s.panel_text.edited(key) {
-                if exit.focuses_view() { self.ui.widget(cx, ids!(viewport)).set_key_focus(cx); }
+                if asking && exit.focuses_view() {
+                    // Return or Tab accepts the stored number. The rendered
+                    // text may have fewer digits and is never submitted.
+                    asked = Some((self.ask_source(cx, key), exit, None));
+                    ended = true;
+                } else if exit.focuses_view() {
+                    self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+                }
                 continue;
             }
             if typed && self.refuse_field(cx, key, field) { refused = true; continue; }
             ended = true;
             cancel_dimension |= matches!(exit, FieldExit::Escape)
-                && matches!(field, Field::Dimension(_));
+                && matches!(field, Field::Dimension(_)) && !asking;
+            // Return can give up focus before its action is delivered. Tab
+            // synthesizes a Value return with the original field still focused.
+            let source = asking.then(|| {
+                if actions.is_some_and(|a| self.ui.text_input(cx, ids!(sketch_size)).returned(a).is_some()) {
+                    dimensions::ask::Source::Size
+                } else {
+                    self.ask_source(cx, key)
+                }
+            });
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if self.start_field_edit(cx, key, id, field, &exit) {
+            use dimensions::ask::{AskEnd, WorkerExit};
+            let response = match (&exit, source) {
+                (FieldExit::Return(_), Some(source)) => WorkerExit::Return(source),
+                (FieldExit::Blur(_), _) => WorkerExit::Blur(if actions.is_some() {
+                    AskEnd::TakenByClick
+                } else { AskEnd::TakenByCommand }),
+                _ => WorkerExit::Independent,
+            };
+            if self.start_field_edit(cx, key, id, field, &exit, response) {
                 return FieldCommit::Taken;
             }
-            if let Some(status) = exit.finish_displayed(&mut self.s, id, field) {
+            let taken = source.map(|s| (s, exit.clone()));
+            let status = exit.finish_displayed(&mut self.s, id, field);
+            if let Some((source, exit)) = taken { asked = Some((source, exit, status.clone())); }
+            if let Some(status) = status {
                 // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
                 self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);
@@ -107,6 +138,9 @@ impl App {
         if let Some(message) = message {
             self.field_answer(cx, &message);
             self.document_changed(cx);
+        }
+        if let Some((source, exit, said)) = asked {
+            self.ask_answered(cx, source, &exit, said.as_deref(), actions.is_some());
         }
         if cancel_dimension { self.cancel_dimension_tool(cx); }
         if refused { FieldCommit::Refused } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }

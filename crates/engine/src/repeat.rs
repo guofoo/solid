@@ -146,6 +146,9 @@ pub struct Repeat {
     /// a feature repeat. Handed for every feature repeat, `None` for a whole body. A placed
     /// input is repeated only when what lies under the placement is this row's (seedoff).
     pub seed: Option<u64>,
+    /// This repeat's name and how it names its copies (N-367), the kind from the document's one
+    /// maker (`solid_model::Kind::repeat_kind`): a Hole's notices name an entry by it (copysay1).
+    pub name: crate::RepeatName,
 }
 
 impl Repeat {
@@ -253,6 +256,7 @@ impl Repeat {
                         RepeatOperation::Mirror { keep, .. } | RepeatOperation::Across { keep, .. } => (u32::from(!keep)..2, None),
                         _ => return None,
                     };
+                    if !tag.instance_kinds.iter().any(|(id, _)| *id == item) { tag.instance_kinds.push((item, self.name.clone())); }
                     let previous = std::mem::take(&mut tag.hole_instances);
                     let previous = if previous.is_empty() { vec![vec![]] } else { previous };
                     for i in indices {

@@ -1,0 +1,3 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.88s
+     Running `/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/tools/gate/cargo-runner.sh target/release/examples/oldbytes joined9`

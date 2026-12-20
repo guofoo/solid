@@ -1,0 +1,52 @@
+--- a/crates/engine/src/sketch.rs
++++ b/crates/engine/src/sketch.rs
+@@ -436,6 +436,30 @@
+ }
+ 
+ impl crate::SweepPath {
++    // Option ii: project each interior section, both corners and centre,
++    // from its tangent intersection onto the intended concentric circles.
++    // Preserve the original frame, junctions, end cuts and station count.
++    pub(crate) fn inscribe(&self, pts: &mut [P2], miters: &mut [P2]) {
++        let mut from = self.start;
++        let mut i = 1;
++        for seg in &self.segments {
++            if let Segment::Arc { through, to } = *seg {
++                let arc = Arc::through(from, through, to).unwrap();
++                let count = tolerance().segments(arc.radius, arc.sweep);
++                let c = (arc.sweep / (2. * count as f64)).cos();
++                for _ in 0..count {
++                    for j in 0..2 {
++                        pts[i][j] = arc.center[j] + c * (pts[i][j] - arc.center[j]);
++                        miters[i][j] *= c;
++                    }
++                    i += 1;
++                }
++            }
++            from = seg.end();
++            i += 1;
++        }
++    }
++
+     // Use intersections of successive tangents. The first and last chords then follow the
+     // drawn arc tangents exactly, including at a tangent line/arc join. The deviation from
+     // the circle is bounded by the same angular tessellation as the displayed sketch.
+--- a/crates/engine/src/sweep.rs
++++ b/crates/engine/src/sweep.rs
+@@ -33,7 +33,7 @@
+ }
+ impl Rail {
+     fn new(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() -> bool) -> Result<Self, BuildError> {
+-        let pts = path.stations(stop)?;
++        let mut pts = path.stations(stop)?;
+         let minimum = if path.closed { 3 } else { 2 };
+         if pts.len() < minimum || !path.frame.valid() || !profile.frame.valid() {
+             return Err(BuildError::new("Sweep needs a placed path with distinct points."));
+@@ -88,6 +88,7 @@
+         let delta = along(sub(path.frame.position, profile.frame.position), a, b, pts[0]);
+         let anchor = [dot(delta, pu), dot(delta, pv)];
+         let origin = std::array::from_fn(|i| -anchor[0] * u[i] - anchor[1] * v[i]);
++        path.inscribe(&mut pts, &mut miters);
+         Ok(Self {
+             points: pts,
+             closed: path.closed,

@@ -1,0 +1,4 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.75s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+     Running tests/removealone1.rs (target/release/build/solid-model/d2742fe60fac1e81/out/removealone1-d2742fe60fac1e81)

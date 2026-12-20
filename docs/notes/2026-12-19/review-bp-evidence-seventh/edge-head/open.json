@@ -1,0 +1,1334 @@
+[
+ {
+  "id": "47",
+  "role": "window",
+  "name": "part.solid - Solid",
+  "value": "",
+  "text": "",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "",
+  "class": "Window",
+  "bounds": [
+   0,
+   0,
+   1320,
+   820
+  ]
+ },
+ {
+  "id": "4f",
+  "role": "static_text",
+  "name": "part.solid - Solid [remote]",
+  "value": "",
+  "text": "part.solid - Solid [remote]",
+  "states": "offscreen",
+  "actions": "",
+  "toggle": "",
+  "path": "caption_bar.caption_label.label",
+  "class": "Label",
+  "bounds": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "5b",
+  "role": "menu_bar",
+  "name": "",
+  "value": "",
+  "text": "",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "window_menu",
+  "class": "WindowMenu",
+  "bounds": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "5f",
+  "role": "button",
+  "name": "New",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.new_doc",
+  "class": "Button",
+  "bounds": [
+   4,
+   3,
+   27.827332,
+   34
+  ]
+ },
+ {
+  "id": "60",
+  "role": "button",
+  "name": "Open",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.open_doc",
+  "class": "Button",
+  "bounds": [
+   31.827332,
+   3,
+   32.628002,
+   34
+  ]
+ },
+ {
+  "id": "61",
+  "role": "button",
+  "name": "Recent",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.recent_doc",
+  "class": "Button",
+  "bounds": [
+   64.45534,
+   3,
+   42.089996,
+   34
+  ]
+ },
+ {
+  "id": "62",
+  "role": "button",
+  "name": "Import STEP",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.import_step",
+  "class": "Button",
+  "bounds": [
+   106.545334,
+   3,
+   74.89667,
+   34
+  ]
+ },
+ {
+  "id": "63",
+  "role": "button",
+  "name": "Save",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.save_doc",
+  "class": "Button",
+  "bounds": [
+   181.442,
+   3,
+   29.423334,
+   34
+  ]
+ },
+ {
+  "id": "64",
+  "role": "button",
+  "name": "Save As",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.save_as",
+  "class": "Button",
+  "bounds": [
+   210.86534,
+   3,
+   46.840004,
+   34
+  ]
+ },
+ {
+  "id": "65",
+  "role": "button",
+  "name": "Export STL",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.export_stl",
+  "class": "Button",
+  "bounds": [
+   257.70535,
+   3,
+   63.813324,
+   34
+  ]
+ },
+ {
+  "id": "66",
+  "role": "button",
+  "name": "Export STEP",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.export_step",
+  "class": "Button",
+  "bounds": [
+   321.51868,
+   3,
+   72.642,
+   34
+  ]
+ },
+ {
+  "id": "68",
+  "role": "button",
+  "name": "Undo",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.undo",
+  "class": "Button",
+  "bounds": [
+   397.16068,
+   3,
+   34.425323,
+   34
+  ]
+ },
+ {
+  "id": "69",
+  "role": "button",
+  "name": "Redo",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.redo",
+  "class": "Button",
+  "bounds": [
+   431.586,
+   3,
+   33.526,
+   34
+  ]
+ },
+ {
+  "id": "6b",
+  "role": "button",
+  "name": "Select",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.tool_select",
+  "class": "Button",
+  "bounds": [
+   468.112,
+   3,
+   39.872,
+   34
+  ]
+ },
+ {
+  "id": "6c",
+  "role": "button",
+  "name": "Move",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.tool_move",
+  "class": "Button",
+  "bounds": [
+   507.984,
+   3,
+   34.52667,
+   34
+  ]
+ },
+ {
+  "id": "6d",
+  "role": "button",
+  "name": "Rotate",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.tool_rotate",
+  "class": "Button",
+  "bounds": [
+   542.5107,
+   3,
+   41.936646,
+   34
+  ]
+ },
+ {
+  "id": "6e",
+  "role": "button",
+  "name": "Measure",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.tool_measure",
+  "class": "Button",
+  "bounds": [
+   584.4473,
+   3,
+   53.286003,
+   34
+  ]
+ },
+ {
+  "id": "70",
+  "role": "button",
+  "name": "Duplicate",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.duplicate",
+  "class": "Button",
+  "bounds": [
+   640.73334,
+   3,
+   58.72,
+   34
+  ]
+ },
+ {
+  "id": "71",
+  "role": "button",
+  "name": "Delete",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.file_run.delete",
+  "class": "Button",
+  "bounds": [
+   699.45337,
+   3,
+   41.53131,
+   34
+  ]
+ },
+ {
+  "id": "73",
+  "role": "button",
+  "name": "Fit",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_fit",
+  "class": "Button",
+  "bounds": [
+   760.3207,
+   3,
+   20,
+   34
+  ]
+ },
+ {
+  "id": "74",
+  "role": "button",
+  "name": "Front",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_front",
+  "class": "Button",
+  "bounds": [
+   780.3207,
+   3,
+   34.450665,
+   34
+  ]
+ },
+ {
+  "id": "75",
+  "role": "button",
+  "name": "Back",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_back",
+  "class": "Button",
+  "bounds": [
+   814.77136,
+   3,
+   32.37329,
+   34
+  ]
+ },
+ {
+  "id": "76",
+  "role": "button",
+  "name": "Top",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_top",
+  "class": "Button",
+  "bounds": [
+   847.14465,
+   3,
+   24.988667,
+   34
+  ]
+ },
+ {
+  "id": "77",
+  "role": "button",
+  "name": "Bottom",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_bottom",
+  "class": "Button",
+  "bounds": [
+   872.13336,
+   3,
+   46.547302,
+   34
+  ]
+ },
+ {
+  "id": "78",
+  "role": "button",
+  "name": "Right",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_right",
+  "class": "Button",
+  "bounds": [
+   918.68066,
+   3,
+   33.981995,
+   34
+  ]
+ },
+ {
+  "id": "79",
+  "role": "button",
+  "name": "Left",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_left",
+  "class": "Button",
+  "bounds": [
+   952.66266,
+   3,
+   26.001999,
+   34
+  ]
+ },
+ {
+  "id": "7a",
+  "role": "button",
+  "name": "Iso",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.view_iso",
+  "class": "Button",
+  "bounds": [
+   978.6647,
+   3,
+   22.468,
+   34
+  ]
+ },
+ {
+  "id": "7b",
+  "role": "button",
+  "name": "Perspective",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.perspective",
+  "class": "Button",
+  "bounds": [
+   1001.1327,
+   3,
+   71.29797,
+   34
+  ]
+ },
+ {
+  "id": "7c",
+  "role": "button",
+  "name": "Section",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.section_toggle",
+  "class": "Button",
+  "bounds": [
+   1072.4307,
+   3,
+   46.990665,
+   34
+  ]
+ },
+ {
+  "id": "7d",
+  "role": "button",
+  "name": "Shaded Edges",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.display_shaded_edges",
+  "class": "Button",
+  "bounds": [
+   1119.4214,
+   3,
+   84.96521,
+   34
+  ]
+ },
+ {
+  "id": "7e",
+  "role": "button",
+  "name": "Shaded",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.display_shaded",
+  "class": "Button",
+  "bounds": [
+   1204.3867,
+   3,
+   47.370544,
+   34
+  ]
+ },
+ {
+  "id": "7f",
+  "role": "button",
+  "name": "Wireframe",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.top_bar.view_run.display_wireframe",
+  "class": "Button",
+  "bounds": [
+   1251.7573,
+   3,
+   64.242676,
+   34
+  ]
+ },
+ {
+  "id": "87",
+  "role": "button",
+  "name": "Box",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.shape_run.add_box",
+  "class": "Button",
+  "bounds": [
+   8,
+   43,
+   27.837334,
+   34
+  ]
+ },
+ {
+  "id": "88",
+  "role": "button",
+  "name": "Cylinder",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.shape_run.add_cylinder",
+  "class": "Button",
+  "bounds": [
+   37.837334,
+   43,
+   53.538002,
+   34
+  ]
+ },
+ {
+  "id": "89",
+  "role": "button",
+  "name": "Sphere",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.shape_run.add_sphere",
+  "class": "Button",
+  "bounds": [
+   93.375336,
+   43,
+   46.786667,
+   34
+  ]
+ },
+ {
+  "id": "8a",
+  "role": "button",
+  "name": "Cone",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.shape_run.add_cone",
+  "class": "Button",
+  "bounds": [
+   142.162,
+   43,
+   35.31067,
+   34
+  ]
+ },
+ {
+  "id": "8b",
+  "role": "button",
+  "name": "Torus",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.shape_run.add_torus",
+  "class": "Button",
+  "bounds": [
+   179.47267,
+   43,
+   37.806,
+   34
+  ]
+ },
+ {
+  "id": "8e",
+  "role": "button",
+  "name": "Sketch Front",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.plane_sketch_run.sketch_front",
+  "class": "Button",
+  "bounds": [
+   230.27867,
+   43,
+   78.56734,
+   34
+  ]
+ },
+ {
+  "id": "8f",
+  "role": "button",
+  "name": "Sketch Top",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.plane_sketch_run.sketch_top",
+  "class": "Button",
+  "bounds": [
+   310.846,
+   43,
+   69.10533,
+   34
+  ]
+ },
+ {
+  "id": "90",
+  "role": "button",
+  "name": "Sketch Right",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.plane_sketch_run.sketch_right",
+  "class": "Button",
+  "bounds": [
+   381.95135,
+   43,
+   78.09868,
+   34
+  ]
+ },
+ {
+  "id": "91",
+  "role": "button",
+  "name": "Sketch on Face",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.plane_sketch_run.sketch_on_face",
+  "class": "Button",
+  "bounds": [
+   462.05005,
+   43,
+   92.28533,
+   34
+  ]
+ },
+ {
+  "id": "92",
+  "role": "button",
+  "name": "Edit Sketch",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.plane_sketch_run.edit_sketch",
+  "class": "Button",
+  "bounds": [
+   556.3354,
+   43,
+   70.625305,
+   34
+  ]
+ },
+ {
+  "id": "93",
+  "role": "button",
+  "name": "Rib",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.feature_bar.plane_sketch_run.rib",
+  "class": "Button",
+  "bounds": [
+   628.9607,
+   43,
+   24.860657,
+   34
+  ]
+ },
+ {
+  "id": "96",
+  "role": "button",
+  "name": "Extrude",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.profile_run.extrude",
+  "class": "Button",
+  "bounds": [
+   8,
+   83,
+   50.954002,
+   34
+  ]
+ },
+ {
+  "id": "97",
+  "role": "button",
+  "name": "Extrude Cut",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.profile_run.extrude_cut",
+  "class": "Button",
+  "bounds": [
+   60.954002,
+   83,
+   73.67801,
+   34
+  ]
+ },
+ {
+  "id": "98",
+  "role": "button",
+  "name": "Revolve",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.profile_run.revolve",
+  "class": "Button",
+  "bounds": [
+   136.63202,
+   83,
+   50.87799,
+   34
+  ]
+ },
+ {
+  "id": "99",
+  "role": "button",
+  "name": "Revolve Cut",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.profile_run.revolve_cut",
+  "class": "Button",
+  "bounds": [
+   189.51001,
+   83,
+   73.602005,
+   34
+  ]
+ },
+ {
+  "id": "9a",
+  "role": "button",
+  "name": "Sweep",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.profile_run.sweep",
+  "class": "Button",
+  "bounds": [
+   265.11203,
+   83,
+   44.671326,
+   34
+  ]
+ },
+ {
+  "id": "9b",
+  "role": "button",
+  "name": "Loft",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.profile_run.loft",
+  "class": "Button",
+  "bounds": [
+   311.78336,
+   83,
+   28.052666,
+   34
+  ]
+ },
+ {
+  "id": "9e",
+  "role": "button",
+  "name": "Fillet",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.fillet",
+  "class": "Button",
+  "bounds": [
+   352.83603,
+   83,
+   34.879974,
+   34
+  ]
+ },
+ {
+  "id": "9f",
+  "role": "button",
+  "name": "Chamfer",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.chamfer",
+  "class": "Button",
+  "bounds": [
+   389.716,
+   83,
+   55.045338,
+   34
+  ]
+ },
+ {
+  "id": "a0",
+  "role": "button",
+  "name": "Shell",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.shell",
+  "class": "Button",
+  "bounds": [
+   446.76135,
+   83,
+   34.664665,
+   34
+  ]
+ },
+ {
+  "id": "a1",
+  "role": "button",
+  "name": "Hole",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.hole",
+  "class": "Button",
+  "bounds": [
+   483.42603,
+   83,
+   32.625305,
+   34
+  ]
+ },
+ {
+  "id": "a2",
+  "role": "button",
+  "name": "Linear Pattern",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.linear_pattern",
+  "class": "Button",
+  "bounds": [
+   518.05133,
+   83,
+   86.914665,
+   34
+  ]
+ },
+ {
+  "id": "a3",
+  "role": "button",
+  "name": "Circular Pattern",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.circular_pattern",
+  "class": "Button",
+  "bounds": [
+   606.966,
+   83,
+   96.06,
+   34
+  ]
+ },
+ {
+  "id": "a4",
+  "role": "button",
+  "name": "Mirror",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.finishes_run.mirror",
+  "class": "Button",
+  "bounds": [
+   705.026,
+   83,
+   40.846,
+   34
+  ]
+ },
+ {
+  "id": "a7",
+  "role": "button",
+  "name": "Union",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.combine_run.combine_union",
+  "class": "Button",
+  "bounds": [
+   758.872,
+   83,
+   39.528667,
+   34
+  ]
+ },
+ {
+  "id": "a8",
+  "role": "button",
+  "name": "Cut",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.combine_run.combine_cut",
+  "class": "Button",
+  "bounds": [
+   800.4007,
+   83,
+   25.734667,
+   34
+  ]
+ },
+ {
+  "id": "a9",
+  "role": "button",
+  "name": "Intersect",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.combine_run.combine_intersect",
+  "class": "Button",
+  "bounds": [
+   828.1354,
+   83,
+   58.744003,
+   34
+  ]
+ },
+ {
+  "id": "aa",
+  "role": "button",
+  "name": "Plane",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.operation_bar.combine_run.add_plane",
+  "class": "Button",
+  "bounds": [
+   888.8794,
+   83,
+   38.426636,
+   34
+  ]
+ },
+ {
+  "id": "1e8",
+  "role": "static_text",
+  "name": "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm",
+  "value": "",
+  "text": "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "body.status_bar.hint",
+  "class": "Label",
+  "bounds": [
+   1034.76,
+   789,
+   274.24,
+   22
+  ]
+ },
+ {
+  "id": "1e2",
+  "role": "static_text",
+  "name": "Opened part.solid. Chamfer 1 failed. Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall is gone. The saved pick needs a replacement",
+  "value": "",
+  "text": "Opened part.solid. Chamfer 1 failed. Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Locating lugs (removed) wall is gone. The saved pick needs a replacement",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "body.status_bar.status_box.status_ground.status_line.status",
+  "class": "Label",
+  "bounds": [
+   11,
+   792,
+   1019.76,
+   18.5
+  ]
+ },
+ {
+  "id": "fd",
+  "role": "static_text",
+  "name": "Objects",
+  "value": "",
+  "text": "Objects",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "body.1",
+  "class": "Label",
+  "bounds": [
+   13,
+   132,
+   53.09333,
+   30
+  ]
+ },
+ {
+  "id": "102",
+  "role": "button",
+  "name": "Roll Back",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.1.1.roll_back",
+  "class": "Button",
+  "bounds": [
+   4,
+   750,
+   68.26667,
+   22
+  ]
+ },
+ {
+  "id": "ff",
+  "role": "list",
+  "name": "",
+  "value": "",
+  "text": "",
+  "states": "",
+  "actions": "scroll_into_view,scroll",
+  "toggle": "",
+  "path": "body.1.object_list.list",
+  "class": "PortalList",
+  "bounds": [
+   0,
+   171,
+   230,
+   572
+  ]
+ },
+ {
+  "id": "1fb",
+  "role": "check_box",
+  "name": "",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,toggle",
+  "toggle": "on",
+  "path": "body.1.object_list.list.content.shown",
+  "class": "CheckBox",
+  "bounds": [
+   6,
+   180,
+   12,
+   12
+  ]
+ },
+ {
+  "id": "1fe",
+  "role": "button",
+  "name": "Part 1",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.1.object_list.list.content.1.name",
+  "class": "Button",
+  "bounds": [
+   54,
+   176,
+   170,
+   23
+  ]
+ },
+ {
+  "id": "20b",
+  "role": "button",
+  "name": "Box 1",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.1.object_list.list.1.content.1.name",
+  "class": "Button",
+  "bounds": [
+   70,
+   206,
+   154,
+   23
+  ]
+ },
+ {
+  "id": "218",
+  "role": "button",
+  "name": "Hole 1",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.1.object_list.list.2.content.1.name",
+  "class": "Button",
+  "bounds": [
+   70,
+   236,
+   154,
+   23
+  ]
+ },
+ {
+  "id": "225",
+  "role": "button",
+  "name": "Sketch 1",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.1.object_list.list.3.content.1.name",
+  "class": "Button",
+  "bounds": [
+   86,
+   266,
+   138,
+   23
+  ]
+ },
+ {
+  "id": "232",
+  "role": "button",
+  "name": "Chamfer 1 (failed)",
+  "value": "",
+  "text": "",
+  "states": "focusable",
+  "actions": "focus,press",
+  "toggle": "",
+  "path": "body.1.object_list.list.4.content.1.name",
+  "class": "Button",
+  "bounds": [
+   70,
+   296,
+   154,
+   23
+  ]
+ },
+ {
+  "id": "108",
+  "role": "static_text",
+  "name": "Properties",
+  "value": "",
+  "text": "Properties",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "body.1.property_scroll",
+  "class": "Label",
+  "bounds": [
+   1083,
+   132,
+   70.58667,
+   30
+  ]
+ },
+ {
+  "id": "13d",
+  "role": "static_text",
+  "name": "Nothing selected. Add a shape from the toolbar, or click one to select it.",
+  "value": "",
+  "text": "Nothing selected. Add a shape from the toolbar, or click one to select it.",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "body.1.property_scroll.note_row.selection_note",
+  "class": "Label",
+  "bounds": [
+   1083,
+   174,
+   227,
+   38.199997
+  ]
+ },
+ {
+  "id": "105",
+  "role": "canvas",
+  "name": "3D view",
+  "value": "",
+  "text": "",
+  "states": "",
+  "actions": "",
+  "toggle": "",
+  "path": "body.1.viewport",
+  "class": "SolidViewport",
+  "bounds": [
+   231,
+   121,
+   838,
+   658
+  ]
+ }
+]

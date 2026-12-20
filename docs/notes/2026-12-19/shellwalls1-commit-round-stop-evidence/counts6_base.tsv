@@ -1,0 +1,13 @@
+table	route	n	right	off under 0.5%	refused	solid	hollow in part	changedDigits	changedState	hollow in part to refused	right to hollow in part	solid to refused	off under 0.5% to right	right to refused	off under 0.5% to hollow in part	hollow in part to right	off under 0.5% to refused	hollow in part to solid	hollow in part to off under 0.5%	solid to off under 0.5%	solid to hollow in part	solid to right	right to off under 0.5%	lost	tilted	lost to refused	other to right	suppressed
+class	new	7798	4607	810	1891	18	472	853	419	408	169	3	43	4	30	2	4	1										
+class	for_command	7797	3961	224	1891	57	1664	2730	703	408	460	3	104	4	61	150	4	4	128	4	1	1	1					
+class	mesh_only	7797	2964	6	3107	57	1663	2446	703	684	460	8	102	5	61	2	6	4			1							
+class	all	23392	11532	1040	6889	132	3799	6029	1825	1500	1089	14	249	13	152	154	14	9	128	4	2	1	1					
+old	new	155	12		33			0	9					6										62	48	3	7	
+old	for_command	155	12		33			0	9					6										62	48	3	7	
+old	mesh_only	155	12		33			0	9					6										62	48	3	7	
+old	all	465	36		99			0	27					18										186	144	9	21	
+track	new	109	107	1				0	0																			1
+track	for_command	109	4				104	105	0		103																	1
+track	mesh_only	109	2		105		1	0	0																			1
+track	all	327	113	1	105		105	105	0		103																	3

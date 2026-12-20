@@ -1,0 +1,128 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialD/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialD/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 27.73s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+[bar-longest] 95 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm
+[bar-longest] 119 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm. 1 feature waits for it
+[bar-longest] 136 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (right / top). A 200 mm fillet needs 200 mm. Showing Box 1
+[bar-longest] 138 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 200 mm fillets need 400 mm. Showing Box 1
+R2A_ORDER	WalkUp	used	NestedRawThenDisplayThenHistory	None	Sketch 1	300.000	clean
+R2A_FREE	ModifierSource	on	[2]	Fillet 1(2)	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	used	DisplayThenNestedRawThenHistory	None	Sketch 1	300.000	clean
+[bar-longest] 139 chars, 1 lines at 1320: Fillet 1 failed. The face of Box 2 is 5 mm wide beside this edge, Box 2 edge (front / right). Two 200 mm fillets need 400 mm. Showing Box 2
+R2A_FREE	ModifierSource	off	[4]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	used	DisplayThenHistoryThenNestedRaw	None	Sketch 1	300.000	clean
+[bar-longest] 160 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. A 200 mm fillet needs 200 mm. 1 feature waits for it. The features after it are being checked
+R2A_ORDER	WalkUp	used	DisplayThenHist1ThenNestedRawThenHist2(hist1_roots=[3])	None	Sketch 1	300.000	clean
+R2A_FREE	CombineBase	on	[2]	None	Sketch 1	None	ok(clean)
+R2A_FREE	CombineBase	off	[6]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	used	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 1	300.000	clean
+R2A_FREE	CombineTool	on	[3]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	used	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 1	300.000	clean
+R2A_FREE	CombineTool	off	[8]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	free	NestedRawThenDisplayThenHistory	None	Sketch 1	-	clean
+R2A_FREE	CombineUpToFace	on	[2]	None	Sketch 2	None	ok(clean)
+R2A_ORDER	WalkUp	free	DisplayThenNestedRawThenHistory	None	Sketch 1	-	clean
+R2A_FREE	CombineUpToFace	off	[7]	None	Sketch 2	None	ok(clean)
+R2A_ORDER	WalkUp	free	DisplayThenHistoryThenNestedRaw	None	Sketch 1	-	clean
+R2A_FREE	PatternWholeSource	on	[2]	None	Sketch 1	None	ok(clean)
+R2A_FREE	PatternWholeSource	off	[5]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	free	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 1	-	clean
+R2A_FREE	PatternFeatureSeed	on	[2, 3]	Hole 1(2)	Sketch 1	None	ok(clean)
+R2A_ORDER	WalkUp	free	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 1	-	clean
+R2A_ORDER	Transitive	used	NestedRawThenDisplayThenHistory	None	Sketch 2	192.000	clean
+R2A_ORDER	Transitive	used	DisplayThenNestedRawThenHistory	None	Sketch 2	192.000	clean
+R2A_ORDER	Transitive	used	DisplayThenHistoryThenNestedRaw	None	Sketch 2	192.000	clean
+[bar-longest] 204 chars, 2 lines at 1320: Fillet 1 failed. The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm. Sketch 2 failed. Sketch 2: Extrude 1 edge (Line 3 / end) is gone. The features after it are being checked
+R2A_ORDER	Transitive	used	DisplayThenHist1ThenNestedRawThenHist2(hist1_roots=[3])	None	Sketch 2	192.000	clean
+R2A_ORDER	Transitive	used	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 2	192.000	clean
+R2A_FREE	PatternFeatureSeed	off	[6]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	Transitive	used	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 2	192.000	clean
+R2A_FREE	MirrorSource	on	[2]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	Transitive	free	NestedRawThenDisplayThenHistory	None	Sketch 2	-	clean
+R2A_FREE	MirrorSource	off	[5]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	Transitive	free	DisplayThenNestedRawThenHistory	None	Sketch 2	-	clean
+R2A_FREE	MirrorOnPlane	on	[2]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	Transitive	free	DisplayThenHistoryThenNestedRaw	None	Sketch 2	-	clean
+R2A_FREE	MirrorOnPlane	off	[7]	None	Sketch 1	None	ok(clean)
+R2A_ORDER	Transitive	free	DisplayThenHist1ThenNestedRawThenHist2(hist1_roots=[3])	None	Sketch 2	-	clean
+R2A_FREE	SketchOnFace	on	[2]	None	Sketch 2	None	ok(clean)
+R2A_FREE	SketchOnFace	off	[6]	None	Sketch 2	None	ok(clean)
+R2A_ORDER	Transitive	free	DisplayThenHistoryThenNestedRawThenNestedOmit	None	Sketch 2	-	clean
+R2A_FREE	FollowedEdgeUpstream	on	[2]	None	Sketch 2	None	ok(clean)
+R2A_ORDER	Transitive	free	DisplayThenNestedRawThenHistoryThenNestedOmit	None	Sketch 2	-	clean
+R2A_FREE	FollowedEdgeUpstream	off	[6]	None	Sketch 2	None	ok(clean)
+R2A_FREE	FollowedEdgeWalkUp	on	[3]	Fillet 1(3)	Sketch 1	None	ok(clean)
+R2A_FREE	FollowedEdgeWalkUp	off	[4]	None	Sketch 1	None	ok(clean)
+R2A_FREE	PlaneFromFaceStock	on	[2]	None	Sketch 2	None	ok(clean)
+R2A_FREE	PlaneFromFaceStock	off	[7]	None	Sketch 2	None	ok(clean)
+R2A_FREE	PlaneFromFaceFrame	on	[2]	None	Sketch 1	None	ok(clean)
+R2A_FREE	PlaneFromFaceFrame	off	[6]	None	Sketch 1	None	ok(clean)
+R2A_FREE	PlaneMidwaySecondFace	on	[3]	None	Sketch 2	None	ok(clean)
+R2A_FREE	PlaneMidwaySecondFace	off	[8]	None	Sketch 2	None	ok(clean)
+R2A_FREE	RevolveSketchInput	on	[2]	None	Sketch 2	None	ok(clean)
+R2A_FREE	RevolveSketchInput	off	[6]	None	Sketch 2	None	ok(clean)
+R2A_FREE	SweepPathInput	on	[2]	None	Sketch 3	None	ok(clean)
+R2A_FREE	SweepPathInput	off	[7]	None	Sketch 3	None	ok(clean)
+R2A_FREE	LoftSectionInput	on	[2]	None	Sketch 3	None	ok(clean)
+R2A_FREE	LoftSectionInput	off	[7]	None	Sketch 3	None	ok(clean)
+R2A_FREE	RibSketchInput	on	[2]	None	Sketch 3	None	ok(clean)
+R2A_FREE	RibSketchInput	off	[8]	None	Sketch 3	None	ok(clean)
+R2A_FREE	HoleSketchInput	on	[2]	None	Sketch 2	None	ok(clean)
+R2A_FREE	HoleSketchInput	off	[7]	None	Sketch 2	None	ok(clean)
+R2A_FREE	TransitiveWalkUp	on	[5]	None	Sketch 2	None	ok(clean)
+R2A_FREE	NonPassingIntersectWalkUp	on	[]	Intersect 1(4)	Sketch 1 (waiting for Intersect 1)	Sketch 1 waits for Intersect 1, which failed: The intersection is empty because the bodies share no volume.	ok(wait)
+R2A_FREE	NonPassingIntersectWithFilletWalkUp	on	[]	Intersect 1(4)	Sketch 1 (waiting for Intersect 1)	Sketch 1 waits for Intersect 1, which failed: The intersection is empty because the bodies share no volume.	ok(wait)
+R2A_FREE_SUMMARY	on_clean=20	on_wait=2	on_wrong=0	off_clean=19	off_wrong=0
+test editor_entry::tests::round2_after_probe::measure_round2_after_free ... ok
+R2A_UNORD	WalkUp_used	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+R2A_UNORD	WalkUp_used	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+test editor_entry::tests::round2_after_probe::measure_round2_after_orders_and_counts has been running for over 60 seconds
+R2A_UNORD	WalkUp_free	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+R2A_UNORD	WalkUp_free	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+R2A_UNORD	Transitive_used	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+R2A_UNORD	Transitive_used	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+R2A_UNORD	Transitive_free	unordered_50x_run1	-	false_failures=0/50	-	-	clean
+R2A_UNORD	Transitive_free	unordered_50x_run2	-	false_failures=0/50	-	-	clean
+R2A_COUNT	REFRESH_COUNT	WalkUp_free	jobs_on_hist=1	jobs_on_reply=0	rev_on_hist=1	rev_on_reply=0	clean=true
+R2A_COUNT	REFRESH_COUNT	Transitive_free	jobs_on_hist=1	jobs_on_reply=0	rev_on_hist=1	rev_on_reply=0	clean=true
+R2A_ORDERS_SUMMARY	false_orders=0
+test editor_entry::tests::round2_after_probe::measure_round2_after_orders_and_counts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1461 filtered out; finished in 223.75s
+

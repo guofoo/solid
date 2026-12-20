@@ -25,6 +25,23 @@ fn every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds() {
     check(facet_cases::hollow());
 }
 
+#[test]
+fn the_six_former_thin_walls_are_refused_before_measuring() {
+    let mut count = 0;
+    for (what, mut solid, _) in facet_cases::hollow_at_size(0.1) {
+        let Solid::Shell { thickness, .. } = &mut solid else { continue };
+        if *thickness != 0.05 { continue }
+        *thickness = 0.03;
+        for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+            let error = engine.build(&solid).unwrap_err();
+            assert_eq!(error.message,
+                "A Shell wall must be 0.05 to 100000 mm. This wall is 0.03 mm.", "{what}");
+        }
+        count += 1;
+    }
+    assert_eq!(count, 6);
+}
+
 fn check(cases: Vec<(String, Solid, f64)>) {
     let mut failed = Vec::new();
     let (mut cells, mut tightest, mut coarsest) = (0, (f64::INFINITY, String::new()), (0f64, String::new()));

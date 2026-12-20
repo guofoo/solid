@@ -8,7 +8,7 @@ use makepad_csg_graph::{self as g, BrepOp as Op, Graph, NodeId};
 pub(super) const CHORD: f64 = 0.05;
 
 // Below one display chord the boundary cannot independently verify thin features.
-pub(super) fn supported_length(x: f64) -> bool {
+pub(crate) fn supported_length(x: f64) -> bool {
     (CHORD..=1e5).contains(&x)
 }
 
@@ -575,11 +575,6 @@ pub(super) fn lower(
             Ok(blend)
         }
         Solid::Shell { ref solid, thickness, ref open } => {
-            if !valid(thickness) {
-                return Err(explain(format!(
-                    "the {thickness} mm shell wall is outside the verified range of {CHORD} to 100000 mm"
-                )));
-            }
             crate::shell::check_cavity(solid, thickness, open)?;
             let round = match unplaced(solid) {
                 Solid::Sphere { .. } | Solid::Torus { .. } | Solid::Cylinder { top_radius: 0., .. } => {
@@ -719,7 +714,7 @@ pub(super) fn lower(
             };
             if let Some(profile) = crate::hole_shape::parallel::profile(&tools.heads, stop)? {
                 let sides = nominal_sides(&profile);
-                source = super::parallel::cut(graph,worker,origins,source,profile,sides,Some(shape),stop)?;
+                source = super::parallel::cut(graph,worker,origins,source,profile,sides,tools.heads.len(),Some(shape),stop)?;
             } else {
                 let mut heads = Vec::new();
                 for (i, part) in tools.heads.iter().cloned().enumerate() {
@@ -735,7 +730,7 @@ pub(super) fn lower(
             // walls from its first entry on.
             if let Some(profile) = crate::hole_shape::parallel::profile(&tools.shafts, stop)? {
                 let sides = nominal_sides(&profile);
-                return super::parallel::cut(graph, worker, origins, source, profile, sides, None, stop);
+                return super::parallel::cut(graph, worker, origins, source, profile, sides, tools.shafts.len(), None, stop);
             }
             let mut shafts: Vec<_> = tools.shafts.into_iter().map(Some).collect();
             for (group, parts) in shafts.chunks_mut(crate::EXACT_GROUP_LIMIT).enumerate() {

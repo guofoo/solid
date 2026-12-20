@@ -1,0 +1,67 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.02s
+     Running tests/zz_r5_shell.rs (target/release/build/solid-model/479284bbb1e8f024/out/zz_r5_shell-479284bbb1e8f024)
+
+running 1 test
+STOCK triangles=26 volume=10906.666666667
+TRI [[-11.5, 20.0, -5.75], [-11.5, 20.0, 5.75], [-15.0, 40.0, 7.5]]
+TRI [[-11.5, 20.0, -5.75], [-15.0, 40.0, 7.5], [-15.0, 40.0, -7.5]]
+TRI [[-11.5, 20.0, 5.75], [11.5, 20.0, 5.75], [15.0, 40.0, 7.5]]
+TRI [[-11.5, 20.0, 5.75], [15.0, 40.0, 7.5], [-15.0, 40.0, 7.5]]
+TRI [[-8.0, 0.0, -4.0], [-11.5, 20.0, 5.75], [-11.5, 20.0, -5.75]]
+TRI [[-8.0, 0.0, -4.0], [-8.0, 0.0, 4.0], [-11.5, 20.0, 5.75]]
+TRI [[-8.0, 0.0, 4.0], [11.5, 20.0, 5.75], [-11.5, 20.0, 5.75]]
+TRI [[-8.0, 0.0, 4.0], [8.0, 0.0, 4.0], [11.5, 20.0, 5.75]]
+TRI [[11.5, 20.0, -5.75], [-11.5, 20.0, -5.75], [-15.0, 40.0, -7.5]]
+TRI [[11.5, 20.0, -5.75], [-15.0, 40.0, -7.5], [15.0, 40.0, -7.5]]
+TRI [[11.5, 20.0, 0.0], [11.5, 20.0, -5.75], [15.0, 40.0, -7.5]]
+TRI [[11.5, 20.0, 0.0], [15.0, 40.0, -7.5], [15.0, 40.0, 0.0]]
+TRI [[11.5, 20.0, 5.75], [11.5, 20.0, 0.0], [15.0, 40.0, 0.0]]
+TRI [[11.5, 20.0, 5.75], [15.0, 40.0, 0.0], [15.0, 40.0, 7.5]]
+TRI [[15.0, 40.0, 0.0], [-15.0, 40.0, -7.5], [-15.0, 40.0, 7.5]]
+TRI [[15.0, 40.0, 0.0], [-15.0, 40.0, 7.5], [15.0, 40.0, 7.5]]
+TRI [[15.0, 40.0, 0.0], [15.0, 40.0, -7.5], [-15.0, 40.0, -7.5]]
+TRI [[8.0, 0.0, -4.0], [-11.5, 20.0, -5.75], [11.5, 20.0, -5.75]]
+TRI [[8.0, 0.0, -4.0], [-8.0, 0.0, -4.0], [-11.5, 20.0, -5.75]]
+TRI [[8.0, 0.0, 0.0], [-8.0, 0.0, -4.0], [8.0, 0.0, -4.0]]
+TRI [[8.0, 0.0, 0.0], [-8.0, 0.0, 4.0], [-8.0, 0.0, -4.0]]
+TRI [[8.0, 0.0, 0.0], [11.5, 20.0, -5.75], [11.5, 20.0, 0.0]]
+TRI [[8.0, 0.0, 0.0], [8.0, 0.0, -4.0], [11.5, 20.0, -5.75]]
+TRI [[8.0, 0.0, 0.0], [8.0, 0.0, 4.0], [-8.0, 0.0, 4.0]]
+TRI [[8.0, 0.0, 4.0], [11.5, 20.0, 0.0], [11.5, 20.0, 5.75]]
+TRI [[8.0, 0.0, 4.0], [8.0, 0.0, 0.0], [11.5, 20.0, 0.0]]
+SHELL 0.2 ok volume=573.486156 hand=573.486156 diff=-0.000000 triangles=844
+SHELL 0.3 ok volume=854.024222 hand=854.024222 diff=0.000000 triangles=626
+SHELL 0.4 ok volume=1130.454157 hand=1130.454157 diff=0.000000 triangles=722
+SHELL 0.5 ok volume=1402.797365 hand=1402.797365 diff=0.000000 triangles=674
+SHELL 0.6 ok volume=1671.075254 hand=1671.075254 diff=0.000000 triangles=1052
+SHELL 0.7 ok volume=1935.309230 hand=1935.309230 diff=-0.000000 triangles=782
+SHELL 0.8 refused: The shell walls do not close. Change the thickness or choose another opening.
+SHELL 0.9 ok volume=2451.731067 hand=2451.731067 diff=0.000000 triangles=718
+SHELL 1.0 ok volume=2703.961741 hand=2703.961741 diff=-0.000000 triangles=694
+SHELL 1.1 refused: The shell walls do not close. Change the thickness or choose another opening.
+SHELL 1.2 ok volume=3196.569631 hand=3196.569631 diff=0.000000 triangles=740
+SHELL 1.3 ok volume=3436.989660 hand=3436.989660 diff=0.000000 triangles=964
+SHELL 1.4 ok volume=3673.515621 hand=3673.515621 diff=0.000000 triangles=742
+SHELL 1.5 ok volume=3906.168918 hand=3906.168918 diff=0.000000 triangles=1096
+SHELL 1.6 refused: The shell walls do not close. Change the thickness or choose another opening.
+SHELL 1.7 ok volume=4359.943152 hand=4359.943152 diff=-0.000000 triangles=868
+SHELL 1.8 refused: The shell walls do not close. Change the thickness or choose another opening.
+SHELL 1.9 ok volume=4798.483611 hand=4798.483611 diff=0.000000 triangles=764
+SHELL 2.0 ok volume=5012.094692 hand=5012.094692 diff=0.000000 triangles=932
+SHELL 2.1 ok volume=5221.961548 hand=5221.961548 diff=0.000000 triangles=1180
+SHELL 2.2 ok volume=5428.105585 hand=5428.105585 diff=-0.000000 triangles=1242
+SHELL 2.3 ok volume=5630.548211 hand=5630.548211 diff=0.000000 triangles=972
+SHELL 2.4 ok volume=5829.310832 hand=5829.310832 diff=-0.000000 triangles=690
+SHELL 2.5 ok volume=6024.414853 hand=6024.414853 diff=-0.000000 triangles=1210
+SHELL 2.6 ok volume=6215.881681 hand=6215.881681 diff=0.000000 triangles=912
+SHELL 2.7 ok volume=6403.732724 hand=6403.732724 diff=-0.000000 triangles=798
+SHELL 2.8 ok volume=6587.989386 hand=6587.989386 diff=-0.000000 triangles=646
+SHELL 2.9 ok volume=6768.673074 hand=6768.673074 diff=-0.000000 triangles=664
+SHELL 3.0 ok volume=6945.805195 hand=6945.805195 diff=0.000000 triangles=734
+SHELL 3.1 ok volume=7119.407155 hand=7119.407155 diff=-0.000000 triangles=860
+BQ ok volume=5012.094692 triangles=582
+test shell_of_the_about_loft ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+

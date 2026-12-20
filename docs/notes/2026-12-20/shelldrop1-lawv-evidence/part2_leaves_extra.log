@@ -1,0 +1,1105 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/agyD/tools/gate/cargo-runner.sh /private/tmp/claude-501/s/283008210176/scratchpad/agy/shallowarc1/target/release/fallback_kinds extra`
+CASE	extra312	5,1e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1e-6,1	false
+CASE	extra312	5,1e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1e-6,2	false
+CASE	extra312	5,1e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1e-6,3	false
+CASE	extra312	5,-1e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1e-6,1	false
+CASE	extra312	5,-1e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1e-6,2	false
+CASE	extra312	5,-1e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1e-6,3	false
+CASE	extra312	5,2e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,2e-6,1	true
+CASE	extra312	5,2e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,2e-6,2	true
+CASE	extra312	5,2e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,2e-6,3	true
+CASE	extra312	5,-2e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-2e-6,1	true
+CASE	extra312	5,-2e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-2e-6,2	true
+CASE	extra312	5,-2e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-2e-6,3	true
+CASE	extra312	5,3e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,3e-6,1	true
+CASE	extra312	5,3e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,3e-6,2	true
+CASE	extra312	5,3e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,3e-6,3	true
+CASE	extra312	5,-3e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-3e-6,1	true
+CASE	extra312	5,-3e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-3e-6,2	true
+CASE	extra312	5,-3e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-3e-6,3	true
+CASE	extra312	5,4e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,4e-6,1	true
+CASE	extra312	5,4e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,4e-6,2	true
+CASE	extra312	5,4e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,4e-6,3	true
+CASE	extra312	5,-4e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-4e-6,1	true
+CASE	extra312	5,-4e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-4e-6,2	true
+CASE	extra312	5,-4e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-4e-6,3	true
+CASE	extra312	5,5e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,5e-6,1	true
+CASE	extra312	5,5e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,5e-6,2	true
+CASE	extra312	5,5e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,5e-6,3	true
+CASE	extra312	5,-5e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-5e-6,1	true
+CASE	extra312	5,-5e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-5e-6,2	true
+CASE	extra312	5,-5e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-5e-6,3	true
+CASE	extra312	5,7e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,7e-6,1	true
+CASE	extra312	5,7e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,7e-6,2	true
+CASE	extra312	5,7e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,7e-6,3	true
+CASE	extra312	5,-7e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-7e-6,1	true
+CASE	extra312	5,-7e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-7e-6,2	true
+CASE	extra312	5,-7e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-7e-6,3	true
+CASE	extra312	5,9e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,9e-6,1	true
+CASE	extra312	5,9e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,9e-6,2	true
+CASE	extra312	5,9e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,9e-6,3	true
+CASE	extra312	5,-9e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-9e-6,1	true
+CASE	extra312	5,-9e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-9e-6,2	true
+CASE	extra312	5,-9e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-9e-6,3	true
+CASE	extra312	5,1.1e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1.1e-5,1	true
+CASE	extra312	5,1.1e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1.1e-5,2	true
+CASE	extra312	5,1.1e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1.1e-5,3	true
+CASE	extra312	5,-1.1e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1.1e-5,1	true
+CASE	extra312	5,-1.1e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1.1e-5,2	true
+CASE	extra312	5,-1.1e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1.1e-5,3	true
+CASE	extra312	5,1.5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1.5e-5,1	true
+CASE	extra312	5,1.5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1.5e-5,2	true
+CASE	extra312	5,1.5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,1.5e-5,3	true
+CASE	extra312	5,-1.5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1.5e-5,1	true
+CASE	extra312	5,-1.5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1.5e-5,2	true
+CASE	extra312	5,-1.5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-1.5e-5,3	true
+CASE	extra312	5,2e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,2e-5,1	true
+CASE	extra312	5,2e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,2e-5,2	true
+CASE	extra312	5,2e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,2e-5,3	true
+CASE	extra312	5,-2e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-2e-5,1	true
+CASE	extra312	5,-2e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-2e-5,2	true
+CASE	extra312	5,-2e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-2e-5,3	true
+CASE	extra312	5,3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,3e-5,1	true
+CASE	extra312	5,3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,3e-5,2	true
+CASE	extra312	5,3e-5,3
+DONE	extra312	5,3e-5,3	false
+CASE	extra312	5,-3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-3e-5,1	true
+CASE	extra312	5,-3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-3e-5,2	true
+CASE	extra312	5,-3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-3e-5,3	false
+CASE	extra312	5,5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,5e-5,1	false
+CASE	extra312	5,5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,5e-5,2	false
+CASE	extra312	5,5e-5,3
+DONE	extra312	5,5e-5,3	false
+CASE	extra312	5,-5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-5e-5,1	false
+CASE	extra312	5,-5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-5e-5,2	false
+CASE	extra312	5,-5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-5e-5,3	false
+CASE	extra312	5,7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,7e-5,1	true
+CASE	extra312	5,7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,7e-5,2	true
+CASE	extra312	5,7e-5,3
+DONE	extra312	5,7e-5,3	false
+CASE	extra312	5,-7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-7e-5,1	false
+CASE	extra312	5,-7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	5,-7e-5,2	false
+CASE	extra312	5,-7e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	5,-7e-5,3	true
+CASE	extra312	20,1e-6,1
+DONE	extra312	20,1e-6,1	true
+CASE	extra312	20,1e-6,2
+DONE	extra312	20,1e-6,2	true
+CASE	extra312	20,1e-6,3
+DONE	extra312	20,1e-6,3	true
+CASE	extra312	20,-1e-6,1
+DONE	extra312	20,-1e-6,1	true
+CASE	extra312	20,-1e-6,2
+DONE	extra312	20,-1e-6,2	true
+CASE	extra312	20,-1e-6,3
+DONE	extra312	20,-1e-6,3	true
+CASE	extra312	20,2e-6,1
+DONE	extra312	20,2e-6,1	true
+CASE	extra312	20,2e-6,2
+DONE	extra312	20,2e-6,2	true
+CASE	extra312	20,2e-6,3
+DONE	extra312	20,2e-6,3	true
+CASE	extra312	20,-2e-6,1
+DONE	extra312	20,-2e-6,1	true
+CASE	extra312	20,-2e-6,2
+DONE	extra312	20,-2e-6,2	true
+CASE	extra312	20,-2e-6,3
+DONE	extra312	20,-2e-6,3	true
+CASE	extra312	20,3e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,3e-6,1	false
+CASE	extra312	20,3e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,3e-6,2	false
+CASE	extra312	20,3e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,3e-6,3	true
+CASE	extra312	20,-3e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-3e-6,1	false
+CASE	extra312	20,-3e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-3e-6,2	false
+CASE	extra312	20,-3e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-3e-6,3	true
+CASE	extra312	20,4e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,4e-6,1	true
+CASE	extra312	20,4e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,4e-6,2	true
+CASE	extra312	20,4e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,4e-6,3	true
+CASE	extra312	20,-4e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-4e-6,1	true
+CASE	extra312	20,-4e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-4e-6,2	true
+CASE	extra312	20,-4e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-4e-6,3	true
+CASE	extra312	20,5e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,5e-6,1	true
+CASE	extra312	20,5e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,5e-6,2	true
+CASE	extra312	20,5e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,5e-6,3	true
+CASE	extra312	20,-5e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-5e-6,1	true
+CASE	extra312	20,-5e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-5e-6,2	true
+CASE	extra312	20,-5e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-5e-6,3	true
+CASE	extra312	20,7e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,7e-6,1	true
+CASE	extra312	20,7e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,7e-6,2	true
+CASE	extra312	20,7e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,7e-6,3	true
+CASE	extra312	20,-7e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-7e-6,1	true
+CASE	extra312	20,-7e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-7e-6,2	true
+CASE	extra312	20,-7e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-7e-6,3	true
+CASE	extra312	20,9e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,9e-6,1	true
+CASE	extra312	20,9e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,9e-6,2	true
+CASE	extra312	20,9e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,9e-6,3	true
+CASE	extra312	20,-9e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-9e-6,1	true
+CASE	extra312	20,-9e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-9e-6,2	true
+CASE	extra312	20,-9e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-9e-6,3	true
+CASE	extra312	20,1.1e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,1.1e-5,1	true
+CASE	extra312	20,1.1e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,1.1e-5,2	true
+CASE	extra312	20,1.1e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,1.1e-5,3	true
+CASE	extra312	20,-1.1e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-1.1e-5,1	true
+CASE	extra312	20,-1.1e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-1.1e-5,2	true
+CASE	extra312	20,-1.1e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-1.1e-5,3	true
+CASE	extra312	20,1.5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,1.5e-5,1	true
+CASE	extra312	20,1.5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,1.5e-5,2	true
+CASE	extra312	20,1.5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,1.5e-5,3	true
+CASE	extra312	20,-1.5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-1.5e-5,1	true
+CASE	extra312	20,-1.5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-1.5e-5,2	true
+CASE	extra312	20,-1.5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-1.5e-5,3	true
+CASE	extra312	20,2e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,2e-5,1	true
+CASE	extra312	20,2e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,2e-5,2	true
+CASE	extra312	20,2e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,2e-5,3	true
+CASE	extra312	20,-2e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-2e-5,1	true
+CASE	extra312	20,-2e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-2e-5,2	true
+CASE	extra312	20,-2e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-2e-5,3	true
+CASE	extra312	20,3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,3e-5,1	true
+CASE	extra312	20,3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,3e-5,2	true
+CASE	extra312	20,3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,3e-5,3	true
+CASE	extra312	20,-3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-3e-5,1	true
+CASE	extra312	20,-3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-3e-5,2	true
+CASE	extra312	20,-3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-3e-5,3	true
+CASE	extra312	20,5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,5e-5,1	true
+CASE	extra312	20,5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,5e-5,2	true
+CASE	extra312	20,5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,5e-5,3	true
+CASE	extra312	20,-5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-5e-5,1	true
+CASE	extra312	20,-5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-5e-5,2	true
+CASE	extra312	20,-5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	20,-5e-5,3	true
+CASE	extra312	20,7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	20,7e-5,1	true
+CASE	extra312	20,7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	20,7e-5,2	true
+CASE	extra312	20,7e-5,3
+DONE	extra312	20,7e-5,3	false
+CASE	extra312	20,-7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	20,-7e-5,1	true
+CASE	extra312	20,-7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	20,-7e-5,2	true
+CASE	extra312	20,-7e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	20,-7e-5,3	true
+CASE	extra312	40,1e-6,1
+DONE	extra312	40,1e-6,1	true
+CASE	extra312	40,1e-6,2
+DONE	extra312	40,1e-6,2	true
+CASE	extra312	40,1e-6,3
+DONE	extra312	40,1e-6,3	true
+CASE	extra312	40,-1e-6,1
+DONE	extra312	40,-1e-6,1	true
+CASE	extra312	40,-1e-6,2
+DONE	extra312	40,-1e-6,2	true
+CASE	extra312	40,-1e-6,3
+DONE	extra312	40,-1e-6,3	true
+CASE	extra312	40,2e-6,1
+DONE	extra312	40,2e-6,1	true
+CASE	extra312	40,2e-6,2
+DONE	extra312	40,2e-6,2	true
+CASE	extra312	40,2e-6,3
+DONE	extra312	40,2e-6,3	true
+CASE	extra312	40,-2e-6,1
+DONE	extra312	40,-2e-6,1	true
+CASE	extra312	40,-2e-6,2
+DONE	extra312	40,-2e-6,2	true
+CASE	extra312	40,-2e-6,3
+DONE	extra312	40,-2e-6,3	true
+CASE	extra312	40,3e-6,1
+DONE	extra312	40,3e-6,1	true
+CASE	extra312	40,3e-6,2
+DONE	extra312	40,3e-6,2	true
+CASE	extra312	40,3e-6,3
+DONE	extra312	40,3e-6,3	true
+CASE	extra312	40,-3e-6,1
+DONE	extra312	40,-3e-6,1	true
+CASE	extra312	40,-3e-6,2
+DONE	extra312	40,-3e-6,2	true
+CASE	extra312	40,-3e-6,3
+DONE	extra312	40,-3e-6,3	true
+CASE	extra312	40,4e-6,1
+DONE	extra312	40,4e-6,1	true
+CASE	extra312	40,4e-6,2
+DONE	extra312	40,4e-6,2	true
+CASE	extra312	40,4e-6,3
+DONE	extra312	40,4e-6,3	true
+CASE	extra312	40,-4e-6,1
+DONE	extra312	40,-4e-6,1	true
+CASE	extra312	40,-4e-6,2
+DONE	extra312	40,-4e-6,2	true
+CASE	extra312	40,-4e-6,3
+DONE	extra312	40,-4e-6,3	true
+CASE	extra312	40,5e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,5e-6,1	true
+CASE	extra312	40,5e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,5e-6,2	true
+CASE	extra312	40,5e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,5e-6,3	true
+CASE	extra312	40,-5e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-5e-6,1	true
+CASE	extra312	40,-5e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-5e-6,2	true
+CASE	extra312	40,-5e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-5e-6,3	true
+CASE	extra312	40,7e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,7e-6,1	true
+CASE	extra312	40,7e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,7e-6,2	true
+CASE	extra312	40,7e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,7e-6,3	true
+CASE	extra312	40,-7e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-7e-6,1	true
+CASE	extra312	40,-7e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-7e-6,2	true
+CASE	extra312	40,-7e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-7e-6,3	true
+CASE	extra312	40,9e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,9e-6,1	true
+CASE	extra312	40,9e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,9e-6,2	true
+CASE	extra312	40,9e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,9e-6,3	true
+CASE	extra312	40,-9e-6,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-9e-6,1	true
+CASE	extra312	40,-9e-6,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-9e-6,2	true
+CASE	extra312	40,-9e-6,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-9e-6,3	true
+CASE	extra312	40,1.1e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,1.1e-5,1	true
+CASE	extra312	40,1.1e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,1.1e-5,2	true
+CASE	extra312	40,1.1e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,1.1e-5,3	true
+CASE	extra312	40,-1.1e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-1.1e-5,1	true
+CASE	extra312	40,-1.1e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-1.1e-5,2	true
+CASE	extra312	40,-1.1e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-1.1e-5,3	true
+CASE	extra312	40,1.5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,1.5e-5,1	true
+CASE	extra312	40,1.5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,1.5e-5,2	true
+CASE	extra312	40,1.5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,1.5e-5,3	true
+CASE	extra312	40,-1.5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-1.5e-5,1	true
+CASE	extra312	40,-1.5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-1.5e-5,2	true
+CASE	extra312	40,-1.5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-1.5e-5,3	true
+CASE	extra312	40,2e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,2e-5,1	true
+CASE	extra312	40,2e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,2e-5,2	true
+CASE	extra312	40,2e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,2e-5,3	true
+CASE	extra312	40,-2e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-2e-5,1	true
+CASE	extra312	40,-2e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-2e-5,2	true
+CASE	extra312	40,-2e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-2e-5,3	true
+CASE	extra312	40,3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,3e-5,1	true
+CASE	extra312	40,3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,3e-5,2	true
+CASE	extra312	40,3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,3e-5,3	true
+CASE	extra312	40,-3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-3e-5,1	true
+CASE	extra312	40,-3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-3e-5,2	true
+CASE	extra312	40,-3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-3e-5,3	true
+CASE	extra312	40,5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,5e-5,1	true
+CASE	extra312	40,5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,5e-5,2	true
+CASE	extra312	40,5e-5,3
+DONE	extra312	40,5e-5,3	false
+CASE	extra312	40,-5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-5e-5,1	true
+CASE	extra312	40,-5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-5e-5,2	true
+CASE	extra312	40,-5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	40,-5e-5,3	true
+CASE	extra312	40,7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	40,7e-5,1	true
+CASE	extra312	40,7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	40,7e-5,2	true
+CASE	extra312	40,7e-5,3
+DONE	extra312	40,7e-5,3	false
+CASE	extra312	40,-7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	40,-7e-5,1	true
+CASE	extra312	40,-7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	40,-7e-5,2	true
+CASE	extra312	40,-7e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	40,-7e-5,3	true
+CASE	extra312	200,1e-6,1
+DONE	extra312	200,1e-6,1	true
+CASE	extra312	200,1e-6,2
+DONE	extra312	200,1e-6,2	true
+CASE	extra312	200,1e-6,3
+DONE	extra312	200,1e-6,3	true
+CASE	extra312	200,-1e-6,1
+DONE	extra312	200,-1e-6,1	true
+CASE	extra312	200,-1e-6,2
+DONE	extra312	200,-1e-6,2	true
+CASE	extra312	200,-1e-6,3
+DONE	extra312	200,-1e-6,3	true
+CASE	extra312	200,2e-6,1
+DONE	extra312	200,2e-6,1	true
+CASE	extra312	200,2e-6,2
+DONE	extra312	200,2e-6,2	true
+CASE	extra312	200,2e-6,3
+DONE	extra312	200,2e-6,3	true
+CASE	extra312	200,-2e-6,1
+DONE	extra312	200,-2e-6,1	true
+CASE	extra312	200,-2e-6,2
+DONE	extra312	200,-2e-6,2	true
+CASE	extra312	200,-2e-6,3
+DONE	extra312	200,-2e-6,3	true
+CASE	extra312	200,3e-6,1
+DONE	extra312	200,3e-6,1	true
+CASE	extra312	200,3e-6,2
+DONE	extra312	200,3e-6,2	true
+CASE	extra312	200,3e-6,3
+DONE	extra312	200,3e-6,3	true
+CASE	extra312	200,-3e-6,1
+DONE	extra312	200,-3e-6,1	true
+CASE	extra312	200,-3e-6,2
+DONE	extra312	200,-3e-6,2	true
+CASE	extra312	200,-3e-6,3
+DONE	extra312	200,-3e-6,3	true
+CASE	extra312	200,4e-6,1
+DONE	extra312	200,4e-6,1	true
+CASE	extra312	200,4e-6,2
+DONE	extra312	200,4e-6,2	true
+CASE	extra312	200,4e-6,3
+DONE	extra312	200,4e-6,3	true
+CASE	extra312	200,-4e-6,1
+DONE	extra312	200,-4e-6,1	true
+CASE	extra312	200,-4e-6,2
+DONE	extra312	200,-4e-6,2	true
+CASE	extra312	200,-4e-6,3
+DONE	extra312	200,-4e-6,3	true
+CASE	extra312	200,5e-6,1
+DONE	extra312	200,5e-6,1	true
+CASE	extra312	200,5e-6,2
+DONE	extra312	200,5e-6,2	true
+CASE	extra312	200,5e-6,3
+DONE	extra312	200,5e-6,3	true
+CASE	extra312	200,-5e-6,1
+DONE	extra312	200,-5e-6,1	true
+CASE	extra312	200,-5e-6,2
+DONE	extra312	200,-5e-6,2	true
+CASE	extra312	200,-5e-6,3
+DONE	extra312	200,-5e-6,3	true
+CASE	extra312	200,7e-6,1
+DONE	extra312	200,7e-6,1	true
+CASE	extra312	200,7e-6,2
+DONE	extra312	200,7e-6,2	true
+CASE	extra312	200,7e-6,3
+DONE	extra312	200,7e-6,3	true
+CASE	extra312	200,-7e-6,1
+DONE	extra312	200,-7e-6,1	true
+CASE	extra312	200,-7e-6,2
+DONE	extra312	200,-7e-6,2	true
+CASE	extra312	200,-7e-6,3
+DONE	extra312	200,-7e-6,3	true
+CASE	extra312	200,9e-6,1
+DONE	extra312	200,9e-6,1	true
+CASE	extra312	200,9e-6,2
+DONE	extra312	200,9e-6,2	true
+CASE	extra312	200,9e-6,3
+DONE	extra312	200,9e-6,3	true
+CASE	extra312	200,-9e-6,1
+DONE	extra312	200,-9e-6,1	true
+CASE	extra312	200,-9e-6,2
+DONE	extra312	200,-9e-6,2	true
+CASE	extra312	200,-9e-6,3
+DONE	extra312	200,-9e-6,3	true
+CASE	extra312	200,1.1e-5,1
+DONE	extra312	200,1.1e-5,1	true
+CASE	extra312	200,1.1e-5,2
+DONE	extra312	200,1.1e-5,2	true
+CASE	extra312	200,1.1e-5,3
+DONE	extra312	200,1.1e-5,3	true
+CASE	extra312	200,-1.1e-5,1
+DONE	extra312	200,-1.1e-5,1	true
+CASE	extra312	200,-1.1e-5,2
+DONE	extra312	200,-1.1e-5,2	true
+CASE	extra312	200,-1.1e-5,3
+DONE	extra312	200,-1.1e-5,3	true
+CASE	extra312	200,1.5e-5,1
+DONE	extra312	200,1.5e-5,1	true
+CASE	extra312	200,1.5e-5,2
+DONE	extra312	200,1.5e-5,2	true
+CASE	extra312	200,1.5e-5,3
+DONE	extra312	200,1.5e-5,3	true
+CASE	extra312	200,-1.5e-5,1
+DONE	extra312	200,-1.5e-5,1	true
+CASE	extra312	200,-1.5e-5,2
+DONE	extra312	200,-1.5e-5,2	true
+CASE	extra312	200,-1.5e-5,3
+DONE	extra312	200,-1.5e-5,3	true
+CASE	extra312	200,2e-5,1
+DONE	extra312	200,2e-5,1	true
+CASE	extra312	200,2e-5,2
+DONE	extra312	200,2e-5,2	true
+CASE	extra312	200,2e-5,3
+DONE	extra312	200,2e-5,3	true
+CASE	extra312	200,-2e-5,1
+DONE	extra312	200,-2e-5,1	true
+CASE	extra312	200,-2e-5,2
+DONE	extra312	200,-2e-5,2	true
+CASE	extra312	200,-2e-5,3
+DONE	extra312	200,-2e-5,3	true
+CASE	extra312	200,3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,3e-5,1	true
+CASE	extra312	200,3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,3e-5,2	true
+CASE	extra312	200,3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,3e-5,3	true
+CASE	extra312	200,-3e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,-3e-5,1	true
+CASE	extra312	200,-3e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,-3e-5,2	true
+CASE	extra312	200,-3e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,-3e-5,3	true
+CASE	extra312	200,5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,5e-5,1	true
+CASE	extra312	200,5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,5e-5,2	true
+CASE	extra312	200,5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,5e-5,3	true
+CASE	extra312	200,-5e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,-5e-5,1	true
+CASE	extra312	200,-5e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,-5e-5,2	true
+CASE	extra312	200,-5e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+DONE	extra312	200,-5e-5,3	true
+CASE	extra312	200,7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	200,7e-5,1	true
+CASE	extra312	200,7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	200,7e-5,2	true
+CASE	extra312	200,7e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	200,7e-5,3	true
+CASE	extra312	200,-7e-5,1
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	200,-7e-5,1	true
+CASE	extra312	200,-7e-5,2
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	200,-7e-5,2	true
+CASE	extra312	200,-7e-5,3
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(2,1)
+LAW_V_LEAVES	1	deg=(3,3)
+DONE	extra312	200,-7e-5,3	true

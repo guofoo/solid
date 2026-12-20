@@ -1,0 +1,30 @@
+gate: count=1 waited 0s at Sun Dec 20 02:44:55 PST 2026
+== green-before start Sun Dec 20 02:44:55 PST 2026
+== green-before exit 0 end Sun Dec 20 02:45:18 PST 2026
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 22.73s
+Checking patch app/src/combine.rs...
+Applied patch app/src/combine.rs cleanly.
+gate: count=1 waited 0s at Sun Dec 20 02:45:18 PST 2026
+== without-A start Sun Dec 20 02:45:18 PST 2026
+== without-A exit 101 end Sun Dec 20 02:45:57 PST 2026
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 23.94s
+thread 'editor_entry::tests::law_v::freeread::interim_read' (318566870) panicked at app/src/editor_entry/tests/law_v.rs:1273:9:
+assertion `left == right` failed: ([Fillet], None) Free history held
+  left: ("Sketch 1 (waiting for Fillet 1)", "Sketch 1 waits for Fillet 1, which failed: The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm.")
+ right: ("Sketch 1 (checking)", "Checking feature history")
+restored: combine.rs equal to the trial's
+Checking patch app/src/combine.rs...
+Applied patch app/src/combine.rs cleanly.
+gate: count=1 waited 0s at Sun Dec 20 02:45:58 PST 2026
+== without-B start Sun Dec 20 02:45:58 PST 2026
+== without-B exit 101 end Sun Dec 20 02:46:31 PST 2026
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 20.87s
+thread 'editor_entry::tests::law_v::freeread::selection_read' (318585576) panicked at app/src/editor_entry/tests/law_v.rs:1273:9:
+assertion `left == right` failed: ([Fillet, Intersect], None) Free Fillet 1 (failed)
+  left: ("Sketch 1 (waiting for Intersect 1)", "Sketch 1 waits for Intersect 1, which failed: The face of Box 1 is 20 mm wide beside this edge. Two 200 mm fillets need 400 mm.")
+ right: ("Sketch 1 (waiting for Intersect 1)", "Sketch 1 waits for Intersect 1, which failed: The intersection is empty because the bodies share no volume.")
+restored: combine.rs equal to the trial's
+gate: count=1 waited 0s at Sun Dec 20 02:46:31 PST 2026
+== green-after start Sun Dec 20 02:46:31 PST 2026
+== green-after exit 0 end Sun Dec 20 02:47:06 PST 2026
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 23.73s

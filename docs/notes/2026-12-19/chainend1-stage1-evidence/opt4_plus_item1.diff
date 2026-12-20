@@ -1,0 +1,218 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 9e99ce39..b8cb4cac 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -588,7 +588,9 @@ pub(super) fn blend(
+ 
+ // The platform deliberately enlarges its arc to intersect the faces at an
+ // angle. On a straight edge we can extrude the tangent circular section
+-// directly, passing an end only when its plane bounds the entire stock.
++// directly, passing an end only where the stock ends there: its plane square
++// to the edge bounds the entire stock, or a flat face of the stock through
++// the end does (an edge that leans to its end face, N-499).
+ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
+     let a = c.points[0];
+     let b = *c.points.last().unwrap();
+@@ -632,6 +634,19 @@ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad:
+             if (p - b).dot(axis) > 1e-9 { after = 0.; }
+             if before == 0. && after == 0. { break; }
+         }
++        // Where the stock lies beyond that square plane, the edge can still end
++        // on a flat face of the stock that bounds it whole (a Loft's leaning
++        // side meeting its end): the tool then passes that face's plane over its
++        // whole section, by the least overrun that clears it and the same 0.02.
++        // A square stop there left a wedge under the end face (1/120 mm3 for a
++        // 0.5 Chamfer on the sqrt(725) side edge of a 40 x 20 to 20 x 20 Loft).
++        // Where no such face exists the end stays square, for the boss above.
++        if before == 0. {
++            before = end_overrun(mesh, a, axis * -1., &points).unwrap_or(0.);
++        }
++        if after == 0. {
++            after = end_overrun(mesh, b, axis, &points).unwrap_or(0.);
++        }
+     }
+     let mut tool = cad::extrude(&[region], a.distance(b) + (before + after), 0., false)?;
+     tool.clear_normals();
+@@ -640,3 +655,24 @@ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad:
+     }
+     Ok(tool)
+ }
++
++/// How far past `end`, along `out` (the edge's direction out of the stock there), a tool of the
++/// section `section` (offsets square to the edge) must run to pass a flat face of the stock through
++/// `end` that bounds the whole stock, with 0.02 beyond: the least of these over such faces. None
++/// where no face through `end` bounds the stock (the edge ends inside it).
++fn end_overrun(mesh: &TriMesh, end: makepad_csg_math::Vec3d, out: makepad_csg_math::Vec3d, section: &[makepad_csg_math::Vec3d]) -> Option<f64> {
++    let at_end = |k: u32| (mesh.vertices[k as usize] - end).length() <= 1e-9 * (1. + end.length());
++    let mut least: Option<f64> = None;
++    for (i, tri) in mesh.triangles.iter().enumerate() {
++        if !tri.iter().any(|&k| at_end(k)) { continue; }
++        let n = mesh.triangle_normal(i);
++        if !(n.is_finite() && n.length_sq() > 0.9) { continue; }
++        let across = n.dot(out);
++        if across <= 1e-9 { continue; }
++        if mesh.triangles.iter().flatten().any(|&k| (mesh.vertices[k as usize] - end).dot(n) > 1e-9) { continue; }
++        let clear = section.iter().map(|&q| -n.dot(q) / across).fold(0., f64::max);
++        let overrun = clear + 0.02;
++        least = Some(least.map_or(overrun, |l: f64| l.min(overrun)));
++    }
++    least
++}
+diff --git a/crates/engine/src/topology.rs b/crates/engine/src/topology.rs
+index a0f1748a..c69797b0 100644
+--- a/crates/engine/src/topology.rs
++++ b/crates/engine/src/topology.rs
+@@ -95,7 +95,7 @@ pub(super) fn sharp_chains(mesh: &TriMesh, rounded_box: bool) -> Vec<EdgeChain>
+     if rounded_box {
+         return Vec::new();
+     }
+-    let chains = feature_edges(mesh, CREASE_DEG);
++    let chains = split_non_tangent_kinks(mesh, feature_edges(mesh, CREASE_DEG));
+     let max_cell = mesh.tags.iter().map(|&t| cavity_cell(t)).fold(0., f64::max);
+     if max_cell == 0. {
+         return chains;
+@@ -128,3 +128,144 @@ pub(super) fn sharp_chains(mesh: &TriMesh, rounded_box: bool) -> Vec<EdgeChain>
+     }
+     chains.into_iter().zip(min_keep).filter_map(|(c, min)| (c.length() >= min).then_some(c)).collect()
+ }
++
++fn build_sub_chain(c: &EdgeChain, seg_indices: &[usize]) -> EdgeChain {
++    let n = c.segment_normals.len();
++    let mut points = Vec::with_capacity(seg_indices.len() + 1);
++    let mut normals = Vec::with_capacity(seg_indices.len());
++    for (k, &idx) in seg_indices.iter().enumerate() {
++        let a = c.points[idx];
++        let b = c.points[(idx + 1) % c.points.len()];
++        if k == 0 {
++            points.push(a);
++        }
++        points.push(b);
++        normals.push(c.segment_normals[idx % n]);
++    }
++    let (n1, n2) = normals[0];
++    let a = points[0];
++    let b = *points.last().unwrap();
++    let dir = (b - a).normalize();
++    let collinear = points.iter().all(|&p| {
++        let d = p - a;
++        (d - dir * d.dot(dir)).length() <= 1e-3
++    });
++    let bend_deg = n1.dot(n2).clamp(-1., 1.).acos().to_degrees();
++    EdgeChain {
++        points,
++        closed: false,
++        shape: if collinear { makepad_csg_cad::EdgeShape::Line { a, b } } else { makepad_csg_cad::EdgeShape::Curve },
++        n1,
++        n2,
++        segment_normals: normals,
++        bend_deg,
++        concave: c.concave,
++    }
++}
++
++/// Option (iv): split sharp chains at non-tangent kinks so `feature_edges`'s 35-degree
++/// chaining threshold does not merge straight edges across sharp corners (10..30 deg),
++/// while keeping faceted curves (72-seg = 5 deg, 36-seg = 10 deg circles), splines, and
++/// tangent straight-arc-straight runs intact.
++fn split_non_tangent_kinks(mesh: &TriMesh, chains: Vec<EdgeChain>) -> Vec<EdgeChain> {
++    let has_round = mesh.tags.iter().any(|&t| t == ROUND);
++    let round_edges: std::collections::HashSet<[[i64; 3]; 2]> = if has_round {
++        let verts: Vec<_> = mesh.vertices.iter().map(|p| weld_key([p.x, p.y, p.z])).collect();
++        let mut set = std::collections::HashSet::new();
++        for (i, t) in mesh.triangles.iter().enumerate() {
++            if mesh.tag(i) != ROUND { continue; }
++            let keys = t.map(|v| verts[v as usize]);
++            for j in 0..3 {
++                set.insert(edge_key([keys[j], keys[(j + 1) % 3]]));
++            }
++        }
++        set
++    } else {
++        std::collections::HashSet::new()
++    };
++
++    let mut out = Vec::with_capacity(chains.len());
++    for c in chains {
++        let n = c.segment_normals.len();
++        if n <= 1 || matches!(c.shape, makepad_csg_cad::EdgeShape::Line { .. }) {
++            out.push(c);
++            continue;
++        }
++        // Closed Circle: split only at >= 12 deg (regular polygons N <= 30), keeping
++        // 72-seg (5 deg) cylinders/arcs and 36-seg (10 deg) torus/sphere circles intact.
++        // Non-Circle Curve: split at >= 9 deg outside ROUND fillet arcs (above 5 deg circle
++        // chords, 2.5 deg tangent junctions, and 8.7 deg fillet arc chords; below 10 deg corners).
++        let kink_deg = if matches!(c.shape, makepad_csg_cad::EdgeShape::Circle { .. }) {
++            12.0
++        } else {
++            9.0
++        };
++        let seg_vec = |i: usize| {
++            let a = c.points[i];
++            let b = c.points[(i + 1) % c.points.len()];
++            b - a
++        };
++        let is_round_seg = |i: usize| -> bool {
++            if !has_round { return false; }
++            let a = c.points[i];
++            let b = c.points[(i + 1) % c.points.len()];
++            round_edges.contains(&edge_key([weld_key([a.x, a.y, a.z]), weld_key([b.x, b.y, b.z])]))
++        };
++        // Collect non-micro segments (len >= 1e-3 mm) to evaluate turns cleanly across boolean slivers
++        let real_segs: Vec<usize> = (0..n).filter(|&i| seg_vec(i).length() >= 1e-3).collect();
++        if real_segs.len() <= 1 {
++            out.push(c);
++            continue;
++        }
++        let mut breaks = Vec::new();
++        let limit = if c.closed { real_segs.len() } else { real_segs.len() - 1 };
++        for k in 0..limit {
++            let i = real_segs[k];
++            let j = real_segs[(k + 1) % real_segs.len()];
++            if is_round_seg(i) && is_round_seg(j) {
++                continue;
++            }
++            let d1 = seg_vec(i).normalize();
++            let d2 = seg_vec(j).normalize();
++            let turn = d1.dot(d2).clamp(-1., 1.).acos().to_degrees();
++            if turn >= kink_deg {
++                // Break right before segment j
++                breaks.push(j);
++            }
++        }
++        if breaks.is_empty() {
++            out.push(c);
++            continue;
++        }
++        if c.closed {
++            breaks.sort_unstable();
++            breaks.dedup();
++            for k in 0..breaks.len() {
++                let start = breaks[k];
++                let end = breaks[(k + 1) % breaks.len()];
++                let mut idxs = Vec::new();
++                let mut cur = start;
++                loop {
++                    idxs.push(cur);
++                    cur = (cur + 1) % n;
++                    if cur == end { break; }
++                }
++                out.push(build_sub_chain(&c, &idxs));
++            }
++        } else {
++            let mut prev = 0;
++            for &brk in &breaks {
++                let idxs: Vec<usize> = (prev..brk).collect();
++                if !idxs.is_empty() {
++                    out.push(build_sub_chain(&c, &idxs));
++                }
++                prev = brk;
++            }
++            let idxs: Vec<usize> = (prev..n).collect();
++            if !idxs.is_empty() {
++                out.push(build_sub_chain(&c, &idxs));
++            }
++        }
++    }
++    out
++}

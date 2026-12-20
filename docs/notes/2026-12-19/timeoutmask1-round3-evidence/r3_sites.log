@@ -1,0 +1,42 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+warning: function `expired_reason` is never used
+   --> crates/engine/src/mesh_engine.rs:119:4
+    |
+119 | fn expired_reason(spent: Duration, allowance: Duration) -> Approximation {
+    |    ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+warning: `solid-engine` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.79s
+     Running tests/round3_measure.rs (target/release/build/solid-model/d95d6f94b54c85aa/out/round3_measure-d95d6f94b54c85aa)
+
+running 1 test
+test r3_sites has been running for over 60 seconds
+SITE 1	reached=yes	head=other (next=false)	change=timeout (next=true)
+SITE 2a	reached=yes	head=other (next=true)	change=timeout (next=true)
+SITE 2b	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 3	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 4a	reached=yes	head=other (next=false)	change=timeout (next=true)
+SITE 4b	reached=yes	head=other (next=false)	change=timeout (next=true)
+SITE 5 reached=not_reached_as_non_cancel
+SITE 6 reached=not_reached_by_clock
+SITE 7	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 8	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 9	reached=yes	head=other (next=false)	change=timeout (next=true)
+SITE 10	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 11	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 12 reached=not_reached_separately
+SITE 13	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 14a	reached=yes	head=other (next=false)	change=timeout (next=true)
+SITE 14b	reached=yes	head=other (next=false)	change=timeout (next=true)
+SITE 14c	reached=yes	head=timeout (next=true)	change=timeout (next=true)
+SITE 15a	reached=yes	head=truth (next=true)	change=truth (next=true)
+SITE 15b reached=not_reached_in_exact
+SITE 16 reached=not_reached_by_recipe_clock
+SITE 17	reached=yes	head=truth (next=true)	change=truth (next=true)
+test r3_sites ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 137.74s
+

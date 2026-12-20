@@ -1,0 +1,14 @@
+Solid v0.10 demo; output in /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-co/second/v010_out
+ok   1 Sketch Right, Circle at (0,0), Size 4: a circle of radius 2, 12.566 mm2
+ok   2 Sketch Front, Path (0,0) (20,0), A, arc to (30,10) through (26,2), (30,30), Return: horizontal, vertical, tangent by themselves; Fix the joint, the last leg 20
+ok   3 Sweep with Sketch 1 alone refused; Sketch 1, Shift Sketch 2, Sweep: Sweep 1, 32 x 32 x 4 mm, about 700 mm3 (engine 699.284)
+ok   4 Sketch Top, a 20 x 20 square about the origin, moved to X -40; Sketch Top, a circle of radius 4, moved to X -40 and 40 up
+ok   5 Sketch 4, Shift Sketch 3 (out of order), Loft: Loft 1 from Sketch 3 to Sketch 4, 20 x 40 x 20 mm, about 7900 mm3 (ruled 7922.145)
+ok   6 Sketch Top, Circle Size 20 at X 60, Extrude, Depth 20, Draft 5: 20 x 20 x 20 mm, about 5247.895 mm3 (engine 5247.895, a true frustum 5247.895)
+ok   7 Draft 45: "failed" with its reason, the row marked (failed), the last good body kept; Undo: Draft 5 again
+ok   8 Edit Sketch 2, Length 1 to 30: the handle follows, 32 x 42 x 4 mm, about 826 mm3 (engine 824.788)
+ok   9 Undo: the last leg back to 20 and the handle with it; Redo: 30 again; the funnel and the boss unchanged
+ok   10 save: /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-co/second/v010_out/parts.solid (version 26: the sweep, the loft, the draft)
+ok   11 export: 3 bodies, 5638 triangles, 281984 bytes, 120.000 x 42.000 x 20.000 mm, 13968.5 mm3 enclosed (engine 13994.828)
+ok   12 reopen: the same tree, volumes, draft and path dimension; saved again byte for byte
+PASS v0.10

@@ -1,0 +1,38 @@
+diff --git a/app/src/combine.rs b/app/src/combine.rs
+index 4725524b..b46ba114 100644
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -129,7 +129,7 @@ impl MeasureReadout {
+ enum FailureNote<'a> {
+     CheckingHistory,
+     CheckingInput(&'a str),
+-    Waiting { item: &'a str, input: &'a str, error: Option<&'a BuildError> },
++    Waiting { item: &'a str, input: &'a str, error: &'a BuildError },
+     Reported(&'a BuildError),
+ }
+ 
+@@ -138,7 +138,7 @@ impl FailureNote<'_> {
+         match self {
+             Self::CheckingHistory => BuildError::new("Checking feature history"),
+             Self::CheckingInput(item) => BuildError::new(format!("Checking the input to {item}")),
+-            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, error),
++            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, Some(error)),
+             Self::Reported(error) => error.clone(),
+         }
+     }
+@@ -362,12 +362,9 @@ impl State {
+             return Some(FailureNote::CheckingInput(&item.name));
+         }
+         if let Some(cause) = self.failed_input(id) {
+-            // A repair preview can replace the display error with another row's.
+-            let error = match self.history.row(cause.id) {
+-                Some(row) => row.failure.as_ref(),
+-                None => self.failures.get(&cause.id),
+-            };
+-            return Some(FailureNote::Waiting { item: &item.name, input: &cause.name, error });
++            return Some(FailureNote::Waiting {
++                item: &item.name, input: &cause.name, error: &self.failures[&cause.id],
++            });
+         }
+         Some(FailureNote::Reported(own))
+     }

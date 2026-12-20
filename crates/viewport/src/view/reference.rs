@@ -53,6 +53,12 @@ impl SolidViewportRef {
         self.borrow().is_some_and(|inner| inner.state.last_press == Some(true))
     }
 
+    /// The plate a label is drawn on, as the last frame laid it out (for tests, which press it
+    /// where a person sees it).
+    pub fn label_plate(&self, id: u64) -> Option<Rect> {
+        self.borrow().and_then(|inner| inner.state.label_plates.iter().find(|(key, _)| *key == id).map(|&(_, plate)| plate))
+    }
+
     /// The view's count of taps as it stands (for tests: what is in hand).
     pub fn taps(&self) -> Option<Taps> {
         self.borrow().map(|inner| inner.state.taps)

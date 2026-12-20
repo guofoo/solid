@@ -1,0 +1,70 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 30.59s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 146 chars, 1 lines at 1320: Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK opening AtOnce Tool Value: the field read "10", Cmd+Z shows "10"; Value Some("10"), Size "": holds
+LAW-U-ASK opening AtOnce Tool Size: the field read "", Cmd+Z shows ""; Value Some("10"), Size "": holds
+test tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text ... ok
+[bar-longest] 156 chars, 1 lines at 1320: Length 1 = 10 mm. Size has “18”. Press Return to use it, or Escape to keep 10. Sketch 1 has 14 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK opening AtOnce ToolStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK opening AtOnce ToolStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK opening AtOnce PicksStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK opening AtOnce PicksStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening AtOnce PicksRefused Value: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening AtOnce PicksRefused Size: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK opening Worker Tool Value: the field read "10", Cmd+Z shows "10"; Value Some("10"), Size "": holds
+LAW-U-ASK opening Worker Tool Size: the field read "", Cmd+Z shows ""; Value Some("10"), Size "": holds
+[bar-longest] 157 chars, 2 lines at 1320: Length 1 = 10 mm. Size has “18”. Press Return to use it, or Escape to keep 10. Sketch 1 has 194 degrees of freedom left. Circle 1 can still change radius
+LAW-U-ASK opening Worker ToolStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK opening Worker ToolStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK opening Worker PicksStanding Value: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK opening Worker PicksStanding Size: the field read "18", Cmd+Z shows "18"; Value Some("18"), Size "18": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening Worker PicksRefused Value: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+LAW-U-ASK the bar's refusal of Size "0": Click the first point before entering a size
+LAW-U-ASK opening Worker PicksRefused Size: the field read "0", Cmd+Z shows "0"; Value Some("0"), Size "0": holds
+CELLS ask openings: 16 made, 0 red
+test dimensions::ask_ends::undo::law_u_the_ask_opens_with_no_entry_before_its_draft ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1653 filtered out; finished in 1.89s
+

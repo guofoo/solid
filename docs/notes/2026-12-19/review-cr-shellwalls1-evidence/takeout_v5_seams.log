@@ -1,0 +1,31 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.37s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 8 tests
+test shell::seams::pairing_does_not_establish_positive_material ... ok
+test shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity ... FAILED
+test shell::seams::seams_have_the_same_reach_at_every_scale ... ok
+test shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam ... ok
+test shell::seams::split_edge_is_sealed_only_if_the_opposing_segments_cover_it ... ok
+test shell::seams::closure_is_asked_of_the_kept_triangles ... ok
+test shell::seams::wall_range_includes_both_endpoints ... ok
+test shell::seams::closure_belongs_to_the_triangles ... ok
+
+failures:
+
+---- shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity stdout ----
+
+thread 'shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity' (314939053) panicked at crates/engine/src/shell/seams.rs:231:5:
+assertion failed: check_volume(&stock, &copy).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+error: 1 target failed:
+    `-p solid-engine --lib`
