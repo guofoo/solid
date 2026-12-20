@@ -12,15 +12,21 @@ use std::sync::Arc;
 
 const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
 
+mod direct;
+
+fn straight(o: &Outline) -> bool {
+    match o {
+        Outline::Rect { .. } => true,
+        Outline::Path { segments, .. } => segments.iter().all(|s| matches!(s, Segment::Line { .. })),
+        Outline::Circle { .. } => false,
+    }
+}
+
 // Even very shallow dihedrals on a straight-sided sketch are real planes.
 fn known_planar(solid: &Solid) -> bool {
     match solid {
         Solid::Box { .. } => true,
-        Solid::Extrude { profile, .. } => profile.outlines.iter().all(|o| match o {
-            Outline::Rect { .. } => true,
-            Outline::Path { segments, .. } => segments.iter().all(|s| matches!(s, Segment::Line { .. })),
-            Outline::Circle { .. } => false,
-        }),
+        Solid::Extrude { profile, .. } => profile.outlines.iter().all(straight),
         Solid::Tagged { solid, .. } | Solid::Pattern { solid, .. } | Solid::Placed { solid, .. } | Solid::Chamfer { solid, .. } | Solid::Shell { solid, .. } => known_planar(solid),
         Solid::Boolean { a, tools, .. } => known_planar(a) && tools.iter().all(known_planar),
         _ => false,
@@ -288,6 +294,13 @@ pub(super) fn exact_shell(
     // commands on those bodies with the exact kernel as before.
     let planar = known_planar(solid)
         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
+    if direct::supported(solid) {
+        if let Some(mut body) = direct::build(mesh, t, open, stop) {
+            body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
+            return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Some);
+        }
+        if stop() { return Err(BuildError::cancelled()); }
+    }
     let prism_tool = if open.len() <= 1 || planar {
         prism(mesh, open, t, stop)?
     } else {
