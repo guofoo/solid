@@ -975,7 +975,9 @@ fn nurb_bound_against_cylinder_with_depth(
 /// control point's radial-axial offset plus that axis-mismatch term and the 1D meridian
 /// hodograph bounds distance and normal tilt over the whole revolved surface by convex hull.
 /// The two axes enter the angle as well: the normal turned about the other axis
-/// (`2 ang_axis`) and the cone's normal at the moved point (`delta / (x_min - delta)`).
+/// (`2 ang_axis`) and the cone's normal at the moved point (`delta / (x_min - delta)`). The
+/// normal's side, checked at the face midpoint, holds over the face because the generator
+/// runs one way along the cone's line on every span (each span's hodograph coefficients).
 #[allow(clippy::too_many_arguments)]
 fn rev_bound_against_cone(
     k: &Kernel,
@@ -1088,8 +1090,9 @@ fn rev_bound_against_cone(
         return Ok(None);
     }
 
-    // Check normal orientation once at the face midpoint; once angle <= budget_a << pi/2
-    // everywhere on the connected surface, the midpoint sign holds across the whole face.
+    // Check the normal's side at the face midpoint here. It holds over the whole face only
+    // with the generator running one way along the cone's line on every span (`sense`
+    // below): the angle bound holds the tangent to the line, not to its sense.
     let mat_sign = if crate::tess::material_use(body, id)?.1 {
         1.0
     } else {
@@ -1112,6 +1115,8 @@ fn rev_bound_against_cone(
     let hyp = slope.hypot(1.0);
     let mut max_d = 0.0_f64;
     let mut max_a = 0.0_f64;
+    // The way the generator runs along the cone's line, the same on every span.
+    let mut sense: Option<f64> = None;
 
     for (pts, ws, rat) in &segs {
         // Choose meridian half-plane from the control point farthest from the axis.
@@ -1196,6 +1201,34 @@ fn rev_bound_against_cone(
         }
         let t_min = t_mid.length() - t_dev - 64.0 * UNIT_ROUND * t_max;
         if t_min <= 1e-16 {
+            return Ok(None);
+        }
+        // The normal's side over the whole span (review CQ's second read, finding 3, N-629).
+        // `t_gen` is the hodograph's part along the cone's line in this span's meridian,
+        // direction `(slope * u_perp + axis) / hyp`; it is linear in the hodograph, so its
+        // Bernstein coefficients are combinations of `tx`, `tz` and bound it on the whole
+        // span (for a rational span `T = W H' - W' H` is `W^2` times the derivative, the
+        // same sign). When every coefficient is beyond the coefficients' rounding
+        // (`64 u t_max`) on one side, the generator runs one way along the line on the whole
+        // span; every span must run the same way. The face's normal is `mat_sign` times the
+        // cross product of the generator's and the turn's derivatives; the turn's runs one
+        // way (the radius stays above `x_min > 0`), so with one sense on every span and the
+        // angle within `budget_a` of the cone's normal line, the normal's side is the side
+        // `point_within` checked at the face midpoint, at every point of the face. A span
+        // that runs back (a fold at a break), stops (a zero coefficient) or turns inside the
+        // span (coefficients of both signs) is refused.
+        let t_round = 64.0 * UNIT_ROUND * t_max;
+        let t_gen: Vec<f64> = (0..tx.len())
+            .map(|i| (slope * tx[i] + tz[i]) / hyp)
+            .collect();
+        let span_sense = if t_gen.iter().all(|&g| g > t_round) {
+            1.0
+        } else if t_gen.iter().all(|&g| g < -t_round) {
+            -1.0
+        } else {
+            return Ok(None);
+        };
+        if *sense.get_or_insert(span_sense) != span_sense {
             return Ok(None);
         }
         let a_round = 128.0 * UNIT_ROUND * (t_max / t_min + 1.0);
@@ -4153,5 +4186,56 @@ mod tests {
         let (_, n_span) = face_point_normal(k, body, f, at(0.5 * (lo + hi)), mat)?.expect("normal");
         let (_, n_mid) = face_point_normal(k, body, f, at(0.5), mat)?.expect("normal");
         Ok((n_span, n_mid))
+    }
+
+    /// Law V, the normal's side on every span (review CQ's second read, finding 3, N-629).
+    /// The reviewer's generator (degree 4, breaks at 0.317 and 0.347, spans walking the bevel
+    /// through fractions 0, 0.42, 0.30, 1: the middle span runs back and its normal is
+    /// turned by pi) is refused on the candidate and on the parent, as are a generator that
+    /// runs back inside its middle span (0.317, 0.40, 0.36, 0.30, 0.347) and one that stops
+    /// at the first break and goes on (its derivative zero there; a right surface whose
+    /// normal the parametrisation does not give at the stop: refused, as on `main`). The
+    /// straight generator with the same breaks passes on both sides.
+    #[test]
+    fn law_v_cone_generator_runs_one_way_on_every_span() {
+        run_guarded(|k| {
+            let (lo, hi) = (0.317, 0.347);
+            let even = |a: f64, b: f64| -> [f64; 5] {
+                std::array::from_fn(|j| a + (b - a) * j as f64 / 4.)
+            };
+            let straight = [even(0., lo), even(lo, hi), even(hi, 1.)];
+            let back = [even(0., 0.42), even(0.42, 0.30), even(0.30, 1.)];
+            let back_inside = [even(0., lo), [lo, 0.40, 0.36, 0.30, hi], even(hi, 1.)];
+            let stop = [[0., 0.1, 0.2, lo, lo], [lo, lo, 0.33, 0.34, hi], even(hi, 1.)];
+            // (name, spans, the case is a right surface, verify must pass)
+            let kinds: [(&str, [[f64; 5]; 3], bool, bool); 4] = [
+                ("control_straight", straight, true, true),
+                ("review_cq2_runs_back_across_a_break", back, false, false),
+                ("runs_back_inside_a_span", back_inside, false, false),
+                ("stops_and_goes_on", stop, true, false),
+            ];
+            let mut wrong = Vec::new();
+            for (side, on_parent) in [("candidate", false), ("parent", true)] {
+                for (name, spans, right_surface, pass) in kinds {
+                    let (mut src, open, mut out, parent, cand) =
+                        chamfered_cylinder_bevel_bodies(k)?;
+                    let (n_span, n_mid) = if on_parent {
+                        walked_bevel(k, &mut src, parent, lo, hi, spans)?
+                    } else {
+                        walked_bevel(k, &mut out, cand, lo, hi, spans)?
+                    };
+                    // A right surface keeps one normal along a generator line of the cone; a
+                    // walk that runs back turns it by pi.
+                    let along = n_span.dot(n_mid);
+                    assert_eq!(along > 0., right_surface, "{side} {name}: normals' dot {along}");
+                    let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                    if verdict.is_none() != pass {
+                        wrong.push(format!("{side} {name} (normals' dot {along}): {verdict:?}"));
+                    }
+                }
+            }
+            assert!(wrong.is_empty(), "generator's sense, wrong answers (a control refused or a case passed): {wrong:?}");
+            Ok(())
+        });
     }
 }
