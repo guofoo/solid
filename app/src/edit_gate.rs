@@ -363,4 +363,4 @@ pub(crate) fn tests_drawn_label(id: u64) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

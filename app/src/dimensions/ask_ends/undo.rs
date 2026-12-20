@@ -444,3 +444,46 @@ fn law_u_b_every_end_of_the_ask_takes_its_text_and_history_with_it() {
     }
     report("ask closings", made, red);
 }
+
+#[test]
+fn law_u_h_first_projected_pick_leaves_size() {
+    for tool in [SketchTool::Pick, SketchTool::Dimension] {
+        let m = lines(Path::ALL[0]);
+        let mut w = Win::open(&m);
+        if tool == SketchTool::Dimension { w.press(ids!(sketch_dimension)); }
+        let at = w.on(m.ids.l1);
+        w.click_size();
+        w.type_text("7");
+        w.key(KeyCode::KeyA, true);
+        w.type_text("9");
+        w.click(at, None, false, false);
+        let (_, got) = undo_in(&mut w, Typed::Size).unwrap();
+        if tool == SketchTool::Dimension {
+            w.click([at[0], at[1] - 8.], None, false, false);
+            w.draw();
+            w.key(KeyCode::Escape, false);
+        }
+        w.save();
+        let doc = Document::from_json(&std::fs::read_to_string(&w.path).unwrap()).unwrap();
+        let g = doc.sketch_geometry(w.sketch).unwrap();
+        assert!(g.points.iter().any(|(_, p)| *p == [20., 20.]));
+        assert!(g.points.iter().any(|(_, p)| *p == [30., 20.]));
+        eprintln!("LAW-U-H {tool:?} first pick Z={got:?} saved Line 1 10");
+        assert_eq!(got, "9", "{tool:?} does not take Size on the first pick");
+    }
+}
+
+#[test]
+fn law_u_h_line_ends_the_refused_size() {
+    let m = lines(Path::ALL[0]);
+    let mut w = Win::open(&m);
+    w.click_size();
+    w.type_text("0");
+    w.key(KeyCode::ReturnKey, false);
+    w.draw();
+    assert!(w.app.s.panel_text.size_refused());
+    w.press(ids!(sketch_line));
+    w.draw();
+    assert!(!w.app.s.panel_text.size_refused(), "the refused Size record survived Line");
+    assert_eq!(undo_in(&mut w, Typed::Size).unwrap().1, "");
+}

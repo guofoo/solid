@@ -11,6 +11,7 @@ use super::*;
 use crate::patterns::PatternTool;
 
 mod exits;
+mod outcomes;
 use solid_viewport::{Snap, SolidViewportWidgetRefExt, ViewportAction};
 
 /// A form whose text field the panel's texts do not hold, opened as a person opens it.

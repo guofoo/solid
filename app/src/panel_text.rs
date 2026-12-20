@@ -600,3 +600,10 @@ impl App {
         }
     }
 }
+
+#[cfg(test)]
+impl PanelText {
+    pub(crate) fn size_refused(&self) -> bool {
+        self.refused.borrow().contains_key(&SIZE_FIELD[0])
+    }
+}
