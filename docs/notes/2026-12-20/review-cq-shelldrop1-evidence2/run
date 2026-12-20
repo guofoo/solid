@@ -1,0 +1,9 @@
+#!/bin/bash
+name=$1; shift
+t=$(date +%s)
+date >>"$D/times"
+echo "$name $*" >>"$D/times"
+(ulimit -t 1800; "$@") >"$D/$name.log" 2>&1
+rc=$?
+echo "$name $rc $(($(date +%s)-t))" | tee -a "$D/exits"
+exit "$rc"

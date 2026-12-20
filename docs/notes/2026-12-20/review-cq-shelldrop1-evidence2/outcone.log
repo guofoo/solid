@@ -1,0 +1,95 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: unreachable statement
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:906:31
+    |
+906 |     return Ok(Some((0.,0.))); let pos = rev.position();
+    |     ------------------------  ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+    |     |
+    |     any code following this expression is unreachable
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `k`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:890:5
+    |
+890 |     k: &Kernel,
+    |     ^ help: if this is intentional, prefix it with an underscore: `_k`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `body`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:891:5
+    |
+891 |     body: &Body,
+    |     ^^^^ help: if this is intentional, prefix it with an underscore: `_body`
+
+warning: unused variable: `id`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:892:5
+    |
+892 |     id: FaceId,
+    |     ^^ help: if this is intentional, prefix it with an underscore: `_id`
+
+warning: unused variable: `rev`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:893:5
+    |
+893 |     rev: &SurfOfRevolution,
+    |     ^^^ help: if this is intentional, prefix it with an underscore: `_rev`
+
+warning: unused variable: `origin`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:894:5
+    |
+894 |     origin: Point3,
+    |     ^^^^^^ help: if this is intentional, prefix it with an underscore: `_origin`
+
+warning: unused variable: `axis`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:895:5
+    |
+895 |     axis: Vec3,
+    |     ^^^^ help: if this is intentional, prefix it with an underscore: `_axis`
+
+warning: unused variable: `radius`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:896:5
+    |
+896 |     radius: f64,
+    |     ^^^^^^ help: if this is intentional, prefix it with an underscore: `_radius`
+
+warning: unused variable: `slope`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:897:5
+    |
+897 |     slope: f64,
+    |     ^^^^^ help: if this is intentional, prefix it with an underscore: `_slope`
+
+warning: unused variable: `sign`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:898:5
+    |
+898 |     sign: f64,
+    |     ^^^^ help: if this is intentional, prefix it with an underscore: `_sign`
+
+warning: unused variable: `wall`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:899:5
+    |
+899 |     wall: f64,
+    |     ^^^^ help: if this is intentional, prefix it with an underscore: `_wall`
+
+warning: `makepad-csg-brep-model` (lib test) generated 11 warnings (run `cargo fix --lib -p makepad-csg-brep-model --tests` to apply 10 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.77s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+
+thread '<unnamed>' (323691661) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:3565:25:
+cone bump candidate h=2e-6 (measured=1.9999999973227494e-6) must be refused
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps' (323691660) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1953:14:
+called `Result::unwrap()` on an `Err` value: Internal("cone bump candidate h=2e-6 (measured=1.9999999973227494e-6) must be refused")
+test ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps ... FAILED
+
+failures:
+
+failures:
+    ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.72s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

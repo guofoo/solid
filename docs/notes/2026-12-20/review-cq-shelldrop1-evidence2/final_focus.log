@@ -1,0 +1,22 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.74s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 13 tests
+test ops::shell_check::bernstein::tests::binom_exact_up_to_24 ... ok
+test ops::shell_check::bernstein::tests::bern1_helpers_match_analytic_polynomials ... ok
+test ops::shell_check::bernstein::tests::bern2_mul_deriv_split_and_clip_match_pointwise ... ok
+test ops::shell_check::tests::law_v_cone_refuses_face_range_past_generator_knots ... ok
+test ops::shell_check::tests::law_v_nurb_map_and_trims_match_uv_domain_across_real_kinds ... ok
+test ops::shell_check::tests::law_v_refuses_degree_above_cap_and_depth_above_cap ... ok
+test ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps ... ok
+test ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps ... ok
+test ops::shell_check::tests::shallow_arc_shell_is_accepted_and_wrong_offsets_are_refused ... ok
+test ops::shell_check::tests::law_v_cylinder_class_refuses_hidden_bumps ... ok
+test ops::shell_check::tests::wall_check_refuses_dropped_inside_bevel_and_accepts_full_wall ... ok
+test ops::shell_check::tests::sampled_check_refuses_wrong_cylinder_and_cone_offsets ... ok
+test ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 7.19s
+

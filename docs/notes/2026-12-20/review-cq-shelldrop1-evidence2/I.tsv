@@ -1,0 +1,8 @@
+entry	claim	result	evidence
+bevel	Inside bevel always retained	19 wrong exact to right exact, seven wrong exact refused to triangles. No new exact miss in this table.	F.tsv
+bevel	Check every wall	Samples interiors and five edge positions, not a minimum over the whole face.	shell_check.rs 1734
+bevel	Plate 0 and -8	Both volumes and both areas verified. Script tests volumes alone.	main_plate.tsv trial_plate.tsv trial_G.tsv
+arc	Keeps curve and checks whole face	252 new exact rows here, 33 triangle outcomes, normal-offset proof exceptions on synthetic faces.	fresh.tsv extra.tsv wedge.tsv E.tsv
+arc	3392.06 and 2240	Confirmed, y 18.001	fresh.tsv
+arc	Three faces can flatten	1920, y 18	fresh.tsv
+arc	Very shallow can become straight	200 at +0.00002 open 1, y=95 vs 95.00002	extra.tsv

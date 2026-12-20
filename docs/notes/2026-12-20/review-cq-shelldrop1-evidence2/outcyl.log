@@ -1,0 +1,107 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: unreachable statement
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:490:29
+    |
+490 |     return Some((0.,0.,1)); let w_min = w.min_val();
+    |     ----------------------  ^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+    |     |
+    |     any code following this expression is unreachable
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `w`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:477:5
+    |
+477 |     w: &Bern2,
+    |     ^ help: if this is intentional, prefix it with an underscore: `_w`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `r`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:478:5
+    |
+478 |     r: &VecBern2,
+    |     ^ help: if this is intentional, prefix it with an underscore: `_r`
+
+warning: unused variable: `rational`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:479:5
+    |
+479 |     rational: bool,
+    |     ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_rational`
+
+warning: unused variable: `pt_scale`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:480:5
+    |
+480 |     pt_scale: f64,
+    |     ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_pt_scale`
+
+warning: unused variable: `normal`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:481:5
+    |
+481 |     normal: Vec3,
+    |     ^^^^^^ help: if this is intentional, prefix it with an underscore: `_normal`
+
+warning: unused variable: `axis`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:482:5
+    |
+482 |     axis: Vec3,
+    |     ^^^^ help: if this is intentional, prefix it with an underscore: `_axis`
+
+warning: unused variable: `kappa_w`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:483:5
+    |
+483 |     kappa_w: f64,
+    |     ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_kappa_w`
+
+warning: unused variable: `orient`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:484:5
+    |
+484 |     orient: f64,
+    |     ^^^^^^ help: if this is intentional, prefix it with an underscore: `_orient`
+
+warning: unused variable: `budget_d`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:485:5
+    |
+485 |     budget_d: f64,
+    |     ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_budget_d`
+
+warning: unused variable: `budget_a`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:486:5
+    |
+486 |     budget_a: f64,
+    |     ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_budget_a`
+
+warning: unused variable: `depth`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:487:5
+    |
+487 |     depth: usize,
+    |     ^^^^^ help: if this is intentional, prefix it with an underscore: `_depth`
+
+warning: unused variable: `max_depth`
+   --> vendor/csg_brep_model/src/ops/shell_check.rs:488:5
+    |
+488 |     max_depth: usize,
+    |     ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_max_depth`
+
+warning: `makepad-csg-brep-model` (lib test) generated 13 warnings (run `cargo fix --lib -p makepad-csg-brep-model --tests` to apply 12 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.27s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+
+thread '<unnamed>' (323690955) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:3358:33:
+cylinder bump mid_40_1e-3 candidate native_deg h=2e-6 (measured=1.999973855086084e-6) must be refused
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::law_v_cylinder_class_refuses_hidden_bumps' (323690954) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1953:14:
+called `Result::unwrap()` on an `Err` value: Internal("cylinder bump mid_40_1e-3 candidate native_deg h=2e-6 (measured=1.999973855086084e-6) must be refused")
+test ops::shell_check::tests::law_v_cylinder_class_refuses_hidden_bumps ... FAILED
+
+failures:
+
+failures:
+    ops::shell_check::tests::law_v_cylinder_class_refuses_hidden_bumps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.23s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

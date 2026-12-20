@@ -1,0 +1,270 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: unused imports: `Document` and `Kind`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_prefix.rs:2:19
+  |
+2 | use solid_model::{Document,Kind};
+  |                   ^^^^^^^^ ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::f64::consts::PI`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_f.rs:2:5
+  |
+2 | use std::f64::consts::PI;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_prefix.rs:20:16
+   |
+18 | pub(super) struct BodyMeasures {
+   |                   ------------ fields in this struct
+19 |     pub(super) exact: bool,
+20 |     pub(super) hole_counts: Vec<solid_engine::HoleCount>,
+   |                ^^^^^^^^^^^
+21 |     pub(super) finish_runs: Vec<solid_engine::FinishRun>,
+   |                ^^^^^^^^^^^
+22 |     pub(super) combination: Option<solid_engine::CombinationReport>,
+   |                ^^^^^^^^^^^
+23 |     /// Hole entries left out of this body's history because they have nothing to cut.
+24 |     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+   |                ^^^^^^^^
+...
+27 |     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
+   |                ^^^^^^^^^^^
+28 |     pub(super) reason: Option<String>,
+   |                ^^^^^^
+...
+33 |     area: solid_engine::Bounded,
+   |     ^^^^
+34 |     centre: (P3, f64),
+   |     ^^^^^^
+35 |     // A cached nested measure may be turned after evaluation.
+36 |     approximate: Option<std::sync::Arc<Mesh>>,
+   |     ^^^^^^^^^^^
+   |
+   = note: `BodyMeasures` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `has_volume` and `has_area` are never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_prefix.rs:57:8
+   |
+39 | impl BodyMeasures {
+   | ----------------- methods in this implementation
+...
+57 |     fn has_volume(&self) -> bool {
+   |        ^^^^^^^^^^
+...
+72 |     fn has_area(&self) -> bool {
+   |        ^^^^^^^^
+
+warning: struct `Clock` is never constructed
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/cpu.rs:7:8
+  |
+7 | struct Clock((i64,i64));
+  |        ^^^^^
+
+warning: function `final_mesh` is never used
+ --> /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine/tests/support/display.rs:9:8
+  |
+9 | pub fn final_mesh(solid: Solid) -> Arc<Mesh> {
+  |        ^^^^^^^^^^
+
+warning: `solid-model` (test "review_cq2_f") generated 6 warnings (run `cargo fix --test "review_cq2_f" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.00s
+     Running tests/review_cq2_f.rs (target/release/build/solid-model/11d638767622c46f/out/review_cq2_f-11d638767622c46f)
+
+running 1 test
+test review_cq2_f::sides ... BEGIN	boxbev_2_1_0
+FROW	boxbev_2_1_0	true	20046.000000000044	40099.656854249493	20046	0.001	0.9999999999999879	80 x 60 x 40 mm, volume 20046 mm3	None	72315	14793
+BEGIN	boxbev_2_1_1
+FROW	boxbev_2_1_1	true	15523.000000000000	31324.828427124750	15523	0.001	0.999999999999998	80 x 60 x 40 mm, volume 15523 mm3	None	77112	1430
+BEGIN	boxbev_2_1_2
+FROW	boxbev_2_1_2	true	11000.000000000015	22550.000000000000	11000	0.001	0.999999999999998	80 x 60 x 40 mm, volume 11000 mm3	None	75989	981
+BEGIN	boxbev_2_1_3
+FROW	boxbev_2_1_3	true	8679.999999999985	17874.000000000000	8680	0.001	0.999999999999998	80 x 60 x 40 mm, volume 8680 mm3	None	184780	13473
+BEGIN	boxbev_2_2_0
+FROW	boxbev_2_2_0	false	38716.353247018305	38746.980664016250	39000	1000	1.9999999999999984	about 80 x 60 x 40 mm, about 39000 mm3	Some("a wall of 2 mm is thicker than the part allows at [38.0 28.0 -18.0]: its inside faces would cross there")	113655	1476
+BEGIN	boxbev_2_2_1
+FROW	boxbev_2_2_1	true	30205.039538519282	30762.696392768783	30205.04	0.001	1.999999999999996	80 x 60 x 40 mm, volume 30205.04 mm3	None	104623	1559
+BEGIN	boxbev_2_2_2
+FROW	boxbev_2_2_2	true	21693.725830020281	22778.412121521316	21693.726	0.001	1.999999999999996	80 x 60 x 40 mm, volume 21693.726 mm3	None	76664	1352
+BEGIN	boxbev_2_2_3
+FROW	boxbev_2_2_3	true	17213.725830020281	18234.412121521316	17213.726	0.001	1.999999999999996	80 x 60 x 40 mm, volume 17213.726 mm3	None	172639	14844
+BEGIN	boxbev_2_4_0
+FROW	boxbev_2_4_0	false	72112.000000001004	36173.137084989765	72000	1000	4.242640687119285	about 80 x 60 x 40 mm, about 72000 mm3	Some("the exact kernel could not offset the shell walls inward by 4 mm")	229421	46744
+BEGIN	boxbev_2_4_1
+FROW	boxbev_2_4_1	true	57136.000000000000	29677.137084989849	57136	0.001	4.242640687119285	80 x 60 x 40 mm, volume 57136 mm3	None	190652	30335
+BEGIN	boxbev_2_4_2
+FROW	boxbev_2_4_2	true	42160.000000000000	23181.137084989849	42160	0.001	4.242640687119285	80 x 60 x 40 mm, volume 42160 mm3	None	99139	9911
+BEGIN	boxbev_2_4_3
+FROW	boxbev_2_4_3	true	33839.999999999971	18925.137084989849	33840	0.001	4.242640687119285	80 x 60 x 40 mm, volume 33840 mm3	None	87508	8458
+BEGIN	boxbev_1.5_2_0
+FROW	boxbev_1.5_2_0	false	38740.941558772851	38771.568975770824	38700	100	1.9999999999999984	about 80 x 60 x 40 mm, about 38700 mm3	Some("the shell wall measures 1.989 mm at [37.7 28.0 -1.8], thinner than 2 mm")	124639	1402
+BEGIN	boxbev_1.5_2_1
+FROW	boxbev_1.5_2_1	true	30229.049423149147	30787.292063836227	30229.049	0.001	1.999999999999996	80 x 60 x 40 mm, volume 30229.049 mm3	None	128300	1550
+BEGIN	boxbev_1.5_2_2
+FROW	boxbev_1.5_2_2	true	21717.157287525406	22803.015151901644	21717.157	0.001	1.999999999999996	80 x 60 x 40 mm, volume 21717.157 mm3	None	124229	1394
+BEGIN	boxbev_1.5_2_3
+FROW	boxbev_1.5_2_3	true	17237.157287525362	18259.015151901647	17237.157	0.001	1.999999999999996	80 x 60 x 40 mm, volume 17237.157 mm3	None	168768	20290
+BEGIN	boxbev_1.2_2_0
+FROW	boxbev_1.2_2_0	false	38755.214545825576	38785.841962823550	38800	100	2.0000000000000004	about 80 x 60 x 40 mm, about 38800 mm3	Some("the shell wall measures 1.991 mm at [38.0 28.0 -16.3], thinner than 2 mm")	105487	2159
+BEGIN	boxbev_1.2_2_1
+FROW	boxbev_1.2_2_1	true	30243.215353926877	30801.809466476701	30243.215	0.001	1.9999999999999953	80 x 60 x 40 mm, volume 30243.215 mm3	None	116902	1089
+BEGIN	boxbev_1.2_2_2
+FROW	boxbev_1.2_2_2	true	21731.216162028344	22817.776970129838	21731.216	0.001	1.9999999999999927	80 x 60 x 40 mm, volume 21731.216 mm3	None	82125	887
+BEGIN	boxbev_1.2_2_3
+FROW	boxbev_1.2_2_3	true	17251.216162028373	18273.776970129849	17251.216	0.001	1.9999999999999902	80 x 60 x 40 mm, volume 17251.216 mm3	None	129494	19139
+BEGIN	boxbev_0.4_0.5_0
+FROW	boxbev_0.4_0.5_0	false	10218.023701320219	40874.009018843302	10220	10	0.5000000000000004	about 80 x 60 x 40 mm, about 10220 mm3	Some("the shell wall measures 0.466 mm at [39.5 29.4 -17.6], thinner than 0.5 mm")	100191	1239
+BEGIN	boxbev_0.4_0.5_1
+FROW	boxbev_0.4_0.5_1	true	7887.526569285910	31689.989119855985	7887.527	0.001	0.49999999999999545	80 x 60 x 40 mm, volume 7887.527 mm3	None	77267	1489
+BEGIN	boxbev_0.4_0.5_2
+FROW	boxbev_0.4_0.5_2	true	5557.029437251520	22505.969220868665	5557.029	0.001	0.5000000000000004	80 x 60 x 40 mm, volume 5557.029 mm3	None	75324	653
+BEGIN	boxbev_0.4_0.5_3
+FROW	boxbev_0.4_0.5_3	true	4377.029437251520	17766.969220868668	4377.029	0.001	0.5000000000000004	80 x 60 x 40 mm, volume 4377.029 mm3	None	159914	17253
+BEGIN	boxbev_0.8_1_0
+FROW	boxbev_0.8_1_0	false	20076.071861555771	40159.800577361057	20100	100	0.9999999999999984	about 80 x 60 x 40 mm, about 20100 mm3	Some("the shell wall measures 0.997 mm at [38.8 29.0 -19.0], thinner than 1 mm")	87770	561
+BEGIN	boxbev_0.8_1_1
+FROW	boxbev_0.8_1_1	true	15552.094805280896	31383.720981411774	15552.095	0.001	0.9999999999999909	80 x 60 x 40 mm, volume 15552.095 mm3	None	85754	925
+BEGIN	boxbev_0.8_1_2
+FROW	boxbev_0.8_1_2	true	11028.117749006080	22607.641385462484	11028.118	0.001	0.9999999999999959	80 x 60 x 40 mm, volume 11028.118 mm3	None	64633	779
+BEGIN	boxbev_0.8_1_3
+FROW	boxbev_0.8_1_3	true	8708.117749006036	17931.641385462484	8708.118	0.001	0.9999999999999959	80 x 60 x 40 mm, volume 8708.118 mm3	None	136137	20323
+BEGIN	cylbev_2_1_0
+FROW	cylbev_2_1_0	true	16216.033750983886	32437.483160432461	16216.034	0.001	0.9999999999999829	60 x 60 x 60 mm, volume 16216.034 mm3	None	34014390	408192
+BEGIN	cylbev_2_1_1
+FROW	cylbev_2_1_1	true	13573.954329314409	27335.536691006841	13573.954	0.001	0.9999999999999829	60 x 60 x 60 mm, volume 13573.954 mm3	None	34702504	383042
+BEGIN	cylbev_2_1_2
+ERR	cylbev_2_1_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_2_1_3
+ERR	cylbev_2_1_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_2_2_0
+FROW	cylbev_2_2_0	false	31398.716812244482	31402.956881282302	31000	1000	1.9317449002346667	about 60 x 60 x 60 mm, about 31000 mm3	Some("a wall of 2 mm is thicker than the part allows at [28.0 28.0 0.0]: its inside faces would cross there")	7972072	40621
+BEGIN	cylbev_2_2_1
+FROW	cylbev_2_2_1	true	26482.662588979052	26856.183599983255	26482.663	0.001	1.9999999999999885	60 x 60 x 60 mm, volume 26482.663 mm3	None	9970020	101051
+BEGIN	cylbev_2_2_2
+ERR	cylbev_2_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_2_2_3
+ERR	cylbev_2_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_2_4_0
+FROW	cylbev_2_4_0	false	58849.169284700220	29432.282895412409	60000	10000	4.229628084317945	about 60 x 60 x 60 mm, about 60000 mm3	Some("the exact kernel could not offset the shell walls inward by 4 mm")	1993848	10062
+BEGIN	cylbev_2_4_1
+FROW	cylbev_2_4_1	true	50349.258261598850	25886.876691248552	50349.258	0.001	4.242640687119279	60 x 60 x 60 mm, volume 50349.258 mm3	None	2825311	23826
+BEGIN	cylbev_2_4_2
+ERR	cylbev_2_4_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_2_4_3
+ERR	cylbev_2_4_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_1.5_2_0
+FROW	cylbev_1.5_2_0	false	31508.117974802863	31513.174536395436	31000	1000	1.9787602883216058	about 60 x 60 x 60 mm, about 31000 mm3	Some("the shell wall measures 1.874 mm at [25.3 28.0 11.6], thinner than 2 mm")	9154325	65330
+BEGIN	cylbev_1.5_2_1
+FROW	cylbev_1.5_2_1	true	26592.430085984215	26965.951096981884	26592.43	0.001	1.9999999999999833	60 x 60 x 60 mm, volume 26592.43 mm3	None	10858917	109031
+BEGIN	cylbev_1.5_2_2
+ERR	cylbev_1.5_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_1.5_2_3
+ERR	cylbev_1.5_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_1.2_2_0
+FROW	cylbev_1.2_2_0	false	31574.263506458341	31568.259494949329	32000	1000	1.9416455103325083	about 60 x 60 x 60 mm, about 32000 mm3	Some("the shell wall measures 1.989 mm at [25.3 28.0 11.9], thinner than 2 mm")	9277316	48237
+BEGIN	cylbev_1.2_2_1
+FROW	cylbev_1.2_2_1	true	26657.665964846026	27031.186975844594	26657.666	0.001	1.9999999999999902	60 x 60 x 60 mm, volume 26657.666 mm3	None	10782055	103536
+BEGIN	cylbev_1.2_2_2
+ERR	cylbev_1.2_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_1.2_2_3
+ERR	cylbev_1.2_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_0.4_0.5_0
+FROW	cylbev_0.4_0.5_0	false	8325.511914382178	33287.832615534935	8300	100	0.011136377633781315	about 60 x 60 x 60 mm, about 8300 mm3	Some("the exact shell could not be verified. Try a thinner wall")	41042567	450262
+BEGIN	cylbev_0.4_0.5_1
+FROW	cylbev_0.4_0.5_1	false	6960.285591873399	27929.576759895954	7000	1000	0.011136377633781315	about 60 x 60 x 60 mm, about 7000 mm3	Some("the shell wall measures 0.493 mm at [-28.2 29.4 -8.7], thinner than 0.5 mm")	40265140	1083731
+BEGIN	cylbev_0.4_0.5_2
+ERR	cylbev_0.4_0.5_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_0.4_0.5_3
+ERR	cylbev_0.4_0.5_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_0.8_1_0
+FROW	cylbev_0.8_1_0	false	16342.439391628403	32680.499631445851	16000	1000	0.938814974788896	about 60 x 60 x 60 mm, about 16000 mm3	Some("the shell wall measures 0.917 mm at [26.2 29.0 12.1], thinner than 1 mm")	43110919	368828
+BEGIN	cylbev_0.8_1_1
+FROW	cylbev_0.8_1_1	true	13707.705338563508	27603.038709491455	13707.705	0.001	0.9999999999999909	60 x 60 x 60 mm, volume 13707.705 mm3	None	44002576	420120
+BEGIN	cylbev_0.8_1_2
+ERR	cylbev_0.8_1_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylbev_0.8_1_3
+ERR	cylbev_0.8_1_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	boxround_2_1_0
+FROW	boxround_2_1_0	true	20061.818575977857	40131.207948200929	20061.819	0.001	inf	80 x 60 x 40 mm, volume 20061.819 mm3	None	11462746	74145
+BEGIN	boxround_2_1_1
+FROW	boxround_2_1_1	true	15538.033177783902	31355.207948198280	15538.033	0.001	inf	80 x 60 x 40 mm, volume 15538.033 mm3	None	11938801	91517
+BEGIN	boxround_2_1_2
+FROW	boxround_2_1_2	true	11014.247779586804	22579.207948195290	11014.248	0.001	inf	80 x 60 x 40 mm, volume 11014.248 mm3	None	79385	1706
+BEGIN	boxround_2_1_3
+FROW	boxround_2_1_3	true	8694.247779586760	17903.207948195286	8694.248	0.001	inf	80 x 60 x 40 mm, volume 8694.248 mm3	None	71481	1912
+BEGIN	boxround_2_2_0
+FROW	boxround_2_2_0	true	38749.663706211868	38779.946891454267	38749.664	0.001	inf	80 x 60 x 40 mm, volume 38749.664 mm3	None	2711441	40406
+BEGIN	boxround_2_2_1
+FROW	boxround_2_2_1	true	30237.663706211868	30795.946891454270	30237.664	0.001	inf	80 x 60 x 40 mm, volume 30237.664 mm3	None	2847383	18924
+BEGIN	boxround_2_2_2
+FROW	boxround_2_2_2	true	21725.663706211868	22811.946891454270	21725.664	0.001	inf	80 x 60 x 40 mm, volume 21725.664 mm3	None	58633	1003
+BEGIN	boxround_2_2_3
+FROW	boxround_2_2_3	true	17245.663706211853	18267.946891454270	17245.664	0.001	inf	80 x 60 x 40 mm, volume 17245.664 mm3	None	59341	4702
+BEGIN	boxround_2_4_0
+FROW	boxround_2_4_0	true	72157.663706211868	36187.946891454267	72157.664	0.001	inf	80 x 60 x 40 mm, volume 72157.664 mm3	None	559871	3624
+BEGIN	boxround_2_4_1
+FROW	boxround_2_4_1	true	57181.663706211868	29691.946891454270	57181.664	0.001	inf	80 x 60 x 40 mm, volume 57181.664 mm3	None	608651	6138
+BEGIN	boxround_2_4_2
+FROW	boxround_2_4_2	true	42205.663706211868	23195.946891454270	42205.664	0.001	inf	80 x 60 x 40 mm, volume 42205.664 mm3	None	55879	828
+BEGIN	boxround_2_4_3
+FROW	boxround_2_4_3	true	33885.663706211839	18939.946891454267	33885.664	0.001	inf	80 x 60 x 40 mm, volume 33885.664 mm3	None	53702	1030
+BEGIN	cylround_2_1_0
+FROW	cylround_2_1_0	true	16284.802273300296	32574.840534249623	16284.802	0.001	inf	60 x 60 x 60 mm, volume 16284.802 mm3	None	54110405	394474
+BEGIN	cylround_2_1_1
+FROW	cylround_2_1_1	true	13642.722851630877	27472.894064824031	13642.723	0.001	inf	60 x 60 x 60 mm, volume 13642.723 mm3	None	42098918	312893
+BEGIN	cylround_2_1_2
+FROW	cylround_2_1_2	true	11179.714211209328	22722.805972601833	11179.714	0.001	inf	60 x 60 x 60 mm, volume 11179.714 mm3	None	2556637	16229
+BEGIN	cylround_2_1_3
+FROW	cylround_2_1_3	true	5589.857105604755	11482.115375263094	5589.857	0.001	inf	30 x 60 x 60 mm, volume 5589.857 mm3	None	1989794	10621
+BEGIN	cylround_2_2_0
+FROW	cylround_2_2_0	true	31558.122942491551	31579.066893345680	31558.123	0.001	inf	60 x 60 x 60 mm, volume 31558.123 mm3	None	11991386	55972
+BEGIN	cylround_2_2_1
+FROW	cylround_2_2_1	true	26632.105661660928	27004.907989722040	26632.106	0.001	inf	60 x 60 x 60 mm, volume 26632.106 mm3	None	11846435	101722
+BEGIN	cylround_2_2_2
+ERR	cylround_2_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylround_2_2_3
+ERR	cylround_2_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylround_2_4_0
+FROW	cylround_2_4_0	true	59053.341846728232	29543.314853817494	59053.342	0.001	inf	60 x 60 x 60 mm, volume 59053.342 mm3	None	3665901	30040
+BEGIN	cylround_2_4_1
+FROW	cylround_2_4_1	true	50558.475311428629	25949.332858111851	50558.475	0.001	inf	60 x 60 x 60 mm, volume 50558.475 mm3	None	4274684	55795
+BEGIN	cylround_2_4_2
+ERR	cylround_2_4_2	This curved multi-opening shell needs the exact kernel.
+BEGIN	cylround_2_4_3
+ERR	cylround_2_4_3	This curved multi-opening shell needs the exact kernel.
+BEGIN	concave_2_1_0
+FROW	concave_2_1_0	true	17648.942465732369	35306.314135150431	17648.942	0.001	inf	80 x 60 x 40 mm, volume 17648.942 mm3	None	112374	1694
+BEGIN	concave_2_1_1
+FROW	concave_2_1_1	true	14323.011049141758	28925.163691069516	14323.011	0.001	inf	80 x 60 x 40 mm, volume 14323.011 mm3	None	113330	2234
+BEGIN	concave_2_1_2
+FROW	concave_2_1_2	true	10997.079632700155	22544.013246993618	10997.08	0.001	inf	80 x 60 x 40 mm, volume 10997.08 mm3	None	96098	1248
+BEGIN	concave_2_1_3
+FROW	concave_2_1_3	true	8677.079632700181	17868.013246993611	8677.08	0.001	inf	80 x 60 x 40 mm, volume 8677.08 mm3	None	89122	773
+BEGIN	concave_2_2_0
+FROW	concave_2_2_0	true	33894.725635963157	33928.442450666589	33894.726	0.001	inf	80 x 60 x 40 mm, volume 33894.726 mm3	None	95152	1096
+BEGIN	concave_2_2_1
+FROW	concave_2_2_1	true	27775.858377133023	28334.141562507622	27775.858	0.001	inf	80 x 60 x 40 mm, volume 27775.858 mm3	None	98735	1991
+BEGIN	concave_2_2_2
+FROW	concave_2_2_2	true	21656.991118456728	22739.840674352628	21656.991	0.001	inf	80 x 60 x 40 mm, volume 21656.991 mm3	None	86154	1204
+BEGIN	concave_2_2_3
+FROW	concave_2_2_3	true	17176.991118456772	18195.840674352636	17176.991	0.001	inf	80 x 60 x 40 mm, volume 17176.991 mm3	None	80542	1079
+BEGIN	concave_2_4_0
+FROW	concave_2_4_0	true	62379.114978059719	31324.424747816924	62379.115	0.001	inf	80 x 60 x 40 mm, volume 62379.115 mm3	None	99430	1241
+BEGIN	concave_2_4_1
+FROW	concave_2_4_1	true	52172.212313567237	27202.672527422841	52172.212	0.001	inf	80 x 60 x 40 mm, volume 52172.212 mm3	None	98811	2037
+BEGIN	concave_2_4_2
+FROW	concave_2_4_2	true	41965.309649185358	23080.920307031800	41965.31	0.001	inf	80 x 60 x 40 mm, volume 41965.31 mm3	None	85489	1461
+BEGIN	concave_2_4_3
+FROW	concave_2_4_3	true	33645.309649185358	18824.920307031800	33645.31	0.001	inf	80 x 60 x 40 mm, volume 33645.31 mm3	None	84410	1291
+BEGIN	plate_0
+FROW	plate_0	true	20034.230804636733	20737.471600757937	20034.231	0.001	inf	100 x 30 x 60 mm, volume 20034.231 mm3	None	32835885	358568
+BEGIN	plate_-8
+FROW	plate_-8	true	19688.655612674338	20354.197297003346	19688.656	0.001	inf	100 x 30 x 60 mm, volume 19688.656 mm3	None	30431311	110629
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 338.76s
+

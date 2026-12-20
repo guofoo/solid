@@ -1,0 +1,4 @@
+n	inner	rejection	treating_holes_as_solid
+1	5	None	"Some(""the shell wall measures 0 mm at [-38.0 28.0 20.0], thinner than 2 mm"")"
+2	4	None	"Some(""the shell wall measures 1.905 mm at [38.0 -2.8 -18.1], thinner than 2 mm"")"
+3	3	None	"Some(""the shell wall measures 1.905 mm at [38.0 -2.8 -18.1], thinner than 2 mm"")"
