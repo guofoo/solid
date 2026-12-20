@@ -17,7 +17,8 @@ use makepad_csg_brep::{
         srf_basic::Surface as NurbSurface,
     },
     query::api_queries::{
-        edge_parameter_range, face_classify_uv, face_internal_point, surface_closest_point,
+        edge_parameter_range, face_bounding_box, face_classify_uv, face_internal_point,
+        surface_closest_point,
     },
     surface::{
         cone::Cone,
@@ -48,6 +49,10 @@ struct Carrier {
     axis: Vec3,
     // +1 when the material's outward normal points towards increasing radius.
     sign: f64,
+    // True when the surface is a plane by its kind (`SurfaceKind::Plane`); false for a
+    // spline read as planar within `DIST * 0.01`, which lies near some plane but not in the
+    // plane through `origin` normal to `axis`.
+    flat: bool,
 }
 
 impl Carrier {
@@ -76,6 +81,7 @@ impl Carrier {
                 origin: at,
                 axis: normal,
                 sign: 1.,
+                flat: matches!(surface.kind(), SurfaceKind::Plane(_)),
             }));
         }
         // Sweeps and blends can carry an analytic surface as its rational net.
@@ -142,6 +148,7 @@ impl Carrier {
             origin,
             axis,
             sign: normal.dot(increasing).signum(),
+            flat: false,
         }))
     }
 
@@ -165,15 +172,34 @@ impl Carrier {
     }
 
     // The outer skin keeps its material normal. The cavity skin reverses it.
-    fn matches(self, result: Self, wall: f64) -> bool {
+    // `reach` bounds the distance from `result.origin` to every point of the result face
+    // (`face_reach`); only a plane against a plane reads it (law V, review CQ's second read).
+    fn matches(self, result: Self, wall: f64, reach: f64) -> bool {
         let inner = wall > 0.;
         let shift = result.origin - self.origin;
         let parallel = self.axis.cross(result.axis).length() <= ANGLE;
         match (self.kind, result.kind) {
             (SurfaceType::Plane, SurfaceType::Plane) => {
-                parallel
-                    && (self.axis.dot(result.axis) < 0.) == inner
-                    && (shift.dot(self.axis) + wall).abs() <= DIST
+                // When both are planes by kind (`flat`), the result face lies in the plane
+                // through `result.origin` with unit normal `result.axis`, and the parent's
+                // plane passes through `self.origin` with unit normal `self.axis`;
+                // `plane_face_within` bounds the distance over the whole face, not at
+                // `result.origin` alone. A spline read as planar is not in that plane (only
+                // within `DIST * 0.01` of some plane), so it is left to the bounded route,
+                // which proves a spline over its Bezier patches (`build_parent_ref`,
+                // `matches_parent_bounded`).
+                self.flat
+                    && result.flat
+                    && plane_face_within(
+                        self.origin,
+                        self.axis,
+                        result.origin,
+                        result.axis,
+                        wall,
+                        reach,
+                        DIST,
+                        ANGLE,
+                    )
             }
             _ if (self.sign != result.sign) != inner => false,
             (SurfaceType::Sphere { radius: a }, SurfaceType::Sphere { radius: b }) => {
@@ -264,6 +290,69 @@ impl Carrier {
         }
         Ok(false)
     }
+}
+
+/// Law V bound for a planar result face against a parent's plane (review CQ's second read,
+/// finding 1; N-629). Hypotheses, each a quantity below:
+/// - the parent's plane passes through `origin` with unit normal `normal`, and the face is
+///   to lie at signed distance `-wall` from it (`wall` is `0` for the outer skin, `t` for
+///   the cavity skin, whose normal is reversed);
+/// - the result face lies in the plane through `p_mid` with unit normal `n_mid`;
+/// - every point `p` of the result face is within `reach` of `p_mid` (`face_reach`).
+///
+/// For such a `p`, `(p - p_mid) . n_mid = 0`, so its signed distance to the offset plane is
+/// `d(p) = d_mid + (p - p_mid) . normal` with `d_mid = (p_mid - origin) . normal + wall`, and
+/// `|(p - p_mid) . normal| = |(p - p_mid) . (normal - (normal . n_mid) n_mid)|
+///  <= |p - p_mid| * |normal x n_mid| <= reach * tilt`.
+/// Hence `|d(p)| <= |d_mid| + reach * tilt + d_round` at every point of the face, where
+/// `d_round` covers the rounding of `d_mid` (whose terms are `|p_mid|`, `|origin|`, `|wall|`)
+/// and of `tilt` (an absolute rounding of a few units in the last place, multiplied by
+/// `reach`). The normal of a plane is the same at every point, so `tilt` and the side of
+/// `n_mid` (`n_mid . normal` positive on the outer skin, negative on the cavity skin) hold
+/// over the whole face as they hold at `p_mid`.
+#[allow(clippy::too_many_arguments)]
+fn plane_face_within(
+    origin: Point3,
+    normal: Vec3,
+    p_mid: Point3,
+    n_mid: Vec3,
+    wall: f64,
+    reach: f64,
+    budget_d: f64,
+    budget_a: f64,
+) -> bool {
+    if !(reach.is_finite() && reach >= 0.0) {
+        return false;
+    }
+    let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
+    let d_mid = ((p_mid - origin).dot(normal) + wall).abs();
+    let tilt = normal.cross(n_mid).length();
+    let d_round = 128.0 * UNIT_ROUND * (p_mid.length() + origin.length() + wall.abs() + reach);
+    tilt <= budget_a
+        && n_mid.dot(normal) * sign_out > 0.0
+        && d_mid + reach * tilt + d_round <= budget_d
+}
+
+/// Upper bound on the distance from `from` to every point of `body`'s face `id`: the
+/// farthest corner of the face's box. Hypothesis: the kernel's face box holds the face. For
+/// a face whose surface is linear in one direction (a plane among them) that box is the
+/// union of the boxes of its vertices and of its edges, each widened by its tolerance; a
+/// line's box is that of its end points, and a B-spline's (a conic is carried as one) holds
+/// its control points, which hold the curve. `None` when the box is empty or not finite: the
+/// caller then makes no acceptance that needs it.
+fn face_reach(k: &Kernel, body: &Body, id: FaceId, from: Point3) -> Result<Option<f64>, BrepError> {
+    let bb = face_bounding_box(k, body, id, false)?;
+    if !(0..3).all(|i| {
+        bb.min_at(i).is_finite() && bb.max_at(i).is_finite() && bb.min_at(i) <= bb.max_at(i)
+    }) {
+        return Ok(None);
+    }
+    let reach = bb
+        .corners()
+        .iter()
+        .map(|&c| (c - from).length())
+        .fold(0.0_f64, f64::max);
+    Ok(reach.is_finite().then_some(reach))
 }
 
 // With a tangent lip the original cap can vanish. The rim is then the
@@ -1461,10 +1550,23 @@ fn matches_parent_bounded(
                 return Ok(false);
             }
             if matches!(cand_surface.kind(), SurfaceKind::Plane(_)) {
-                let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
-                let d = ((mid_sample.0 - origin).dot(normal) + wall).abs();
-                let a = normal.cross(mid_sample.1).length();
-                return Ok(d <= budget_d && a <= budget_a && mid_sample.1.dot(normal) * sign_out > 0.0);
+                // A planar candidate through `mid_sample.0` with unit normal `mid_sample.1`,
+                // within `reach` of `mid_sample.0` at every point: `plane_face_within` bounds
+                // its distance over the whole face against `budget_d` (the parent's own
+                // `dist_bound` already taken off) and its tilt against `budget_a`.
+                let Some(reach) = face_reach(k, shell, id, mid_sample.0)? else {
+                    return Ok(false);
+                };
+                return Ok(plane_face_within(
+                    origin,
+                    normal,
+                    mid_sample.0,
+                    mid_sample.1,
+                    wall,
+                    reach,
+                    budget_d,
+                    budget_a,
+                ));
             }
             Ok(nurb_bound_against_cylinder(
                 k, shell, id, origin, normal, Vec3::ZERO, 0.0, wall, budget_d, budget_a,
@@ -1573,8 +1675,16 @@ pub(super) fn verify(
         // Fast path: analytic carrier comparison may accept a face, never refuse one (N-523).
         let mut outside = false;
         if let Some(surface) = surface {
+            // A plane is compared over its whole face (law V): how far the face reaches from
+            // the carrier's origin. Without a box no plane is accepted here.
+            let reach = match surface.kind {
+                SurfaceType::Plane => {
+                    face_reach(k, shell, id, surface.origin)?.unwrap_or(f64::INFINITY)
+                }
+                _ => 0.0,
+            };
             for &(parent, s) in &parents {
-                if s.is_some_and(|s| s.matches(surface, 0.)) {
+                if s.is_some_and(|s| s.matches(surface, 0., reach)) {
                     outside = true;
                     if open.contains(&parent) {
                         let p = face_internal_point(k, shell, id)?;
@@ -1595,7 +1705,9 @@ pub(super) fn verify(
             }
             if parents
                 .iter()
-                .any(|&(parent, s)| !open.contains(&parent) && s.is_some_and(|s| s.matches(surface, t)))
+                .any(|&(parent, s)| {
+                    !open.contains(&parent) && s.is_some_and(|s| s.matches(surface, t, reach))
+                })
                 || surface.rolls_about(k, source, t)?
             {
                 inner.insert(id);
@@ -3602,6 +3714,214 @@ mod tests {
                 verdict.is_some(),
                 "revolved face with uv_domain past generator knots must be refused (Item A, v2)"
             );
+            Ok(())
+        });
+    }
+
+    /// Put `surface` on `body`'s face `f`, keeping the old surface's owner and the face's
+    /// zone tolerance.
+    fn install_surface(body: &mut Body, f: FaceId, surface: Surface) -> Result<(), BrepError> {
+        let owner = body.face(f)?.surface.as_ref().unwrap().owner();
+        let tol = body.face(f)?.tolerance;
+        let mut s = surface;
+        if let Some(o) = owner {
+            let _ = s.set_owner(Some(o));
+        }
+        s.set_owner_zone_tol_3d(Some(tol));
+        body.face_mut(f)?.surface = Some(s);
+        Ok(())
+    }
+
+    /// The face of `body` whose interior point is at height `z` (within 1e-5).
+    fn face_at_z(k: &Kernel, body: &mut Body, z: f64) -> Result<FaceId, BrepError> {
+        let mut found = Vec::new();
+        for fid in p1::faces(body, None)? {
+            if (face_internal_point(k, body, fid)?.z - z).abs() < 1e-5 {
+                found.push(fid);
+            }
+        }
+        assert_eq!(found.len(), 1, "one face at z = {z}");
+        Ok(found[0])
+    }
+
+    /// Replace the planar face `f` by a biquadratic spline over its own UV box: every control
+    /// point raised by `rise` in z and the middle one by `4 * centre` more (the surface's
+    /// middle then moves by `rise + centre`, its corners by `rise`).
+    fn biquadratic_floor(
+        k: &Kernel,
+        body: &mut Body,
+        f: FaceId,
+        rise: f64,
+        centre: f64,
+    ) -> Result<(), BrepError> {
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+        let dom = body.face(f)?.uv_domain;
+        let (lo, hi) = (dom.min(), dom.max());
+        let (o, du, dv) = body
+            .face(f)?
+            .surface
+            .as_ref()
+            .unwrap()
+            .evaluate_1st_derivatives(k, lo, false, false)?;
+        let mut cp = Vec::new();
+        for i in 0..3 {
+            for j in 0..3 {
+                let mut p = o
+                    + du * ((hi.x - lo.x) * i as f64 / 2.)
+                    + dv * ((hi.y - lo.y) * j as f64 / 2.);
+                p.z += rise;
+                if i == 1 && j == 1 {
+                    p.z += 4. * centre;
+                }
+                cp.push(p);
+            }
+        }
+        let spline = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 2,
+            v_degree: 2,
+            control_points: &cp,
+            weights: None,
+            u_knots: &[lo.x, hi.x],
+            v_knots: &[lo.y, hi.y],
+            u_multiplicities: &[3, 3],
+            v_multiplicities: &[3, 3],
+            form: Default::default(),
+            knot_type: Default::default(),
+            uv_domain: None,
+        })?;
+        install_surface(body, f, Surface::from(spline))
+    }
+
+    /// Review CQ's second read, finding 1 (`review_cq2_wedge.rs`): a `len x len x 10` box
+    /// centred at `at`, open at its top, wall 2; the cavity floor is a plane at
+    /// `z = -3 + dc + tilt * y / (len / 2 - 2)` cut by a Boolean; with `bow != 0` the stock's
+    /// underside and the result's underside are both the same biquadratic spline lowered by
+    /// `bow` in the middle (a parent the carrier cannot read). Returns `verify`'s answer and
+    /// the largest gap between the underside and the floor measured at nine stations of the
+    /// underside whose feet lie inside both faces.
+    fn plane_wedge(
+        k: &mut Kernel,
+        len: f64,
+        dc: f64,
+        tilt: f64,
+        bow: f64,
+        at: [f64; 3],
+    ) -> Result<(Option<String>, f64), BrepError> {
+        let mut src = ops::make_box(k, [len, len, 10.])?;
+        ops::place(k, &mut src, at, [0.; 3])?;
+        let open = vec![face_at_z(k, &mut src, at[2] + 5.)?];
+        let w = len / 2. - 2.;
+        let sk = Sketch::new(vec![Shape::Path {
+            start: [-w, -3. + dc - tilt],
+            segs: vec![
+                Seg::Line([w, -3. + dc + tilt]),
+                Seg::Line([w, 8.]),
+                Seg::Line([-w, 8.]),
+            ],
+        }]);
+        let frame = Frame {
+            origin: [-w, 0., 0.],
+            u: [0., 1., 0.],
+            v: [0., 0., 1.],
+        };
+        let mut cut = ops::extrude(k, &sk, &frame, [1., 0., 0.], 2. * w)?;
+        ops::place(k, &mut cut, at, [0.; 3])?;
+        let base = ops::copy_body(k, &src, 1)?;
+        let mut out = ops::boolean(k, ops::BoolMode::Difference, base, cut)?;
+        let under = face_at_z(k, &mut src, at[2] - 5.)?;
+        if bow != 0. {
+            biquadratic_floor(k, &mut src, under, 0., -bow)?;
+            let under_out = face_at_z(k, &mut out, at[2] - 5.)?;
+            biquadratic_floor(k, &mut out, under_out, 0., -bow)?;
+        }
+        let floor = face_at_z(k, &mut out, at[2] - 3.)?;
+        let mut gap = 0.0_f64;
+        let d = src.face(under)?.uv_domain;
+        for fu in [0.05, 0.5, 0.95] {
+            for fv in [0.05, 0.5, 0.95] {
+                let uv = Point2::new(
+                    d.min().x + fu * (d.max().x - d.min().x),
+                    d.min().y + fv * (d.max().y - d.min().y),
+                );
+                let pt = src.face(under)?.surface.as_ref().unwrap().evaluate_point(k, uv)?;
+                let proj =
+                    surface_closest_point(k, out.face(floor)?.surface.as_ref().unwrap(), pt)?;
+                if face_classify_uv(k, &mut src, under, uv)? == PointClassType::Face
+                    && face_classify_uv(k, &mut out, floor, proj.uvs[0])? == PointClassType::Face
+                {
+                    gap = gap.max(proj.closest.distance);
+                }
+            }
+        }
+        let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+        Ok((verdict, gap))
+    }
+
+    /// Law V, a plane against a plane over the whole face (review CQ's second read,
+    /// finding 1, N-629). The reviewer's case (a 40000 mm box, the floor tilted by 0.70e-6
+    /// over 19998 mm under a spline underside the carrier cannot read: 2.000001258 mm at the
+    /// far edge) is refused; so are the tilt the other way, the same far from the origin on
+    /// all three axes (N-602), and the strictly planar box (both faces planes, the fast
+    /// path, which `main` accepts at 2.00000125 mm). Each untilted control, whose floor
+    /// stands at 2.00000062 mm everywhere, still passes.
+    #[test]
+    fn law_v_plane_against_plane_holds_over_the_whole_face() {
+        run_guarded(|k| {
+            let far = [100000., 100000., 100000.];
+            let cases: [(&str, f64, f64, f64, [f64; 3], bool); 7] = [
+                ("review_cq2_tilted_floor_spline_underside", 0.62e-6, 0.70e-6, 0.04e-6, [0.; 3], false),
+                ("control_untilted_floor_spline_underside", 0.62e-6, 0., 0.04e-6, [0.; 3], true),
+                ("tilted_the_other_way", 0.62e-6, -0.70e-6, 0.04e-6, [0.; 3], false),
+                ("tilted_far_from_the_origin", 0.62e-6, 0.70e-6, 0.04e-6, far, false),
+                ("control_untilted_far_from_the_origin", 0.62e-6, 0., 0.04e-6, far, true),
+                ("strictly_planar_tilted_floor", 0.62e-6, 0.70e-6, 0., [0.; 3], false),
+                ("control_strictly_planar_untilted", 0.62e-6, 0., 0., [0.; 3], true),
+            ];
+            let mut wrong = Vec::new();
+            for (name, dc, tilt, bow, at, right) in cases {
+                let (verdict, gap) = plane_wedge(k, 40000., dc, tilt, bow, at)?;
+                // Each case is what its name says: a control within 2 + DIST, a case beyond.
+                assert_eq!(gap <= 2. + DIST, right, "{name}: gap {gap} against 2 + DIST");
+                if verdict.is_none() != right {
+                    wrong.push(format!("{name} (gap {gap}): {verdict:?}"));
+                }
+            }
+            assert!(wrong.is_empty(), "plane against plane, wrong answers (a control refused or a case passed): {wrong:?}");
+            Ok(())
+        });
+    }
+
+    /// A spline read as planar (`Carrier::read` within `DIST * 0.01`) is not the plane through
+    /// its middle point: a 4000 mm box, wall 2, open at its top, whose cavity floor is a
+    /// biquadratic spline standing 1.0045e-6 mm off the wall at its edges and 4.9e-9 mm
+    /// lower in its middle (its control net 1.96e-8 mm thick, so it reads as a plane) is
+    /// refused; the fast path took it on its middle point alone. Its control, the same
+    /// spline 0.990e-6 mm off at its edges, passes by the bounded route.
+    #[test]
+    fn law_v_spline_read_as_planar_is_held_over_its_patches() {
+        run_guarded(|k| {
+            for (name, rise, right) in [
+                ("spline_floor_off_at_its_edges", 1.0045e-6, false),
+                ("control_spline_floor_within", 0.990e-6, true),
+            ] {
+                let mut src = ops::make_box(k, [4000., 4000., 10.])?;
+                let open = vec![face_at_z(k, &mut src, 5.)?];
+                let mut out = ops::shell(k, &src, 2., &open)?;
+                let floor = face_at_z(k, &mut out, -3.)?;
+                biquadratic_floor(k, &mut out, floor, rise, -4.9e-9)?;
+                let car = Carrier::read(k, &out, floor)?;
+                assert!(
+                    matches!(car, Some(Carrier { kind: SurfaceType::Plane, flat: false, .. })),
+                    "{name}: the floor must read as a plane that is not one by kind, got {car:?}"
+                );
+                let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                assert_eq!(
+                    verdict.is_none(),
+                    right,
+                    "{name} (2 + {rise:e} mm at its edges, 2 + {:e} in its middle): {verdict:?}",
+                    rise - 4.9e-9
+                );
+            }
             Ok(())
         });
     }
