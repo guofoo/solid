@@ -103,7 +103,7 @@ are useful. An exact centre keeps all three.
   body widens at the end of the edge, leaving a corner uncut.
 - A Shell on a round approximate body can be thicker at the open rim.
 
-**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511, N-522, N-529, N-609)
+**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511, N-522, N-529, N-609, N-628)
 
 A Chamfer's Size is the distance from the edge along each adjacent face on both
 the exact and triangle builds. Previously the exact build used the rolling-ball
@@ -142,7 +142,13 @@ shape. A saved part whose Chamfer bordered a face curving across the bevel (such
 flat cut along a cylinder) or ran on round a Fillet on a tapered or slanted
 wall (where the dihedral angle varies along the Fillet arc, such as a Chamfer
 on the side edge of a tapered Loft after a Fillet on its bottom edge) now
-opens as "about" with the reason in Properties.
+opens as "about" with the reason in Properties; where the pick ran on round a
+Fillet, the Chamfer is cut along the picked edge only, and the Fillet's arc and
+the edge beyond it — which the pick ran on to and the build before this version
+cut — are left sharp (for example
+`docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked`
+reads "volume 10126.35 mm3" on the build before this version and "about 10100 mm3"
+here, with the bottom edge uncut).
 
 **Still open**
 
@@ -155,8 +161,12 @@ opens as "about" with the reason in Properties.
   exact equal-distance cut yet. The exact kernel refuses it in plain words and Solid
   falls back to the triangle route — unless the chamfer does not fit, the kernel
   itself cannot build on that surface kind, or the triangle route cannot build
-  the cut either, in which case the refusal is shown directly. (A twisted Loft
-  is already built approximately upstream before Chamfer runs.)
+  the cut either, in which case the refusal is shown directly. Where the pick ran
+  on round a Fillet on a tapered Loft wall onto a tangent edge (such as
+  `m-rect-top-together.solid.unchecked`), the triangle fallback cuts the picked
+  edge only and leaves the Fillet's arc and the edge beyond it sharp
+  (`chamferchain1`, decision N-628). (A twisted Loft is already built
+  approximately upstream before Chamfer runs.)
 - **Triangle route limits (`chamferabout1`, decision N-511)** — On a curved
   face, an approximate Chamfer built by the triangle route can miss its own
   written doubt and step (for example a cut cylinder of radius 20 at `h = 5`,
