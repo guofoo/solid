@@ -1220,27 +1220,31 @@ fn fillet_tangent_chain_chamfer_under_at_and_over_radius_through_engine() {
             let result = eng.build_within(&ch, hang());
             // Over R, and at R = 2 S = 2, `main` refuses outright: the triangle finish is shown
             // only when it is a closed, changed body (Law A1, N-526), and here it is not, so the
-            // refusal is the build's answer. An "about" body carrying the same words is allowed
-            // too, should the triangle route come to build it.
-            let refusal = |what: &str| match &result {
+            // refusal is the build's answer. The one other answer allowed is an "about" body
+            // with the reason the triangle route gave before Law A1, should it come to build it.
+            // Each names its sentences, and no others.
+            let answer = || match &result {
                 Ok(built) => {
-                    assert!(!built.exact, "R={r} S={s} ({what}): must not be exact");
-                    built.approximation_reason().unwrap_or("").to_string()
+                    assert!(!built.exact, "R={r} S={s}: must not be exact");
+                    format!("about: {}", built.approximation_reason().unwrap_or(""))
                 }
-                Err(e) => e.message.clone(),
+                Err(e) => format!("failed: {}", e.message),
             };
             if s > r {
-                let reason = refusal("over R");
+                let answer = answer();
+                let words = format!("The exact kernel reports that the {s} mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).");
                 assert!(
-                    reason.contains("does not fit"),
-                    "R={r} S={s} (over R): expected fit refusal, got {reason:?}"
+                    answer == format!("failed: {words}") || answer == format!("about: {words}"),
+                    "R={r} S={s} (over R): expected the fit refusal, got {answer:?}"
                 );
             } else if (r - 2.0).abs() < 1e-9 && (s - 2.0).abs() < 1e-9 {
-                // On main, R=2 S=2 passes ops::chamfer and fails the engine's triangle check.
-                let reason = refusal("R = 2 S = 2");
+                // On main, R=2 S=2 passes ops::chamfer and fails the engine's triangle check;
+                // the triangle route then cannot close the cut either.
+                let answer = answer();
                 assert!(
-                    !reason.contains(RAIL_SIZE_REASON) && !reason.contains(CURVED_FACE_REASON),
-                    "R=2 S=2 must not be refused by chamfer rail measure, got {reason:?}"
+                    answer == "failed: The 2 mm chamfer could not be closed as a solid body."
+                        || answer == "about: the exact surface failed its triangle check",
+                    "R=2 S=2: expected main's answer, got {answer:?}"
                 );
             } else {
                 let built = result.unwrap_or_else(|e| panic!("R={r} S={s}: {e}"));

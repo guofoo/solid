@@ -219,12 +219,20 @@ flat cut along a cylinder) or ran on round a Fillet on a leaning wall (where the
 angle between the faces changes along the Fillet's arc, such as a Chamfer on the
 side edge of a Loft that widens, after a Fillet on its bottom edge) now opens as
 "about", with the reason in Properties. Where the exact kernel builds the body
-before the Chamfer, the Chamfer is cut in triangles on that body's own triangles:
-the pick runs on round the Fillet's arc as it did before this version, every edge
-the build before this version cut is cut, and each is cut at Size along each face
-(decision N-630). Where the faces meet at more than a right angle that removes more
-than the build before this version, which set back less than Size there, and where
-they meet at less it removes less. For example, a Loft from 16 × 8 mm to 30 × 15 mm
+before the Chamfer, the Chamfer is cut in triangles on that body's own triangles,
+at Size along each face, where that cut closes and cuts every edge of the run round
+the Fillet's arc (decision N-630). Where the faces meet at more than a right angle
+that removes more than the build before this version, which set back less than Size
+there, and where they meet at less it removes less. Where that cut does not close,
+as near the size that just fits (on the Loft below, a Chamfer from about 1.95 mm to
+just under the Fillet's 2 mm), the exact kernel builds the Chamfer as it did before
+this version, by its rolling ball, and Properties says that it is set back by less
+than its size where its faces meet at more than a right angle and by more where they
+meet at less (decision N-640). Either way the pick runs on round the Fillet's arc as
+it did before this version and every edge the build before this version cut is cut;
+on the Lofts measured (16 × 8 to 30 × 15, leaning, tapered, steep; Sizes 1 to 1.999,
+four scales, three places, every pick) the Chamfer fails only where the build before
+this version failed. For example, a Loft from 16 × 8 mm to 30 × 15 mm
 over 40 mm with a 2 mm Fillet on its bottom +Z edge and a 1 mm Chamfer picked on its
 side edge, the Fillet's arc or its bottom +X edge was built exact at 10873.374 mm³
 before this version and reads "about 10900 mm3" here, where the run cut at Size is
@@ -242,14 +250,22 @@ Size is 10124.649 mm³.
   side-edge Chamfer that runs on round a Fillet on a leaning Loft wall — turns
   from an outside to an inside corner, or has a hidden single-span bump) has no
   exact equal-distance cut yet. The exact kernel refuses it in plain words and
-  Solid builds it in triangles: where the kernel builds the body before the
-  Chamfer, on that body's own triangles, so the whole run round a Fillet's arc is
-  cut at Size along each face, wherever it was picked; otherwise by the triangle
-  route alone. Its figures are "about", and their allowance is the whole of what
-  the Chamfer removed: the Loft of the saved-part passage above reads "about
-  10900 mm3", to the hundred, where the exact build before this version read
-  10873.374. Where the chamfer does not fit or the kernel cannot build on that
-  surface kind, the build is the triangle route's alone, as on `main`: where it
+  Solid builds it, "about", by the first of these that can be made. Where the
+  kernel builds the body before the Chamfer: in triangles on that body's own
+  triangles, where that cut closes and cuts the whole run round a Fillet's arc,
+  at Size along each face, wherever it was picked, with the kernel's sentence;
+  else by the kernel as before this version, by its rolling ball, with a sentence
+  that says it is set back by less or more than its size where the faces do not
+  meet at a right angle. Else by the triangle route alone. The allowance of a cut
+  at Size is the whole of what the Chamfer removed: the Loft of the saved-part
+  passage above reads "about 10900 mm3", to the hundred, where the exact build
+  before this version read 10873.374. That of a Chamfer built as before is what it
+  removed, times one and a half of the most the angles along its edges let the cut
+  at Size remove, less one, and never less than what it removed: past about 109.5
+  degrees the cut at Size removes more than twice what the rolling ball does.
+  Where the chamfer does not fit, or neither the cut on the kernel's triangles nor
+  the kernel's build as before this version can be made, the build is the triangle
+  route's alone, as on `main` where its exact build fails: where it
   makes a closed body the Chamfer changed, that body is shown "about" with the
   kernel's sentence, and on a run round a Fillet it can leave edges of the run
   uncut (a 3 mm Chamfer picked on the side edge of that Loft cuts the side edge,

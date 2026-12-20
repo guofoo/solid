@@ -186,6 +186,78 @@ impl Exact {
         Ok(Some(Arc::new(mesh)))
     }
 
+    /// What a Chamfer of `size` picked at `edges` on `stock` finishes on the exact stock, for
+    /// a Chamfer the kernel refused at Size (decision N-640): each picked edge's whole tangent
+    /// run, as the exact build chains it. None when the kernel does not build the stock or a
+    /// pick lies on no run of it.
+    pub(crate) fn chamfer_run(
+        &mut self,
+        stock: &Solid,
+        edges: &[crate::P3],
+        size: f64,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<ChamferRun>, BuildError> {
+        if edges.is_empty() || round::Round::identify(stock).is_some() || round::RoundShell::identify(stock).is_some() {
+            return Ok(None);
+        }
+        let worker = &self.worker;
+        let mut graph = graph::Graph::new();
+        let mut origins = names::Origins::default();
+        let source = match recipe::lower(&mut graph, worker, stock, stop, 0, &mut origins) {
+            Ok(source) => source,
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+            Err(_) => return Ok(None),
+        };
+        match recipe::finish_plan(&graph, worker, stock, source, edges, size, stop) {
+            Ok(plan) => Ok(Some(ChamferRun { plan, picked: edges.len() })),
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+            Err(_) => Ok(None),
+        }
+    }
+
+    /// The Chamfer of `run` built by the kernel as `main` builds it, by the rolling-ball law
+    /// (`makepad_csg_brep_model::ops::chamfer_as_before`), and held to the checks `main`'s
+    /// exact build holds it to (the cut inside its bounds; on a composite stock, a removal
+    /// its size and length allow). None where that build fails: `main` then builds the
+    /// Chamfer in triangles alone, and so does the caller (decision N-640, link 4).
+    pub(crate) fn chamfer_as_before(
+        &mut self,
+        run: &ChamferRun,
+        size: f64,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<ChamferAsBefore>, BuildError> {
+        let worker = &self.worker;
+        let plan = &run.plan;
+        let cancelled = |e: &makepad_csg_brep_model::engine::Diagnostic| matches!(e.kind, makepad_csg_brep_model::guard::DiagnosticKind::Cancelled);
+        let built = match worker.chamfer_as_before(plan.input_steps.clone(), plan.sel.clone(), size, recipe::CHORD, Some(stop)) {
+            Ok(built) => built,
+            Err(e) if cancelled(&e) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        let stock_volume = match worker.volume_cancellable(plan.input_steps.clone(), stop) {
+            Ok(v) => v,
+            Err(e) if cancelled(&e) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        check_cancelled(stop)?;
+        if crate::finish::check_blend_bounds(&plan.input, &built.mesh, size, false).is_err() {
+            return Ok(None);
+        }
+        if plan.composite && acceptance::finish_volume(stock_volume, built.volume, size, plan.length).is_err() {
+            return Ok(None);
+        }
+        let mut mesh = built.mesh.as_ref().clone();
+        mesh.tags = vec![0; mesh.triangles.len()];
+        if !crate::shell::closed(&mesh) {
+            return Ok(None);
+        }
+        Ok(Some(ChamferAsBefore {
+            mesh: Arc::new(mesh),
+            removed: stock_volume - built.volume,
+            angles: (built.angles.least, built.angles.most),
+        }))
+    }
+
     pub(crate) fn build(
         &mut self,
         solid: &Solid,
@@ -655,6 +727,41 @@ impl Exact {
         PhaseTrace::mark(&mut trace, "names");
         Ok(mesh)
     }
+}
+
+/// What a Chamfer the exact kernel refused at Size finishes on the exact stock
+/// ([`Exact::chamfer_run`]).
+pub(crate) struct ChamferRun {
+    plan: recipe::FinishPlan,
+    /// How many points the Chamfer was picked at.
+    pub picked: usize,
+}
+
+impl ChamferRun {
+    /// Each run's points along it, in order, in the stock's frame.
+    pub(crate) fn runs(&self) -> &[Vec<crate::P3>] {
+        &self.plan.runs
+    }
+
+    /// The exact edges the runs hold.
+    pub(crate) fn edges(&self) -> usize {
+        self.plan.selected_edges.len()
+    }
+
+    /// The runs' length in all, mm.
+    pub(crate) fn length(&self) -> f64 {
+        self.plan.length
+    }
+}
+
+/// A Chamfer built by the kernel as `main` builds it ([`Exact::chamfer_as_before`]).
+pub(crate) struct ChamferAsBefore {
+    /// Its triangles, with the kernel's normals; every tag 0.
+    pub mesh: Arc<makepad_csg_graph::TriMesh>,
+    /// The volume it removed from the stock, exact, mm3.
+    pub removed: f64,
+    /// The least and the most angle inside the part along its edges, radians.
+    pub angles: (f64, f64),
 }
 
 /// The kernel's corner normals given back to a body cut from its triangles (decision N-630):

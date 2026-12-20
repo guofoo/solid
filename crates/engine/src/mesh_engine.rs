@@ -44,6 +44,12 @@ struct BuildPicks {
     hole_row: Option<crate::BuiltHoleRow>,
     /// Each Chamfer cut on the kernel's triangles, with their normals (decision N-630).
     kernel_normals: Vec<Arc<TriMesh>>,
+    /// The row of the feature being lowered (the innermost `Solid::Tagged`).
+    owner: Option<u64>,
+    /// How far each Chamfer of the chain of N-640 runs, walked on the exact stock.
+    finish_runs: Vec<crate::FinishRun>,
+    /// A Chamfer was built as `main` builds it ([`chamfer_chain`], link 3).
+    as_before: bool,
 }
 
 type PickKey = ([u64; 3], [u64; 3]);
@@ -69,6 +75,12 @@ pub struct MeshEngine {
     /// ([`chamfer_size_refusal`]): each Chamfer is then cut on its stock's exact triangles
     /// where the kernel builds that stock (decision N-630).
     exact_stock_chamfer: bool,
+    /// The last [`MeshEngine::exact_stock_preview`] built a Chamfer as `main` builds it
+    /// ([`chamfer_chain`], link 3): its reason is then [`CHAMFER_AS_BEFORE`].
+    as_before_built: bool,
+    /// The kernel refused at Size for an angle that varies along an edge, so a Chamfer may
+    /// be built as `main` builds it ([`chamfer_chain`], link 3).
+    as_before_allowed: bool,
 }
 
 /// The exact kernel's refusals of a Chamfer it cannot keep at Size along both faces
@@ -273,16 +285,33 @@ impl MeshEngine {
     /// The triangles standing in for a recipe whose exact build refused a Chamfer at Size:
     /// every Chamfer in it cut on its stock's exact triangles where the kernel builds that
     /// stock (decision N-630).
-    fn exact_stock_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+    fn exact_stock_preview(&mut self, solid: &Solid, why: Option<&Approximation>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         self.exact_stock_chamfer = true;
+        self.as_before_built = false;
+        // Link 3's allowance is worked out for faces that stay straight across the bevel
+        // ([`as_before_allowance`]): it is offered where the kernel refused for an angle that
+        // varies along an edge, and not where a face curves across the bevel, where the
+        // rolling ball stands off Size for a reason the angles do not measure.
+        self.as_before_allowed = matches!(why, Some(Approximation::FinishDetail(w)) if w.contains(CHAMFER_SIZE_REFUSALS[0]));
         let built = self.build_preview(solid, stop);
         self.exact_stock_chamfer = false;
+        self.as_before_allowed = false;
         match built {
-            // What the triangles cannot cut on the exact stock (a Size that does not fit
-            // there) is built as before, all in triangles, as `main` builds it.
-            Err(e) if !matches!(e.kind, crate::BuildErrorKind::Cancelled) && !stop() => self.build_preview(solid, stop),
+            // Link 4 of the chain of N-640 ([`chamfer_chain`]): where neither the triangles at
+            // Size nor the kernel's build as `main` makes it can be made, the body is built as
+            // `main` builds it where its exact build fails, all in triangles.
+            Err(e) if !matches!(e.kind, crate::BuildErrorKind::Cancelled) && !stop() => {
+                self.as_before_built = false;
+                self.build_preview(solid, stop)
+            }
             built => built,
         }
+    }
+
+    /// The reason a body [`exact_stock_preview`] built is shown with: the kernel's refusal at
+    /// Size (`why`), or [`CHAMFER_AS_BEFORE`] where a Chamfer was built as `main` builds it.
+    fn chain_reason(&self, why: Option<Approximation>) -> Option<Approximation> {
+        if self.as_before_built { Some(Approximation::FinishDetail(CHAMFER_AS_BEFORE.into())) } else { why }
     }
 
     /// `stock`'s exact triangles, for a Chamfer on it, when [`exact_stock_preview`] asks.
@@ -290,6 +319,18 @@ impl MeshEngine {
         if !self.exact_stock_chamfer { return Ok(None); }
         let Some(exact) = &mut self.exact else { return Ok(None) };
         exact.triangles(stock, stop)
+    }
+
+    /// The runs a Chamfer on `stock` picked at `edges` finishes on the exact stock.
+    fn chamfer_run(&mut self, stock: &Solid, edges: &[P3], size: f64, stop: &dyn Fn() -> bool) -> Result<Option<crate::exact::ChamferRun>, BuildError> {
+        let Some(exact) = &mut self.exact else { return Ok(None) };
+        exact.chamfer_run(stock, edges, size, stop)
+    }
+
+    /// The Chamfer of `run` built by the kernel as `main` builds it.
+    fn chamfer_as_before(&mut self, run: &crate::exact::ChamferRun, size: f64, stop: &dyn Fn() -> bool) -> Result<Option<crate::exact::ChamferAsBefore>, BuildError> {
+        let Some(exact) = &mut self.exact else { return Ok(None) };
+        exact.chamfer_as_before(run, size, stop)
     }
 
     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
@@ -301,6 +342,7 @@ impl MeshEngine {
             let mut picks = BuildPicks::default();
             let root = lower(&mut graph, solid, self, stop, &mut picks)?;
             repaired_hole = picks.repaired_hole;
+            self.as_before_built |= picks.as_before;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
             let has_copies = solid.has_feature_copies();
@@ -327,6 +369,7 @@ impl MeshEngine {
             if stop() { return Err(BuildError::cancelled()); }
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
+            mesh.finish_runs = std::mem::take(&mut picks.finish_runs);
             if let Some(facets) = &mut mesh.facets {
                 facets.tangent = tangent;
                 facets.finish = picks.spread;
@@ -490,17 +533,19 @@ impl MeshEngine {
                     Refinement::Ready(mesh) => mesh,
                     Refinement::TimedOut => return Err(timeout_error(deadline.timeout())),
                     Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => {
-                        let mesh = self.exact_stock_preview(&prepared, stop).map_err(|e| approximation::finish_error(e, why.as_ref()))?;
-                        reason = why;
+                        let mesh = self.exact_stock_preview(&prepared, why.as_ref(), stop).map_err(|e| approximation::finish_error(e, why.as_ref()))?;
+                        reason = self.chain_reason(why);
                         mesh
                     }
                     Refinement::Unsupported(why) => return Err(approximation::finish_error(e, why.as_ref())),
                 },
             },
             Ok(Some(mesh)) => mesh,
-            Ok(None) if !timed_out && chamfer_size_refusal(reason.as_ref()) => self
-                .exact_stock_preview(&prepared, stop)
-                .map_err(|e| approximation::finish_error(e, reason.as_ref()))?,
+            Ok(None) if !timed_out && chamfer_size_refusal(reason.as_ref()) => {
+                let mesh = self.exact_stock_preview(&prepared, reason.as_ref(), stop).map_err(|e| approximation::finish_error(e, reason.as_ref()))?;
+                reason = self.chain_reason(reason);
+                mesh
+            }
             Ok(None) => verified_preview
                 .filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty())
                 .map_or_else(|| self.build_preview(&prepared, stop), Ok)
@@ -574,8 +619,10 @@ impl MeshEngine {
         match self.exact_until(solid, stop, deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => {
-                let preview = if chamfer_size_refusal(Some(&reason)) { self.exact_stock_preview(solid, stop) } else { preview };
+                let chain = chamfer_size_refusal(Some(&reason));
+                let preview = if chain { self.exact_stock_preview(solid, Some(&reason), stop) } else { preview };
                 let mut mesh = preview.map_err(|e| approximation::finish_error(e, Some(&reason)))?;
+                let reason = if chain { self.chain_reason(Some(reason.clone())).unwrap_or(reason) } else { reason };
                 self.inherit_rib_references(solid, &mut mesh, deadline, stop)?;
                 Ok(settled(mesh, reason))
             },
@@ -626,6 +673,8 @@ impl MeshEngine {
             batch: 0,
             shells: HashMap::new(),
             exact_stock_chamfer: false,
+            as_before_built: false,
+            as_before_allowed: false,
         }
     }
 }
@@ -676,8 +725,12 @@ impl Engine for MeshEngine {
             return Ok(mesh);
         }
         let preview = match &refinement {
-            Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => self.exact_stock_preview(solid, stop),
+            Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => self.exact_stock_preview(solid, why.as_ref(), stop),
             _ => self.build_preview(solid, stop),
+        };
+        let refinement = match refinement {
+            Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) && preview.is_ok() => Refinement::Unsupported(self.chain_reason(why)),
+            refinement => refinement,
         };
         match preview {
             Ok(mut mesh) => {
@@ -862,7 +915,10 @@ fn lower(
                     }
                 }
             }
-            return lower(graph, solid, engine, stop, picks);
+            let outer = picks.owner.replace(tag.item);
+            let lowered = lower(graph, solid, engine, stop, picks);
+            picks.owner = outer;
+            return lowered;
         }
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnPlane(_) | Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
@@ -952,8 +1008,11 @@ fn lower(
                 finite(&format!("rotation about {axis}"), *turn)?;
             }
             let before = picks.spread;
+            let normals = picks.kernel_normals.len();
             let source = lower(graph, solid, engine, stop, picks)?;
             picks.spread.turn(before, *rotation, false);
+            let rows = placement_matrix(*position, *rotation);
+            for kept in &mut picks.kernel_normals[normals..] { *kept = moved(kept, rows); }
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
         }
         Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
@@ -962,62 +1021,13 @@ fn lower(
             if !edges.iter().flatten().all(|v| v.is_finite()) {
                 return Err(BuildError::new("Each edge pick needs three finite coordinates."));
             }
-            let exact_stock = if round { None } else { engine.exact_stock(body, stop)? };
-            let source = match &exact_stock {
-                Some(mesh) => push(graph, csg::Op::Mesh { mesh: mesh.clone() })?,
-                None => lower(graph, body, engine, stop, picks)?,
-            };
-            let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
-            let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
-            crate::finish::check_blend_body(&result, &blend.chains, *size, round)?;
-            for step in &blend.steps {
-                let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
-                let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
-                // Law A1 (c) (N-602): measure stock, tools and result of one step about the
-                // same body-local origin, and never refuse on a volume inside its own rounding
-                // noise (`1e-12 * abs_sum`, ~580x above the 1.72e-15 max error measured against
-                // exact arithmetic).
-                let origin = crate::finish::bbox_mid(&stock_m);
-                let (stock_v, stock_abs) = crate::finish::volume_about(&stock_m, origin);
-                let (res_v, res_abs) = crate::finish::volume_about(&res_m, origin);
-                let mut tool_vols = Vec::with_capacity(step.tools.len());
-                let mut tool_abs_sum = 0.0;
-                for &t in &step.tools {
-                    let tm = engine.evaluator.mesh(graph, t, Some(stop)).map_err(|e| build_error(graph, e))?;
-                    let (v, abs_sum) = crate::finish::volume_about(&tm, origin);
-                    let noise = 1e-12 * abs_sum;
-                    if !v.is_finite() || (v <= 0. && (abs_sum == 0. || v.abs() > noise)) {
-                        let tool = if round { "fillet" } else { "chamfer" };
-                        return Err(crate::finish::mesh_finish_error(format!(
-                            "The {size} mm {tool} cutter did not form a valid solid."
-                        )));
-                    }
-                    tool_vols.push(v);
-                    tool_abs_sum += abs_sum;
-                }
-                let step_noise = 1e-12 * (stock_abs + tool_abs_sum + res_abs);
-                crate::mesh_boolean::check_volume_with_noise(
-                    step.mode,
-                    stock_v,
-                    &tool_vols,
-                    res_v,
-                    step_noise,
-                )
-                .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
+            if let Some(stock) = if round { None } else { engine.exact_stock(body, stop)? } {
+                return chamfer_chain(graph, engine, stop, picks, body, &stock, edges, *size);
             }
-            let change = crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
-            if blend.uncertain { picks.spread.blend(&mesh, &result, change); }
-            if let Some(stock) = exact_stock {
-                // Cut from the kernel's triangles: give its corner normals back, here and on
-                // whatever a later feature makes of it (`build_preview`, decision N-630).
-                let mut cut = result.as_ref().clone();
-                crate::exact::with_kernel_normals(std::slice::from_ref(&stock), &mut cut, false);
-                let cut = Arc::new(cut);
-                picks.kernel_normals.push(cut.clone());
-                return push(graph, csg::Op::Mesh { mesh: cut });
-            }
-            return Ok(blend.node);
+            let source = lower(graph, body, engine, stop, picks)?;
+            let cut = blend_checked(graph, engine, stop, source, edges, *size, round)?;
+            if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
+            return Ok(cut.node);
         }
         Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {
             positive("hole diameter", *diameter)?;
@@ -1125,8 +1135,16 @@ fn lower(
                 Plane3::Xy => (csg::MirrorPlane::Xy, [0., 0., *offset]),
             };
             let before = picks.spread;
+            let normals = picks.kernel_normals.len();
             let source = lower(graph, solid, engine, stop, picks)?;
             if *keep { picks.spread.repeat(before, 2); }
+            let mut rows = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.]];
+            let axis = match &plane { csg::MirrorPlane::Yz => 0, csg::MirrorPlane::Xz => 1, csg::MirrorPlane::Xy => 2 };
+            rows[axis][axis] = -1.;
+            rows[axis][3] = 2. * center[axis];
+            let images: Vec<_> = picks.kernel_normals[normals..].iter().map(|kept| moved(kept, rows)).collect();
+            if !*keep { picks.kernel_normals.truncate(normals); }
+            picks.kernel_normals.extend(images);
             csg::Op::Mirror { source, plane, center, keep: *keep }
         }
         Solid::Pattern { solid, step, count } => {
@@ -1134,8 +1152,15 @@ fn lower(
             let limit = if matches!(step, crate::PatternStep::Grid { .. }) { 4096 } else { 200 };
             if !(2..=limit).contains(count) { return Err(BuildError::new(format!("Pattern count must be from 2 to {limit}."))); }
             let before = picks.spread;
+            let normals = picks.kernel_normals.len();
             let source = lower(graph, solid, engine, stop, picks)?;
             picks.spread.repeat(before, *count);
+            let seeds = picks.kernel_normals[normals..].to_vec();
+            for i in 1..*count {
+                let (at, rotate) = step.placement(i);
+                let rows = placement_matrix(at, rotate);
+                picks.kernel_normals.extend(seeds.iter().map(|kept| moved(kept, rows)));
+            }
             let seed = picks.spread;
             let mut copies = Vec::new();
             for i in 1..*count {
@@ -1189,6 +1214,196 @@ fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode:
 
 /// A cut's or a join's tool as the pieces the mesh boolean takes one after another
 /// ([`crate::mesh_boolean::touching_pieces`]); an intersection takes its tool whole.
+/// A Fillet or a Chamfer cut in triangles on the triangles of `source`, with the checks every
+/// such cut is held to: what it built, before anything of it is counted ([`BuildPicks`]).
+struct CheckedBlend {
+    node: csg::NodeId,
+    stock: Arc<TriMesh>,
+    result: Arc<TriMesh>,
+    change: P3,
+    uncertain: bool,
+}
+
+fn blend_checked(
+    graph: &mut csg::Graph, engine: &mut MeshEngine, stop: &dyn Fn() -> bool,
+    source: csg::NodeId, edges: &[P3], size: f64, round: bool,
+) -> Result<CheckedBlend, BuildError> {
+    let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+    let blend = crate::finish::blend(graph, source, &mesh, edges, size, round, stop)?;
+    let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
+    crate::finish::check_blend_body(&result, &blend.chains, size, round)?;
+    for step in &blend.steps {
+        let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
+        let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
+        // Law A1 (c) (N-602): measure stock, tools and result of one step about the
+        // same body-local origin, and never refuse on a volume inside its own rounding
+        // noise (`1e-12 * abs_sum`, ~580x above the 1.72e-15 max error measured against
+        // exact arithmetic).
+        let origin = crate::finish::bbox_mid(&stock_m);
+        let (stock_v, stock_abs) = crate::finish::volume_about(&stock_m, origin);
+        let (res_v, res_abs) = crate::finish::volume_about(&res_m, origin);
+        let mut tool_vols = Vec::with_capacity(step.tools.len());
+        let mut tool_abs_sum = 0.0;
+        for &t in &step.tools {
+            let tm = engine.evaluator.mesh(graph, t, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let (v, abs_sum) = crate::finish::volume_about(&tm, origin);
+            let noise = 1e-12 * abs_sum;
+            if !v.is_finite() || (v <= 0. && (abs_sum == 0. || v.abs() > noise)) {
+                let tool = if round { "fillet" } else { "chamfer" };
+                return Err(crate::finish::mesh_finish_error(format!(
+                    "The {size} mm {tool} cutter did not form a valid solid."
+                )));
+            }
+            tool_vols.push(v);
+            tool_abs_sum += abs_sum;
+        }
+        let step_noise = 1e-12 * (stock_abs + tool_abs_sum + res_abs);
+        crate::mesh_boolean::check_volume_with_noise(
+            step.mode,
+            stock_v,
+            &tool_vols,
+            res_v,
+            step_noise,
+        )
+        .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
+    }
+    let change = crate::finish::check_blend_bounds(&mesh, &result, size, round)?;
+    Ok(CheckedBlend { node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain })
+}
+
+/// The words a Chamfer built as `main` builds it is shown with ([`chamfer_chain`], link 3).
+pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.";
+
+/// The chain of a Chamfer the exact kernel refused at Size (decision N-640), on `stock`, the
+/// kernel's own triangles of the body before it. The first that can of:
+///
+/// 1. (the kernel, exact at Size: tried before this, by the exact build);
+/// 2. triangles at Size on the kernel's triangles, every edge of each picked run cut along
+///    its length ([`cuts_whole_run`]): a cut on fewer edges is not returned (N-630);
+/// 3. the kernel's own build as `main` makes it, by the rolling-ball law, shown "about" with
+///    [`CHAMFER_AS_BEFORE`] and an allowance that holds the run cut at Size
+///    ([`as_before_allowance`]);
+/// 4. a failure: then the caller builds the body in triangles alone, as `main` does where its
+///    exact build fails.
+#[allow(clippy::too_many_arguments)]
+fn chamfer_chain(
+    graph: &mut csg::Graph, engine: &mut MeshEngine, stop: &dyn Fn() -> bool, picks: &mut BuildPicks,
+    body: &Solid, stock: &Arc<TriMesh>, edges: &[P3], size: f64,
+) -> Result<csg::NodeId, BuildError> {
+    let run = engine.chamfer_run(body, edges, size, stop)?;
+    let finished = |picks: &mut BuildPicks, run: Option<&crate::exact::ChamferRun>| {
+        if let (Some(owner), Some(run)) = (picks.owner, run) {
+            picks.finish_runs.retain(|r| r.owner != owner);
+            picks.finish_runs.push(crate::FinishRun { owner, picked: run.picked, edges: run.edges(), length: run.length() });
+        }
+    };
+    // Link 2.
+    let source = push(graph, csg::Op::Mesh { mesh: stock.clone() })?;
+    let failure = match blend_checked(graph, engine, stop, source, edges, size, false) {
+        Ok(cut) if run.as_ref().is_none_or(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
+            if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
+            // Cut from the kernel's triangles: give its corner normals back, here and on
+            // whatever a later feature makes of it (`build_preview`, decision N-630).
+            let mut result = cut.result.as_ref().clone();
+            crate::exact::with_kernel_normals(std::slice::from_ref(stock), &mut result, false);
+            let result = Arc::new(result);
+            picks.kernel_normals.push(result.clone());
+            finished(picks, run.as_ref());
+            return push(graph, csg::Op::Mesh { mesh: result });
+        }
+        Ok(_) => BuildError::new(format!("The {size} mm chamfer did not cut every edge it runs on.")),
+        Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) || stop() => return Err(e),
+        Err(e) => e,
+    };
+    // Link 3.
+    if let Some(run) = run.as_ref().filter(|_| engine.as_before_allowed) {
+        if let Some(before) = engine.chamfer_as_before(run, size, stop)? {
+            picks.spread.volume += as_before_allowance(before.removed, before.angles);
+            picks.kernel_normals.push(before.mesh.clone());
+            picks.as_before = true;
+            finished(picks, Some(run));
+            return push(graph, csg::Op::Mesh { mesh: before.mesh });
+        }
+    }
+    // Link 4.
+    Err(failure)
+}
+
+/// Whether `result` leaves every point of each run (`runs`, in order along each) at least a
+/// tenth of `size` inside what was cut away, away from a run's two open ends: the check
+/// `crates/model/tests/chamfer_runs.rs` makes of a built body, made here of the cut itself.
+fn cuts_whole_run(result: &TriMesh, runs: &[Vec<P3>], size: f64) -> bool {
+    use makepad_csg_math::Vec3d;
+    let tree = makepad_csg_mesh::bvh::Bvh::build(result);
+    let v = |p: P3| Vec3d { x: p[0], y: p[1], z: p[2] };
+    runs.iter().filter(|run| run.len() >= 2).all(|run| {
+        let lengths: Vec<f64> = run.windows(2).map(|w| (v(w[1]) - v(w[0])).length()).collect();
+        let total: f64 = lengths.iter().sum();
+        let closed = (v(run[0]) - v(run[run.len() - 1])).length() <= 1e-9 * total.max(1.);
+        // Where a run ends its tool ends too, in the plane of the face it ends on.
+        let margin = if closed { 0. } else { (0.3 * size).min(0.45 * total) };
+        let step = (0.25 * size).max(total / 400.);
+        let mut along = 0.;
+        let mut next = margin;
+        for (w, len) in run.windows(2).zip(&lengths) {
+            while next <= along + len && next <= total - margin {
+                let t = if *len > 0. { (next - along) / len } else { 0. };
+                let p = v(w[0]) + (v(w[1]) - v(w[0])) * t;
+                match tree.closest(p) {
+                    Some((d, _, _)) if d >= 0.1 * size => {}
+                    _ => return false,
+                }
+                next += step;
+            }
+            along += len;
+        }
+        true
+    })
+}
+
+/// How far the volume of a Chamfer built by the rolling-ball law ([`chamfer_chain`], link 3)
+/// can stand from the volume of the same run cut at Size along each face, given what it
+/// removed and the least and most angle inside the part along its edges (radians).
+///
+/// In the plane normal to an edge where two flat faces meet at angle `a`, a ball of radius
+/// Size sets each rail back Size / tan(a/2), so the bevel is the triangle with legs
+/// Size / tan(a/2) along the faces; the bevel at Size is the triangle with legs Size, the
+/// same shape (the same angle between the legs), so it is tan(a/2)^2 times its area: more
+/// past a right angle, less short of one. Along the run that ratio lies between
+/// T_lo = tan(least/2)^2 and T_hi = tan(most/2)^2. Two things move the run's ratio off its
+/// sections': the run's own bend, where a section sweeps A (1 - kappa c) along it (c its
+/// centroid from the edge, larger in the larger section), and the ends, where the bevel runs
+/// on to the face it ends on, A times a distance proportional to c, which takes a further
+/// factor of tan(a/2). Both are taken as moving the run at Size by up to half again of the
+/// ratio, either way: R_size lies inside [T_lo R / 2, 3 T_hi R / 2] (R this build's removal).
+/// The allowance is the farther of those from R, and never under the whole removal, which is
+/// what the triangle routes allow (`FinishSpread::blend`): R max(1, 3/2 T_hi - 1,
+/// 1 - T_lo / 2). Where every angle is past about 109.5 degrees (T > 2) the whole removal
+/// does not hold the run at Size, and this does.
+pub(crate) fn as_before_allowance(removed: f64, angles: (f64, f64)) -> f64 {
+    let ratio = |a: f64| (0.5 * a).tan().powi(2);
+    let (least, most) = (ratio(angles.0), ratio(angles.1));
+    removed.abs() * (1.5 * most - 1.).max(1. - 0.5 * least).max(1.)
+}
+
+/// A Chamfer's triangles cut on the kernel's ([`BuildPicks::kernel_normals`]) moved as a
+/// copy moves them (`rows`, the 3x4 matrix of a placement or a mirror): their corners and
+/// their normals with them, so that the copy finds its normals too.
+fn moved(mesh: &Arc<TriMesh>, rows: [[f64; 4]; 3]) -> Arc<TriMesh> {
+    use makepad_csg_math::Vec3d;
+    let mut out = mesh.as_ref().clone();
+    let apply = |v: Vec3d, w: f64| Vec3d {
+        x: rows[0][0] * v.x + rows[0][1] * v.y + rows[0][2] * v.z + rows[0][3] * w,
+        y: rows[1][0] * v.x + rows[1][1] * v.y + rows[1][2] * v.z + rows[1][3] * w,
+        z: rows[2][0] * v.x + rows[2][1] * v.y + rows[2][2] * v.z + rows[2][3] * w,
+    };
+    for v in &mut out.vertices { *v = apply(*v, 1.); }
+    // A placement turns and a mirror reflects: both keep lengths, so a normal moves as a
+    // direction does.
+    for n in &mut out.corner_normals { *n = apply(*n, 0.); }
+    Arc::new(out)
+}
+
 fn lower_tool(
     graph: &mut csg::Graph,
     tool: &Solid,
@@ -1244,6 +1459,25 @@ fn positive(what: &str, value: f64) -> Result<(), BuildError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Link 2 of a Chamfer's chain (decision N-640) returns its cut only where every edge of
+    /// the run is cut along its length: a cube's top face bevelled on its front edge alone, or
+    /// not at all, does not cut the run of its front and right edges; bevelled on both, it does.
+    #[test]
+    fn a_cut_on_fewer_edges_than_its_run_is_not_the_runs_cut() {
+        let mut engine = MeshEngine::new();
+        let cube = || Box::new(Solid::Box { size: [20.; 3] });
+        let (front, right) = ([0., 10., 10.], [10., 10., 0.]);
+        let runs = vec![vec![[-10., 10., 10.], [10., 10., 10.]], vec![[10., 10., 10.], [10., 10., -10.]]];
+        let mut triangles = |solid: &Solid| engine.exact.as_mut().unwrap().triangles(solid, &|| false).unwrap().unwrap();
+        let stock = triangles(&cube());
+        let one = triangles(&Solid::Chamfer { solid: cube(), size: 2., edges: vec![front] });
+        let both = triangles(&Solid::Chamfer { solid: cube(), size: 2., edges: vec![front, right] });
+        assert!(!cuts_whole_run(&stock, &runs, 2.), "the stock is not cut");
+        assert!(!cuts_whole_run(&one, &runs, 2.), "the front edge alone is not the run");
+        assert!(cuts_whole_run(&one, &runs[..1], 2.), "the front edge alone is its own run");
+        assert!(cuts_whole_run(&both, &runs, 2.), "both edges are the run");
+    }
 
     #[test]
     fn a_command_waits_for_the_measurement_after_the_first_allowance_is_used() {
