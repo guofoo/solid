@@ -17,10 +17,10 @@ More complicated shapes, including a neck that closes between two cavities,
 still use the earlier method. We found seven examples across four shapes
 in the parts, tests and demos we checked. All seven had the expected volume.
 
-- **Still open, as before this version** — Where Shell refuses a wall, its message ends
-  "Try a thinner wall". On a Box of 100 × 120 × 60 km with three faces open, a wall of
-  0.05 mm is refused and a thicker one, 0.06 mm, builds; with every face open no wall
-  can build (`shellsay1`, decision N-493).
+- **Still open, as before this version** — Some Shell refusals end "Try a thinner
+  wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
+  faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
+  builds; with every face open no wall can build (`shellsay1`, decision N-493).
 - **Still open, as before this version** — An outline with an edge that bows out by
   0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
   2 mm wall and its top open is written as 3392 mm³, where the body by hand is
@@ -35,7 +35,8 @@ unavailable, you can still read the area when it is known. A Shell whose
 walls do not close asks you to change the thickness or the opening.
 Shell accepts walls from 0.05 to 100000 mm. Thinner walls used to build
 approximately, sometimes with missing or extra material. Even a thinner
-wall that came out right now fails. Its saved feature stays in the file.
+wall that came out right now fails, and so does a wall over 100000 mm,
+which built before. The saved feature stays in the file.
 Select a failed feature and the bar names the body measured in Properties,
 even when several features failed, and whether you select it before or
 after its failure arrives.
@@ -60,11 +61,34 @@ are useful. An exact centre keeps all three.
 - When a different part is selected, the failure summary can still say
   which body survived in the failed part.
 
-- A Shell built of triangles on a very large block can be refused with
-  the advice to try a thinner wall where no thinner wall builds: on the
-  100000000 × 120000000 × 60000000 mm Box open at +X and both Y ends,
-  a 0.05 mm wall is refused with “Try a thinner wall”, a 0.06 mm wall
-  builds, and nothing thinner than 0.06 mm does. Tracked as `shellsay1`.
+- A Shell built of triangles on a very large block can lose walls and is
+  shown with no word. On the 100000000 × 120000000 × 60000000 mm Box
+  open at +X and both Y ends, a 0.06 mm wall is right. One millimetre
+  more, at 100000000 × 120000001 × 60000000 mm, only one wall is left:
+  Properties reads “about 430000000000000 mm3” where the body by hand
+  is 1872000014735999.99 mm³. As before this change (`shellwalls1`,
+  decision N-536).
+- A Shell built of triangles on a block with bevelled edges can come back
+  with the block still solid, or only partly hollowed, and no word. An
+  80 × 60 × 40 mm block with its four top edges chamfered 1 mm, a 1 mm
+  wall and one side open is 17025.141 mm³ by hand; the build before
+  this change wrote 191881.333, the block itself. Being repaired
+  (`shellsolid1`, decision N-559).
+- A Shell built of triangles on a slab 1 km square and 10 m high, with
+  a 0.05 mm wall, open at the top and at one side, is 51499992450 mm³
+  by hand; the build before this change wrote “about 51580000000”, eight
+  steps of its last digit away, with every wall there (`slabtilt1`,
+  decision N-548).
+- An exact Shell can leave out an inside bevel that should be there, so
+  the wall beside a chamfered edge is thinner than asked. The plate of
+  the version 0.16 demo reads 20030.879 mm³ where the body by hand is
+  20034.231, with a wall of 1.768 mm where 2 mm was asked. As before
+  this change (`shelldrop1`, decision N-552).
+- An exact Shell on a part 20 m across or more can show a volume whose
+  last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
+  three sides, read 119999600.003 mm³ on the build before this change,
+  where the body by hand is 119999600. Area and centre are right
+  (`exactdoubt1`, decision N-543).
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
   the whole change the finish made. That can cost useful digits. An area
