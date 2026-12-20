@@ -98,6 +98,9 @@ enum Site {
     /// `file_commands.rs`: the bar for a file open in another copy, its Cancel given the keys.
     OpenElsewhere,
 }
+const SITES: [Site; 13] = [Site::Recovery, Site::DrivingLabel, Site::Rename, Site::LineEntry, Site::OffsetDistance,
+    Site::AskLabel, Site::AskDigit, Site::AskRetry, Site::GateRefusal, Site::HeldFocus, Site::HeldText,
+    Site::ClosePrompt, Site::OpenElsewhere];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Route {
@@ -846,6 +849,70 @@ fn the_table_reaches_every_declared_field_and_choice_button() {
     buttons.sort();
     held.sort();
     assert_eq!(buttons, held, "the choice buttons of layout.rs and the window's list");
+}
+
+/// What the table must hold by at least one row that its form showed and that held.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Owed {
+    /// A declared text field.
+    Field(LiveId),
+    /// A choice button, by Tab (`Route::Button`) and by the mouse (`Route::Pressed`).
+    Button(LiveId, Route),
+    /// A field with a choice button, by a click in it (its list opens).
+    ChoiceClick(LiveId),
+    /// A place where the window gives a field the keys.
+    Site(Site),
+}
+
+fn owed() -> Vec<Owed> {
+    let mut out: Vec<Owed> = fields().into_iter().map(Owed::Field).collect();
+    for (b, kind) in declared() {
+        if kind == "button" { out.extend([Owed::Button(b, Route::Button), Owed::Button(b, Route::Pressed)]); }
+    }
+    out.extend(fields().into_iter().filter(|f| button_of(*f).is_some()).map(Owed::ChoiceClick));
+    out.extend(SITES.map(Owed::Site));
+    out
+}
+
+/// What a row holds of what is owed, if its form shows it and it holds.
+fn pays(row: &Row) -> Vec<Owed> {
+    let mut out = vec![];
+    if fields().contains(&row.field) { out.push(Owed::Field(row.field)); }
+    match row.route {
+        Route::Button | Route::Pressed => out.push(Owed::Button(button_of(row.field).unwrap(), row.route)),
+        Route::Click if button_of(row.field).is_some() => out.push(Owed::ChoiceClick(row.field)),
+        Route::Request(site) => out.push(Owed::Site(site)),
+        _ => {}
+    }
+    out
+}
+
+/// A row says nothing when its form does not show its field: the table holds every declared text
+/// field, every choice button by Tab and by the mouse, every choice field by a click and every
+/// place where the window gives a field the keys, each by a row that was shown and held. Rows are
+/// run only until each is paid (the groups' tables run them all).
+#[test]
+fn every_field_button_and_site_is_held_by_a_shown_row() {
+    let mut owed = owed();
+    for row in rows() {
+        let mut pays = pays(&row);
+        if !pays.iter().any(|o| owed.contains(o)) { continue; }
+        // A click is on a choice field only where its form shows the field's list button.
+        if let Some(button) = button_of(row.field).filter(|_| row.route == Route::Click) {
+            if !make(row).is_ok_and(|w| w.shown(button)) { pays.retain(|o| !matches!(o, Owed::ChoiceClick(_))); }
+        }
+        if !pays.iter().any(|o| owed.contains(o)) { continue; }
+        if matches!(run(row), Ok(wrong) if wrong.is_empty()) {
+            owed.retain(|o| !pays.contains(o));
+        }
+    }
+    let names: Vec<String> = owed.iter().map(|o| match o {
+        Owed::Field(f) => format!("text field {f}"),
+        Owed::Button(b, r) => format!("choice button {b} by {r:?}"),
+        Owed::ChoiceClick(f) => format!("choice field {f} by Click"),
+        Owed::Site(s) => format!("site {s:?}"),
+    }).collect();
+    assert!(owed.is_empty(), "{} held by no row that was shown and held:\n{}", names.len(), names.join("\n"));
 }
 
 #[test]
