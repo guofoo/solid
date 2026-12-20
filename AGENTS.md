@@ -26,8 +26,10 @@ Set by the owner on 2026-11-30.
   **Claude subagents on Opus 5.5**, two fifths **Codex agents on `gpt-6.3-astra`** and
   two fifths **agy agents on Gemini Neon**; the next start goes to the kind furthest
   under its share that has work waiting. **The total is not a number.** The architect
-  reads this machine's five-minute load average before every start: a worker is started
-  only while it is under the number of cores (18); above one and a half times that (27)
+  reads this machine's five-minute load average before every start, and not sooner than
+  five minutes after the last one, so that the average has that start in it (decision
+  N-576: three starts in eleven minutes each read under 18 and put the load at 35): a
+  worker is started only while it is under the number of cores (18); above one and a half times that (27)
   nothing is started, and a worker that has only just begun and is furthest from a merge
   is paused, to go on later in its own session. A devhub node's load is its queue: a
   whole run is queued for a batch or a change under `vendor/`, not for every branch.

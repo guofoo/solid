@@ -1,0 +1,150 @@
+{
+  "sq20_r30": {
+    "main": {
+      "texts": [
+        "about 40 x 40 x 20 mm, about 18870 mm3",
+        "about 4570 mm2, centre (19.8, 10.2, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=18857.568 triangles=188 time_ms=0.859 process_cpu_ms=3.1",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build"
+      ]
+    },
+    "trial": {
+      "texts": [
+        "about 40 x 40 x 20 mm, about 18900 mm3",
+        "about 4570 mm2, centre (20, 10, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=18835.728 triangles=188 time_ms=2.065 process_cpu_ms=7.4",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build"
+      ]
+    }
+  },
+  "sq20_r30_tophole": {
+    "main": {
+      "texts": [
+        "about 40 x 40 x 20 mm, about 17900 mm3",
+        "about 4980 mm2, centre (20, 10, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=18857.568 triangles=188 time_ms=0.884 process_cpu_ms=5.6",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh volume=17853.534 triangles=688 time_ms=0.370 process_cpu_ms=0.4",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build"
+      ]
+    },
+    "trial": {
+      "texts": [
+        "about 40 x 40 x 20 mm, about 17900 mm3",
+        "about 4970 mm2, centre (20, 10, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=18835.728 triangles=188 time_ms=0.954 process_cpu_ms=5.9",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh volume=17831.694 triangles=688 time_ms=0.298 process_cpu_ms=0.3"
+      ]
+    }
+  },
+  "sq20_r30_wallhole": {
+    "main": {
+      "texts": [
+        "about 40 x 40 x 20 mm, about 17900 mm3",
+        "about 4980 mm2, centre (20, 10, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=18857.568 triangles=188 time_ms=0.870 process_cpu_ms=4.3",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh volume=17850.831 triangles=796 time_ms=6.834 process_cpu_ms=2.6"
+      ]
+    },
+    "trial": {
+      "texts": [
+        "about 40 x 40 x 20 mm, about 17800 mm3",
+        "about 4970 mm2, centre (20, 10, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=18835.728 triangles=188 time_ms=1.028 process_cpu_ms=5.5",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh volume=17829.629 triangles=796 time_ms=0.216 process_cpu_ms=0.3",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build"
+      ]
+    }
+  },
+  "arc_sweep_hole": {
+    "main": {
+      "texts": [
+        "about 24 x 24 x 8 mm, about 1540 mm3",
+        "about 960 mm2, centre (13, 7.3, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=1578.135 triangles=2876 time_ms=32.132 process_cpu_ms=83.0",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh volume=1536.762 triangles=3388 time_ms=0.230 process_cpu_ms=0.2"
+      ]
+    },
+    "trial": {
+      "texts": [
+        "about 24 x 24 x 8 mm, about 1540 mm3",
+        "about 960 mm2, centre (13, 7.3, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=1575.466 triangles=2876 time_ms=25.535 process_cpu_ms=60.8",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh volume=1534.224 triangles=3388 time_ms=0.252 process_cpu_ms=0.2"
+      ]
+    }
+  },
+  "handle_and_funnel": {
+    "main": {
+      "texts": [
+        "about 50.133 x 64.47 x 6 mm, about 2870 mm3",
+        "about 1970 mm2, centre (36, 21.8, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=2867.610 triangles=3164 time_ms=22.338 process_cpu_ms=65.4",
+        "[solid-engine] mesh volume=9718.568 triangles=860 time_ms=5.640 process_cpu_ms=9.9",
+        "[solid-engine] mesh volume=5240.312 triangles=284 time_ms=1.244 process_cpu_ms=1.2",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: a loft between a round and a straight-sided section uses triangles",
+        "[solid-engine] kernel started live=1 retired=0",
+        "[solid-engine] exact volume=5247.895 triangles=1614 time_ms=763.978 process_cpu_ms=505.0"
+      ]
+    },
+    "trial": {
+      "texts": [
+        "about 50.133 x 64.47 x 6 mm, about 2870 mm3",
+        "about 1970 mm2, centre (36, 21.8, 0) (approximate)",
+        "approximate: this sweep needs a straight path for an exact build"
+      ],
+      "trace": [
+        "[solid-engine] mesh volume=2866.373 triangles=3164 time_ms=20.203 process_cpu_ms=62.8",
+        "[solid-engine] mesh volume=9718.568 triangles=860 time_ms=4.877 process_cpu_ms=8.1",
+        "[solid-engine] mesh volume=5240.312 triangles=284 time_ms=1.075 process_cpu_ms=1.1",
+        "[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build",
+        "[solid-engine] mesh fallback: approximate: a loft between a round and a straight-sided section uses triangles",
+        "[solid-engine] kernel started live=1 retired=0",
+        "[solid-engine] exact volume=5247.895 triangles=1614 time_ms=726.124 process_cpu_ms=559.9"
+      ]
+    }
+  }
+}

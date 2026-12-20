@@ -1,0 +1,16 @@
+[makepad-remote] pid=77361 app=solid socket=/tmp/makepad-501/makepad-remote-77361.sock
+[solid-engine] mesh volume=18857.568 triangles=188 time_ms=0.870 process_cpu_ms=4.3
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs:141:17 - text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0
+[solid-exact] Sweep 1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build
+[solid-exact] untagged
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build
+[solid-exact] Hole 1
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] mesh fallback: approximate: this sweep needs a straight path for an exact build
+[solid-engine] mesh volume=17850.831 triangles=796 time_ms=6.834 process_cpu_ms=2.6
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs:1689:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/os/hal/event_loop.rs:600:17 - hal: the app quit
