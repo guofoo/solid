@@ -296,11 +296,11 @@ enum Row {
     LargeField,
 }
 
-const RELATIONS: [dimensions::Command; 10] = {
+pub(crate) const RELATIONS: [dimensions::Command; 10] = {
     use dimensions::Command::*;
     [Horizontal, Vertical, Parallel, Perpendicular, Tangent, Equal, Coincident, Fix, Dimension, Midpoint]
 };
-const COPIES: [CopyTool; 4] = [CopyTool::Mirror, CopyTool::Row, CopyTool::Ring, CopyTool::Offset];
+pub(crate) const COPIES: [CopyTool; 4] = [CopyTool::Mirror, CopyTool::Row, CopyTool::Ring, CopyTool::Offset];
 const ACTIONS: [Action; 3] = [Action::Convert, Action::Replace, Action::Release];
 const TOOLS: [SketchTool; 11] = [
     SketchTool::Line, SketchTool::Rectangle, SketchTool::Circle, SketchTool::Centreline, SketchTool::Slot,

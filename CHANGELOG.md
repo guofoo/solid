@@ -268,6 +268,51 @@ its end. The bar shortens long names to make room for those words.
 The fields’ answers also distinguish full and partial turns, small
 drafts and cone shapes when rounding hides the difference.
 
+**A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
+
+Cmd+Z and Cmd+Shift+Z in a field undo and redo what you typed during
+this visit. An older entry could come back and the next Return would
+write it into the part. For example, a Circular Pattern’s Angle of
+359.9999996 showed as 360. After you changed it to 11 and came back,
+Cmd+Z and Return could save 360, taking the part from 48000 to 72000 mm³.
+
+When a field’s entry is taken, its Undo history ends, even if the cursor
+stays there. Apply counts even when it says “The sketch pattern already
+has these settings”. Changing rows or changing what a field means also
+starts a new visit. Simply leaving a field ends the visit too. For
+example, if you type in Size and then Tab away, press Fit or Undo on
+the toolbar, or select a row in the tree, you still see your entry
+when you come back, but Cmd+Z won’t bring back the previous one.
+
+If the drawing or form asks for your entry and leaves it waiting, you
+can go back to that field and undo the typing. This works for Size, a
+command’s value and count, the fields of a new Sketch Row and the name
+for a copy when a file has changed on disk. Try a Radius of −1, a Count
+of 1 or “oops” for Spacing. Return may let the focus go and Apply may
+take it to the button. Go back to the field you were editing and Cmd+Z
+brings back the entry before it. This also works when a click can’t use
+a length, a command still needs a pick or the sketch is checking support
+edges. A drawing click that leaves Size unused, like placing a free
+corner of a Path, keeps that entry’s history too. Selecting a line with
+Select or making the first pick for Dimension leaves Size as it is, and
+Cmd+Z in Size no longer goes back past that click.
+
+Save or Cmd+S leaves an open form out of the file. For example, type 3
+for Fillet’s Radius and save without pressing Apply. The field still
+shows 3 and the bar says “Radius 3 mm” and tells you the Fillet is
+still open. Now type −1 and save again. The bar says “Entry not applied.
+Kept 3 mm” and the field shows 3 again. Before the first such save the
+fallback is the value the form opened with.
+
+**Still open** (a field’s Cmd+Z)
+
+- Cmd+Z in a field with nothing to undo does nothing. The document’s Undo is
+  the toolbar’s, or Cmd+Z outside a field.
+- A new dimension’s value that its ask refuses (0 typed over Length 1’s 10:
+  “Length 1 stays 10 mm”) stays in Value and in Size, selected, but Cmd+Z there
+  does not bring back the text before it: the 0 stays. Escape keeps 10, and
+  nothing refused is written.
+
 **Still open**
 
 - Directions shorten long names in the middle. Two hidden parts with
@@ -308,12 +353,6 @@ drafts and cone shapes when rounding hides the difference.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
-- A field’s own Undo (Cmd-Z in the field) used after you have left the
-  field once brings back the rounded text the field showed before, and
-  leaving the field again writes it. A Circular Pattern’s Angle of
-  359.9999996, changed to 11 and undone that way, is saved as 360 and
-  the pattern closes: the reviewers’ part goes from 48000 to 72000 mm³.
-  The bar says “(full circle)” when it happens.
 - Messages about creating a feature shorten names to their first 14 and
   last 6 characters even when the whole name would fit, and the cut can
   fall inside an emoji.
