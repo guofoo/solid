@@ -204,6 +204,35 @@ fn flat_faces_convex_and_concave_put_rails_at_size_and_match_hand_volume() {
     });
 }
 
+/// `ops::chamfer_as_before` is the build of a Chamfer before it kept Size (decision N-640):
+/// one rolling ball of radius Size, which sets each rail back Size / tan(a/2), so the bevel
+/// removes 1/2 (Size / tan(a/2))^2 sin(a) H; and it answers the angle it read along the edge.
+#[test]
+fn a_chamfer_as_before_sets_back_size_over_tan_half_the_angle() {
+    run(|| {
+        let size = 2.0;
+        let height = 20.0;
+        let mut k = new_kernel();
+        for angle_deg in [60.0f64, 90.0, 120.0, 135.0] {
+            let a = angle_deg.to_radians();
+            let setback = size / (a / 2.0).tan();
+            let hand_dv = 0.5 * setback * setback * a.sin() * height;
+            let mut b = wedge_body(&mut k, angle_deg, 30.0, height)?;
+            let (v0, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            let target = query::edges(&k, &mut b)?
+                .into_iter()
+                .find(|e| e.mid[0].abs() < 1e-6 && e.mid[2].abs() < 1e-6 && (e.mid[1] - 10.0).abs() < 1e-6)
+                .expect("convex edge")
+                .id;
+            let angles = ops::chamfer_as_before(&mut k, &mut b, &[target], size)?;
+            let (v1, _) = query::volume_area(&k, &mut b, 1e-9)?;
+            assert!((v0 - v1 - hand_dv).abs() < 1e-6, "{angle_deg}°: dV = {:.9}, want {hand_dv:.9}", v0 - v1);
+            assert!((angles.least - a).abs() < 1e-9 && (angles.most - a).abs() < 1e-9, "{angle_deg}°: angles {angles:?}");
+        }
+        Ok(())
+    });
+}
+
 #[test]
 fn cone_rims_put_both_rails_at_size_and_match_hand_volume() {
     run(|| {

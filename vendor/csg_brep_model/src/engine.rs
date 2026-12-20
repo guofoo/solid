@@ -148,6 +148,8 @@ enum Want {
     Entities,
     FinishEdges,
     At([f64; 3], f64),
+    /// The body chamfered as before the exact Chamfer kept Size ([`Engine::chamfer_as_before`]).
+    ChamferAsBefore { edges: EdgeSel, size: f64, chord: f64 },
 }
 
 enum Answer {
@@ -161,6 +163,19 @@ enum Answer {
     Entities(Vec<BrepEntity>, Vec<BrepEntity>),
     FinishEdges(FinishEdges),
     At(BrepAt),
+    ChamferAsBefore(ChamferBuiltAsBefore),
+}
+
+/// A body chamfered as this kernel did before the exact Chamfer kept Size
+/// ([`Engine::chamfer_as_before`], decision N-640).
+#[derive(Clone, Debug)]
+pub struct ChamferBuiltAsBefore {
+    /// Its triangles, at the chord asked for, with the kernel's normals.
+    pub mesh: Arc<TriMesh>,
+    /// Its exact volume, mm3.
+    pub volume: f64,
+    /// The angles inside the part along the bevelled edges, before the bevel.
+    pub angles: ops::ChamferAngles,
 }
 
 struct Job {
@@ -328,6 +343,18 @@ impl Engine {
     pub fn display_properties(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<DisplayProperties, Diagnostic> {
         match self.ask(steps, Want::Display, Some(cancelled))? {
             Answer::Display(properties) => Ok(properties),
+            _ => Err(gone()),
+        }
+    }
+
+    /// The body `steps` make, chamfered on `edges` by `size` as this kernel built a Chamfer
+    /// before it kept Size along each face ([`ops::chamfer_as_before`]), for a Chamfer the
+    /// exact build refuses at Size (decision N-640): its triangles at `chord`, its exact volume
+    /// and the angles along its edges. Nothing of it is kept, here or in any step: it is the
+    /// answer to this question alone, so a later ask for the Chamfer's own step never meets it.
+    pub fn chamfer_as_before(&self, steps: Vec<BrepStep>, edges: EdgeSel, size: f64, chord: f64, cancelled: Option<&dyn Fn() -> bool>) -> Result<ChamferBuiltAsBefore, Diagnostic> {
+        match self.ask(steps, Want::ChamferAsBefore { edges, size, chord }, cancelled)? {
+            Answer::ChamferAsBefore(built) => Ok(built),
             _ => Err(gone()),
         }
     }
@@ -898,7 +925,7 @@ impl Worker {
             }
             Want::Volume if kept.volume_centre.is_some() => return Ok(Answer::Volume(kept.volume_centre.unwrap().0)),
             Want::Volume if kept.checked.is_some() => return Ok(Answer::Volume(kept.checked.unwrap().volume)),
-            Want::Read(_) | Want::FinishEdges | Want::Display | Want::Bounds | Want::Centroid | Want::Volume => {}
+            Want::Read(_) | Want::FinishEdges | Want::Display | Want::Bounds | Want::Centroid | Want::Volume | Want::ChamferAsBefore { .. } => {}
             Want::Measure => {
                 if let Some(m) = kept.measure {
                     return Ok(Answer::Measure(m));
@@ -919,12 +946,28 @@ impl Worker {
         // A read of its own, like a step: what it works out reaches no other.
         *kernel = kernel.renewed(seed(&last.key));
         let copy = &mut ops::copy_body(kernel, &kept.body, 1)?;
+        if let Want::ChamferAsBefore { edges, size, chord } = want {
+            // The copy is bevelled and measured on this read's own kernel, and dropped: no
+            // step's body is changed and nothing is kept under any key.
+            let _stage = crate::cost::stage("read.chamfer_as_before");
+            let picked = select_edges(kernel, copy, edges, None, &mut Vec::new())?;
+            let angles = ops::chamfer_as_before(kernel, copy, &picked, *size)?;
+            let k = &*kernel;
+            let volume = query::volume_centre(k, copy).map(|(v, _)| v).or_else(|e| match e {
+                BrepError::Cancelled => Err(e),
+                _ => query::volume(k, copy, 1e-9),
+            })?;
+            let t = tessellate(k, copy, &TessOptions { chord: *chord, ..TessOptions::default() })
+                .map_err(|error| error.classify(DiagnosticKind::Triangles))?;
+            return Ok(Answer::ChamferAsBefore(ChamferBuiltAsBefore { mesh: Arc::new(t.mesh), volume, angles }));
+        }
         let k = &*kernel;
         let _stage = crate::cost::stage(match want {
             Want::Read(_) => "read.body", Want::FinishEdges => "read.finish_edges", Want::Display => "read.display",
             Want::Mesh(_) => "read.mesh", Want::Bounds => "read.bounds", Want::Centroid => "read.centroid",
             Want::Volume => "read.volume", Want::Measure => "read.measure", Want::Entities => "read.entities",
             Want::At(..) => "read.at",
+            Want::ChamferAsBefore { .. } => "read.chamfer_as_before",
         });
         let keep = |meshes: &mut Meshes, chord: f64, mesh: (Arc<TriMesh>, Arc<Vec<u32>>)| {
             meshes.insert((last.key, chord.to_bits()), (mesh.0, mesh.1, *clock));
@@ -1082,6 +1125,8 @@ impl Worker {
                 let edges = kept.entities.as_ref().map(|e| &e.0[..]).unwrap_or_default();
                 Answer::At(at(meshes, &last.key, edges, *p, *reach))
             }
+            // Answered above, before the read's kernel was lent out.
+            Want::ChamferAsBefore { .. } => return Err(BrepError::Input("a chamfer read was not answered".into())),
         };
         Ok(answer)
     }

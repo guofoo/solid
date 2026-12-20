@@ -748,6 +748,53 @@ pub fn chamfer_measured(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f6
     verify_chamfer_rails(k, &mut b.clone(), &snap, size)
 }
 
+/// The angles inside the part along the edges of a Chamfer built by [`chamfer_as_before`],
+/// radians: the least and the most of the samples [`crate::tess::inspect_chamfer_edge`]
+/// takes on each edge (its two ends among them), as [`chamfer_prepare`] reads them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ChamferAngles {
+    pub least: f64,
+    pub most: f64,
+}
+
+/// Bevels these edges as this kernel did before the exact Chamfer kept Size along each face
+/// (decision N-640): one rolling ball of radius `size` for every edge, which sets each rail
+/// back `size / tan(a / 2)` from the edge, `a` the angle inside the part, so the bevel is at
+/// Size only where the faces meet at a right angle. Nothing is refused for an angle that
+/// varies along an edge and nothing is measured on the built body: this is the build
+/// [`chamfer_measured`] stands in front of, asked for by name where it refuses. Returns the
+/// angles along the edges, sampled before the bevel, so that a caller can say how far the
+/// bevel stands from Size; an edge without two faces to measure gives none, and when no edge
+/// gives one the Chamfer is not built (the caller cannot say how far from Size it is).
+pub fn chamfer_as_before(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<ChamferAngles, BrepError> {
+    if size <= 0.0 {
+        return Err(input("a chamfer needs a positive size"));
+    }
+    if edges.is_empty() {
+        return Err(input("no edges selected"));
+    }
+    // On a private clone, as `chamfer_measured` does: the inspection's lazy trim curves never
+    // reach the body that is bevelled (decisions N-522, N-529).
+    let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
+    {
+        let mut pre = b.clone();
+        for &e in edges {
+            crate::tess::inspect_chamfer_edge(k, &mut pre, e, |angle, _| {
+                least = least.min(angle);
+                most = most.max(angle);
+                Ok(())
+            })?;
+        }
+    }
+    if !(least.is_finite() && most.is_finite()) {
+        return Err(BrepError::Kernel(CHAMFER_UNTARGETED_REFUSAL.into()));
+    }
+    // `main`'s `chamfer`: the same radius on every edge, the bevel's generator, no rails measured.
+    blend(k, b, edges, &vec![size; edges.len()], size, FilletSurfaceGeneratorType::Linear, true)?;
+    check_solid(b, "chamfer")?;
+    Ok(ChamferAngles { least, most })
+}
+
 /// Evaluate measured rail stats against `size` and `CHAMFER_RAIL_TOL` (decisions N-477 (a),
 /// N-511 (d3)). Refuses only on positive measured evidence (a measured rail off Size or a
 /// midpoint gap exceeding tolerance). Returns the count of targets not fully measured.
