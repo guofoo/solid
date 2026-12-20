@@ -205,6 +205,18 @@ impl Visit {
     fn send(&mut self, event: Event) {
         send(&mut self.app, &mut self.cx, event);
         self.flush();
+        self.frame();
+    }
+
+    /// The frame the window asks for when a field waits for it to take the keys (N-633): the
+    /// field drawn, then what the window does after a frame (`App::field_keys_frame`: the field
+    /// takes the keys and the keys held for it are given back).
+    fn frame(&mut self) {
+        if self.app.field_keys_waiting() {
+            self.draw();
+            self.app.field_keys_frame(&mut self.cx);
+            self.flush();
+        }
     }
 
     fn flush(&mut self) {
@@ -259,6 +271,7 @@ impl Visit {
         let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while self.app.input_is_held() {
             assert!(std::time::Instant::now() < until, "waiting for held input to clear");
+            self.frame();
             self.send(Event::Signal);
             std::thread::yield_now();
         }
