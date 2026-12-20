@@ -1,0 +1,74 @@
+LAWF	01-mirror-keep-Extrude	open	byte_eq=true	hash=f6829b066173f502	ver="version": 16,	notes=[]	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	01-mirror-keep-Extrude	untick	ok=true	hash=4f31ecdbf08dddc5	ver="version": 16,	marks=0	vol=101002.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true
+LAWF	01-mirror-keep-Extrude	offset1	ok=true	hash=a41c031534ba4439	ver="version": 16,	marks=0	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	01-mirror-keep-Extrude	suppress-resume	ok=true	hash=f6829b066173f502	ver="version": 16,	marks=0	vol=102002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	01-mirror-keep-Cut	open	byte_eq=true	hash=b6f27f95bd7692c8	ver="version": 16,	notes=[]	vol=101998.000000 dv=-2.000000 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	01-mirror-keep-Cut	untick	ok=true	hash=5569ef3a56c79225	ver="version": 16,	marks=0	NO-MATERIAL vol=101000.000000 exact=true
+LAWF	01-mirror-keep-Cut	offset1	ok=true	hash=f5f8a05e763de079	ver="version": 16,	marks=0	vol=101998.000000 dv=-2.000000 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	01-mirror-keep-Cut	suppress-resume	ok=true	hash=b6f27f95bd7692c8	ver="version": 16,	marks=0	vol=101998.000000 dv=-2.000000 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	01-mirror-keep-Hole	open	byte_eq=true	hash=6e929d017980f573	ver="version": 16,	notes=[]	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	01-mirror-keep-Hole	untick	ok=true	hash=a850dc4d4a1a98fa	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=101000.000000 exact=true [7: The hole entry is outside its named face.]
+LAWF	01-mirror-keep-Hole	offset1	ok=true	hash=9084c3524efb7df4	ver="version": 16,	marks=0	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	01-mirror-keep-Hole	suppress-resume	ok=true	hash=6e929d017980f573	ver="version": 16,	marks=0	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	01-mirror-keep-Plane	open	byte_eq=true	hash=8ddff816a5d542a7	ver="version": 19,	notes=[]	vol=2.000000 dv=2.000000 at=(20.0000,-15.0000,24.0000) exact=true
+LAWF	01-mirror-keep-Plane	untick	ok=true	hash=42650a4b99b30722	ver="version": 19,	marks=0	vol=2.000000 dv=2.000000 at=(-20.0000,15.0000,24.0000) exact=true
+LAWF	01-mirror-keep-Plane	offset1	ok=true	hash=b2058c15cc248bd0	ver="version": 19,	marks=0	vol=2.000000 dv=2.000000 at=(20.0000,-15.0000,24.0000) exact=true
+LAWF	01-mirror-keep-Plane	suppress-resume	ok=true	hash=8ddff816a5d542a7	ver="version": 19,	marks=0	vol=2.000000 dv=2.000000 at=(20.0000,-15.0000,24.0000) exact=true
+LAWF	02-mirror-nokeep-Extrude	open	byte_eq=true	hash=cc0dd02d70c90822	ver="version": 16,	notes=[]	vol=101002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	02-mirror-nokeep-Extrude	tick	ok=true	hash=783c145c2795a81f	ver="version": 16,	marks=0	vol=102002.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true
+LAWF	02-mirror-nokeep-Extrude	offset1	ok=true	hash=9507971c62e15701	ver="version": 16,	marks=0	vol=101002.000000 dv=2.000000 at=(22.0000,-15.0000,21.0000) exact=true
+LAWF	02-mirror-nokeep-Hole	open	byte_eq=true	hash=1c08d3cc944bf11d	ver="version": 16,	notes=[]	vol=100993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	02-mirror-nokeep-Hole	tick	ok=true	hash=05682c42ba1e145a	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=102000.000000 exact=true [7: The hole entry is outside its named face.]
+LAWF	02-mirror-nokeep-Hole	offset1	ok=true	hash=81991e73579bbb86	ver="version": 16,	marks=0	vol=100993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+LAWF	03-linpat-Extrude	open	byte_eq=true	hash=513bce1781168a28	ver="version": 16,	notes=[]	vol=103002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	03-linpat-Extrude	pitch21	ok=true	hash=0311de655c3ec487	ver="version": 16,	marks=0	vol=103002.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	03-linpat-Extrude	count2	ok=true	hash=49b4e51f4aca4cdf	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=102000.000000 exact=true [7: Sketch 3: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. Pick a flat face. | 8: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. Pick a flat face. | 9: Union 2: its tool Extrude 3 failed]
+LAWF	03-linpat-Hole	open	byte_eq=true	hash=8855cf61664e31cf	ver="version": 16,	notes=[]	vol=102993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	03-linpat-Hole	pitch21	ok=true	hash=f429293b16df08e8	ver="version": 16,	marks=0	vol=102993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	03-linpat-Hole	count2	ok=true	hash=71870b48f33d4f78	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=102000.000000 exact=true [7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.]
+LAWF	03-linpat-Plane	open	byte_eq=true	hash=2d97c7c4970217d1	ver="version": 19,	notes=[]	vol=2.000000 dv=2.000000 at=(20.0000,-15.0000,24.0000) exact=true
+LAWF	03-linpat-Plane	pitch21	ok=true	hash=208b8c06e359b70e	ver="version": 19,	marks=0	vol=2.000000 dv=2.000000 at=(20.0000,-15.0000,24.0000) exact=true
+LAWF	03-linpat-Plane	count2	ok=true	hash=214f1ffacb9efff6	ver="version": 19,	marks=0	FAILED [8: Plane 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. Pick a flat face. | 9: Extrude 3 waits for Sketch 3, which failed: Plane 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. Pick a flat face.]
+LAWF	04-nested-Extrude	open	byte_eq=true	hash=5e84e9a97b13687f	ver="version": 16,	notes=[]	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+LAWF	04-nested-Extrude	inner-pitch13	ok=true	hash=003955b2d889c811	ver="version": 16,	marks=0	vol=104002.000000 dv=2.000000 at=(25.0000,-15.0000,21.0000) exact=true
+LAWF	04-nested-Extrude	outer-untick	ok=true	hash=0dfb0504f9bb3c50	ver="version": 16,	marks=0	vol=102002.000000 dv=2.000000 at=(-5.0000,15.0000,21.0000) exact=true
+LAWF	04-nested-Hole	open	byte_eq=true	hash=8e57d6c35ada82b6	ver="version": 16,	notes=[]	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+LAWF	04-nested-Hole	inner-pitch13	ok=true	hash=317e4c091a24fbf8	ver="version": 16,	marks=0	vol=103993.716815 dv=-6.283185 at=(25.0000,-15.0000,19.0000) exact=true
+LAWF	04-nested-Hole	outer-untick	ok=true	hash=7ad232841614b2c1	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=102000.000000 exact=true [8: The hole entry is outside its named face.]
+LAWF	04-nested-Plane	open	byte_eq=true	hash=94b31760102013b0	ver="version": 19,	notes=[]	vol=2.000000 dv=2.000000 at=(25.0000,-15.0000,24.0000) exact=true
+LAWF	04-nested-Plane	inner-pitch13	ok=true	hash=09f9c07c7e9d5afe	ver="version": 19,	marks=0	vol=2.000000 dv=2.000000 at=(25.0000,-15.0000,24.0000) exact=true
+LAWF	04-nested-Plane	outer-untick	ok=true	hash=3f7c60c8d3cddcb9	ver="version": 19,	marks=0	vol=2.000000 dv=2.000000 at=(-5.0000,15.0000,24.0000) exact=true
+LAWF	05-mm-Extrude	open	byte_eq=true	hash=41c174ef74d0ab16	ver="version": 16,	notes=[]	vol=104002.000000 dv=2.000000 at=(20.0000,15.0000,21.0000) exact=true
+LAWF	05-mm-Extrude	m1-untick	ok=true	hash=fb7cd2250ad9f779	ver="version": 16,	marks=0	vol=102002.000000 dv=2.000000 at=(-20.0000,-15.0000,21.0000) exact=true
+LAWF	05-mm-Extrude	m2-offset1	ok=true	hash=f833a96258aa5d99	ver="version": 16,	marks=0	vol=104002.000000 dv=2.000000 at=(20.0000,15.0000,21.0000) exact=true
+LAWF	05-mm-Cut	open	byte_eq=true	hash=d69869ed78ceec84	ver="version": 16,	notes=[]	vol=103998.000000 dv=-2.000000 at=(20.0000,15.0000,19.0000) exact=true
+LAWF	05-mm-Cut	m1-untick	ok=true	hash=94110ea90feb3855	ver="version": 16,	marks=0	NO-MATERIAL vol=102000.000000 exact=true
+LAWF	05-mm-Cut	m2-offset1	ok=true	hash=25f6cf2bae432375	ver="version": 16,	marks=0	vol=103998.000000 dv=-2.000000 at=(20.0000,15.0000,19.0000) exact=true
+LAWF	06-drill-Extrude	open	byte_eq=true	hash=c28c599ef3ef0c99	ver="version": 33,	notes=[]	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+LAWF	06-drill-Extrude	m-untick	ok=true	hash=56fdf383f6daa926	ver="version": 33,	marks=0	vol=198745.362939 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+LAWF	06-drill-Extrude	p-pitch26	ok=true	hash=1b4b1a32943cf1c0	ver="version": 33,	marks=0	vol=197488.725877 dv=2.000000 at=(20.0000,10.0000,13.0000) exact=true
+LAWF	06-drill-Cut	open	byte_eq=true	hash=6059d6233a9276c0	ver="version": 33,	notes=[]	vol=197484.725877 dv=-2.000000 at=(20.0000,10.0000,11.0000) exact=true
+LAWF	06-drill-Cut	m-untick	ok=true	hash=624947116d9f04b5	ver="version": 33,	marks=0	vol=198741.362939 dv=-2.000000 at=(20.0000,10.0000,11.0000) exact=true
+LAWF	06-drill-Cut	p-pitch26	ok=true	hash=a3fc4807a12e9dfb	ver="version": 33,	marks=0	vol=197484.725877 dv=-2.000000 at=(20.0000,10.0000,11.0000) exact=true
+LAWF	07-whole-mirror-Extrude	open	byte_eq=true	hash=d090499b4f52875f	ver="version": 16,	notes=[]	vol=202002.000000 dv=2.000000 at=(140.0000,-15.0000,21.0000) exact=true
+LAWF	07-whole-mirror-Extrude	untick	ok=true	hash=afc570eb5f7ac02a	ver="version": 16,	marks=0	vol=101002.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true
+LAWF	07-whole-mirror-Extrude	offset61	ok=true	hash=cbf4b85556d17314	ver="version": 16,	marks=0	vol=202002.000000 dv=2.000000 at=(140.0000,-15.0000,21.0000) exact=true
+LAWF	07-whole-mirror-Hole	open	byte_eq=true	hash=0596823241a66eaa	ver="version": 16,	notes=[]	vol=201993.716815 dv=-6.283185 at=(140.0000,-15.0000,19.0000) exact=true
+LAWF	07-whole-mirror-Hole	untick	ok=true	hash=73f65fad0baf5ef1	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=101000.000000 exact=true [7: The hole entry is outside its named face.]
+LAWF	07-whole-mirror-Hole	offset61	ok=true	hash=706990056698ea15	ver="version": 16,	marks=0	vol=201993.716815 dv=-6.283185 at=(140.0000,-15.0000,19.0000) exact=true
+LAWF	08-grid-Extrude	open	byte_eq=true	hash=a88ca7848eb6aaa7	ver="version": 34,	notes=[]	vol=106002.000000 dv=2.000000 at=(20.0000,10.0000,21.0000) exact=true
+LAWF	08-grid-Extrude	pitch-x21	ok=true	hash=1e71aafef381446c	ver="version": 34,	marks=0	vol=106002.000000 dv=2.000000 at=(20.0000,10.0000,21.0000) exact=true
+LAWF	08-grid-Hole	open	byte_eq=true	hash=a45a3508272631d0	ver="version": 34,	notes=[]	vol=105993.716815 dv=-6.283185 at=(20.0000,10.0000,19.0000) exact=true
+LAWF	08-grid-Hole	pitch-x21	ok=true	hash=53e1b36edcf201ff	ver="version": 34,	marks=0	vol=105993.716815 dv=-6.283185 at=(20.0000,10.0000,19.0000) exact=true
+LAWF	09-chamfer-Extrude	open	byte_eq=true	hash=bdc308907bcde6c2	ver="version": 16,	notes=[]	vol=101997.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	09-chamfer-Extrude	untick	ok=true	hash=12a7e2f56856f48f	ver="version": 16,	marks=0	vol=100997.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true
+LAWF	09-chamfer-Extrude	offset1	ok=true	hash=80afc0bdc49cc5a5	ver="version": 16,	marks=0	vol=101997.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	10-fillet-Hole	open	byte_eq=true	hash=c8a9d552853d572e	ver="version": 16,	notes=[]	vol=101991.570796 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	10-fillet-Hole	untick	ok=true	hash=ece25f9a70bd442b	ver="version": 16,	marks=0	BUILT-WITH-FAULTS vol=100997.853982 exact=true [8: The hole entry is outside its named face.]
+LAWF	10-fillet-Hole	offset1	ok=true	hash=476fb2a02b6a55ef	ver="version": 16,	marks=0	vol=101991.570796 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+LAWF	11-shell-Extrude	open	byte_eq=true	hash=54705f582e43cfc8	ver="version": 16,	notes=[]	vol=27554.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	11-shell-Extrude	untick	ok=true	hash=3fe32b3261784597	ver="version": 16,	marks=0	vol=26914.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true
+LAWF	11-shell-Extrude	offset1	ok=true	hash=1565c76b2692aa3d	ver="version": 16,	marks=0	vol=27554.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	12-extrudeuntil-Extrude	open	byte_eq=true	hash=8670ad941bd29dfb	ver="version": 22,	notes=[]	vol=101842.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true
+LAWF	12-extrudeuntil-Extrude	untick	ok=true	hash=dd571efa085218dc	ver="version": 22,	marks=0	vol=100842.000000 dv=2.000000 at=(-20.0000,15.0000,21.0000) exact=true
+LAWF	12-extrudeuntil-Extrude	offset1	ok=true	hash=6cf2fbfa9becdd80	ver="version": 22,	marks=0	vol=101842.000000 dv=2.000000 at=(20.0000,-15.0000,21.0000) exact=true

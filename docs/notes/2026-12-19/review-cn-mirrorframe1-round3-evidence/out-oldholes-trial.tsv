@@ -1,0 +1,12 @@
+OLDHOLE	trial	Mirror-offset	conv_marks=0	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+OLDHOLE_REPICK	trial	Mirror-offset	marks=["[6]"]	vol=101993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+OLDHOLE	trial	Mirror-anchor	conv_marks=0	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+OLDHOLE_REPICK	trial	Mirror-anchor	marks=["[6]"]	vol=101993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+OLDHOLE	trial	Mirror-centred	conv_marks=0	vol=101993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+OLDHOLE_REPICK	trial	Mirror-centred	marks=["[6]"]	vol=101993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+OLDHOLE	trial	Pattern-offset	conv_marks=0	vol=102993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+OLDHOLE_REPICK	trial	Pattern-offset	marks=["[6]"]	vol=102993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+OLDHOLE	trial	Pattern-anchor	conv_marks=0	vol=102993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+OLDHOLE_REPICK	trial	Pattern-anchor	marks=["[6]"]	vol=102993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
+OLDHOLE	trial	Pattern-centred	conv_marks=0	vol=102993.716815 dv=-6.283185 at=(20.0000,-15.0000,19.0000) exact=true
+OLDHOLE_REPICK	trial	Pattern-centred	marks=["[6]"]	vol=102993.716815 dv=-6.283185 at=(22.0000,-15.0000,19.0000) exact=true
