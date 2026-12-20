@@ -162,6 +162,10 @@ pub(crate) struct PanelText {
     /// another text (a form that closes and opens again, `publish_panel_text`) or another
     /// binding: the door holds the visit only while the field still reads the refused text.
     refused: std::cell::RefCell<HashMap<LiveId, String>>,
+    /// The field whose visit the door opened last, of the texts or of `UNHELD`. A refusal keeps
+    /// the visit of this field alone: the form's other fields ended theirs when the focus left
+    /// them, and the refusal does not give it back (law U (a), round 5).
+    last: std::cell::Cell<Option<LiveId>>,
 }
 
 /// What a form's exit did with the text of its fields (law U (b), (e)). Every exit of a form
@@ -367,6 +371,7 @@ impl App {
             if !cx.has_key_focus(input.area()) { continue; }
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
+                text.last.set(Some(key));
                 if !value.edited.get() { break_history(cx, &input); }
             }
             return;
@@ -380,6 +385,7 @@ impl App {
             if !cx.has_key_focus(input.area()) { continue; }
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
+                text.last.set(Some(key));
                 // Law U (e): a draft its form refused, still in the field, is the same visit.
                 let refused = text.refused.borrow().get(&key).is_some_and(|draft| *draft == input.text());
                 if !refused {
@@ -463,17 +469,20 @@ impl App {
         }
     }
 
-    /// A form's exit answers for the text of its fields (law U (b), (e)). A refusal keeps each
-    /// field's visit: a field of the texts holds its draft as edited; another is remembered
-    /// with the text it refused, for the door. A take, an exit that found nothing to change, or
-    /// the form closing ends the visit: the field's history is emptied and nothing typed before can come back.
+    /// A form's exit answers for the text of its fields (law U (b), (e)). A refusal keeps the
+    /// visit of the field it ended (the last one the door opened): a field of the texts holds
+    /// its draft as edited; another is remembered with the text it refused, for the door. A
+    /// take, an exit that found nothing to change, or the form closing ends the visit: the
+    /// field's history is emptied and nothing typed before can come back.
     pub(crate) fn answer_fields(&self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
         let text = &self.s.panel_text;
         for &key in keys {
             let input = self.ui.text_input(cx, &[key]);
             match answer {
                 Answer::Refused => {
-                    if !text.texts.contains_key(&key) { text.refused.borrow_mut().insert(key, input.text()); }
+                    if !text.texts.contains_key(&key) && text.last.get() == Some(key) {
+                        text.refused.borrow_mut().insert(key, input.text());
+                    }
                 }
                 Answer::Took | Answer::Closed => {
                     // A field of the texts is ended by its own commit (`end_panel_input`).

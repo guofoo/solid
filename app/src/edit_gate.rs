@@ -211,7 +211,11 @@ impl App {
         // The gate refuses the text of the field the input would have taken: a refused draft
         // keeps its visit (law U (e)).
         use crate::panel_text::{Answer, COPY_FIELDS, SIZE_FIELD};
+        // Picks are a Row's or a Ring's when its form gathers them (Apply Row command first).
+        let pattern = self.s.editor.as_ref().is_some_and(|e|
+            matches!(e.pending_copy, Some(crate::sketch_copies::CopyTool::Row | crate::sketch_copies::CopyTool::Ring)));
         let fields = match input {
+            Input::Picks if pattern => COPY_FIELDS,
             Input::TypedSize | Input::Picks => SIZE_FIELD,
             Input::Command(SketchCommand::ApplyPattern(_)) => COPY_FIELDS,
             _ => &[],

@@ -345,9 +345,12 @@ impl App {
     pub(crate) fn cancel_sketch_picks(&mut self, cx: &mut Cx) -> bool {
         let Some(e) = self.s.editor.as_mut() else { return false; };
         if e.pick_session.take().is_none() { return false; }
+        let pattern = matches!(e.pending_copy, Some(CopyTool::Row | CopyTool::Ring));
         e.pending_copy = None;
         e.picked.clear();
         e.source_picks.clear();
+        // A Row or a Ring gathering its picks closes its form: a draft it refused goes with it.
+        if pattern { self.answer_fields(cx, crate::panel_text::COPY_FIELDS, Answer::Closed); }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, "Sketch command cancelled");
