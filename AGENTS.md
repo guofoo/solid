@@ -32,10 +32,16 @@ Set by the owner on 2026-11-30.
   load at 35): a worker is started only while both are under the number of cores (18).
   The fifteen-minute average is asked because workers' whole runs come at the end of
   their rounds and coincide (decision N-580: five starts in fifty minutes, each on a
-  five-minute reading under 18, and nine workers' last runs put the load at 29). Above
+  five-minute reading under 18, and nine workers' last runs put the load at 29). A
+  worker reaches its first build or test run ten to twenty minutes after its start and
+  is then about six on the load: at a reading, six is added to both averages for every
+  worker started and not yet seen in a run (decision N-586: three starts in fifteen
+  minutes, five minutes apart and each on a reading under 18, and the load was 33 twelve
+  minutes after the last). Above
   one and a half times the cores (27) on the five-minute average
   nothing is started, and a worker that has only just begun and is furthest from a merge
-  is paused, to go on later in its own session. A devhub node's load is its queue: a
+  is paused, to go on later in its own session; its branch's head is read first, since
+  a worker that has committed is in its last runs and is not the one to pause. A devhub node's load is its queue: a
   whole run is queued for a batch or a change under `vendor/`, not for every branch.
   That replaces the counts of N-438 (owner, 2026-12-18) and N-096 (owner, 2026-12-03)
   and N-404's "every worker is a Codex agent". A whole run the architect starts (a trial merge's tests and demos, a release
