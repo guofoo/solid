@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-timeoutmask1/t4/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.05s
+     Running unittests src/lib.rs (target/release/build/solid-engine/a491b89d8b708404/out/solid_engine-a491b89d8b708404)
+
+running 1 test
+test mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled ... FAILED
+
+failures:
+
+---- mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled stdout ----
+
+thread 'mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled' (316861056) panicked at crates/engine/src/mesh_engine.rs:1919:17:
+assertion `left == right` failed: repeated_straight_hole (first): expected Refused(TimedOut), got BuildError { message: "Build cancelled.", hole_failure: None, feature: None, kind: Cancelled, beside: None, lost: None }
+  left: Cancelled
+ right: Refused(TimedOut)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mesh_engine::tests::named_repeated_holes_budget_expiring_before_final_attempt_report_timeout_not_cancelled
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
