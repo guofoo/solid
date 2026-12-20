@@ -228,3 +228,86 @@ fn copy_pick_fails_and_chained_repeats_keep_surviving_inner_instance() {
     let unqual = alone.face_name(alone.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize).unwrap().clone();
     assert!(only_pat.named_face_index(&unqual).is_err());
 }
+
+/// Decision N-472 R(c) & R(d) (T3 superseded): `marked_repeats` from `face_origins` recognizes
+/// an untagged `Repeat::solid_for(hole, Some(99))` from its faces' `(99, 0/1)` marks, strips
+/// an idle outer repeat whose tag is still in the recipe without marking any face (Finding 1),
+/// and refuses `instance 0` on `Mirror { keep: false }` (where only `instance 1` marks the body).
+#[test]
+fn marked_repeats_supersedes_t3_fixes_idle_outer_tag_and_blocks_keep_false() {
+    let mut engine = MeshEngine::new();
+    // 1. Raw Repeat::solid_for(tagged_hole, Some(99)) without outer .tagged(NodeTag::new(99, ...))
+    let plate = Solid::Box { size: [100., 100., 20.] }.tagged(NodeTag::new(1, "Box 1"));
+    let hole = Solid::Hole {
+        solid: Box::new(plate),
+        shape: HoleShape::Straight,
+        diameter: 10.,
+        depth: Some(8.),
+        at: FacePick { point: [-20., -15., 10.], normal: [0., 0., 1.] },
+    }
+    .tagged(NodeTag::new(2, "Hole 1"));
+    let rep = solid_engine::Repeat {
+        operation: solid_engine::RepeatOperation::Pattern {
+            step: PatternStep::Linear([30., 0., 0.]),
+            count: 2,
+        },
+        position: [0.; 3],
+        rotation: [0.; 3],
+        whole_body: false,
+        seed: Some(2),
+    }
+    .solid_for(hole, Some(99))
+    .unwrap();
+    let m = engine.build_within(&rep, CPU).unwrap();
+    let floor_i = m.face_at([-20., -15., 2.], [0., 0., 1.]).unwrap() as usize;
+    let mut saved = m.face_name(floor_i).unwrap().clone();
+    saved.faces[0].parents.push(solid_engine::SurfaceName {
+        item: 77,
+        role: "instance 0".into(),
+        curve: None,
+        parents: vec![],
+    });
+    saved.faces[0].parents.sort();
+    // Repeat 99 marks the body (even with no NodeTag 99), repeat 77 does not: resolves cleanly.
+    assert_eq!(m.named_face_index(&saved).unwrap(), floor_i);
+
+    // 2. Idle outer tag in the recipe that marks ZERO faces (Review BZ Finding 1):
+    let idle_outer = box_body().tagged(NodeTag::new(7, "Mirror 1"));
+    let m_idle = engine.build_within(&idle_outer, CPU).unwrap();
+    let mut from_chain = m_idle
+        .face_name(m_idle.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize)
+        .unwrap()
+        .clone();
+    for id in [6, 7] {
+        from_chain.faces[0].parents.push(solid_engine::SurfaceName {
+            item: id,
+            role: "instance 0".into(),
+            curve: None,
+            parents: vec![],
+        });
+    }
+    from_chain.faces[0].parents.sort();
+    assert!(m_idle.named_face_index(&from_chain).is_ok());
+
+    // 3. Mirror { keep: false }: body carries only (8, 1), so 8 marks the body and (8, 0) fails.
+    let mir_no_keep = Solid::Mirror {
+        solid: Box::new(box_body()),
+        plane: Plane3::Xy,
+        offset: 25.,
+        keep: false,
+    }
+    .tagged(NodeTag::new(8, "Mirror 1"));
+    let m_nk = engine.build_within(&mir_no_keep, CPU).unwrap();
+    let mut orig_on_nk = m_idle
+        .face_name(m_idle.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize)
+        .unwrap()
+        .clone();
+    orig_on_nk.faces[0].parents.push(solid_engine::SurfaceName {
+        item: 8,
+        role: "instance 0".into(),
+        curve: None,
+        parents: vec![],
+    });
+    orig_on_nk.faces[0].parents.sort();
+    assert!(m_nk.named_face_index(&orig_on_nk).is_err());
+}

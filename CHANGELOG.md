@@ -685,11 +685,51 @@ the pattern or mirror directly, and still asks when a later row depends on a cop
 only what is on copies. A part saved broken by an earlier build after removing a repeat
 alone builds again when opened, and Undo and Redo restore both states cleanly.
 
+**Inserting or toggling a pattern or mirror keeps existing features on the original** (`repeatin1`, `repeattoggle1`, decisions N-464, N-466, N-472, N-500, N-502, N-504, N-525)
+
+Adding a Linear Pattern, a Circular Pattern or a Mirror (with Keep original on or off) in
+front of features already built on a boss, pocket, hole, rib or body records in the same
+Undo step that each existing pick on the repeated geometry belongs to the original. A
+Fillet, Chamfer, Hole, sketch on a face or projected edge, Shell, Extrude Up to Face, or
+reference Plane stays on the original face or edge and builds to the right volume —
+including on one piece of a split edge or face, and when every instance of the pattern or
+mirror merges into one face or one overlapping blind-hole floor. Undo puts every feature
+and pick back to where it was before the insert, Redo brings the repeat back, and removing
+the pattern or mirror alone leaves the earlier features standing on the original.
+
+Toggling Whole body on a pattern or mirror that is already in the tree now updates later
+picks for the newly repeated or unrepeated geometry in one Undo step without touching any
+pick on a copy: features on the rest of the body and along edges between the feature and
+the body keep standing across Whole body on-to-off and off-to-on, including when the
+repeated feature, an inner repeat in its chain, or the repeat itself is suppressed or
+rolled back when the change is made (Suppress and Resume add no mark and strip none).
+Unticking Keep original on a Mirror keeps the original marks in place, so features on the
+original fail while the original is absent and build again when Keep original is ticked
+back on. A Mirror added with Keep original off likewise marks earlier features as
+belonging to the original, so they fail while the original is absent and build again if
+Keep original is ticked on later.
+
+In a chain of two repeats (such as a Mirror of a Pattern or a Pattern of a Mirror),
+switching off the inner repeat no longer breaks a feature built on the original either:
+Solid checks whether the built body actually carries marks from each repeat before keeping
+its instance tag.
+
 **Still open** (features on the original)
 
-- Inserting a pattern or a mirror before a feature already made on its original still breaks
-  that later feature (`wrap_body` puts the repeat in front of the feature's unqualified
-  pick, which is not matched while the repeat is present).
+- A file already saved with rows broken by an earlier build's pattern or mirror insert —
+  including a Mirror inserted with Keep original off by an earlier build — keeps its
+  unmarked picks and failed rows when opened or when Keep original is ticked on later: Solid
+  does not guess whether an unmarked pick in an older file was made on the original or on a
+  copy.
+- On a Mirror, switching Keep original on or off can move a sketch or Hole made on the
+  mirrored copy because the mirrored body's local frame flips between the reflected copy and
+  the original (queued).
+- Toggling Whole body on an inner repeat while an outer feature-mode repeat depends on it
+  causes the outer repeat to fail because a whole-body repeat cannot be repeated as a
+  feature (queued).
+- Where a pattern merges only a subset of its copies into one face (for example 2 of 4 in a
+  grid) or parallel blind holes overlap without merging into one loop, a pick placed on that
+  face before the pattern is still refused rather than landing on a copy.
 - A pick on a copy of a pattern or mirror is still gone when that repeat is removed or
   switched off, with its saved-pick notice.
 

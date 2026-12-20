@@ -42,23 +42,36 @@ use crate::names::NodeTag;
 use crate::{PickName, SurfaceName};
 use std::collections::HashSet;
 
-/// What the recipe of a body still makes: each tagged item, and each sketch curve an item is
-/// made from. A face's feature still makes it when its item is in the recipe (not deleted, not
-/// switched off) and, for a face named by a sketch curve, that curve is still in the item's
-/// profile (not deleted or replaced). Read from the recipe's tags as the exact build lowers it:
-/// no document type, no build of its own.
+/// What the recipe of a body still makes: each tagged item, each sketch curve an item is
+/// made from, the repeats that actually mark any face of this body (`marked_repeats`, N-472 R(c)),
+/// and the `(base_surface, repeat_id)` pairs where every instance of `repeat_id` merged into one
+/// face (`merged_originals`, N-472 R(b)).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Makers(HashSet<(u64, Option<u32>)>, std::collections::BTreeMap<u64, Vec<Vec<u32>>>);
+pub struct Makers {
+    made: HashSet<(u64, Option<u32>)>,
+    shapes: std::collections::BTreeMap<u64, Vec<Vec<u32>>>,
+    marked_repeats: HashSet<u64>,
+    merged_originals: HashSet<(SurfaceName, u64)>,
+}
 
 impl Makers {
-    pub(crate) fn from_tags(tags: &[NodeTag]) -> Self {
+    pub(crate) fn from_build(
+        tags: &[NodeTag],
+        face_origins: &std::collections::HashMap<u32, Vec<PickName>>,
+        merged_originals: HashSet<(SurfaceName, u64)>,
+    ) -> Self {
+        fn collect_marked(face: &SurfaceName, out: &mut HashSet<u64>) {
+            if face.role.starts_with("instance ") {
+                out.insert(face.item);
+            }
+            for parent in &face.parents {
+                collect_marked(parent, out);
+            }
+        }
         let mut made = HashSet::new();
         let mut shapes: std::collections::BTreeMap<u64, Vec<Vec<u32>>> = Default::default();
         for tag in tags {
             made.insert((tag.item, None));
-            for &(repeat, _) in tag.hole_instances.iter().flatten() {
-                made.insert((repeat, None));
-            }
             for (curve, _) in tag.curves.iter().chain(tag.loops.iter().flatten()) {
                 made.insert((tag.item, Some(*curve)));
             }
@@ -68,7 +81,15 @@ impl Makers {
             if tag.loops.is_empty() && !tag.curves.is_empty() { mine.push(tag.curves.iter().map(|c| c.0).collect()); }
             for l in &tag.loops { mine.push(l.iter().map(|c| c.0).collect()); }
         }
-        Self(made, shapes)
+        let mut marked_repeats = HashSet::new();
+        for names in face_origins.values() {
+            for pick in names {
+                for face in &pick.faces {
+                    collect_marked(face, &mut marked_repeats);
+                }
+            }
+        }
+        Self { made, shapes, marked_repeats, merged_originals }
     }
 
     /// The same reading from a document's rows without a build (Delete's bar): each row that
@@ -81,7 +102,7 @@ impl Makers {
             for c in loops.iter().flatten() { made.insert((item, Some(*c))); }
             shapes.entry(item).or_default().extend(loops);
         }
-        Self(made, shapes)
+        Self { made, shapes, marked_repeats: HashSet::new(), merged_originals: HashSet::new() }
     }
 
     /// Whether `g` is a face where the edge's own face `f` stops (N-151): a face of the same
@@ -94,7 +115,7 @@ impl Makers {
         if f.item != g.item || f == g || !self.makes(g) { return false; }
         let cap = |s: &SurfaceName| s.curve.is_none() && matches!(s.role.as_str(), "top" | "bottom" | "start" | "end" | "start cap" | "end cap" | "section cap");
         match (f.curve, g.curve) {
-            (Some(a), Some(b)) => self.1.get(&f.item).is_some_and(|loops| loops.iter().any(|l| {
+            (Some(a), Some(b)) => self.shapes.get(&f.item).is_some_and(|loops| loops.iter().any(|l| {
                 let n = l.len();
                 n > 1 && (0..n).any(|k| {
                     let (x, y) = (l[k], l[(k + 1) % n]);
@@ -109,7 +130,7 @@ impl Makers {
                     ("top", "bottom") | ("bottom", "top") | ("front", "back") | ("back", "front")
                     | ("left", "right") | ("right", "left") | ("top", "floor") | ("floor", "top"));
                 primitive(&f.role) && primitive(&g.role) && !opposite
-                    && self.1.get(&f.item).is_none_or(|loops| loops.is_empty())
+                    && self.shapes.get(&f.item).is_none_or(|loops| loops.is_empty())
             }
         }
     }
@@ -129,14 +150,19 @@ impl Makers {
             && at_end.is_none_or(|stands| stands(g)))
     }
 
-    /// Whether item `id` is present in this body's recipe (not deleted, suppressed, or omitted).
-    pub(crate) fn has_item(&self, id: u64) -> bool {
-        self.0.contains(&(id, None))
+    /// Whether any face of this body carries an `instance` mark (any slot) of repeat `id` (N-472 R(c)).
+    pub(crate) fn marks_repeat(&self, id: u64) -> bool {
+        self.marked_repeats.contains(&id)
+    }
+
+    /// Whether every instance of `repeat` merged into `base` so its mark was stripped (N-472 R(b)).
+    pub(crate) fn is_merged_original(&self, base: &SurfaceName, repeat: u64) -> bool {
+        self.merged_originals.contains(&(base.clone(), repeat))
     }
 
     /// Whether the feature that named this face still makes it.
     pub fn makes(&self, face: &SurfaceName) -> bool {
-        self.0.contains(&(face.item, face.curve))
+        self.made.contains(&(face.item, face.curve))
     }
 }
 
@@ -331,8 +357,8 @@ mod tests {
     }
     fn makers(curves: &[u32]) -> Makers {
         let mut m = Makers::default();
-        m.0.insert((2, None));
-        for c in curves { m.0.insert((2, Some(*c))); }
+        m.made.insert((2, None));
+        for c in curves { m.made.insert((2, Some(*c))); }
         m
     }
     fn run(edges: &[PickName], name: &PickName, made: Option<&Makers>, others: &[&PickName]) -> EdgeMatch {
@@ -361,7 +387,7 @@ mod tests {
         let left = edge([vec![face(2, "side", Some(9))], vec![face(7, "wall", None)]]);
         let right = edge([vec![face(7, "wall", None)], vec![face(2, "side", Some(5))]]);
         let mut m = makers(&[1, 5, 9]);
-        m.0.insert((7, None));
+        m.made.insert((7, None));
         assert_eq!(run(&[right], &left, Some(&m), &[]), EdgeMatch::Changed);
     }
 
@@ -395,8 +421,8 @@ mod tests {
         let mut stored = PickName::new(vec![side(4), side(5)], "Extrude 1 edge (Line 4 / Line 5)".into());
         stored.ends = vec![vec![face(5, "top", None)], vec![face(5, "bottom", None)]];
         let mut m = makers(&[1, 2, 3, 4, 5, 6]);
-        m.0.insert((5, None));
-        m.1.insert(2, vec![vec![1, 2, 3, 4, 5, 6]]);
+        m.made.insert((5, None));
+        m.shapes.insert(2, vec![vec![1, 2, 3, 4, 5, 6]]);
         let piece = |a: SurfaceName, b: SurfaceName| {
             let mut n = PickName::new(vec![side(4), side(5)], String::new());
             n.ends = vec![vec![side(4), side(5), a], vec![side(4), side(5), b]];
@@ -411,11 +437,11 @@ mod tests {
         let right = piece(face(5, "top", None), face(2, "bottom", None));
         let mut one = stored.clone();
         one.ends = vec![vec![face(5, "top", None)], vec![face(9, "top", None)]];
-        m.0.insert((9, None));
+        m.made.insert((9, None));
         assert_eq!(run(&[left, right], &one, Some(&m), &[]), EdgeMatch::Changed);
         // One edge, ending at another feature's face (a hole's wall): refused.
         let at_hole = piece(face(7, "wall", None), face(2, "bottom", None));
-        m.0.insert((7, None));
+        m.made.insert((7, None));
         assert_eq!(run(&[at_hole], &stored, Some(&m), &[]), EdgeMatch::Changed);
         // Two faces that are not neighbours (Line 4 and Line 6): not asked.
         let mut far = stored.clone();
@@ -497,5 +523,28 @@ mod tests {
         assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[]), EdgeMatch::Split);
         assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &a]), EdgeMatch::Found(1));
         assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &b]), EdgeMatch::Found(0));
+    }
+
+    /// Decision N-472 R(d) (T4): `same_ends` passes `(body, saved)` to `Context::same`, matching
+    /// `find_with`'s `(body, saved)` calls so an asymmetric `same_saved_faces` resolves an absent
+    /// repeat's `instance 0` on a stored end without matching an unqualified end to a present repeat.
+    #[test]
+    fn same_ends_passes_body_before_saved_for_asymmetric_equality() {
+        let mut end_saved = face(2, "side", Some(4));
+        end_saved.add_instance(99, 0);
+        let stored = edge([vec![end_saved], vec![face(2, "side", Some(5))]]);
+        let now = edge([vec![face(2, "side", Some(4))], vec![face(2, "side", Some(5))]]);
+        let edges = [now.clone()];
+        let m = makers(&[1, 4, 5]); // repeat 99 does not mark the body
+        let same = |body: &[SurfaceName], saved: &[SurfaceName]| SurfaceName::same_saved_faces(body, saved, Some(&m));
+        let at_end = |_: usize, _: &SurfaceName| false;
+        let cx = Context { same: &same, makers: None, at_end: &at_end, others: &[], near: None, whole: &|_| false, end_faces: &|_, _| vec![] };
+        assert_eq!(find(edges.iter().enumerate(), &stored, &cx), EdgeMatch::Found(0));
+        // Asymmetric direction: unqualified saved end must NOT match a body carrying `instance 0` of a present repeat.
+        let mut present = makers(&[1, 4, 5]);
+        present.marked_repeats.insert(99);
+        let same_present = |body: &[SurfaceName], saved: &[SurfaceName]| SurfaceName::same_saved_faces(body, saved, Some(&present));
+        let cx_present = Context { same: &same_present, makers: None, at_end: &at_end, others: &[], near: None, whole: &|_| false, end_faces: &|_, _| vec![] };
+        assert_eq!(find([stored].iter().enumerate(), &now, &cx_present), EdgeMatch::Gone);
     }
 }
