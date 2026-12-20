@@ -52,8 +52,13 @@ Set by the owner on 2026-11-30.
   run of the app's tests keeps about ten threads runnable on two or three cores, so the
   averages overstate while one is on the machine (decision N-608: 30 on the one-minute
   average and 28 on the five-minute with 40 to 47% of the CPU idle). Nobody is paused
-  while more than a third of the CPU is idle. The thresholds for a start stand as they
-  are until a day of paired readings is in. A devhub node's load is its queue: a
+  while more than a third of the CPU is idle. Until a day of paired readings is in, a
+  start that the averages forbid may be made on the idle share: 40% or more at three
+  readings two minutes apart, after 22 points are taken off for every worker started and
+  not yet seen in a run (four threads of eighteen cores), ten minutes or more after the
+  last start, and never a third run of the app's tests. A reading under 15% within half
+  an hour of such a start ends them for the day (decision N-610: four runs at once used
+  five and a half cores and the five-minute average read 28). A devhub node's load is its queue: a
   whole run is queued for a batch or a change under `vendor/`, not for every branch.
   That replaces the counts of N-438 (owner, 2026-12-18) and N-096 (owner, 2026-12-03)
   and N-404's "every worker is a Codex agent". A whole run the architect starts (a trial merge's tests and demos, a release
