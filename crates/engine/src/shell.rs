@@ -12,16 +12,32 @@ use std::sync::Arc;
 
 const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
 
+mod direct;
+
+fn straight(o: &Outline) -> bool {
+    match o {
+        Outline::Rect { .. } => true,
+        Outline::Path { segments, .. } => segments.iter().all(|s| matches!(s, Segment::Line { .. })),
+        Outline::Circle { .. } => false,
+    }
+}
+
 // Even very shallow dihedrals on a straight-sided sketch are real planes.
 fn known_planar(solid: &Solid) -> bool {
     match solid {
         Solid::Box { .. } => true,
-        Solid::Extrude { profile, .. } => profile.outlines.iter().all(|o| match o {
-            Outline::Rect { .. } => true,
-            Outline::Path { segments, .. } => segments.iter().all(|s| matches!(s, Segment::Line { .. })),
-            Outline::Circle { .. } => false,
-        }),
-        Solid::Tagged { solid, .. } | Solid::Pattern { solid, .. } | Solid::Placed { solid, .. } | Solid::Chamfer { solid, .. } | Solid::Shell { solid, .. } => known_planar(solid),
+        Solid::Extrude { profile, .. } | Solid::DraftedExtrude { profile, .. } => {
+            profile.outlines.iter().all(straight)
+        }
+        // A rib is a prism of straight segments against the stock section.
+        // rib::tool rejects arcs and changing contact walls before lowering.
+        Solid::Tagged { solid, .. }
+        | Solid::Pattern { solid, .. }
+        | Solid::Placed { solid, .. }
+        | Solid::Mirror { solid, .. }
+        | Solid::Rib { solid, .. }
+        | Solid::Chamfer { solid, .. }
+        | Solid::Shell { solid, .. } => known_planar(solid),
         Solid::Boolean { a, tools, .. } => known_planar(a) && tools.iter().all(known_planar),
         _ => false,
     }
@@ -273,6 +289,14 @@ pub(crate) fn check_spans(
     Ok(())
 }
 
+pub(super) mod verify;
+
+pub(super) enum Construction {
+    Direct(NodeId),
+    Difference(NodeId),
+    Sampled,
+}
+
 pub(super) fn exact_shell(
     graph: &mut Graph,
     evaluator: &mut Evaluator,
@@ -282,12 +306,20 @@ pub(super) fn exact_shell(
     t: f64,
     open: &[(usize, FacePick)],
     stop: &dyn Fn() -> bool,
-) -> Result<Option<NodeId>, BuildError> {
+) -> Result<Construction, BuildError> {
     check_spans(mesh, t, open.iter().map(|(_, pick)| pick.normal))?;
     // A curved surface also has a polygonal preview. Keep multi-opening
     // commands on those bodies with the exact kernel as before.
-    let planar = known_planar(solid)
+    let supported = known_planar(solid);
+    let planar = supported
         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
+    if supported {
+        if let Some(mut body) = direct::build(mesh, t, open, stop) {
+            body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
+            return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
+        }
+        if stop() { return Err(BuildError::cancelled()); }
+    }
     let prism_tool = if open.len() <= 1 || planar {
         prism(mesh, open, t, stop)?
     } else {
@@ -334,18 +366,19 @@ pub(super) fn exact_shell(
             split_cap |= opened.len() - previous != coplanar;
         }
         if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
-            (wall_layers(graph, evaluator, source, mesh, t, &opened, stop)?, true)
+            let nested = supported && solid.any_node(|s| matches!(s, Solid::Shell { .. }));
+            (wall_layers(graph, evaluator, source, mesh, t, &opened, nested, stop)?, true)
         } else if split_cap {
             return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));
         } else {
-            return Ok(None);
+            return Ok(Construction::Sampled);
         }
     };
     // A curved body's cavity is the prism of its facets moved in by the wall: tagged with the
     // wall, so that the volume measures it against them (`display::cavity_walls`).
     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
     let inner = push(graph, Op::Tag { source: inner, tag })?;
-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
+    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)
 }
 
 // Erode the source by a convex polyhedron tangent to each face normal at t.
@@ -359,6 +392,7 @@ fn wall_layers(
     mesh: &TriMesh,
     t: f64,
     opened: &std::collections::HashSet<usize>,
+    nested: bool,
     stop: &dyn Fn() -> bool,
 ) -> Result<NodeId, BuildError> {
     // Polar dual: each face of the hull of the unit normals gives one
@@ -407,7 +441,27 @@ fn wall_layers(
         }
         tools.push(push(graph, Op::Hull { points })?);
     }
-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: tools })
+    let erode = |graph: &mut Graph, tools| {
+        push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: tools })
+    };
+    if !nested {
+        return erode(graph, tools);
+    }
+
+    // An earlier Shell may have rebuilt the stock from planes, splitting
+    // a rim into many triangles. Subtracting overlapping sweeps in that
+    // order can leave an open cutter. The union of the sweeps is order
+    // independent, so try the reverse once. Only use a closed cutter.
+    // The resulting shell still goes through V5.
+    let reverse = tools.iter().rev().copied().collect();
+    for order in [tools, reverse] {
+        let cutter = erode(graph, order)?;
+        let mesh = evaluator.mesh(graph, cutter, Some(stop)).map_err(|e| shell_error(e, t))?;
+        if closed(&mesh) {
+            return Ok(cutter);
+        }
+    }
+    Err(verify::failure())
 }
 
 pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
@@ -467,19 +521,32 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]
 mod closure;
 pub(crate) use closure::closed;
 
-/// Compare in a local frame so translating a thin shell does not change the result.
+// Compare in the same local frame. Compensate the tetrahedron sum so
+// a change of triangulation alone cannot masquerade as a small cavity.
+fn volume(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> f64 {
+    let mut total = 0.;
+    let mut carry = 0.;
+    for tri in &mesh.triangles {
+        let [a, b, c] = tri.map(|i| mesh.vertices[i as usize] - origin);
+        let part = a.dot((b - a).cross(c - a)) - carry;
+        let next = total + part;
+        carry = (next - total) - part;
+        total = next;
+    }
+    total / 6.
+}
+
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
     if !closed(shell) {
         return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
     }
     let origin = source.bounding_box().min;
-    let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
-        let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
-        a.dot((b-a).cross(c-a))
-    }).sum::<f64>() / 6.;
-    let material = volume(shell);
-    if material > 0. && material < volume(source) { return Ok(()); }
-    Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
+    let stock = volume(source, origin);
+    let material = volume(shell, origin);
+    // Match the exact Shell's minimum evidence of material removed.
+    // A few ulps between two readings of the stock establish no cavity.
+    if material > 0. && stock - material > stock * 1e-10 { return Ok(()); }
+    Err(verify::failure())
 }
 
 #[cfg(test)]
