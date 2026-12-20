@@ -296,13 +296,13 @@ impl App {
         }
     }
 
-    /// N-633: the key focus is on a choice field's button (Tab stops there before the field, and
-    /// a press on it opens the list): a key goes to the panel alone, so it does what a button does
-    /// and nothing to the document.
+    /// N-633: the key focus is on a button that opens a list (a choice field's, where Tab stops
+    /// beside the field, or the Mirror's Plane; a press on it opens the list): a key goes to the
+    /// panel alone, so it does what a button does and nothing to the document.
     pub(super) fn keys_held_by_choice_button(&self, cx: &Cx) -> bool {
         // A button never drawn has no area, and the focus on nothing is not on it.
         let focus = cx.key_focus();
-        !focus.is_empty() && CHOICE_BUTTONS.iter().any(|b| self.ui.widget(cx, &[*b]).area() == focus)
+        !focus.is_empty() && CHOICE_BUTTONS.iter().chain(&LIST_BUTTONS).any(|b| self.ui.widget(cx, &[*b]).area() == focus)
     }
 }
 
@@ -312,6 +312,10 @@ pub(crate) const CHOICE_BUTTONS: [LiveId; 8] = [
     live_id!(choose_section_plane), live_id!(choose_copy_direction),
     live_id!(choice0), live_id!(choice1), live_id!(choice2), live_id!(choice3), live_id!(choice4), live_id!(choice5),
 ];
+
+/// The buttons that open a list with no field beside them (N-643: to a person the same as a
+/// choice field's).
+pub(crate) const LIST_BUTTONS: [LiveId; 1] = [live_id!(choose_mirror_plane)];
 
 #[cfg(test)]
 mod tests {

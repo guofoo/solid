@@ -126,10 +126,12 @@ enum Form {
     Hole,
     /// The properties of a Circular Pattern, whose Axis has a list.
     Circular,
-    /// The properties of an Extrude, whose End has a list.
+    /// The properties of an Extrude standing alone, whose End has a list.
     Extrude,
     /// The properties of a Linear Pattern, whose Axis has a list.
     Linear,
+    /// The properties of a Linear Pattern in two directions, whose second Axis has a list too.
+    Grid,
     Fillet,
     LinearPattern,
     Section,
@@ -148,7 +150,7 @@ enum Form {
     /// the document while they ask).
     Bars,
 }
-const FORMS: [Form; 18] = [Form::Panel, Form::Hole, Form::Circular, Form::Extrude, Form::Linear, Form::Fillet, Form::LinearPattern, Form::Section,
+const FORMS: [Form; 19] = [Form::Panel, Form::Hole, Form::Circular, Form::Extrude, Form::Linear, Form::Grid, Form::Fillet, Form::LinearPattern, Form::Section,
     Form::SketchBar, Form::Row, Form::RowGrid, Form::RowEdit, Form::Driving, Form::Conflict, Form::Ask, Form::GateRow,
     Form::AskLarge, Form::Bars];
 
@@ -162,7 +164,7 @@ impl Form {
     fn states(self) -> &'static [State] {
         match self {
             Form::Panel => &[State::Body, State::Sketch],
-            Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Driving => &[State::Body],
+            Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Grid | Form::Driving => &[State::Body],
             Form::Fillet | Form::Section => &[State::Body, State::Nothing],
             Form::LinearPattern => &[State::Nothing],
             Form::SketchBar | Form::Row | Form::RowGrid | Form::RowEdit | Form::Ask | Form::GateRow | Form::AskLarge => &[State::Sketch],
@@ -177,6 +179,7 @@ impl Form {
             Form::Panel | Form::Hole | Form::Circular => PANEL.into_iter().chain([live_id!(density)]).collect(),
             // Their lists and the fields beside them.
             Form::Extrude | Form::Linear => PANEL[..4].to_vec(),
+            Form::Grid => PANEL[..6].to_vec(),
             Form::Fillet | Form::LinearPattern => vec![live_id!(feature_pick_value), live_id!(feature_pick_count)],
             Form::Section => vec![live_id!(section_plane), live_id!(section_offset)],
             Form::SketchBar => vec![live_id!(sketch_size)],
@@ -251,7 +254,17 @@ fn document(form: Form) -> Document {
         Form::Linear => {
             doc.pattern(body, PatternKind::Linear { axis: Axis::X, spacing: 70., count: 2 }).unwrap();
         }
-        Form::Driving | Form::Extrude => {
+        Form::Grid => {
+            let second = solid_model::PatternDirection { axis: Axis::Z, spacing: 50., count: 2 };
+            doc.pattern(body, PatternKind::LinearGrid { axis: Some(Axis::X), spacing: 70., count: 2, second }).unwrap();
+        }
+        Form::Extrude => {
+            // An Extrude standing alone: its End is its own field, with a list.
+            let sketch = doc.add_sketch(Plane::Xz);
+            doc.sketch_add(sketch, Outline::Circle { center: [100., 0.], radius: 3. }).unwrap();
+            doc.extrude(sketch, 3.).unwrap();
+        }
+        Form::Driving => {
             let sketch = doc.add_sketch(Plane::Xz);
             doc.sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 3. }).unwrap();
             let curve = doc.sketch_geometry(sketch).unwrap().curves[0].0;
@@ -295,7 +308,7 @@ fn sketch_of(doc: &Document) -> ItemId {
 fn body_row(form: Form, doc: &Document) -> ItemId {
     match form {
         Form::Hole => first_of(doc, |k| matches!(k, solid_model::Kind::Hole { .. })),
-        Form::Circular | Form::Linear => first_of(doc, |k| matches!(k, solid_model::Kind::Pattern { .. })),
+        Form::Circular | Form::Linear | Form::Grid => first_of(doc, |k| matches!(k, solid_model::Kind::Pattern { .. })),
         Form::Extrude => first_of(doc, |k| matches!(k, solid_model::Kind::Extrude { .. })),
         Form::Driving => first_of(doc, |k| matches!(k, solid_model::Kind::Combine { .. })),
         _ => first_of(doc, |k| matches!(k, solid_model::Kind::Shape(_))),
@@ -372,7 +385,7 @@ impl std::fmt::Display for Row {
 /// The form shown, by `site` where the window's own request shows it, else as a person opens it.
 fn show(w: &mut Win, form: Form, state: State, site: Option<Site>) {
     match form {
-        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear => {
+        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Grid => {
             // The selection shows the properties; Rename asks for the name on the tree's menu.
             w.set_state(form, state);
             if site == Some(Site::Rename) {
@@ -551,7 +564,7 @@ fn take_away(w: &mut Win, form: Form) {
     match form {
         // In a sketch a click on empty paper drops the picks.
         Form::Panel | Form::Ask if w.app.s.editor.is_some() => w.sketch_click([90., 90.]),
-        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Ask => w.escape_in_view(),
+        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Grid | Form::Ask => w.escape_in_view(),
         Form::Fillet | Form::LinearPattern => w.press(ids!(feature_pick_cancel)),
         Form::Section => w.command(Command::Section),
         Form::SketchBar => {
@@ -636,7 +649,7 @@ fn make(row: Row) -> Result<Win, String> {
 /// The form shown a second time: as the first, where a form's own state allows it.
 fn show_again(w: &mut Win, form: Form, state: State, site: Option<Site>) {
     match form {
-        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear => {
+        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Grid => {
             if state == State::Sketch { w.pick_circle(SKETCH_CIRCLE, SKETCH_RADIUS); } else { w.set_state(form, state); }
             if site == Some(Site::Rename) {
                 let row = body_row(form, &w.app.s.doc);
@@ -919,7 +932,7 @@ fn every_field_button_and_site_is_held_by_a_shown_row() {
 fn panel_fields_hold_the_keys() { table(&[Form::Panel, Form::Hole, Form::Circular]); }
 
 #[test]
-fn choice_fields_of_features_hold_the_keys() { table(&[Form::Extrude, Form::Linear]); }
+fn choice_fields_of_features_hold_the_keys() { table(&[Form::Extrude, Form::Linear, Form::Grid]); }
 
 #[test]
 fn feature_and_section_fields_hold_the_keys() { table(&[Form::Fillet, Form::LinearPattern, Form::Section]); }
@@ -932,6 +945,56 @@ fn held_input_gives_the_keys_back_to_the_field() { table(&[Form::AskLarge]); }
 
 #[test]
 fn bar_and_dimension_fields_hold_the_keys() { table(&[Form::Driving, Form::Conflict, Form::Bars]); }
+
+/// The Mirror's "Plane ▾" opens a list as a choice field's button does (N-643): pressed with the
+/// mouse (its list open) and reached by Tab, a key on it does what a button does and nothing to
+/// the part, and the Mirror still waits for its plane. Escape, as on `main`, closes the list and
+/// cancels the Mirror, which changes nothing in the part. Its list buttons are the window's
+/// (`LIST_BUTTONS`).
+#[test]
+fn the_mirror_plane_button_holds_the_keys() {
+    let button = live_id!(choose_mirror_plane);
+    assert_eq!(crate::field_choices::LIST_BUTTONS.to_vec(), vec![button]);
+    let mut red = vec![];
+    let mut shown = 0;
+    for route in [Route::Pressed, Route::Tab] {
+        let mut w = Win::open(&mut document(Form::Panel), false);
+        w.set_state(Form::Panel, State::Body);
+        w.command(Command::Pattern(crate::patterns::PatternTool::Mirror));
+        w.draw();
+        assert!(w.app.s.mirror_waiting() && w.shown(button), "the Mirror waits for its plane: {}", w.app.status_text());
+        match route {
+            Route::Pressed => {
+                w.focus_to(live_id!(viewport));
+                w.click(button);
+                assert!(w.app.open_menu_target(&w.cx).is_some(), "the Plane list opens: {}", w.app.status_text());
+            }
+            _ => {
+                w.focus_to(live_id!(mirror_front));
+                for key in [Key::ShiftTab, Key::Tab, Key::Tab] {
+                    if w.holds(button) { break; }
+                    w.key(key);
+                }
+                if !w.holds(button) { eprintln!("mirror plane: Tab does not reach it ({})", w.focus()); continue; }
+            }
+        }
+        shown += 1;
+        let part = w.seen().doc;
+        for key in strays(State::Body) {
+            let before = w.seen();
+            w.key(key);
+            w.draw();
+            let changed = before.changed(&w.seen());
+            if !changed.is_empty() { red.push(format!("{route:?}: {key:?} changed {} (the focus on {})", changed.join(", "), w.focus())); }
+            if !w.app.s.mirror_waiting() { red.push(format!("{route:?}: {key:?} ended the Mirror: {}", w.app.status_text())); break; }
+        }
+        w.key(Key::Escape);
+        w.draw();
+        if w.seen().doc != part { red.push(format!("{route:?}: Escape changed the part")); }
+    }
+    assert!(shown > 0, "the Mirror's Plane button reached by no route");
+    assert!(red.is_empty(), "{} red:\n{}", red.len(), red.join("\n"));
+}
 
 /// The other side of the rule: with no field shown for typing, the keys are the part's. A
 /// choice button never drawn has no area, and a focus on nothing is not on it: Delete deletes
