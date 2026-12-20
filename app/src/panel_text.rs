@@ -613,7 +613,11 @@ impl App {
 
 #[cfg(test)]
 impl PanelText {
+    pub(crate) fn field_refused(&self, key: LiveId) -> bool {
+        self.refused.borrow().contains_key(&key)
+    }
+
     pub(crate) fn size_refused(&self) -> bool {
-        self.refused.borrow().contains_key(&SIZE_FIELD[0])
+        self.field_refused(SIZE_FIELD[0])
     }
 }

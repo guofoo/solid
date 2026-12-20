@@ -599,3 +599,52 @@ fn law_u_h_first_point() {
     }
     t.finish();
 }
+
+// Widget replacement alone can hide a stale answer. As in the Line
+// command control, also inspect the record before any new visit.
+#[test]
+fn ended_records() {
+    for form in [Form::SketchSize, Form::FilletPicked, Form::FilletRadius] {
+        let mut v = form.open();
+        let first = if form == Form::FilletRadius { "2" } else { "7" };
+        draft(&mut v, first, "-1");
+        refuse(&mut v, form, Exit::Return);
+        assert!(v.app.s.panel_text.field_refused(v.key), "{form:?} did not refuse");
+        assert_eq!(undo(&mut v), first);
+        form.exit(&mut v);
+        assert!(!v.app.s.panel_text.field_refused(v.key), "{form:?} retained its refusal after taking the text");
+        assert_eq!(form.written(&mut v).1, form.wanted(Some(first)));
+    }
+    let mut v = Form::FilletRadius.open();
+    draft(&mut v, "3", "-1");
+    refuse(&mut v, Form::FilletRadius, Exit::Return);
+    assert!(v.app.s.panel_text.field_refused(v.key));
+    v.leave(Door::CmdS);
+    assert_eq!(v.input.text(), "2");
+    assert!(!v.app.s.panel_text.field_refused(v.key), "Save restored 2 but retained the rejected Radius");
+
+    let mut v = Form::FilletPicked.open();
+    draft(&mut v, "7", "9");
+    v.leave(Door::Return);
+    assert!(v.app.s.panel_text.size_refused());
+    let id = v.app.s.editor.as_ref().unwrap().id;
+    v.app.s.doc.sketch_add(id, solid_engine::Outline::Circle { center: [90., 40.], radius: 4. }).unwrap();
+    back(&mut v, Way::Click);
+    v.leave(Door::Return);
+    assert!(v.app.status_text().contains("sketch changed"));
+    assert!(!v.app.s.panel_text.size_refused(), "closing the stale pick session left Size refused");
+}
+
+#[test]
+fn a_later_press_cannot_refuse_an_earlier_departure() {
+    let mut v = Form::GateSize.open();
+    draft(&mut v, "7", "9");
+    blur(&mut v);
+    v.app.s.nested_builds.unchecked.insert(GUIDE_SKETCH);
+    v.send(key(KeyCode::ReturnKey, Default::default()));
+    assert!(v.app.status_text().contains("Checking support edges"), "{}", v.app.status_text());
+    v.app.s.nested_builds.unchecked.remove(&GUIDE_SKETCH);
+    assert_eq!(undo(&mut v), "9", "a second press resurrected the departed field");
+    Form::GateSize.exit(&mut v);
+    assert_eq!(Form::GateSize.written(&mut v).1, Form::GateSize.wanted(Some("9")));
+}
