@@ -442,7 +442,7 @@ impl App {
     fn show_stored(&mut self, cx: &mut Cx, ask: Ask) {
         if self.s.props_item != Some(ask.sketch) { return; }
         if let Some((key, _, shown)) = self.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(ask.label)).cloned() {
-            self.end_panel_input(key);
+            self.end_panel_input(cx, key);
             self.ui.text_input(cx, &[key]).set_text(cx, &shown);
         }
     }
@@ -482,7 +482,7 @@ impl App {
             // Size edits the same panel binding. Clearing Size restores
             // the stored value without submitting its rounded spelling.
             if text.is_empty() {
-                self.end_panel_input(key);
+                self.end_panel_input(cx, key);
                 value.set_text(cx, shown);
             } else {
                 value.set_text(cx, &text);
