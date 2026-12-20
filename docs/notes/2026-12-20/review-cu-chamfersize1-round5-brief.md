@@ -120,11 +120,16 @@ you write to measure keeps to four threads. Every probe run is inside
 a CPU limit (`( ulimit -t 900; … )`), and each case's name is written
 to your table before it is built.
 
-On the trial: `cargo test --release --offline -p solid -- mass_properties::`
-once (39 tests, about twelve minutes), and the seven guards
-(`cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::`).
-The trial's first build recompiles the vendored facade and everything
-on it; give it the time.
+On the trial, **by exact name only**:
+`cargo test --release --offline -p solid -- mass_properties::about::interpolated_lofts_and_exact_twins mass_properties::about::review_bq_saved_files --exact`
+(each runs in under a second once the binary is built), the same two
+on `main`, and the take-outs the same way. Then the seven guards on
+the trial
+(`cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::`,
+about a minute). **Not** the whole `mass_properties::` filter: the
+engineer ran it (39 passed, twelve minutes) and the batch's whole run
+has it. The trial's first build recompiles the vendored facade and
+everything on it; give it the time.
 
 **The app's test binary is the heaviest thing on this machine and two
 runs of it are the most it carries.** Before every run of it, by any
@@ -138,7 +143,9 @@ Start yours only while that prints 0 or 1. If it prints 2, do other
 work and look again; if it is still 2 after forty minutes of looking
 once every five, report what you have without that run and say so.
 One whole run of the architect's is in the app's tests until about
-10:30.
+10:30, and an engineer who cannot see the count has the second place
+for short runs until about 09:45: keep yours to the runs named above
+and to seconds.
 
 **Not yours:** the whole crates, the demos, `tools/gate/volumes.sh`,
 the kernel's and the facade's own tests (they are run on another
