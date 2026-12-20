@@ -1013,16 +1013,25 @@ fn lower(
                 *last = engine.batch;
                 mesh.clone()
             } else {
-                let exact = crate::shell::exact_shell(
+                use crate::shell::Construction;
+                let construction = crate::shell::exact_shell(
                     graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
                 )?;
-                let mesh = if let Some(node) = exact {
-                    engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
-                } else {
-                    if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
-                    let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
-                    Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                let mesh = match construction {
+                    Construction::Direct(node) | Construction::Difference(node) => {
+                        engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
+                    }
+                    Construction::Sampled => {
+                        if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
+                        let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                        Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                    }
                 };
+                if !matches!(construction, Construction::Direct(_)) {
+                    crate::shell::verify::fallback(
+                        solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+                    )?;
+                }
                 crate::shell::check_volume(&input, &mesh)?;
                 engine.shells.insert(key, (mesh.clone(), engine.batch));
                 mesh

@@ -222,3 +222,11 @@ fn wall_range_includes_both_endpoints() {
         check_cavity(&block, wall, &[]).unwrap();
     }
 }
+
+#[test]
+fn a_rounding_difference_from_the_stock_is_not_a_cavity() {
+    let stock = tetra(100.);
+    let copy = tetra(100_f64.next_down());
+    assert!(closed(&copy));
+    assert!(check_volume(&stock, &copy).is_err());
+}

@@ -38,23 +38,53 @@ Still open, also present before this change
   or tube is shown as built though it did not run, or ran only a fraction
   of its radius (decisions N-601, N-605).
 
-**Thin walls with several faces open**
+**Shell on flat faces** (N-559)
 
-When a body has no exact form, Shell now hollows a rectangular block with
-any combination of faces open, or a straight-sided prism with both ends
-open, in one piece. Previously a thin wall on a large body could come out
-at the wrong thickness, an opening could be covered, or the whole block
-could be left solid. At very large sizes Shell can still refuse a thin wall,
-as it did for 0.05 and 0.057 mm walls on a 120 km block.
+When Shell uses triangles, it can now build the inside directly from
+the flat faces of a block, a bevelled block, a straight or drafted
+extrusion, or a right-angled part with a narrow arm. This also works
+after a move or a mirror. Previously the cut could leave solid stock,
+lose a wall or tilt the side of a slab. Shell now allows the extra
+material where the walls meet inside a sharp notch. Properties still
+rounds approximate measurements, sometimes to a large step.
 
-More complicated shapes, including a neck that closes between two cavities,
-still use the earlier method. We found seven examples across four shapes
-in the parts, tests and demos we checked. All seven had the expected volume.
+| Shell | Previous reading (mm³) | Now (mm³) | By hand (mm³) |
+|---|---:|---:|---:|
+| 100000000 × 120000001 × 60000000 mm block, 0.06 mm wall, +X and both Y ends open | 430000000000000 | 1900000000000000 | 1872000014735999.99 |
+| 80 × 60 × 40 mm block, four 1 mm top chamfers, 1 mm wall, bottom open | 192000 | 17000 | 17025.141 |
+| 1 km square slab, 10 m high, 0.05 mm wall, top and one side open | 51580000000 | 51500000000 | 51499992450 |
 
-- **Still open, as before this version** — Some Shell refusals end "Try a thinner
-  wall" where a thinner wall cannot help. On a Box of 100 × 120 × 60 km with three
-  faces open, a wall of 0.05 mm is refused that way and a thicker one, 0.06 mm,
-  builds; with every face open no wall can build (`shellsay1`, decision N-493).
+If a selected opening cannot reach the cavity, Shell tries the older
+cut. It checks the result. If it detects
+missing material or a missing cavity it tells you “The shell did not
+leave the requested walls and cavity. Try another thickness.”
+
+A Shell inside a part that a Shell has already hollowed could run
+without end, or come back solid or with the wrong inside and no word. An
+800 × 600 × 400 mm block drafted 25 mm, hollowed to a tube with 120 mm
+walls and then shelled again at 58 mm with one end open, was stopped
+unfinished after 105 minutes before this version. It now builds in about
+a second, and its volume, 103661401.55 mm³, is the figure by hand.
+
+- **Still open** — A selected opening can stay covered. On an L with
+  a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
+  arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
+  Properties shows 7984 mm³ and 7736 mm² (`shellcover1`, N-589).
+- **Still open** — Some notches give the wrong inside shape. On a
+  60 × 60 mm square with a 20° notch 22 mm deep, extruded 30 mm with
+  the top open and 0.5 mm walls, Shell gives 5812.405 mm³. Extending
+  the inset faces to their intersection gives 5841.854 mm³.
+- **Still open** — Some Shell refusals suggest a thinner wall even
+  where that cannot help, such as when no face is left to form a wall
+  (`shellsay1`, decision N-493).
+- **Still open, as before this version** — A Shell on a drafted 80 × 60
+  mm block with a Rib reads 8006.971 mm³ with 0.5 mm walls, where our
+  figure by hand is 8007.189. Which of the two is right is not yet known
+  (`ribdraft1`).
+- **Still open, as before this version** — A second Shell on a round
+  part still uses the earlier method, which took 40 to 140 times longer
+  on smaller copies of the drafted tube above. Whether it can run
+  without end on a round part has not been measured (`shellend1`).
 - **Still open, as before this version** — An outline with an edge that bows out by
   0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
   2 mm wall and its top open is written as 3392 mm³, where the body by hand is
@@ -108,24 +138,22 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
 - When a different part is selected, the failure summary can still say
   which body survived in the failed part.
 
-- A Shell built of triangles on a very large block can lose walls and is
-  shown with no word. On the 100000000 × 120000000 × 60000000 mm Box
-  open at +X and both Y ends, a 0.06 mm wall is right. One millimetre
-  more, at 100000000 × 120000001 × 60000000 mm, only one wall is left:
-  Properties reads “about 430000000000000 mm3” where the body by hand
-  is 1872000014735999.99 mm³. As before this change (`shellwalls1`,
-  decision N-536).
-- A Shell built of triangles on a block with bevelled edges can come back
-  with the block still solid, or only partly hollowed, and no word. An
-  80 × 60 × 40 mm block with its four top edges chamfered 1 mm, a 1 mm
-  wall and one side open is 17025.141 mm³ by hand; the build before
-  this change wrote 191881.333, the block itself. Being repaired
-  (`shellsolid1`, decision N-559).
-- A Shell built of triangles on a slab 1 km square and 10 m high, with
-  a 0.05 mm wall, open at the top and at one side, is 51499992450 mm³
-  by hand; the build before this change wrote “about 51580000000”, eight
-  steps of its last digit away, with every wall there (`slabtilt1`,
-  decision N-548).
+- The checks can miss a thin spot on a curved part. On an 800 × 600 ×
+  400 mm block with two adjacent top edges rounded to 4 mm and the
+  bottom open, the triangle preview has a 1.801 mm wall in one spot
+  where 2 mm was requested. The exact final result has 2 mm there
+  (`shellcurve1`).
+- Shell can refuse an opening with a narrow bevel around it. For
+  example, on an 8 × 6 × 4 mm block with a 0.7 mm chamfer around the
+  bottom opening, a 1 mm wall would leave 134.615 mm³. The cut gave
+  133.867 mm³ and Shell now refuses it. An 800 × 600 × 400 mm block
+  with a 0.75 mm round around the bottom opening and a 0.5 mm wall
+  is also refused. Its volume by hand is 878842.455 mm³.
+- An exact Shell can give the wrong volume after rounding all four
+  top edges of an 800 × 600 × 400 mm block to 6 mm. With a 2 mm wall,
+  bottom and front open, Properties shows 2428736 mm³ where the
+  volume by hand is 2544886.463 mm³, about 116150 mm³ short
+  (`shellmass1`).
 - An exact Shell can leave out an inside bevel that should be there, so
   the wall beside a chamfered edge is thinner than asked. The plate of
   the version 0.16 demo reads 20030.879 mm³ where the body by hand is
@@ -268,6 +296,50 @@ its end. The bar shortens long names to make room for those words.
 The fields’ answers also distinguish full and partial turns, small
 drafts and cone shapes when rounding hides the difference.
 
+**A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
+
+Cmd+Z and Cmd+Shift+Z in a field undo and redo what you typed during
+this visit. An older entry could come back and the next Return would
+write it into the part. For example, a Circular Pattern’s Angle of
+359.9999996 showed as 360. After you changed it to 11 and came back,
+Cmd+Z and Return could save 360, taking the part from 48000 to 72000 mm³.
+
+When a field’s entry is taken, its Undo history ends, even if the cursor
+stays there. Apply counts even when it says “The sketch pattern already
+has these settings”. Changing rows or changing what a field means also
+starts a new visit. Simply leaving a field ends the visit too. For
+example, if you type in Size and then Tab away, press Fit or Undo on
+the toolbar, or select a row in the tree, you still see your entry
+when you come back, but Cmd+Z won’t bring back the previous one.
+
+If the drawing or form asks for your entry and leaves it waiting, you
+can go back to that field and undo the typing. This works for Size, a
+command’s value and count, the fields of a new Sketch Row and the name
+for a copy when a file has changed on disk. Try a Radius of −1, a Count
+of 1 or “oops” for Spacing. Return may let the focus go and Apply may
+take it to the button. Go back to the field you were editing and Cmd+Z
+brings back the entry before it. This also works when a click can’t use
+a length, a command still needs a pick or the sketch is checking support
+edges. A drawing click that leaves Size unused, like placing a free
+corner of a Path, keeps that entry’s history too. Selecting a line with
+Select or making the first pick for Dimension leaves Size behind.
+
+Save or Cmd+S leaves an open form out of the file. For example, type 3
+for Fillet’s Radius and save without pressing Apply. The field still
+shows 3 and the bar says “Radius 3 mm” and tells you the Fillet is
+still open. Now type −1 and save again. The bar says “Entry not applied.
+Kept 3 mm” and the field shows 3 again. Before the first such save the
+fallback is the value the form opened with.
+
+**Still open** (a field’s Cmd+Z)
+
+- Cmd+Z in a field with nothing to undo does nothing. The document’s Undo is
+  the toolbar’s, or Cmd+Z outside a field.
+- A new dimension’s value that its ask refuses (0 typed over Length 1’s 10:
+  “Length 1 stays 10 mm”) stays in Value and in Size, selected, but Cmd+Z there
+  does not bring back the text before it: the 0 stays. Escape keeps 10, and
+  nothing refused is written.
+
 **Still open**
 
 - Directions shorten long names in the middle. Two hidden parts with
@@ -308,12 +380,6 @@ drafts and cone shapes when rounding hides the difference.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
-- A field’s own Undo (Cmd-Z in the field) used after you have left the
-  field once brings back the rounded text the field showed before, and
-  leaving the field again writes it. A Circular Pattern’s Angle of
-  359.9999996, changed to 11 and undone that way, is saved as 360 and
-  the pattern closes: the reviewers’ part goes from 48000 to 72000 mm³.
-  The bar says “(full circle)” when it happens.
 - Messages about creating a feature shorten names to their first 14 and
   last 6 characters even when the whole name would fit, and the cut can
   fall inside an emoji.

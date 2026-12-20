@@ -27,6 +27,30 @@ pub(crate) struct Meaning {
     pub(crate) controls: Vec<(LiveId, String)>,
 }
 
+/// Law U (g), N-468: every text field the window declares that the panel's texts do not hold
+/// all the time. The door (`open_panel_visit`) opens their visits from this list: never in
+/// the texts (the sketch bar's size; the value and count of the form a command opens before its
+/// picks, such as Fillet's Radius, a Cut's Depth, a pattern's Spacing and Count; the name for a
+/// copy when the file changed on disk), and out of them at times (a
+/// Sketch Row's fields while the row is being made; the placement of an attached sketch,
+/// shown read only). Every other text field is published with a binding; `tests::sources`
+/// holds that each declared field is in one of the two places.
+pub(crate) const UNHELD: [LiveId; 15] = [
+    live_id!(sketch_size),
+    live_id!(feature_pick_value), live_id!(feature_pick_count),
+    live_id!(conflict_name),
+    live_id!(copy_count), live_id!(copy_spacing), live_id!(copy_direction),
+    live_id!(copy_second_count), live_id!(copy_second_spacing),
+    live_id!(pos_x), live_id!(pos_y), live_id!(pos_z),
+    live_id!(rot_x), live_id!(rot_y), live_id!(rot_z),
+];
+
+/// The fields of `UNHELD` by form, for the forms' answers (`answer_fields`).
+pub(crate) const SIZE_FIELD: &[LiveId] = &[live_id!(sketch_size)];
+pub(crate) const PICK_FORM_FIELDS: &[LiveId] = &[live_id!(feature_pick_value), live_id!(feature_pick_count)];
+pub(crate) const COPY_FIELDS: &[LiveId] = &[live_id!(copy_count), live_id!(copy_spacing), live_id!(copy_direction),
+    live_id!(copy_second_count), live_id!(copy_second_spacing)];
+
 const ROW_0: LiveId = live_id!(param0);
 const BOTH: LiveId = live_id!(both_sides);
 const REVERSE: LiveId = live_id!(reverse_direction);
@@ -130,6 +154,47 @@ pub(crate) struct PanelText {
     texts: HashMap<LiveId, PanelValue>,
     pub(crate) meaning: Meaning,
     solved: Option<SolvedOutline>,
+    /// Law U: the field of `texts` whose visit the door has opened (`open_panel_visit`).
+    visit: std::cell::Cell<Option<LiveId>>,
+    /// Law U (e) for the fields of `UNHELD` (N-457, fieldundo1 round 4): each field whose text a
+    /// form's exit refused, with the text it refused. The field keeps its visit, wherever the
+    /// focus went, until an exit takes the text (`answer_fields`), the app gives the field
+    /// another text (a form that closes and opens again, `publish_panel_text`) or another
+    /// binding: the door holds the visit only while the field still reads the refused text.
+    refused: std::cell::RefCell<HashMap<LiveId, String>>,
+    /// The field whose visit the door opened last, of the texts or of `UNHELD`. A refusal keeps
+    /// the visit of this field alone: the form's other fields ended theirs when the focus left
+    /// them, and the refusal does not give it back (law U (a), round 5).
+    last: std::cell::Cell<Option<LiveId>>,
+}
+
+/// What a form's exit did with the text of its fields (law U (b), (e)). Every exit of a form
+/// whose fields the panel's texts may not hold answers with one of these (`answer_fields`):
+/// `tests::sources` holds that each function reading such a field's text either answers or
+/// is named there as one that applies nothing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Answer {
+    /// The form used the text: the visit ends (law U (b)).
+    Took,
+    /// The exit left the text unapplied, even silently. The draft is the same visit and keeps
+    /// its history, wherever the focus went (law U (e)).
+    Refused,
+    /// The form found nothing to change: it has taken the text and the visit ends (law U (b),
+    /// ruled 2026-12-19).
+    Unchanged,
+    /// The form closed: a draft it refused goes with it, and the visit ends.
+    Closed,
+}
+
+/// Law U: a field's Undo and Redo reach only what was typed in the present visit of the
+/// present binding. The field's own text given back to it empties its history: Makepad's
+/// `set_text` clears it whatever the text, sends no Changed and keeps the caret and the
+/// selection on the same text. It is done where a visit opens (`open_panel_visit`, the door),
+/// where an exit takes the text (`end_panel_input`) and where the field is given to another
+/// binding (`publish_panel_text`).
+fn break_history(cx: &mut Cx, input: &TextInputRef) {
+    let text = input.text();
+    input.set_text(cx, &text);
 }
 
 // A constrained outline stores the solved points. A second solve with
@@ -280,6 +345,7 @@ impl App {
     /// Observe the focused control's own change alongside the event that
     /// caused it. The original actions still reach the normal event loop.
     pub(crate) fn dispatch_panel_event(&self, cx: &mut Cx, event: &Event) {
+        self.open_panel_visit(cx, event);
         let dispatch = |cx: &mut Cx| self.ui.handle_event(cx, event, &mut Scope::empty());
         if matches!(event, Event::TextInput(_) | Event::TextRangeReplace(_)
             | Event::TextCut(_) | Event::KeyDown(_)) && cx.key_focus_takes_text()
@@ -306,6 +372,53 @@ impl App {
         dispatch(cx);
     }
 
+    /// Law U at the door, before the event reaches the widgets. Every event sees whether the
+    /// visit's field still has the focus, so a visit ends when the focus leaves, also when it
+    /// comes back with no key between (the leaving's own `KeyFocus` passes here). An event
+    /// that can reach a field's history (the focus arriving, a key, text, a cut) opens the
+    /// visit of the focused field first, and a field that holds no draft begins it with an
+    /// empty history; a refused draft is the same visit and keeps its own (law U (a), (e)).
+    fn open_panel_visit(&self, cx: &mut Cx, event: &Event) {
+        let text = &self.s.panel_text;
+        if let Some(key) = text.visit.get() {
+            if !cx.has_key_focus(self.ui.text_input(cx, &[key]).area()) { text.visit.set(None); }
+        }
+        if !matches!(event, Event::KeyFocus(_) | Event::KeyDown(_) | Event::KeyUp(_) | Event::TextInput(_)
+            | Event::TextRangeReplace(_) | Event::TextCut(_)) || !cx.key_focus_takes_text()
+        {
+            return;
+        }
+        for (&key, value) in &text.texts {
+            let input = self.ui.text_input(cx, &[key]);
+            if !cx.has_key_focus(input.area()) { continue; }
+            if text.visit.get() != Some(key) {
+                text.visit.set(Some(key));
+                text.last.set(Some(key));
+                if !value.edited.get() { break_history(cx, &input); }
+            }
+            return;
+        }
+        // Law U (g): a field the texts do not hold begins its visit with an empty history too,
+        // and a text waiting in its form stays. A refused Return lets the focus go as every
+        // Return does, a press on a form's button takes it: a refused draft keeps its visit by
+        // what its form answered (`answer_fields`), not by where the focus went.
+        for key in UNHELD {
+            let input = self.ui.text_input(cx, &[key]);
+            if !cx.has_key_focus(input.area()) { continue; }
+            if text.visit.get() != Some(key) {
+                text.visit.set(Some(key));
+                text.last.set(Some(key));
+                // Law U (e): a draft its form refused, still in the field, is the same visit.
+                let refused = text.refused.borrow().get(&key).is_some_and(|draft| *draft == input.text());
+                if !refused {
+                    text.refused.borrow_mut().remove(&key);
+                    break_history(cx, &input);
+                }
+            }
+            return;
+        }
+    }
+
     // Accessibility replacements, including replay after a solve, can
     // replace the selection with itself without emitting Changed.
     pub(crate) fn apply_panel_request(
@@ -313,6 +426,12 @@ impl App {
     ) -> a11y_tree::ActionResult {
         use a11y_tree::{ActionArg, ActionResult};
         let input = self.ui.text_input(cx, &[key]);
+        // Law U: an edit that does not come through the door opens its own visit.
+        let text = &self.s.panel_text;
+        if text.visit.get() != Some(key) {
+            if !text.edited(key) { break_history(cx, &input); }
+            if cx.has_key_focus(input.area()) { text.visit.set(Some(key)); }
+        }
         let before = input.text();
         let Some(mut field) = input.borrow_mut() else { return ActionResult::Unhandled };
         let result = field.handle_action(cx, request, &mut Scope::empty());
@@ -352,6 +471,9 @@ impl App {
         value: &str,
     ) {
         let input = self.ui.text_input(cx, path);
+        // Law U (c): a field given to another binding starts with an empty history, also when
+        // its text happens to be the same.
+        let rebound = self.s.panel_text.texts.get(&path[0]).map(|v| v.binding) != binding;
         if let Some(binding) = binding {
             if self.s.panel_text.is_draft(cx, path[0], binding, &input) {
                 return;
@@ -363,8 +485,49 @@ impl App {
         } else {
             self.s.panel_text.texts.remove(&path[0]);
         }
-        if input.text() != value {
+        if rebound || input.text() != value {
             input.set_text(cx, value);
+            self.s.panel_text.refused.borrow_mut().remove(&path[0]);
+        }
+    }
+
+    /// A refusal may arrive after blur (on button release). It can still
+    /// speak for that visit, but a *later* input cannot resurrect it.
+    /// Already refused drafts live independently in refused. A copy's
+    /// file worker answers after the press, while the window is busy.
+    pub(crate) fn end_field_departure(&self, cx: &Cx) {
+        if !cx.key_focus_takes_text() && self.s.file.is_none() {
+            self.s.panel_text.last.set(None);
+        }
+    }
+
+    /// A form's exit answers for the text of its fields (law U (b), (e)). A refusal keeps the
+    /// visit of the field it ended (the last one the door opened): a field of the texts holds
+    /// its draft as edited; another is remembered with the text it refused, for the door. A
+    /// take, an exit that found nothing to change, or the form closing ends the visit: the
+    /// field's history is emptied and nothing typed before can come back.
+    pub(crate) fn answer_fields(&self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
+        let text = &self.s.panel_text;
+        for &key in keys {
+            let input = self.ui.text_input(cx, &[key]);
+            match answer {
+                Answer::Refused => {
+                    if !text.texts.contains_key(&key) && text.last.get() == Some(key) {
+                        text.refused.borrow_mut().insert(key, input.text());
+                    }
+                }
+                Answer::Took | Answer::Closed => {
+                    // A field of the texts is ended by its own commit (`end_panel_input`).
+                    if !text.texts.contains_key(&key) {
+                        text.refused.borrow_mut().remove(&key);
+                        break_history(cx, &input);
+                    }
+                }
+                Answer::Unchanged => {
+                    text.refused.borrow_mut().remove(&key);
+                    self.end_panel_input(cx, key);
+                }
+            }
         }
     }
 
@@ -386,11 +549,15 @@ impl App {
 
     /// The exit now owns the edit. A later keystroke, even on the
     /// same binding while the first one solves, starts a fresh edit.
-    pub(crate) fn end_panel_input(&self, key: LiveId) {
+    /// Law U (b): the exit empties the field's history, also when the focus stays (Save,
+    /// Cmd+S, where the door sees no new visit); nothing typed before it can be brought back to
+    /// be written again. A Size offered to a dimension is forgotten with it.
+    pub(crate) fn end_panel_input(&self, cx: &mut Cx, key: LiveId) {
         if let Some(value) = self.s.panel_text.texts.get(&key) {
             value.edited.set(false);
             value.offered.set(None);
         }
+        break_history(cx, &self.ui.text_input(cx, &[key]));
     }
 
     pub(crate) fn start_field_edit(
@@ -405,7 +572,7 @@ impl App {
     pub(crate) fn enter_field(
         &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field, exit: &FieldExit, response: dimensions::ask::WorkerExit,
     ) -> bool {
-        self.end_panel_input(key);
+        self.end_panel_input(cx, key);
         if field == Field::ExtrusionEnd && self.start_end_pick(cx, owner, exit)
             || self.defer_hole_coordinate(owner, key, field, exit)
         { return true; }
@@ -441,5 +608,16 @@ impl App {
                 break;
             }
         }
+    }
+}
+
+#[cfg(test)]
+impl PanelText {
+    pub(crate) fn field_refused(&self, key: LiveId) -> bool {
+        self.refused.borrow().contains_key(&key)
+    }
+
+    pub(crate) fn size_refused(&self) -> bool {
+        self.field_refused(SIZE_FIELD[0])
     }
 }
