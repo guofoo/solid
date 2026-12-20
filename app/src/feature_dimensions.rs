@@ -177,11 +177,7 @@ impl App {
         i.active = Some(index);
         self.show_driving_field(cx);
         self.refresh_measure_overlay(cx);
-        let field = self.ui.text_input(cx, ids!(driving_value));
-        field.set_key_focus(cx);
-        if let Some(mut input) = field.borrow_mut() {
-            input.select_all(cx);
-        }
+        self.give_field_keys(cx, live_id!(driving_value), crate::field_keys::Caret::All);
         true
     }
 }

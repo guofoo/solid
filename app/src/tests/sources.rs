@@ -368,12 +368,72 @@ fn the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input() {
     // A new route into the ordinary solve queue needs an explicit
     // decision at the ask boundary. Close and focus notifications stay live.
     let body = queue.split_once("fnhold_window_event(").unwrap().1
-        .split_once("fnhold_for_value_focus(").unwrap().0;
+        .split_once("fnhold_for_field_keys(").unwrap().0;
     for event in body.split("Event::").skip(1) {
         let kind = event.split('(').next().unwrap();
         if matches!(kind, "WindowCloseRequested" | "QuitRequested" | "KeyFocus") { continue; }
         assert!(filter.contains(&format!("Event::{kind}(")), "unclassified solve input {kind}");
     }
+}
+
+/// N-633: a text field is given the keys in one place (`field_keys.rs`), which gives them where
+/// the field is drawn and holds the keys until it is. No other code of the app's sets a field's
+/// key focus: the focus goes elsewhere only to the view, to the two bars' buttons that take it as
+/// they are shown, or back to an area the window held for its turn (`deferred_input.rs`).
+#[test]
+fn a_field_takes_the_keys_in_one_place() {
+    // An item under `#[cfg(test)]` (a test module, a test) is a test's, not the window's.
+    fn without_tests(code: &str) -> String {
+        let mut out = String::new();
+        let mut rest = code;
+        while let Some(at) = rest.find("#[cfg(test)]") {
+            out.push_str(&rest[..at]);
+            let item = &rest[at..];
+            let brace = item.find('{');
+            let semi = item.find(';');
+            let end = match (brace, semi) {
+                (Some(b), Some(s)) if s < b => s + 1,
+                (Some(b), _) => {
+                    let mut depth = 0;
+                    let mut end = item.len();
+                    for (i, c) in item[b..].char_indices() {
+                        if c == '{' { depth += 1; }
+                        if c == '}' { depth -= 1; if depth == 0 { end = b + i + 1; break; } }
+                    }
+                    end
+                }
+                (None, Some(s)) => s + 1,
+                (None, None) => item.len(),
+            };
+            rest = &item[end..];
+        }
+        out.push_str(rest);
+        out
+    }
+    let allowed = [
+        "widget(cx,ids!(viewport)).set_key_focus(cx)",
+        "button(cx,ids!(close_cancel)).set_key_focus(cx)",
+        "button(cx,ids!(cancel_open)).set_key_focus(cx)",
+    ];
+    let app = root().join("app/src");
+    let mut wrong = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(&app)) {
+        let local = path.strip_prefix(&app).unwrap().to_string_lossy().into_owned();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if local.starts_with("tests") || local.contains("/tests/") || name == "tests.rs"
+            || name.ends_with("_tests.rs") || name.ends_with("_table.rs") || local == "field_keys.rs" {
+            continue;
+        }
+        let compact: String = without_tests(&code_alone(&std::fs::read_to_string(&path).unwrap()))
+            .split_whitespace().collect();
+        let mut rest = compact.clone();
+        for form in allowed { rest = rest.replace(form, ""); }
+        if local == "deferred_input.rs" { rest = rest.replace("cx.set_key_focus(area)", ""); }
+        for call in ["set_key_focus(", "set_key_focus_from_user(", "take_key_focus", "restore_key_focus("] {
+            if rest.contains(call) { wrong.push(format!("{local}: {call} (give_field_keys gives a field the keys)")); }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 pub(crate) mod senders;

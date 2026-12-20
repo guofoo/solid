@@ -294,7 +294,7 @@ impl App {
     }
 
     /// Law 1: the dimension selected alone asks for its value, if it is a driving one. Its Value
-    /// field is given the focus at the next frame (`focus_dimension_value`) and the bar says what
+    /// field is given the keys at the next frame (`give_field_keys_next_frame`) and the bar says what
     /// the keys do, until the next answer, after `receipt` (what a click that places it took from
     /// the ask before, law 5). An ask still open ends (`AskEnd::AnotherAsk`). While the part's
     /// edges are checked (the gate of Edit Sketch) nothing asks; the Value field takes the focus
@@ -308,7 +308,7 @@ impl App {
         let Some(c) = lookup(&sk.constraints, k) else { return };
         let Some(v) = value(c) else { return };
         if sk.is_reference_dimension(c) { return; }
-        self.dimension_value_focus = true;
+        self.give_field_keys_next_frame(cx, live_id!(param0), crate::field_keys::Caret::All, App::value_still_asked);
         if self.s.support_unchecked(id) { return; }
         let Some(label) = self.s.shown_constraint_label(id, k, c) else { return };
         self.ask = Some(Ask { sketch: id, label: k });
@@ -353,11 +353,10 @@ impl App {
         size.set_text(cx, text);
         if self.presses.field_moved { return; }
         let sender = match source {
-            Source::Size => size,
-            Source::Value | Source::Canvas => value,
+            Source::Size => live_id!(sketch_size),
+            Source::Value | Source::Canvas => key,
         };
-        sender.set_key_focus(cx);
-        if let Some(mut field) = sender.borrow_mut() { field.select_all(cx); };
+        self.give_field_keys(cx, sender, crate::field_keys::Caret::All);
     }
 
     /// Whether an answer is the ask's value reached: it begins with the dimension's name and
@@ -405,9 +404,7 @@ impl App {
                 if self.field_down() {
                     if let Some((_, key)) = self.ask_field() {
                         let key = if source == Source::Size { live_id!(sketch_size) } else { key };
-                        let sender = self.ui.text_input(cx, &[key]);
-                        sender.set_key_focus(cx);
-                        if let Some(mut field) = sender.borrow_mut() { field.select_all(cx); };
+                        self.give_field_keys(cx, key, crate::field_keys::Caret::All);
                     }
                 }
             }
@@ -541,8 +538,7 @@ impl App {
                 self.s.panel_text.touch(key);
                 input.set_text(cx, &t.input);
                 self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, &t.input);
-                input.set_key_focus(cx);
-                if let Some(mut text) = input.borrow_mut() { text.move_cursor_text_end(cx, false); };
+                self.give_field_keys(cx, key, crate::field_keys::Caret::End);
                 true
             }
             Event::KeyDown(k) if matches!(k.key_code, KeyCode::ReturnKey | KeyCode::NumpadEnter) && canvas => self.reference_key(cx),

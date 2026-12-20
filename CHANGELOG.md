@@ -296,6 +296,32 @@ its end. The bar shortens long names to make room for those words.
 The fields’ answers also distinguish full and partial turns, small
 drafts and cone shapes when rounding hides the difference.
 
+**A field that comes up for typing takes the keys at once** (`focusheld1`, N-633)
+
+Double-click Box 1 and click its “Width 60 mm” label in the view. The
+bar shows the width for you to type over. The field used to come up
+without the keys: typing 7 and 5 changed nothing, and Backspace deleted
+the box. Now the 60 is selected and takes what you type: 7, 5, Return
+makes the width 75, and the saved file holds 75.
+
+The name asked for a copy when the file changed on disk did the same,
+the first time it came up and every time after. Clicking into that name
+let letters in, but Backspace still deleted the body. Now a field that
+comes up for you to type in has the keys before anything you type can
+reach the part. Keys typed before it is drawn wait and then go into it.
+
+Clicking a choice field opened its list but left the keys with the part.
+These are a Sketch Row’s Direction, the section’s Plane, an Extrude’s
+End, a pattern’s Axis and a Hole’s End, Kind and Size. A letter could
+switch the tool, and Backspace or Cmd+Z could change the part. Now the
+click gives the field the keys. While its list is open no key reaches
+the part, and Escape closes the list.
+
+**Still open** (`focusheld1`)
+
+- Tab stops on a choice field’s ▾ button before the field. A key there
+  no longer reaches the part: a letter, Backspace or Cmd+Z does nothing.
+
 **A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
 
 Cmd+Z and Cmd+Shift+Z in a field undo and redo what you typed during

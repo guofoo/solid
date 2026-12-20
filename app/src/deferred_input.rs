@@ -341,7 +341,7 @@ impl App {
         let mut applied = 0;
         while self.dimension_edit.is_none() && self.pending_other_end.is_none()
             && !self.deferred_input_waits_for_file()
-            && !self.dimension_value_focus
+            && self.field_keys.is_none()
             && !self.deferred_input.queue.is_empty()
         {
             if cx.key_focus() != cx.next_key_focus() {
@@ -521,7 +521,6 @@ impl App {
                 }
             }
             After::TextAction(key, request) => {
-                let input = self.ui.text_input(cx, &[key]);
                 let result = self
                     .s
                     .shown_fields
@@ -538,7 +537,7 @@ impl App {
                 ) {
                     // A queued pick can move focus to the canvas. Typing into this
                     // field after that pick gives it the following Return or Escape.
-                    input.set_key_focus(cx);
+                    self.give_field_keys(cx, key, crate::field_keys::Caret::Keep);
                 }
             }
             After::Focus(target) => {
@@ -557,7 +556,9 @@ impl App {
                     DeferredFocus::Field(_) => Area::Empty,
                     DeferredFocus::Area(area) => area,
                 };
-                if area.is_valid(cx) {
+                if let (true, DeferredFocus::Field(key)) = (area.is_valid(cx), target) {
+                    self.give_field_keys(cx, key, crate::field_keys::Caret::Keep);
+                } else if area.is_valid(cx) {
                     cx.set_key_focus(area);
                 } else if text_field && !drawing {
                     self.status(cx, &format!("The focused control changed while {}", self.waited_for()));
@@ -630,7 +631,7 @@ impl App {
     }
 
     pub(super) fn hold_window_event(&mut self, cx: &mut Cx, event: &Event) -> bool {
-        if self.hold_for_value_focus(cx, event) {
+        if self.hold_for_field_keys(cx, event) {
             return true;
         }
         if !self.input_is_held() {
@@ -733,11 +734,12 @@ impl App {
         self.hold_input(input)
     }
 
-    /// N-357, law 2: a wait of its own. Between a dimension's placing click and the frame that
-    /// gives its Value field the focus, keys are held for the field (`replay_deferred_input` gives
-    /// them once the focus is there); a clipboard, composition or drop is refused in its words.
-    fn hold_for_value_focus(&mut self, cx: &mut Cx, event: &Event) -> bool {
-        if !self.dimension_value_focus || self.deferred_input.replaying {
+    /// N-633 (and N-357, law 2): a wait of its own. Between the event that gives a field the keys
+    /// and the frame that draws it (`field_keys.rs`), keys are held for the field
+    /// (`replay_deferred_input` gives them once the focus is there); a clipboard, composition or
+    /// drop is refused in its words.
+    fn hold_for_field_keys(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if self.field_keys.is_none() || self.deferred_input.replaying {
             return false;
         }
         let input = match event {
@@ -751,7 +753,7 @@ impl App {
             | Event::ImeAction(_)
             | Event::SelectionHandleDrag(_)
             | Event::Drop(_) => {
-                let reason = "The new dimension's Value field is taking the key focus. Retry the clipboard, composition or drop action";
+                let reason = "A field is taking the key focus. Retry the clipboard, composition or drop action";
                 self.show_status(cx, reason);
                 cx.refuse_injected_input(reason);
                 return true;

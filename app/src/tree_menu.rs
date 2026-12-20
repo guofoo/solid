@@ -318,10 +318,15 @@ impl App {
         self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().is_some_and(|menu| menu.target.is_some())
     }
 
+    /// What the open list was opened for, if one is open.
+    pub(crate) fn open_menu(&self, cx: &Cx) -> Option<Target> {
+        self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().and_then(|menu| menu.target)
+    }
+
     /// What the open list was opened for, if one is open: for tests outside this module.
     #[cfg(test)]
     pub(crate) fn open_menu_target(&self, cx: &Cx) -> Option<Target> {
-        self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().and_then(|menu| menu.target)
+        self.open_menu(cx)
     }
 
     pub(super) fn close_tree_menu(&mut self, cx: &mut Cx) {
@@ -417,11 +422,7 @@ impl App {
                 let row = match target { Target::Row(id,_) | Target::ViewBody(id) => Some(id), _ => None };
                 if row.is_some() && row == self.s.props_item && self.s.menu_target_selected(target)
                 {
-                    let field = self.ui.text_input(cx, ids!(name));
-                    field.set_key_focus(cx);
-                    if let Some(mut input) = field.borrow_mut() {
-                        input.select_all(cx);
-                    };
+                    self.give_field_keys(cx, live_id!(name), crate::field_keys::Caret::All);
                 }
             }
             Operation::Measure(hit) => {

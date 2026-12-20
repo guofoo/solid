@@ -31,6 +31,7 @@ mod delete_question;
 mod edge_edit;
 mod combine;
 mod field_choices;
+mod field_keys;
 mod history;
 mod dimensions;
 mod sketch_presentation;
@@ -152,8 +153,9 @@ pub struct App {
     sketch_fill: solid_engine::SketchFillCache,
     #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
+    /// N-633: a text field that takes the keys at the frame that draws it (`field_keys.rs`).
     #[rust]
-    dimension_value_focus: bool,
+    field_keys: Option<field_keys::FieldKeys>,
     /// N-357: the dimension asking for its value, and what a click elsewhere took from it.
     #[rust]
     ask: Option<dimensions::ask::Ask>,
@@ -327,6 +329,16 @@ impl App {
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }
         if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
+        // N-633: while a choice field's list is open, and on a choice field's button, a key does
+        // what the field or the button does with it and nothing else.
+        if let Event::KeyDown(key) = event {
+            if self.keys_held_by_choice(cx) {
+                self.dispatch_panel_event(cx, event);
+                // As in a field: Cmd+S still saves.
+                if let Some(cmd) = shortcut(key.key_code, key.modifiers, true) { self.command(cx, cmd); }
+                return;
+            }
+        }
         // A Save click belongs to the active editor, including the inspector.
         let save_press = (self.inspector.is_some() || self.s.confirm_discard.is_some() || self.s.section_face_pending())
             && self.is_save_event(cx, event);
@@ -473,10 +485,9 @@ impl App {
         self.dispatch_panel_event(cx, event);
         // The bar's width is known once it is drawn, and changes with the window's.
         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
-        if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
-            self.focus_dimension_value(cx);
-            self.replay_deferred_input(cx);
-        }
+        // N-633: a focus the frame did not draw goes, and a field waiting for its frame takes
+        // the keys.
+        if matches!(event, Event::Draw(_)) { self.field_keys_frame(cx); }
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))

@@ -54,7 +54,14 @@ enum State { Body, Sketch, Nothing }
 const STATES: [State; 3] = [State::Body, State::Sketch, State::Nothing];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Showing { First, Later }
+enum Showing {
+    First,
+    /// Shown, drawn, hidden and drawn, then shown again.
+    Later,
+    /// Shown and drawn, then hidden and shown again with no frame between (the window's own
+    /// requests only).
+    Undrawn,
+}
 
 /// The window's own requests for a field's keys, by their sites.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -110,6 +117,10 @@ enum Form {
     Hole,
     /// The properties of a Circular Pattern, whose Axis has a list.
     Circular,
+    /// The properties of an Extrude, whose End has a list.
+    Extrude,
+    /// The properties of a Linear Pattern, whose Axis has a list.
+    Linear,
     Fillet,
     LinearPattern,
     Section,
@@ -128,7 +139,7 @@ enum Form {
     /// the document while they ask).
     Bars,
 }
-const FORMS: [Form; 16] = [Form::Panel, Form::Hole, Form::Circular, Form::Fillet, Form::LinearPattern, Form::Section,
+const FORMS: [Form; 18] = [Form::Panel, Form::Hole, Form::Circular, Form::Extrude, Form::Linear, Form::Fillet, Form::LinearPattern, Form::Section,
     Form::SketchBar, Form::Row, Form::RowGrid, Form::RowEdit, Form::Driving, Form::Conflict, Form::Ask, Form::GateRow,
     Form::AskLarge, Form::Bars];
 
@@ -142,7 +153,7 @@ impl Form {
     fn states(self) -> &'static [State] {
         match self {
             Form::Panel => &[State::Body, State::Sketch],
-            Form::Hole | Form::Circular | Form::Driving => &[State::Body],
+            Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Driving => &[State::Body],
             Form::Fillet | Form::Section => &[State::Body, State::Nothing],
             Form::LinearPattern => &[State::Nothing],
             Form::SketchBar | Form::Row | Form::RowGrid | Form::RowEdit | Form::Ask | Form::GateRow | Form::AskLarge => &[State::Sketch],
@@ -155,6 +166,8 @@ impl Form {
     fn fields(self) -> Vec<LiveId> {
         match self {
             Form::Panel | Form::Hole | Form::Circular => PANEL.into_iter().chain([live_id!(density)]).collect(),
+            // Their lists and the fields beside them.
+            Form::Extrude | Form::Linear => PANEL[..4].to_vec(),
             Form::Fillet | Form::LinearPattern => vec![live_id!(feature_pick_value), live_id!(feature_pick_count)],
             Form::Section => vec![live_id!(section_plane), live_id!(section_offset)],
             Form::SketchBar => vec![live_id!(sketch_size)],
@@ -226,7 +239,10 @@ fn document(form: Form) -> Document {
         Form::Circular => {
             doc.pattern(body, PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 3 }).unwrap();
         }
-        Form::Driving => {
+        Form::Linear => {
+            doc.pattern(body, PatternKind::Linear { axis: Axis::X, spacing: 70., count: 2 }).unwrap();
+        }
+        Form::Driving | Form::Extrude => {
             let sketch = doc.add_sketch(Plane::Xz);
             doc.sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 3. }).unwrap();
             let curve = doc.sketch_geometry(sketch).unwrap().curves[0].0;
@@ -270,7 +286,8 @@ fn sketch_of(doc: &Document) -> ItemId {
 fn body_row(form: Form, doc: &Document) -> ItemId {
     match form {
         Form::Hole => first_of(doc, |k| matches!(k, solid_model::Kind::Hole { .. })),
-        Form::Circular => first_of(doc, |k| matches!(k, solid_model::Kind::Pattern { .. })),
+        Form::Circular | Form::Linear => first_of(doc, |k| matches!(k, solid_model::Kind::Pattern { .. })),
+        Form::Extrude => first_of(doc, |k| matches!(k, solid_model::Kind::Extrude { .. })),
         Form::Driving => first_of(doc, |k| matches!(k, solid_model::Kind::Combine { .. })),
         _ => first_of(doc, |k| matches!(k, solid_model::Kind::Shape(_))),
     }
@@ -346,7 +363,7 @@ impl std::fmt::Display for Row {
 /// The form shown, by `site` where the window's own request shows it, else as a person opens it.
 fn show(w: &mut Win, form: Form, state: State, site: Option<Site>) {
     match form {
-        Form::Panel | Form::Hole | Form::Circular => {
+        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear => {
             // The selection shows the properties; Rename asks for the name on the tree's menu.
             w.set_state(form, state);
             if site == Some(Site::Rename) {
@@ -458,7 +475,7 @@ fn show(w: &mut Win, form: Form, state: State, site: Option<Site>) {
             w.escape_in_view();
             let k = ask_label(w);
             w.open_label(k);
-            assert!(w.app.ask().is_some() || w.app.dimension_value_focus, "the label asks: {}", w.app.status_text());
+            assert!(w.app.ask().is_some() || w.app.value_awaited(), "the label asks: {}", w.app.status_text());
             match site {
                 Some(Site::AskDigit) => {
                     w.draw();
@@ -492,7 +509,7 @@ fn ask_large(w: &mut Win, site: Option<Site>) {
     w.hold_sketch_worker();
     w.key(Key::Return);
     assert!(w.app.dimension_edit.is_some(), "the edit waits for the worker: {}", w.app.status_text());
-    if site == Some(Site::HeldFocus) { let at = w.centre(live_id!(param1)); w.click_at(at); } else { w.set_value(live_id!(param1), "7"); }
+    if site == Some(Site::HeldFocus) { w.click(live_id!(param1)); } else { w.set_value(live_id!(param1), "7"); }
     w.release();
 }
 
@@ -516,10 +533,16 @@ fn refuse_at_gate(w: &mut Win) {
 
 /// The form put away as a person puts it away, so that its next showing is a later one.
 fn hide(w: &mut Win, form: Form) {
+    take_away(w, form);
+    w.draw();
+}
+
+/// The form hidden, no frame drawn after.
+fn take_away(w: &mut Win, form: Form) {
     match form {
         // In a sketch a click on empty paper drops the picks.
         Form::Panel | Form::Ask if w.app.s.editor.is_some() => w.sketch_click([90., 90.]),
-        Form::Panel | Form::Hole | Form::Circular | Form::Ask => w.escape_in_view(),
+        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear | Form::Ask => w.escape_in_view(),
         Form::Fillet | Form::LinearPattern => w.press(ids!(feature_pick_cancel)),
         Form::Section => w.command(Command::Section),
         Form::SketchBar => {
@@ -539,18 +562,17 @@ fn hide(w: &mut Win, form: Form) {
             if w.app.close_prompt.is_some() { w.press(ids!(close_cancel)); } else { w.press(ids!(cancel_open)); }
         }
     }
-    w.draw();
 }
 
 /// The window of a row, as it stands right after the route: the keys come next.
 fn make(row: Row) -> Result<Win, String> {
     let mut w = Win::open(&mut document(row.form), matches!(row.form, Form::Hole | Form::GateRow));
     let site = match row.route { Route::Request(site) => Some(site), _ => None };
-    if row.showing == Showing::Later {
+    if row.showing != Showing::First {
         // The large sketch's first showing only opens the form: its route comes on the later one.
         show(&mut w, row.form, row.state, if row.form == Form::AskLarge { None } else { site });
         w.draw();
-        hide(&mut w, row.form);
+        if row.showing == Showing::Later { hide(&mut w, row.form); } else { take_away(&mut w, row.form); }
         if row.form == Form::Conflict {
             // The disk's copy was taken back by Cancel: the next Save meets the conflict again.
         }
@@ -597,7 +619,7 @@ fn make(row: Row) -> Result<Win, String> {
 /// The form shown a second time: as the first, where a form's own state allows it.
 fn show_again(w: &mut Win, form: Form, state: State, site: Option<Site>) {
     match form {
-        Form::Panel | Form::Hole | Form::Circular => {
+        Form::Panel | Form::Hole | Form::Circular | Form::Extrude | Form::Linear => {
             if state == State::Sketch { w.pick_circle(SKETCH_CIRCLE, SKETCH_RADIUS); } else { w.set_state(form, state); }
             if site == Some(Site::Rename) {
                 let row = body_row(form, &w.app.s.doc);
@@ -751,11 +773,11 @@ fn rows() -> Vec<Row> {
     let mut out = Vec::new();
     for form in FORMS {
         for &state in form.states() {
-            for showing in [Showing::First, Showing::Later] {
+            for showing in [Showing::First, Showing::Later, Showing::Undrawn] {
                 for field in form.fields() {
                     let mut routes: Vec<Route> = form.requests(field).into_iter()
                         .filter(|site| *site != Site::Rename || state == State::Body).map(Route::Request).collect();
-                    if !matches!(form, Form::Ask | Form::GateRow | Form::AskLarge | Form::Bars) {
+                    if showing != Showing::Undrawn && !matches!(form, Form::Ask | Form::GateRow | Form::AskLarge | Form::Bars) {
                         routes.extend([Route::Click, Route::Tab]);
                         if form.chained(field).is_some() { routes.push(Route::Return); }
                         if button_of(field).is_some() { routes.push(Route::Button); }
@@ -801,10 +823,19 @@ fn the_table_reaches_every_declared_field_and_choice_button() {
         assert!(declared().iter().zip(declared().iter().skip(1)).any(|(f, b)| b.0 == button && f.1 == "field"),
             "{button} is not beside a field");
     }
+    // The window holds the keys on these buttons (`field_choices::CHOICE_BUTTONS`).
+    let mut buttons: Vec<LiveId> = declared().into_iter().filter(|(_, kind)| *kind == "button").map(|(b, _)| b).collect();
+    let mut held = crate::field_choices::CHOICE_BUTTONS.to_vec();
+    buttons.sort();
+    held.sort();
+    assert_eq!(buttons, held, "the choice buttons of layout.rs and the window's list");
 }
 
 #[test]
 fn panel_fields_hold_the_keys() { table(&[Form::Panel, Form::Hole, Form::Circular]); }
+
+#[test]
+fn choice_fields_of_features_hold_the_keys() { table(&[Form::Extrude, Form::Linear]); }
 
 #[test]
 fn feature_and_section_fields_hold_the_keys() { table(&[Form::Fillet, Form::LinearPattern, Form::Section]); }
@@ -817,3 +848,24 @@ fn held_input_gives_the_keys_back_to_the_field() { table(&[Form::AskLarge]); }
 
 #[test]
 fn bar_and_dimension_fields_hold_the_keys() { table(&[Form::Driving, Form::Conflict, Form::Bars]); }
+
+/// The other side of the rule: with no field shown for typing, the keys are the part's. A
+/// choice button never drawn has no area, and a focus on nothing is not on it: Delete deletes
+/// the selected body, and Cmd+Z brings it back.
+#[test]
+fn with_no_field_for_typing_the_keys_reach_the_part() {
+    let mut w = Win::open(&mut document(Form::Panel), false);
+    w.set_state(Form::Panel, State::Body);
+    w.cx.set_key_focus(Area::Empty);
+    w.settle(ActionsBuf::new());
+    w.draw();
+    assert_eq!(w.focus(), "none");
+    let bodies = |w: &Win| w.app.s.doc.items().iter().filter(|i| matches!(i.kind, solid_model::Kind::Shape(_))).count();
+    assert_eq!(bodies(&w), 1);
+    w.key(Key::Delete);
+    w.draw();
+    assert_eq!(bodies(&w), 0, "Delete with the focus on nothing: {}", w.app.status_text());
+    w.key(Key::Undo);
+    w.draw();
+    assert_eq!(bodies(&w), 1, "Cmd+Z with the focus on nothing: {}", w.app.status_text());
+}
