@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::commands::FieldCommit;
+use crate::panel_text::{Answer, SIZE_FIELD};
 
 pub(super) fn part_pick_body(action: &ViewportAction) -> Option<ItemId> {
     match action {
@@ -37,6 +38,14 @@ impl App {
         self.note_panel_changes(cx, actions);
         if self.hold_action_batch(cx, actions, false) { return; }
         self.apply_action_batch(cx, actions, false, None);
+        // Direct activation can have no raw press. Finish the departure
+        // after its button or row has had its chance to answer.
+        if actions.iter().filter_map(|a| a.as_widget_action()).any(|a| {
+            matches!(a.cast::<ButtonAction>(), ButtonAction::Clicked(_))
+                || matches!(a.cast::<PortalListAction>(), PortalListAction::ItemClicked { .. })
+        }) {
+            self.end_field_departure(cx);
+        }
     }
 
     pub(super) fn apply_action_batch(&mut self, cx: &mut Cx, actions: &Actions, fields_done: bool, tree: Option<Vec<TreeInput>>) {
@@ -254,6 +263,90 @@ impl App {
             (ids!(section_toggle), Command::Section),
         ];
 
+    /// A click can take Size into a draft long before a worker writes the sketch.
+    /// typed_click consumes it on that transition and restores it on Say. A free
+    /// click can change the document without taking Size at all (law U (h)).
+    fn drawing_click(&mut self, cx: &mut Cx, point: [f64; 2], raw: [f64; 2], reach: f64,
+        snap: solid_viewport::Snap, field: &str) -> Answer {
+        let e = self.s.editor.as_mut().unwrap();
+        let free = snap == solid_viewport::Snap::Free;
+        // Alt as the click carries it: where no key told the cue of it, the cue is
+        // made again with the click's own before it stores (N-161, G2).
+        e.drawing.set_free(free);
+        e.reported = Some((raw, point, snap, reach));
+        // With a size in the field a click is its Return (N-147): read the field
+        // as the click finds it; and whether the pointer has left the last click.
+        e.drawing.set_field(field);
+        self.place_the_cue(cx);
+        let e = self.s.editor.as_mut().unwrap();
+        // What the click lands on, decided by the document as the hover was
+        // (N-095): the place and its ties, never worked out again below.
+        let on = if e.drawing.tool == SketchTool::Trim { None } else { self.s.on_curve_at(raw, point, reach, snap) };
+        let e = self.s.editor.as_mut().unwrap();
+        let existing = match snap {
+            solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
+                .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
+            _ => None,
+        };
+        let point = if e.drawing.tool == SketchTool::Trim { raw } else { point };
+        let existing = match &on { Some(on) => on.point(), None => existing };
+        let point = on.as_ref().map_or(point, |on| on.at);
+        // Where the pointer clicked, whichever corner the click stores.
+        let clicked = point;
+        // A click with the field blank lands where the cue said, on what it said
+        // (`place_the_cue`, just now, by `land_click`): the one answer (N-160).
+        let decided = e.drawing.blank_decided && !e.drawing.field_makes_next() && e.drawing.tool != SketchTool::Trim;
+        let (on, point, existing) = if decided {
+            let on = e.drawing.blank_on.clone();
+            let existing = on.as_ref().and_then(|on| on.point());
+            (on, e.drawing.blank_point(), existing)
+        } else {
+            (on, point, existing)
+        };
+        let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
+            || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
+        if e.drawing.field_makes_next() {
+            // Use the computed end, never the pointer's snap, for a typed join.
+            e.drawing.hover(point);
+            self.s.prepare_typed_join(None, free);
+            let e = self.s.editor.as_mut().unwrap();
+            let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
+            if matches!(effect, Effect::Preview | Effect::CheckJoin) { e.drawing.clicked_at(point); }
+            let took = e.drawing.field_is_empty();
+            if took { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
+            self.drawing_effect(cx, effect);
+            return if took { Answer::Took } else { Answer::Refused };
+        }
+        if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+            && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
+            && self.s.nested_builds.pending.contains(&e.id) {
+            self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
+            return Answer::Refused;
+        }
+        // The part's edges are candidates of the same answer (N-101): a tie to
+        // one is a snap to the part, converted into the sketch with the drawing.
+        let part = on.as_ref().map_or_else(Vec::new, |on| self.s.part_snaps(on));
+        let e = self.s.editor.as_mut().unwrap();
+        let placement=sketch_tools::Placement {point:existing,free};
+        // A point on a sketch point is that point (Placement::point) and on the
+        // origin is at the origin; every curve it lands on is a tie (N-093).
+        let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
+            .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
+        let straight = !e.drawing.arc_armed();
+        // Something point-like where the last corner lies: the click puts the
+        // corner on it and ends the line, as its cue said (N-157, 4; N-160, 3).
+        if decided && e.drawing.blank_joins && !free {
+            let effect = e.drawing.join_last(point, sketch_tools::Placement { point: existing, free: false }, part);
+            self.drawing_effect(cx, effect);
+            return Answer::Refused;
+        }
+        let effect=e.drawing.place_landed(point,reach,placement,ties,part);
+        // The pointer's place is the click's, whichever corner it stored.
+        if effect == Effect::Preview && straight { e.drawing.clicked_at(clicked); }
+        self.drawing_effect(cx, effect);
+        Answer::Refused
+    }
+
     /// The 3D view's actions: picks, drags, sketch input and its menus.
     fn viewport_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
@@ -348,81 +441,9 @@ impl App {
                                 continue;
                             }
                         }
-                        let free = snap == solid_viewport::Snap::Free;
-                        // Alt as the click carries it: where no key told the cue of it, the cue is
-                        // made again with the click's own before it stores (N-161, G2).
-                        e.drawing.set_free(free);
-                        e.reported = Some((raw, point, snap, reach));
-                        // With a size in the field a click is its Return (N-147): read the field
-                        // as the click finds it; and whether the pointer has left the last click.
                         let field = self.ui.text_input(cx, ids!(sketch_size)).text();
-                        e.drawing.set_field(&field);
-                        self.place_the_cue(cx);
-                        let e = self.s.editor.as_mut().unwrap();
-                        // What the click lands on, decided by the document as the hover was
-                        // (N-095): the place and its ties, never worked out again below.
-                        let on = if e.drawing.tool == SketchTool::Trim { None } else { self.s.on_curve_at(raw, point, reach, snap) };
-                        let e = self.s.editor.as_mut().unwrap();
-                        let existing = match snap {
-                            solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
-                                .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
-                            _ => None,
-                        };
-                        let point = if e.drawing.tool == SketchTool::Trim { raw } else { point };
-                        let existing = match &on { Some(on) => on.point(), None => existing };
-                        let point = on.as_ref().map_or(point, |on| on.at);
-                        // Where the pointer clicked, whichever corner the click stores.
-                        let clicked = point;
-                        // A click with the field blank lands where the cue said, on what it said
-                        // (`place_the_cue`, just now, by `land_click`): the one answer (N-160).
-                        let decided = e.drawing.blank_decided && !e.drawing.field_makes_next() && e.drawing.tool != SketchTool::Trim;
-                        let (on, point, existing) = if decided {
-                            let on = e.drawing.blank_on.clone();
-                            let existing = on.as_ref().and_then(|on| on.point());
-                            (on, e.drawing.blank_point(), existing)
-                        } else {
-                            (on, point, existing)
-                        };
-                        let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
-                            || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
-                        if e.drawing.field_makes_next() {
-                            // Use the computed end, never the pointer's snap, for a typed join.
-                            e.drawing.hover(point);
-                            self.s.prepare_typed_join(None, free);
-                            let e = self.s.editor.as_mut().unwrap();
-                            let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
-                            if matches!(effect, Effect::Preview | Effect::CheckJoin) { e.drawing.clicked_at(point); }
-                            if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
-                            self.drawing_effect(cx, effect);
-                            continue;
-                        }
-                        if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
-                            && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
-                            && self.s.nested_builds.pending.contains(&e.id) {
-                            self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
-                            continue;
-                        }
-                        // The part's edges are candidates of the same answer (N-101): a tie to
-                        // one is a snap to the part, converted into the sketch with the drawing.
-                        let part = on.as_ref().map_or_else(Vec::new, |on| self.s.part_snaps(on));
-                        let e = self.s.editor.as_mut().unwrap();
-                        let placement=sketch_tools::Placement {point:existing,free};
-                        // A point on a sketch point is that point (Placement::point) and on the
-                        // origin is at the origin; every curve it lands on is a tie (N-093).
-                        let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
-                            .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
-                        let straight = !e.drawing.arc_armed();
-                        // Something point-like where the last corner lies: the click puts the
-                        // corner on it and ends the line, as its cue said (N-157, 4; N-160, 3).
-                        if decided && e.drawing.blank_joins && !free {
-                            let effect = e.drawing.join_last(point, sketch_tools::Placement { point: existing, free: false }, part);
-                            self.drawing_effect(cx, effect);
-                            continue;
-                        }
-                        let effect=e.drawing.place_landed(point,reach,placement,ties,part);
-                        // The pointer's place is the click's, whichever corner it stored.
-                        if effect == Effect::Preview && straight { e.drawing.clicked_at(clicked); }
-                        self.drawing_effect(cx, effect);
+                        let answer = self.drawing_click(cx, point, raw, reach, snap, &field);
+                        self.answer_fields(cx, SIZE_FIELD, answer);
                     } else if self.replaying_input() {
                         self.status(cx, "The sketch has been closed. Edit it to use the sketch click");
                     }

@@ -409,6 +409,10 @@ impl App {
             // The model's message already names the file: "Could not open \"...\". Why."
             Err(e) => {
                 if operation == FileOperation::Save { self.close_prompt = None; }
+                // The name for a copy the disk refused keeps its visit (law U (e)).
+                if operation == FileOperation::Save && self.ui.view(cx, ids!(copy_destination)).visible() {
+                    self.answer_fields(cx, &[live_id!(conflict_name)], crate::panel_text::Answer::Refused);
+                }
                 match operation {
                     FileOperation::Open | FileOperation::Import => self.failed_working_open(cx, &path),
                     FileOperation::Save => self.scan_first_files(),

@@ -392,6 +392,355 @@ fn one_place_hands_events_to_the_widgets() {
     assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "dispatch_panel_event".to_owned())]);
 }
 
+/// Law U (fieldundo1, N-457): a field enters the panel's texts in one place,
+/// `publish_panel_text`, where a field given to another binding starts with an empty history;
+/// the door opens the visits of those fields alone. A second place that put a field there
+/// would hold a field whose history nobody emptied.
+#[test]
+fn one_place_puts_a_field_in_the_panels_texts() {
+    let mut sites = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact = code.split_whitespace().collect::<String>();
+        for call in ["texts.insert(", "texts.entry(", "texts.extend("] {
+            for (at, _) in compact.match_indices(call) {
+                let function = compact[..at].rsplit_once("fn").unwrap().1.split('(').next().unwrap();
+                sites.push((path.strip_prefix(root()).unwrap().to_owned(), function.to_owned()));
+            }
+        }
+    }
+    assert_eq!(sites, [(PathBuf::from("app/src/panel_text.rs"), "publish_panel_text".to_owned())]);
+}
+
+/// Law U (g), N-468: every text field the window declares is under the door's law, either
+/// published with a binding (so the texts hold it, `show_field` or `publish_panel_text` with a
+/// binding other than `None`) or named in `panel_text::UNHELD`. The list of declared fields is
+/// made again from the sources: a template `let T = TextInput`, and every `name := TextInput`
+/// or `name := T` in the app's code, tests left out. A field is published when its id is
+/// written in a function of the app's code (or in a constant that function names) that calls
+/// `show_field` or gives `publish_panel_text` a binding. A name in the list that the window
+/// does not declare is a stale entry and fails as well.
+#[test]
+fn every_text_field_is_published_or_in_the_door_list() {
+    fn word(text: &str) -> &str {
+        let end = text.find(|c: char| !(c.is_alphanumeric() || c == '_')).unwrap_or(text.len());
+        &text[..end]
+    }
+    // Each file of the app's code with its comments and strings out and its spaces closed up
+    // except between two words ("pub fn show_field(", "let Field=TextInput{").
+    let mut sources = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let relative = path.strip_prefix(root()).unwrap().to_string_lossy().into_owned();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if relative.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let mut closed = String::new();
+        for piece in code.split_whitespace() {
+            let joins = closed.ends_with(|c: char| c.is_alphanumeric() || c == '_')
+                && piece.starts_with(|c: char| c.is_alphanumeric() || c == '_');
+            if joins { closed.push(' '); }
+            closed.push_str(piece);
+        }
+        // A test module written in the file (`#[cfg(test)] mod tests { .. }`) is left out.
+        while let Some(at) = closed.find("#[cfg(test)]mod ") {
+            let Some(open) = closed[at..].find(['{', ';']).map(|i| at + i) else { break };
+            let mut end = open + 1;
+            if closed[open..].starts_with('{') {
+                let mut depth = 0;
+                for (i, c) in closed[open..].char_indices() {
+                    if c == '{' { depth += 1; }
+                    if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+                }
+            }
+            closed.replace_range(at..end, "");
+        }
+        sources.push((relative, closed));
+    }
+    let at_word = |code: &str, at: usize| at == 0 || !code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_');
+    // The templates, then the declarations.
+    let mut kinds = vec!["TextInput".to_owned()];
+    for (_, code) in &sources {
+        for (at, _) in code.match_indices("let ") {
+            let name = word(&code[at + 4..]);
+            if at_word(code, at) && !name.is_empty() && code[at + 4 + name.len()..].starts_with("=TextInput") {
+                kinds.push(name.to_owned());
+            }
+        }
+    }
+    let mut declared = Vec::new();
+    for (file, code) in &sources {
+        for (at, _) in code.match_indices(":=") {
+            let kind = word(&code[at + 2..]);
+            if !kinds.iter().any(|k| k == kind) || !code[at + 2 + kind.len()..].starts_with('{') { continue; }
+            let before = &code[..at];
+            let start = before.rfind(|c: char| !(c.is_alphanumeric() || c == '_')).map_or(0, |i| i + 1);
+            declared.push((before[start..].to_owned(), file.clone()));
+        }
+    }
+    assert!(declared.len() > 20, "the declared text fields were not found: {declared:?}");
+    // The functions and the constants of the app's code, by name, with their bodies.
+    let mut bodies: Vec<(String, String)> = Vec::new();
+    for (_, code) in &sources {
+        for opener in ["fn ", "const "] {
+            for (at, _) in code.match_indices(opener) {
+                let name = word(&code[at + opener.len()..]);
+                if !at_word(code, at) || name.is_empty() { continue; }
+                let rest = &code[at..];
+                let Some(open) = rest.find(if opener == "fn " { '{' } else { '=' }) else { continue };
+                let (mut depth, mut end) = (0i32, rest.len());
+                for (i, c) in rest[open..].char_indices() {
+                    match c {
+                        '{' | '[' | '(' => depth += 1,
+                        '}' | ']' | ')' => depth -= 1,
+                        ';' if opener == "const " && depth == 0 => { end = open + i; break; }
+                        _ => {}
+                    }
+                    if opener == "fn " && depth == 0 && c == '}' { end = open + i + 1; break; }
+                }
+                bodies.push((name.to_owned(), rest[..end].to_owned()));
+            }
+        }
+    }
+    let publishes = |body: &str| -> bool {
+        body.contains(".show_field(") || body.match_indices("publish_panel_text(").any(|(at, _)| {
+            let args = &body[at + "publish_panel_text(".len()..];
+            let (mut depth, mut commas) = (0, 0);
+            for (i, c) in args.char_indices() {
+                match c {
+                    '(' | '[' | '{' => depth += 1,
+                    ')' | ']' | '}' if depth == 0 => return false,
+                    ')' | ']' | '}' => depth -= 1,
+                    ',' if depth == 0 => {
+                        commas += 1;
+                        if commas == 2 { return !args[i + 1..].starts_with("None,") && !args[i + 1..].starts_with("None)"); }
+                    }
+                    _ => {}
+                }
+            }
+            false
+        })
+    };
+    let publishing: Vec<&String> = bodies.iter()
+        .filter(|(name, body)| name != "show_field" && name != "publish_panel_text" && body.starts_with("fn ") && publishes(body))
+        .map(|(_, body)| body).collect();
+    let names = |body: &str, field: &str| ["ids!(", "id!(", "live_id!("].iter().any(|m| body.contains(&format!("{m}{field})")));
+    let unheld = crate::panel_text::UNHELD;
+    let id = makepad_widgets::LiveId::from_str;
+    let mut wrong = Vec::new();
+    for (field, file) in &declared {
+        let direct = publishing.iter().any(|body| names(body, field));
+        let by_constant = bodies.iter().filter(|(_, b)| b.starts_with("const ") && names(b, field))
+            .any(|(constant, _)| publishing.iter().any(|body| body.contains(constant.as_str())));
+        if !(direct || by_constant || unheld.contains(&id(field))) {
+            wrong.push(format!("{file}: {field} is neither published with a binding nor in panel_text::UNHELD"));
+        }
+    }
+    for (i, key) in unheld.iter().enumerate() {
+        if !declared.iter().any(|(field, _)| id(field) == *key) {
+            wrong.push(format!("panel_text::UNHELD's entry {i} names a field the window does not declare"));
+        }
+    }
+    eprintln!("LAW-U-G guard: {} declared text fields, {} in the door's list", declared.len(), unheld.len());
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Follow external module declarations, including paths back into a
+/// test directory. Neither a directory nor a filename proves test use.
+/// Unknown configurations count as possible production declarations.
+#[derive(Default)]
+struct ModuleUses(std::collections::HashMap<PathBuf, Vec<(PathBuf, bool)>>);
+
+impl ModuleUses {
+    fn read(&mut self, path: &Path, source: &str) {
+        let parent = path.parent().unwrap();
+        let mut dir = match path.file_stem().and_then(|s| s.to_str()) {
+            Some("main" | "lib" | "mod") => parent.to_owned(),
+            _ => path.with_extension(""),
+        };
+        // The two views have the same character positions. Find declarations
+        // outside literals, then read just the path attribute with strings.
+        let code = code_alone(source);
+        let raw = without_comments(source);
+        let mut offset = 0;
+        let mut depth = 0usize;
+        let mut inline = Vec::new();
+        for part in code.split_inclusive([';', '{', '}']) {
+            let start = offset;
+            offset += part.chars().count();
+            if part.ends_with('}') {
+                if inline.last().is_some_and(|&(level, _)| level == depth) {
+                    inline.pop();
+                    dir.pop();
+                }
+                depth = depth.saturating_sub(1);
+                continue;
+            }
+            if part.ends_with('{') { depth += 1; }
+            if !part.contains("mod") { continue; }
+            let mut words = part.split(|c: char| !c.is_alphanumeric() && c != '_')
+                .filter(|word| !word.is_empty()).rev();
+            let Some(name) = words.next() else { continue };
+            if words.next() != Some("mod") { continue; }
+            let attributes: String = part.split_whitespace().collect();
+            let test = attributes.contains("#[cfg(test)]") || inline.last().is_some_and(|&(_, test)| test);
+            if part.ends_with('{') {
+                inline.push((depth, test));
+                dir.push(name);
+                continue;
+            }
+            let mut record = |target: PathBuf| {
+                let mut file = PathBuf::new();
+                for segment in target.components() {
+                    if segment == std::path::Component::ParentDir { file.pop(); }
+                    else { file.push(segment); }
+                }
+                self.0.entry(file).or_default().push((path.to_owned(), test));
+            };
+            if attributes.contains("#[path=") {
+                let declaration: String = raw.chars().skip(start).take(offset - start).collect();
+                let target = declaration.split_once("path").unwrap().1.split('"').nth(1).unwrap();
+                record(if inline.is_empty() { parent } else { &dir }.join(target));
+            } else {
+                record(dir.join(name).with_extension("rs"));
+                record(dir.join(name).join("mod.rs"));
+            }
+        }
+    }
+
+    fn tests(&self) -> std::collections::HashSet<PathBuf> {
+        let mut tests = std::collections::HashSet::new();
+        loop {
+            let before = tests.len();
+            for (file, uses) in &self.0 {
+                if uses.iter().all(|(parent, test)| *test || tests.contains(parent)) {
+                    tests.insert(file.clone());
+                }
+            }
+            if tests.len() == before { return tests; }
+        }
+    }
+}
+
+#[test]
+fn production_declarations_override_test_modules() {
+    let mut uses = ModuleUses::default();
+    uses.read(Path::new("main.rs"), r#"
+        #[cfg(test)] mod both;
+        #[cfg(not(test))]mod both;
+        #[cfg(test)] mod tests;
+        #[path = "tests/child.rs"]mod shipped;
+    "#);
+    uses.read(Path::new("tests.rs"), "mod child; mod private;");
+    let tests = uses.tests();
+    assert!(tests.contains(Path::new("tests/private.rs")));
+    assert!(!tests.contains(Path::new("both.rs")));
+    assert!(!tests.contains(Path::new("tests/child.rs")));
+}
+
+const FIELD_READERS: &[(&str, &str, &str)] = &[
+    ("app/src/commands/picking.rs", "feature_pick_actions", "routes Return and the buttons to apply_feature_pick_with_axis, which answers"),
+    ("app/src/commands/picking.rs", "feature_pick_answer", "returns the outcome for apply_feature_pick_with_axis, or defers before reading"),
+    ("app/src/sketch_copies/panel.rs", "second_direction", "a reading for pattern_fields_answer, whose caller apply_pattern_fields answers"),
+    ("app/src/sketch_copies/panel.rs", "pattern_fields_answer", "returns the answer that apply_pattern_fields gives"),
+    ("app/src/sketch_copies/panel.rs", "sketch_pattern_actions", "routes Apply and Return to apply_pattern_fields; the gate answers its own refusal"),
+    ("app/src/sketch_copies/panel.rs", "open_sketch_copy", "called by sketch_command_result or while opening a pattern. sketch_command answers for Size"),
+    ("app/src/sketch_copies/panel.rs", "sync_pattern_fields", "gives the row's fields the pattern's settings"),
+    ("app/src/edit_gate.rs", "key_input", "the gate asks whether a size is typed; refuse_unchecked_edit answers"),
+    ("app/src/sketch_ui.rs", "sketch_key", "Return from anywhere hands the size to size_returned, which answers"),
+    ("app/src/sketch_ui.rs", "size_action", "routes Return to size_returned, pick_exit or sketch_command. The gate answers before dispatch"),
+    ("app/src/sketch_ui.rs", "drawing_cue", "the cue shows what the size makes next; it applies nothing"),
+    ("app/src/sketch_ui.rs", "sketch_command_result", "returns the Size outcome for sketch_command, including when the command is waiting for a pick"),
+    ("app/src/field_choices.rs", "open_copy_directions", "the Direction menu reads the field to mark the shown choice"),
+    ("app/src/save_hand.rs", "sketch_omission", "Save asks whether the bar holds a size"),
+    ("app/src/commands.rs", "commit_fields", "the panel's door: Size's Return is the open ask's exit, taken as its Value field's (law B); the ask's end empties Size (end_ask)"),
+    ("app/src/dimensions/ask.rs", "open_ask", "the ask takes a standing Size as its draft (law B); its end empties Size, and set_text empties Size's history"),
+    ("app/src/dimensions/ask.rs", "ask_exit", "law B's one text: Size mirrors Value and Value mirrors Size by set_text, which empties the mirror's history; the exit is the panel door's"),
+    ("app/src/dimensions/ask.rs", "clear_size", "clears a nonempty Size at the end of the ask"),
+];
+
+fn named_reader(file: &str, function: &str) -> bool {
+    FIELD_READERS.iter().any(|&(path, name, _)| path == file && name == function)
+}
+
+#[test]
+fn a_reader_exemption_is_local_to_its_file() {
+    assert!(named_reader("app/src/dimensions/ask.rs", "clear_size"));
+    assert!(!named_reader("app/src/another.rs", "clear_size"));
+}
+
+/// Law U (e) and (b) in the fields of `panel_text::UNHELD` (N-457, fieldundo1 round 4): a form's exit
+/// answers for its fields' text through `answer_fields` (took, refused, nothing to change), so
+/// that a refused draft keeps its visit wherever the focus went. A new refusing exit must not be
+/// forgettable: every function of the app's code that reads the text of one of these fields
+/// (`.text()` or `.returned(` beside the field's id) answers in its body, or is named below with
+/// what it does instead. This text check cannot follow an alias of a field id
+/// or prove every return path. For exits returning Answer, the compiler also
+/// requires an outcome at every early return, even for an aliased field.
+#[test]
+fn every_exit_of_a_field_outside_the_panel_answers_for_its_text() {
+    let unheld = ["sketch_size", "feature_pick_value", "feature_pick_count", "conflict_name", "copy_count",
+        "copy_spacing", "copy_direction", "copy_second_count", "copy_second_spacing"];
+    // The door's list is these and the placement of an attached sketch, which no form applies
+    // (disabled): a field added to the list is added here too.
+    let placement = ["pos_x", "pos_y", "pos_z", "rot_x", "rot_y", "rot_z"];
+    let mut listed: Vec<_> = unheld.iter().chain(&placement).map(|f| makepad_widgets::LiveId::from_str(f)).collect();
+    let mut door: Vec<_> = crate::panel_text::UNHELD.to_vec();
+    listed.sort();
+    door.sort();
+    assert_eq!(listed, door, "the fields read here are the door's list but the placement");
+    let mut readers = Vec::new();
+    let files: Vec<_> = rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))).collect();
+    let mut modules = ModuleUses::default();
+    for path in &files {
+        modules.read(path, &std::fs::read_to_string(path).unwrap());
+    }
+    let test_only = modules.tests();
+    for path in files {
+        if test_only.contains(&path) { continue; }
+        let relative = path.strip_prefix(root()).unwrap().to_string_lossy().into_owned();
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let mut compact = code.split_whitespace().collect::<Vec<_>>().join(" ");
+        // A test module written in the file is left out.
+        while let Some(at) = compact.find("#[cfg(test)] mod ") {
+            let Some(open) = compact[at..].find(['{', ';']).map(|i| at + i) else { break };
+            let mut end = open + 1;
+            if compact[open..].starts_with('{') {
+                let mut depth = 0;
+                for (i, c) in compact[open..].char_indices() {
+                    if c == '{' { depth += 1; }
+                    if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+                }
+            }
+            compact.replace_range(at..end, "");
+        }
+        // Each function's body, from its `fn` to the brace that closes it.
+        for (at, _) in compact.match_indices("fn ") {
+            if at > 0 && compact[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') { continue; }
+            let rest = &compact[at + 3..];
+            let fname: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            let Some(open) = rest.find('{') else { continue };
+            if rest[..open].contains(';') { continue; }
+            let mut depth = 0;
+            let mut end = rest.len();
+            for (i, c) in rest[open..].char_indices() {
+                if c == '{' { depth += 1; }
+                if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+            }
+            let body = &rest[open..end];
+            let names_field = unheld.iter().any(|f| body.contains(&format!("ids!({f})")) || body.contains(&format!("live_id!({f})")));
+            let reads = body.contains(".text()") || body.contains(".returned(");
+            // A function within another is read with it; the outer one is judged.
+            if names_field && reads && !body.contains("answer_fields(") {
+                readers.push((relative.clone(), fname));
+            }
+        }
+    }
+    let unknown: Vec<_> = readers.iter().filter(|(file, f)| !named_reader(file, f)).collect();
+    assert!(unknown.is_empty(), "these read the text of a field outside the panel and neither answer through answer_fields nor are named: {unknown:?}");
+    let stale: Vec<_> = FIELD_READERS.iter().filter(|(p, n, _)| !readers.iter().any(|(file, f)| file == p && f == n)).collect();
+    assert!(stale.is_empty(), "named here but no longer a reader that does not answer: {stale:?}");
+}
+
 /// N-382. One private maker, called on creation, by the checked transition
 /// and by the single fixture constructor. A second literal anywhere fails.
 #[test]

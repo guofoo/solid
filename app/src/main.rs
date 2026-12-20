@@ -301,6 +301,10 @@ impl App {
     fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
         #[cfg(test)]
         if matches!(event, Event::MouseUp(_)) { self.window_releases += 1; }
+        if matches!(event, Event::MouseDown(_) | Event::KeyDown(_) | Event::A11yAction(_))
+            || matches!(event, Event::TouchUpdate(t) if t.touches.iter().any(|p| matches!(p.state, TouchState::Start))) {
+            self.end_field_departure(cx);
+        }
         // A release can belong to the click that just finished the sketch.
         // A new press, including one that writes no status, ends its answer.
         if self.sketch_readout.is_some() || self.pending_sketch_hint.is_some() {
