@@ -1,0 +1,18 @@
+
+running 13 tests
+test records::a_bad_kind_cannot_move_a_chamfer_to_the_other_bore ... ok
+test records::a_failed_hole_keeps_the_picked_side_in_the_chamfer_reason ... ok
+test records::a_plane_keeps_the_side_of_its_mirrored_support ... ok
+test records::a_returned_piece_names_the_border_without_the_lost_kind ... ok
+test records::a_save_after_renaming_preserves_the_stored_sentence_and_live_names_on_return ... ok
+test records::an_older_save_keeps_the_literal_name_only_in_the_stored_sentence ... ok
+test records::an_untouched_file_keeps_its_original_description_and_bytes ... ok
+test records::two_turns_and_a_mirror_removal_preserve_the_picked_side_on_disk ... ok
+test records_outlive_two_losses_and_overrule_the_saved_sentence ... ok
+test a_missing_kind_does_not_hide_the_remaining_rows ... ok
+test a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further ... ok
+test review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left ... ok
+test a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.67s
+

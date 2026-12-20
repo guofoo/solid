@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/mirrorframe1/head9/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.56s
+     Running tests/copy_frames.rs (target/release/build/solid-model/dc88b39d1d2a34be/out/copy_frames-dc88b39d1d2a34be)
+
+running 3 tests
+test extents::centre_follows_a_turn_about_a_picked_axis ... ok
+test extents::centre_and_offset_follow_the_contributing_top ... ok
+test extents::axial_limits_belong_to_one_cylinder ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.47s
+

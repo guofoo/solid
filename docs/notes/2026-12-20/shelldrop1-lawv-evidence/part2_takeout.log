@@ -1,0 +1,40 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.39s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 3 tests
+
+thread '<unnamed>' (317215503) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2600:21:
+cq_case1_floor_bump_at_corner_span (vol=5632.073728, dz=0.07999999999999963): Law V must refuse hidden bump
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps' (317215500) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1946:14:
+called `Result::unwrap()` on an `Err` value: Internal("cq_case1_floor_bump_at_corner_span (vol=5632.073728, dz=0.07999999999999963): Law V must refuse hidden bump")
+test ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps ... FAILED
+
+thread '<unnamed>' (317215502) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2747:17:
+assertion `left == right` failed: degree-9 floor: expected ok=false, got None
+  left: true
+ right: false
+
+thread 'ops::shell_check::tests::law_v_refuses_degree_above_cap_and_depth_above_cap' (317215499) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1946:14:
+called `Result::unwrap()` on an `Err` value: Internal("assertion `left == right` failed: degree-9 floor: expected ok=false, got None\n  left: true\n right: false")
+test ops::shell_check::tests::law_v_refuses_degree_above_cap_and_depth_above_cap ... FAILED
+
+thread '<unnamed>' (317215501) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2651:29:
+cell whole_u_span side=candidate deg=3 height=2e-6 (vol=5632.000009, dz=2.0000000011677344e-6) must be refused
+
+thread 'ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump' (317215498) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1946:14:
+called `Result::unwrap()` on an `Err` value: Internal("cell whole_u_span side=candidate deg=3 height=2e-6 (vol=5632.000009, dz=2.0000000011677344e-6) must be refused")
+test ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump ... FAILED
+
+failures:
+
+failures:
+    ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump
+    ops::shell_check::tests::law_v_refuses_degree_above_cap_and_depth_above_cap
+    ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.23s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

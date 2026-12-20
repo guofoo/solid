@@ -1,5 +1,5 @@
-//! A planar rail has a fixed binormal. Its offset lines intersect at the
-//! miter, so a section cut square to either leg has the drawn dimensions.
+//! A planar rail has a fixed binormal. At corners the offset lines meet
+//! at a miter. On an arc the sections follow the radial normal planes.
 use crate::display::{cross, dot, sub};
 use crate::sections::along;
 use crate::mesh_engine::check_cancelled;
@@ -21,7 +21,59 @@ fn meets(a: P2, b: P2, c: P2, d: P2) -> bool {
         && side(c, d, a) * side(c, d, b) <= 0.
 }
 
+// N-576. At a tangent crossing the radial scale is sec(step/2).
+// Both radius and miter scale up, so allow for a relative excess of
+// sec² - 1 = tan² in the swept band. Count each crossing once, even
+// when one crossing serves both ends. Each arc starts a fresh pair.
+pub(crate) struct TangentLegs {
+    radius: f64,
+    turn: f64,
+    rise: f64,
+}
+
+impl TangentLegs {
+    pub(crate) fn new(radius: f64, step: f64, count: usize) -> Self {
+        let half = step / 2.;
+        Self {
+            radius,
+            turn: step.abs() * count.min(2) as f64 * half.tan().powi(2),
+            rise: 1. / half.cos() - 1.,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct TangentError {
+    pub volume: f64,
+    pub area: f64,
+    pub centre: f64,
+}
+
+impl TangentError {
+    fn include(&mut self, arcs: &[TangentLegs], region: &makepad_csg_cad::Region) {
+        if arcs.is_empty() { return; }
+        let (lo, hi) = region.bounds();
+        let offset = lo[0].abs().max(hi[0].abs());
+        let mut length = 0.;
+        for arc in arcs {
+            // Use the outermost possible path of a strip of this section.
+            let radius = arc.radius + offset;
+            length += radius * arc.turn;
+            // A short, thin bend can shift almost bodily. Its own box
+            // diagonal in shown_centre need not reach the bend radius.
+            self.centre = self.centre.max(radius * arc.rise);
+        }
+        self.volume += length * region.area();
+        for ring in region.loops() {
+            for (a, b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+                self.area += length * (b[0] - a[0]).hypot(b[1] - a[1]);
+            }
+        }
+    }
+}
+
 struct Rail {
+    legs: Vec<TangentLegs>,
     points: Vec<P2>,
     closed: bool,
     directions: Vec<P2>,
@@ -33,24 +85,27 @@ struct Rail {
 }
 impl Rail {
     fn new(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() -> bool) -> Result<Self, BuildError> {
-        let pts = path.stations(stop)?;
+        let mut legs = Vec::new();
+        let stations = path.stations(stop, &mut legs)?;
         let minimum = if path.closed { 3 } else { 2 };
-        if pts.len() < minimum || !path.frame.valid() || !profile.frame.valid() {
+        if stations.len() < minimum || !path.frame.valid() || !profile.frame.valid() {
             return Err(BuildError::new("Sweep needs a placed path with distinct points."));
         }
-        let count = pts.len() - usize::from(!path.closed);
+        let count = stations.len() - usize::from(!path.closed);
+        // Form the frame and miters from the drawn tangents, including
+        // where a tangent end leg meets the inscribed part of an arc.
         let mut directions = Vec::with_capacity(count);
         for i in 0..count {
             if i % 256 == 0 { check_cancelled(stop)?; }
-            let [x, y] = between(pts[i], pts[(i + 1) % pts.len()]);
+            let [x, y] = between(stations[i].crossing, stations[(i + 1) % stations.len()].crossing);
             let len = x.hypot(y);
             if !(len.is_finite() && len > 1e-9) {
                 return Err(BuildError::new("A sweep path leg has no usable length."));
             }
             directions.push([x / len, y / len]);
         }
-        let mut miters = Vec::with_capacity(pts.len());
-        for i in 0..pts.len() {
+        let mut miters = Vec::with_capacity(stations.len());
+        for (i, station) in stations.iter().enumerate() {
             if i % 256 == 0 { check_cancelled(stop)?; }
             let before = directions[if i == 0 && !path.closed {
                 0
@@ -62,7 +117,8 @@ impl Rail {
             if denom < 1e-12 {
                 return Err(BuildError::new(CORNER));
             }
-            miters.push([-(before[1] + after[1]) / denom, (before[0] + after[0]) / denom]);
+            let miter = [-(before[1] + after[1]) / denom, (before[0] + after[0]) / denom];
+            miters.push(miter.map(|x| x * station.miter_scale));
         }
         let (pu, pv, mut pn) = profile.frame.axes();
         let (a, b, up) = path.frame.axes();
@@ -85,11 +141,12 @@ impl Rail {
         };
         let u = convert(pu);
         let v = convert(pv);
-        let delta = along(sub(path.frame.position, profile.frame.position), a, b, pts[0]);
+        let delta = along(sub(path.frame.position, profile.frame.position), a, b, stations[0].centre);
         let anchor = [dot(delta, pu), dot(delta, pv)];
         let origin = std::array::from_fn(|i| -anchor[0] * u[i] - anchor[1] * v[i]);
         Ok(Self {
-            points: pts,
+            legs,
+            points: stations.into_iter().map(|s| s.centre).collect(),
             closed: path.closed,
             directions,
             miters,
@@ -192,12 +249,18 @@ pub fn validate_sweep(profile: &ProfileSection, path: &SweepPath) -> Result<(), 
     prepare(profile, path, &|| false).map(|_| ())
 }
 
-pub(crate) fn sweep(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() -> bool) -> Result<Op, BuildError> {
+pub(crate) fn sweep(
+    profile: &ProfileSection,
+    path: &SweepPath,
+    stop: &dyn Fn() -> bool,
+    tangent: &mut TangentError,
+) -> Result<Op, BuildError> {
     let (rail, regions) = prepare(profile, path, stop)?;
     let mut mesh = TriMesh::new();
     let (u, v, n) = path.frame.axes();
     let (x, y, z) = makepad_csg_graph::eval::plane_frame(makepad_csg_graph::Plane::Xy);
     for region in regions {
+        tangent.include(&rail.legs, &region);
         let size: usize = region.loops().map(|l| l.len()).sum();
         if size
             .checked_mul(rail.points.len())

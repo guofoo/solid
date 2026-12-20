@@ -1,0 +1,12 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/ready2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.74s
+     Running tests/loftnames.rs (target/release/build/solid-model/a5a321ca0cf2fe43/out/loftnames-a5a321ca0cf2fe43)
+
+running 4 tests
+test a_fillet_on_a_lofts_edge_between_a_side_and_its_section_cap_follows_the_whole_edge_and_says_so ... ok
+test a_lofts_named_sides_carry_a_sketch_a_hole_a_pattern_and_a_named_pick_by_the_hand_figures ... ok
+test a_lofts_side_is_named_only_by_the_curve_it_rises_from ... ok
+test every_generated_body_names_the_faces_the_table_records ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+

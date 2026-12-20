@@ -1,0 +1,4 @@
+- Sun Dec 20 03:05:29 PST 2026: Starting round 4 go-on (N-604) on d86cb939.
+- Sun Dec 20 03:21:13 PST 2026: Items 2, 3, 4 done (tracked parts: 1/1370 root body diff + 12/5956 intermediate history diffs, all 1 ULP on pillow/rib off-origin Fillet 1, 0 repo grep matches; moved 472 cells: 14/472 differ = 12 cause (i) + 2 cause (ii) + 0 cause (iii), 0 wrong bodies shown). Starting Item 1: solid-model whole crate on d86cb939.
+- Sun Dec 20 05:11:32 PST 2026: Item 1 (solid-model whole crate on d86cb939) passed (exit 0, 0 failed, real 6606.04s).
+- Sun Dec 20 05:12:11 PST 2026: Committed changelog update (N-604). Writing report4b.md.

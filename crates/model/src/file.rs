@@ -233,7 +233,9 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = TANGENT_AT_SINCE;
+pub(crate) const VERSION: u64 = COPY_FRAME_SINCE;
+/// A new face datum records the repeats that carry its coordinates (N-510).
+const COPY_FRAME_SINCE: u64 = 46;
 /// A Tangent held at a named point both curves pass through (trim2). Version 43 was this
 /// branch's own before `main` took 44; no released build wrote it, and it stays refused.
 pub(super) const TANGENT_AT_SINCE: u64 = 45;
@@ -322,7 +324,9 @@ impl Document {
         let plane_projections = self.sketches().filter_map(Item::sketch).any(|s| !s.projected_sources.is_empty());
         let tangent_at = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::TangentAt(..))));
-        let version = if tangent_at { TANGENT_AT_SINCE }
+        let version = if self.items().iter().flat_map(|i| i.pick_names.iter().flatten()).any(|n| !n.fixed_to.is_empty()) {
+            COPY_FRAME_SINCE
+        } else if tangent_at { TANGENT_AT_SINCE }
             else if self.items().iter().flat_map(|i| i.pick_names.iter().flatten()).any(|n| n.split_junction) { SPLIT_JUNCTION_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { radial: Some(p), .. } if p.exact_end)) { EXACT_CYLINDER_END_SINCE }
             else if plane_projections { PLANE_PROJECTIONS_SINCE }

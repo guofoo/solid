@@ -1,0 +1,13 @@
+
+running 8 tests
+test extents::an_unmeasured_seed_does_not_borrow_the_joined_extent ... ok
+test extents::centre_follows_a_turn_about_a_picked_axis ... ok
+test extents::losing_the_two_named_edges_keeps_the_missing_face_sentence ... ok
+test joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick ... ok
+test extents::centre_and_offset_follow_the_contributing_top ... ok
+test joined::keep_joins_the_marked_top_to_the_original ... ok
+test extents::axial_limits_belong_to_one_cylinder ... ok
+test joined::changing_the_sweep_or_count_joins_consecutive_tops ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 47.95s
+

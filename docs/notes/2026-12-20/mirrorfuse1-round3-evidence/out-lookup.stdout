@@ -1,0 +1,18 @@
+
+running 1 test
+test joined::keep_joins_the_marked_top_to_the_original ... FAILED
+
+failures:
+
+---- joined::keep_joins_the_marked_top_to_the_original stdout ----
+
+thread 'joined::keep_joins_the_marked_top_to_the_original' (317350462) panicked at crates/model/tests/copy_frames/joined.rs:79:9:
+Sketch at [-10.0, -15.0, 20.0]: [Some("Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    joined::keep_joins_the_marked_top_to_the_original
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.06s
+

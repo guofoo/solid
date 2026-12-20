@@ -100,7 +100,11 @@ fn button(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
 fn row(app: &mut App, cx: &mut Cx, id: ItemId, taps: u32) {
     let tree = app.ui.object_list(cx, ids!(object_list));
     let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, false))).unwrap();
-    let uid = tree.portal_list(cx, ids!(list)).widget_uid();
+    click_row_at(app, cx, index, taps);
+}
+
+fn click_row_at(app: &mut App, cx: &mut Cx, index: usize, taps: u32) {
+    let uid = app.ui.object_list(cx, ids!(object_list)).portal_list(cx, ids!(list)).widget_uid();
     actions(app, cx, |cx| {
         cx.widget_action(
             uid,
@@ -636,6 +640,7 @@ mod transition;
 mod endings;
 mod reentry;
 mod jobs;
+mod law_v;
 
 #[test]
 fn a_recovered_projection_opens_at_the_built_point() {

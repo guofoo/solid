@@ -1,0 +1,20 @@
+
+running 1 test
+test extents::losing_the_two_named_edges_keeps_the_missing_face_sentence ... FAILED
+
+failures:
+
+---- extents::losing_the_two_named_edges_keeps_the_missing_face_sentence stdout ----
+
+thread 'extents::losing_the_two_named_edges_keeps_the_missing_face_sentence' (317349413) panicked at crates/model/tests/copy_frames/extents.rs:239:5:
+assertion `left == right` failed
+  left: Some("Hole 1: Extrude 2, copy 3 of Linear Pattern 1 edge (Line 2 / end) is gone. Pick two edges again.")
+ right: Some("Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    extents::losing_the_two_named_edges_keeps_the_missing_face_sentence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.26s
+

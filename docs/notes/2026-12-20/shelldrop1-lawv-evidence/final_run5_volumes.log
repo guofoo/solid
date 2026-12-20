@@ -1,0 +1,21 @@
+volumes: 39 bodies compared, 0 not compared, all as recorded
+volumes: needed more than the first 5 s of CPU (this run):
+  crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16
+  crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15
+  crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15
+  crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15
+  crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13
+  crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14
+  crates/model/tests/fixtures/cover-v1.solid | Mirror 2 #14
+  crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/cover-6x4.solid | Mirror 2 #14
+  tools/gate/parts/cover-v1.solid | Mirror 2 #14
+  tools/gate/parts/cover.solid | Mirror 2 #14
+  tools/gate/parts/enclosure.solid | Chamfer 1 #17
+  tools/gate/parts/flange.solid | Cut 2 #15
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/pb2.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-v1.solid | Chamfer 1 #15
+  tools/gate/parts/pillow.solid | Chamfer 1 #15
+volumes: 242.5 s of CPU (user and system, the whole test process)

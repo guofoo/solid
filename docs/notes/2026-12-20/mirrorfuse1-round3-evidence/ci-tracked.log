@@ -1,0 +1,33 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.23s
+     Running tests/ci_r3.rs (target/release/build/solid-model/cb1d0b905ba6a2f7/out/ci_r3-cb1d0b905ba6a2f7)
+
+running 1 test
+crates__model__tests__copy_frames__boss-keep-false.solid	same-bytes=true	9:vol=101002.000000,c=(0.1984,-0.1488,5.0993)	notes=[]
+crates__model__tests__copy_frames__boss-keep-true.solid	same-bytes=true	9:vol=102002.000000,c=(0.0004,-0.2944,5.1964)	notes=[]
+crates__model__tests__copy_frames__drill.solid	same-bytes=true	7:vol=199369.681469,c=(-0.0632,0.0474,9.9811)	notes=[]
+crates__model__tests__copywords__chamfer.solid	same-bytes=true	6:vol=1598.399739,c=(-0.0260,0.0000,10.0223)	notes=[]
+docs__notes__2026-12-03__by-hand-6__clevis-changed.solid	same-bytes=false	14:vol=36990.887908,c=(0.0052,20.5018,-0.0000)	notes=[]
+docs__notes__2026-12-03__by-hand-6__clevis-v1.solid	same-bytes=true	14:vol=26185.356792,c=(0.0056,17.1119,0.0000)	notes=[]
+docs__notes__2026-12-03__by-hand-6__clevis.solid	same-bytes=false	14:vol=36990.887908,c=(0.0052,20.5018,-0.0000)	notes=[]
+docs__notes__2026-12-03__by-hand-7__bracket-claims.solid	same-bytes=true	15:vol=95919.571014,c=(0.0635,20.2504,-9.8839)	notes=[]
+docs__notes__2026-12-03__by-hand-7__bracket-v1.solid	same-bytes=true	13:vol=59046.987776,c=(-0.0000,14.6230,-9.3292)	notes=[]
+docs__notes__2026-12-03__by-hand-7__bracket.solid	same-bytes=true	13:vol=96115.920555,c=(-0.0000,20.2192,-9.8249)	notes=[]
+docs__notes__2026-12-03__by-hand-7__clevis-v1.solid	same-bytes=true	17:vol=32086.763836,c=(0.0493,17.9734,0.0000)	notes=[]
+docs__notes__2026-12-03__by-hand-7__probe.solid	same-bytes=true	11:vol=40391.769742,c=(-0.3337,6.6207,-0.0971)  13:vol=84.823002,c=(-28.0000,13.5000,-13.0000)	notes=[]
+docs__notes__2026-12-03__by-hand-8__parts__bracket.solid	same-bytes=true	13:vol=96115.920555,c=(-0.0000,20.2192,-9.8249)	notes=[]
+docs__notes__2026-12-03__by-hand-8__parts__probe.solid	same-bytes=true	11:vol=40391.769742,c=(-0.3337,6.6207,-0.0971)  13:vol=84.823002,c=(-28.0000,13.5000,-13.0000)	notes=[]
+docs__notes__2026-12-04__by-hand-9__parts__bracket.solid	same-bytes=true	13:vol=96115.920555,c=(-0.0000,20.2192,-9.8249)	notes=[]
+docs__notes__2026-12-06__by-hand-11__parts__bracket.solid	same-bytes=true	13:vol=96115.920555,c=(-0.0000,20.2192,-9.8249)	notes=[]
+docs__notes__2026-12-06__by-hand-12__parts__o-bracket-60-gone.solid	same-bytes=true	13:vol=106177.725883,c=(-0.0000,18.7803,-15.7685)	notes=[]
+docs__notes__2026-12-06__by-hand-12__parts__o-bracket.solid	same-bytes=true	13:vol=106177.725883,c=(-0.0000,18.7803,-15.7685)	notes=[]
+docs__notes__2026-12-06__review-ad-work__files-two-brackets.solid	same-bytes=true	13:BUILT-WITH-FAULTS vol=96165.9206 exact=true [14: The face of Extrude 1 is 10 mm wide beside this edge, Extrude 1 edge (Line 5 / Line 6). A 15 mm chamfer needs 15 mm.]  27:BUILT-WITH-FAULTS vol=96165.9206 exact=true [21: The face of Extrude 4 is 10 mm wide beside this edge, Extrude 4 edge (Line 5 / Line 6). A 15 mm chamfer needs 15 mm.]	notes=[]
+docs__notes__2026-12-06__review-ad-work__files-two-parts.solid	same-bytes=true	13:BUILT-WITH-FAULTS vol=96165.9206 exact=true [14: The face of Extrude 1 is 10 mm wide beside this edge, Extrude 1 edge (Line 5 / Line 6). A 15 mm chamfer needs 15 mm.]  16:BUILT-WITH-FAULTS vol=24000.0000 exact=true [16: The face of Box 1 is 20 mm wide beside this edge, Box 1 edge (front / top). Two 50 mm fillets need 100 mm.]	notes=[]
+docs__notes__2026-12-06__review-ai-parts__bracket-draft80.solid	same-bytes=true	13:FAILED [10: Sketch 4 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 11: Extrude 3 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 12: Cut 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 13: Fillet 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 14: Chamfer 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 2: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 4: Sketch 2 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 5: Extrude 2 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 6: Union 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 7: Mirror 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 8: Sketch 3 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height. | 9: Hole 1 waits for Extrude 1, which failed: This draft closes or crosses an outline before the full height. Use a smaller angle or height.]	notes=[]
+docs__notes__2026-12-07__review-ag-2-parts__b0-bracket-circle-50.solid	same-bytes=true	13:vol=95889.725884,c=(0.0684,20.2079,-9.7986)	notes=[]
+docs__notes__2026-12-07__review-ag-2-parts__b1-bracket-circle-60.solid	same-bytes=true	13:vol=105951.531212,c=(0.0961,18.7670,-15.7360)	notes=[]
+docs__notes__2026-12-07__review-ag-4-parts__f1-bracket-sketch4-after-replace-reference.solid	same-bytes=true	13:vol=105951.531212,c=(0.0961,18.7670,-15.7360)	notes=[]
+tools__gate__parts__bracket-session8.solid	same-bytes=true	13:vol=96115.920555,c=(-0.0000,20.2192,-9.8249)	notes=[]
+test ci_open ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 31.48s
+

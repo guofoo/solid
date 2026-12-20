@@ -1,0 +1,29 @@
+case	step	detail
+3f_pat_of_pat_centre	join_10	vol=103993.716815	dv=-6.283185	at=(-10.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_centre	part_20	vol=103993.716815	dv=-6.283185	at=(-0.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_centre	rejoin_8	vol=103593.716815	dv=-6.283185	at=(-12.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_offset	join_10	vol=103993.716815	dv=-6.283185	at=(-9.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_offset	part_20	vol=103993.716815	dv=-6.283185	at=(1.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_offset	rejoin_8	vol=103593.716815	dv=-6.283185	at=(-11.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_anchor	join_10	vol=103993.716815	dv=-6.283185	at=(-10.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_anchor	part_20	vol=103993.716815	dv=-6.283185	at=(-0.000000,10.000000,19.000000)	exact=true	faults=
+3f_pat_of_pat_anchor	rejoin_8	vol=103593.716815	dv=-6.283185	at=(-12.000000,10.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_centre	join_10	vol=103993.716815	dv=-6.283185	at=(25.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_centre	part_15	vol=103993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_centre	rejoin_8	vol=103593.716815	dv=-6.283185	at=(27.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_offset	join_10	vol=103993.716815	dv=-6.283185	at=(24.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_offset	part_15	vol=103993.716815	dv=-6.283185	at=(19.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_offset	rejoin_8	vol=103593.716815	dv=-6.283185	at=(26.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_anchor	join_10	vol=103993.716815	dv=-6.283185	at=(25.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_anchor	part_15	vol=103993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_mirror_of_pat_anchor	rejoin_8	vol=103593.716815	dv=-6.283185	at=(27.000000,-15.000000,19.000000)	exact=true	faults=
+3f_second_hole	h1_after_join	vol=102993.716815	dv=-6.283185	at=(-0.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_anchor_on_copy2	joined	vol=102987.433629	dv=-12.566371	at=(-5.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_anchor_on_copy2	parted_h1	vol=102993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_anchor_on_copy2	parted_h2	vol=102993.716815	dv=0.000000	at=NONE	exact=true	faults=8: Hole 2: the end of Extrude 2 is gone. The saved pick needs a replacement.
+3f_h2_centre_on_joined	joined	vol=102987.433629	dv=-12.566371	at=(-5.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_centre_on_joined	parted_h1	vol=102993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_centre_on_joined	parted_h2	vol=102993.716815	dv=0.000000	at=NONE	exact=true	faults=8: Hole 2: the end of Extrude 2 is gone. The saved pick needs a replacement.
+3f_h2_anchor_on_copy1	joined	vol=102987.433629	dv=-12.566371	at=(-10.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_anchor_on_copy1	parted_h1	vol=102993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true	faults=
+3f_h2_anchor_on_copy1	parted_h2	vol=102993.716815	dv=0.000000	at=NONE	exact=true	faults=8: Hole 2: the end of Extrude 2 is gone. The saved pick needs a replacement.

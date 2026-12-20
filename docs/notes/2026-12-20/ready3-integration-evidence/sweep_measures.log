@@ -1,0 +1,17 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/ready2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.99s
+     Running tests/sweep_measures/main.rs (target/release/build/solid-model/ae89f63314c5f50b/out/sweep_measures-ae89f63314c5f50b)
+
+running 8 tests
+test original_quarter_and_half_bends ... ok
+test hole_after_a_quarter_bend ... ok
+test short_arcs::fifteen_six_degree_arcs_volume ... ok
+test short_arcs::short_thin_bars ... ok
+test short_arcs::six_degree_round_bar_centre ... ok
+test counts::later_faces_and_edges_stay_whole ... ok
+test bent_sweep_figures_follow_the_drawn_path ... ok
+test short_arcs::single_arcs_and_tangent_chains has been running for over 60 seconds
+test short_arcs::single_arcs_and_tangent_chains ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.45s
+

@@ -1,0 +1,13 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/ready2/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.31s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 4 tests
+test engine::deadline_tests::priority_is_reserved_at_delivery_and_restored_on_send_failure ... ok
+test engine::deadline_tests::a_cancelled_kernel_call_cannot_accumulate_jobs_behind_an_endless_loop ... ok
+test engine::deadline_tests::still_stopping_carries_stop_kind_and_timed_out_tracks_abandoned_worker ... ok
+test engine::deadline_tests::a_worker_that_never_replies_times_out_and_receives_no_more_jobs has been running for over 60 seconds
+test engine::deadline_tests::a_worker_that_never_replies_times_out_and_receives_no_more_jobs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 900.01s
+

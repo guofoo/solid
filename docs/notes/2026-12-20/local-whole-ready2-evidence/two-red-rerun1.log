@@ -1,0 +1,72 @@
+start 12-20 04:23:30 at 81d5f1b3; load { 25.26 23.94 25.47 }; CPU usage: 58.44% user, 2.93% sys, 38.62% idle 
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+warning: `solid` (bin "solid") generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.98s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+test mass_properties::about::interpolated_lofts_and_exact_twins ... FAILED
+test mass_properties::about::review_bq_saved_files ... FAILED
+
+failures:
+
+---- mass_properties::about::interpolated_lofts_and_exact_twins stdout ----
+TWIN Stock 30 x 40 x 15 mm, volume 10906.667 mm3 | Mass 10.907 g | area 3359.012 mm2, centre (0, 23.936, 0)
+CASE F1Stock about 30 x 40 x 15 mm, about 10906.667 mm3 | Mass about 10.907 g | about 3359.012 mm2, centre (0, 23.936, 0) (approximate)
+TWIN Fillet 30 x 40 x 15 mm, volume 10895.396 mm3 | Mass 10.895 g | area 3346.519 mm2, centre (0, 23.961, -0.004)
+CASE F1Fillet about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+TWIN Chamfer 30 x 40 x 14.913 mm, volume 10891.782 mm3 | Mass 10.892 g | area 3338.474 mm2, centre (0, 23.915, -0.01)
+
+thread 'mass_properties::about::interpolated_lofts_and_exact_twins' (319411441) panicked at app/src/mass_properties/about.rs:355:21:
+Chamfer 30 x 40 x 14.913 mm, volume 10891.782 mm3 vs 10888.945189900345
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- mass_properties::about::review_bq_saved_files stdout ----
+CASE BChamfer about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE BSide about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE BFillet about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+
+thread 'mass_properties::about::review_bq_saved_files' (319411442) panicked at app/src/mass_properties/about.rs:169:5:
+Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+
+
+failures:
+    mass_properties::about::interpolated_lofts_and_exact_twins
+    mass_properties::about::review_bq_saved_files
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 0.13s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+== two tests exit 101 at 12-20 04:23:40; load { 25.37 24.01 25.47 }
