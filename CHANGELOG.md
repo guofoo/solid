@@ -889,6 +889,25 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 - A diameter across a centreline is made with the Dimension tool, its label placed across the
   line (N-391); a dimension across a centreline made from picks is a radius.
 
+**Sketches, Holes and Planes on copies** (decision N-510)
+
+Put a sketch, Hole or Plane on a mirrored copy and it stays there when you
+tick or untick Keep original. Move the mirror plane or edit a pattern and
+the new row travels with the copy you picked. A file with one of these new
+references needs a version of Solid that reads file version 46.
+
+**Still open**
+
+- A row placed on a copy in an earlier version still opens where that version
+  drew it. It can jump when you change Keep original or stay behind when you
+  edit the repeat. Pick its face again in this version before changing the
+  repeat to make the row follow its copy. This also applies when Solid converts
+  an older Hole entry saved as an offset, an anchor or the face centre.
+- When you mirror across a face and the two halves fuse, Solid can merge
+  their flat faces and name a pick on the copy after the original. Untick
+  Keep original and a later sketch can say “the end of Extrude 2 is gone”
+  even though the copy’s face is still there (`mirrorfuse1`).
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new

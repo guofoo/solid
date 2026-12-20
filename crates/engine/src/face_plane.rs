@@ -220,8 +220,8 @@ impl Mesh {
     pub fn sketch_support(&self, face: usize) -> Option<(PickName, FaceGrid, Plane)> {
         let surface = self.face_info.get(face)?;
         let normal = surface.normal?;
-        let name = self.face_name(face)?.clone();
-        let (axes, origin) = self.item_frames.get(&self.face_owner(face)?)?;
+        let name = self.datum_name(self.face_name(face)?);
+        let (axes, origin) = self.datum_frame(&name)?;
         let local = |p: P3| std::array::from_fn(|j| (0..3).map(|i| axes[i][j] * p[i]).sum());
         let (plane, position, rotation) = sketch_placement_on_face(FacePick {
             point: surface.middle,
@@ -234,7 +234,7 @@ impl Mesh {
         }
         .axes();
         let grid = FaceGrid {
-            origin: local(sub(position, *origin)),
+            origin: local(sub(position, origin)),
             u: local(u),
             normal: local(normal),
         };
@@ -280,8 +280,7 @@ impl Mesh {
     ) -> Result<SketchFrame, BuildError> {
         let name = self.resolve_saved_pick(name);
         let missing = || BuildError::stale_pick(format!("{} is gone. Pick a flat face.", name.description));
-        let owner = name.faces.first().ok_or_else(missing)?.item;
-        let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
+        let (axes, origin) = self.datum_frame(&name).ok_or_else(missing)?;
         let turn = |p| axes.map(|row| dot(row, p));
         let expected = turn(grid.normal);
         // A named piece can be the entire surface again. Unqualified surfaces

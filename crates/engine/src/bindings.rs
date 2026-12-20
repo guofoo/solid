@@ -402,8 +402,7 @@ impl Mesh {
         let face = self.face_info.get(i)?;
         let normal = face.normal?;
         let axes = name
-            .and_then(|name| self.item_frames.get(&name.faces.first()?.item).map(|f| &f.0))
-            .copied()
+            .and_then(|name| self.datum_frame(name).map(|f| f.0))
             .unwrap_or(crate::names::IDENTITY);
         let mut local_normal =
             std::array::from_fn(|j| (0..3).map(|k| axes[k][j] * normal[k]).sum::<f64>());
@@ -492,7 +491,7 @@ impl Mesh {
         let base = if name.is_centred() {
             self.outer_rim_centre(i).or_else(||self.grid_for_name(i,Some(name)).map(|grid|grid.0))?
         } else if let Some(local) = name.anchor() {
-            let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
+            let (axes, origin) = self.datum_frame(name)?;
             std::array::from_fn(|i| origin[i] + dot(axes[i], local))
         } else if let Some([x,y]) = name.offset() {
             let (centre,u,v) = self.grid_for_name(i,Some(name))?;
@@ -503,25 +502,33 @@ impl Mesh {
     }
 
     pub(crate) fn name_at_entry(&self,_i:usize,name:&PickName,point:crate::P3) -> Option<PickName> {
-        let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
-        let d = sub(point,*origin);
+        let (axes, origin) = self.datum_frame(name)?;
+        let d = sub(point,origin);
         let mut name=name.clone();
         name.set_anchor(std::array::from_fn(|j| (0..3).map(|i| axes[i][j]*d[i]).sum()));
         Some(name)
     }
 
-    /// Convert a saved centre-relative Hole on its original input before any edit.
+    /// Anchor a new hit, or convert a saved centre-relative Hole on its
+    /// original input. A conversion keeps the saved coordinate convention.
     pub fn anchored_hole_entry(&self, name: &PickName, at: FacePick) -> Option<(FacePick, PickName)> {
         let face = self.named_face_index(name).ok()?;
         let entry = self.project_named_entry(face,name,at)?;
-        Some((entry,self.name_at_entry(face,name,entry.point)?))
+        let picked;
+        let name = if name.offset().is_some() || name.anchor().is_some() || name.is_centred() {
+            name
+        } else {
+            picked = self.datum_name(name);
+            &picked
+        };
+        Some((entry, self.name_at_entry(face, name, entry.point)?))
     }
 
     pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> (FacePick, bool) {
         let Some((stored, name)) = previous else { return (click, false) };
         let point = name.and_then(|n| {
                 let local = n.anchor()?;
-                let (axes,origin) = self.item_frames.get(&n.faces.first()?.item)?;
+                let (axes,origin) = self.datum_frame(n)?;
                 Some(std::array::from_fn(|j| origin[j]+dot(axes[j],local)))
             }).unwrap_or(stored);
         let normal = self.face_info[i].normal.unwrap_or(click.normal);
@@ -1052,7 +1059,7 @@ impl Bindings {
                         }
                     }
                     if tag.capture && !edge && !opening {
-                        if let Some(placed) = mesh.name_at_entry(id,n,click.point) { *n=placed; }
+                        if let Some(placed) = mesh.name_at_entry(id,&mesh.datum_name(n),click.point) { *n=placed; }
                     }
                     if edge {
                         resolved[i].point = mesh.edge_info[id].middle;
