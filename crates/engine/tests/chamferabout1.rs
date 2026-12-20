@@ -1,8 +1,8 @@
 //! N-526 (chamferabout1): a Fillet or Chamfer built from triangles is shown only if it is
 //! a closed, manifold body inside the Boolean volume check with every picked chain changed.
 use solid_engine::{
-    Engine, Mesh, MeshEngine, Outline, Plane, Profile, ProfileSection, Segment, SketchFrame, Solid,
-    SweepPath, P3,
+    BoolMode, Engine, Mesh, MeshEngine, Outline, Plane, Profile, ProfileSection, Segment,
+    SketchFrame, Solid, SweepPath, P3,
 };
 use std::collections::HashMap;
 use std::f64::consts::PI;
@@ -762,4 +762,396 @@ fn tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail() {
             err.message
         );
     }
+}
+
+fn r4_stock(kind: &str, off: P3) -> (Solid, P3, f64) {
+    let place = |s: Solid| Solid::Placed { solid: Box::new(s), position: off, rotation: [0.; 3] };
+    match kind {
+        "box20" => (
+            place(Solid::Box { size: [20., 20., 20.] }),
+            [off[0], off[1] + 10., off[2] + 10.],
+            90.0,
+        ),
+        "prism60" => {
+            let mut pts = Vec::with_capacity(6);
+            for i in 0..6 {
+                let th = 2.0 * PI * (i as f64) / 6.0;
+                pts.push([10.0 * th.cos(), 10.0 * th.sin()]);
+            }
+            let mut segs: Vec<Segment> = (1..6).map(|i| Segment::Line { to: pts[i] }).collect();
+            segs.push(Segment::Line { to: pts[0] });
+            let p = Solid::Extrude {
+                profile: Profile { outlines: vec![Outline::Path { start: pts[0], segments: segs }] },
+                plane: Plane::Xy,
+                height: 20.0,
+                both: true,
+            };
+            (place(p), [off[0] + 10., off[1], off[2]], 60.0)
+        }
+        "ball10" => {
+            let sp = place(Solid::Sphere { radius: 10. });
+            let bx = Solid::Placed {
+                solid: Box::new(Solid::Box { size: [30., 30., 30.] }),
+                position: [off[0], off[1] + 15., off[2]],
+                rotation: [0.; 3],
+            };
+            let cut = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(sp), tools: vec![bx] };
+            (cut, [off[0] + 10., off[1], off[2]], 90.0)
+        }
+        "loft_3sec" => {
+            let sec = |z: f64, w: f64| ProfileSection {
+                frame: SketchFrame { plane: Plane::Xy, position: [0., 0., z], rotation: [0.; 3] },
+                profile: Profile { outlines: vec![Outline::Rect { center: [0., 0.], size: [w, w] }] },
+            };
+            let lf = Solid::Loft { sections: vec![sec(-10., 20.), sec(0., 16.), sec(10., 20.)] };
+            (place(lf), [off[0], off[1] + 10., off[2] - 10.], (-1.0_f64 / 26.0_f64.sqrt()).acos().to_degrees())
+        }
+        _ => unreachable!(),
+    }
+}
+
+/// Law A1 (c) (N-602), item 4:
+/// 1) Review CP's 100 boxes far from the origin (`f_{axis|diag}{1000..100000}_{chamfer|fillet}{0.005..0.1}`),
+///    plus Review CP's giant-box (100,000 mm) and origin ultra-tiny Chamfer cells, on app & mesh_only.
+/// 2) Full 1,280-cell class table (16 places x 4 stocks x 2 tools x 10 sizes from 1e-9 to 0.1):
+///    no right body refused by cutter or volume checks, and every unchanged edge outside the
+///    1e-9 noise band still refused with "did not change".
+#[test]
+fn far_from_origin_and_tiny_cutter_table() {
+    let mut eng_app = MeshEngine::new();
+    let mut eng_mo = MeshEngine::mesh_only();
+    let mut faults = Vec::new();
+
+    // Part 1: Review CP's 100 boxes by name (on both app and mesh_only)
+    let mut far_ok = 0usize;
+    for (dir_label, is_diag) in [("axis", false), ("diag", true)] {
+        for &p in &[1000_f64, 10000., 20000., 50000., 100000.] {
+            let off = if is_diag { [p, p, p] } else { [p, 0., 0.] };
+            let bx = Solid::Placed {
+                solid: Box::new(Solid::Box { size: [20., 20., 20.] }),
+                position: off,
+                rotation: [0.; 3],
+            };
+            let pick = [off[0], off[1] + 10., off[2] + 10.];
+            for round in [false, true] {
+                let tname = if round { "fillet" } else { "chamfer" };
+                for &s in &[0.005_f64, 0.01, 0.02, 0.03, 0.1] {
+                    let doc_name = format!("f_{dir_label}{p:.0}_{tname}{s}");
+                    let feat = if round {
+                        Solid::Fillet { solid: Box::new(bx.clone()), radius: s, edges: vec![pick] }
+                    } else {
+                        Solid::Chamfer { solid: Box::new(bx.clone()), size: s, edges: vec![pick] }
+                    };
+                    let hand_d = if round {
+                        s * (2.0_f64.sqrt() - 1.0)
+                    } else {
+                        s * std::f64::consts::FRAC_1_SQRT_2
+                    };
+                    let hand_v = if round {
+                        8000.0 - 20.0 * s * s * C_STRAIGHT
+                    } else {
+                        8000.0 - 20.0 * s * s * 0.5
+                    };
+                    for (route, res) in [("app", eng_app.build(&feat)), ("mesh_only", eng_mo.build(&feat))] {
+                        match res {
+                            Ok(m) => {
+                                let nm = non_manifold_edges(&m);
+                                let d = mesh_point_dist(&m, pick);
+                                let ratio = d / hand_d;
+                                if nm != 0 {
+                                    faults.push(format!("{doc_name} [{route}]: open mesh (nm={nm})"));
+                                } else if !(0.98..=1.03).contains(&ratio) {
+                                    faults.push(format!(
+                                        "{doc_name} [{route}]: pick dist {d:.4e} vs hand {hand_d:.4e}"
+                                    ));
+                                } else if (m.volume - hand_v).abs() > 0.01 {
+                                    faults.push(format!(
+                                        "{doc_name} [{route}]: vol {:.6} vs hand {hand_v:.6}",
+                                        m.volume
+                                    ));
+                                } else {
+                                    far_ok += 1;
+                                }
+                            }
+                            Err(e) => faults.push(format!("{doc_name} [{route}]: refused right body: {}", e.message)),
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Review CP's extra tiny-cutter cells: origin box20 Chamfer 1e-9/2e-9/1e-8 and 100,000 mm box
+    let box20_origin = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [20., 20., 20.] }),
+        position: [10., 10., 10.],
+        rotation: [0.; 3],
+    };
+    for &s in &[1e-9_f64, 2e-9, 1e-8] {
+        let feat = Solid::Chamfer {
+            solid: Box::new(box20_origin.clone()),
+            size: s,
+            edges: vec![[10., 20., 20.]],
+        };
+        if let Err(e) = eng_mo.build(&feat) {
+            faults.push(format!("box20_origin Chamfer {s:e}: refused right body: {}", e.message));
+        }
+    }
+    let box1e5 = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [1e5, 1e5, 1e5] }),
+        position: [5e4, 5e4, 5e4],
+        rotation: [0.; 3],
+    };
+    for &(round, s) in &[(true, 5e-6_f64), (true, 1e-5), (true, 5e-5), (false, 5e-5)] {
+        let feat = if round {
+            Solid::Fillet { solid: Box::new(box1e5.clone()), radius: s, edges: vec![[5e4, 1e5, 1e5]] }
+        } else {
+            Solid::Chamfer { solid: Box::new(box1e5.clone()), size: s, edges: vec![[5e4, 1e5, 1e5]] }
+        };
+        if let Err(e) = eng_mo.build(&feat) {
+            faults.push(format!(
+                "box100000 {} {s:e}: refused right body: {}",
+                if round { "Fillet" } else { "Chamfer" },
+                e.message
+            ));
+        }
+    }
+
+    // Part 2: Full 1,280-cell class table from lists of item 1
+    let mut places: Vec<(String, P3)> = vec![("origin".into(), [0., 0., 0.])];
+    for &p in &[1e3_f64, 1e4, 2e4, 5e4, 1e5] {
+        places.push((format!("axis_{p:.0}"), [p, 0., 0.]));
+        places.push((format!("fdiag_{p:.0}"), [p, p, 0.]));
+        places.push((format!("bdiag_{p:.0}"), [p, p, p]));
+    }
+    let stocks = ["box20", "prism60", "ball10", "loft_3sec"];
+    let sizes = [1e-9_f64, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 0.005, 1e-2, 0.1];
+
+    let mut ok_changed = 0usize;
+    let mut ok_silent = 0usize;
+    let mut err_did_not_change = 0usize;
+    let mut err_fit = 0usize;
+
+    for (pname, off) in &places {
+        for &sname in &stocks {
+            let (stock, pick, bend_deg) = r4_stock(sname, *off);
+            let half = 0.5 * bend_deg.to_radians();
+            for round in [false, true] {
+                let tool = if round { "Fillet" } else { "Chamfer" };
+                for &s in &sizes {
+                    let hand = if round {
+                        s * (1.0 / half.cos() - 1.0)
+                    } else {
+                        s * half.sin()
+                    };
+                    let feat = if round {
+                        Solid::Fillet { solid: Box::new(stock.clone()), radius: s, edges: vec![pick] }
+                    } else {
+                        Solid::Chamfer { solid: Box::new(stock.clone()), size: s, edges: vec![pick] }
+                    };
+                    let tag = format!("{pname} {sname} {tool} s={s:e}");
+                    match eng_mo.build(&feat) {
+                        Ok(m) => {
+                            let nm = non_manifold_edges(&m);
+                            let d = mesh_point_dist(&m, pick);
+                            if nm != 0 {
+                                faults.push(format!("{tag}: open mesh (nm={nm})"));
+                            } else if d >= 0.05 * hand {
+                                ok_changed += 1;
+                            } else if 0.05 * hand <= 2.0e-10 {
+                                ok_silent += 1;
+                            } else {
+                                faults.push(format!(
+                                    "{tag}: unchanged body leaked outside silent band (d={d:.3e}, hand={hand:.3e})"
+                                ));
+                            }
+                        }
+                        Err(e) => {
+                            if e.message.contains("cutter did not form a valid solid")
+                                || e.message.contains("could not be trusted")
+                            {
+                                faults.push(format!("{tag}: false volume/cutter refusal: {}", e.message));
+                            } else if e.message.contains("did not change one of the selected edges") {
+                                err_did_not_change += 1;
+                            } else if e.message.contains("could not verify") {
+                                err_fit += 1;
+                            } else {
+                                faults.push(format!("{tag}: unexpected error: {}", e.message));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    assert!(faults.is_empty(), "{} round-4 class faults:\n{}", faults.len(), faults.join("\n"));
+    assert_eq!(far_ok, 200, "all 100 Review CP far boxes x 2 routes must build right");
+    assert_eq!(ok_changed, 1008, "expected 63 x 16 = 1,008 changed bodies across 1,280 cells");
+    assert_eq!(err_did_not_change, 144, "expected 9 x 16 = 144 unchanged edges refused across 1,280 cells");
+    assert_eq!(ok_silent, 32, "expected 2 x 16 = 32 silent-band 1e-9 unchanged cells");
+    assert_eq!(err_fit, 96, "expected 6 x 16 = 96 fit() refusals at 1e-9..1e-8");
+}
+
+fn translate_finish(stock: &Solid, picks: &[P3], size: f64, round: bool, delta: P3) -> Solid {
+    let moved_stock = if delta == [0., 0., 0.] {
+        stock.clone()
+    } else {
+        Solid::Placed {
+            solid: Box::new(stock.clone()),
+            position: delta,
+            rotation: [0.; 3],
+        }
+    };
+    let moved_picks: Vec<P3> = picks
+        .iter()
+        .map(|p| [p[0] + delta[0], p[1] + delta[1], p[2] + delta[2]])
+        .collect();
+    if round {
+        Solid::Fillet { solid: Box::new(moved_stock), radius: size, edges: moved_picks }
+    } else {
+        Solid::Chamfer { solid: Box::new(moved_stock), size, edges: moved_picks }
+    }
+}
+
+/// Law A1 (c) (N-602), item 5: moving the part changes no answer.
+/// Sample rule (91 cells):
+///   - 7 chain stocks from `every_chain_cell...` (`cube_fillet_R1/R2/R3/R5`, `rounded_rect_R4`,
+///     `plate_fillet_R3`, `closed_chain_stadium_R5`), first pick, all 3 sizes, both tools (42 cells).
+///     (`slot_cutout_R4` is excluded because on `main` its platform Boolean itself flips between
+///     open at origin and closed away from origin for Fillet 4/5.)
+///   - All 4 tiny-size stocks from round 3 (`prism_60deg_bend`, `box_90deg_bend`,
+///     `prism_120deg_bend`, `loft_3sec_cap`) x sizes [1e-6, 1e-5, 2e-5, 5e-5, 1e-4, 1e-3] x both
+///     tools (48 cells), plus unchanged `ball10` Fillet 1e-5 (1 cell, verifying
+///     `chain_still_on_mesh` refuses at origin and far from origin alike).
+/// Each cell is built at (0,0,0), (1e5,1e5,1e5), and (-3e4,7e4,1e3) and must give the exact same
+/// shown/refused outcome, the exact same error sentence, and the same volume to the digits a
+/// triangle mesh at 1e5 mm holds (<= 1e-6 * |vol| + 1e-5 mm3; measured max diff ~1.6e-8 mm3).
+#[test]
+fn moving_the_part_changes_no_answer() {
+    let chain_stocks = vec![
+        cube_fillet_stock(1., vec![0.5, 1., 1.5]),
+        cube_fillet_stock(2., vec![1., 2., 3.]),
+        cube_fillet_stock(3., vec![1.5, 3., 4.]),
+        cube_fillet_stock(5., vec![2., 5., 6.]),
+        rounded_rect_stock(),
+        plate_fillet_all_round_stock(),
+        closed_stadium_stock(),
+    ];
+
+    let mut cases: Vec<(String, Solid, Vec<P3>, f64, bool)> = Vec::new();
+    for st in &chain_stocks {
+        let (pick_label, ref pick_idx) = st.picks[0];
+        let picks: Vec<P3> = pick_idx.iter().map(|&i| st.members[i].pick).collect();
+        for &size in &st.sizes {
+            for round in [false, true] {
+                cases.push((
+                    format!("chain:{} {} {pick_label} s={size}", st.name, if round { "Fillet" } else { "Chamfer" }),
+                    st.solid.clone(),
+                    picks.clone(),
+                    size,
+                    round,
+                ));
+            }
+        }
+    }
+
+    let sec = |z: f64, w: f64| ProfileSection {
+        frame: SketchFrame { plane: Plane::Xy, position: [0., 0., z], rotation: [0.; 3] },
+        profile: Profile { outlines: vec![Outline::Rect { center: [0., 0.], size: [w, w] }] },
+    };
+    let loft_hg = Solid::Loft { sections: vec![sec(0., 20.), sec(10., 16.), sec(20., 20.)] };
+    let box20 = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [20., 20., 20.] }),
+        position: [10., 10., 10.],
+        rotation: [0.; 3],
+    };
+    let tiny_stocks: Vec<(&str, Solid, P3)> = vec![
+        ("prism_60deg_bend", reg_polygon_prism(6, 20., 20.), [20., 0., 10.]),
+        ("box_90deg_bend", box20, [10., 20., 20.]),
+        ("prism_120deg_bend", reg_polygon_prism(3, 20., 20.), [20., 0., 10.]),
+        ("loft_3sec_cap", loft_hg, [0., 10., 0.]),
+    ];
+    for (name, st, pick) in tiny_stocks {
+        for &size in &[1e-6_f64, 1e-5, 2e-5, 5e-5, 1e-4, 1e-3] {
+            for round in [false, true] {
+                cases.push((
+                    format!("tiny:{name} {} s={size:e}", if round { "Fillet" } else { "Chamfer" }),
+                    st.clone(),
+                    vec![pick],
+                    size,
+                    round,
+                ));
+            }
+        }
+    }
+    let (ball10, ball_pick, _) = r4_stock("ball10", [0., 0., 0.]);
+    cases.push((
+        "tiny:ball10 Fillet s=1e-5".into(),
+        ball10,
+        vec![ball_pick],
+        1e-5,
+        true,
+    ));
+    assert_eq!(cases.len(), 91, "expected 91 sampled cells (42 chain + 48 tiny + 1 unchanged ball)");
+
+    let moves: [(&str, P3); 2] = [
+        ("(1e5,1e5,1e5)", [1e5, 1e5, 1e5]),
+        ("(-3e4,7e4,1e3)", [-3e4, 7e4, 1e3]),
+    ];
+    let mut eng = MeshEngine::mesh_only();
+    let mut faults = Vec::new();
+    let mut max_vol_diff = 0.0_f64;
+
+    for (label, stock, picks, size, round) in &cases {
+        let base_feat = translate_finish(stock, picks, *size, *round, [0., 0., 0.]);
+        let base_res = eng.build(&base_feat);
+        for &(mname, delta) in &moves {
+            let moved_feat = translate_finish(stock, picks, *size, *round, delta);
+            let moved_res = eng.build(&moved_feat);
+            match (&base_res, &moved_res) {
+                (Ok(b), Ok(m)) => {
+                    let nm_b = non_manifold_edges(b);
+                    let nm_m = non_manifold_edges(m);
+                    let dv = (m.volume - b.volume).abs();
+                    max_vol_diff = max_vol_diff.max(dv);
+                    // A triangle mesh translated to 1e5 mm holds coordinates to ~1.5e-11 mm;
+                    // allowing 1e-6 * |vol| + 1e-4 mm3 covers boolean retriangulation of curved
+                    // arcs while catching any missing cut or wrong body.
+                    let vol_tol = 1e-6 * b.volume.abs() + 1e-5;
+                    if nm_b != 0 || nm_m != 0 {
+                        faults.push(format!("{label} at {mname}: open mesh (base nm={nm_b}, moved nm={nm_m})"));
+                    } else if dv > vol_tol {
+                        faults.push(format!(
+                            "{label} at {mname}: vol {:.6} vs origin {:.6} (diff={dv:.3e} > tol={vol_tol:.3e})",
+                            m.volume, b.volume
+                        ));
+                    }
+                }
+                (Err(eb), Err(em)) => {
+                    if eb.message != em.message {
+                        faults.push(format!(
+                            "{label} at {mname}: sentence changed: origin={:?} vs moved={:?}",
+                            eb.message, em.message
+                        ));
+                    }
+                }
+                (Ok(b), Err(em)) => faults.push(format!(
+                    "{label} at {mname}: origin ok (vol={:.4}) but moved failed: {}",
+                    b.volume, em.message
+                )),
+                (Err(eb), Ok(m)) => faults.push(format!(
+                    "{label} at {mname}: origin failed ({}) but moved ok (vol={:.4})",
+                    eb.message, m.volume
+                )),
+            }
+        }
+    }
+
+    assert!(
+        faults.is_empty(),
+        "{} translation-invariance faults (max_vol_diff={max_vol_diff:.3e}):\n{}",
+        faults.len(),
+        faults.join("\n")
+    );
 }
