@@ -1,0 +1,96 @@
+L_inner_chamfer0.001.json	app	ok	pickdist=7.0711e-4	exact=false	vol=5120.000010000	shown=5120.000010	err=0.000010	tris=64	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+L_inner_chamfer0.001.json	mesh	ok	pickdist=7.0711e-4	exact=false	vol=5120.000010000	shown=5120.000010	err=0.000010	tris=64	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer0.5.json	app	ok	pickdist=3.5355e-1	exact=true	vol=5122.500000000	shown=5122.500000	err=0.000000	tris=24	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer0.5.json	mesh	ok	pickdist=3.5355e-1	exact=false	vol=5122.500000000	shown=5122.500000	err=2.500000	tris=64	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer12.json	app	ok	pickdist=8.0000e0	exact=true	vol=6560.000000000	shown=6560.000000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer12.json	mesh	err	The triangle model could not verify the 12 mm chamfer.
+L_inner_chamfer2.json	app	ok	pickdist=1.4142e0	exact=true	vol=5160.000000000	shown=5160.000000	err=0.000000	tris=24	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer2.json	mesh	ok	pickdist=1.4142e0	exact=false	vol=5160.000000000	shown=5160.000000	err=40.000000	tris=64	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer5.json	app	ok	pickdist=3.5355e0	exact=true	vol=5370.000000000	shown=5370.000000	err=0.000000	tris=24	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer5.json	mesh	ok	pickdist=3.5355e0	exact=false	vol=5370.000000000	shown=5370.000000	err=250.000000	tris=64	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer7.9.json	app	ok	pickdist=5.5861e0	exact=true	vol=5744.100000000	shown=5744.100000	err=0.000000	tris=24	open=0	same_as_stock=false	reason=-	near=
+L_inner_chamfer7.9.json	mesh	ok	pickdist=5.5861e0	exact=false	vol=5744.100000000	shown=5744.100000	err=624.100000	tris=64	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet0.001.json	app	ok	pickdist=4.1507e-4	exact=false	vol=5120.000004310	shown=5120.000004	err=0.000004	tris=284	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+L_inner_fillet0.001.json	mesh	ok	pickdist=4.1507e-4	exact=false	vol=5120.000004310	shown=5120.000004	err=0.000004	tris=284	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet0.5.json	app	ok	pickdist=2.0711e-1	exact=true	vol=5121.073009183	shown=5121.073009	err=0.000000	tris=166	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet0.5.json	mesh	ok	pickdist=2.0753e-1	exact=false	vol=5121.077481090	shown=5121.073129	err=1.077742	tris=284	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet12.json	app	ok	pickdist=4.9706e0	exact=true	vol=5738.053289415	shown=5738.053289	err=0.000000	tris=230	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet12.json	mesh	err	The triangle model could not verify the 12 mm fillet.
+L_inner_fillet2.json	app	ok	pickdist=8.2843e-1	exact=true	vol=5137.168146928	shown=5137.168147	err=0.000000	tris=166	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet2.json	mesh	ok	pickdist=8.3014e-1	exact=false	vol=5137.239697441	shown=5137.170065	err=17.243875	tris=284	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet5.json	app	ok	pickdist=2.0711e0	exact=true	vol=5227.300918301	shown=5227.300918	err=0.000000	tris=190	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet5.json	mesh	ok	pickdist=2.0753e0	exact=false	vol=5227.748109006	shown=5227.312907	err=107.774221	tris=284	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet7.9.json	app	ok	pickdist=3.2723e0	exact=true	vol=5387.866012447	shown=5387.866012	err=0.000000	tris=190	open=0	same_as_stock=false	reason=-	near=
+L_inner_fillet7.9.json	mesh	ok	pickdist=3.2790e0	exact=false	vol=5388.982379324	shown=5384.641715	err=273.323044	tris=284	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer0.001.json	app	ok	pickdist=7.0711e-4,7.0711e-4	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=88	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+L_inner_outer_chamfer0.001.json	mesh	ok	pickdist=7.0711e-4,7.0711e-4	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=88	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer0.5.json	app	ok	pickdist=3.5355e-1,3.5355e-1	exact=true	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer0.5.json	mesh	ok	pickdist=3.5355e-1,3.5355e-1	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=92	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer12.json	app	err	The face of Extrude 2 is 8 mm wide beside this edge. A 12 mm chamfer needs 12 mm.
+L_inner_outer_chamfer12.json	mesh	err	The triangle model could not verify the 12 mm chamfer.
+L_inner_outer_chamfer2.json	app	ok	pickdist=1.4142e0,1.4142e0	exact=true	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer2.json	mesh	ok	pickdist=1.4142e0,1.4142e0	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=92	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer5.json	app	ok	pickdist=3.5355e0,3.5355e0	exact=true	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer5.json	mesh	ok	pickdist=3.5355e0,3.5355e0	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=92	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer7.9.json	app	ok	pickdist=5.5861e0,5.5861e0	exact=true	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_chamfer7.9.json	mesh	ok	pickdist=5.5861e0,4.1012e0	exact=false	vol=5256.900000000	shown=5256.900000	err=136.900000	tris=118	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet0.001.json	app	ok	pickdist=4.1507e-4,4.1507e-4	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=560	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+L_inner_outer_fillet0.001.json	mesh	ok	pickdist=4.1507e-4,4.1507e-4	exact=false	vol=5120.000000000	shown=5120.000000	err=0.000000	tris=560	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet0.5.json	app	ok	pickdist=2.0711e-1,2.0711e-1	exact=true	vol=5120.000000001	shown=5120.000000	err=0.000000	tris=312	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet0.5.json	mesh	ok	pickdist=2.0753e-1,2.0753e-1	exact=false	vol=5120.000000000	shown=5120.001200	err=0.005814	tris=576	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet12.json	app	err	The face of Extrude 2 is 8 mm wide beside this edge. A 12 mm fillet needs 12 mm.
+L_inner_outer_fillet12.json	mesh	err	The triangle model could not verify the 12 mm fillet.
+L_inner_outer_fillet2.json	app	ok	pickdist=8.2843e-1,8.2843e-1	exact=true	vol=5120.000000003	shown=5120.000000	err=0.000000	tris=312	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet2.json	mesh	ok	pickdist=8.3014e-1,8.3014e-1	exact=false	vol=5120.000000000	shown=5120.018510	err=0.092320	tris=532	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet5.json	app	ok	pickdist=2.0711e0,2.0711e0	exact=true	vol=5120.000000002	shown=5120.000000	err=0.000000	tris=360	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet5.json	mesh	ok	pickdist=2.0753e0,2.0753e0	exact=false	vol=5120.000000000	shown=5120.819416	err=1.280730	tris=508	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet7.9.json	app	ok	pickdist=3.2723e0,3.2723e0	exact=true	vol=5120.000000003	shown=5120.000000	err=0.000000	tris=360	open=0	same_as_stock=false	reason=-	near=
+L_inner_outer_fillet7.9.json	mesh	ok	pickdist=3.2790e0,3.2790e0	exact=false	vol=5138.341132105	shown=5132.347716	err=25.331945	tris=1264	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer0.001.json	app	ok	pickdist=7.0711e-4	exact=false	vol=1999.999995000	shown=1999.999995	err=0.000005	tris=36	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+mirror_copy_chamfer0.001.json	mesh	ok	pickdist=7.0711e-4	exact=false	vol=1999.999995000	shown=1999.999995	err=0.000005	tris=36	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer1.json	app	ok	pickdist=7.0711e-1	exact=true	vol=1995.000000000	shown=1995.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer1.json	mesh	ok	pickdist=7.0711e-1	exact=false	vol=1995.000000000	shown=1995.000000	err=5.000000	tris=36	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer2.json	app	ok	pickdist=1.4142e0	exact=true	vol=1980.000000000	shown=1980.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer2.json	mesh	ok	pickdist=1.4142e0	exact=false	vol=1980.000000000	shown=1980.000000	err=20.000000	tris=36	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer4.9.json	app	ok	pickdist=3.4648e0	exact=true	vol=1879.950000000	shown=1879.950000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_chamfer4.9.json	mesh	ok	pickdist=3.4648e0	exact=false	vol=1879.950000000	shown=1879.950000	err=120.050000	tris=36	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet0.001.json	app	ok	pickdist=4.1507e-4	exact=false	vol=1999.999997845	shown=1999.999998	err=0.000002	tris=144	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+mirror_copy_fillet0.001.json	mesh	ok	pickdist=4.1507e-4	exact=false	vol=1999.999997845	shown=1999.999998	err=0.000002	tris=144	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet1.json	app	ok	pickdist=4.1421e-1	exact=true	vol=1997.853981633	shown=1997.853982	err=0.000000	tris=170	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet1.json	mesh	ok	pickdist=4.1507e-1	exact=false	vol=1997.845037820	shown=1997.856563	err=2.166488	tris=144	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet2.json	app	ok	pickdist=8.2843e-1	exact=true	vol=1991.415926536	shown=1991.415927	err=0.000000	tris=170	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet2.json	mesh	ok	pickdist=8.3014e-1	exact=false	vol=1991.380151279	shown=1991.425604	err=8.665301	tris=144	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet4.9.json	app	ok	pickdist=2.0296e0	exact=true	vol=1948.474099032	shown=1948.474099	err=0.000000	tris=194	open=0	same_as_stock=false	reason=-	near=
+mirror_copy_fillet4.9.json	mesh	ok	pickdist=2.0338e0	exact=false	vol=1948.259358055	shown=1948.500929	err=51.982213	tris=144	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer0.001.json	app	ok	pickdist=7.0711e-4	exact=false	vol=1999.999995000	shown=1999.999995	err=0.000005	tris=36	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+pattern_copy_chamfer0.001.json	mesh	ok	pickdist=7.0711e-4	exact=false	vol=1999.999995000	shown=1999.999995	err=0.000005	tris=36	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer1.json	app	ok	pickdist=7.0711e-1	exact=true	vol=1995.000000000	shown=1995.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer1.json	mesh	ok	pickdist=7.0711e-1	exact=false	vol=1995.000000000	shown=1995.000000	err=5.000000	tris=36	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer2.json	app	ok	pickdist=1.4142e0	exact=true	vol=1980.000000000	shown=1980.000000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer2.json	mesh	ok	pickdist=1.4142e0	exact=false	vol=1980.000000000	shown=1980.000000	err=20.000000	tris=36	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer4.9.json	app	ok	pickdist=3.4648e0	exact=true	vol=1879.950000000	shown=1879.950000	err=0.000000	tris=28	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_chamfer4.9.json	mesh	ok	pickdist=3.4648e0	exact=false	vol=1879.950000000	shown=1879.950000	err=120.050000	tris=36	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet0.001.json	app	ok	pickdist=4.1507e-4	exact=false	vol=1999.999997845	shown=1999.999998	err=0.000002	tris=144	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+pattern_copy_fillet0.001.json	mesh	ok	pickdist=4.1507e-4	exact=false	vol=1999.999997845	shown=1999.999998	err=0.000002	tris=144	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet1.json	app	ok	pickdist=4.1421e-1	exact=true	vol=1997.853981635	shown=1997.853982	err=0.000000	tris=170	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet1.json	mesh	ok	pickdist=4.1507e-1	exact=false	vol=1997.845037820	shown=1997.856600	err=2.166525	tris=144	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet2.json	app	ok	pickdist=8.2843e-1	exact=true	vol=1991.415926539	shown=1991.415927	err=0.000000	tris=170	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet2.json	mesh	ok	pickdist=8.3014e-1	exact=false	vol=1991.380151279	shown=1991.425715	err=8.665413	tris=144	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet4.9.json	app	ok	pickdist=2.0296e0	exact=true	vol=1948.474099033	shown=1948.474099	err=0.000000	tris=194	open=0	same_as_stock=false	reason=-	near=
+pattern_copy_fillet4.9.json	mesh	ok	pickdist=2.0338e0	exact=false	vol=1948.259358055	shown=1948.500929	err=51.982213	tris=144	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer0.001.json	app	ok	pickdist=7.0711e-4	exact=false	vol=3392.000009000	shown=3392.000009	err=0.000009	tris=54	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+shellbox_vert_inner_chamfer0.001.json	mesh	ok	pickdist=7.0711e-4	exact=false	vol=3392.000009000	shown=3392.000009	err=0.000009	tris=54	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer0.5.json	app	ok	pickdist=3.5355e-1	exact=true	vol=3394.250000000	shown=3394.250000	err=0.000000	tris=32	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer0.5.json	mesh	ok	pickdist=3.5355e-1	exact=false	vol=3394.250000000	shown=3394.250000	err=2.250000	tris=54	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer1.9.json	app	ok	pickdist=1.3435e0	exact=true	vol=3424.490000000	shown=3424.490000	err=0.000000	tris=32	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer1.9.json	mesh	ok	pickdist=1.3435e0	exact=false	vol=3424.490000000	shown=3424.490000	err=32.490000	tris=68	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer1.json	app	ok	pickdist=7.0711e-1	exact=true	vol=3401.000000000	shown=3401.000000	err=0.000000	tris=32	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_chamfer1.json	mesh	ok	pickdist=7.0711e-1	exact=false	vol=3401.000000000	shown=3401.000000	err=9.000000	tris=58	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet0.001.json	app	ok	pickdist=4.1509e-4	exact=false	vol=3392.000003879	shown=3392.000004	err=0.000004	tris=164	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+shellbox_vert_inner_fillet0.001.json	mesh	ok	pickdist=4.1509e-4	exact=false	vol=3392.000003879	shown=3392.000004	err=0.000004	tris=164	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet0.5.json	app	ok	pickdist=2.0711e-1	exact=true	vol=3392.965708263	shown=3392.965708	err=0.000000	tris=174	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet0.5.json	mesh	ok	pickdist=2.0753e-1	exact=false	vol=3392.969732981	shown=3392.965816	err=0.969968	tris=164	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet1.9.json	app	ok	pickdist=7.8701e-1	exact=true	vol=3405.944827340	shown=3405.944827	err=0.000000	tris=174	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet1.9.json	mesh	ok	pickdist=7.8863e-1	exact=false	vol=3406.002944246	shown=3405.946385	err=14.006338	tris=196	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet1.json	app	ok	pickdist=4.1421e-1	exact=true	vol=3395.862833056	shown=3395.862833	err=0.000000	tris=174	open=0	same_as_stock=false	reason=-	near=
+shellbox_vert_inner_fillet1.json	mesh	ok	pickdist=4.1507e-1	exact=false	vol=3395.878931924	shown=3395.863265	err=3.879872	tris=180	open=0	same_as_stock=false	reason=-	near=

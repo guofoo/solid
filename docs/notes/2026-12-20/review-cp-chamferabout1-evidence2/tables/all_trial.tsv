@@ -1,0 +1,204 @@
+a_ball10_chamfer1e-09.json	app	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.169719	err=0.559509	tris=3022	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_ball10_chamfer1e-09.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.169719	err=0.559509	tris=3022	open=0	same_as_stock=false	reason=-	near=
+a_ball10_chamfer1e-10.json	app	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.177838	err=0.527120	tris=2878	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_ball10_chamfer1e-10.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.177838	err=0.527120	tris=2878	open=0	same_as_stock=false	reason=-	near=
+a_ball10_fillet1e-09.json	app	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.209705	err=0.387104	tris=2590	open=0	same_as_stock=true	reason=the exact kernel could not verify this shape	near=
+a_ball10_fillet1e-09.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.209705	err=0.387104	tris=2590	open=0	same_as_stock=true	reason=-	near=
+a_ball10_fillet1e-10.json	app	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.209705	err=0.387104	tris=2590	open=0	same_as_stock=true	reason=the exact kernel could not verify this shape	near=
+a_ball10_fillet1e-10.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087.757979	shown=2094.209705	err=0.387104	tris=2590	open=0	same_as_stock=true	reason=-	near=
+a_ball1e5_chamfer1e-05.json	app	ok	pickdist=0.000000	exact=false	vol=2087757978973421.000000	shown=2094295234523160.000000	err=716832092445.488525	tris=4360	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_ball1e5_chamfer1e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087757978973421.000000	shown=2094295234523160.000000	err=716832092445.488525	tris=4360	open=0	same_as_stock=false	reason=-	near=
+a_ball1e5_chamfer2e-05.json	app	ok	pickdist=0.000000	exact=false	vol=2087757978973418.250000	shown=2094320396425745.250000	err=741993994639.909790	tris=4360	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_ball1e5_chamfer2e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087757978973418.250000	shown=2094320396425745.250000	err=741993994639.909790	tris=4360	open=0	same_as_stock=false	reason=-	near=
+a_ball1e5_fillet1e-05.json	app	ok	pickdist=0.000000	exact=false	vol=2087757978973464.250000	shown=2094264824583180.250000	err=664045342291.693359	tris=3836	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_ball1e5_fillet1e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087757978973464.250000	shown=2094264824583180.250000	err=664045342291.693359	tris=3836	open=0	same_as_stock=false	reason=-	near=
+a_ball1e5_fillet2e-05.json	app	ok	pickdist=0.000000	exact=false	vol=2087757978973463.250000	shown=2094275548325877.500000	err=674769086399.791992	tris=3836	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_ball1e5_fillet2e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087757978973463.250000	shown=2094275548325877.500000	err=674769086399.791992	tris=3836	open=0	same_as_stock=false	reason=-	near=
+a_box1e5_chamfer1e-05.json	app	ok	pickdist=0.000000	exact=false	vol=999999999933333.375000	shown=999999999950000.000000	err=93725.602154	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box1e5_chamfer1e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999933333.375000	shown=999999999950000.000000	err=93725.602154	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box1e5_chamfer1e-06.json	app	ok	pickdist=0.000000	exact=false	vol=999999999993333.375000	shown=999999999993333.375000	err=17058.929845	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box1e5_chamfer1e-06.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999993333.375000	shown=999999999993333.375000	err=17058.929845	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box1e5_chamfer2e-05.json	app	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box1e5_chamfer2e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box1e5_fillet1e-05.json	app	err	The 0.00001 mm fillet cutter did not form a valid solid.
+a_box1e5_fillet1e-05.json	mesh	err	The 0.00001 mm fillet cutter did not form a valid solid.
+a_box1e5_fillet1e-06.json	app	ok	pickdist=0.000000	exact=false	vol=999999999993333.375000	shown=999999999993333.375000	err=17058.929845	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box1e5_fillet1e-06.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999993333.375000	shown=999999999993333.375000	err=17058.929845	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box1e5_fillet2e-05.json	app	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box1e5_fillet2e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box20_chamfer1e-08.json	app	err	The 0.00000001 mm chamfer cutter did not form a valid solid.
+a_box20_chamfer1e-08.json	mesh	err	The 0.00000001 mm chamfer cutter did not form a valid solid.
+a_box20_chamfer1e-09.json	app	err	The 0.000000001 mm chamfer cutter did not form a valid solid.
+a_box20_chamfer1e-09.json	mesh	err	The 0.000000001 mm chamfer cutter did not form a valid solid.
+a_box20_chamfer1e-10.json	app	ok	pickdist=0.000000	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box20_chamfer1e-10.json	mesh	ok	pickdist=0.000000	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box20_chamfer5e-09.json	app	ok	pickdist=0.000000	exact=false	vol=7999.999999	shown=7999.999999	err=0.000001	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+a_box20_chamfer5e-09.json	mesh	ok	pickdist=0.000000	exact=false	vol=7999.999999	shown=7999.999999	err=0.000001	tris=12	open=0	same_as_stock=false	reason=-	near=
+a_box20_fillet1e-08.json	app	err	The triangle model could not verify the 0.00000001 mm fillet.
+a_box20_fillet1e-08.json	mesh	err	The triangle model could not verify the 0.00000001 mm fillet.
+a_box20_fillet1e-09.json	app	err	The triangle model could not verify the 0.000000001 mm fillet.
+a_box20_fillet1e-09.json	mesh	err	The triangle model could not verify the 0.000000001 mm fillet.
+a_box20_fillet1e-10.json	app	err	The triangle model could not verify the 0.0000000001 mm fillet.
+a_box20_fillet1e-10.json	mesh	err	The triangle model could not verify the 0.0000000001 mm fillet.
+a_box20_fillet5e-09.json	app	err	The triangle model could not verify the 0.000000005 mm fillet.
+a_box20_fillet5e-09.json	mesh	err	The triangle model could not verify the 0.000000005 mm fillet.
+b_ball1000_chamfer0.001.json	app	err	The 0.001 mm chamfer did not change one of the selected edges.
+b_ball1000_chamfer0.001.json	mesh	err	The 0.001 mm chamfer did not change one of the selected edges.
+b_ball1000_chamfer0.01.json	app	err	The 0.01 mm chamfer did not change one of the selected edges.
+b_ball1000_chamfer0.01.json	mesh	err	The 0.01 mm chamfer did not change one of the selected edges.
+b_ball1000_chamfer0.05.json	app	err	The 0.05 mm chamfer did not change one of the selected edges.
+b_ball1000_chamfer0.05.json	mesh	err	The 0.05 mm chamfer did not change one of the selected edges.
+b_ball1000_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+b_ball1000_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+b_ball1000_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+b_ball1000_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+b_ball1000_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+b_ball1000_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+b_ball1e5_chamfer0.001.json	app	err	The 0.001 mm chamfer did not change one of the selected edges.
+b_ball1e5_chamfer0.001.json	mesh	err	The 0.001 mm chamfer did not change one of the selected edges.
+b_ball1e5_chamfer0.01.json	app	err	The 0.01 mm chamfer did not change one of the selected edges.
+b_ball1e5_chamfer0.01.json	mesh	err	The 0.01 mm chamfer did not change one of the selected edges.
+b_ball1e5_chamfer0.05.json	app	err	The 0.05 mm chamfer did not change one of the selected edges.
+b_ball1e5_chamfer0.05.json	mesh	err	The 0.05 mm chamfer did not change one of the selected edges.
+b_ball1e5_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+b_ball1e5_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+b_ball1e5_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+b_ball1e5_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+b_ball1e5_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+b_ball1e5_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+b_box1e5_chamfer0.001.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.875000	shown=999999999999999.875000	err=10392.429835	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box1e5_chamfer0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.875000	shown=999999999999999.875000	err=10392.429835	tris=22	open=0	same_as_stock=false	reason=-	near=
+b_box1e5_chamfer0.01.json	app	ok	pickdist=0.005524	exact=false	vol=999999999999995.000000	shown=999999999999995.000000	err=10397.429744	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box1e5_chamfer0.01.json	mesh	ok	pickdist=0.005524	exact=false	vol=999999999999995.000000	shown=999999999999995.000000	err=10397.429744	tris=22	open=0	same_as_stock=false	reason=-	near=
+b_box1e5_chamfer0.05.json	app	ok	pickdist=0.033146	exact=true	vol=999999999999875.000000	shown=999999999999875.000000	err=10.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+b_box1e5_chamfer0.05.json	mesh	ok	pickdist=0.033146	exact=false	vol=999999999999874.875000	shown=999999999999874.875000	err=10517.429338	tris=22	open=0	same_as_stock=false	reason=-	near=
+b_box1e5_fillet0.001.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=1000000000101110.125000	err=111503.147428	tris=74	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box1e5_fillet0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=1000000000101110.125000	err=111503.147428	tris=74	open=0	same_as_stock=false	reason=-	near=
+b_box1e5_fillet0.01.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999997.875000	shown=999999999999998.000000	err=10394.875636	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box1e5_fillet0.01.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999997.875000	shown=999999999999998.000000	err=10394.875636	tris=98	open=0	same_as_stock=false	reason=-	near=
+b_box1e5_fillet0.05.json	app	ok	pickdist=0.017469	exact=false	vol=999999999999946.000000	shown=999999999999947.875000	err=10448.356152	tris=94	open=0	same_as_stock=false	reason=The exact kernel reports that the 0.05 mm fillet cannot end at (100000.000, 100000.000, 100000.000), where the selected edge ends.	near=
+b_box1e5_fillet0.05.json	mesh	ok	pickdist=0.017469	exact=false	vol=999999999999946.000000	shown=999999999999947.875000	err=10448.356152	tris=94	open=0	same_as_stock=false	reason=-	near=
+b_box2000_chamfer0.001.json	app	ok	pickdist=0.000691	exact=false	vol=7999999999.999001	shown=7999999999.999001	err=0.084138	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box2000_chamfer0.001.json	mesh	ok	pickdist=0.000691	exact=false	vol=7999999999.999001	shown=7999999999.999001	err=0.084138	tris=22	open=0	same_as_stock=false	reason=-	near=
+b_box2000_chamfer0.01.json	app	ok	pickdist=0.007078	exact=false	vol=7999999999.900002	shown=7999999999.900002	err=0.183138	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box2000_chamfer0.01.json	mesh	ok	pickdist=0.007078	exact=false	vol=7999999999.900002	shown=7999999999.900002	err=0.183138	tris=22	open=0	same_as_stock=false	reason=-	near=
+b_box2000_chamfer0.05.json	app	ok	pickdist=0.035390	exact=true	vol=7999999997.500000	shown=7999999997.500000	err=0.000080	tris=16	open=0	same_as_stock=false	reason=-	near=
+b_box2000_chamfer0.05.json	mesh	ok	pickdist=0.035390	exact=false	vol=7999999997.500000	shown=7999999997.500000	err=2.583138	tris=22	open=0	same_as_stock=false	reason=-	near=
+b_box2000_fillet0.001.json	app	ok	pickdist=0.000388	exact=false	vol=7999999999.999572	shown=7999999999.999587	err=0.083578	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box2000_fillet0.001.json	mesh	ok	pickdist=0.000388	exact=false	vol=7999999999.999572	shown=7999999999.999587	err=0.083578	tris=94	open=0	same_as_stock=false	reason=-	near=
+b_box2000_fillet0.01.json	app	ok	pickdist=0.004143	exact=false	vol=7999999999.956897	shown=7999999999.958419	err=0.127758	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+b_box2000_fillet0.01.json	mesh	ok	pickdist=0.004143	exact=false	vol=7999999999.956897	shown=7999999999.958419	err=0.127758	tris=94	open=0	same_as_stock=false	reason=-	near=
+b_box2000_fillet0.05.json	app	ok	pickdist=0.020716	exact=true	vol=7999999998.927211	shown=7999999998.927211	err=0.277214	tris=140	open=0	same_as_stock=false	reason=-	near=
+b_box2000_fillet0.05.json	mesh	ok	pickdist=0.020716	exact=false	vol=7999999998.922519	shown=7999999998.959218	err=1.197322	tris=94	open=0	same_as_stock=false	reason=-	near=
+b_sweepx100_sw_closed_in_wallchamfer_e122_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx100_sw_closed_in_wallchamfer_e122_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx100_sw_closed_in_wallchamfer_e40_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx100_sw_closed_in_wallchamfer_e40_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx100_sw_closed_in_wallfillet_e153_fillet0.01.json	app	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx100_sw_closed_in_wallfillet_e153_fillet0.01.json	mesh	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx100_sw_closed_in_wallfillet_e211_fillet0.01.json	app	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx100_sw_closed_in_wallfillet_e211_fillet0.01.json	mesh	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx2500_sw_closed_in_wallchamfer_e122_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx2500_sw_closed_in_wallchamfer_e122_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx2500_sw_closed_in_wallchamfer_e40_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx2500_sw_closed_in_wallchamfer_e40_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+b_sweepx2500_sw_closed_in_wallfillet_e153_fillet0.01.json	app	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx2500_sw_closed_in_wallfillet_e153_fillet0.01.json	mesh	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx2500_sw_closed_in_wallfillet_e211_fillet0.01.json	app	err	The edge is no longer at the stored point. Pick it again.
+b_sweepx2500_sw_closed_in_wallfillet_e211_fillet0.01.json	mesh	err	The edge is no longer at the stored point. Pick it again.
+box_chamfer1e-05.json	app	ok	pickdist=0.000007	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+box_chamfer1e-05.json	mesh	ok	pickdist=0.000007	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=22	open=0	same_as_stock=false	reason=-	near=
+box_chamfer1e-06.json	app	ok	pickdist=0.000001	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+box_chamfer1e-06.json	mesh	ok	pickdist=0.000001	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=22	open=0	same_as_stock=false	reason=-	near=
+box_fillet1e-05.json	app	ok	pickdist=0.000004	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+box_fillet1e-05.json	mesh	ok	pickdist=0.000004	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=94	open=0	same_as_stock=false	reason=-	near=
+box_fillet1e-06.json	app	ok	pickdist=0.000000	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=102	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+box_fillet1e-06.json	mesh	ok	pickdist=0.000000	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=102	open=0	same_as_stock=false	reason=-	near=
+c_ball10at0_chamfer0.001.json	app	ok	pickdist=0.000723	exact=false	vol=2087.757948	shown=2094.325827	err=0.788482	tris=3438	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_ball10at0_chamfer0.001.json	mesh	ok	pickdist=0.000723	exact=false	vol=2087.757948	shown=2094.325827	err=0.788482	tris=3438	open=0	same_as_stock=false	reason=-	near=
+c_ball10at0_chamfer0.01.json	app	ok	pickdist=0.007224	exact=false	vol=2087.754845	shown=2094.307175	err=0.778743	tris=3438	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_ball10at0_chamfer0.01.json	mesh	ok	pickdist=0.007224	exact=false	vol=2087.754845	shown=2094.307175	err=0.778743	tris=3438	open=0	same_as_stock=false	reason=-	near=
+c_ball10at0_chamfer0.05.json	app	ok	pickdist=0.036118	exact=false	vol=2087.679750	shown=2095.623011	err=8.021491	tris=3350	open=0	same_as_stock=false	reason=a ball inside a combination is built from triangles	near=
+c_ball10at0_chamfer0.05.json	mesh	ok	pickdist=0.036118	exact=false	vol=2087.679750	shown=2095.623011	err=8.021491	tris=3350	open=0	same_as_stock=false	reason=-	near=
+c_ball10at0_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+c_ball10at0_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+c_ball10at0_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+c_ball10at0_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+c_ball10at0_fillet0.05.json	app	ok	pickdist=0.002305	exact=false	vol=2087.757655	shown=2094.421379	err=0.885114	tris=3294	open=0	same_as_stock=false	reason=a ball inside a combination is built from triangles	near=
+c_ball10at0_fillet0.05.json	mesh	ok	pickdist=0.002305	exact=false	vol=2087.757655	shown=2094.421379	err=0.885114	tris=3294	open=0	same_as_stock=false	reason=-	near=
+c_ball10at5e4_chamfer0.001.json	app	ok	pickdist=0.000000	exact=false	vol=2087.757948	shown=2094.320178	err=0.782833	tris=3438	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_ball10at5e4_chamfer0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=2087.757948	shown=2094.320178	err=0.782833	tris=3438	open=0	same_as_stock=false	reason=-	near=
+c_ball10at5e4_chamfer0.01.json	app	ok	pickdist=0.007603	exact=false	vol=2087.754845	shown=2094.307119	err=0.778660	tris=3438	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_ball10at5e4_chamfer0.01.json	mesh	ok	pickdist=0.007603	exact=false	vol=2087.754845	shown=2094.307119	err=0.778660	tris=3438	open=0	same_as_stock=false	reason=-	near=
+c_ball10at5e4_chamfer0.05.json	app	ok	pickdist=0.037030	exact=false	vol=2087.679750	shown=2095.624125	err=8.022604	tris=3318	open=0	same_as_stock=false	reason=a ball inside a combination is built from triangles	near=
+c_ball10at5e4_chamfer0.05.json	mesh	ok	pickdist=0.037030	exact=false	vol=2087.679750	shown=2095.624125	err=8.022604	tris=3318	open=0	same_as_stock=false	reason=-	near=
+c_ball10at5e4_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+c_ball10at5e4_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+c_ball10at5e4_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+c_ball10at5e4_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+c_ball10at5e4_fillet0.05.json	app	ok	pickdist=0.001476	exact=false	vol=2087.757655	shown=2094.418789	err=0.882542	tris=3310	open=0	same_as_stock=false	reason=a ball inside a combination is built from triangles	near=
+c_ball10at5e4_fillet0.05.json	mesh	ok	pickdist=0.001476	exact=false	vol=2087.757655	shown=2094.418789	err=0.882542	tris=3310	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_chamfer0.001.json	app	ok	pickdist=0.000707	exact=false	vol=7999.999990	shown=7999.999990	err=0.000010	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_box20at5e4_chamfer0.001.json	mesh	ok	pickdist=0.000707	exact=false	vol=7999.999990	shown=7999.999990	err=0.000010	tris=22	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_chamfer0.01.json	app	ok	pickdist=0.007071	exact=false	vol=7999.999000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_box20at5e4_chamfer0.01.json	mesh	ok	pickdist=0.007071	exact=false	vol=7999.999000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_chamfer0.05.json	app	ok	pickdist=0.035355	exact=true	vol=7999.975000	shown=7999.975000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_chamfer0.05.json	mesh	ok	pickdist=0.035355	exact=false	vol=7999.975000	shown=7999.975000	err=0.025000	tris=26	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_fillet0.001.json	app	ok	pickdist=0.000415	exact=false	vol=7999.999996	shown=7999.999996	err=0.000004	tris=106	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_box20at5e4_fillet0.001.json	mesh	ok	pickdist=0.000415	exact=false	vol=7999.999996	shown=7999.999996	err=0.000004	tris=106	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_fillet0.01.json	app	ok	pickdist=0.004151	exact=false	vol=7999.999570	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+c_box20at5e4_fillet0.01.json	mesh	ok	pickdist=0.004151	exact=false	vol=7999.999570	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_fillet0.05.json	app	ok	pickdist=0.020711	exact=true	vol=7999.989270	shown=7999.989270	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+c_box20at5e4_fillet0.05.json	mesh	ok	pickdist=0.020753	exact=false	vol=7999.989225	shown=7999.989281	err=0.010831	tris=94	open=0	same_as_stock=false	reason=-	near=
+edit_pat.json	app	ok	pickdist=0.353555	exact=false	vol=319822.689601	shown=319823.591464	err=178.212371	tris=7256	open=0	same_as_stock=false	reason=more than 32 copies	near=
+edit_pat.json	mesh	ok	pickdist=0.353555	exact=false	vol=319822.689601	shown=319823.591464	err=178.212371	tris=7256	open=0	same_as_stock=false	reason=-	near=
+edit_pat_chamfer1.json	app	err	The 1 mm chamfer could not be closed as a solid body.
+edit_pat_chamfer1.json	mesh	err	The 1 mm chamfer could not be closed as a solid body.
+loft_chamfer1e-05.json	app	ok	pickdist=0.000006	exact=false	vol=7248.395186	shown=7261.637169	err=19.663175	tris=1118	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+loft_chamfer1e-05.json	mesh	ok	pickdist=0.000006	exact=false	vol=7248.395186	shown=7261.637169	err=19.663175	tris=1118	open=0	same_as_stock=false	reason=-	near=
+loft_chamfer1e-06.json	app	ok	pickdist=0.000001	exact=false	vol=7248.395186	shown=7261.637169	err=19.663175	tris=1118	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+loft_chamfer1e-06.json	mesh	ok	pickdist=0.000001	exact=false	vol=7248.395186	shown=7261.637169	err=19.663175	tris=1118	open=0	same_as_stock=false	reason=-	near=
+loft_fillet1e-05.json	app	ok	pickdist=0.000003	exact=false	vol=7248.395186	shown=7261.637169	err=19.663175	tris=1252	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+loft_fillet1e-05.json	mesh	ok	pickdist=0.000003	exact=false	vol=7248.395186	shown=7261.637169	err=19.663175	tris=1252	open=0	same_as_stock=false	reason=-	near=
+loft_fillet1e-06.json	app	ok	pickdist=0.000000	exact=false	vol=7248.395186	shown=7261.686628	err=19.712634	tris=1634	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+loft_fillet1e-06.json	mesh	ok	pickdist=0.000000	exact=false	vol=7248.395186	shown=7261.686628	err=19.712634	tris=1634	open=0	same_as_stock=false	reason=-	near=
+sw_90_round_e00_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_round_e00_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_round_e01_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_round_e01_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_square_shell_e02_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_square_shell_e02_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_square_shell_e18_fillet0.05.json	app	ok	pickdist=0.020711	exact=false	vol=9.078822	shown=9.057135	err=0.305639	tris=34750	open=0	same_as_stock=false	reason=this sweep needs a straight path for an exact build	near=
+sw_90_square_shell_e18_fillet0.05.json	mesh	ok	pickdist=0.020711	exact=false	vol=9.078822	shown=9.057135	err=0.305639	tris=34750	open=0	same_as_stock=false	reason=-	near=
+sw_90_tube_e02_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_90_tube_e02_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e122_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e122_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e125_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e125_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e153_fillet0.05.json	app	err	The triangle model could not verify the 0.05 mm fillet.
+sw_closed_in_wallchamfer_e153_fillet0.05.json	mesh	err	The triangle model could not verify the 0.05 mm fillet.
+sw_closed_in_wallchamfer_e17_fillet0.05.json	app	err	The triangle model could not verify the 0.05 mm fillet.
+sw_closed_in_wallchamfer_e17_fillet0.05.json	mesh	err	The triangle model could not verify the 0.05 mm fillet.
+sw_closed_in_wallchamfer_e40_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e40_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e75_chamfer0.01.json	app	err	The triangle model could not verify the 0.01 mm chamfer.
+sw_closed_in_wallchamfer_e75_chamfer0.01.json	mesh	err	The triangle model could not verify the 0.01 mm chamfer.
+sw_closed_in_wallchamfer_e88_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e88_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e91_fillet0.05.json	app	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e91_fillet0.05.json	mesh	err	The 0.05 mm fillet did not change one of the selected edges.
+sw_closed_in_wallchamfer_e95_chamfer0.01.json	app	err	The triangle model could not verify the 0.01 mm chamfer.
+sw_closed_in_wallchamfer_e95_chamfer0.01.json	mesh	err	The triangle model could not verify the 0.01 mm chamfer.
+sw_closed_in_wallfillet_e108_chamfer0.01.json	app	ok	pickdist=0.003453	exact=false	vol=128.917798	shown=129.062066	err=0.285067	tris=2514	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+sw_closed_in_wallfillet_e108_chamfer0.01.json	mesh	ok	pickdist=0.003453	exact=false	vol=128.917798	shown=129.062066	err=0.285067	tris=2514	open=0	same_as_stock=false	reason=-	near=
+sw_closed_in_wallfillet_e153_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallfillet_e153_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallfillet_e211_fillet0.01.json	app	ok	pickdist=0.001242	exact=false	vol=128.917817	shown=129.017069	err=0.240051	tris=2550	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+sw_closed_in_wallfillet_e211_fillet0.01.json	mesh	ok	pickdist=0.001242	exact=false	vol=128.917817	shown=129.017069	err=0.240051	tris=2550	open=0	same_as_stock=false	reason=-	near=
+sw_closed_in_wallfillet_e68_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallfillet_e68_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallfillet_e84_fillet0.01.json	app	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallfillet_e84_fillet0.01.json	mesh	err	The 0.01 mm fillet did not change one of the selected edges.
+sw_closed_in_wallfillet_e90_chamfer0.01.json	app	ok	pickdist=0.003436	exact=false	vol=128.917799	shown=129.055784	err=0.278784	tris=2502	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+sw_closed_in_wallfillet_e90_chamfer0.01.json	mesh	ok	pickdist=0.003436	exact=false	vol=128.917799	shown=129.055784	err=0.278784	tris=2502	open=0	same_as_stock=false	reason=-	near=

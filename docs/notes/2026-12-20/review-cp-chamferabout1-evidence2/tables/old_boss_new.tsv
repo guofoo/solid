@@ -1,0 +1,30 @@
+boss_chamfer0.001.json	app	ok	pickdist=7.0711e-4	exact=false	vol=3568.856460440	shown=3570.950101	err=2.093666	tris=1328	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+boss_chamfer0.001.json	mesh	ok	pickdist=7.0711e-4	exact=false	vol=3568.856460440	shown=3570.950101	err=2.093666	tris=1328	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer1.json	app	ok	pickdist=7.0711e-1	exact=true	vol=3546.135561082	shown=3546.135561	err=0.000000	tris=1376	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer1.json	mesh	ok	pickdist=7.0711e-1	exact=false	vol=3544.214145461	shown=3545.680808	err=26.109514	tris=1144	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer2.json	app	ok	pickdist=1.4142e0	exact=true	vol=3476.342054137	shown=3476.342054	err=0.000000	tris=1704	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer2.json	mesh	ok	pickdist=1.4142e0	exact=false	vol=3474.473216550	shown=3475.771428	err=95.684615	tris=1072	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer4.999.json	app	err	The exact kernel reports that the 4.999 mm chamfer cannot close the corner at (-5.000, 20.000, 5.000), where 2 of the selected edges meet.
+boss_chamfer4.999.json	mesh	err	The 4.999 mm chamfer could not be closed as a solid body.
+boss_chamfer4.json	app	ok	pickdist=2.8284e0	exact=true	vol=3226.489557788	shown=3226.489558	err=0.000000	tris=1920	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer4.json	mesh	ok	pickdist=2.8281e0	exact=false	vol=3224.811939920	shown=3225.926695	err=345.161866	tris=984	open=0	same_as_stock=false	reason=-	near=
+boss_chamfer5.json	app	err	The 5 mm chamfer could not be closed as a solid body.
+boss_chamfer5.json	mesh	err	The 5 mm chamfer could not be closed as a solid body.
+boss_chamfer6.json	app	err	The face of Extrude 2 is 10 mm wide beside this edge. Two 6 mm chamfers need 12 mm.
+boss_chamfer6.json	mesh	err	The 6 mm chamfer could not be closed as a solid body.
+boss_fillet0.001.json	app	err	The 0.001 mm fillet did not change one of the selected edges.
+boss_fillet0.001.json	mesh	err	The 0.001 mm fillet did not change one of the selected edges.
+boss_fillet1.json	app	ok	pickdist=4.1421e-1	exact=true	vol=3560.063560094	shown=3560.063560	err=0.000000	tris=1600	open=0	same_as_stock=false	reason=-	near=
+boss_fillet1.json	mesh	ok	pickdist=3.9421e-1	exact=false	vol=3559.409048929	shown=3873.706328	err=323.744717	tris=3586	open=0	same_as_stock=false	reason=-	near=
+boss_fillet2.json	app	ok	pickdist=8.2843e-1	exact=true	vol=3529.070002185	shown=3529.070002	err=0.000000	tris=1940	open=0	same_as_stock=false	reason=-	near=
+boss_fillet2.json	mesh	ok	pickdist=7.8843e-1	exact=false	vol=3532.051816940	shown=3820.716201	err=325.469053	tris=3402	open=0	same_as_stock=false	reason=-	near=
+boss_fillet4.999.json	app	ok	pickdist=1.9704e0	exact=false	vol=3357.370454380	shown=3580.216643	err=434.332220	tris=3266	open=0	same_as_stock=false	reason=The exact kernel reports that the 4.999 mm fillet cannot close the corner at (-5.000, 20.000, 5.000), where 2 of the selected edges meet.	near=
+boss_fillet4.999.json	mesh	ok	pickdist=1.9704e0	exact=false	vol=3357.370454380	shown=3580.216643	err=434.332220	tris=3266	open=0	same_as_stock=false	reason=-	near=
+boss_fillet4.json	app	ok	pickdist=1.6569e0	exact=true	vol=3413.528966102	shown=3413.528966	err=0.000000	tris=2068	open=0	same_as_stock=false	reason=-	near=
+boss_fillet4.json	mesh	ok	pickdist=1.5767e0	exact=false	vol=3429.518396225	shown=3672.802169	err=382.621863	tris=3282	open=0	same_as_stock=false	reason=-	near=
+boss_fillet5.json	app	ok	pickdist=2.0711e0	exact=true	vol=3332.595714596	shown=3332.595715	err=0.000000	tris=1924	open=0	same_as_stock=false	reason=-	near=
+boss_fillet5.json	mesh	ok	pickdist=1.9708e0	exact=false	vol=3357.291985848	shown=3580.696685	err=434.969200	tris=3250	open=0	same_as_stock=false	reason=-	near=
+boss_fillet6.json	app	err	The face of Extrude 2 is 10 mm wide beside this edge. Two 6 mm fillets need 12 mm.
+boss_fillet6.json	mesh	err	The 6 mm fillet could not be closed as a solid body.
+boss_stock.json	app	ok	pickdist=	exact=true	vol=3570.796326800	shown=3570.796327	err=0.000000	tris=696	open=0	same_as_stock=-	reason=-	near=
+boss_stock.json	mesh	ok	pickdist=	exact=false	vol=3568.856486127	shown=3570.768681	err=0.114732	tris=296	open=0	same_as_stock=-	reason=-	near=

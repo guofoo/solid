@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cp/second/takeout/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.83s
+     Running tests/chamferabout1.rs (target/release/build/solid-engine/d44fae4bf3971532/out/chamferabout1-d44fae4bf3971532)
+
+running 3 tests
+test fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence ... ok
+test tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail ... ok
+test every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+

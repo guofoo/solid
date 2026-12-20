@@ -1,0 +1,228 @@
+box_chamfer1e-05.json	app	err	The 0.00001 mm chamfer did not change one of the selected edges.
+box_chamfer1e-05.json	mesh	err	The 0.00001 mm chamfer did not change one of the selected edges.
+box_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+box_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+box_fillet1e-05.json	app	err	The 0.00001 mm fillet did not change one of the selected edges.
+box_fillet1e-05.json	mesh	err	The 0.00001 mm fillet did not change one of the selected edges.
+box_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+box_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+edit_pat.json	app	ok	pickdist=0.353555	exact=false	vol=319822.689601	shown=319823.591464	err=178.212371	tris=7256	open=0	same_as_stock=false	reason=more than 32 copies	near=
+edit_pat.json	mesh	ok	pickdist=0.353555	exact=false	vol=319822.689601	shown=319823.591464	err=178.212371	tris=7256	open=0	same_as_stock=false	reason=-	near=
+edit_pat_chamfer1.json	app	err	The 1 mm chamfer could not be closed as a solid body.
+edit_pat_chamfer1.json	mesh	err	The 1 mm chamfer could not be closed as a solid body.
+loft_chamfer1e-05.json	app	err	The 0.00001 mm chamfer did not change one of the selected edges.
+loft_chamfer1e-05.json	mesh	err	The 0.00001 mm chamfer did not change one of the selected edges.
+loft_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+loft_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+loft_fillet1e-05.json	app	err	The 0.00001 mm fillet did not change one of the selected edges.
+loft_fillet1e-05.json	mesh	err	The 0.00001 mm fillet did not change one of the selected edges.
+loft_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+loft_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box1e5_chamfer0.0001.json	app	ok	pickdist=0.000000	exact=false	vol=1000000000000000.000000	shown=1000000000000000.000000	err=10392.304844	tris=16	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer0.0001.json	mesh	ok	pickdist=0.000000	exact=false	vol=1000000000000000.000000	shown=1000000000000000.000000	err=10392.304844	tris=16	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer0.001.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.875000	shown=999999999999999.875000	err=10392.429835	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.875000	shown=999999999999999.875000	err=10392.429835	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer0.002.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=999999999999999.625000	err=10392.679825	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer0.002.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=999999999999999.625000	err=10392.679825	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer0.005.json	app	ok	pickdist=0.005524	exact=false	vol=999999999999998.625000	shown=999999999999998.625000	err=10393.679795	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer0.005.json	mesh	ok	pickdist=0.005524	exact=false	vol=999999999999998.625000	shown=999999999999998.625000	err=10393.679795	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer0.01.json	app	ok	pickdist=0.005524	exact=false	vol=999999999999995.000000	shown=999999999999995.000000	err=10397.429744	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer0.01.json	mesh	ok	pickdist=0.005524	exact=false	vol=999999999999995.000000	shown=999999999999995.000000	err=10397.429744	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer1e-05.json	app	ok	pickdist=0.000000	exact=false	vol=999999999933333.375000	shown=999999999950000.000000	err=93725.602154	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer1e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999933333.375000	shown=999999999950000.000000	err=93725.602154	tris=12	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box1e5_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box1e5_chamfer2e-05.json	app	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_chamfer2e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_chamfer5e-05.json	app	err	The 0.00005 mm chamfer cutter did not form a valid solid.
+t_box1e5_chamfer5e-05.json	mesh	err	The 0.00005 mm chamfer cutter did not form a valid solid.
+t_box1e5_chamfer5e-06.json	app	err	The 0.000005 mm chamfer did not change one of the selected edges.
+t_box1e5_chamfer5e-06.json	mesh	err	The 0.000005 mm chamfer did not change one of the selected edges.
+t_box1e5_fillet0.0001.json	app	ok	pickdist=0.000000	exact=false	vol=1000000000000000.000000	shown=1000000000000000.000000	err=10392.429960	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_fillet0.0001.json	mesh	ok	pickdist=0.000000	exact=false	vol=1000000000000000.000000	shown=1000000000000000.000000	err=10392.429960	tris=26	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_fillet0.001.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=1000000000101110.125000	err=111503.147428	tris=74	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_fillet0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=1000000000101110.125000	err=111503.147428	tris=74	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_fillet0.002.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=999999999999999.625000	err=10392.827959	tris=102	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_fillet0.002.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.625000	shown=999999999999999.625000	err=10392.827959	tris=102	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_fillet0.005.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999999.125000	shown=999999999999999.125000	err=10393.326358	tris=102	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_fillet0.005.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999999.125000	shown=999999999999999.125000	err=10393.326358	tris=102	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_fillet0.01.json	app	ok	pickdist=0.000000	exact=false	vol=999999999999997.875000	shown=999999999999998.000000	err=10394.875636	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_fillet0.01.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999999997.875000	shown=999999999999998.000000	err=10394.875636	tris=98	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_fillet1e-05.json	app	err	The 0.00001 mm fillet cutter did not form a valid solid.
+t_box1e5_fillet1e-05.json	mesh	err	The 0.00001 mm fillet cutter did not form a valid solid.
+t_box1e5_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box1e5_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box1e5_fillet2e-05.json	app	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box1e5_fillet2e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=999999999866666.625000	shown=999999999900000.000000	err=177059.024462	tris=12	open=0	same_as_stock=false	reason=-	near=
+t_box1e5_fillet5e-05.json	app	err	The 0.00005 mm fillet cutter did not form a valid solid.
+t_box1e5_fillet5e-05.json	mesh	err	The 0.00005 mm fillet cutter did not form a valid solid.
+t_box1e5_fillet5e-06.json	app	err	The 0.000005 mm fillet did not change one of the selected edges.
+t_box1e5_fillet5e-06.json	mesh	err	The 0.000005 mm fillet did not change one of the selected edges.
+t_box20_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-07.json	app	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-07.json	mesh	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-08.json	app	err	The 0.00000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-08.json	mesh	err	The 0.00000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-09.json	app	err	The 0.000000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-09.json	mesh	err	The 0.000000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-10.json	app	err	The 0.0000000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer1e-10.json	mesh	err	The 0.0000000001 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-07.json	app	err	The 0.0000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-07.json	mesh	err	The 0.0000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-08.json	app	err	The 0.00000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-08.json	mesh	err	The 0.00000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-09.json	app	err	The 0.000000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-09.json	mesh	err	The 0.000000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-10.json	app	err	The 0.0000000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer2e-10.json	mesh	err	The 0.0000000002 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-07.json	app	err	The 0.0000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-07.json	mesh	err	The 0.0000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-08.json	app	err	The 0.00000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-08.json	mesh	err	The 0.00000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-09.json	app	err	The 0.000000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-09.json	mesh	err	The 0.000000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-10.json	app	err	The 0.0000000005 mm chamfer did not change one of the selected edges.
+t_box20_chamfer5e-10.json	mesh	err	The 0.0000000005 mm chamfer did not change one of the selected edges.
+t_box20_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box20_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box20_fillet1e-07.json	app	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_box20_fillet1e-07.json	mesh	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_box20_fillet1e-08.json	app	err	The triangle model could not verify the 0.00000001 mm fillet.
+t_box20_fillet1e-08.json	mesh	err	The triangle model could not verify the 0.00000001 mm fillet.
+t_box20_fillet1e-09.json	app	err	The triangle model could not verify the 0.000000001 mm fillet.
+t_box20_fillet1e-09.json	mesh	err	The triangle model could not verify the 0.000000001 mm fillet.
+t_box20_fillet1e-10.json	app	err	The triangle model could not verify the 0.0000000001 mm fillet.
+t_box20_fillet1e-10.json	mesh	err	The triangle model could not verify the 0.0000000001 mm fillet.
+t_box20_fillet2e-07.json	app	err	The 0.0000002 mm fillet did not change one of the selected edges.
+t_box20_fillet2e-07.json	mesh	err	The 0.0000002 mm fillet did not change one of the selected edges.
+t_box20_fillet2e-08.json	app	err	The triangle model could not verify the 0.00000002 mm fillet.
+t_box20_fillet2e-08.json	mesh	err	The triangle model could not verify the 0.00000002 mm fillet.
+t_box20_fillet2e-09.json	app	err	The triangle model could not verify the 0.000000002 mm fillet.
+t_box20_fillet2e-09.json	mesh	err	The triangle model could not verify the 0.000000002 mm fillet.
+t_box20_fillet2e-10.json	app	err	The triangle model could not verify the 0.0000000002 mm fillet.
+t_box20_fillet2e-10.json	mesh	err	The triangle model could not verify the 0.0000000002 mm fillet.
+t_box20_fillet5e-07.json	app	err	The 0.0000005 mm fillet did not change one of the selected edges.
+t_box20_fillet5e-07.json	mesh	err	The 0.0000005 mm fillet did not change one of the selected edges.
+t_box20_fillet5e-08.json	app	err	The triangle model could not verify the 0.00000005 mm fillet.
+t_box20_fillet5e-08.json	mesh	err	The triangle model could not verify the 0.00000005 mm fillet.
+t_box20_fillet5e-09.json	app	err	The triangle model could not verify the 0.000000005 mm fillet.
+t_box20_fillet5e-09.json	mesh	err	The triangle model could not verify the 0.000000005 mm fillet.
+t_box20_fillet5e-10.json	app	err	The triangle model could not verify the 0.0000000005 mm fillet.
+t_box20_fillet5e-10.json	mesh	err	The triangle model could not verify the 0.0000000005 mm fillet.
+t_box20at1e5_chamfer0.0001.json	app	err	The 0.0001 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer0.0001.json	mesh	err	The 0.0001 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer0.001.json	app	ok	pickdist=0.000000	exact=false	vol=7999.999990	shown=7999.999990	err=0.007088	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at1e5_chamfer0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=7999.999990	shown=7999.999990	err=0.007088	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at1e5_chamfer0.002.json	app	ok	pickdist=0.000000	exact=false	vol=7999.999960	shown=7999.999960	err=0.064530	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at1e5_chamfer0.002.json	mesh	ok	pickdist=0.000000	exact=false	vol=7999.999960	shown=7999.999960	err=0.064530	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at1e5_chamfer0.005.json	app	err	The 0.005 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer0.005.json	mesh	err	The 0.005 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer0.01.json	app	err	The 0.01 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer0.01.json	mesh	err	The 0.01 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer1e-05.json	app	err	The 0.00001 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer1e-05.json	mesh	err	The 0.00001 mm chamfer cutter did not form a valid solid.
+t_box20at1e5_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box20at1e5_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box20at1e5_chamfer1e-07.json	app	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_box20at1e5_chamfer1e-07.json	mesh	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_box20at1e5_fillet0.0001.json	app	ok	pickdist=0.000000	exact=false	vol=8000.000000	shown=8000.000000	err=0.050264	tris=36	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at1e5_fillet0.0001.json	mesh	ok	pickdist=0.000000	exact=false	vol=8000.000000	shown=8000.000000	err=0.050264	tris=36	open=0	same_as_stock=false	reason=-	near=
+t_box20at1e5_fillet0.001.json	app	ok	pickdist=0.000000	exact=false	vol=7999.999996	shown=7999.999996	err=0.125794	tris=114	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at1e5_fillet0.001.json	mesh	ok	pickdist=0.000000	exact=false	vol=7999.999996	shown=7999.999996	err=0.125794	tris=114	open=0	same_as_stock=false	reason=-	near=
+t_box20at1e5_fillet0.002.json	app	err	The 0.002 mm fillet cutter did not form a valid solid.
+t_box20at1e5_fillet0.002.json	mesh	err	The 0.002 mm fillet cutter did not form a valid solid.
+t_box20at1e5_fillet0.005.json	app	err	The 0.005 mm fillet cutter did not form a valid solid.
+t_box20at1e5_fillet0.005.json	mesh	err	The 0.005 mm fillet cutter did not form a valid solid.
+t_box20at1e5_fillet0.01.json	app	err	The 0.01 mm fillet cutter did not form a valid solid.
+t_box20at1e5_fillet0.01.json	mesh	err	The 0.01 mm fillet cutter did not form a valid solid.
+t_box20at1e5_fillet1e-05.json	app	ok	pickdist=0.000000	exact=false	vol=7999.997333	shown=7999.998000	err=0.002533	tris=12	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at1e5_fillet1e-05.json	mesh	ok	pickdist=0.000000	exact=false	vol=7999.997333	shown=7999.998000	err=0.002533	tris=12	open=0	same_as_stock=false	reason=-	near=
+t_box20at1e5_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box20at1e5_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box20at1e5_fillet1e-07.json	app	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_box20at1e5_fillet1e-07.json	mesh	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_box20at5e4_chamfer0.0001.json	app	ok	pickdist=0.000070	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_chamfer0.0001.json	mesh	ok	pickdist=0.000070	exact=false	vol=8000.000000	shown=8000.000000	err=0.000000	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_chamfer0.001.json	app	ok	pickdist=0.000707	exact=false	vol=7999.999990	shown=7999.999990	err=0.000010	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_chamfer0.001.json	mesh	ok	pickdist=0.000707	exact=false	vol=7999.999990	shown=7999.999990	err=0.000010	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_chamfer0.002.json	app	ok	pickdist=0.001415	exact=false	vol=7999.999960	shown=7999.999960	err=0.000040	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_chamfer0.002.json	mesh	ok	pickdist=0.001415	exact=false	vol=7999.999960	shown=7999.999960	err=0.000040	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_chamfer0.005.json	app	ok	pickdist=0.003535	exact=false	vol=7999.999750	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_chamfer0.005.json	mesh	ok	pickdist=0.003535	exact=false	vol=7999.999750	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_chamfer0.01.json	app	ok	pickdist=0.007071	exact=false	vol=7999.999000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_chamfer0.01.json	mesh	ok	pickdist=0.007071	exact=false	vol=7999.999000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_chamfer1e-05.json	app	err	The 0.00001 mm chamfer did not change one of the selected edges.
+t_box20at5e4_chamfer1e-05.json	mesh	err	The 0.00001 mm chamfer did not change one of the selected edges.
+t_box20at5e4_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box20at5e4_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_box20at5e4_chamfer1e-07.json	app	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_box20at5e4_chamfer1e-07.json	mesh	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_box20at5e4_fillet0.0001.json	app	ok	pickdist=0.000028	exact=false	vol=8000.000000	shown=8000.000169	err=0.000169	tris=34	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_fillet0.0001.json	mesh	ok	pickdist=0.000028	exact=false	vol=8000.000000	shown=8000.000169	err=0.000169	tris=34	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_fillet0.001.json	app	ok	pickdist=0.000415	exact=false	vol=7999.999996	shown=7999.999996	err=0.000004	tris=106	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_fillet0.001.json	mesh	ok	pickdist=0.000415	exact=false	vol=7999.999996	shown=7999.999996	err=0.000004	tris=106	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_fillet0.002.json	app	ok	pickdist=0.000829	exact=false	vol=7999.999983	shown=7999.999983	err=0.000018	tris=102	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_fillet0.002.json	mesh	ok	pickdist=0.000829	exact=false	vol=7999.999983	shown=7999.999983	err=0.000018	tris=102	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_fillet0.005.json	app	ok	pickdist=0.002076	exact=false	vol=7999.999893	shown=7999.999893	err=0.000108	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_fillet0.005.json	mesh	ok	pickdist=0.002076	exact=false	vol=7999.999893	shown=7999.999893	err=0.000108	tris=98	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_fillet0.01.json	app	ok	pickdist=0.004151	exact=false	vol=7999.999570	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+t_box20at5e4_fillet0.01.json	mesh	ok	pickdist=0.004151	exact=false	vol=7999.999570	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=-	near=
+t_box20at5e4_fillet1e-05.json	app	err	The 0.00001 mm fillet did not change one of the selected edges.
+t_box20at5e4_fillet1e-05.json	mesh	err	The 0.00001 mm fillet did not change one of the selected edges.
+t_box20at5e4_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box20at5e4_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_box20at5e4_fillet1e-07.json	app	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_box20at5e4_fillet1e-07.json	mesh	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_loft_chamfer1e-06.json	app	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-06.json	mesh	err	The 0.000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-07.json	app	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-07.json	mesh	err	The 0.0000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-08.json	app	err	The 0.00000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-08.json	mesh	err	The 0.00000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-09.json	app	err	The 0.000000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-09.json	mesh	err	The 0.000000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-10.json	app	err	The 0.0000000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer1e-10.json	mesh	err	The 0.0000000001 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-07.json	app	err	The 0.0000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-07.json	mesh	err	The 0.0000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-08.json	app	err	The 0.00000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-08.json	mesh	err	The 0.00000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-09.json	app	err	The 0.000000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-09.json	mesh	err	The 0.000000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-10.json	app	err	The 0.0000000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer2e-10.json	mesh	err	The 0.0000000002 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-07.json	app	err	The 0.0000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-07.json	mesh	err	The 0.0000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-08.json	app	err	The 0.00000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-08.json	mesh	err	The 0.00000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-09.json	app	err	The 0.000000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-09.json	mesh	err	The 0.000000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-10.json	app	err	The 0.0000000005 mm chamfer did not change one of the selected edges.
+t_loft_chamfer5e-10.json	mesh	err	The 0.0000000005 mm chamfer did not change one of the selected edges.
+t_loft_fillet1e-06.json	app	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_loft_fillet1e-06.json	mesh	err	The 0.000001 mm fillet did not change one of the selected edges.
+t_loft_fillet1e-07.json	app	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_loft_fillet1e-07.json	mesh	err	The 0.0000001 mm fillet did not change one of the selected edges.
+t_loft_fillet1e-08.json	app	err	The triangle model could not verify the 0.00000001 mm fillet.
+t_loft_fillet1e-08.json	mesh	err	The triangle model could not verify the 0.00000001 mm fillet.
+t_loft_fillet1e-09.json	app	err	The triangle model could not verify the 0.000000001 mm fillet.
+t_loft_fillet1e-09.json	mesh	err	The triangle model could not verify the 0.000000001 mm fillet.
+t_loft_fillet1e-10.json	app	err	The triangle model could not verify the 0.0000000001 mm fillet.
+t_loft_fillet1e-10.json	mesh	err	The triangle model could not verify the 0.0000000001 mm fillet.
+t_loft_fillet2e-07.json	app	err	The 0.0000002 mm fillet did not change one of the selected edges.
+t_loft_fillet2e-07.json	mesh	err	The 0.0000002 mm fillet did not change one of the selected edges.
+t_loft_fillet2e-08.json	app	err	The triangle model could not verify the 0.00000002 mm fillet.
+t_loft_fillet2e-08.json	mesh	err	The triangle model could not verify the 0.00000002 mm fillet.
+t_loft_fillet2e-09.json	app	err	The triangle model could not verify the 0.000000002 mm fillet.
+t_loft_fillet2e-09.json	mesh	err	The triangle model could not verify the 0.000000002 mm fillet.
+t_loft_fillet2e-10.json	app	err	The triangle model could not verify the 0.0000000002 mm fillet.
+t_loft_fillet2e-10.json	mesh	err	The triangle model could not verify the 0.0000000002 mm fillet.
+t_loft_fillet5e-07.json	app	err	The 0.0000005 mm fillet did not change one of the selected edges.
+t_loft_fillet5e-07.json	mesh	err	The 0.0000005 mm fillet did not change one of the selected edges.
+t_loft_fillet5e-08.json	app	err	The triangle model could not verify the 0.00000005 mm fillet.
+t_loft_fillet5e-08.json	mesh	err	The triangle model could not verify the 0.00000005 mm fillet.
+t_loft_fillet5e-09.json	app	err	The triangle model could not verify the 0.000000005 mm fillet.
+t_loft_fillet5e-09.json	mesh	err	The triangle model could not verify the 0.000000005 mm fillet.
+t_loft_fillet5e-10.json	app	err	The triangle model could not verify the 0.0000000005 mm fillet.
+t_loft_fillet5e-10.json	mesh	err	The triangle model could not verify the 0.0000000005 mm fillet.

@@ -1,0 +1,200 @@
+f_axis100000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999893643	shown=7999.999895	err=0.000108	tris=102	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999893643	shown=7999.999895	err=0.000108	tris=102	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570127	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570127	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998280509	shown=7999.998289	err=0.001728	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998280509	shown=7999.998289	err=0.001728	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis100000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_fillet0.1.json	app	ok	pickdist=4.1421e-2	exact=true	vol=7999.957079633	shown=7999.957080	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+f_axis100000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.043324	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000108	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000108	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276010	shown=7999.998285	err=0.001733	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276010	shown=7999.998285	err=0.001733	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis10000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_fillet0.1.json	app	ok	pickdist=4.1421e-2	exact=true	vol=7999.957079633	shown=7999.957080	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+f_axis10000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.043324	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000108	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000108	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276030	shown=7999.998285	err=0.001733	tris=170	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276030	shown=7999.998285	err=0.001733	tris=170	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121068	shown=7999.996141	err=0.003899	tris=170	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis1000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121068	shown=7999.996141	err=0.003899	tris=170	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_fillet0.1.json	app	ok	pickdist=4.1421e-2	exact=true	vol=7999.957079633	shown=7999.957080	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+f_axis1000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900756	shown=7999.957129	err=0.043327	tris=170	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892532	shown=7999.999893	err=0.000108	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892532	shown=7999.999893	err=0.000108	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276010	shown=7999.998285	err=0.001733	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276010	shown=7999.998285	err=0.001733	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis20000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_fillet0.1.json	app	ok	pickdist=4.1421e-2	exact=true	vol=7999.957079633	shown=7999.957080	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+f_axis20000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.043324	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999749999	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999749999	shown=7999.999750	err=0.000250	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.998999999	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.998999999	shown=7999.999000	err=0.001000	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.995999999	shown=7999.996000	err=0.004000	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.995999999	shown=7999.996000	err=0.004000	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.990999999	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.990999999	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892531	shown=7999.999893	err=0.000108	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892531	shown=7999.999893	err=0.000108	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570127	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570127	shown=7999.999572	err=0.000432	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276009	shown=7999.998285	err=0.001733	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276009	shown=7999.998285	err=0.001733	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121024	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_axis50000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121024	shown=7999.996141	err=0.003899	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_fillet0.1.json	app	ok	pickdist=4.1421e-2	exact=true	vol=7999.957079633	shown=7999.957080	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+f_axis50000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900240	shown=7999.957124	err=0.043324	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.043295	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.043295	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.026885	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.026885	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.025969	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.025969	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.019806	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.019806	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.082199	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999893643	shown=7999.999895	err=0.337793	tris=102	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999893643	shown=7999.999895	err=0.337793	tris=102	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570127	shown=7999.999572	err=0.313391	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570127	shown=7999.999572	err=0.313391	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998280508	shown=7999.998289	err=0.098799	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998280508	shown=7999.998289	err=0.098799	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.153787	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag100000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.153787	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag100000_fillet0.1.json	app	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.127626	tris=94	open=0	same_as_stock=false	reason=the exact surface failed its triangle check	near=
+f_diag100000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.127626	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000306	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000306	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001037	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001037	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.003962	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.003962	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009049	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009049	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.099983	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000244	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000244	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569003	shown=7999.999571	err=0.000345	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569003	shown=7999.999571	err=0.000345	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276011	shown=7999.998285	err=0.001931	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276011	shown=7999.998285	err=0.001931	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121023	shown=7999.996141	err=0.003875	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag10000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121023	shown=7999.996141	err=0.003875	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag10000_fillet0.1.json	app	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900278	shown=7999.957124	err=0.043319	tris=94	open=0	same_as_stock=false	reason=the exact surface failed its triangle check	near=
+f_diag10000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900278	shown=7999.957124	err=0.043319	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000250	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.001000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.004000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.009000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100000	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000108	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892251	shown=7999.999893	err=0.000108	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000433	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276030	shown=7999.998285	err=0.001733	tris=170	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276030	shown=7999.998285	err=0.001733	tris=170	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121068	shown=7999.996142	err=0.003900	tris=170	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag1000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121068	shown=7999.996142	err=0.003900	tris=170	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_fillet0.1.json	app	ok	pickdist=4.1421e-2	exact=true	vol=7999.957079633	shown=7999.957080	err=0.000000	tris=140	open=0	same_as_stock=false	reason=-	near=
+f_diag1000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900756	shown=7999.957129	err=0.043327	tris=170	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000085	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999750000	shown=7999.999750	err=0.000085	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.000814	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.999000000	shown=7999.999000	err=0.000814	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.003925	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.996000000	shown=7999.996000	err=0.003925	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.008998	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.991000000	shown=7999.991000	err=0.008998	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.100017	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892530	shown=7999.999893	err=0.001239	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892530	shown=7999.999893	err=0.001239	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000147	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999569002	shown=7999.999571	err=0.000147	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276010	shown=7999.998285	err=0.000518	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276010	shown=7999.998285	err=0.000518	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.002722	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag20000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121025	shown=7999.996141	err=0.002722	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag20000_fillet0.1.json	app	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.043407	tris=94	open=0	same_as_stock=false	reason=the exact surface failed its triangle check	near=
+f_diag20000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900241	shown=7999.957124	err=0.043407	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_chamfer0.005.json	app	ok	pickdist=3.5355e-3	exact=false	vol=7999.999749999	shown=7999.999750	err=0.002068	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_chamfer0.005.json	mesh	ok	pickdist=3.5355e-3	exact=false	vol=7999.999749999	shown=7999.999750	err=0.002068	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_chamfer0.01.json	app	ok	pickdist=7.0711e-3	exact=false	vol=7999.998999999	shown=7999.999000	err=0.002025	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_chamfer0.01.json	mesh	ok	pickdist=7.0711e-3	exact=false	vol=7999.998999999	shown=7999.999000	err=0.002025	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_chamfer0.02.json	app	ok	pickdist=1.4142e-2	exact=false	vol=7999.995999999	shown=7999.996000	err=0.000947	tris=22	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_chamfer0.02.json	mesh	ok	pickdist=1.4142e-2	exact=false	vol=7999.995999999	shown=7999.996000	err=0.000947	tris=22	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_chamfer0.03.json	app	ok	pickdist=2.1213e-2	exact=false	vol=7999.990999999	shown=7999.991000	err=0.001433	tris=26	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_chamfer0.03.json	mesh	ok	pickdist=2.1213e-2	exact=false	vol=7999.990999999	shown=7999.991000	err=0.001433	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_chamfer0.1.json	app	ok	pickdist=7.0711e-2	exact=true	vol=7999.900000000	shown=7999.900000	err=0.000000	tris=16	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_chamfer0.1.json	mesh	ok	pickdist=7.0711e-2	exact=false	vol=7999.900000000	shown=7999.900000	err=0.095076	tris=26	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_fillet0.005.json	app	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892534	shown=7999.999893	err=0.025644	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_fillet0.005.json	mesh	ok	pickdist=2.0753e-3	exact=false	vol=7999.999892534	shown=7999.999893	err=0.025644	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_fillet0.01.json	app	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570130	shown=7999.999572	err=0.004431	tris=98	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_fillet0.01.json	mesh	ok	pickdist=4.1507e-3	exact=false	vol=7999.999570130	shown=7999.999572	err=0.004431	tris=98	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_fillet0.02.json	app	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276008	shown=7999.998285	err=0.010119	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_fillet0.02.json	mesh	ok	pickdist=8.3014e-3	exact=false	vol=7999.998276008	shown=7999.998285	err=0.010119	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_fillet0.03.json	app	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121021	shown=7999.996141	err=0.010441	tris=94	open=0	same_as_stock=false	reason=the exact kernel could not verify this shape	near=
+f_diag50000_fillet0.03.json	mesh	ok	pickdist=1.2452e-2	exact=false	vol=7999.996121021	shown=7999.996141	err=0.010441	tris=94	open=0	same_as_stock=false	reason=-	near=
+f_diag50000_fillet0.1.json	app	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900258	shown=7999.957124	err=0.060045	tris=94	open=0	same_as_stock=false	reason=the exact surface failed its triangle check	near=
+f_diag50000_fillet0.1.json	mesh	ok	pickdist=4.1507e-2	exact=false	vol=7999.956900258	shown=7999.957124	err=0.060045	tris=94	open=0	same_as_stock=false	reason=-	near=
