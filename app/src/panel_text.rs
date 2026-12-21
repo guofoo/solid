@@ -166,6 +166,10 @@ pub(crate) struct PanelText {
     /// the visit of this field alone: the form's other fields ended theirs when the focus left
     /// them, and the refusal does not give it back (law U (a), round 5).
     last: std::cell::Cell<Option<LiveId>>,
+    /// N-656, law D: the field of `UNHELD` whose visit the door opened last, kept when the focus
+    /// leaves it (a press on the form's button moves the focus before the window sees the press)
+    /// until its form takes its text or closes: the field a refusal gives the keys back to.
+    held: std::cell::Cell<Option<LiveId>>,
 }
 
 /// What a form's exit did with the text of its fields (law U (b), (e)). Every exit of a form
@@ -408,6 +412,7 @@ impl App {
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
                 text.last.set(Some(key));
+                text.held.set(Some(key));
                 // Law U (e): a draft its form refused, still in the field, is the same visit.
                 let refused = text.refused.borrow().get(&key).is_some_and(|draft| *draft == input.text());
                 if !refused {
@@ -508,7 +513,7 @@ impl App {
     /// field's history is emptied and nothing typed before can come back.
     ///
     /// N-656, law D: a refusal keeps the keys in the field it refuses. The field whose text was
-    /// refused (the last one the door opened), still drawn where the person typed in it, takes
+    /// refused (the last of `UNHELD` the door opened, `held`), still drawn where the person typed in it, takes
     /// the keys back when its exit let them go: the focus on nothing (a Return lets it go) or on
     /// the form's button that was pressed. The view, the tree or another field the person or
     /// the form gave the focus to keeps it.
@@ -522,9 +527,10 @@ impl App {
                     if !text.texts.contains_key(&key) && text.last.get() == Some(key) {
                         text.refused.borrow_mut().insert(key, input.text());
                     }
-                    if text.last.get() == Some(key) { keep = Some(key); }
+                    if text.held.get() == Some(key) { keep = Some(key); }
                 }
                 Answer::Took | Answer::Closed => {
+                    if text.held.get() == Some(key) { text.held.set(None); }
                     // A field of the texts is ended by its own commit (`end_panel_input`).
                     if !text.texts.contains_key(&key) {
                         text.refused.borrow_mut().remove(&key);
@@ -532,11 +538,14 @@ impl App {
                     }
                 }
                 Answer::Unchanged => {
+                    if text.held.get() == Some(key) { text.held.set(None); }
                     text.refused.borrow_mut().remove(&key);
                     self.end_panel_input(cx, key);
                 }
             }
         }
+        // A form of one field refuses that field, whether or not the door saw it visited.
+        if answer == Answer::Refused && keep.is_none() && keys.len() == 1 { keep = Some(keys[0]); }
         if let Some(key) = keep.filter(|key| self.refusal_let_the_keys_go(cx, *key)) {
             self.give_field_keys(cx, key, crate::field_keys::Caret::Keep);
         }

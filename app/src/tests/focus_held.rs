@@ -1001,3 +1001,40 @@ fn a_field_given_the_keys_late_begins_its_visit() {
     w.draw();
     assert_eq!(w.text(key), shown, "a second Cmd+Z reaches nothing from the first showing");
 }
+
+/// N-656, law D in the whole window, pressed as a hand presses: the copy's name refused (empty,
+/// or a name the disk refuses because a file has it) by Return or by Save Copy keeps the keys,
+/// and no stray key reaches the part. (Review CX, finding 5; the window's press moves the focus
+/// to the button before the window sees it, where the door saw no visit of the name.)
+#[test]
+fn a_refused_name_keeps_the_keys() {
+    let key = live_id!(conflict_name);
+    let mut red = vec![];
+    for name in ["", "taken.solid"] {
+        for exit in [Key::Return, Key::Char('b')] {
+            let mut w = Win::open(&mut document(Form::Conflict), false);
+            show(&mut w, Form::Conflict, State::Body, Some(Site::Recovery));
+            w.draw();
+            if !name.is_empty() {
+                std::fs::write(w.path.with_file_name(name), "taken").unwrap();
+                w.app.ui.text_input(&w.cx, &[key]).set_text(&mut w.cx, name);
+            }
+            // Return in the name, or the Save Copy button pressed (`Char('b')` stands for it).
+            if exit == Key::Return { w.focus_to(key); w.key(Key::Return); } else { w.click(live_id!(save_copy)); }
+            w.draw();
+            let how = if exit == Key::Return { "Return" } else { "Save Copy" };
+            if !w.shown(key) { red.push(format!("{name:?} by {how}: the name is not shown: {}", w.app.status_text())); continue; }
+            if !(w.holds(key) && w.cx.key_focus_takes_text()) {
+                red.push(format!("{name:?} by {how}: the keys on {} ({})", w.focus(), w.app.status_text()));
+            }
+            for stray in strays(State::Body) {
+                let before = w.seen();
+                w.key(stray);
+                w.draw();
+                let changed = before.changed(&w.seen());
+                if !changed.is_empty() { red.push(format!("{name:?} by {how}: {stray:?} changed {}", changed.join(", "))); }
+            }
+        }
+    }
+    assert!(red.is_empty(), "{} red:\n{}", red.len(), red.join("\n"));
+}
