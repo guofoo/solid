@@ -613,10 +613,11 @@ fn law_u_g_inside_one_visit() {
 }
 
 /// Law U (e) for these fields, sent as a person sends it: a refused draft is the same visit
-/// and keeps its history wherever the focus went (N-457). A refused Return lets the focus go as
-/// every Return does (`TextInput` keeps it only with `keep_focus_on_submit`); a press on Apply
-/// Row takes it to the button (`press_with_focus`). Back in the field by a press, Cmd+Z brings
-/// back the entry before the refused text, and the form's exit writes that entry.
+/// and keeps its history (N-457). A Return lets the focus go as every Return does (`TextInput`
+/// keeps it only with `keep_focus_on_submit`) and a press on Apply Row takes it to the button
+/// (`press_with_focus`); since N-656 (law D) the refusal gives the field the keys back. Back in
+/// the field by a press, Cmd+Z brings back the entry before the refused text, and the form's
+/// exit writes that entry.
 #[test]
 fn law_u_g_a_refused_entry() {
     let mut faults = vec![];
@@ -635,7 +636,7 @@ fn law_u_g_a_refused_entry() {
         form.exit(&mut v);
         let (_, figure) = form.written(&mut v);
         eprintln!("LAW-U-G refused {form:?}: {refused:?} refused by {exit:?}, focus kept {kept}, the field reads {waiting:?}, back by a press Cmd+Z shows {undone:?}, wrote {figure}");
-        if kept || waiting != refused || undone != first || figure != form.wanted(None) {
+        if !kept || waiting != refused || undone != first || figure != form.wanted(None) {
             faults.push(format!("{form:?}: kept {kept}, waiting {waiting:?}, undone {undone:?} for {first:?}, wrote {figure}"));
         }
     }
