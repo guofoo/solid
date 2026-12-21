@@ -764,8 +764,10 @@ pub struct ChamferAngles {
 /// varies along an edge and nothing is measured on the built body: this is the build
 /// [`chamfer_measured`] stands in front of, asked for by name where it refuses. Returns the
 /// angles along the edges, sampled before the bevel, so that a caller can say how far the
-/// bevel stands from Size; an edge without two faces to measure gives none, and when no edge
-/// gives one the Chamfer is not built (the caller cannot say how far from Size it is).
+/// bevel stands from Size. It builds only when every edge was read whole: an edge without
+/// two faces to measure, or one whose samples end early at a zero-length normal, refuses the
+/// Chamfer before the bevel, in the words of [`CHAMFER_UNTARGETED_REFUSAL`] (the caller
+/// cannot say how far from Size a bevel is along an edge it has not read; decision N-640).
 pub fn chamfer_as_before(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<ChamferAngles, BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));
@@ -779,11 +781,14 @@ pub fn chamfer_as_before(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f
     {
         let mut pre = b.clone();
         for &e in edges {
-            crate::tess::inspect_chamfer_edge(k, &mut pre, e, |angle, _| {
+            let target = crate::tess::inspect_chamfer_edge(k, &mut pre, e, |angle, _| {
                 least = least.min(angle);
                 most = most.max(angle);
                 Ok(())
             })?;
+            if !target.is_some_and(|t| t.read_whole) {
+                return Err(BrepError::Kernel(CHAMFER_UNTARGETED_REFUSAL.into()));
+            }
         }
     }
     if !(least.is_finite() && most.is_finite()) {
@@ -1149,6 +1154,54 @@ mod chamfer_verdict_tests {
         assert!(err.to_string().contains(CHAMFER_VARYING_REFUSAL), "err = {err}");
     }
 
+    /// `chamfer_as_before` builds only on edges read whole (decision N-640): beside an edge
+    /// read whole (90 degrees), an edge whose samples end at the first, at a face whose normal
+    /// vanishes there, refuses the Chamfer before the bevel, in plain words.
+    #[test]
+    fn a_chamfer_as_before_refuses_an_edge_read_in_part() {
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+        use makepad_csg_brep::surface::surface::Surface;
+        use makepad_csg_brep::topology::brep;
+
+        let mut k = new_kernel();
+        let mut b = make_box(&mut k, [20.0, 20.0, 20.0]).unwrap();
+        let edges = brep::p1::edges(&b, None).unwrap();
+        let e = edges[0];
+        // The degenerate face of `zero_normal_sample_keeps_target_and_unmeasured_face_is_refused`.
+        let mut warmup = ChamferAngleAcc::default();
+        assert!(crate::tess::inspect_chamfer_edge(&k, &mut b, e, |a, c| warmup.push(a, c)).unwrap().is_some());
+        let f = crate::names::edge_faces(&b, e).unwrap()[0];
+        let uv = b.face(f).unwrap().uv_domain;
+        let p0 = b.face(f).unwrap().surface.as_ref().unwrap().evaluate_point(&k, uv.mid()).unwrap();
+        let p1 = Point3::new(p0.x + 10.0, p0.y, p0.z);
+        let p2 = Point3::new(p0.x + 20.0, p0.y, p0.z);
+        let ctrl = [p0, p1, p1, p2];
+        let degen = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 1,
+            v_degree: 1,
+            control_points: &ctrl,
+            form: Default::default(),
+            u_multiplicities: &[2, 2],
+            v_multiplicities: &[2, 2],
+            u_knots: &[-1e4, 1e4],
+            v_knots: &[-1e4, 1e4],
+            knot_type: Default::default(),
+            weights: None,
+            uv_domain: None,
+        })
+        .unwrap();
+        // An edge of neither face beside `e`, read whole.
+        let beside = crate::names::edge_faces(&b, e).unwrap();
+        let other = edges
+            .iter()
+            .copied()
+            .find(|&o| o != e && crate::names::edge_faces(&b, o).unwrap().iter().all(|g| !beside.contains(g)))
+            .expect("an edge away from the first");
+        b.face_mut(f).unwrap().surface = Some(Surface::from(degen));
+        let err = chamfer_as_before(&mut k, &mut b, &[other, e], 2.0).expect_err("an edge read in part is refused");
+        assert!(err.to_string().contains(CHAMFER_UNTARGETED_REFUSAL), "{err}");
+    }
+
     #[test]
     fn zero_normal_sample_keeps_target_and_unmeasured_face_is_refused() {
         // Decision N-497 / N-501 (item 1): a face whose normal vanishes at one sample along
@@ -1210,6 +1263,8 @@ mod chamfer_verdict_tests {
             target.is_some(),
             "zero-length normal at a sample must end early check only and keep the target"
         );
+        // ... and says that it ended early (decision N-640).
+        assert!(!target.as_ref().unwrap().read_whole, "a target read in part must say so");
         // Clear surface on face `f` after inspection: `snapshot_chamfer_faces` must refuse
         // rather than silently dropping the target.
         b.face_mut(f).unwrap().surface = None;
@@ -1337,6 +1392,7 @@ mod chamfer_verdict_tests {
             f2_id: FaceId::from_index(1),
             f1_idx: 0,
             f2_idx: 1,
+            read_whole: true,
         };
         let plane = BrepPlane::from_normal(Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0));
         let old_face = ChamferOldFace {

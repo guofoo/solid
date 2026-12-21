@@ -786,6 +786,11 @@ pub(crate) struct ChamferTarget {
     pub f2_id: FaceId,
     pub f1_idx: usize,
     pub f2_idx: usize,
+    /// Every sample [`inspect_chamfer_edge`] takes along the edge was read: false when a
+    /// zero-length normal ended them early, so the angles handed to `accept` cover only the
+    /// part of the edge before it (decision N-640: `chamfer_as_before` builds only on edges
+    /// read whole; `chamfer_prepare` measures the built rails afterwards and keeps going).
+    pub read_whole: bool,
 }
 
 impl ChamferTarget {
@@ -932,8 +937,8 @@ fn edge_material_faces(b: &Body, e: EdgeId) -> Result<Vec<(EdgeuseId, FaceId)>, 
 /// Uses 17 evenly spaced samples when both faces are simple, or every span of the edge curve
 /// and both trim curves (ignoring any curve whose knots are unavailable; never refuses for
 /// unknown pieces). Stops at the first sample that fails `accept`. A zero-length normal at
-/// a sample ends the early angle check and nothing else, keeping the target for measurement.
-/// Returns `Ok(None)` when the edge does not separate two distinct faces with trim curves
+/// a sample ends the early angle check and nothing else, keeping the target for measurement,
+/// and says so in the target (`read_whole` false). Returns `Ok(None)` when the edge does not separate two distinct faces with trim curves
 /// and surfaces (refused by `chamfer_prepare`).
 pub(crate) fn inspect_chamfer_edge<F>(
     k: &Kernel,
@@ -982,7 +987,7 @@ where
     };
     let tan_start = unit_tan(interval.min());
     let tan_end = unit_tan(interval.max());
-    let target = ChamferTarget {
+    let mut target = ChamferTarget {
         curve: curve.clone(),
         interval,
         knots: orig_knots.clone(),
@@ -996,6 +1001,7 @@ where
         f2_id: f2,
         f1_idx: 0,
         f2_idx: 0,
+        read_whole: true,
     };
 
     let ts: Vec<f64> = if is_simple_surface(k, s1) && is_simple_surface(k, s2) {
@@ -1035,6 +1041,7 @@ where
         let n2 = oriented_normal(k, b, f2, Point2::new(q2.x, q2.y))?;
         let (l1, l2) = (n1.length(), n2.length());
         if l1 <= 1e-30 || l2 <= 1e-30 {
+            target.read_whole = false;
             break;
         }
         let cos = (n1.dot(n2) / (l1 * l2)).clamp(-1.0, 1.0);

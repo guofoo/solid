@@ -233,6 +233,67 @@ fn a_chamfer_as_before_sets_back_size_over_tan_half_the_angle() {
     });
 }
 
+/// `ops::chamfer_as_before` builds only on edges read whole (decision N-640): a cylinder's top
+/// rim (read whole, 90 degrees) picked with its seam (which separates no two faces) is refused
+/// before the bevel, in plain words, and the body is left as it was.
+#[test]
+fn a_chamfer_as_before_refuses_an_edge_it_cannot_read() {
+    run(|| {
+        let mut k = new_kernel();
+        let mut cyl = ops::make_cylinder(&mut k, 10.0, 20.0)?;
+        let (v0, _) = query::volume_area(&k, &mut cyl, 1e-9)?;
+        let (mut seam, mut rim) = (None, None);
+        for e in brep::p1::edges(&cyl, None)? {
+            let Some(c) = edge::curve(&cyl, e)? else { continue };
+            let ivl = cyl.edge(e)?.interval;
+            let p0 = c.evaluate_point(&k, ivl.min())?;
+            let p1 = c.evaluate_point(&k, ivl.max())?;
+            if (p0.y - p1.y).abs() > 10.0 {
+                seam = Some(e);
+            } else if (p0.y - 10.0).abs() < 1e-6 && (p1.y - 10.0).abs() < 1e-6 {
+                rim = Some(e);
+            }
+        }
+        let (seam, rim) = (seam.expect("seam"), rim.expect("top rim"));
+        let err = ops::chamfer_as_before(&mut k, &mut cyl, &[rim, seam], 2.0).expect_err("rim + seam must be refused");
+        assert!(err.to_string().contains(UNTARGETED_REFUSAL), "rim + seam err = {err}");
+        let (v1, _) = query::volume_area(&k, &mut cyl, 1e-9)?;
+        assert!((v1 - v0).abs() < 1e-9, "the body changed: {v0} to {v1}");
+        Ok(())
+    });
+}
+
+/// `Engine::chamfer_as_before` keeps nothing under any key (decision N-640): on a frustum's top
+/// rim (116.57 degrees), where the Chamfer's own step cuts at Size and the rolling ball sets
+/// back less, the read answers the ball's volume, and after it the stock still answers its own
+/// volume and the Chamfer's own step the volume at Size.
+#[test]
+fn a_chamfer_read_as_before_keeps_nothing() {
+    use makepad_csg_brep_model::engine::Engine;
+    use makepad_csg_graph::edges::{EdgeFilter, EdgeSel};
+    use makepad_csg_graph::{BrepOp, BrepStep};
+    let engine = Engine::default();
+    let key = |n: u8| { let mut k = [0u8; 32]; k[0] = n; k };
+    let frustum = BrepStep { key: key(1), op: BrepOp::Cylinder { radius: 20.0, top_radius: 10.0, height: 20.0 }, inputs: vec![] };
+    let rim = EdgeSel { any: vec![EdgeFilter { near: Some([10.0, 10.0, 0.0]), ..Default::default() }], named: vec![] };
+    let stock = vec![frustum.clone()];
+    let own = vec![frustum, BrepStep { key: key(2), op: BrepOp::Chamfer { size: 2.0, edges: rim.clone() }, inputs: vec![key(1)] }];
+    // pi h / 3 (R^2 + R r + r^2); the rim at Size (the cone test above's Pappus figure); the
+    // ball's setback 2 / tan(a/2), a = 180 - atan(2) degrees, the same triangle scaled.
+    let v0 = std::f64::consts::PI * 20.0 / 3.0 * (400.0 + 200.0 + 100.0);
+    let at_size = 108.254932147;
+    let none = || false;
+    let read = engine.chamfer_as_before(stock.clone(), rim, 2.0, 0.05, None).expect("the read");
+    let a = std::f64::consts::PI - 2f64.atan();
+    assert!((read.angles.least - a).abs() < 1e-9 && (read.angles.most - a).abs() < 1e-9, "{:?}", read.angles);
+    let removed = v0 - read.volume;
+    assert!(removed > 0.0 && removed < at_size * 0.9, "the ball removed {removed}, at Size {at_size}");
+    let stock_after = engine.volume_cancellable(stock, &none).expect("the stock");
+    assert!((stock_after - v0).abs() < 1e-6, "the stock answers {stock_after}, not {v0}");
+    let own_after = engine.volume_cancellable(own, &none).expect("the Chamfer's own step");
+    assert!((v0 - own_after - at_size).abs() < 1e-6, "the Chamfer's own step removes {}, not {at_size}", v0 - own_after);
+}
+
 #[test]
 fn cone_rims_put_both_rails_at_size_and_match_hand_volume() {
     run(|| {
