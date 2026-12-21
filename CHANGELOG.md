@@ -43,10 +43,14 @@ Still open, also present before this change
 When Shell uses triangles, it can now build the inside directly from
 the flat faces of a block, a bevelled block, a straight or drafted
 extrusion, or a right-angled part with a narrow arm. This also works
-after a move or a mirror. Previously the cut could leave solid stock,
-lose a wall or tilt the side of a slab. Shell now allows the extra
-material where the walls meet inside a sharp notch. Properties still
-rounds approximate measurements, sometimes to a large step.
+on stock that was moved or mirrored before the Shell. Previously the cut
+could leave solid stock, lose a wall or tilt the side of a slab. Shell
+now allows the extra material where the walls meet inside a sharp notch.
+Properties still rounds approximate measurements, sometimes to a large
+step. Far from the origin a figure can be about ten times coarser than
+before, because the rounding of the place is now counted: on a 200 × 240
+× 120 mm part sketched 3 km out with a 0.05 mm wall, Properties read
+7677.600 mm³ and now reads “about 7677.6”.
 
 | Shell | Previous reading (mm³) | Now (mm³) | By hand (mm³) |
 |---|---:|---:|---:|
@@ -106,8 +110,30 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   the top open and 0.5 mm walls, Shell gives 5812.405 mm³. Extending
   the inset faces to their intersection gives 5841.854 mm³.
 - **Still open** — Some Shell refusals suggest a thinner wall even
-  where that cannot help, such as when no face is left to form a wall
-  (`shellsay1`, decision N-493).
+  where that cannot help, such as when no face is left to form a wall.
+  So far from the origin that a wall can no longer be told from the
+  rounding of the place (about 560,000 km for a 0.05 mm wall), Shell
+  says “The body could not be hollowed with 0.05 mm walls. Try a thinner
+  wall.” and does not name the distance (`shellsay1`, decision N-493).
+- **Still open** (`shellwalls1`, decision N-650) — From about 280,000 km
+  from the origin outward, Properties can write the centre of mass of
+  such a Shell to 0.001 mm where it is known less finely. A part 5.5
+  million km out read Cx 5519117041771.272 mm where the figure by hand
+  is 5519117041771.471. Volume, area and sides are right there. A sketch
+  cannot be drawn more than 100 km out; the offset of a Mirror or a
+  Pattern can reach that far. Before this version these Shells were
+  refused.
+- **Still open, as before this version** (`shellwalls1`, decision N-650)
+  — A Shell that is moved after it is built can read a volume outside
+  its step from about 335 km from the origin. A 200 × 240 × 120 mm box
+  with 0.05 mm walls and both ends open, moved 334.664 km along each
+  axis and combined with a 1 mm box beside it, reads 7678.602 mm³ where
+  the figure by hand is 7678.6. At 10 km and at 33 km the figures are
+  right.
+- **Still open** — Properties can cut off a very long figure. On the
+  first block of the table above, the line with the volume needs three
+  rows where the panel has two, and the figure itself is not shown
+  (`propswrap1`, decision N-650).
 - **Still open, as before this version** — A Shell on a drafted 80 × 60
   mm block with a Rib reads 8006.971 mm³ with 0.5 mm walls, where our
   figure by hand is 8007.189. Which of the two is right is not yet known
@@ -184,7 +210,9 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
 - An exact Shell on a part 20 m across or more can show a volume whose
   last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
   three sides, read 119999600.003 mm³ on the build before this change,
-  where the body by hand is 119999600. Area and centre are right
+  where the body by hand is 119999600. Area and centre are right. The
+  same happens on a smaller part far from the origin: an L-shaped part
+  3 km out reads 33598559.991 mm³ where the body by hand is 33598560
   (`exactdoubt1`, decision N-543).
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
