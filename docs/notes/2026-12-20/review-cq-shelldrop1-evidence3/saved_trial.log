@@ -1,0 +1,34 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read3/review_cq3_saved.rs:2:28
+  |
+2 | use solid_model::{Document,Shape,ShapeKind};
+  |                            ^^^^^ ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_cq3_saved") generated 1 warning (run `cargo fix --test "review_cq3_saved" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.18s
+     Running tests/review_cq3_saved.rs (target/release/build/solid-model/aac7d6d6f11b73ba/out/review_cq3_saved-aac7d6d6f11b73ba)
+
+running 2 tests
+test farfil ... BEGIN farfil_0_true
+BUILT	farfil_0_true	true	1604.334065928328	3271.809724509590	[0.09567467430496791, -1.288716684877586, 5.9433843581069]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	5.943	0.001	None	[20.0, 24.000000000000036, 12.000000000000147]
+BEGIN farfil_1000000_true
+BUILT	farfil_1000000_true	false	1604.664811599308	3269.633556989641	[1000000.0968512463, -1.2891798994150314, 5.944005978361474]	2000.000	1000	3000.000	1000	1000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN farfil_10000000_true
+BUILT	farfil_10000000_true	false	1784.557779739447	3573.138597429656	[10000000.088228973, 1.8003143666393713e-6, 5.949312271929174]	2000.000	1000	4000.000	1000	10000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN farfil_36000000_true
+BUILT	farfil_36000000_true	false	1604.642773287897	3269.757111977521	[36000000.09690903, -1.289347215111297, 5.943953066291626]	2000.000	1000	3000.000	1000	36000000.000	10	-0.000	10	10.000	10	Some("the inward offset does not reach the selected shell opening")	[20.0, 24.0, 12.0]
+ok
+test saved ... BEGIN saved
+SECTION 0 12288
+SECTION 8 8960
+SECTION 64 3328
+BEGIN STEP
+STEP Err(Omitted(Approximate("the inward offset does not reach the selected shell opening")))
+BUILT	saved	false	284672.000000000000	74752.000000000000	[36000000.0, 0.0, 24.949640287769785]	284672.000	0.001	74752.000	0.001	36000000.000	0.001	0.000	0.001	24.950	0.001	Some("the inward offset does not reach the selected shell opening")	[128.0, 96.0, 64.0]
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.20s
+
