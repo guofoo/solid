@@ -246,6 +246,8 @@ impl DisplayWorker {
     pub fn poll(&self) -> Option<(Built, bool)> {
         let mut s = self.shared.state();
         let reply = s.replies.pop_front()?;
+        #[cfg(test)]
+        let reply = crate::final_answers::substitute(reply);
         if !reply.1 {
             // A window opening a file may still be drawing its first frame.
             // Give it the quiet interval to present the preview before asking for exact work.

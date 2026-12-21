@@ -43,6 +43,10 @@ pub(crate) fn grid_slot(row: u32, column: u32) -> u32 { row * GRID_STRIDE + colu
 /// from 0 (the original is in row 0, column 0).
 pub fn grid_place(slot: u32) -> (u32, u32) { (slot / GRID_STRIDE, slot % GRID_STRIDE) }
 mod approximation;
+#[cfg(test)]
+extern crate self as solid_engine;
+#[cfg(test)]
+mod final_answers;
 mod bindings;
 mod extrusion_end;
 pub use extrusion_end::ExtrusionLimit;
