@@ -58,8 +58,11 @@ Set by the owner on 2026-11-30.
   not yet seen in a run (four threads of eighteen cores), ten minutes or more after the
   last start, and never a third run of the app's tests. A reading under 15% within half
   an hour of such a start ends them for the day (decision N-610: four runs at once used
-  five and a half cores and the five-minute average read 28). A devhub node's load is its queue: a
-  whole run is queued for a batch or a change under `vendor/`, not for every branch.
+  five and a half cores and the five-minute average read 28). A devhub node's load is its queue, and
+  the nodes are used before this machine (owner, 2026-12-20, decision N-648: "make use of
+  devhub workers more"): a whole run is queued for every head handed back, beside its
+  review, and for every batch, the next batch before the one in front is in; a whole
+  crate that an engineer would run for an hour here is run there.
   That replaces the counts of N-438 (owner, 2026-12-18) and N-096 (owner, 2026-12-03)
   and N-404's "every worker is a Codex agent". A whole run the architect starts (a trial merge's tests and demos, a release
   check) is no agent and still takes a share of the machine. What is waiting waits for a

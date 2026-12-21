@@ -1,6 +1,7 @@
 # `exactstep1`, stage 1: where an exact Shell's volume goes out of its step (a measurement)
 
-Brief of 2026-12-20 from the architect to a fresh engineer (Opus). You wrote none of this
+Brief of 2026-12-20 from the architect to a fresh engineer (Codex, decision N-648; first
+written for an Opus engineer, N-647, who was not started). You wrote none of this
 code. This stage measures and proposes; it repairs nothing. Go through to the end whatever
 you find: there is no result at which you stop early.
 
