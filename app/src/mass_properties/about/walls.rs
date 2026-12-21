@@ -401,9 +401,11 @@ fn a_right_shell_with_collapsed_triangles_is_built() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
-/// N-495. The named documents of review BU's third read, findings 1 and 3, as `shellmesh1`
-/// builds them, held on both routes: the three Boxes of 100000000 x 120000000 x 60000000 mm are
-/// refused in the cut's own words (they once wrote sides moved by twice the wall), and the
+/// N-495. The named documents of review BU's third read, findings 1 and 3, held on both
+/// routes: the three Boxes of 100000000 x 120000000 x 60000000 mm (they once wrote sides moved
+/// by twice the wall) are refused in the cut's own words, or their volume, area and centre are
+/// written within their step of the hand figures with every side where the document puts it
+/// (round 3 of `shellwalls1`, N-635: the flat route builds them, "about", to two digits), and the
 /// three-section Lofts `flat_3K4000T0.49` (once the whole stock, no cavity) and `flat_3K37T0.5`
 /// (once 3 per cent too much area) write their volume and area within the written step of the
 /// hand figures (open at both Y ends and +X: S = t(2W + D - 2t), volume HS, area
@@ -412,13 +414,70 @@ fn a_right_shell_with_collapsed_triangles_is_built() {
 fn the_named_thin_shells_are_refused_or_right() {
     let mut bad = vec![];
     for (n, t) in [(2, 0.057), (3, 0.057), (3, 0.05)] {
-        let (doc, id) = part(Block, n, 5_000_000., t);
+        let k: f64 = 5_000_000.;
+        let (w, h, d) = (20. * k, 24. * k, 12. * k);
+        // Open at both Y ends: S = 2t(W + D) - 4t², area 2S + H(4W + 4D - 8t). Open at +X as
+        // well: S = t(2W + D - 2t), area 2S + H(4W + 2D - 2t), the centre moved to -X by
+        // (t/2)(W - t)(D - 2t)/S. Expanded so that nothing cancels.
+        let (s, round, x) = if n == 2 {
+            (2. * t * (w + d) - 4. * t * t, 4. * w + 4. * d - 8. * t, 0.)
+        } else {
+            let s = t * (2. * w + d - 2. * t);
+            (s, 4. * w + 2. * d - 2. * t, -(t / 2.) * (w - t) * (d - 2. * t) / s)
+        };
+        let truth = [h * s, 2. * s + h * round, x, 12. * k, 0.];
+        // The document's sides in the body's own frame, the Box about its middle.
+        let inner_x = if n == 2 { vec![w / 2. - t] } else { vec![] };
+        let sides = [
+            [vec![-w / 2., -w / 2. + t, w / 2.], inner_x].concat(),
+            vec![-h / 2., h / 2.],
+            vec![-d / 2., -d / 2. + t, d / 2. - t, d / 2.],
+        ];
+        let (doc, id) = part(Block, n, k, t);
         for forced in [false, true] {
+            let label = format!("Box {n} wall {t} forced {forced}");
             let mut engine = if forced { MeshEngine::mesh_only() } else { MeshEngine::new() };
-            match engine.build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT) {
-                Err(e) if e.message == format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.") => {}
-                Err(e) => bad.push(format!("Box {n} wall {t} forced {forced}: {}", e.message)),
-                Ok(m) => bad.push(format!("Box {n} wall {t} forced {forced}: built, volume {}", m.volume)),
+            let m = match engine.build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT) {
+                Err(e) if e.message == format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.") => continue,
+                Err(e) => {
+                    bad.push(format!("{label}: {}", e.message));
+                    continue;
+                }
+                Ok(m) => m,
+            };
+            // Every face square to an axis stands on one of the document's sides, and every
+            // side carries one.
+            let mut carried = sides.clone().map(|v| vec![false; v.len()]);
+            for (_, [a, b, c]) in m.face_triangles() {
+                let [u, v] = [[0, 1, 2].map(|i| b[i] - a[i]), [0, 1, 2].map(|i| c[i] - a[i])];
+                let normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                let length = normal.iter().map(|x| x * x).sum::<f64>().sqrt();
+                let Some(i) = (0..3).find(|&i| normal[i].abs() > (1. - 1e-9) * length) else { continue };
+                match sides[i].iter().position(|&side| [a, b, c].iter().all(|p| (p[i] - side).abs() < t / 100.)) {
+                    Some(j) => carried[i][j] = true,
+                    None => bad.push(format!("{label}: a face at {} = {}, {}, {} is on no side of {:?}", ["x", "y", "z"][i], a[i], b[i], c[i], sides[i])),
+                }
+            }
+            for i in 0..3 {
+                if carried[i].contains(&false) {
+                    bad.push(format!("{label}: sides {:?} on {} carry faces {:?}", sides[i], ["x", "y", "z"][i], carried[i]));
+                }
+            }
+            let miss = doc.sketch_miss(id);
+            let c = shown_step(m.shown_centre(miss).1);
+            let steps = [shown_step(m.shown_volume(miss).error), shown_step(m.shown_area(miss).error), c, c, c];
+            let [line, _, note] = read(Document::from_json(&doc.to_json()).unwrap(), id, m);
+            let nums = |s: &str| s.split([' ', ')', ',']).filter_map(|v| v.parse::<f64>().ok()).collect::<Vec<_>>();
+            let volume = nums(line.split(", ").last().unwrap());
+            let area = nums(note.split(',').next().unwrap());
+            let centre = nums(note.split_once("centre (").map_or("", |x| x.1));
+            let got: Vec<Option<f64>> = [volume.first(), area.first(), centre.first(), centre.get(1), centre.get(2)].map(|v| v.copied()).to_vec();
+            for j in 0..5 {
+                match got[j] {
+                    Some(value) if (value - truth[j]).abs() <= steps[j] => {}
+                    _ => bad.push(format!("{label} {} {:?} vs {} step {}: {line} | {note}",
+                        ["volume", "area", "centre X", "centre Y", "centre Z"][j], got[j], truth[j], steps[j])),
+                }
             }
         }
     }
