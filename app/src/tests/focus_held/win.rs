@@ -53,7 +53,11 @@ impl Win {
             let event = Event::Actions(std::mem::take(&mut actions));
             actions = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
         }
-        crate::tests::wait_for_file(&mut self.cx, &mut self.app);
+        if self.app.s.file.is_some() {
+            crate::tests::wait_for_file(&mut self.cx, &mut self.app);
+            // The platform's turn after the file's answer: a focus the answer asked for lands.
+            self.settle(ActionsBuf::new());
+        }
     }
 
     pub(super) fn event(&mut self, event: Event) {
