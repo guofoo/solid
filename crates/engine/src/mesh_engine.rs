@@ -16,7 +16,7 @@ use makepad_csg_brep_model::work_time::WorkTime;
 pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
 /// The CPU a display build has in all, for a build that is truly stuck (N-081): a part
 /// that can be exact on a busy machine's slower cores is well inside it.
-pub(crate) const LAST_ALLOWANCE: Duration = Duration::from_secs(120);
+pub const LAST_ALLOWANCE: Duration = Duration::from_secs(120);
 
 /// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
 /// smooth and keeps volumes within 1% of exact.
@@ -1251,7 +1251,7 @@ mod tests {
     #[test]
     fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
         let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
-        assert!(matches!(result, Refinement::Unsupported(Some(why)) if why.reason().contains("internal error")));
+        assert!(matches!(result, Refinement::Unsupported(Some(why)) if why == Approximation::Panicked));
     }
 
     #[test]

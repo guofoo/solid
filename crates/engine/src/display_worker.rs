@@ -1,6 +1,6 @@
 //! The mesh preview and the exact pass have independent workers and caches.
 //! A long kernel operation must never sit ahead of the next pointer edit.
-use crate::{Built, Engine, Job, MeshEngine};
+use crate::{approximation::{settled, Approximation}, Built, Engine, Job, MeshEngine};
 use solid_worker::Exit;
 use std::collections::VecDeque;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
@@ -44,6 +44,8 @@ struct Shared {
     wake: Box<dyn Fn() + Send + Sync>,
     #[cfg(test)]
     panic_in: std::sync::atomic::AtomicU8,
+    #[cfg(test)]
+    fail_start: std::sync::atomic::AtomicBool,
 }
 
 impl Shared {
@@ -86,10 +88,10 @@ impl Shared {
         };
         self.changed.notify_all();
         if let Some(pending) = pending {
-            let reason = crate::approximation::Approximation::Explained(message.clone().into());
+            let reason = Approximation::WorkerStopped(message.clone().into());
             let bodies = pending.bodies.into_iter().map(|(id, preview)| {
                 let result = match preview {
-                    Some(mesh) => Ok(crate::approximation::settled(mesh, reason.clone())),
+                    Some(mesh) => Ok(settled(mesh, reason.clone())),
                     None => Err(crate::BuildError::new(message.clone())),
                 };
                 (id, result)
@@ -148,6 +150,8 @@ impl DisplayWorker {
             wake: Box::new(wake),
             #[cfg(test)]
             panic_in: Default::default(),
+            #[cfg(test)]
+            fail_start: Default::default(),
         });
         let exact = crate::exact::enabled();
         let preview = shared.clone();
@@ -352,10 +356,15 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
         // wakes this first debounce immediately, even if the pointer is still down.
         if needs_refinement && refiner.is_none() && shared.wait_until_quiet(gen) {
             let coordinator = shared.clone();
-            match worker_thread("solid-refine").spawn(move || solid_worker::supervise(
+            let spawn = || worker_thread("solid-refine").spawn(move || solid_worker::supervise(
                 || exact_loop(coordinator.clone()),
                 |exit| coordinator.on_exit("display refinement", exit),
-            )) {
+            ));
+            #[cfg(test)]
+            let spawn = || if shared.fail_start.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                Err(std::io::Error::other("test thread limit"))
+            } else { spawn() };
+            match spawn() {
                 Ok(thread) => refiner = Some(thread),
                 Err(_) => {
                     let mut s = shared.state();
@@ -363,8 +372,9 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
                         s.outstanding = None;
                         let mut preview = work.preview;
                         for (_, result) in &mut preview.bodies {
-                            if let Ok(mesh) = result {
-                                *mesh = crate::approximation::settled(mesh.clone(), crate::approximation::Approximation::Explained("the exact worker could not start".into()));
+                            match result {
+                                Ok(mesh) => *mesh = settled(mesh.clone(), Approximation::WorkerStart),
+                                Err(e) => e.exact_failure = Some(Box::new(Approximation::WorkerStart)),
                             }
                         }
                         s.replies.push_back((preview, true));
@@ -526,6 +536,37 @@ fn a_display_worker_that_cannot_start_finalizes_each_requested_body_with_an_erro
 
 #[cfg(test)]
 #[test]
+fn a_failed_refiner_start_marks_the_batch_and_allows_the_next_start() {
+    let (wake, ready) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || { let _ = wake.send(()); });
+    worker.shared.fail_start.store(true, std::sync::atomic::Ordering::Relaxed);
+    let block = crate::Solid::Box { size: [3.; 3] };
+    worker.submit(Job { revision: 1, bodies: vec![
+        (1, block.clone()), (2, crate::Solid::Invalid("Invalid outline.".into())),
+    ] });
+    let poll = || {
+        ready.recv_timeout(crate::GATE_WAIT).expect("waiting for the display batch");
+        worker.poll().unwrap()
+    };
+    assert!(!poll().1);
+    let (reply, done) = poll();
+    assert!(done);
+    let why = Some("the exact worker could not start");
+    let mesh = reply.bodies[0].1.as_ref().unwrap();
+    assert_eq!(mesh.approximation_reason(), why);
+    assert_eq!(mesh.exact_build_failure(), why);
+    let error = reply.bodies[1].1.as_ref().unwrap_err();
+    assert_eq!(error.message, "Invalid outline.");
+    assert_eq!(error.exact_build_failure(), why);
+    assert!(worker.take_failure().is_none() && !worker.stopped());
+    worker.submit(Job { revision: 2, bodies: vec![(1, block)] });
+    assert!(!poll().1);
+    let (reply, done) = poll();
+    assert!(done && reply.bodies[0].1.as_ref().unwrap().exact);
+}
+
+#[cfg(test)]
+#[test]
 fn a_lost_display_stage_finalizes_the_batch_and_keeps_any_published_preview() {
     use std::sync::{atomic::Ordering, mpsc};
     let job = || Job { revision: 17, bodies: vec![
@@ -559,6 +600,7 @@ fn a_lost_display_stage_finalizes_the_batch_and_keeps_any_published_preview() {
                 let mesh = result.unwrap();
                 assert!(!mesh.exact);
                 assert_eq!(mesh.approximation_reason(), Some("The display refinement worker panicked"));
+                assert_eq!(mesh.exact_build_failure(), mesh.approximation_reason());
             } else {
                 assert_eq!(result.unwrap_err().message, "The display preview worker panicked");
             }

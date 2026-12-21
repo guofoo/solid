@@ -100,7 +100,7 @@ pub use placement::{
     compose_placement_matrices, compose_placements, inverse_placement_matrix, placed_plane_axes,
     placement_from_matrix, sketch_placement_on_face, PlacementMatrix, IDENTITY_PLACEMENT,
 };
-pub use mesh_engine::{placement_matrix, MeshEngine};
+pub use mesh_engine::{placement_matrix, MeshEngine, LAST_ALLOWANCE};
 pub use sketch::*;
 pub use sweep::{sweep_bounds, validate_sweep};
 pub use sections::{order_loft_sections, ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
@@ -462,6 +462,9 @@ pub struct BuildError {
     pub hole_failure: Option<Box<(HoleCount, Vec<LeftOutCopy>)>>,
     feature: Option<ErrorFeature>,
     kind: BuildErrorKind,
+    // The preview's error and its classification still belong to the feature.
+    // Retain a separate failure of the exact pass when there was no mesh to mark.
+    exact_failure: Option<Box<approximation::Approximation>>,
     /// A fillet's or a chamfer's face too narrow for it: the edge it is beside (smalls2 B).
     beside: Option<Box<BesideEdge>>,
     /// Where a stored edge's name is refused, how it was lost, decided where the match is
@@ -506,7 +509,7 @@ enum BuildErrorKind {
 
 impl BuildError {
     pub fn new(message: impl Into<String>) -> Self {
-        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General, beside: None, lost: None }
+        Self { message: message.into(), feature: None, hole_failure: None, exact_failure: None, kind: BuildErrorKind::General, beside: None, lost: None }
     }
 
     /// The lasting name of the edge a face too narrow for a fillet or a chamfer is beside: the
