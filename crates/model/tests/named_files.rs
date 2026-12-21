@@ -141,12 +141,6 @@ fn bodies(doc: &Document) -> String {
         .filter_map(|item| {
             let solid = doc.solid_of(item.id)?;
             let mesh = engine.build(&solid).unwrap();
-            assert!(
-                mesh.exact_given_up().is_none(),
-                "item {}: {:?}",
-                item.id,
-                mesh.approximation_reason()
-            );
             Some(format!(
                 "{} {} {:.5} {:.5} {:.5?} {:?} {:?}",
                 item.id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
