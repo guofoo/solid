@@ -80,3 +80,33 @@ passes can give either case, the hand-back says why and the refusal stays as the
 The engine's chain (`d1273ef8`, `17ae46f6`: `crates/engine/src/exact.rs`,
 `exact/recipe.rs`, `mesh_engine.rs`) is the reviewer's, with `as_before_allowance`'s
 derivation; the facade's whole test crate and the kernel's go to the node.
+
+## Addendum: the engineer's answer, `f8adcb64` (read by the architect, 16:54 to 16:54)
+
+The round's second commit under `vendor/` (`src/ops.rs` +62 −4, `src/tess.rs` +13 −3,
+`tests/chamfer_size.rs` +61; committed 16:40, twelve minutes after the ruling was sent). No
+test run by me.
+
+- `ChamferTarget` has `read_whole`, true where it is made and set false at the one early
+  end of the samples (the `break` at a zero-length normal). The loop has no other early
+  end: an `accept` that fails and every kernel error come back as `Err`, and
+  `chamfer_as_before`'s own `accept` never fails. The one other place a target is made
+  (a test in `ops.rs`) sets it true. `chamfer_prepare` does not read it: unchanged.
+- `chamfer_as_before` returns the untargeted refusal at the first edge with no target or
+  with one read in part, inside the loop over the private clone and so before the blend:
+  the body passed in is untouched (the cylinder test holds its volume to 1e-9).
+- Tests: a cylinder's rim picked with its seam (no target) is refused and the body is as it
+  was; a box edge beside a face whose normal vanishes at the first sample, picked with an
+  edge read whole, is refused; `Engine::chamfer_as_before` on a frustum's rim answers
+  the angle 180 − atan 2 degrees to 1e-9, and after it the stock's volume and the
+  Chamfer's own step's volume are what they were. That last test is the first remark of
+  the read, taken.
+
+**Holds: the ruling is met.** Two things go to the reviewer with the engine's chain, not
+to the engineer as conditions:
+
+- The angles are sampled (17 points on simple faces, 8 a span otherwise), not bounded.
+  Whether `as_before_allowance`'s half again covers what lies between samples on a face
+  that curves is part of that function's derivation.
+- The keeps-nothing test holds the read's own volume only to "less than 0.9 of the removal
+  at Size" (the ball removes about 0.38 of it at that angle); a hand figure would hold it.
