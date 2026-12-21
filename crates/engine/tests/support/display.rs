@@ -11,13 +11,19 @@ pub fn final_mesh(solid: Solid) -> Arc<Mesh> {
     let worker = DisplayWorker::new(move || { let _ = wake.send(()); });
     worker.submit(Job { revision: 1, bodies: vec![(1, solid)] });
     let deadline = Instant::now() + Duration::from_secs(include!("../../../../tools/gate/hang-seconds"));
-    loop {
+    let answer = 'reply: loop {
         while let Some((mut reply, finished)) = worker.poll() {
             if finished {
-                return reply.bodies.pop().unwrap().1.expect("final Shell build failed");
+                break 'reply reply.bodies.pop().unwrap().1;
             }
         }
         events.recv_timeout(deadline.saturating_duration_since(Instant::now()))
             .expect("waiting for the Shell preview or final exact-build reply");
+    };
+    // A stopped worker answers the waiting body with its preview, marked approximate
+    // (N-638): that is no final answer, so the failure is asked after the loop.
+    if let Some(why) = worker.take_failure() {
+        panic!("the display worker stopped before its final answer: {why}");
     }
+    answer.expect("final Shell build failed")
 }
