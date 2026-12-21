@@ -62,8 +62,8 @@ pub struct MeshEngine {
     asked: HashSet<csg::Key>,
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
-    /// With what the corners' place can move a directly built body's volume and area.
-    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, [f64; 2])>,
+    /// With what the corners' place can move a directly built body's figures.
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, crate::finish_spread::FinishSpread)>,
 }
 
 enum Refinement {
@@ -891,6 +891,11 @@ fn lower(
             let before = picks.spread;
             let source = lower(graph, solid, engine, stop, picks)?;
             picks.spread.turn(before, *rotation, false);
+            // N-650: the body's corners are worked out again where it lands.
+            if *position != [0.; 3] || *rotation != [0.; 3] {
+                let body = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+                picks.spread.moved(&body, [(placement_matrix(*position, *rotation), *rotation != [0.; 3])]);
+            }
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
         }
         Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
@@ -1036,13 +1041,12 @@ fn lower(
                 crate::shell::check_volume(&input, &mesh)?;
                 let placed = match construction {
                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
-                    _ => [0.; 2],
+                    _ => Default::default(),
                 };
                 engine.shells.insert(key, (mesh.clone(), engine.batch, placed));
                 (mesh, placed)
             };
-            picks.spread.volume += placed[0];
-            picks.spread.area += placed[1];
+            picks.spread.add(placed);
             // A sampled cavity may have a straight lip through an opening
             // on a taper. Allow a band one wall wide round the opening,
             // in addition to the wall mismatch measured on the final mesh.
@@ -1066,6 +1070,16 @@ fn lower(
             let before = picks.spread;
             let source = lower(graph, solid, engine, stop, picks)?;
             if *keep { picks.spread.repeat(before, 2); }
+            // N-650: the image's corners are worked out where it lands, 2 c - x (in a plane
+            // through the origin that is - x, which rounds nothing).
+            let k = match plane { csg::MirrorPlane::Yz => 0, csg::MirrorPlane::Xz => 1, csg::MirrorPlane::Xy => 2 };
+            if center[k] != 0. {
+                let body = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+                let mut image = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.]];
+                image[k][k] = -1.;
+                image[k][3] = 2. * center[k];
+                picks.spread.moved(&body, [(image, false)]);
+            }
             csg::Op::Mirror { source, plane, center, keep: *keep }
         }
         Solid::Pattern { solid, step, count } => {
@@ -1155,12 +1169,27 @@ fn check_boolean(
     result: csg::NodeId,
     stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
-    let mut volume = |id| {
-        engine.evaluator.mesh(graph, id, Some(stop)).map(|m| makepad_csg_mesh::volume::mesh_volume(&m)).map_err(|e| build_error(graph, e))
+    // Every volume about one origin at the stock, and the window widened by the rounding of
+    // those sums (Law A1 (c), N-602): read about the model's origin, the volumes of a Pattern's
+    // copies 5.5e12 mm out kept fewer digits than the window allows, and a join of a Shell
+    // that holds 15,360 mm3 was refused where its stock and tools allow up to 15,359 (round 4
+    // of `shellwalls1`).
+    let mut mesh = |id| engine.evaluator.mesh(graph, id, Some(stop)).map_err(|e| build_error(graph, e));
+    let stock = mesh(stock)?;
+    let origin = crate::finish::bbox_mid(&stock);
+    let mut abs_sum = 0.;
+    let mut volume = |m: &TriMesh| {
+        let (v, abs) = crate::finish::volume_about(m, origin);
+        abs_sum += abs;
+        v
     };
-    let stock = volume(stock)?;
-    let tools = tools.iter().map(|&t| volume(t)).collect::<Result<Vec<_>, _>>()?;
-    crate::mesh_boolean::check_volume(mode, stock, &tools, volume(result)?)
+    let stock = volume(&stock);
+    let mut tool_volumes = Vec::with_capacity(tools.len());
+    for &t in tools {
+        tool_volumes.push(volume(&*mesh(t)?));
+    }
+    let result = volume(&*mesh(result)?);
+    crate::mesh_boolean::check_volume_with_noise(mode, stock, &tool_volumes, result, 1e-12 * abs_sum)
 }
 
 fn finite(what: &str, value: f64) -> Result<(), BuildError> {

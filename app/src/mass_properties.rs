@@ -71,19 +71,31 @@ impl BodyMeasures {
             None => "area unavailable".into(),
         };
         if !self.has_volume() { return format!("{area}{suffix}"); }
-        let point = apply(world, self.centre.0);
-        let coordinates = [0, 1, 2].map(|i| {
-            // Only an approximate body's doubt can exhaust a coordinate.
-            // An exact centre keeps its normal display rounding.
-            let [x,y,z,_] = world[i];
-            let span = self.approximate.as_ref().map_or(f64::INFINITY, |mesh| mesh.shown_span([x,y,z]));
-            measure_text(Bounded { value: point[i], error: self.centre.1 }, Some(span))
-        });
+        let coordinates = self.world_centre(world).map(|(centre, span)| measure_text(centre, Some(span)));
         if coordinates.iter().all(Option::is_none) {
             return format!("{area}, centre unavailable{suffix}");
         }
         let [x, y, z] = coordinates.map(|v| v.unwrap_or_else(|| "—".into()));
         format!("{area}, centre ({x}, {y}, {z}){suffix}")
+    }
+
+    /// The centre where the part stands in the document, each coordinate with how far it can be
+    /// off and the body's span along it. The body's doubt bounds how far its centre can be
+    /// from where it is, which a turn does not change; turning and moving it rounds to the
+    /// doubles where it is written, at most half a unit in the last place of each product and
+    /// sum, and of the turn's own entries (round 4 of `shellwalls1`, N-650: a part placed 1e13
+    /// mm out was written to 0.001, where the doubles there are 0.002 apart).
+    fn world_centre(&self, world: &M34) -> [(Bounded, f64); 3] {
+        let point = apply(world, self.centre.0);
+        let reach = self.centre.0.iter().fold(0., |r: f64, c| r.max(c.abs()));
+        [0, 1, 2].map(|i| {
+            let [x, y, z, _] = world[i];
+            let error = self.centre.1 + f64::EPSILON * (point[i].abs() + 4. * reach);
+            // Only an approximate body's doubt can exhaust a coordinate.
+            // An exact centre keeps its normal display rounding.
+            let span = self.approximate.as_ref().map_or(f64::INFINITY, |mesh| mesh.shown_span([x, y, z]));
+            (Bounded { value: point[i], error }, span)
+        })
     }
 }
 

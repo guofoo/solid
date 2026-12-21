@@ -383,6 +383,10 @@ impl Exact {
             &properties.non_plane_flat_trim_gaps,
             [lo, hi],
         );
+        mesh.fitted.standing = moved_through(&steps, [lo, hi]);
+        if mesh.fitted.standing > 0. {
+            mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];
+        }
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary {
                 centroid: face.at,
@@ -732,4 +736,33 @@ fn read_next_faces(
     })?;
     let _ = mesh.extrusion_next_faces.set(shapes.into());
     Ok(())
+}
+
+/// How far a corner of an exact body can stand from where its recipe asked it to be, for the
+/// doubles at the places the recipe moved it through (mm; none when nothing moves it): the
+/// kernel rounds each corner where a placement or a mirror puts it, and a Shell taken 4.6e10 mm
+/// out and mirrored back was written 6238.888 mm3 at a step of 0.001 where it is 6238.8 (round
+/// 4 of `shellwalls1`, N-650). The places are bounded by every move of the recipe added up
+/// beside the body's own reach, and a turn rounds a corner by up to 6 units in the last place
+/// of where it stood (`FinishSpread::moved`).
+fn moved_through(steps: &[makepad_csg_graph::BrepStep], [lo, hi]: [[f64; 3]; 2]) -> f64 {
+    use makepad_csg_graph::BrepOp;
+    let far = |p: &[f64; 3]| p.iter().fold(0., |r: f64, c| r.max(c.abs()));
+    let (mut moves, mut turned) = (0., false);
+    for step in steps {
+        match &step.op {
+            BrepOp::Place { at, rotate, .. } => {
+                moves += far(at);
+                turned |= *rotate != [0.; 3];
+            }
+            BrepOp::Mirror { center, .. } => moves += 2. * far(center),
+            _ => {}
+        }
+    }
+    if moves == 0. && !turned {
+        return 0.;
+    }
+    let reach = moves + far(&lo).max(far(&hi));
+    let size = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
+    crate::finish_spread::rounding_at(reach, size) + if turned { 6. * f64::EPSILON * reach } else { 0. }
 }

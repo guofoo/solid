@@ -511,3 +511,52 @@ fn the_named_thin_shells_are_refused_or_right() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// N-650, round 4 of `shellwalls1`: a part placed and turned in the document is written where
+/// it stands, within its step and never finer than the doubles there are apart. Placed 1e13 mm
+/// out, the centre was written to 0.001 where the doubles are 0.002 apart.
+#[test]
+fn a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands() {
+    let mut bad = vec![];
+    let (k, t) = (10., 0.05);
+    let (w, h, d) = (20. * k, 24. * k, 12. * k);
+    // Open at both Y ends and +X: the centre (t/2)(W - t)(D - 2t)/S to -X, S = t(2W + D - 2t).
+    let s = t * (2. * w + d - 2. * t);
+    let local = [-(t / 2.) * (w - t) * (d - 2. * t) / s, 0., 0.];
+    for (place, turn) in [(0., 30.), (1e13, 0.), (1e13, 90.), (-3e13, 30.)] {
+        let mut doc = Document::new();
+        let i = doc.add(ShapeKind::Box);
+        doc.set_shape(i, Shape::Box { width: w, height: h, depth: d });
+        doc.set_position(i, [0.; 3]);
+        let faces = vec![
+            FacePick { point: [2. * k, h / 2., 2. * k], normal: [0., 1., 0.] },
+            FacePick { point: [2. * k, -h / 2., 2. * k], normal: [0., -1., 0.] },
+            FacePick { point: [w / 2., -k, 2. * k], normal: [1., 0., 0.] },
+        ];
+        let id = doc.shell_faces(i, t, faces).unwrap();
+        doc.set_position(id, [place; 3]);
+        doc.set_rotation(id, [0., 0., turn]);
+        let (sin, cos) = turn.to_radians().sin_cos();
+        let truth = [cos * local[0] - sin * local[1] + place, sin * local[0] + cos * local[1] + place, local[2] + place];
+        for forced in [false, true] {
+            let mut engine = if forced { MeshEngine::mesh_only() } else { MeshEngine::new() };
+            let label = format!("placed {place} turned {turn} forced {forced}");
+            let m = match engine.build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT) {
+                Ok(m) => m,
+                Err(e) => {
+                    bad.push(format!("{label}: {}", e.message));
+                    continue;
+                }
+            };
+            let shown = BodyMeasures::from_mesh(&m, doc.sketch_miss(id)).world_centre(&doc.world_matrix(id));
+            for (j, (centre, _)) in shown.into_iter().enumerate() {
+                let step = shown_step(centre.error);
+                let apart = f64::from_bits(truth[j].abs().to_bits() + 1) - truth[j].abs();
+                if !((centre.shown() - truth[j]).abs() <= step) || step < apart {
+                    bad.push(format!("{label}: centre {} written {} vs {} step {step}, doubles {apart} apart", ["X", "Y", "Z"][j], centre.shown(), truth[j]));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
