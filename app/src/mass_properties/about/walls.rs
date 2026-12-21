@@ -330,6 +330,10 @@ fn ordinary_shell_walls() {
                     }
                     let keep = match stock {
                         Soft if k == 0.01 => [true, false, false, false, false],
+                        // shelldrop1 (N-587): the exact route holds the filleted Block's
+                        // walls at scale 1 and 100 with every wall here, so every figure is
+                        // shown and held to the hand figures below.
+                        Soft if !forced => [true; 5],
                         Soft if k == 100. && t < 5. => [false, true, false, false, false],
                         Soft if k == 100. || t <= 0.06 || forced && (t == 0.1 || t == 5.) => {
                             [true, true, false, false, false]
