@@ -52,7 +52,11 @@ Set by the owner on 2026-11-30.
   run of the app's tests keeps about ten threads runnable on two or three cores, so the
   averages overstate while one is on the machine (decision N-608: 30 on the one-minute
   average and 28 on the five-minute with 40 to 47% of the CPU idle). Nobody is paused
-  while more than a third of the CPU is idle. Until a day of paired readings is in, a
+  while more than a third of the CPU is idle. A day of paired readings is in (2026-12-20,
+  359 of them, decision N-651: the averages forbade a start on 33 with 40% or more of the
+  CPU idle and allowed one on 45 with under a third idle; the one-minute average ran at
+  1.3 times the cores in use). So a start needs both: the averages as above, and a third
+  or more of the CPU idle at two readings two minutes apart. A
   start that the averages forbid may be made on the idle share: 40% or more at three
   readings two minutes apart, after 22 points are taken off for every worker started and
   not yet seen in a run (four threads of eighteen cores), ten minutes or more after the
