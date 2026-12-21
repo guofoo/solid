@@ -1212,8 +1212,6 @@ fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode:
     translate(graph, joined, origin)
 }
 
-/// A cut's or a join's tool as the pieces the mesh boolean takes one after another
-/// ([`crate::mesh_boolean::touching_pieces`]); an intersection takes its tool whole.
 /// A Fillet or a Chamfer cut in triangles on the triangles of `source`, with the checks every
 /// such cut is held to: what it built, before anything of it is counted ([`BuildPicks`]).
 struct CheckedBlend {
@@ -1300,7 +1298,9 @@ fn chamfer_chain(
     // Link 2.
     let source = push(graph, csg::Op::Mesh { mesh: stock.clone() })?;
     let failure = match blend_checked(graph, engine, stop, source, edges, size, false) {
-        Ok(cut) if run.as_ref().is_none_or(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
+        // Only a cut whose whole run it can check: without the run walked on the exact stock
+        // it cannot say every edge is cut, and goes on to link 4 as `main` would.
+        Ok(cut) if run.as_ref().is_some_and(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
             // Cut from the kernel's triangles: give its corner normals back, here and on
             // whatever a later feature makes of it (`build_preview`, decision N-630).
@@ -1311,7 +1311,7 @@ fn chamfer_chain(
             finished(picks, run.as_ref());
             return push(graph, csg::Op::Mesh { mesh: result });
         }
-        Ok(_) => BuildError::new(format!("The {size} mm chamfer did not cut every edge it runs on.")),
+        Ok(_) => BuildError::new(format!("The {size} mm chamfer could not be checked to cut every edge it runs on.")),
         Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) || stop() => return Err(e),
         Err(e) => e,
     };
@@ -1404,6 +1404,8 @@ fn moved(mesh: &Arc<TriMesh>, rows: [[f64; 4]; 3]) -> Arc<TriMesh> {
     Arc::new(out)
 }
 
+/// A cut's or a join's tool as the pieces the mesh boolean takes one after another
+/// ([`crate::mesh_boolean::touching_pieces`]); an intersection takes its tool whole.
 fn lower_tool(
     graph: &mut csg::Graph,
     tool: &Solid,
