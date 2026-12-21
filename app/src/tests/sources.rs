@@ -918,3 +918,59 @@ fn set_promote_loft_planes_stays_inside_its_locked_test_guard() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// N-656, law D: a refusal keeps the keys in the field it refuses. The forms answer for their
+/// fields' text through `answer_fields` (`every_exit_of_a_field_outside_the_panel_answers_for_its_text`
+/// holds that every exit of such a field does), and a refusal there gives the field the keys back;
+/// the edit gate's refusal of a field gives them back itself (`refuse_field`). Every function of
+/// the window that says `Answer::Refused` answers through `answer_fields` or hands its answer to a
+/// caller that does (its signature returns an `Answer`), and only the door marks a text refused.
+#[test]
+fn a_refusal_keeps_the_keys_in_its_field() {
+    let app = root().join("app/src");
+    let bodies = |file: &str| -> Vec<(String, String, String)> {
+        let code: String = code_alone(&std::fs::read_to_string(app.join(file)).unwrap()).split_whitespace().collect::<Vec<_>>().join(" ");
+        let mut out = vec![];
+        for (at, _) in code.match_indices("fn ") {
+            if at > 0 && code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') { continue; }
+            let rest = &code[at + 3..];
+            let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            let Some(open) = rest.find('{') else { continue };
+            if rest[..open].contains(';') { continue; }
+            let mut depth = 0;
+            let mut end = rest.len();
+            for (i, c) in rest[open..].char_indices() {
+                if c == '{' { depth += 1; }
+                if c == '}' { depth -= 1; if depth == 0 { end = open + i + 1; break; } }
+            }
+            out.push((name, rest[..open].to_owned(), rest[open..end].to_owned()));
+        }
+        out
+    };
+    let body_of = |file: &str, name: &str| bodies(file).into_iter().find(|(n, _, _)| n == name).map(|(_, _, b)| b)
+        .unwrap_or_else(|| panic!("{file} has no fn {name}"));
+    assert!(body_of("panel_text.rs", "answer_fields").contains("give_field_keys("), "answer_fields gives a refused field the keys back");
+    assert!(body_of("edit_gate.rs", "refuse_field").contains("give_field_keys("), "the gate's refusal of a field gives it the keys back");
+    let mut wrong = vec![];
+    for path in rust_files().into_iter().filter(|p| p.starts_with(&app)) {
+        let local = path.strip_prefix(&app).unwrap().to_string_lossy().into_owned();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if local.starts_with("tests") || local.contains("/tests/") || name == "tests.rs"
+            || name.ends_with("_tests.rs") || name.ends_with("_table.rs") {
+            continue;
+        }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if local != "panel_text.rs" && code.split_whitespace().collect::<String>().contains("refused.borrow_mut().insert(") {
+            wrong.push(format!("{local}: marks a text refused outside the door"));
+        }
+        // `Answer::Refused` itself, not another type's `Refused` (the edges' `ClickAnswer`).
+        let refuses = |text: &str| text.match_indices("Answer::Refused").any(|(at, _)| !text[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+        if !refuses(&code) { continue; }
+        for (f, signature, body) in bodies(&local) {
+            if refuses(&body) && !body.contains("answer_fields(") && !signature.contains("Answer") {
+                wrong.push(format!("{local}: fn {f} refuses a field's text and neither answers through answer_fields nor returns the answer"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

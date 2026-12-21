@@ -31,6 +31,13 @@ pub(super) enum Target {
 mod operation;
 use operation::{Entry, Operation};
 
+impl Target {
+    /// A list of choices for a command or a field, not a menu of commands on what was clicked.
+    pub(super) fn chooses(self) -> bool {
+        !matches!(self, Target::Space | Target::ViewBody(_) | Target::Row(..) | Target::Part(_))
+    }
+}
+
 impl State {
     pub(super) fn menu_target_selected(&self, target: Target) -> bool {
         match target {
@@ -312,6 +319,30 @@ impl App {
         let message = self.s.rebuild_part(id);
         self.refresh_document(cx, true);
         self.status(cx, &message);
+    }
+
+    /// N-656, law B: a list of choices for a command or a field does not outlive it: when what
+    /// it chooses for is gone (the command ended, the field's form closed), the list closes.
+    pub(super) fn close_list_of_ended_command(&mut self, cx: &mut Cx) {
+        if self.input_is_held() { return; }
+        let open = self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().and_then(|menu| menu.target);
+        if open.is_some_and(|target| target.chooses() && !self.s.menu_target_selected(target)) {
+            self.close_tree_menu(cx);
+        }
+    }
+
+    /// N-656, law B: Tab or Shift+Tab away from the field or the button whose list is open, or
+    /// Return in the field, ends the field's turn, and its list closes; the key then does what it
+    /// does. A key with the focus elsewhere does nothing (law A, `dispatch_window_event`).
+    pub(super) fn end_list_turn(&mut self, cx: &mut Cx, key: &KeyEvent) {
+        if !self.tree_menu_open(cx) { return; }
+        let in_field = cx.key_focus_takes_text();
+        let away = match key.key_code {
+            KeyCode::Tab => in_field || self.keys_held_by_choice_button(cx),
+            KeyCode::ReturnKey | KeyCode::NumpadEnter => in_field,
+            _ => false,
+        };
+        if away { self.close_tree_menu(cx); }
     }
 
     pub(super) fn tree_menu_open(&self, cx: &Cx) -> bool {

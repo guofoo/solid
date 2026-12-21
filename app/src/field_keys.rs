@@ -77,6 +77,12 @@ impl App {
         self.ui.text_input(cx, &[key]).area().is_valid(cx)
     }
 
+    /// The field waiting for its frame, if one does: for tests whose tree has no window.
+    #[cfg(test)]
+    pub(crate) fn field_keys_asked(&self) -> Option<LiveId> {
+        self.field_keys.map(|f| f.key)
+    }
+
     /// A field waits for its frame: for tests that draw only when the window needs a frame.
     #[cfg(test)]
     pub(crate) fn field_keys_waiting(&self) -> bool {

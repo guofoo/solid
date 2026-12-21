@@ -20,8 +20,10 @@ use solid_viewport::{Snap, ViewportAction};
 
 mod win;
 use win::{Key, Win};
+mod lists;
 
-/// The text fields and the choice buttons `layout.rs` declares, in its order.
+/// The text fields, the choice buttons and the other ▾ buttons ("list", N-656 law C) that
+/// `layout.rs` declares, in its order.
 pub(super) fn declared() -> Vec<(LiveId, &'static str)> {
     let layout = include_str!("../layout.rs");
     let mut out = Vec::new();
@@ -32,7 +34,9 @@ pub(super) fn declared() -> Vec<(LiveId, &'static str)> {
             let name = &before[before.rfind(|c: char| !(c.is_alphanumeric() || c == '_')).map_or(0, |i| i + 1)..];
             let after = &rest[at + 4..];
             let kind = if after.starts_with("TextInput{") || after.starts_with("Field{") { Some("field") }
-                else if after.starts_with("ChoiceButton{") { Some("button") } else { None };
+                else if after.starts_with("ChoiceButton{") { Some("button") }
+                else if (after.starts_with("ButtonOutline{") || after.starts_with("Button{"))
+                    && after[..after.find('}').unwrap_or(after.len())].contains('▾') { Some("list") } else { None };
             if let Some(kind) = kind { out.push((LiveId::from_str(name), kind)); }
             rest = after;
         }
@@ -945,56 +949,6 @@ fn held_input_gives_the_keys_back_to_the_field() { table(&[Form::AskLarge]); }
 
 #[test]
 fn bar_and_dimension_fields_hold_the_keys() { table(&[Form::Driving, Form::Conflict, Form::Bars]); }
-
-/// The Mirror's "Plane ▾" opens a list as a choice field's button does (N-643): pressed with the
-/// mouse (its list open) and reached by Tab, a key on it does what a button does and nothing to
-/// the part, and the Mirror still waits for its plane. Escape, as on `main`, closes the list and
-/// cancels the Mirror, which changes nothing in the part. Its list buttons are the window's
-/// (`LIST_BUTTONS`).
-#[test]
-fn the_mirror_plane_button_holds_the_keys() {
-    let button = live_id!(choose_mirror_plane);
-    assert_eq!(crate::field_choices::LIST_BUTTONS.to_vec(), vec![button]);
-    let mut red = vec![];
-    let mut shown = 0;
-    for route in [Route::Pressed, Route::Tab] {
-        let mut w = Win::open(&mut document(Form::Panel), false);
-        w.set_state(Form::Panel, State::Body);
-        w.command(Command::Pattern(crate::patterns::PatternTool::Mirror));
-        w.draw();
-        assert!(w.app.s.mirror_waiting() && w.shown(button), "the Mirror waits for its plane: {}", w.app.status_text());
-        match route {
-            Route::Pressed => {
-                w.focus_to(live_id!(viewport));
-                w.click(button);
-                assert!(w.app.open_menu_target(&w.cx).is_some(), "the Plane list opens: {}", w.app.status_text());
-            }
-            _ => {
-                w.focus_to(live_id!(mirror_front));
-                for key in [Key::ShiftTab, Key::Tab, Key::Tab] {
-                    if w.holds(button) { break; }
-                    w.key(key);
-                }
-                if !w.holds(button) { eprintln!("mirror plane: Tab does not reach it ({})", w.focus()); continue; }
-            }
-        }
-        shown += 1;
-        let part = w.seen().doc;
-        for key in strays(State::Body) {
-            let before = w.seen();
-            w.key(key);
-            w.draw();
-            let changed = before.changed(&w.seen());
-            if !changed.is_empty() { red.push(format!("{route:?}: {key:?} changed {} (the focus on {})", changed.join(", "), w.focus())); }
-            if !w.app.s.mirror_waiting() { red.push(format!("{route:?}: {key:?} ended the Mirror: {}", w.app.status_text())); break; }
-        }
-        w.key(Key::Escape);
-        w.draw();
-        if w.seen().doc != part { red.push(format!("{route:?}: Escape changed the part")); }
-    }
-    assert!(shown > 0, "the Mirror's Plane button reached by no route");
-    assert!(red.is_empty(), "{} red:\n{}", red.len(), red.join("\n"));
-}
 
 /// The other side of the rule: with no field shown for typing, the keys are the part's. A
 /// choice button never drawn has no area, and a focus on nothing is not on it: Delete deletes

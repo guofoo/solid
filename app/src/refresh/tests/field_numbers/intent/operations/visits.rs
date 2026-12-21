@@ -276,6 +276,8 @@ impl Visit {
             std::thread::yield_now();
         }
         crate::tests::wait_for_file(&mut self.cx, &mut self.app);
+        // The platform's turn after the file's answer: a focus the answer asked for lands.
+        self.flush();
     }
 
     fn away(&self) -> WidgetRef {

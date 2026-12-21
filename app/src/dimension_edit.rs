@@ -388,6 +388,7 @@ mod tests {
                 std::time::Instant::now() < deadline,
                 "waiting for the dimension and its input queue"
             );
+            crate::tests::frame_for_asked_field(cx, app);
             app.handle_signal(cx);
             app.replay_deferred_input(cx);
             std::thread::yield_now();

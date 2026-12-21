@@ -49,6 +49,7 @@ fn answered(app: &mut App, cx: &mut Cx) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.edge_edit.as_ref().is_some_and(|e| e.submitted) || app.input_is_held() {
         assert!(std::time::Instant::now() < until, "waiting for the answer to Finish in Edges");
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_signal(cx);
         std::thread::yield_now();
     }
@@ -79,6 +80,7 @@ fn failed_in_round(app: &mut App, cx: &mut Cx, id: ItemId) -> bool {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.part_round_running(id) || app.input_is_held() {
         assert!(std::time::Instant::now() < until, "waiting for the round of builds of the part of row {id}");
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_signal(cx);
         std::thread::yield_now();
     }

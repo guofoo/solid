@@ -306,6 +306,7 @@ fn key(cx: &mut Cx, app: &mut App, key_code: KeyCode, shift: bool) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.input_is_held() {
         assert!(std::time::Instant::now() < until, "waiting for the window to take the key");
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_event(cx, &Event::Signal);
         std::thread::yield_now();
     }

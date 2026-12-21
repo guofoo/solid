@@ -296,6 +296,8 @@ impl AppMain for App {
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
         self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
+        // N-656, law B: the end of the command a list chooses for closes the list.
+        self.close_list_of_ended_command(cx);
     }
 }
 
@@ -329,12 +331,22 @@ impl App {
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }
         if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
+        // N-656, law B: a list does not outlive its field's turn (Tab or Return away).
+        if let Event::KeyDown(key) = event { self.end_list_turn(cx, key); }
         // N-633: on a choice field's button a key does what the button does with it and nothing
         // else.
         if let Event::KeyDown(key) = event {
             if self.keys_held_by_choice_button(cx) {
                 self.dispatch_panel_event(cx, event);
                 // As in a field: Cmd+S still saves.
+                if let Some(cmd) = shortcut(key.key_code, key.modifiers, true) { self.command(cx, cmd); }
+                return;
+            }
+            // N-656, law A: while a list is open no key reaches the part. In a field the key is
+            // the field's (below); anywhere else (the view, the tree, nothing) it does nothing
+            // but what it does in a field: Cmd+S saves. Escape has closed the list already
+            // (`dismiss_tree_menu`).
+            if self.tree_menu_open(cx) && !cx.key_focus_takes_text() {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, true) { self.command(cx, cmd); }
                 return;
             }

@@ -502,6 +502,7 @@ fn answered(v: &mut Visit, form: Form) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while v.app.s.pending_feature_name().is_some() || v.app.input_is_held() {
         assert!(std::time::Instant::now() < until, "{form:?}: waiting for the feature: {}", v.app.status_text());
+        v.frame();
         v.app.handle_signal(&mut v.cx);
         std::thread::yield_now();
     }
@@ -839,6 +840,10 @@ fn law_u_e_refused_entries_keep_their_visit() {
         let row = refusal(form, exit, refused, first);
         println!("R4\t{}", row.join("\t"));
         if row[11] != "holds" || row[10] != "true" || row[6] != "false" { broken.push(row.join(" | ")); }
+        // N-656, law D: a refusal keeps the keys in the field it refuses. The field's Return and
+        // its form's button let the focus go; the refusal gives it back. (The view's click is the
+        // view's: the view takes the keys in the window, and it is not drawn here.)
+        else if exit != Exit::Click && row[5] != "the field" { broken.push(format!("law D: the keys on {} | {}", row[5], row.join(" | "))); }
     }
     eprintln!("LAW-U-E refusals: {} cells, {} broken", refusals().len(), broken.len());
     assert!(broken.is_empty(), "{broken:#?}");

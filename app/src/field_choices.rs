@@ -314,8 +314,9 @@ pub(crate) const CHOICE_BUTTONS: [LiveId; 8] = [
 ];
 
 /// The buttons that open a list with no field beside them (N-643: to a person the same as a
-/// choice field's).
-pub(crate) const LIST_BUTTONS: [LiveId; 1] = [live_id!(choose_mirror_plane)];
+/// choice field's): the ▾ buttons of `layout.rs` that are not `ChoiceButton`s (N-656, law C:
+/// `tests::focus_held` finds them there and fails for one missing here or held by no row).
+pub(crate) const LIST_BUTTONS: [LiveId; 2] = [live_id!(choose_mirror_plane), live_id!(choose_circular_axis)];
 
 #[cfg(test)]
 mod tests {

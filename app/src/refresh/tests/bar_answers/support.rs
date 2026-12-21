@@ -140,6 +140,7 @@ fn finish_pending(app: &mut App, cx: &mut Cx) {
             "waiting for the feature and its display: {}",
             app.status_text()
         );
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_signal(cx);
         std::thread::yield_now();
     }

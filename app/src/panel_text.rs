@@ -506,7 +506,14 @@ impl App {
     /// its draft as edited; another is remembered with the text it refused, for the door. A
     /// take, an exit that found nothing to change, or the form closing ends the visit: the
     /// field's history is emptied and nothing typed before can come back.
-    pub(crate) fn answer_fields(&self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
+    ///
+    /// N-656, law D: a refusal keeps the keys in the field it refuses. The field whose text was
+    /// refused (the last one the door opened), still drawn where the person typed in it, takes
+    /// the keys back when its exit let them go: the focus on nothing (a Return lets it go) or on
+    /// the form's button that was pressed. The view, the tree or another field the person or
+    /// the form gave the focus to keeps it.
+    pub(crate) fn answer_fields(&mut self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
+        let mut keep = None;
         let text = &self.s.panel_text;
         for &key in keys {
             let input = self.ui.text_input(cx, &[key]);
@@ -515,6 +522,7 @@ impl App {
                     if !text.texts.contains_key(&key) && text.last.get() == Some(key) {
                         text.refused.borrow_mut().insert(key, input.text());
                     }
+                    if text.last.get() == Some(key) { keep = Some(key); }
                 }
                 Answer::Took | Answer::Closed => {
                     // A field of the texts is ended by its own commit (`end_panel_input`).
@@ -529,6 +537,27 @@ impl App {
                 }
             }
         }
+        if let Some(key) = keep.filter(|key| self.refusal_let_the_keys_go(cx, *key)) {
+            self.give_field_keys(cx, key, crate::field_keys::Caret::Keep);
+        }
+    }
+
+    /// Law D: the refused field is drawn, and the keys are going to nothing (a Return lets them
+    /// go after its answer) or to a control that is not the part's (the view, the tree) and takes
+    /// no text (the form's button that was pressed). Where they are going is the platform's next
+    /// focus: the focus that this input's own answers set, and else the focus as it is.
+    fn refusal_let_the_keys_go(&self, cx: &Cx, key: LiveId) -> bool {
+        let area = self.ui.text_input(cx, &[key]).area();
+        let rect = area.rect(cx);
+        if !area.is_valid(cx) || rect.size.x <= 0. || rect.size.y <= 0. { return false; }
+        let going = cx.next_key_focus();
+        if going == area { return false; }
+        if going.is_empty() { return true; }
+        if self.ui.widget(cx, ids!(viewport)).area() == going { return false; }
+        if going == cx.key_focus() && cx.key_focus_takes_text() { return false; }
+        let fields = UNHELD.iter().copied().chain(self.s.shown_fields.iter().map(|(k, _, _)| *k));
+        if fields.into_iter().any(|k| self.ui.text_input(cx, &[k]).area() == going) { return false; }
+        !self.ui.widget(cx, ids!(object_list)).area().rect(cx).contains(going.rect(cx).center())
     }
 
     pub(crate) fn has_focused_property_draft(&self, cx: &Cx) -> bool {

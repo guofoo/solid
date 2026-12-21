@@ -386,6 +386,7 @@ impl Table {
                 std::time::Instant::now() < until,
                 "waiting for the dimension before Save: {what}"
             );
+            crate::tests::frame_for_asked_field(cx, app);
             send(app, cx, Event::Signal);
             std::thread::yield_now();
         }
@@ -397,6 +398,7 @@ impl Table {
                 std::time::Instant::now() < until,
                 "waiting for Save to take the field: {what}"
             );
+            crate::tests::frame_for_asked_field(cx, app);
             send(app, cx, Event::Signal);
             std::thread::yield_now();
         }

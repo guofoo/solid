@@ -315,11 +315,25 @@ Among them are a Sketch Row’s Direction, the section’s Plane, an
 Extrude’s End, a pattern’s Axis and a Hole’s Depth, Kind and Size. A
 letter could switch the tool, and Backspace or Cmd+Z could change the
 part. Now the click gives the field the keys. While its list is open no
-key reaches the part, and Escape closes the list.
+key reaches the part, and Escape closes the list. Return or Tab in the
+field closes the list as the field’s turn ends, and so do Tab and
+Shift+Tab on its ▾, a click elsewhere and the end of the command.
 
-The Mirror’s “Plane ▾” was the same: with its list open, Backspace
-deleted the body. Now a key on it does nothing to the part; Escape
-closes the list and cancels the Mirror, as before.
+The Mirror’s “Plane ▾” and a Circular Pattern’s “Axis ▾” were the same:
+with the list open, Backspace deleted the body. Now a key on either does
+nothing to the part; Escape closes the list and cancels the Mirror or
+the Circular Pattern, as before. Revolve and Revolve Cut
+open their list of axes by themselves, the keys left on the view: while
+it is open a key does nothing there, and Escape cancels the Revolve as
+before. Wherever the keys are while a list is open, only the list’s
+field or button takes them; Cmd+S still saves.
+
+A field that refuses what you typed keeps the keys. Return on an empty
+name for the copy said “Enter a new filename or a full path” and left
+the keys nowhere, so Backspace deleted Box 1. Now the name keeps the
+keys after Return, after Save Copy and after a name the disk refuses,
+and so do Size, a command’s value and count and the fields of a new
+Sketch Row when Return or Apply is refused.
 
 **Still open** (`focusheld1`)
 
@@ -347,9 +361,8 @@ If the drawing or form asks for your entry and leaves it waiting, you
 can go back to that field and undo the typing. This works for Size, a
 command’s value and count, the fields of a new Sketch Row and the name
 for a copy when a file has changed on disk. Try a Radius of −1, a Count
-of 1 or “oops” for Spacing. Return may let the focus go and Apply may
-take it to the button. Go back to the field you were editing and Cmd+Z
-brings back the entry before it. This also works when a click can’t use
+of 1 or “oops” for Spacing. The refusal gives the field the keys back,
+and Cmd+Z there brings back the entry before it. This also works when a click can’t use
 a length, a command still needs a pick or the sketch is checking support
 edges. A drawing click that leaves Size unused, like placing a free
 corner of a Path, keeps that entry’s history too. Selecting a line with
