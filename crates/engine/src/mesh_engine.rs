@@ -1604,12 +1604,16 @@ mod tests {
             for passed_over in [false, true] {
                 let refused = chamfer_size_refusal(Some(end));
                 let chain = end.given_up().is_none() && *end != MeshOnly;
+                // Link 3 where the kernel refused for a varying angle, or built the bevel at
+                // Size before a later check refused the body: written out, not asked of
+                // `as_before_offered`.
+                let offered = matches!(end, Triangles | TriangleBudget | Volume | Finish) || *end == sentence(CHAMFER_SIZE_REFUSALS[0]);
                 let words = match () {
                     _ if !chain => end.reason().to_owned(),
                     _ if !passed_over && refused => end.reason().to_owned(),
                     _ if !passed_over => chain_words(end, false),
-                    _ if as_before_offered(Some(end)) && refused => CHAMFER_AS_BEFORE.to_owned(),
-                    _ if as_before_offered(Some(end)) => chain_words(end, true),
+                    _ if offered && refused => CHAMFER_AS_BEFORE.to_owned(),
+                    _ if offered => chain_words(end, true),
                     _ => end.reason().to_owned(),
                 };
                 for way in ["build_within", "build"] {
