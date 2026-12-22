@@ -1036,7 +1036,6 @@ fn lower(
                     )?;
                 }
                 crate::shell::check_volume(&input, &mesh)?;
-                crate::shell::verify::trial_openings(&mesh, open, *thickness, stop)?;
                 let placed = match construction {
                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
                     _ => [0.; 2],
