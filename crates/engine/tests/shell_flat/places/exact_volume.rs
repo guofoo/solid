@@ -1,0 +1,294 @@
+//! N-657. An exact integral rounds at the coordinates of the finished body,
+//! even when the recipe didn't move it. Keep the step as well as the figure
+//! under test. A larger allowance can hide a wrong digit by dropping it.
+use super::*;
+use solid_engine::BoolMode;
+use std::f64::consts::PI;
+
+#[derive(Default)]
+struct Table {
+    rows: usize,
+    failures: Vec<String>,
+}
+
+impl Table {
+    // These are straight plane faces, except for the two circular controls.
+    // The only move in a row, if any, is a single translation.
+    fn check(&mut self, label: String, body: Solid, volume: f64, translation: f64, curved_area: f64) {
+        let m = ask(MeshEngine::new, &body).unwrap_or_else(|e| panic!("{label}: {}", e.message));
+        assert!(m.exact, "{label}: {:?}", m.approximation_reason());
+        let [lo, hi] = m.exact_bounds.unwrap();
+        let reach = lo.into_iter().chain(hi).map(f64::abs).fold(0., f64::max);
+        let diagonal = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
+        let moved = if translation == 0. {
+            0.
+        } else {
+            3_f64.sqrt() / 2. * (translation.abs() + reach) + 4. * diagonal
+        };
+        let allowance = f64::EPSILON * (4. * reach + moved) * m.area + 1e-11 * curved_area * diagonal;
+        let reading = m.shown_volume(0.);
+        let step = shown_step(reading.error);
+        let written: f64 = format!("{:.3}", reading.shown()).parse().unwrap();
+        self.rows += 1;
+        // On flat stock check the distance itself as well. At the 0.001
+        // floor a missing term might never change the step.
+        let distance_ok = curved_area > 0. || (reading.error - allowance).abs() <= 1e-12 * allowance;
+        if !(distance_ok
+            && step == shown_step(allowance)
+            && (written - volume).abs() <= step
+            && (reading.value - volume).abs() <= reading.error)
+        {
+            self.failures.push(format!(
+                "{label}: wrote {written} for {volume}, step {step}, expected {}, raw {} ± {} (allowance {allowance})",
+                shown_step(allowance),
+                reading.value,
+                reading.error
+            ));
+        }
+    }
+}
+
+fn openings_on_box(size: V3, mask: usize) -> Vec<FacePick> {
+    (0..6)
+        .filter(|i| mask & (1 << i) != 0)
+        .map(|i| {
+            let mut normal = [0.; 3];
+            normal[i / 2] = if i % 2 == 0 { 1. } else { -1. };
+            FacePick {
+                point: normal.map(|x| x * size[i / 2] / 2.),
+                normal,
+            }
+        })
+        .collect()
+}
+
+// Open both Z ends and vary the remaining sides of the thin rim.
+// Count the walls as disjoint slabs to avoid subtracting almost equal volumes.
+fn boxes(table: &mut Table) {
+    for w in [
+        10., 100., 1000., 10000., 15000., 20000., 30000., 50000., 70000., 99998., 99999., 100000.,
+    ] {
+        for size in [[w, w, w], [w, w, w / 100.], [w, 1.2 * w, 0.6 * w]] {
+            let [x, y, z] = size;
+            if y > 100000. {
+                continue;
+            }
+            let mut walls = vec![0.05];
+            if w >= 1000. {
+                walls.extend([0.1, 1.]);
+            }
+            if w >= 99998. {
+                walls.push(0.06);
+                if z < w {
+                    walls.push(w / 10000.);
+                }
+            }
+            for t in walls {
+                for mask in [49, 51, 52, 53, 54, 57, 60] {
+                    let [a, b] = [0, 1].map(|i| t * (0..2).filter(|j| mask & (1 << (2 * i + j)) == 0).count() as f64);
+                    let volume = a * y * z + (x - a) * b * z;
+                    let body = Solid::Shell {
+                        solid: Box::new(Solid::Box { size }),
+                        thickness: t,
+                        open: openings_on_box(size, mask),
+                    };
+                    table.check(format!("{size:?} wall {t} mask {mask}"), body, volume, 0., 0.);
+                }
+            }
+        }
+    }
+}
+
+fn profiles(table: &mut Table) {
+    // The December prisms, open at both Y ends. Use the same trapezoid
+    // construction as the translated stocks, with the section in XZ.
+    for w in [100., 1000., 10000., 99998.] {
+        for (name, points) in [
+            ("triangle", &[[0., 0.], [4., 0.], [0., 4.]][..]),
+            ("hexagon", &[[0., 2.], [1., 0.], [3., 0.], [4., 2.], [3., 4.], [1., 4.]]),
+            ("L", &[[0., 0.], [4., 0.], [4., 2.], [2., 2.], [2., 4.], [0., 4.]]),
+        ] {
+            let profile = points.iter().map(|p| p.map(|x| (x - 2.) * w / 4.)).collect();
+            let p = Prism {
+                profile,
+                h: w / 2.,
+                map: [0, 2, 1],
+                side: 1,
+                below: false,
+            };
+            let t = w / 100.;
+            let stock = Solid::Extrude {
+                profile: outline(&p.profile),
+                plane: Plane::Xz,
+                height: w,
+                both: true,
+            };
+            let mut open = openings_on_box([w; 3], 12);
+            for f in &mut open {
+                f.point[0] = -w / 4.;
+                f.point[2] = w / 4.;
+            }
+            let body = Solid::Shell {
+                solid: Box::new(stock),
+                thickness: t,
+                open,
+            };
+            table.check(
+                format!("{name} width {w}"),
+                body,
+                p.hand(t, 2, [0.; 3]).unwrap().figures[0],
+                0.,
+                0.,
+            );
+        }
+    }
+}
+
+fn controls(table: &mut Table) {
+    let extrude = |outlines, height| Solid::Extrude {
+        profile: Profile { outlines },
+        height,
+        both: true,
+        plane: Plane::Xz,
+    };
+    let circle = |radius| Outline::Circle {
+        center: [0.; 2],
+        radius,
+    };
+    let square = |w| Outline::Rect {
+        center: [0.; 2],
+        size: [w; 2],
+    };
+    for w in [15000., 20000., 30000., 50000., 70000., 99998.] {
+        for t in [0.05, 0.1, 1.] {
+            let frame = Solid::Extrude {
+                profile: Profile {
+                    outlines: vec![square(w), square(w - 2. * t)],
+                },
+                plane: Plane::Xy,
+                height: w,
+                both: true,
+            };
+            table.check(format!("frame {w} {t}"), frame, 4. * t * (w - t) * w, 0., 0.);
+        }
+    }
+    let (w, t) = (15000., 0.05);
+    let slot = Solid::Boolean {
+        mode: BoolMode::Difference,
+        a: Box::new(Solid::Box { size: [w; 3] }),
+        tools: vec![Solid::Box {
+            size: [t, w + 1., w / 2.],
+        }],
+    };
+    table.check("slot".into(), slot, w * w * (w - t / 2.), 0., 0.);
+    // Both caps of the pierced plate have a circular trim. On the tube
+    // every face is cylindrical or bounded by circles.
+    let r = 0.4 * w;
+    let section = w * w - PI * r * r;
+    table.check(
+        "pierced plate".into(),
+        extrude(vec![square(w), circle(r)], t),
+        section * t,
+        0.,
+        2. * section + 2. * PI * r * t,
+    );
+    let ring = PI * t * (w - t);
+    table.check(
+        "tube".into(),
+        extrude(vec![circle(w / 2.), circle(w / 2. - t)], w),
+        ring * w,
+        0.,
+        2. * ring + 2. * PI * (w - t) * w,
+    );
+    let size = [34567.9, 30432.2, 0.3211];
+    table.check("plate".into(), Solid::Box { size }, size.iter().product(), 0., 0.);
+}
+
+#[test]
+fn exact_volume_at_the_body_coordinates() {
+    let mut table = Table::default();
+    boxes(&mut table);
+    profiles(&mut table);
+    controls(&mut table);
+    translated(&mut table);
+    eprintln!("{} exact volumes", table.rows);
+    assert!(
+        table.failures.is_empty(),
+        "{} of {} exact volumes failed\n{}",
+        table.failures.len(),
+        table.rows,
+        table.failures.join("\n")
+    );
+}
+
+fn placed_shell(table: &mut Table, kind: &str, n: usize, t: f64, g: f64, shift: f64) {
+    let (body, hand) = case(kind, n, t, g, [shift; 3], false);
+    table.check(
+        format!("{kind} open {n} wall {t} scale {g} shift {shift}"),
+        body,
+        hand.unwrap().figures[0],
+        shift,
+        0.,
+    );
+}
+
+fn translated(table: &mut Table) {
+    // Sample the two small scales at the origin and vary the place at
+    // the two large scales of the exact sweeps. Both sweeps had the same
+    // origin and 3 km shift, but used different lengths for the tenfold
+    // shift. At the distant places only the thicker walls built exactly
+    // for some stocks. Keep thin walls too on the longer tenfold shift
+    // for six, L and edge.
+    for kind in ["Block", "six", "L", "T", "edge"] {
+        let counts: &[usize] = match kind {
+            "Block" => &[3],
+            "six" | "edge" => &[2],
+            "L" => &[2, 3],
+            _ => &[1, 2, 3],
+        };
+        for &n in counts {
+            for g in [1., 10.] {
+                placed_shell(table, kind, n, 5., g, 0.);
+            }
+            for t in WALLS {
+                placed_shell(table, kind, n, t, 1000., 0.);
+                if t >= 0.5 {
+                    for g in [100., 1000.] {
+                        placed_shell(table, kind, n, t, g, 3e6);
+                        let lengths: &[f64] = if kind == "Block" { &[1120.] } else { &[10400., 11600.] };
+                        for &l in lengths {
+                            placed_shell(table, kind, n, t, g, 10. * (l.sqrt() * g));
+                        }
+                    }
+                } else if matches!(kind, "six" | "L" | "edge") {
+                    placed_shell(table, kind, n, t, 1000., 10. * (11600_f64.sqrt() * 1000.));
+                }
+            }
+        }
+        if kind != "Block" {
+            placed_shell(table, kind, 2, 5., 1., 1e5 * 10400_f64.sqrt());
+        }
+    }
+    // A sketch can start far out without a Place in the recipe. At a
+    // million lengths use a small box as the Shells take the triangle route.
+    for (w, x) in [(4000., -20000.), (2., 2e6)] {
+        let profile = Profile {
+            outlines: vec![Outline::Rect {
+                center: [x, 0.],
+                size: [w; 2],
+            }],
+        };
+        table.check(
+            format!("sketched at {x}"),
+            Solid::Extrude {
+                profile,
+                plane: Plane::Xy,
+                height: w,
+                both: true,
+            },
+            w * w * w,
+            0.,
+            0.,
+        );
+    }
+}
