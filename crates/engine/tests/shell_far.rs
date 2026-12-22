@@ -11,7 +11,10 @@
 //!
 //! Every row that `ready8b` built exact is exact here. The rows that are not exact say why, in
 //! the words of the build; their triangle figures are not held (the chamfered cylinder's at
-//! 1e7 mm is 19% over: a known problem of the triangle route far out, not of this check).
+//! 1e7 mm is 19% over: a known problem of the triangle route far out, not of this check), but
+//! for the chamfered posts at 1e6 mm, where the Chamfer is cut at its size on the exact post's
+//! triangles before the Shell (`chamfersize1`, decisions N-640, N-663): their words are the
+//! build's reason inside the chain's sentence, and their figures hold the hand figure.
 
 use solid_engine::*;
 use std::f64::consts::{PI, SQRT_2};
@@ -51,6 +54,10 @@ enum Want {
     Exact,
     /// Triangles, with these words as the reason.
     Triangles(&'static str),
+    /// Triangles, the Chamfer cut at its size on the exact stock's triangles (link 2 of the
+    /// chain of N-640, N-663): these words are the reason inside the chain's sentence, and the
+    /// shown figures hold the hand figures within their doubt.
+    AtSize(&'static str),
     /// No body, with these words.
     Refused(&'static str),
 }
@@ -61,6 +68,19 @@ const UNPROVED: &str = "the exact kernel could not verify a normal offset of 2 m
 const TRIANGLE_CHECK: &str = "the exact surface failed its triangle check";
 const NO_OFFSET: &str = "the exact kernel could not offset the shell walls inward by 2 mm";
 const NOT_CLOSED: &str = "The shell walls do not close. Change the thickness or choose another opening.";
+
+/// The chain's sentence round the build's reason where a Chamfer is cut at its size in
+/// triangles on the exact body before it (`chain_words` in `mesh_engine.rs`).
+const NOT_TAKEN: &str = "The exact body was not taken (";
+const CUT_AT_SIZE: &str = "), so the Chamfer is cut at its size in triangles on the exact body before it.";
+
+/// The build's reason, and whether the chain's sentence is round it.
+fn reason_of(why: &str) -> (&str, bool) {
+    match why.strip_prefix(NOT_TAKEN).and_then(|w| w.strip_suffix(CUT_AT_SIZE)) {
+        Some(inner) => (inner, true),
+        None => (why, false),
+    }
+}
 
 /// What each row builds on this branch. `ready8b`'s check builds the same routes, except the
 /// rows marked "count", which were triangles there or on this branch's round 3 (the review's
@@ -80,7 +100,10 @@ fn want(stock: Stock, x: f64) -> Want {
             // The kernel's offset bevel, its control points stored 1e6 mm out, is turned
             // 6.9e-10 rad from the stock's cone: beyond `ANGLE`, rightly refused. At 1e7 the
             // bevel is on its offset at its middle and is not proven over the whole face.
-            a if a <= 1e6 => Triangles(NOT_VERIFIED),
+            // At 1e6 the chain cuts the Chamfer at its size on the exact post's triangles and
+            // the Shell is built on them; from 1e7 the Shell on that cut does not close and
+            // the part is built in triangles alone, with the build's own words.
+            a if a <= 1e6 => AtSize(NOT_VERIFIED),
             a if a <= 1e7 => Triangles(UNPROVED),
             a if a < 5e7 => Triangles(NO_OFFSET),
             _ => Refused(NOT_CLOSED),
@@ -92,6 +115,8 @@ fn want(stock: Stock, x: f64) -> Want {
         // added; `ready8b` built it exact.
         Stock::Chamfer2V => match x.abs() {
             a if a <= 1e5 => Exact,
+            // As the post along X: at 1e6 the chain's cut, from 1e7 triangles alone.
+            a if a <= 1e6 => AtSize(TRIANGLE_CHECK),
             a if a <= 1e7 => Triangles(TRIANGLE_CHECK),
             a if a < 5e7 => Triangles(NOT_VERIFIED),
             _ => Refused(NOT_CLOSED),
@@ -216,15 +241,25 @@ fn far_shells_keep_their_route_and_their_figures() {
                     }
                     Want::Exact
                 }
-                Ok(mesh) => match mesh.approximation_reason() {
-                    Some(why) => [NOT_VERIFIED, UNPROVED, TRIANGLE_CHECK, NO_OFFSET]
-                        .into_iter()
-                        .find(|w| *w == why)
-                        .map(Want::Triangles)
-                        .unwrap_or_else(|| {
-                            wrong.push(format!("{stock:?} at {x:e}: triangles, {why:?}"));
+                Ok(mesh) => match mesh.approximation_reason().map(reason_of) {
+                    Some((why, at_size)) => match [NOT_VERIFIED, UNPROVED, TRIANGLE_CHECK, NO_OFFSET].into_iter().find(|w| *w == why) {
+                        Some(w) if at_size => {
+                            // Cut at Size on the exact post: its shown figures hold the hand's.
+                            let (v, a) = (mesh.shown_volume(0.), mesh.shown_area(0.));
+                            if (v.value - volume).abs() > v.error || (a.value - area).abs() > a.error {
+                                wrong.push(format!(
+                                    "{stock:?} at {x:e}: shows {} +- {} mm3 and {} +- {} mm2, by hand {volume} and {area}",
+                                    v.value, v.error, a.value, a.error
+                                ));
+                            }
+                            Want::AtSize(w)
+                        }
+                        Some(w) => Want::Triangles(w),
+                        None => {
+                            wrong.push(format!("{stock:?} at {x:e}: triangles, {:?}", mesh.approximation_reason()));
                             Want::Triangles("")
-                        }),
+                        }
+                    },
                     None => Want::Triangles(""),
                 },
                 Err(e) if e.message == NOT_CLOSED => Want::Refused(NOT_CLOSED),
