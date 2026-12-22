@@ -53,6 +53,9 @@ struct Carrier {
     // spline read as planar within `DIST * 0.01`, which lies near some plane but not in the
     // plane through `origin` normal to `axis`.
     flat: bool,
+    // For a plane by kind, how far `origin` (the kernel's evaluation at the face's middle) can
+    // lie off the plane as stored (`plane_eval_round`); `0` otherwise.
+    eval: f64,
 }
 
 impl Carrier {
@@ -82,6 +85,10 @@ impl Carrier {
                 axis: normal,
                 sign: 1.,
                 flat: matches!(surface.kind(), SurfaceKind::Plane(_)),
+                eval: match surface.kind() {
+                    SurfaceKind::Plane(pl) => plane_eval_round(pl.position().origin(), at),
+                    _ => 0.0,
+                },
             }));
         }
         // Sweeps and blends can carry an analytic surface as its rational net.
@@ -149,6 +156,7 @@ impl Carrier {
             axis,
             sign: normal.dot(increasing).signum(),
             flat: false,
+            eval: 0.0,
         }))
     }
 
@@ -193,8 +201,10 @@ impl Carrier {
                     && plane_face_within(
                         self.origin,
                         self.axis,
+                        self.eval,
                         result.origin,
                         result.axis,
+                        result.eval,
                         wall,
                         reach,
                         DIST,
@@ -292,43 +302,101 @@ impl Carrier {
     }
 }
 
-/// Law V bound for a planar result face against a parent's plane (review CQ's second read,
-/// finding 1; N-629). Hypotheses, each a quantity below:
-/// - the parent's plane passes through `origin` with unit normal `normal`, and the face is
-///   to lie at signed distance `-wall` from it (`wall` is `0` for the outer skin, `t` for
-///   the cavity skin, whose normal is reversed);
-/// - the result face lies in the plane through `p_mid` with unit normal `n_mid`;
+/// How far a plane's point, as the kernel evaluates it, can lie off the plane as stored, for
+/// the point `at` of a plane stored with origin `o` (`Plane::evaluate`:
+/// `o + (s x) c_u + (t y) c_v` per component, `x`, `y` the stored unit axes, `c_u`, `c_v` its
+/// scale). Each product term carries two roundings (relative `2u`), each of the two sums one
+/// on its running total, so a component is off by at most `2u |o_i| + 4u (|a x_i| + |b y_i|)`
+/// with `a = s c_u`, `b = t c_v`; over the three components that is at most
+/// `2u |o| + 4u (|a| + |b|) <= 2u |o| + 4 sqrt(2) u |at - o|`, and `4 sqrt(2) < 6`.
+fn plane_eval_round(o: Point3, at: Point3) -> f64 {
+    UNIT_ROUND * (2.0 * o.length() + 6.0 * (at - o).length())
+}
+
+/// The bound on a plane's normal as `Carrier::read` and `face_point_normal` compute it, against
+/// the stored plane's: `du = x c_u` and `dv = y c_v` (`u` each), their cross product (each
+/// component two products and a difference, at most `2 sqrt(2) u |du| |dv|` in all, so with
+/// `du`, `dv` the direction is within `(2 + 2 sqrt(2)) u < 5u`), its length (`3u`) and the
+/// division and products that scale it (`2u`, and `u` per component): `11u` on the unit vector.
+const PLANE_NORMAL_ROUND: f64 = 11.0 * UNIT_ROUND;
+
+/// Law V bound for a planar result face against a parent's plane (review CQ's second and
+/// third reads; N-629, N-658). Hypotheses, each a quantity below:
+/// - the parent's plane passes within `eval_o` of `origin` and its unit normal is within
+///   `PLANE_NORMAL_ROUND` of `normal`; the face is to lie at signed distance `-wall` from it
+///   (`wall` is `0` for the outer skin, `t` for the cavity skin, whose normal is reversed);
+/// - the result face lies in a plane passing within `eval_p` of `p_mid` whose unit normal is
+///   within `PLANE_NORMAL_ROUND` of `n_mid` (`eval_o`, `eval_p` from `plane_eval_round` for a
+///   plane the kernel evaluated, `0` for a reference plane that these numbers define);
 /// - every point `p` of the result face is within `reach` of `p_mid` (`face_reach`).
 ///
-/// For such a `p`, `(p - p_mid) . n_mid = 0`, so its signed distance to the offset plane is
-/// `d(p) = d_mid + (p - p_mid) . normal` with `d_mid = (p_mid - origin) . normal + wall`, and
-/// `|(p - p_mid) . normal| = |(p - p_mid) . (normal - (normal . n_mid) n_mid)|
-///  <= |p - p_mid| * |normal x n_mid| <= reach * tilt`.
-/// Hence `|d(p)| <= |d_mid| + reach * tilt + d_round` at every point of the face, where
-/// `d_round` covers the rounding of `d_mid` (whose terms are `|p_mid|`, `|origin|`, `|wall|`)
-/// and of `tilt` (an absolute rounding of a few units in the last place, multiplied by
-/// `reach`). The normal of a plane is the same at every point, so `tilt` and the side of
-/// `n_mid` (`n_mid . normal` positive on the outer skin, negative on the cavity skin) hold
-/// over the whole face as they hold at `p_mid`.
+/// Exactly: with `P` the result plane's point nearest `p_mid`, `N`, `N_r` the two planes'
+/// unit normals and `O` the parent plane's point nearest `origin`, a point `p` of the face
+/// has `(p - P) . N_r = 0`, so its signed distance to the offset plane is
+/// `d(p) = (P - O) . N + wall + (p - P) . N`, and
+/// `|(p - P) . N| <= |p - P| |N x N_r| <= (reach + eval_p) (tilt + 25u)`.
+///
+/// The count, each step a bound on what it adds (`u = UNIT_ROUND`):
+/// 1. `p_mid` off its plane: `eval_p`; `origin` off its plane: `eval_o`.
+/// 2. `normal` against `N`: `11u` on the unit vector, which on
+///    `(p_mid - origin) . normal` is `11u |diff|`, `diff = p_mid - origin`.
+/// 3. the difference `diff`, one rounding a component: `u |diff|`.
+/// 4. the dot product, three products and two sums: `3u |diff|`.
+/// 5. adding `wall`: `u (|diff| + |wall|)`.
+/// 6. the tilt `|normal x n_mid|`: both normals' `11u` and the cross product and its length,
+///    `3u`: `25u`, an angle; times `reach` on the distance.
+/// The sum is `eval_o + eval_p + 16u |diff| + u |wall| + 25u reach` (and `eval_p (tilt +
+/// 25u)`, far below `eval_p`); it is doubled for the second-order terms the count leaves out:
+/// `d_round`. The angle is held to `tilt + 2 (25u)`.
+///
+/// The place enters only through `eval_o` and `eval_p`, at `2u` on the stored origin: the
+/// kernel adds the stored origin to products of the face's own size (`plane_eval_round`), so
+/// the large coordinate is rounded in the two sums and in no product. A count that charged the
+/// evaluation `10u |p_mid|` (about `30u X` doubled, with the rest) charged the products as if
+/// they were of the size of `X`. `diff`, `wall` and `reach` are the part's own sizes.
+///
+/// So `|d(p)| <= |d_mid| + reach * tilt + d_round` at every point of the face, and the tilt
+/// and the side of `n_mid` (`n_mid . normal` positive on the outer skin, negative on the
+/// cavity skin) hold over the whole face as at `p_mid`, a plane's normal being the same
+/// everywhere.
+///
+/// **The limit.** For a small part (`diff`, `wall`, `reach` a few hundred mm) at distance `X`
+/// from the world origin, each plane stored with its origin on its face (as the kernel
+/// stores a sketched and extruded part's: a corner of the face), `eval` is about `2u X` each
+/// and `d_round` about `2 (2u X + 2u X) = 8u X`, which is the whole of `DIST = 1e-6` mm at
+/// `X = 1.1e9` mm: **beyond 1.1e9 mm (1100 km) from the origin a plane cannot be verified
+/// against a plane**, whatever the part. (The kernel's own inward offset of a block fails
+/// first, from about 2e8 mm.) A plane stored with its origin anywhere within `X` of the
+/// world origin has `eval <= u (2X + 6 * 2X) = 14u X` and `d_round <= 56u X`: such planes
+/// are verified to 1.6e8 mm.
 #[allow(clippy::too_many_arguments)]
 fn plane_face_within(
     origin: Point3,
     normal: Vec3,
+    eval_o: f64,
     p_mid: Point3,
     n_mid: Vec3,
+    eval_p: f64,
     wall: f64,
     reach: f64,
     budget_d: f64,
     budget_a: f64,
 ) -> bool {
-    if !(reach.is_finite() && reach >= 0.0) {
+    if !(reach.is_finite() && reach >= 0.0 && eval_o.is_finite() && eval_p.is_finite()) {
         return false;
     }
     let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
-    let d_mid = ((p_mid - origin).dot(normal) + wall).abs();
+    let diff = p_mid - origin;
+    let d_mid = (diff.dot(normal) + wall).abs();
     let tilt = normal.cross(n_mid).length();
-    let d_round = 128.0 * UNIT_ROUND * (p_mid.length() + origin.length() + wall.abs() + reach);
-    tilt <= budget_a
+    let tilt_round = 2.0 * PLANE_NORMAL_ROUND + 3.0 * UNIT_ROUND;
+    let d_round = 2.0
+        * (eval_o
+            + eval_p
+            + 16.0 * UNIT_ROUND * diff.length()
+            + UNIT_ROUND * wall.abs()
+            + tilt_round * reach);
+    tilt + 2.0 * tilt_round <= budget_a
         && n_mid.dot(normal) * sign_out > 0.0
         && d_mid + reach * tilt + d_round <= budget_d
 }
@@ -440,8 +508,10 @@ struct ParentRef {
 
 #[derive(Clone, Copy, Debug)]
 enum RefSurface {
-    /// Plane through `origin` with unit outward material normal `normal`.
-    Plane { origin: Point3, normal: Vec3 },
+    /// Plane through `origin` with unit outward material normal `normal`. For a plane the
+    /// kernel evaluated (a parent that is a plane by kind), `eval` bounds how far `origin`
+    /// lies off it (`plane_eval_round`); `0` for a reference plane these numbers define.
+    Plane { origin: Point3, normal: Vec3, eval: f64 },
     /// Circular cylinder in cancellation-free curvature form: passes through `mid`
     /// with unit outward material normal `normal` at `mid`, unit `axis` perp to `normal`,
     /// and signed curvature `kappa` (positive when `normal` points away from the centre;
@@ -470,7 +540,7 @@ impl RefSurface {
         let inner = wall > 0.0;
         let sign_out = if inner { -1.0 } else { 1.0 };
         match self {
-            RefSurface::Plane { origin, normal } => {
+            RefSurface::Plane { origin, normal, .. } => {
                 let d = (p - origin).dot(normal) + wall;
                 d.abs() <= DIST
                     && normal.cross(n_s).length() <= ANGLE
@@ -1327,6 +1397,7 @@ fn build_parent_ref(
                 surface: RefSurface::Plane {
                     origin: c.origin,
                     normal: c.axis,
+                    eval: c.eval,
                 },
                 dist_bound: 0.0,
                 ang_bound: 0.0,
@@ -1386,6 +1457,7 @@ fn build_parent_ref(
                             surface: RefSurface::Plane {
                                 origin: c.origin,
                                 normal: c.axis,
+                                eval: 0.0,
                             },
                             dist_bound: pd,
                             ang_bound: pa,
@@ -1559,7 +1631,7 @@ fn build_parent_ref(
                 return Ok(None);
             };
             let surf_ref = if kappa == 0.0 {
-                RefSurface::Plane { origin: at, normal }
+                RefSurface::Plane { origin: at, normal, eval: 0.0 }
             } else {
                 RefSurface::Cylinder {
                     mid: at,
@@ -1587,6 +1659,7 @@ fn build_parent_ref(
                         surface: RefSurface::Plane {
                             origin: c.origin,
                             normal: c.axis,
+                            eval: 0.0,
                         },
                         dist_bound: pd,
                         ang_bound: pa,
@@ -1607,7 +1680,7 @@ fn build_parent_ref(
                 return Ok(None);
             };
             Ok(Some(ParentRef {
-                surface: RefSurface::Plane { origin: at, normal },
+                surface: RefSurface::Plane { origin: at, normal, eval: 0.0 },
                 dist_bound: pd,
                 ang_bound: pa,
             }))
@@ -1640,12 +1713,12 @@ fn matches_parent_bounded(
         return Ok(false);
     }
     match parent_ref.surface {
-        RefSurface::Plane { origin, normal } => {
+        RefSurface::Plane { origin, normal, eval } => {
             let budget_a = ANGLE - parent_ref.ang_bound;
             if budget_a <= 0.0 {
                 return Ok(false);
             }
-            if matches!(cand_surface.kind(), SurfaceKind::Plane(_)) {
+            if let SurfaceKind::Plane(pl) = cand_surface.kind() {
                 // A planar candidate through `mid_sample.0` with unit normal `mid_sample.1`,
                 // within `reach` of `mid_sample.0` at every point: `plane_face_within` bounds
                 // its distance over the whole face against `budget_d` (the parent's own
@@ -1656,8 +1729,10 @@ fn matches_parent_bounded(
                 return Ok(plane_face_within(
                     origin,
                     normal,
+                    eval,
                     mid_sample.0,
                     mid_sample.1,
+                    plane_eval_round(pl.position().origin(), mid_sample.0),
                     wall,
                     reach,
                     budget_d,
