@@ -1,0 +1,9 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.20s
+     Running tests/crossing_bores.rs (target/release/build/solid-engine/21ebcc57a9b7dea3/out/crossing_bores-21ebcc57a9b7dea3)
+
+running 1 test
+test flat_stock_is_written_to_the_step_at_its_reach ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+

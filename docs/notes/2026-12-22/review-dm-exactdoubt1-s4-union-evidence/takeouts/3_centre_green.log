@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.61s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 3 tests
+test digits::tests::a_step_is_the_smallest_power_of_ten_at_least_twice_the_error_and_no_finer_than_a_thousandth ... ok
+test digits::tests::tiny_coordinates_do_not_change_the_limits_on_readable_measures ... ok
+test digits::tests::tiny_coordinates_keep_only_the_decimals_their_error_allows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.00s
+

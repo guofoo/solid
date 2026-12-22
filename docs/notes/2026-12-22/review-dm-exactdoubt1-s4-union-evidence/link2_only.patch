@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 2a0abf91..2e5e83ce 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1469,7 +1469,7 @@ fn chamfer_chain(
+         Ok(cut) if run.as_ref().is_some_and(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
+             // The kernel's stock as it stands, with what its own placements rounded, and every
+             // move of the cut to the stock's frame and back (N-650, round 5 of `shellwalls1`).
+-            picks.spread.rounded(moved, crate::finish_spread::area_and_edges(&cut.result));
++            
+             count_moves(graph, engine, &mut picks.spread, &cut.moves, stop)?;
+             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
+             // Cut from the kernel's triangles: give its corner normals back, here and on

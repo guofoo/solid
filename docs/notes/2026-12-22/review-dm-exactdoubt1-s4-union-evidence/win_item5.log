@@ -1,0 +1,32 @@
+=== before_ordinary (start=Tue Dec 22 12:38:53 PST 2026, pid=99133) ===
+  [static_text:194.text] 240.5 x 160.25 x 80.75 mm, volume 3112115.094 mm3
+  [static_text:197.text] Mass 3.112 kg
+  [static_text:199.text] area 141801.375 mm2, centre (0, 0, 0)
+  -> ended via solid-remote 99133 quit ({"ok":1}); exit=0; elapsed=1.6s
+=== before_plate28m (start=Tue Dec 22 12:38:54 PST 2026, pid=99151) ===
+  [static_text:194.text] 28000.4 x 0.5 x 24000.6 mm, volume 336013200.12 mm3
+  [static_text:197.text] Mass 336.013 kg
+  [static_text:199.text] area 1344104800 mm2, centre (0, 0, 0)
+  -> ended via solid-remote 99151 quit ({"ok":1}); exit=0; elapsed=0.4s
+=== before_chamfer_link2_1e7_back (start=Tue Dec 22 12:38:55 PST 2026, pid=99157) ===
+  [static_text:194.text] about 36 x 40 x 18 mm, about 16000 mm3
+  [static_text:197.text] Mass about 16 g
+  [static_text:199.text] about 4000 mm2, centre (-2, 24, 0) (approximate)
+  [static_text:19e.text] approximate: The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.
+  -> ended via solid-remote 99157 quit ({"ok":1}); exit=0; elapsed=0.6s
+=== trial_ordinary (start=Tue Dec 22 12:38:55 PST 2026, pid=99164) ===
+  [static_text:194.text] 240.5 x 160.25 x 80.75 mm, volume 3112115.094 mm3
+  [static_text:197.text] Mass 3.112 kg
+  [static_text:199.text] area 141801.375 mm2, centre (0, 0, 0)
+  -> ended via solid-remote 99164 quit ({"ok":1}); exit=0; elapsed=1.4s
+=== trial_plate28m (start=Tue Dec 22 12:38:57 PST 2026, pid=99179) ===
+  [static_text:194.text] 28000.4 x 0.5 x 24000.6 mm, volume 336013200.1 mm3
+  [static_text:197.text] Mass 336.013 kg
+  [static_text:199.text] area 1344104800 mm2, centre (0, 0, 0)
+  -> ended via solid-remote 99179 quit ({"ok":1}); exit=0; elapsed=0.4s
+=== trial_chamfer_link2_1e7_back (start=Tue Dec 22 12:38:57 PST 2026, pid=99185) ===
+  [static_text:194.text] about 36 x 40 x 18 mm, about 16000 mm3
+  [static_text:197.text] Mass about 16 g
+  [static_text:199.text] about 4000 mm2, centre (-2, 24, 0) (approximate)
+  [static_text:19e.text] approximate: The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.
+  -> ended via solid-remote 99185 quit ({"ok":1}); exit=0; elapsed=0.6s
