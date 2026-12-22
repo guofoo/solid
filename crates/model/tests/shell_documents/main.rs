@@ -2,6 +2,7 @@
 use solid_engine::{BoolMode, Engine, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 mod chevrons;
+mod steps;
 #[path = "../../../engine/tests/shell_flat/table.rs"]
 mod table;
 
