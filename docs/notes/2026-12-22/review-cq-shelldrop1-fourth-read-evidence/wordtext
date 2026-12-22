@@ -1,0 +1,5 @@
+`prior_compare.tsv` has 434 pairs including all 109 tracked Shells, 94 bevel, fillet and plate cases and 33 neck cases. All 109 tracked results were exact and identical. The 434 outcomes matched at 298 exact, 84 triangles and 52 refusals including sketch limits. The 72 default, 72 coarse and 72 fine arcs each gave 63 exact. The 312 extra gave 288 exact. No route moved.
+
+I compared the two versions of `verify` with only `2b5a1f4e` reversed on the trial. Across 856 calls from these builds no verdict changed. The new sentence appeared on the X = 1e7 post and eight chord-5 arcs. By signed bow in units of 1e−5 and opening count they were −3 (3), +5 (1,2), −5 (1,2,3), −7 (1,2). Thin-wall reports also picked different failing points in hash-set order. Between trees those were closed boxes with chamfer/wall 0.4/0.5, 1.2/2 and 1.5/2, and cylinder 0.8/1. The paired calls also varied on box 0.8/1 and cylinder 1.5/2. These are independent of the wording edit.
+
+On 989 hand-made checks the isolated edit changed 301 messages and zero decisions. `verdicts.tsv`, `other_words.tsv`, the polygon in `gap_*.log` and the `*_words.tsv` build tables identify the rows.

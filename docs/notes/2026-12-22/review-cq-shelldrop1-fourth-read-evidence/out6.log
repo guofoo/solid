@@ -1,0 +1,26 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.94s
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 1 test
+test far_shells_keep_their_route_and_their_figures ... FAILED
+
+failures:
+
+---- far_shells_keep_their_route_and_their_figures stdout ----
+
+thread 'far_shells_keep_their_route_and_their_figures' (332287904) panicked at crates/engine/tests/shell_far.rs:242:5:
+3 of 54 far rows wrong:
+Chamfer2 at 1e7: Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face"), the table says Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+Chamfer2V at 1e5: Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"), the table says Exact
+Chamfer2V at 1e7: Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"), the table says Triangles("the exact surface failed its triangle check")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    far_shells_keep_their_route_and_their_figures
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.55s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_far`

@@ -1,0 +1,293 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/repeat.rs:2:28
+  |
+2 | use solid_model::{Document,Shape,ShapeKind};
+  |                            ^^^^^ ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `miss`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/repeat.rs:65:46
+   |
+65 |  let s=d.tagged_solid_of(shell).unwrap();let miss=d.sketch_miss(shell);measure(&key,s);
+   |                                              ^^^^ help: if this is intentional, prefix it with an underscore: `_miss`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_cq5_probe") generated 2 warnings (run `cargo fix --test "review_cq5_probe" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.74s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 6 tests
+test caps ... BEGIN caps_20_0_0
+BUILT	caps_20_0_0	true	1604.334065927860	3271.809724509546	[-1.2887166848779466, 0.09567467430762257, 5.943384358105514]	1604.334	0.001	3271.810	0.001	-1.289	0.001	0.096	0.001	5.943	0.001	None	[24.000000000000018, 20.0, 12.0]
+BEGIN caps_20_0_1
+BUILT	caps_20_0_1	true	1604.334065928328	3271.809724509590	[0.09567467430496791, -1.288716684877586, 5.9433843581069]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	5.943	0.001	None	[20.0, 24.000000000000036, 12.000000000000147]
+BEGIN caps_20_1000000_0
+BUILT	caps_20_1000000_0	true	1604.334065882608	3271.809724505291	[999998.7112833151, 0.09567467481135492, 5.943384357905389]	1604.334	0.001	3271.810	0.001	999998.711	0.001	0.096	0.001	5.943	0.001	None	[24.000000000116415, 20.000000004209824, 12.000000005587934]
+BEGIN caps_20_1000000_1
+BUILT	caps_20_1000000_1	false	1604.664811599308	3269.633556989641	[1000000.0968512463, -1.2891798994150314, 5.944005978361474]	2000.000	1000	3000.000	1000	1000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_10000000_0
+BUILT	caps_20_10000000_0	true	1604.334066254625	3271.809724444339	[9999998.711283317, 0.09567467433314139, 5.943384358103882]	1604.334	0.001	3271.810	0.001	9999998.711	0.001	0.096	0.001	5.943	0.001	None	[24.0, 20.0, 12.0]
+BEGIN caps_20_10000000_1
+BUILT	caps_20_10000000_1	false	1784.557790100024	3573.138287927174	[10000000.088229023, 1.860170062298294e-6, 5.94931224322692]	2000.000	1000	4000.000	1000	10000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_35000000_0
+BUILT	caps_20_35000000_0	false	1604.300022905774	3271.740743854458	[34999998.71127212, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	35000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_35000000_1
+BUILT	caps_20_35000000_1	false	1604.644669402141	3269.750915466401	[35000000.096898355, -1.289332181928225, 5.943958223927563]	2000.000	1000	3000.000	1000	35000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_36000000_0
+BUILT	caps_20_36000000_0	false	1604.300022905774	3271.740743854458	[35999998.71127212, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	36000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_36000000_1
+BUILT	caps_20_36000000_1	false	1604.642783767717	3269.755566092660	[36000000.09690897, -1.2893471391343505, 5.943953034366519]	2000.000	1000	3000.000	1000	36000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_50000000_0
+BUILT	caps_20_50000000_0	false	1604.300022863122	3271.740743793546	[49999998.71127212, 0.09589407765211688, 5.943250662817084]	1600.000	100	3000.000	1000	50000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_50000000_1
+BUILT	caps_20_50000000_1	false	1604.629638372363	3269.760887391595	[50000000.096987434, -1.289448444767165, 5.943912276703773]	2000.000	1000	3000.000	1000	50000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_35200000_0
+BUILT	caps_20_35200000_0	false	1604.300022905774	3271.740743854458	[35199998.71127212, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	35200000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_35200000_1
+BUILT	caps_20_35200000_1	false	1604.644669508260	3269.750915505122	[35200000.096898355, -1.2893321811113556, 5.943958223880121]	2000.000	1000	3000.000	1000	35200000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.000000000000004, 12.0]
+BEGIN caps_20_100000000_0
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+BUILT	caps_20_100000000_0	false	1604.300022905582	3271.740743853865	[99999998.71127212, 0.09589407772389409, 5.943250662961028]	1600.000	100	3000.000	1000	100000000.000	10	0.000	10	10.000	10	Some("The exact kernel reports that the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends.")	[24.0, 20.0, 12.0]
+BEGIN caps_20_100000000_1
+BUILT	caps_20_100000000_1	false	1604.588280722335	3270.056168756829	[100000000.09707099, -1.2897640927013065, 5.943785842932537]	2000.000	1000	3000.000	1000	100000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_110000000_0
+ERR	caps_20_110000000_0	sketch rejected
+BEGIN caps_20_110000000_1
+ERR	caps_20_110000000_1	sketch rejected
+BEGIN caps_20_-36000000_0
+BUILT	caps_20_-36000000_0	false	1604.300022905774	3271.740743854458	[-36000001.28872788, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	-36000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_-36000000_1
+BUILT	caps_20_-36000000_1	false	1604.642783439729	3269.755565947388	[-35999999.90309103, -1.2893471416590032, 5.943953034412884]	2000.000	1000	3000.000	1000	-36000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.000000000000004, 12.0]
+BEGIN caps_128_0_0
+BUILT	caps_128_0_0	true	309278.582807327970	80336.707631675337	[-6.102968503969586, 0.8185716890279499, 31.60206316055563]	309278.583	0.001	80336.708	0.001	-6.103	0.001	0.819	0.001	31.602	0.001	None	[96.00000000000011, 128.0, 64.00000000000038]
+BEGIN caps_128_0_1
+BUILT	caps_128_0_1	true	309278.582807328203	80336.707631676778	[0.8185716890281005, -6.10296850396971, 31.60206316055564]	309278.583	0.001	80336.708	0.001	0.819	0.001	-6.103	0.001	31.602	0.001	None	[128.0, 96.00000000000011, 64.00000000000038]
+BEGIN caps_128_1000000_0
+BUILT	caps_128_1000000_0	true	309278.582808601263	80336.707631571539	[999993.8970314962, 0.8185716888015474, 31.60206316062949]	309278.583	0.001	80336.708	0.001	999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000000034925, 128.0, 64.0]
+BEGIN caps_128_1000000_1
+BUILT	caps_128_1000000_1	true	309278.582807374536	80336.707631670535	[1000000.818571689, -6.102968503964333, 31.60206316056293]	309278.583	0.001	80336.708	0.001	1000000.819	0.001	-6.103	0.001	31.602	0.001	None	[128.00000000011642, 96.0000000000059, 64.00000000007374]
+BEGIN caps_128_10000000_0
+BUILT	caps_128_10000000_0	true	309278.582762997074	80336.707629657467	[9999993.897031495, 0.8185716977379544, 31.602063155907192]	309278.583	0.001	80336.708	0.001	9999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000001303852, 128.00000000910256, 64.0]
+BEGIN caps_128_10000000_1
+BUILT	caps_128_10000000_1	true	309278.582807795494	80336.707631264377	[10000000.818571689, -6.102968503973802, 31.6020631605383]	309278.583	0.001	80336.708	0.001	10000000.819	0.001	-6.103	0.001	31.602	0.001	None	[128.00000000186265, 96.00000000009334, 64.00000000011313]
+BEGIN caps_128_35000000_0
+BUILT	caps_128_35000000_0	true	309278.582807272265	80336.707631022960	[34999993.89703149, 0.8185716890384319, 31.602063160553538]	309278.583	0.001	80336.708	0.001	34999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.0, 128.0, 64.0]
+BEGIN caps_128_35000000_1
+BUILT	caps_128_35000000_1	false	309303.828670510149	80284.885509699117	[35000000.81955213, -6.104238425444171, 31.602797501419087]	300000.000	100000	100000.000	100000	35000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_36000000_0
+BUILT	caps_128_36000000_0	true	309278.583032088529	80336.707615803884	[35999993.89703151, 0.8185716489370964, 31.602063171826906]	309278.583	0.001	80336.708	0.001	35999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000004470348, 128.0, 64.0]
+BEGIN caps_128_36000000_1
+BUILT	caps_128_36000000_1	false	309303.828670302231	80284.885509704414	[36000000.81955213, -6.104238425470741, 31.60279750142351]	300000.000	100000	100000.000	100000	36000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_50000000_0
+BUILT	caps_128_50000000_0	true	309278.582699521270	80336.707617792970	[49999993.89703149, 0.8185717108236584, 31.602063146456704]	309278.583	0.001	80336.708	0.001	49999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000008940697, 128.0, 64.0]
+BEGIN caps_128_50000000_1
+BUILT	caps_128_50000000_1	false	309303.820711605775	80284.765310268063	[50000000.81955359, -6.104239452770343, 31.602797065455363]	300000.000	100000	100000.000	100000	50000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_35200000_0
+BUILT	caps_128_35200000_0	true	309278.582630444726	80336.707623579714	[35199993.897031486, 0.8185717237894751, 31.602063141984956]	309278.583	0.001	80336.708	0.001	35199993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000005215406, 128.0000000364103, 64.0]
+BEGIN caps_128_35200000_1
+BUILT	caps_128_35200000_1	false	309303.828670215909	80284.885509698666	[35200000.81955213, -6.104238425484605, 31.60279750141627]	300000.000	100000	100000.000	100000	35200000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_100000000_0
+BUILT	caps_128_100000000_0	true	309278.582522133656	80336.707608911049	[99999993.89703149, 0.8185717448052406, 31.6020631284367]	309278.583	0.001	80336.708	0.001	99999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000011920929, 128.0, 64.0]
+BEGIN caps_128_100000000_1
+BUILT	caps_128_100000000_1	false	352374.073015337170	88384.206240392348	[100000000.73638758, 0.017776933406427737, 31.644057680911214]	400000.000	100000	100000.000	100000	100000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_110000000_0
+ERR	caps_128_110000000_0	sketch rejected
+BEGIN caps_128_110000000_1
+ERR	caps_128_110000000_1	sketch rejected
+BEGIN caps_128_-36000000_0
+BUILT	caps_128_-36000000_0	true	309278.583138999878	80336.707617932101	[-36000006.10296849, 0.8185716261302584, 31.60206319051322]	309278.583	0.001	80336.708	0.001	-36000006.103	0.001	0.819	0.001	31.602	0.001	None	[96.00000011175871, 128.0, 64.00000031292439]
+BEGIN caps_128_-36000000_1
+BUILT	caps_128_-36000000_1	false	309303.828669756593	80284.885509680287	[-35999999.18044787, -6.104238425553048, 31.602797501402392]	300000.000	100000	100000.000	100000	-36000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+ok
+test farfil ... BEGIN farfil_0_true
+BUILT	farfil_0_true	true	1604.334065928328	3271.809724509590	[0.09567467430496791, -1.288716684877586, 5.9433843581069]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	5.943	0.001	None	[20.0, 24.000000000000036, 12.000000000000147]
+BEGIN farfil_1000000_true
+BUILT	farfil_1000000_true	false	1604.664811599308	3269.633556989641	[1000000.0968512463, -1.2891798994150314, 5.944005978361474]	2000.000	1000	3000.000	1000	1000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN farfil_10000000_true
+BUILT	farfil_10000000_true	false	1784.557779739447	3573.138597429656	[10000000.088228973, 1.8003143666393713e-6, 5.949312271929174]	2000.000	1000	4000.000	1000	10000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN farfil_36000000_true
+BUILT	farfil_36000000_true	false	1604.642773287897	3269.757111977521	[36000000.09690903, -1.289347215111297, 5.943953066291626]	2000.000	1000	3000.000	1000	36000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+ok
+test placed ... BEGIN placed_1000000_false
+BUILT	placed_1000000_false	true	1620.000000000000	3304.000000000000	[1000000.0, -1.2777777777777828, 0.0]	1620.000	0.001	3304.000	0.001	1000000.000	0.001	-1.278	0.001	0.000	0.001	None	[20.0, 24.0, 12.0]
+BEGIN placed_1000000_true
+BUILT	placed_1000000_true	false	1604.664811606324	3269.633556931932	[1000000.0968512462, -1.2891798994250538, -0.05599402161359103]	1600.000	100	3000.000	1000	1000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_10000000_false
+BUILT	placed_10000000_false	true	1620.000000000000	3304.000000000000	[10000000.0, -1.2777777777777828, 0.0]	1620.000	0.001	3304.000	0.001	10000000.000	0.001	-1.278	0.001	0.000	0.001	None	[20.0, 24.0, 12.0]
+BEGIN placed_10000000_true
+BUILT	placed_10000000_true	false	1784.557779697157	3573.138598017037	[10000000.088228973, 1.8001362976832233e-6, -0.050687728176090865]	1800.000	100	4000.000	1000	10000000.000	10	0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_36000000_false
+BUILT	placed_36000000_false	false	1620.000000000000	3304.000000000000	[36000000.0, -1.2777777777777777, 0.0]	1620.000	0.001	3304.000	0.001	36000000.000	0.001	-1.278	0.001	0.000	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_36000000_true
+BUILT	placed_36000000_true	false	1604.642773131260	3269.757124231846	[36000000.09690903, -1.2893472104827899, -0.056046933585998736]	1600.000	100	3000.000	1000	36000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_50000000_false
+BUILT	placed_50000000_false	false	1620.000000000000	3304.000000000000	[50000000.0, -1.2777777777777777, 0.0]	1620.000	0.001	3304.000	0.001	50000000.000	0.001	-1.278	0.001	0.000	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_50000000_true
+BUILT	placed_50000000_true	false	1604.643765984149	3269.749644017983	[50000000.09691136, -1.2893357220201993, -0.056044775506934784]	1600.000	100	3000.000	1000	50000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_100000000_false
+BUILT	placed_100000000_false	false	1620.000000000000	3304.000000000000	[100000000.0, -1.2777777777777777, 0.0]	1620.000	0.001	3304.000	0.001	100000000.000	0.001	-1.278	0.001	0.000	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_100000000_true
+BUILT	placed_100000000_true	false	1604.588281263769	3270.056251677770	[100000000.09707099, -1.2897640905718817, -0.05621415438891807]	1600.000	100	3000.000	1000	100000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+ok
+test profiles ... BEGIN profile_0_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [-10.0, -12.0], segments: [Line { to: [10.0, -12.0] }, Line { to: [10.0, 12.0] }, Line { to: [-10.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [0.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_0_20	true	1404.000000000000	2896.000000000000	[9.389952168428227e-15, -7.760527064971964e-15, 4.448717948717947]	1404.000	0.001	2896.000	0.001	0.000	0.001	-0.000	0.001	4.449	0.001	None	[20.0, 24.0, 12.0]
+BEGIN profile_0_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [-50.0, -12.0], segments: [Line { to: [50.0, -12.0] }, Line { to: [50.0, 12.0] }, Line { to: [-50.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [0.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_0_100	true	5083.999999999995	10415.999999999995	[2.0996807958706002e-14, -5.662891036807138e-14, 3.6675845790715838]	5084.000	0.001	10416.000	0.001	0.000	0.001	-0.000	0.001	3.668	0.001	None	[100.0, 24.0, 12.0]
+BEGIN profile_1000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [999990.0, -12.0], segments: [Line { to: [1000010.0, -12.0] }, Line { to: [1000010.0, 12.0] }, Line { to: [999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [1000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_1000000_20	true	1404.000000012802	2895.999999997439	[1000000.0000000001, -7.350124815153939e-15, 4.448717948709293]	1404.000	0.001	2896.000	0.001	1000000.000	0.001	-0.000	0.001	4.449	0.001	None	[20.0, 24.0, 12.0]
+BEGIN profile_1000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [999950.0, -12.0], segments: [Line { to: [1000050.0, -12.0] }, Line { to: [1000050.0, 12.0] }, Line { to: [999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [1000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_1000000_100	true	5083.999999999998	10416.000000000000	[1000000.0, -4.1262737007379155e-14, 3.6675845790716033]	5084.000	0.001	10416.000	0.001	1000000.000	0.001	-0.000	0.001	3.668	0.001	None	[100.0, 24.0, 12.0]
+BEGIN profile_10000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [9999990.0, -12.0], segments: [Line { to: [10000010.0, -12.0] }, Line { to: [10000010.0, 12.0] }, Line { to: [9999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [10000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_10000000_20	true	1404.000000204892	2895.999999959022	[10000000.000000002, -2.0156684147513695e-14, 4.448717948579504]	1404.000	0.001	2896.000	0.001	10000000.000	0.001	-0.000	0.001	4.449	0.001	None	[20.0, 24.0, 12.0]
+BEGIN profile_10000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [9999950.0, -12.0], segments: [Line { to: [10000050.0, -12.0] }, Line { to: [10000050.0, 12.0] }, Line { to: [9999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [10000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_10000000_100	true	5084.000000204873	10415.999999959022	[10000000.000000002, -5.6205726801384634e-14, 3.6675845790648305]	5084.000	0.001	10416.000	0.001	10000000.000	0.001	-0.000	0.001	3.668	0.001	None	[100.0, 24.0, 12.0]
+BEGIN profile_35000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [34999990.0, -12.0], segments: [Line { to: [35000010.0, -12.0] }, Line { to: [35000010.0, 12.0] }, Line { to: [34999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35000000_20	false	1404.000000000000	2896.000000000000	[35000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	35000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_35000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [34999950.0, -12.0], segments: [Line { to: [35000050.0, -12.0] }, Line { to: [35000050.0, 12.0] }, Line { to: [34999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35000000_100	false	5084.000000000000	10416.000000000000	[35000000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	35000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_35200000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35199990.0, -12.0], segments: [Line { to: [35200010.0, -12.0] }, Line { to: [35200010.0, 12.0] }, Line { to: [35199990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35200000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35200000_20	false	1404.000000000000	2896.000000000000	[35200000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	35200000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_35200000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35199950.0, -12.0], segments: [Line { to: [35200050.0, -12.0] }, Line { to: [35200050.0, 12.0] }, Line { to: [35199950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35200000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35200000_100	false	5084.000000000000	10416.000000000000	[35200000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	35200000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_36000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35999990.0, -12.0], segments: [Line { to: [36000010.0, -12.0] }, Line { to: [36000010.0, 12.0] }, Line { to: [35999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [36000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_36000000_20	false	1404.000000000000	2896.000000000000	[36000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	36000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_36000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35999950.0, -12.0], segments: [Line { to: [36000050.0, -12.0] }, Line { to: [36000050.0, 12.0] }, Line { to: [35999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [36000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_36000000_100	false	5084.000000000000	10416.000000000000	[36000000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	36000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_50000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [49999990.0, -12.0], segments: [Line { to: [50000010.0, -12.0] }, Line { to: [50000010.0, 12.0] }, Line { to: [49999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [50000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_50000000_20	false	1404.000000000000	2896.000000000000	[50000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	50000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_50000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [49999950.0, -12.0], segments: [Line { to: [50000050.0, -12.0] }, Line { to: [50000050.0, 12.0] }, Line { to: [49999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [50000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_50000000_100	false	5084.000000000000	10416.000000000000	[50000000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	50000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_100000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [99999990.0, -12.0], segments: [Line { to: [100000010.0, -12.0] }, Line { to: [100000010.0, 12.0] }, Line { to: [99999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [100000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_100000000_20	false	1404.000000000000	2896.000000000000	[100000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	100000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_100000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [99999950.0, -12.0], segments: [Line { to: [100000050.0, -12.0] }, Line { to: [100000050.0, 12.0] }, Line { to: [99999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [100000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_100000000_100	false	5084.000000000000	10416.000000000000	[100000000.0, 0.0, 3.667584579071597]	5084.000	0.01	10416.000	0.01	100000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+ok
+test saved ... BEGIN saved
+SECTION 0 12288
+SECTION 8 8959.999999999998
+SECTION 64 3328
+BEGIN STEP
+STEP Ok((284671.9999999999, 74752.0))
+STEP bytes Ok(11594)
+BUILT	saved	true	284671.999999999884	74752.000000000000	[36000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	36000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+ok
+test wide ... BEGIN wide_0_4
+BUILT	wide_0_4	true	152831.999999999884	78208.000000000000	[6.672298830025698e-14, -3.55788966503658e-14, 23.708542713567827]	152832.000	0.001	78208.000	0.001	0.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_0_8
+BUILT	wide_0_8	true	284671.999999999942	74752.000000000000	[7.22177502195582e-14, -2.4958140436100707e-14, 24.94964028776978]	284672.000	0.001	74752.000	0.001	0.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_10000000_4
+BUILT	wide_10000000_4	true	152831.999999999884	78208.000000000000	[10000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	10000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_10000000_8
+BUILT	wide_10000000_8	true	284671.999999999884	74752.000000000000	[10000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	10000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_20000000_4
+BUILT	wide_20000000_4	true	152831.999999999884	78208.000000000000	[20000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	20000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_20000000_8
+BUILT	wide_20000000_8	true	284671.999999999884	74752.000000000000	[20000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	20000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35000000_4
+BUILT	wide_35000000_4	true	152831.999999999884	78208.000000000000	[35000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35000000_8
+BUILT	wide_35000000_8	true	284671.999999999884	74752.000000000000	[35000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35200000_4
+BUILT	wide_35200000_4	true	152831.999999999884	78208.000000000000	[35200000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35200000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35200000_8
+BUILT	wide_35200000_8	true	284671.999999999884	74752.000000000000	[35200000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35200000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_36000000_4
+BUILT	wide_36000000_4	true	152831.999999999884	78208.000000000000	[36000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	36000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_36000000_8
+BUILT	wide_36000000_8	true	284671.999999999884	74752.000000000000	[36000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	36000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_50000000_4
+BUILT	wide_50000000_4	true	152831.999999999884	78208.000000000000	[50000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	50000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_50000000_8
+BUILT	wide_50000000_8	true	284671.999999999884	74752.000000000000	[50000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	50000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_100000000_4
+BUILT	wide_100000000_4	false	152832.000000000000	78208.000000000000	[100000000.0, 0.0, 23.708542713567837]	152832.000	0.1	78208.000	0.01	100000000.000	0.001	0.000	0.001	23.709	0.001	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN wide_100000000_8
+BUILT	wide_100000000_8	true	284671.999999999884	74752.000000000000	[100000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	100000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35100000_4
+BUILT	wide_35100000_4	true	152831.999999999884	78208.000000000000	[35100000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35100000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35100000_8
+BUILT	wide_35100000_8	true	284671.999999999884	74752.000000000000	[35100000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35100000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35300000_4
+BUILT	wide_35300000_4	true	152831.999999999884	78208.000000000000	[35300000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35300000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35300000_8
+BUILT	wide_35300000_8	true	284671.999999999884	74752.000000000000	[35300000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35300000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_60000000_4
+BUILT	wide_60000000_4	true	152831.999999999884	78208.000000000000	[60000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	60000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_60000000_8
+BUILT	wide_60000000_8	true	284671.999999999884	74752.000000000000	[60000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	60000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_90000000_4
+BUILT	wide_90000000_4	false	152832.000000000000	78208.000000000000	[90000000.0, 0.0, 23.708542713567837]	152832.000	0.1	78208.000	0.01	90000000.000	0.001	0.000	0.001	23.709	0.001	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN wide_90000000_8
+BUILT	wide_90000000_8	true	284671.999999999884	74752.000000000000	[90000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	90000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_110000000_4
+ERR	wide_110000000_4	sketch rejected
+BEGIN wide_110000000_8
+ERR	wide_110000000_8	sketch rejected
+BEGIN wide_150000000_4
+ERR	wide_150000000_4	sketch rejected
+BEGIN wide_150000000_8
+ERR	wide_150000000_8	sketch rejected
+BEGIN wide_160000000_4
+ERR	wide_160000000_4	sketch rejected
+BEGIN wide_160000000_8
+ERR	wide_160000000_8	sketch rejected
+BEGIN wide_200000000_4
+ERR	wide_200000000_4	sketch rejected
+BEGIN wide_200000000_8
+ERR	wide_200000000_8	sketch rejected
+BEGIN wide_300000000_4
+ERR	wide_300000000_4	sketch rejected
+BEGIN wide_300000000_8
+ERR	wide_300000000_8	sketch rejected
+BEGIN wide_500000000_4
+ERR	wide_500000000_4	sketch rejected
+BEGIN wide_500000000_8
+ERR	wide_500000000_8	sketch rejected
+BEGIN wide_800000000_4
+ERR	wide_800000000_4	sketch rejected
+BEGIN wide_800000000_8
+ERR	wide_800000000_8	sketch rejected
+BEGIN wide_1000000000_4
+ERR	wide_1000000000_4	sketch rejected
+BEGIN wide_1000000000_8
+ERR	wide_1000000000_8	sketch rejected
+BEGIN wide_1100000000_4
+ERR	wide_1100000000_4	sketch rejected
+BEGIN wide_1100000000_8
+ERR	wide_1100000000_8	sketch rejected
+BEGIN wide_1200000000_4
+ERR	wide_1200000000_4	sketch rejected
+BEGIN wide_1200000000_8
+ERR	wide_1200000000_8	sketch rejected
+BEGIN wide_1500000000_4
+ERR	wide_1500000000_4	sketch rejected
+BEGIN wide_1500000000_8
+ERR	wide_1500000000_8	sketch rejected
+BEGIN wide_2000000000_4
+ERR	wide_2000000000_4	sketch rejected
+BEGIN wide_2000000000_8
+ERR	wide_2000000000_8	sketch rejected
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.12s
+

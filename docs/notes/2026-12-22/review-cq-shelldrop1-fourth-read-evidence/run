@@ -1,0 +1,8 @@
+#!/bin/bash
+name=$1; shift
+start=$(date); t=$(date +%s)
+echo "$name $PWD $*" >>"$D/commands"
+(ulimit -t 1800; "$@") >"$D/$name.log" 2>&1
+rc=$?
+printf '%s\t%s\t%s\t%s\n' "$name" "$start" "$rc" "$(($(date +%s)-t))" | tee -a "$D/times"
+exit "$rc"

@@ -1,0 +1,60 @@
+case	before	after	reason0	reason1	route_changed	words_changed	identical
+arc_100000	true	true	None	None	False	False	True
+arc_1000000	true	true	None	None	False	False	True
+arc_10000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False	True	False
+arc_20000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+arc_36000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+arc_50000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+arc_90000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+bow_100000	true	true	None	None	False	False	True
+bow_1000000	true	true	None	None	False	False	True
+bow_10000000	true	true	None	None	False	False	True
+bow_20000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+bow_36000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+bow_50000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+bow_90000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+cone_100000	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+cone_1000000	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+cone_10000000	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+cone_20000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+cone_36000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+cone_50000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+cone_90000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+fil_10000000_0	true	true	None	None	False	False	True
+fil_1000000_0	true	true	None	None	False	False	True
+fil_100000_0	true	true	None	None	False	False	True
+fil_20000000_0	true	true	None	None	False	False	True
+fil_36000000_0	true	true	None	None	False	False	True
+fil_50000000_0	true	true	None	None	False	False	True
+fil_90000000_0	true	true	None	None	False	False	True
+limit_1125800000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+limit_1125899000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False	True	False
+limit_1125900000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False	True	False
+limit_1126000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False	True	False
+limit_134217663_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+limit_134217664_0	true	true	None	None	False	False	True
+limit_134217727_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+limit_134217728_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+limit_134217729_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+limit_134217792_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+post_10000000_0	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False	True	False
+post_1000000_0	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+post_100000_0	true	true	None	None	False	False	True
+post_20000000_0	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+post_36000000_0	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+post_50000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+post_90000000_0	refused	refused	The shell did not leave the requested walls and cavity. Try another thickness.	The shell did not leave the requested walls and cavity. Try another thickness.	False	False	True
+turn_0_100000	true	true	None	None	False	False	True
+turn_0_1000000	true	true	None	None	False	False	True
+turn_0_10000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+turn_0_20000000	true	true	None	None	False	False	True
+turn_0_36000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+turn_0_50000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+turn_0_90000000	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+upright_100000	true	true	None	None	False	False	True
+upright_1000000	true	true	None	None	False	False	True
+upright_10000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+upright_20000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+upright_36000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+upright_50000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+upright_90000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True

@@ -1,0 +1,181 @@
+style	axis	place	nominal	measured	inside	carrier	message
+tilt	0	0	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	0	0	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	0	0	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	0	0	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	0	0	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	0	100000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	0	100000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	0	100000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	0	100000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	0	100000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	0	10000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	0	10000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	0	10000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	0	10000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	0	10000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	0	100000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	0	100000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	0	100000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	0	100000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	0	100000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	0	500000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	0	500000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	0	500000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	0	500000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	0	500000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	0	1000000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	0	1000000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	0	1000000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	0	1000000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	0	1000000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	1	0	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	1	0	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	1	0	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	1	0	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	1	0	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	1	100000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	1	100000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	1	100000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	1	100000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	1	100000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	1	10000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	1	10000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	1	10000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	1	10000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	1	10000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	1	100000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	1	100000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	1	100000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	1	100000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	1	100000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	1	500000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	1	500000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	1	500000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	1	500000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	1	500000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	1	1000000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	1	1000000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	1	1000000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	1	1000000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	1	1000000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	2	0	0.97	0.000000970000000322102	true	Some(Plane)	None
+tilt	2	0	1.001	0.0000010010000002225183	true	Some(Plane)	None
+tilt	2	0	1.01	0.0000010100000000790033	true	Some(Plane)	None
+tilt	2	0	1.1	0.0000011000000004202093	true	Some(Plane)	None
+tilt	2	0	1.3	0.0000013000000000928935	true	Some(Plane)	None
+tilt	2	100000	0.97	0.0000009700015652924776	true	Some(Plane)	None
+tilt	2	100000	1.001	0.000001000997144728899	true	Some(Plane)	None
+tilt	2	100000	1.01	0.000001010004780255258	true	Some(Plane)	None
+tilt	2	100000	1.1	0.0000010999938240274787	true	Some(Plane)	None
+tilt	2	100000	1.3	0.0000012999953469261527	true	Some(Plane)	None
+tilt	2	10000000	0.97	0.0000009685754776000977	true	Some(Plane)	None
+tilt	2	10000000	1.001	0.000001000240445137024	true	Some(Plane)	None
+tilt	2	10000000	1.01	0.0000010095536708831787	true	Some(Plane)	None
+tilt	2	10000000	1.1	0.0000010989606380462646	true	Some(Plane)	None
+tilt	2	10000000	1.3	0.000001300126314163208	true	Some(Plane)	None
+tilt	2	100000000	0.97	0.0000009685754776000977	true	Some(Plane)	None
+tilt	2	100000000	1.001	0.000000998377799987793	true	Some(Plane)	None
+tilt	2	100000000	1.01	0.0000010132789611816406	true	Some(Plane)	None
+tilt	2	100000000	1.1	0.0000011026859283447266	true	Some(Plane)	None
+tilt	2	100000000	1.3	0.0000013113021850585938	true	Some(Plane)	None
+tilt	2	500000000	0.97	0.00000095367431640625	true	Some(Plane)	None
+tilt	2	500000000	1.001	0.0000010132789611816406	true	Some(Plane)	None
+tilt	2	500000000	1.01	0.0000010132789611816406	true	Some(Plane)	None
+tilt	2	500000000	1.1	0.0000011324882507324219	true	Some(Plane)	None
+tilt	2	500000000	1.3	0.0000013113021850585938	true	Some(Plane)	None
+tilt	2	1000000000	0.97	0.00000095367431640625	true	Some(Plane)	None
+tilt	2	1000000000	1.001	0.00000095367431640625	true	Some(Plane)	None
+tilt	2	1000000000	1.01	0.0000010728836059570313	true	Some(Plane)	None
+tilt	2	1000000000	1.1	0.0000010728836059570313	true	Some(Plane)	None
+tilt	2	1000000000	1.3	0.0000013113021850585938	true	Some(Plane)	None
+spline	0	0	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	0	0	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	0	0	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	0	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	0	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	100000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	0	100000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	0	100000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	100000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	100000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	10000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	0	10000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	0	10000000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	10000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	10000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	100000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	0	100000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	0	100000000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	100000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	100000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	500000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	0	500000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	0	500000000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	500000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	500000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	1000000000	0.97	0.0000009699303502586076	true	Some(Plane)	None
+spline	0	1000000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	0	1000000000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	1000000000	1.1	0.0000010999303503567148	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	0	1000000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	0	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	1	0	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	1	0	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	0	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	0	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	100000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	1	100000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+spline	1	100000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	100000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	100000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	10000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	1	10000000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+spline	1	10000000	1.01	0.000001009930350459598	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	10000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	10000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	100000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	1	100000000	1.001	0.0000010009303492708455	true	Some(Plane)	None
+spline	1	100000000	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	100000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	100000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	500000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	1	500000000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+spline	1	500000000	1.01	0.0000010099303495714196	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	500000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	500000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	1000000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	1	1000000000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+spline	1	1000000000	1.01	0.0000010099303495714196	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	1000000000	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	1	1000000000	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	0	0.97	0.0000009699303498145184	true	Some(Plane)	None
+spline	2	0	1.001	0.0000010009303501590239	true	Some(Plane)	None
+spline	2	0	1.01	0.0000010099303500155088	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	0	1.1	0.0000010999303499126256	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	0	1.3	0.000001299930350029399	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	100000	0.97	0.0000009699288057163358	true	Some(Plane)	None
+spline	2	100000	1.001	0.0000010009243851527572	true	Some(Plane)	None
+spline	2	100000	1.01	0.0000010099174687638879	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	100000	1.1	0.0000010999210644513369	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	100000	1.3	0.0000012999225873500109	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	10000000	0.97	0.0000009704381227493286	true	Some(Plane)	None
+spline	2	10000000	1.001	0.0000010021030902862549	true	Some(Plane)	None
+spline	2	10000000	1.01	0.0000010095536708831787	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	10000000	1.1	0.0000011008232831954956	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	10000000	1.3	0.000001298263669013977	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	100000000	0.97	0.0000009685754776000977	true	Some(Plane)	None
+spline	2	100000000	1.001	0.000000998377799987793	true	Some(Plane)	None
+spline	2	100000000	1.01	0.0000010281801223754883	true	Some(Plane)	None
+spline	2	100000000	1.1	0.0000011026859283447266	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	100000000	1.3	0.0000013113021850585938	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	500000000	0.97	0.00000095367431640625	true	Some(Plane)	None
+spline	2	500000000	1.001	0.0000010132789611816406	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	500000000	1.01	0.0000010132789611816406	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	500000000	1.1	0.0000011324882507324219	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	500000000	1.3	0.0000013113021850585938	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	1000000000	0.97	0.0000008344650268554688	true	Some(Plane)	None
+spline	2	1000000000	1.001	0.0000008344650268554688	true	Some(Plane)	None
+spline	2	1000000000	1.01	0.0000008344650268554688	true	Some(Plane)	None
+spline	2	1000000000	1.1	0.0000010728836059570313	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"
+spline	2	1000000000	1.3	0.0000013113021850585938	true	Some(Plane)	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"

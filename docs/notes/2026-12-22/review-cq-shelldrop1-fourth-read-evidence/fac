@@ -1,0 +1,11 @@
+if [ "$1" = regap ] && [ -e "$D/regap.log" ];then exit 0;fi
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+python3 - "$@" <<'PY'
+import os,sys
+from pathlib import Path
+p=Path(os.environ['S']);d=Path(os.environ['D'])
+s=p.read_text().rstrip()
+p.write_text(s[:-1]+'mod cq5 { use super::*; '+''.join(f'include!("{d}/{name}.rs");' for name in sys.argv[2:])+'} }\n')
+PY
+bash "$D/run" "$1" cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1

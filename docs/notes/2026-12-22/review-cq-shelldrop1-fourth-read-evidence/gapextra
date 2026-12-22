@@ -1,0 +1,11 @@
+ let class=face_classify_uv(k,&mut src,base,dom.mid());
+ let mut maxerr=0f64;
+ let mut peak=None;
+ for ti in -20..=20{
+    let xx=ti as f64*0.831221;
+    let pos=q+v*xx;
+    let foot=src.face(base)?.surface.as_ref().unwrap().evaluate_point(k,Point2::new(i,h+xx))?;
+    let e=(pos-foot).dot(pc.axis).abs()-2.;
+    if e>maxerr{maxerr=e;peak=Some((ti,pos,foot));}
+ }
+ eprintln!("SAMPLE\t{x}\t{j}\t{class:?}\t{maxerr:e}\t{peak:?}");

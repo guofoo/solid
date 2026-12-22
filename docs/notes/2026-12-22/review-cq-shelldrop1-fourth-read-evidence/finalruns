@@ -1,0 +1,7 @@
+bash "$D/spot" in
+bash "$D/spot" out
+(cd "$M";bash "$D/model" spot_before spotstock)
+bash "$D/pair" bracket
+bash "$D/test" 5 6 7 8 9
+bash "$D/run" facade cargo test --release --offline -p makepad-csg-brep-model --lib -- ops::shell_check
+(cd "$M";bash "$D/previous" before)

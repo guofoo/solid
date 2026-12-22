@@ -1,0 +1,9 @@
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+if [ "$1" = out ];then git show 7cd8c452 -- "$S"|git apply -R;fi
+python3 - <<'PY'
+from pathlib import Path
+import os
+s=Path(os.environ['S']);d=Path(os.environ['D']);t=s.read_text();i=t.index('    let why = ||',t.index('pub(super) fn verify('));s.write_text(t[:i]+(d/'classify.rs').read_text()+t[i:])
+PY
+CQ_TRACE=1 bash $D/model reopen_after reopen

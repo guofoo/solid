@@ -1,0 +1,18 @@
+diff --git a/vendor/csg_brep_model/src/ops/shell_check.rs b/vendor/csg_brep_model/src/ops/shell_check.rs
+index e4c48e27..02cbb5bb 100644
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -390,12 +390,7 @@ fn plane_face_within(
+     let d_mid = (diff.dot(normal) + wall).abs();
+     let tilt = normal.cross(n_mid).length();
+     let tilt_round = 2.0 * PLANE_NORMAL_ROUND + 3.0 * UNIT_ROUND;
+-    let d_round = 2.0
+-        * (eval_o
+-            + eval_p
+-            + 16.0 * UNIT_ROUND * diff.length()
+-            + UNIT_ROUND * wall.abs()
+-            + tilt_round * reach);
++    let d_round = 128.0 * UNIT_ROUND * (p_mid.length() + origin.length() + wall.abs() + reach);
+     tilt + 2.0 * tilt_round <= budget_a
+         && n_mid.dot(normal) * sign_out > 0.0
+         && d_mid + reach * tilt + d_round <= budget_d

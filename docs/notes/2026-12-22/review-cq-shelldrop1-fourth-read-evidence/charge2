@@ -1,0 +1,27 @@
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+python3 - <<'PY'
+import os
+from pathlib import Path
+p=Path(os.environ['S']);s=p.read_text()
+i=s.index('pub(super) fn verify(');j=s.index('    let why =',i)
+s=s[:i]+'''static IGNORE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+fn charge(n:usize)->f64 { if IGNORE.load(std::sync::atomic::Ordering::Relaxed)==n {0.}else{1.} }
+'''+s[i:j]+'''    let real=verify_inside(k,source,open,shell,t);
+    if matches!(&real,Ok(Some(_))) {
+       let mut out=vec![];
+       for ch in 1..=3{
+          IGNORE.store(ch,std::sync::atomic::Ordering::Relaxed);
+          out.push(verify_inside(k,source,open,shell,t));
+          IGNORE.store(0,std::sync::atomic::Ordering::Relaxed);
+       }
+       eprintln!("CHARGES {real:?} {out:?}");
+    }else{eprintln!("CHARGES {real:?}");}
+    real
+}
+'''+s[i:].replace('pub(super) fn verify(', 'fn verify_inside(',1)
+s=s.replace('let q_round = ROUND_OPS','let q_round = charge(3)*ROUND_OPS').replace('let d_round = 128.0 * UNIT_ROUND','let d_round = charge(2)*128.0 * UNIT_ROUND').replace('16.0 * UNIT_ROUND * (c.rev()', 'charge(1)*16.0 * UNIT_ROUND * (c.rev()')
+assert all(f'charge({n})' in s for n in [1,2,3])
+p.write_text(s)
+PY
+bash $D/model "${1}_charges" "$1"

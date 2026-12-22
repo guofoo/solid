@@ -1,0 +1,26 @@
+use makepad_csg_brep::{geom::{extent2d::Extent2d,vector2d::Vec2},surface::plane::Plane};
+#[test]fn gap(){run_guarded(|k|{
+ let mut raw=ops::make_box(k,[40.,40.,10.])?;let open=open_z_top(k,&mut raw,5.)?;
+ let base=open_z_top(k,&mut raw,-5.)?[0];
+ let mut hollow=ops::shell(k,&raw,2.,&open)?;let floor=open_z_top(k,&mut hollow,-3.)?[0];
+ biquadratic_floor(k,&mut hollow,floor,0.999990e-6,0.)?;
+ for x in [1e4,1e5,2e5,5e5,1e6,1e7,1e8,5e8]{for j in 1..=20{
+ eprintln!("BEGIN gap {x} {j}");
+ let mut src=raw.clone();let mut out=hollow.clone();
+ let a=(j as f64*17.34531).to_radians();
+ for b in [&mut src,&mut out]{ops::place_frame(k,b,[0.;3],[a.cos(),0.,a.sin()],[0.,1.,0.])?;}
+ let d=src.face(base)?.uv_domain;let s=src.face(base)?.surface.as_ref().unwrap();
+ let (p,u,v)=s.evaluate_1st_derivatives(k,d.mid(),false,false)?;
+ let u=u.unitize()?;let v=v.unitize()?;
+ let (i,h)=if u.y.abs()<0.5{(x,0.)}else{(0.,x)};
+ let dom=Extent2d::from_bounds(i-20.,h-20.,i+20.,h+20.);
+ let o=p-u*i-v*h;
+ let pl=Plane::new(o,u,v,Vec2::new(1.,1.),&dom);
+ let xx=pl.position().x_axis();let yy=pl.position().y_axis();
+ install(&mut src,base,Surface::from(pl))?;src.face_mut(base)?.uv_domain=dom;
+ let pc=Carrier::read(k,&src,base)?.unwrap();
+ let q=out.face(floor)?.surface.as_ref().unwrap().evaluate_point(k,out.face(floor)?.uv_domain.mid())?;
+ let res=verify(k,&mut src,&open,&mut out,2.)?;
+ let mut r=vec![];for b in [o,xx,yy,q,pc.origin]{r.extend([b.x,b.y,b.z]);}
+ eprintln!("GAP\t{x}\t{j}\t{r:?}\t{res:?}");
+ }}Ok(())});}
