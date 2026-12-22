@@ -23,7 +23,7 @@ Two things are asked: first the merge with `main`, then the repair.
 The other side: `shellwalls1` round 3 keeps, beside each directly built Shell in that cache, what the place of its corners can move its volume and area by. Keep `main`'s field and your additions.
 
 - `git merge main`: a merge commit, no rebase.
-- Read what merged by itself in `mesh_engine.rs`, `exact.rs` and `display.rs`, where your chain meets the Shell's cache or its figures. Say what you checked.
+- `mesh_engine.rs` and `CHANGELOG.md` are the only files both sides changed. Read what merged by itself in `mesh_engine.rs`, where your chain meets the Shell's cache or its figures, and say what you checked. In the changelog keep both sides' entries.
 - Round 9 is built on the merged head. Where this message says "red on `f8adcb64`", read: red on the merged head before your repair.
 
 ## What held
