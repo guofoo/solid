@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..479457db 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -335,7 +335,7 @@ impl MeshEngine {
+         self.exact_stock_chamfer = true;
+         self.as_before_built = false;
+         self.at_size_built = false;
+-        self.as_before_allowed = as_before_offered(why);
++        self.as_before_allowed = true;
+         let built = self.build_preview(solid, stop);
+         self.exact_stock_chamfer = false;
+         self.as_before_allowed = false;

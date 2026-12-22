@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..61775bf0 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -120,7 +120,7 @@ fn chamfer_size_refusal(reason: Option<&Approximation>) -> bool {
+ /// what failed, the chain finds no exact stock and builds as `main` does (link 4).
+ fn chamfer_chain_entry(solid: &Solid, reason: Option<&Approximation>) -> bool {
+     let Some(reason) = reason else { return false };
+-    if reason.given_up().is_some() || *reason == Approximation::MeshOnly {
++    if false {
+         return false;
+     }
+     solid.any_node(|s| matches!(s, Solid::Chamfer { .. }))

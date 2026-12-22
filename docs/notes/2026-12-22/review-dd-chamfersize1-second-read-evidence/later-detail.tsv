@@ -1,0 +1,148 @@
+tree	record
+reviewSm	BEGIN single-1 0
+reviewSm	BEGIN loft-pattern-1-60 0
+reviewSm	BEGIN loft-pattern-1-100000 0
+reviewSm	BEGIN loft-pattern-1-10000000 0
+reviewSm	BEGIN single-1.99 0
+reviewSm	BEGIN loft-pattern-1.99-60 0
+reviewSm	BEGIN loft-pattern-1.99-100000 0
+reviewSm	BEGIN loft-pattern-1.99-10000000 0
+reviewSm	BEGIN draft 0
+reviewSm	BEGIN blind-true 0
+reviewSm	BEGIN circle-pattern-true 0
+reviewSm	BEGIN blind-false 0
+reviewSm	BEGIN circle-pattern-false 0
+reviewSm	BEGIN lean-1 0
+reviewSm	BEGIN lean-shell-1-2-false 0
+reviewSm	BEGIN lean-shell-1-2-false 1
+reviewSm	BEGIN lean-shell-1-2-true 0
+reviewSm	BEGIN lean-shell-1-2-true 1
+reviewSm	BEGIN lean-1.99 0
+reviewSm	BEGIN lean-shell-1.99-2-false 0
+reviewSm	BEGIN lean-shell-1.99-2-false 1
+reviewSm	BEGIN lean-shell-1.99-2-true 0
+reviewSm	BEGIN lean-shell-1.99-2-true 1
+reviewS	BEGIN single-1 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.72428039777151
+reviewS	METER end 23.72428039777151
+reviewS	METER digits 0.8764090478579571 0.00026456516931651396 0 0 23.72428039777151 24.60095401079878
+reviewS	BEGIN loft-pattern-1-60 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.72428039777151
+reviewS	METER end 47.44856079554302
+reviewS	METER digits 1.7531387935021898 0.00028072693609541675 0 0 47.44856079554302 49.2019803159813
+reviewS	BEGIN loft-pattern-1-100000 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.72428039777151
+reviewS	METER end 47.44856079554302
+reviewS	METER digits 3.3379234915974734 0.0000006891987545243901 0 0 47.44856079554302 50.786484976339246
+reviewS	BEGIN loft-pattern-1-10000000 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.72428039777151
+reviewS	METER end 47.44856079554302
+reviewS	METER digits 7.286968047491756 0.09890048725771004 0 0 47.44856079554302 54.83442933029248
+reviewS	METER end 11.232167427846434
+reviewS	BEGIN single-1.99 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 97.32895603925897
+reviewS	METER end 97.32895603925897
+reviewS	METER digits 1.0828556175177835 0.00000008613160315552929 0 0 97.32895603925897 98.41181174290836
+reviewS	BEGIN loft-pattern-1.99-60 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 97.32895603925897
+reviewS	METER end 194.65791207851794
+reviewS	METER digits 2.1657136063641937 0.0000001722632063131976 0 0 194.65791207851794 196.82362585714534
+reviewS	BEGIN loft-pattern-1.99-100000 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 97.32895603925897
+reviewS	METER end 194.65791207851794
+reviewS	METER digits 2.9685811044387638 0.00000000865944671094272 0 0 194.65791207851794 197.62649319161613
+reviewS	BEGIN loft-pattern-1.99-10000000 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 97.32895603925897
+reviewS	METER end 194.65791207851794
+reviewS	METER digits 4.19676094970969 0.02842148419465608 0 0 194.65791207851794 198.88309451242228
+reviewS	METER end 9.889363528682225
+reviewS	"METER why Some(Explained(""this draft needs a circular sketch for an exact build""))"
+reviewS	METER digits 0 0 0 0 9.889363528682225 9.889363528682225
+reviewS	BEGIN blind-true 0
+reviewS	METER why Some(Triangles)
+reviewS	METER L2 475.1375811140406
+reviewS	METER end 475.1375811140406
+reviewS	METER digits 0.5927963200425768 0.0007170549320658371 0 0 475.1375811140406 475.7310944890152
+reviewS	BEGIN circle-pattern-true 0
+reviewS	METER why Some(Triangles)
+reviewS	METER L2 475.1375811140406
+reviewS	METER end 950.2751622280812
+reviewS	METER digits 1.1855926400851633 0.0014786125466063197 0 0 950.2751622280812 951.4622334807129
+reviewS	BEGIN blind-false 0
+reviewS	BEGIN circle-pattern-false 0
+reviewS	METER why Some(Triangles)
+reviewS	METER L2 475.13758111043103
+reviewS	METER end 950.2751622208621
+reviewS	METER digits 1.1855926400852224 0.0014786125464896077 0 0 950.2751622208621 951.4622334734938
+reviewS	METER end 13.695237352459117
+reviewS	BEGIN lean-1 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.828283719559295
+reviewS	METER end 23.828283719559295
+reviewS	METER digits 1.0511642288698917 0.0006589505633188775 0 0 23.828283719559295 24.880106898992505
+reviewS	BEGIN lean-shell-1-2-false 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.828283719559295
+reviewS	METER placed 0 sum 23.828283719559295
+reviewS	METER end 23.828283719559295
+reviewS	METER digits 1.0304635836802634 0.0006589505633188775 42.61006308729316 0 23.828283719559295 67.46946934109604
+reviewS	BEGIN lean-shell-1-2-false 1
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.828283719559295
+reviewS	METER HIT
+reviewS	METER placed 0 sum 23.828283719559295
+reviewS	METER digits 1.0304635836802634 0.0006589505633188775 42.61006308729316 0 23.828283719559295 67.46946934109604
+reviewS	BEGIN lean-shell-1-2-true 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.828283719559295
+reviewS	METER placed 0 sum 23.828283719559295
+reviewS	METER band 193.49418595916518 sum 217.32246967872447
+reviewS	METER end 217.32246967872447
+reviewS	METER digits 1.0304635836802634 0.0006589505633188775 48.79231933735107 0 217.32246967872447 267.1459115503191
+reviewS	BEGIN lean-shell-1-2-true 1
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L2 23.828283719559295
+reviewS	METER HIT
+reviewS	METER placed 0 sum 23.828283719559295
+reviewS	METER band 193.49418595916518 sum 217.32246967872447
+reviewS	METER digits 1.0304635836802634 0.0006589505633188775 48.79231933735107 0 217.32246967872447 267.1459115503191
+reviewS	METER end 13.695237352459117
+reviewS	BEGIN lean-1.99 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 128.53151175379443
+reviewS	METER end 128.53151175379443
+reviewS	METER digits 1.312046842897478 0.0031043826528321947 0 0 128.53151175379443 129.84666297934476
+reviewS	BEGIN lean-shell-1.99-2-false 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 128.53151175379443
+reviewS	METER placed 0 sum 128.53151175379443
+reviewS	METER end 128.53151175379443
+reviewS	METER digits 1.2608201743571388 0.0031043826528321947 42.09876259288128 0 128.53151175379443 171.8941989036857
+reviewS	BEGIN lean-shell-1.99-2-false 1
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 128.53151175379443
+reviewS	METER HIT
+reviewS	METER placed 0 sum 128.53151175379443
+reviewS	METER digits 1.2608201743571388 0.0031043826528321947 42.09876259288128 0 128.53151175379443 171.8941989036857
+reviewS	BEGIN lean-shell-1.99-2-true 0
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 128.53151175379443
+reviewS	METER placed 0 sum 128.53151175379443
+reviewS	METER band 193.49418595916518 sum 322.02569771295964
+reviewS	METER end 322.02569771295964
+reviewS	METER digits 1.2608201743571388 0.0031043826528321947 60.34950549816311 0 322.02569771295964 383.6391277681327
+reviewS	BEGIN lean-shell-1.99-2-true 1
+reviewS	"METER why Some(FinishDetail(""The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.""))"
+reviewS	METER L3 128.53151175379443
+reviewS	METER HIT
+reviewS	METER placed 0 sum 128.53151175379443
+reviewS	METER band 193.49418595916518 sum 322.02569771295964
+reviewS	METER digits 1.2608201743571388 0.0031043826528321947 60.34950549816311 0 322.02569771295964 383.6391277681327

@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..6e969fdc 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1391,7 +1391,7 @@ fn chamfer_chain(
+         Ok(_) if passed_over => BuildError::new("Link 2 passed over (test)."),
+         // Only a cut whose whole run it can check: without the run walked on the exact stock
+         // it cannot say every edge is cut, and goes on to link 4 as `main` would.
+-        Ok(cut) if run.as_ref().is_some_and(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
++        Ok(cut) if false && run.as_ref().is_some_and(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
+             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
+             // Cut from the kernel's triangles: give its corner normals back, here and on
+             // whatever a later feature makes of it (`build_preview`, decision N-630).
