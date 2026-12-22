@@ -836,3 +836,119 @@ fn a_drafted_circles_rim_near_the_size_that_fits_builds_wherever_it_stands() {
     }
     assert!(bad.is_empty(), "{} bad rows\n{}", bad.len(), bad.join("\n"));
 }
+
+/// The link of the chain of decision N-640 a row is built through, far from the origin.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Link {
+    /// Link 2: at Size on the kernel's triangles of the stock.
+    AtSize,
+    /// Link 3: the kernel's build as `main` made it.
+    AsBefore,
+    /// Link 4: the plain triangle route, as `main` builds where its exact build fails.
+    Plain,
+}
+
+/// What the plain triangle route removes of the Loft's run round its bottom Fillet, picked on
+/// its bottom +X edge: that straight edge alone, cut at Size `d` along both faces between its
+/// two ends (the Fillet's tangent line, z = zc, and the -Z wall at the bottom, z = -z0). The
+/// route measured at the origin removes 9.744 at Size 1.8 and 11.811 at 1.98, which this
+/// gives as 9.842 and 11.908 (the ends taken square).
+fn plain_hand(stock: Stock, d: f64) -> f64 {
+    let (_, z0, _, ax, _, bz) = stock.walls();
+    let r = RADIUS;
+    let zc = z0 + bz * r - r * (1. + bz * bz).sqrt();
+    let (area, _) = section([0., 0., 1.], [0., -1., 0.], unit([1., -ax, 0.]), d);
+    area * (zc + z0)
+}
+
+/// N-650, round 5 of `shellwalls1`, on the merge with this branch: a Chamfer built through each
+/// link that cuts in triangles counts where it puts the body, as the triangle route does. The
+/// Loft and its bottom Fillet stand at `p` on the X axis (their sketches placed there); the
+/// Chamfer of the run picked on its bottom +X edge is built there, through link 2 (Size 1.8),
+/// link 3 (1.98, where the kernel accepts it: within 1e7) or link 4 (1.98 from 3e7, where
+/// neither link 2 closes nor link 3 is accepted), and the body is brought back to the origin by
+/// a Placed (kept by an Intersect, placed back by -p, kept again at the origin) or by a Mirror
+/// in the plane X = p / 2. Against hand figures: the exact stock less the run cut at Size
+/// ([`hand`], links 2 and 3), or less the picked edge alone at Size ([`plain_hand`], link 4
+/// and the mesh-only engine); the truth inside the figure as shown, and the written figure
+/// within its step.
+///
+/// No take-out of a count reddens these rows: each link holds its body by an allowance of its
+/// own (link 2 the whole removal, about 77 mm3; link 3 its rolling-ball allowance, about 97;
+/// link 4 the triangle route's, about 23), and a move's rounding at 1e9 mm on these bodies is
+/// about 4e-4 mm3. They hold the route and the place.
+#[test]
+fn a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step() {
+    use solid_engine::{rounded_within, shown_step};
+    use solid_model::{CombineMode, Shape, ShapeKind};
+    let boxed = |d: &mut Document, size: f64, at: P3| {
+        let b = d.add(ShapeKind::Box);
+        d.set_shape(b, Shape::Box { width: size, height: size, depth: size });
+        d.set_position(b, at);
+        b
+    };
+    // The exact stock at the origin: its volume does not move with it.
+    let mut home = Document::new();
+    let loft = LOFT.make(&mut home, &PLACES[0]);
+    let filleted = home.fillet(loft, RADIUS, vec![[0., 0., LOFT.d0 / 2.]]).unwrap();
+    let stock = built(&home, filleted).unwrap();
+    assert!(stock.exact, "the stock at the origin is exact");
+    let rows: [(Link, f64, &[f64]); 3] = [
+        (Link::AtSize, 1.8, &[1e7, 1e8, -334664010.61363024, 1e9]),
+        (Link::AsBefore, 1.98, &[1e6, 1e7, -3346640.1061363024]),
+        (Link::Plain, 1.98, &[3e7, 1e8, -334664010.61363024, 1e9]),
+    ];
+    let (mut bad, mut count) = (vec![], 0);
+    for (link, size, places) in rows {
+        let run = run(LOFT, Fillet::Bottom);
+        for &p in places {
+            for back in ["Placed", "Mirror"] {
+                let pl = Place { name: "far", at: [p, 0., 0.], turn: [0.; 3], k: 1. };
+                let mut d = Document::new();
+                let loft = LOFT.make(&mut d, &pl);
+                let body = d.fillet(loft, RADIUS, vec![pl.p([0., 0., LOFT.d0 / 2.])]).unwrap();
+                let chamfer = d.chamfer(body, size, vec![pl.p(run.pieces[2].1(0.5).0)]).unwrap();
+                let wide = 400. + 8e-9 * p.abs();
+                let id = if back == "Placed" {
+                    let there = boxed(&mut d, wide, [p, 0., 0.]);
+                    let kept = d.combine(CombineMode::Intersect, &[chamfer, there]).unwrap();
+                    d.set_position(kept, [-p, 0., 0.]);
+                    let at_home = boxed(&mut d, wide, [0.; 3]);
+                    d.combine(CombineMode::Intersect, &[kept, at_home]).unwrap()
+                } else {
+                    d.mirror_with_mode(chamfer, Plane3::Yz, p / 2., false, true).unwrap()
+                };
+                let solid = Document::from_json(&d.to_json()).unwrap().tagged_solid_of(id).unwrap();
+                for (engine, new) in [("exact", true), ("mesh", false)] {
+                    count += 1;
+                    let label = format!("{link:?} size {size} at {p}, back by {back} ({engine})");
+                    let built = if new { MeshEngine::new() } else { MeshEngine::mesh_only() }.build_within(&solid, budget());
+                    let m = match built {
+                        Ok(m) => m,
+                        Err(e) => { bad.push(format!("{label}: failed ({})", e.message)); continue }
+                    };
+                    let chained = !m.finish_runs.is_empty();
+                    let took = match (m.exact, m.approximation_reason()) {
+                        (false, Some(AS_BEFORE)) => Some(Link::AsBefore),
+                        (false, _) if chained => Some(Link::AtSize),
+                        (false, _) => Some(Link::Plain),
+                        _ => None,
+                    };
+                    let want = if new { link } else { Link::Plain };
+                    if took != Some(want) {
+                        bad.push(format!("{label}: took {took:?} (exact {}, {:?}) where {want:?} is wanted", m.exact, m.approximation_reason()));
+                    }
+                    let truth = stock.volume - if want == Link::Plain { plain_hand(LOFT, size) } else { hand(&run, size) };
+                    let shown = m.shown_volume(0.);
+                    let step = shown_step(shown.error);
+                    let written = rounded_within(shown.value, shown.error);
+                    println!("LINK {label} | shown {:.6} +- {:.6} written {written} step {step} truth {truth:.6}", shown.value, shown.error);
+                    if (shown.value - truth).abs() > shown.error || (written - truth).abs() > step {
+                        bad.push(format!("{label}: shows {:.6} +- {:.6}, written {written} at a step of {step}; the truth {truth:.6}", shown.value, shown.error));
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} of {count} rows:\n{}", bad.len(), bad.join("\n"));
+}
