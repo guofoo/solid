@@ -561,10 +561,22 @@ impl OffsetExecutive {
             // cpp:965: the stitch status is only asserted.
             crate::error::ignore_status(stitch::stitch_into_solid(kernel, &mut result))?;
             // cpp:1009–1027: label the regions only when MakeManifold succeeds.
+            let selected = if self.inset() && !self.shell_faces().is_empty() {
+                cavity_regions(
+                    kernel,
+                    original,
+                    &mut result,
+                    self.shell_faces(),
+                    self.offset_distance(),
+                    self.approximation_tol_3d(),
+                )?
+            } else {
+                None
+            };
             if crate::error::ignored(crate::topology::brep::p5::make_manifold(
                 kernel,
                 &mut result,
-                None,
+                selected.as_deref(),
                 false,
             ))?
             .is_some()
@@ -2096,6 +2108,131 @@ fn order_edgeuses_by_brep(brep: &Brep, edgeuses: &[EdgeuseId]) -> Result<Vec<Edg
         }
     }
     Ok(ordered)
+}
+
+/// Choose the finite regions of a stitched inward shell offset that belong to the
+/// cavity (N-552 / N-567). A stitched offset around a surviving bevel can partition
+/// space into the cavity and an excess pocket outside it; handing `None` to
+/// `make_manifold` keeps both and deletes the bevel face between them.
+///
+/// A finite region is excluded only on a positive measurement: samples on its
+/// exterior-boundary faces (interior point plus 5 stations along each bounding
+/// edge) that project strictly inside a non-opening stock face's trim at distance
+/// below `t - tol`. Returns `None` (today's behaviour) when there is at most one
+/// finite region, when nothing could be measured, when no region is measured
+/// thin, or when every finite region would be excluded.
+fn cavity_regions(
+    kernel: &Kernel,
+    source: &mut Brep,
+    stitched: &mut Brep,
+    open: &[FaceId],
+    wall: f64,
+    approx_tol: f64,
+) -> Result<Option<Vec<RegionId>>> {
+    use crate::intersect::point_class::PointClassType;
+    use crate::math::Point3;
+    use crate::query::api_queries::{
+        edge_parameter_range, face_classify_uv, face_internal_point, surface_closest_point,
+    };
+    use crate::topology::edge;
+    use crate::topology::face::p4 as face_p4;
+
+    let mut keep: Vec<RegionId> = bp1::regions(stitched, None)?
+        .into_iter()
+        .filter(|r| Some(*r) != stitched.infinite_region())
+        .collect();
+    if keep.len() < 2 {
+        return Ok(None);
+    }
+
+    let tol = approx_tol.max(1.0e-6);
+    let source_faces = bp1::faces(source, None)?;
+    let mut bad: Vec<RegionId> = Vec::new();
+    let mut any_measured = false;
+
+    for f in bp1::faces(stitched, None)? {
+        let (Some(fu_a), Some(fu_b)) = face::faceuses(stitched, f)? else {
+            continue;
+        };
+        let (Some(ra), Some(rb)) = (
+            eu::faceuse_region(stitched, fu_a)?,
+            eu::faceuse_region(stitched, fu_b)?,
+        ) else {
+            continue;
+        };
+        if ra == rb || keep.contains(&ra) == keep.contains(&rb) {
+            continue;
+        }
+        let region = if keep.contains(&ra) { ra } else { rb };
+        if bad.contains(&region) {
+            continue;
+        }
+
+        // Gather interior point + 5 stations (0, 1/4, 1/2, 3/4, 1) along every bounding edge.
+        let mut samples: Vec<Point3> = Vec::new();
+        let mut push_unique = |pt: Point3| {
+            if !samples.iter().any(|&q| (q - pt).length() <= 1.0e-9) {
+                samples.push(pt);
+            }
+        };
+        if let Ok(p) = face_internal_point(kernel, stitched, f) {
+            push_unique(p);
+        }
+        if let Ok(edges) = face_p4::edges(stitched, f, None, false, None) {
+            for e in edges {
+                let Ok(Some(curve)) = edge::curve(stitched, e) else {
+                    continue;
+                };
+                let Ok(range) = edge_parameter_range(stitched, e) else {
+                    continue;
+                };
+                let (a, b) = (range.min(), range.max());
+                for step in 0..=4 {
+                    let param = a + (b - a) * (step as f64 / 4.0);
+                    if let Ok(p) = curve.evaluate_point(kernel, param) {
+                        push_unique(p);
+                    }
+                }
+            }
+        }
+        if samples.is_empty() {
+            continue;
+        }
+
+        'sample: for p in samples {
+            for &sf in &source_faces {
+                if open.contains(&sf) {
+                    continue;
+                }
+                let Some(surface) = source.face(sf)?.surface.as_ref() else {
+                    continue;
+                };
+                let Ok(proj) = surface_closest_point(kernel, surface, p) else {
+                    continue;
+                };
+                let mut inside_trim = false;
+                for uv in proj.uvs {
+                    if let Ok(cls) = face_classify_uv(kernel, source, sf, uv) {
+                        any_measured = true;
+                        if cls == PointClassType::Face {
+                            inside_trim = true;
+                            break;
+                        }
+                    }
+                }
+                if inside_trim && proj.closest.distance < wall - tol {
+                    bad.push(region);
+                    break 'sample;
+                }
+            }
+        }
+    }
+
+    if !any_measured || bad.is_empty() || bad.len() == keep.len() {
+        return Ok(None);
+    }
+    keep.retain(|r| !bad.contains(r));
+    Ok(Some(keep))
 }
 
 #[cfg(test)]
@@ -4971,5 +5108,77 @@ mod tests {
         }
         let thin = shell(true, 1.0).unwrap();
         assert!(brep_is_manifold_solid(&thin).unwrap());
+    }
+
+    /// A 10 x 10 x 10 prism with one 1.5 mm bevelled edge (c/t = 0.75) shelled
+    /// 2 mm inward with z = 0 open keeps the surviving inside bevel (leg
+    /// 1.5 - 2*(2 - sqrt(2)) = 0.328427 mm, volume 701.181458 mm^3) instead of
+    /// merging the excess corner pocket into the cavity (700.75 mm^3, wall 1.768 mm).
+    #[test]
+    fn inset_shell_keeps_surviving_bevel_instead_of_excess_pocket() {
+        use crate::curve::curve::Curve;
+        use crate::primitive::api_curves::create_line_segment;
+        use crate::sweep::api_brep::create_linear_sweep;
+
+        let mut kernel = Kernel::default();
+        kernel.fixes = crate::kernel::UpstreamFixes::all();
+        let pts = [
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(10.0, 0.0, 0.0),
+            Vec3::new(10.0, 8.5, 0.0),
+            Vec3::new(8.5, 10.0, 0.0),
+            Vec3::new(0.0, 10.0, 0.0),
+        ];
+        let curves: Vec<Curve> = (0..pts.len())
+            .map(|i| {
+                Curve::from(create_line_segment(pts[i], pts[(i + 1) % pts.len()]).unwrap())
+            })
+            .collect();
+        let curve_refs: Vec<_> = curves.iter().map(Some).collect();
+        let part = create_linear_sweep(
+            &mut kernel,
+            &curve_refs,
+            Vec3::new(0.0, 0.0, 1.0),
+            10.0,
+            true,
+        )
+        .unwrap();
+        let open = planar_faces_at_z(&kernel, &part, 0.0);
+        assert_eq!(open.len(), 1);
+        let mut shelled = shell_brep_simple(
+            &mut kernel,
+            &part,
+            ShellOptions {
+                offset: OffsetOptions {
+                    distance: -2.0,
+                    extend_convex_edges: false,
+                    merge_results: true,
+                },
+                ..ShellOptions::default()
+            },
+            &open,
+        )
+        .unwrap();
+        assert!(brep_is_manifold_solid(&shelled).unwrap());
+        let store = AttributeStore::default();
+        let key_of = |_| ObjectKey(0);
+        let attributes = crate::mass::integrator::properties::PropertyAttributes {
+            store: &store,
+            key_of: &key_of,
+        };
+        let volume = crate::mass::integrator::properties::brep_volume(
+            &kernel,
+            &mut shelled,
+            1e-9,
+            &attributes,
+        )
+        .unwrap();
+        let b = 1.5 - 2.0 * (2.0 - std::f64::consts::SQRT_2);
+        let expected = (100.0 - 0.5 * 1.5 * 1.5) * 10.0 - (36.0 - 0.5 * b * b) * 8.0;
+        assert!(
+            (volume - expected).abs() < 1e-5,
+            "volume {volume} differs from hand figure {expected} (dropped bevel would give 700.75)"
+        );
+        assert_eq!(bp1::num_faces(&shelled), 13, "expected surviving inside bevel face");
     }
 }
