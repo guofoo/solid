@@ -888,22 +888,14 @@ impl App {
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
-        // Law D (N-656 round 3): a held Return whose text is refused keeps the keys in its field.
-        let returned = match &exit { FieldExit::Return(text) => Some(text.clone()), _ => None };
-        let shown = self.s.shown_fields.iter().find(|(k, _, _)| *k == key).map(|(_, _, s)| s.clone()).unwrap_or_default();
-        let response = match returned { Some(_) => dimensions::ask::WorkerExit::Keys(key), None => dimensions::ask::WorkerExit::Independent };
-        if self.start_field_edit(cx, key, owner, field, &exit, response) {
+        if self.start_field_edit(cx, key, owner, field, &exit, dimensions::ask::WorkerExit::Independent) {
             return;
         }
-        let revision = self.s.doc.revision();
         if let Some(message) = exit.finish_displayed(&mut self.s, owner, field) {
             // The receipt's own row (N-165, point 4); a rename has none (N-175 (2)).
             self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, owner), ..self.s.receipt_holds.get() });
             self.field_answer(cx, &message);
             self.document_changed(cx);
-        }
-        if let Some(text) = returned.filter(|text| self.s.doc.revision() == revision && !panel_text::reads_as(text, &shown)) {
-            self.keep_refused_field(cx, key, &text);
         }
         if cancel_dimension {
             self.cancel_dimension_tool(cx);
