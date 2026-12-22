@@ -454,8 +454,15 @@ const NEAR_PLACES: [Place; 4] = [
 
 /// The rows of [`near`] that `main` fails, measured on `main` with both picks: "The edge is no
 /// longer at the stored point", "could not be closed as a solid body" or "could not verify".
-/// Stock, Fillet, Size, scale.
-const MAIN_FAILS: [(&str, Fillet, f64, f64); 17] = [
+/// Stock, Fillet, Size, scale. The steep Loft's five, measured on `main` at 34a15111 (round 9
+/// of `chamfersize1`): the kernel's rolling ball there is open in the window's single-precision
+/// triangles, and the chain takes `main`'s body only where `main` took it (decision N-663).
+const MAIN_FAILS: [(&str, Fillet, f64, f64); 22] = [
+    ("Steep", Fillet::Bottom, 1.999, 2.3),
+    ("Steep", Fillet::Lateral, 1.99, 0.37),
+    ("Steep", Fillet::Lateral, 1.97, 2.3),
+    ("Steep", Fillet::Lateral, 1.99, 2.3),
+    ("Steep", Fillet::Lateral, 1.999, 2.3),
     ("Loft", Fillet::Bottom, 1.99, 2.3),
     ("Loft", Fillet::Bottom, 1.999, 2.3),
     ("Loft", Fillet::Lateral, 1.999, 0.37),
@@ -612,8 +619,11 @@ fn the_reviewers_rows_and_a_hole_after() {
     for pl in &PLACES {
         for picks in [&[1usize][..], &[0, 1, 2]] {
             row(LOFT, Fillet::Bottom, picks, 1., pl, After::Hole, Want::AtSize, &mut bad);
-            // Near the size that fits, built as `main` built it, and the Hole after it.
-            row(LOFT, Fillet::Bottom, picks, 1.99, pl, After::Hole, Want::AsBefore, &mut bad);
+            // Near the size that fits, built as `main` built it, and the Hole after it; far
+            // away `main` fails it ("The edge is no longer at the stored point", measured at
+            // 34a15111): its rolling ball is open in single precision there.
+            let want = if pl.name == "away" { Want::MainFails } else { Want::AsBefore };
+            row(LOFT, Fillet::Bottom, picks, 1.99, pl, After::Hole, want, &mut bad);
         }
     }
     assert!(bad.is_empty(), "{} bad rows\n{}", bad.len(), bad.join("\n"));

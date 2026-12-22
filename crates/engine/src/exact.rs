@@ -251,6 +251,18 @@ impl Exact {
         if !crate::shell::closed(&mesh) {
             return Ok(None);
         }
+        // `main`'s body is taken only where it passes what `main` held it to as an exact body
+        // (`build_once`, decision N-663): the triangles the window is given, in single
+        // precision, close and agree with its volume, and none of its faces is lost. Where they
+        // do not, `main` did not build it exact either, and neither is it built here.
+        let area: f64 = mesh.triangles.iter().map(|t| {
+            let [a, b, c] = t.map(|i| mesh.vertices[i as usize]);
+            0.5 * (b - a).cross(c - a).length()
+        }).sum();
+        match crate::display::exact_vertices(&mesh) {
+            Ok(shown) if !shown.lost_display_facets && acceptance::surface(&shown, built.volume, area, recipe::CHORD).is_ok() => {}
+            _ => return Ok(None),
+        }
         Ok(Some(ChamferAsBefore {
             mesh: Arc::new(mesh),
             removed: stock_volume - built.volume,

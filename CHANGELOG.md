@@ -362,7 +362,10 @@ Size is 10124.649 mm³.
   origin), the same chain builds it, with words that say why the exact body was
   not taken and how it was built instead (decision N-663): the rim is cut at
   Size in triangles, and its figure holds the cut at Size, 1640.752 mm3. Only an exact build that runs out
-  of time is not taken by the chain: Rebuild may finish it, as on `main`.
+  of time is not taken by the chain: Rebuild may finish it, as on `main`. The
+  kernel's build as before this version is shown only where its triangles, in the
+  window's single precision, close and agree with its volume, as `main` held it:
+  where they do not, `main` did not build it either, and neither does this version.
   Where the chamfer does not fit, or neither the cut on the kernel's triangles nor
   the kernel's build as before this version can be made, the build is the triangle
   route's alone, as on `main` where its exact build fails: where it
