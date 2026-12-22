@@ -1,0 +1,3 @@
+set -e
+bash $D/model "${1}_after" "$1"
+(cd "$M";bash $D/model "${1}_before" "$1")

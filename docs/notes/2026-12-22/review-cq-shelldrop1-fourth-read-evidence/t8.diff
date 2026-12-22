@@ -1,0 +1,13 @@
+diff --git a/vendor/csg_brep_model/src/ops/shell_check.rs b/vendor/csg_brep_model/src/ops/shell_check.rs
+index e4c48e27..a4647ffd 100644
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -1067,7 +1067,7 @@ fn rev_bound_against_cone(
+     // `budget_a < 1/2` is a hypothesis of the angle bound below (`asin(x) <= x (1 + x)` and
+     // `base_turn`); every caller's is at most `ANGLE`, and a larger one is refused (review
+     // CQ's third read), not only one at or above 1/2. A NaN is refused too.
+-    if !(budget_d > 0.0 && budget_a > 0.0 && budget_a <= ANGLE) {
++    if budget_d <= 0.0 || budget_a <= 0.0 || budget_a >= 0.5 {
+         return Ok(None);
+     }
+     let pos = rev.position();

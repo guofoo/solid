@@ -1,0 +1,435 @@
+case	before	after	reason0	reason1	route_changed	words_changed	identical
+bar_100000000	false	false	"Some(""a dimension is outside the exact size range"")"	"Some(""a dimension is outside the exact size range"")"	False	False	True
+bar_5000000	false	false	"Some(""a dimension is outside the exact size range"")"	"Some(""a dimension is outside the exact size range"")"	False	False	True
+bar_70000000	false	false	"Some(""a dimension is outside the exact size range"")"	"Some(""a dimension is outside the exact size range"")"	False	False	True
+bar_70200000	false	false	"Some(""a dimension is outside the exact size range"")"	"Some(""a dimension is outside the exact size range"")"	False	False	True
+bar_70400000	false	false	"Some(""a dimension is outside the exact size range"")"	"Some(""a dimension is outside the exact size range"")"	False	False	True
+bar_80000000	false	false	"Some(""a dimension is outside the exact size range"")"	"Some(""a dimension is outside the exact size range"")"	False	False	True
+box4_-100000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+box4_0_0	true	true	None	None	False	False	True
+box4_100000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+box4_10000000_0	true	true	None	None	False	False	True
+box4_1000000_0	true	true	None	None	False	False	True
+box4_100000_0	true	true	None	None	False	False	True
+box4_35000000_0	true	true	None	None	False	False	True
+box4_35200000_0	true	true	None	None	False	False	True
+box4_36000000_0	true	true	None	None	False	False	True
+box4_50000000_0	true	true	None	None	False	False	True
+box8_-100000000_0	true	true	None	None	False	False	True
+box8_0_0	true	true	None	None	False	False	True
+box8_100000000_0	true	true	None	None	False	False	True
+box8_10000000_0	true	true	None	None	False	False	True
+box8_1000000_0	true	true	None	None	False	False	True
+box8_100000_0	true	true	None	None	False	False	True
+box8_35000000_0	true	true	None	None	False	False	True
+box8_35200000_0	true	true	None	None	False	False	True
+box8_36000000_0	true	true	None	None	False	False	True
+box8_50000000_0	true	true	None	None	False	False	True
+boxbev_0.4_0.5_0	false	false	"Some(""the shell wall measures 0.466 mm at [39.5 29.4 -17.6], thinner than 0.5 mm"")"	"Some(""the shell wall measures 0.498 mm at [39.4 29.5 -19.5], thinner than 0.5 mm"")"	False	True	False
+boxbev_0.4_0.5_1	true	true	None	None	False	False	True
+boxbev_0.4_0.5_2	true	true	None	None	False	False	True
+boxbev_0.4_0.5_3	true	true	None	None	False	False	True
+boxbev_0.8_1_0	false	false	"Some(""the shell wall measures 0.932 mm at [39.0 28.9 -17.2], thinner than 1 mm"")"	"Some(""the shell wall measures 0.932 mm at [39.0 28.9 -17.2], thinner than 1 mm"")"	False	False	True
+boxbev_0.8_1_1	true	true	None	None	False	False	True
+boxbev_0.8_1_2	true	true	None	None	False	False	True
+boxbev_0.8_1_3	true	true	None	None	False	False	True
+boxbev_1.2_2_0	false	false	"Some(""the shell wall measures 1.999569 mm at [38.0 28.0 -18.0], thinner than 2 mm"")"	"Some(""the shell wall measures 1.991 mm at [38.0 28.0 -16.3], thinner than 2 mm"")"	False	True	False
+boxbev_1.2_2_1	true	true	None	None	False	False	True
+boxbev_1.2_2_2	true	true	None	None	False	False	True
+boxbev_1.2_2_3	true	true	None	None	False	False	True
+boxbev_1.5_2_0	false	false	"Some(""the shell wall measures 1.895 mm at [38.0 27.8 -16.3], thinner than 2 mm"")"	"Some(""the shell wall measures 1.989 mm at [37.7 28.0 -1.8], thinner than 2 mm"")"	False	True	False
+boxbev_1.5_2_1	true	true	None	None	False	False	True
+boxbev_1.5_2_2	true	true	None	None	False	False	True
+boxbev_1.5_2_3	true	true	None	None	False	False	True
+boxbev_2_1_0	true	true	None	None	False	False	True
+boxbev_2_1_1	true	true	None	None	False	False	True
+boxbev_2_1_2	true	true	None	None	False	False	True
+boxbev_2_1_3	true	true	None	None	False	False	True
+boxbev_2_2_0	false	false	"Some(""a wall of 2 mm is thicker than the part allows at [38.0 28.0 -18.0]: its inside faces would cross there"")"	"Some(""a wall of 2 mm is thicker than the part allows at [38.0 28.0 -18.0]: its inside faces would cross there"")"	False	False	True
+boxbev_2_2_1	true	true	None	None	False	False	True
+boxbev_2_2_2	true	true	None	None	False	False	True
+boxbev_2_2_3	true	true	None	None	False	False	True
+boxbev_2_4_0	false	false	"Some(""the exact kernel could not offset the shell walls inward by 4 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 4 mm"")"	False	False	True
+boxbev_2_4_1	true	true	None	None	False	False	True
+boxbev_2_4_2	true	true	None	None	False	False	True
+boxbev_2_4_3	true	true	None	None	False	False	True
+boxround_2_1_0	true	true	None	None	False	False	True
+boxround_2_1_1	true	true	None	None	False	False	True
+boxround_2_1_2	true	true	None	None	False	False	True
+boxround_2_1_3	true	true	None	None	False	False	True
+boxround_2_2_0	true	true	None	None	False	False	True
+boxround_2_2_1	true	true	None	None	False	False	True
+boxround_2_2_2	true	true	None	None	False	False	True
+boxround_2_2_3	true	true	None	None	False	False	True
+boxround_2_4_0	true	true	None	None	False	False	True
+boxround_2_4_1	true	true	None	None	False	False	True
+boxround_2_4_2	true	true	None	None	False	False	True
+boxround_2_4_3	true	true	None	None	False	False	True
+caps_128_-36000000_0	true	true	None	None	False	False	True
+caps_128_-36000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_128_0_0	true	true	None	None	False	False	True
+caps_128_0_1	true	true	None	None	False	False	True
+caps_128_100000000_0	true	true	None	None	False	False	True
+caps_128_100000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_128_10000000_0	true	true	None	None	False	False	True
+caps_128_10000000_1	true	true	None	None	False	False	True
+caps_128_1000000_0	true	true	None	None	False	False	True
+caps_128_1000000_1	true	true	None	None	False	False	True
+caps_128_110000000_0	refused	refused	sketch rejected	sketch rejected	False	False	True
+caps_128_110000000_1	refused	refused	sketch rejected	sketch rejected	False	False	True
+caps_128_35000000_0	true	true	None	None	False	False	True
+caps_128_35000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_128_35200000_0	true	true	None	None	False	False	True
+caps_128_35200000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_128_36000000_0	true	true	None	None	False	False	True
+caps_128_36000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_128_50000000_0	true	true	None	None	False	False	True
+caps_128_50000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_-36000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_-36000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_0_0	true	true	None	None	False	False	True
+caps_20_0_1	true	true	None	None	False	False	True
+caps_20_100000000_0	false	false	"Some(""The exact kernel reports that the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends."")"	"Some(""The exact kernel reports that the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends."")"	False	False	True
+caps_20_100000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_10000000_0	true	true	None	None	False	False	True
+caps_20_10000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_1000000_0	true	true	None	None	False	False	True
+caps_20_1000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_110000000_0	refused	refused	sketch rejected	sketch rejected	False	False	True
+caps_20_110000000_1	refused	refused	sketch rejected	sketch rejected	False	False	True
+caps_20_35000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_35000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_35200000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_35200000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_36000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_36000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_50000000_0	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+caps_20_50000000_1	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+concave_2_1_0	true	true	None	None	False	False	True
+concave_2_1_1	true	true	None	None	False	False	True
+concave_2_1_2	true	true	None	None	False	False	True
+concave_2_1_3	true	true	None	None	False	False	True
+concave_2_2_0	true	true	None	None	False	False	True
+concave_2_2_1	true	true	None	None	False	False	True
+concave_2_2_2	true	true	None	None	False	False	True
+concave_2_2_3	true	true	None	None	False	False	True
+concave_2_4_0	true	true	None	None	False	False	True
+concave_2_4_1	true	true	None	None	False	False	True
+concave_2_4_2	true	true	None	None	False	False	True
+concave_2_4_3	true	true	None	None	False	False	True
+cylbev_0.4_0.5_0	false	false	"Some(""the exact shell could not be verified. Try a thinner wall"")"	"Some(""the exact shell could not be verified. Try a thinner wall"")"	False	False	True
+cylbev_0.4_0.5_1	false	false	"Some(""the shell wall measures 0.493 mm at [-28.2 29.4 -8.7], thinner than 0.5 mm"")"	"Some(""the shell wall measures 0.493 mm at [-28.2 29.4 -8.7], thinner than 0.5 mm"")"	False	False	True
+cylbev_0.4_0.5_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_0.4_0.5_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_0.8_1_0	false	false	"Some(""the shell wall measures 0.917 mm at [26.2 29.0 12.1], thinner than 1 mm"")"	"Some(""the shell wall measures 0.993 mm at [-27.7 28.8 -8.5], thinner than 1 mm"")"	False	True	False
+cylbev_0.8_1_1	true	true	None	None	False	False	True
+cylbev_0.8_1_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_0.8_1_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_1.2_2_0	false	false	"Some(""the shell wall measures 1.989 mm at [25.3 28.0 11.9], thinner than 2 mm"")"	"Some(""the shell wall measures 1.989 mm at [25.3 28.0 11.9], thinner than 2 mm"")"	False	False	True
+cylbev_1.2_2_1	true	true	None	None	False	False	True
+cylbev_1.2_2_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_1.2_2_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_1.5_2_0	false	false	"Some(""the shell wall measures 1.874 mm at [25.3 28.0 11.6], thinner than 2 mm"")"	"Some(""the shell wall measures 1.874 mm at [25.3 28.0 11.6], thinner than 2 mm"")"	False	False	True
+cylbev_1.5_2_1	true	true	None	None	False	False	True
+cylbev_1.5_2_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_1.5_2_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_2_1_0	true	true	None	None	False	False	True
+cylbev_2_1_1	true	true	None	None	False	False	True
+cylbev_2_1_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_2_1_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_2_2_0	false	false	"Some(""a wall of 2 mm is thicker than the part allows at [28.0 28.0 0.0]: its inside faces would cross there"")"	"Some(""a wall of 2 mm is thicker than the part allows at [28.0 28.0 0.0]: its inside faces would cross there"")"	False	False	True
+cylbev_2_2_1	true	true	None	None	False	False	True
+cylbev_2_2_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_2_2_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_2_4_0	false	false	"Some(""the exact kernel could not offset the shell walls inward by 4 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 4 mm"")"	False	False	True
+cylbev_2_4_1	true	true	None	None	False	False	True
+cylbev_2_4_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylbev_2_4_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylround_2_1_0	true	true	None	None	False	False	True
+cylround_2_1_1	true	true	None	None	False	False	True
+cylround_2_1_2	true	true	None	None	False	False	True
+cylround_2_1_3	true	true	None	None	False	False	True
+cylround_2_2_0	true	true	None	None	False	False	True
+cylround_2_2_1	true	true	None	None	False	False	True
+cylround_2_2_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylround_2_2_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylround_2_4_0	true	true	None	None	False	False	True
+cylround_2_4_1	true	true	None	None	False	False	True
+cylround_2_4_2	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+cylround_2_4_3	refused	refused	This curved multi-opening shell needs the exact kernel.	This curved multi-opening shell needs the exact kernel.	False	False	True
+farfil_0_true	true	true	None	None	False	False	True
+farfil_10000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+farfil_1000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+farfil_36000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+fil_-100000000_0	true	true	None	None	False	False	True
+fil_0_0	true	true	None	None	False	False	True
+fil_100000000_0	true	true	None	None	False	False	True
+fil_10000000_0	true	true	None	None	False	False	True
+fil_1000000_0	true	true	None	None	False	False	True
+fil_100000_0	true	true	None	None	False	False	True
+fil_35000000_0	true	true	None	None	False	False	True
+fil_35200000_0	true	true	None	None	False	False	True
+fil_36000000_0	true	true	None	None	False	False	True
+fil_50000000_0	true	true	None	None	False	False	True
+neck_app	true	true	None	None	False	False	True
+neck_both	true	true	None	None	False	False	True
+neck_direct5	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_mirror_low	true	true	None	None	False	False	True
+neck_mirror_thin	true	true	None	None	False	False	True
+neck_mirror_three	true	true	None	None	False	False	True
+neck_mirror_w1	true	true	None	None	False	False	True
+neck_mirror_w3.9	true	true	None	None	False	False	True
+neck_mirror_w4	true	true	None	None	False	False	True
+neck_mirror_w4.1	true	true	None	None	False	False	True
+neck_mirror_w6	true	true	None	None	False	False	True
+neck_one	true	true	None	None	False	False	True
+neck_one_low	true	true	None	None	False	False	True
+neck_one_thin	true	true	None	None	False	False	True
+neck_one_three	true	true	None	None	False	False	True
+neck_one_w1	true	true	None	None	False	False	True
+neck_one_w3.9	true	true	None	None	False	False	True
+neck_one_w4	true	true	None	None	False	False	True
+neck_one_w4.1	true	true	None	None	False	False	True
+neck_one_w6	true	true	None	None	False	False	True
+neck_otherMirror	true	true	None	None	False	False	True
+neck_pair	true	true	None	None	False	False	True
+neck_plain12	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain5	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain_low	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain_thin	false	false	"Some(""the exact kernel could not offset the shell walls inward by 1 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 1 mm"")"	False	False	True
+neck_plain_three	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain_w1	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain_w3.9	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain_w4	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+neck_plain_w4.1	true	true	None	None	False	False	True
+neck_plain_w6	true	true	None	None	False	False	True
+neck_right	true	true	None	None	False	False	True
+part_app/src/export/seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/fixtures/recheck-border.solid_13	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/enclosure-utn.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/C-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/C-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/C-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/C-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/CM-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/CM-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/CM-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/CM-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/D6-allsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/D6-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/F70n-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/F70n-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/F70p-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/F70p-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/L-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/L-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/L-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/L-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LL-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LL-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LL-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LL-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LM-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LM-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LM-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/LM-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/M-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/M-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/M-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/M-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/ML-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/ML-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/ML-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/ML-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/MM-m1sup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/MM-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/MM-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/MM-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/RP-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/RP-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/RPxy-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/Y-on.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/Y-seedsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/allsup.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/seed_off/review_ab/none.solid_4	true	true	None	None	False	False	True
+part_crates/model/tests/step_round/tour.solid_13	true	true	None	None	False	False	True
+part_demos/fixtures/history-plate.solid_13	true	true	None	None	False	False	True
+part_docs/notes/2026-12-02/by-hand-4/enclosure.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-02/by-hand-5/encl-f9.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-02/by-hand-5/enclosure.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-03/by-hand-7/tray-v1.solid_3	true	true	None	None	False	False	True
+part_docs/notes/2026-12-03/by-hand-7/tray.solid_3	true	true	None	None	False	False	True
+part_docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid_3	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/by-hand-11/parts/enc.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid_4	true	true	None	None	False	False	True
+part_docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid_4	true	true	None	None	False	False	True
+part_tools/gate/parts/enclosure.solid_4	true	true	None	None	False	False	True
+placed_100000000_false	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_100000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_10000000_false	true	true	None	None	False	False	True
+placed_10000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_1000000_false	true	true	None	None	False	False	True
+placed_1000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_36000000_false	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_36000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_50000000_false	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+placed_50000000_true	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+plate_-8	true	true	None	None	False	False	True
+plate_0	true	true	None	None	False	False	True
+post_-100000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+post_0_-100000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+post_0_0	true	true	None	None	False	False	True
+post_0_100000	true	true	None	None	False	False	True
+post_0_1000000	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+post_0_10000000	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+post_0_100000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+post_0_35000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+post_0_50000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+post_100000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+post_10000000_0	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False	True	False
+post_1000000_0	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+post_100000_0	true	true	None	None	False	False	True
+post_35000000_0	false	false	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+post_50000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	False	False	True
+profile_0_100	true	true	None	None	False	False	True
+profile_0_20	true	true	None	None	False	False	True
+profile_100000000_100	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_100000000_20	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_10000000_100	true	true	None	None	False	False	True
+profile_10000000_20	true	true	None	None	False	False	True
+profile_1000000_100	true	true	None	None	False	False	True
+profile_1000000_20	true	true	None	None	False	False	True
+profile_35000000_100	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_35000000_20	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_35200000_100	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_35200000_20	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_36000000_100	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_36000000_20	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_50000000_100	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+profile_50000000_20	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+saved	true	true	None	None	False	False	True
+soft_100_0_0.05	true	true	None	None	False	False	True
+soft_100_0_0.06	true	true	None	None	False	False	True
+soft_100_0_0.1	true	true	None	None	False	False	True
+soft_100_0_0.2	true	true	None	None	False	False	True
+soft_100_0_0.5	true	true	None	None	False	False	True
+soft_100_0_1	true	true	None	None	False	False	True
+soft_100_0_2	true	true	None	None	False	False	True
+soft_100_0_5	true	true	None	None	False	False	True
+soft_1_0_0.05	true	true	None	None	False	False	True
+soft_1_0_0.06	true	true	None	None	False	False	True
+soft_1_0_0.1	true	true	None	None	False	False	True
+soft_1_0_0.2	true	true	None	None	False	False	True
+soft_1_0_0.5	true	true	None	None	False	False	True
+soft_1_0_1	true	true	None	None	False	False	True
+soft_1_0_2	true	true	None	None	False	False	True
+soft_1_0_5	true	true	None	None	False	False	True
+soft_1_10000000_0.05	true	true	None	None	False	False	True
+soft_1_10000000_1	true	true	None	None	False	False	True
+soft_1_1000000_0.05	true	true	None	None	False	False	True
+soft_1_1000000_1	true	true	None	None	False	False	True
+turn_0_-100000000	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+turn_0_0	true	true	None	None	False	False	True
+turn_0_100000	true	true	None	None	False	False	True
+turn_0_1000000	true	true	None	None	False	False	True
+turn_0_10000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+turn_0_100000000	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+turn_0_35000000	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+turn_0_50000000	false	false	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	False	False	True
+wide_0_4	true	true	None	None	False	False	True
+wide_0_8	true	true	None	None	False	False	True
+wide_1000000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_1000000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_100000000_4	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+wide_100000000_8	true	true	None	None	False	False	True
+wide_10000000_4	true	true	None	None	False	False	True
+wide_10000000_8	true	true	None	None	False	False	True
+wide_1100000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_1100000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_110000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_110000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_1200000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_1200000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_1500000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_1500000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_150000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_150000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_160000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_160000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_2000000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_2000000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_200000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_200000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_20000000_4	true	true	None	None	False	False	True
+wide_20000000_8	true	true	None	None	False	False	True
+wide_300000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_300000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_35000000_4	true	true	None	None	False	False	True
+wide_35000000_8	true	true	None	None	False	False	True
+wide_35100000_4	true	true	None	None	False	False	True
+wide_35100000_8	true	true	None	None	False	False	True
+wide_35200000_4	true	true	None	None	False	False	True
+wide_35200000_8	true	true	None	None	False	False	True
+wide_35300000_4	true	true	None	None	False	False	True
+wide_35300000_8	true	true	None	None	False	False	True
+wide_36000000_4	true	true	None	None	False	False	True
+wide_36000000_8	true	true	None	None	False	False	True
+wide_500000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_500000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_50000000_4	true	true	None	None	False	False	True
+wide_50000000_8	true	true	None	None	False	False	True
+wide_60000000_4	true	true	None	None	False	False	True
+wide_60000000_8	true	true	None	None	False	False	True
+wide_800000000_4	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_800000000_8	refused	refused	sketch rejected	sketch rejected	False	False	True
+wide_90000000_4	false	false	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	False	False	True
+wide_90000000_8	true	true	None	None	False	False	True

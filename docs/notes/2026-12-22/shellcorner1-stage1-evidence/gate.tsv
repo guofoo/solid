@@ -1,0 +1,40 @@
+file	id	curved/reflex final	exact	current V	forced V
+crates/model/tests/fixtures/bracket-slots.solid	11	true 0	true	94200.398494760	94200.398495
+crates/model/tests/fixtures/by-hand-5/cap.solid	16	true 8	true	85877.942329914	85877.942330
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	15	true 8	true	50774.977578170	50774.977578
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	15	true 8	true	61755.921458135	61755.921458
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	15	true 8	true	61755.921458135	61755.921458
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	13	true 5	true	21954.234545849	21954.234546
+crates/model/tests/fixtures/coincident-label.solid	2	true 0	true	23803.650459151	23803.650459
+crates/model/tests/fixtures/cover-6x4.solid	14	true 8	true	90936.681205865	90936.681206
+crates/model/tests/fixtures/cover-v1.solid	14	true 8	true	50774.977578170	50774.977578
+crates/model/tests/fixtures/knob2.solid	13	true 5	true	22036.265481786	22036.265482
+crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	2	true 0	true	23649.213429492	23649.213429
+crates/model/tests/fixtures/mirror-touch.solid	2	true 0	true	23803.650459149	23803.650459
+crates/model/tests/fixtures/nested-save-window.solid	6	true 2	true	47987.433629386	47987.433629
+crates/model/tests/fixtures/pattern-checkpoint.solid	3	true 3	true	23981.150444079	23981.150444
+crates/model/tests/fixtures/recheck-border.solid	17	true 2	true	163441.273437859	163441.273438
+crates/model/tests/fixtures/review-missing-line.solid	3	?	?	fail Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.	failed: Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.
+samples/bracket.solid	13	true 0	true	116586.567629226	116586.567629
+samples/flange.solid	10	true 8	true	77851.393467763	77851.393468
+samples/handle-and-funnel.solid	8	true 0	true	5247.894567709	5247.894568
+samples/handle-and-funnel.solid	6	?	false	9718.568200724	approximate (a loft between a round and a straight-sided section uses triangles)
+samples/handle-and-funnel.solid	3	?	false	2866.373332470	approximate (this sweep needs a straight path for an exact build)
+samples/plate.solid	5	true 1	true	39001.150323671	39001.150324
+tools/gate/parts/bracket-session8.solid	13	true 16	true	96115.920554558	96115.920555
+tools/gate/parts/bracket.solid	7	true 16	true	99074.203824304	99074.203824
+tools/gate/parts/cover-6x4.solid	14	true 8	true	90936.681205865	90936.681206
+tools/gate/parts/cover-v1.solid	14	true 8	true	50774.977578170	50774.977578
+tools/gate/parts/cover.solid	14	true 8	true	90936.681205865	90936.681206
+tools/gate/parts/enclosure.solid	17	true 44	true	77973.774294073	77973.774294
+tools/gate/parts/f1.solid	8	true 8	true	61265.376788371	61265.376788
+tools/gate/parts/f9.solid	5	false 0	true	60000.000000000	60000.000000
+tools/gate/parts/flange.solid	15	true 8	true	255840.376074184	255840.376074
+tools/gate/parts/knob-revolve-approx.solid	2	true 1	true	25564.710214141	25564.710214
+tools/gate/parts/knob.solid	2	true 1	true	25564.710214141	25564.710214
+tools/gate/parts/knob2.solid	13	true 5	true	22036.265481786	22036.265482
+tools/gate/parts/pb2.solid	15	true 16	true	248503.238908013	248503.238908
+tools/gate/parts/pillow-160-approx.solid	15	true 16	true	215555.397846334	215555.397846
+tools/gate/parts/pillow-h60-approx.solid	15	true 16	true	222167.666255011	222167.666255
+tools/gate/parts/pillow-v1.solid	15	true 16	true	191555.397845805	191555.397846
+tools/gate/parts/pillow.solid	15	true 16	true	215555.397846334	215555.397846

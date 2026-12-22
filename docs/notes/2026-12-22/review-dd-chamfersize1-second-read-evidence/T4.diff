@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..cc222fdf 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1475,7 +1475,7 @@ fn cuts_whole_run(result: &TriMesh, runs: &[Vec<P3>], size: f64) -> bool {
+ pub(crate) fn as_before_allowance(removed: f64, angles: (f64, f64)) -> f64 {
+     let ratio = |a: f64| (0.5 * a).tan().powi(2);
+     let (least, most) = (ratio(angles.0), ratio(angles.1));
+-    removed.abs() * (1.5 * most - 1.).max(1. - 0.5 * least).max(1.)
++    removed.abs()
+ }
+ 
+ /// A Chamfer's triangles cut on the kernel's ([`BuildPicks::kernel_normals`]) moved as a

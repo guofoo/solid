@@ -1,0 +1,4 @@
+bash "$D/morenet" after
+(cd "$M";bash "$D/morenet" before)
+bash "$D/morenet" out
+(ulimit -t 60; python3 $D/moreinterior.py >$D/moreinterior.out && python3 $D/moreexact.py)

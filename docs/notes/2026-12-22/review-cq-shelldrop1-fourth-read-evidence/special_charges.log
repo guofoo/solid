@@ -1,0 +1,179 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.91s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 1 test
+test special ... BEGIN limit_134217663_0
+CHARGES Ok(None)
+ROW	limit_134217663_0	false	284672	74752	[134217663.0, 0.0, 24.949640287769785]	0.00892402584618752	0.0014340425265241211	0.1	0.01	Some(284672.0)	Some(74752.0)	Some("the exact surface failed its triangle check")
+BEGIN limit_134217664_0
+CHARGES Ok(None)
+ROW	limit_134217664_0	true	284671.9999999998	74752	[134217664.0, -2.2811176774091778e-14, 24.94964028776977]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999998)	Some(74752.0)	None
+BEGIN limit_134217727_0
+CHARGES Ok(None)
+ROW	limit_134217727_0	false	284672	74752	[134217727.0, 0.0, 24.949640287769785]	0.008924030095346766	0.0014340432041855655	0.1	0.01	Some(284672.0)	Some(74752.0)	Some("the exact surface failed its triangle check")
+BEGIN limit_134217728_0
+CHARGES Ok(None)
+ROW	limit_134217728_0	false	284672	74752	[134217728.0, 0.0, 24.949640287769785]	0.00892403016173988	0.0014340432147740257	0.1	0.01	Some(284672.0)	Some(74752.0)	Some("the exact surface failed its triangle check")
+BEGIN limit_134217729_0
+CHARGES Ok(None)
+ROW	limit_134217729_0	false	284672	74752	[134217729.0, 0.0, 24.949640287769785]	0.008924030228132993	0.0014340432253624857	0.1	0.01	Some(284672.0)	Some(74752.0)	Some("the exact surface failed its triangle check")
+BEGIN limit_134217792_0
+CHARGES Ok(None)
+ROW	limit_134217792_0	false	284672	74752	[134217792.0, 0.0, 24.949640287769785]	0.008924034410899126	0.00143404389243547	0.1	0.01	Some(284672.0)	Some(74752.0)	Some("the exact surface failed its triangle check")
+BEGIN limit_1125800000_0
+CHARGES Ok(None)
+ROW	limit_1125800000_0	false	284672	74752	[1125800000.0, 0.0, 24.949640287769785]	0.07475826422292514	0.011933372507744015	1	0.1	Some(284672.0)	Some(74752.0)	Some("the exact surface failed its triangle check")
+BEGIN limit_1125899000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")) [Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"))]
+ROW	limit_1125899000_0	false	284672	74752	[1125899000.0, 0.0, 24.949640287769785]	0.07476483714113485	0.011934420765290922	1	0.1	Some(284672.0)	Some(74752.0)	Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+BEGIN limit_1125900000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")) [Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"))]
+ROW	limit_1125900000_0	false	284672	74752	[1125900000.0, 0.0, 24.949640287769785]	0.07476490353424808	0.01193443135375099	1	0.1	Some(284672.0)	Some(74752.0)	Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+BEGIN limit_1126000000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")) [Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"))]
+ROW	limit_1126000000_0	false	284672	74752	[1126000000.0, 0.0, 24.949640287769785]	0.07477965146311417	0.011943598817301117	1	0.1	Some(284672.0)	Some(74752.0)	Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+BEGIN cone_100000
+ROW	cone_100000	false	3626.8019118768575	3754.052150972921	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN arc_100000
+CHARGES Ok(None)
+ROW	arc_100000	true	3392.056427433804	3632.056374258785	None
+BEGIN bow_100000
+CHARGES Ok(None)
+ROW	bow_100000	true	3392.5643445596215	3632.563825929505	None
+BEGIN upright_100000
+CHARGES Ok(None)
+ROW	upright_100000	true	3392.0564274188478	3632.056374262362	None
+BEGIN post_100000_0
+CHARGES Ok(None)
+ROW	post_100000_0	true	3314.9829176979083	3462.309257647369	[99999.99999999999, -9.548641963993875e-12, 11.481006238855754]	0.0000013643320154535897	0.0000034623092576473694	0.001	0.001	Some(3314.9829176979083)	Some(3462.309257647369)	None
+BEGIN fil_100000_0
+CHARGES Ok(None)
+ROW	fil_100000_0	true	309278.5828073996	80336.70763166723	[99993.89703149603, 0.8185716890103204, 31.602063160560668]	0.00003412089829112447	0.00008033670763166724	0.001	0.001	Some(309278.5828073996)	Some(80336.70763166723)	None
+BEGIN turn_0_100000
+CHARGES Ok(None)
+ROW	turn_0_100000	true	3116.4599123635617	3242.123618508621	[5.733307220417364e-14, 100010.5806451613, -1.3843786084804921e-12]	0.0000012029100826401793	0.000003242123618508621	0.001	0.001	Some(3116.4599123635617)	Some(3242.123618508621)	None
+BEGIN cone_1000000
+ROW	cone_1000000	false	3626.801911332632	3754.0521595101613	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN arc_1000000
+CHARGES Ok(None)
+ROW	arc_1000000	true	3392.056427463611	3632.056374265732	None
+BEGIN bow_1000000
+CHARGES Ok(None)
+ROW	bow_1000000	true	3392.5643441345396	3632.5638262162724	None
+BEGIN upright_1000000
+CHARGES Ok(None)
+ROW	upright_1000000	true	3392.056427442527	3632.056374259065	None
+BEGIN post_1000000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	post_1000000_0	false	3314.702558477599	3459.4493036225836	[1000000.0000000882, 8.059780517824121e-8, 11.481176395567411]	247.62789093899673	394.2015361918135	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN fil_1000000_0
+CHARGES Ok(None)
+ROW	fil_1000000_0	true	309278.58280860126	80336.70763157154	[999993.8970314962, 0.8185716888015474, 31.60206316062949]	0.00003412089829100449	0.00008033670763157154	0.001	0.001	Some(309278.58280860126)	Some(80336.70763157154)	None
+BEGIN turn_0_1000000
+CHARGES Ok(None)
+ROW	turn_0_1000000	true	3116.4599123708413	3242.1236185092116	[2.5884572341840766e-13, 1000010.5806451612, -2.5012165766850032e-11]	0.0000012029100826403985	0.000003242123618509212	0.001	0.001	Some(3116.4599123708413)	Some(3242.1236185092116)	None
+BEGIN cone_10000000
+ROW	cone_10000000	false	3626.8019259438356	3754.0521318764986	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN arc_10000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(None)]
+ROW	arc_10000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+BEGIN bow_10000000
+CHARGES Ok(None)
+ROW	bow_10000000	true	3392.564310750019	3632.5638350212175	None
+BEGIN upright_10000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	upright_10000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_10000000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"))]
+ROW	post_10000000_0	false	3942.5426446114593	3959.438547481639	[10000000.000000635, -9.454956651571528e-7, 9.81222877976897]	249.06952914807255	665.0378613128286	1000	10000	Some(4000.0)	None	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+BEGIN fil_10000000_0
+CHARGES Ok(None)
+ROW	fil_10000000_0	true	309278.5827629971	80336.70762965747	[9999993.897031495, 0.8185716977379544, 31.602063155907192]	0.00003412089829240239	0.00008033670762965748	0.001	0.001	Some(309278.5827629971)	Some(80336.70762965747)	None
+BEGIN turn_0_10000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	turn_0_10000000	false	3114.6099969843385	3240.2338325966025	[-3.815002560599071e-12, 10000010.582279585, 6.884473753913775e-13]	4.3829208146253915	1.752801065245273	10	10	Some(3110.0)	Some(3240.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN cone_20000000
+REJECT	cone_20000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN arc_20000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	arc_20000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN bow_20000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	bow_20000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN upright_20000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	upright_20000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_20000000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	post_20000000_0	false	3314.5738311945406	3459.6281662181823	[19999999.99995344, -2.2371892898288364e-5, 11.48151901684982]	248.3968273933074	786.1325370738232	1000	10000	Some(3000.0)	None	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN fil_20000000_0
+CHARGES Ok(None)
+ROW	fil_20000000_0	true	309278.58280728123	80336.70763134919	[19999993.897031497, 0.8185716890361949, 31.602063160553328]	0.00003412089829113009	0.00008033670763134919	0.001	0.001	Some(309278.58280728123)	Some(80336.70763134919)	None
+BEGIN turn_0_20000000
+CHARGES Ok(None)
+ROW	turn_0_20000000	true	3116.459912386713	3242.12361850394	[1.4490982516315265e-12, 20000010.580645163, -3.3984183817960043e-10]	0.0000012029100826384425	0.0000032421236185039403	0.001	0.001	Some(3116.459912386713)	Some(3242.12361850394)	None
+BEGIN cone_36000000
+REJECT	cone_36000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN arc_36000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	arc_36000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN bow_36000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	bow_36000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN upright_36000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	upright_36000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_36000000_0
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	post_36000000_0	false	3313.479679511355	3460.600979367643	[36000000.00000581, 3.3296293377406794e-5, 11.484632417812575]	249.69678857354623	863.0044589235617	1000	10000	Some(3000.0)	None	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN fil_36000000_0
+CHARGES Ok(None)
+ROW	fil_36000000_0	true	309278.5830320885	80336.70761580388	[35999993.89703151, 0.8185716489370964, 31.602063171826906]	0.00003412089826983083	0.0000803367076158039	0.001	0.001	Some(309278.5830320885)	Some(80336.70761580388)	None
+BEGIN turn_0_36000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	turn_0_36000000	false	3114.609996977732	3240.233832584255	[2.3076511891328933e-12, 36000010.582279585, 1.952263093281377e-12]	4.3829208145828185	1.7528010652452302	10	10	Some(3110.0)	Some(3240.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN cone_50000000
+REJECT	cone_50000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN arc_50000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	arc_50000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN bow_50000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	bow_50000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN upright_50000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	upright_50000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_50000000_0
+REJECT	post_50000000_0	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN fil_50000000_0
+CHARGES Ok(None)
+ROW	fil_50000000_0	true	309278.58269952127	80336.70761779297	[49999993.89703149, 0.8185717108236584, 31.602063146456704]	0.00003412089829005198	0.00008033670761779297	0.001	0.001	Some(309278.58269952127)	Some(80336.70761779297)	None
+BEGIN turn_0_50000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	turn_0_50000000	false	3114.6099969716665	3240.233832581657	[1.2310133536789498e-11, 50000010.582279585, 1.8153321576699357e-11]	4.382920814573859	1.7528010652452302	10	10	Some(3110.0)	Some(3240.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN cone_90000000
+REJECT	cone_90000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN arc_90000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	arc_90000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN bow_90000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(None)]
+ROW	bow_90000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN upright_90000000
+CHARGES Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")) [Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")), Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))]
+ROW	upright_90000000	false	3392	3632	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_90000000_0
+REJECT	post_90000000_0	The shell did not leave the requested walls and cavity. Try another thickness.
+BEGIN fil_90000000_0
+CHARGES Ok(None)
+ROW	fil_90000000_0	true	309278.58280750545	80336.70763035942	[89999993.8970315, 0.8185716889991508, 31.602063160565255]	0.00003412089829111927	0.00008033670763035943	0.001	0.001	Some(309278.58280750545)	Some(80336.70763035942)	None
+BEGIN turn_0_90000000
+CHARGES Ok(None)
+ROW	turn_0_90000000	false	3114.6099969946313	3240.233832599852	[4.662822004971324e-11, 90000010.5822796, 1.0214839861953742e-10]	4.3829208146365835	1.7528010652452533	10	10	Some(3110.0)	Some(3240.0)	Some("the exact surface failed its triangle check")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.44s
+

@@ -1,0 +1,56 @@
+replay_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+repeat_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+repeat_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+precision /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+routes_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+routes_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+syn_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+syn_after2 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+syn_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+syn_words /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+angles /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+sweep_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+sweep_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+gap_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+gap_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+gap_words /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+generators /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+special_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+special_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+nets /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+regap /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- cq5 --nocapture --test-threads=1
+prior_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+default_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+extra_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+chord0.2_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+chord0.01_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+refine_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+special_charges /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+spot_in /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+spot_out /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+spot_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+bracket_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+bracket_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+out5 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-engine --test shell_far
+in5 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-engine --test shell_far
+out6 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-engine --test shell_far
+in6 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-engine --test shell_far
+out7 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening
+in7 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening
+out8 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- the_cone_bound_refuses_an_angle_budget_above_angle
+in8 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- the_cone_bound_refuses_an_angle_budget_above_angle
+out9 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- law_v_cone_base_turn_is_in_the_angle_bound
+in9 /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- law_v_cone_base_turn_is_in_the_angle_bound
+facade /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p makepad-csg-brep-model --lib -- ops::shell_check
+prior_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+default_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+extra_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+chord0.2_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+chord0.01_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+q0_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+q0_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+more_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+more_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+more_out /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+reopen_after /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
+reopen_before /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1

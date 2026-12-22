@@ -1,0 +1,25 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.82s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+test ops::shell_check::tests::a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening ... FAILED
+
+failures:
+
+---- ops::shell_check::tests::a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening stdout ----
+
+thread '<unnamed>' (332324361) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:4257:21:
+raised_corners: the inward offset does not reach the selected shell opening
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening' (332324360) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2251:14:
+called `Result::unwrap()` on an `Err` value: Internal("raised_corners: the inward offset does not reach the selected shell opening")
+
+
+failures:
+    ops::shell_check::tests::a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

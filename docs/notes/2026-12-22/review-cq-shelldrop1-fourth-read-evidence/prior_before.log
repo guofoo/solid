@@ -1,0 +1,936 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+warning: unused variable: `miss`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/prior.rs:65:46
+   |
+65 |  let s=d.tagged_solid_of(shell).unwrap();let miss=d.sketch_miss(shell);measure(&key,s);
+   |                                              ^^^^ help: if this is intentional, prefix it with an underscore: `_miss`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `seed`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/prior.rs:286:6
+    |
+286 |  let seed=id;
+    |      ^^^^ help: if this is intentional, prefix it with an underscore: `_seed`
+
+warning: `solid-model` (test "review_cq5_probe") generated 2 warnings (run `cargo fix --test "review_cq5_probe" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.08s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 11 tests
+test caps ... BEGIN caps_20_0_0
+BUILT	caps_20_0_0	true	1604.334065927860	3271.809724509546	[-1.2887166848779466, 0.09567467430762257, 5.943384358105514]	1604.334	0.001	3271.810	0.001	-1.289	0.001	0.096	0.001	5.943	0.001	None	[24.000000000000018, 20.0, 12.0]
+BEGIN caps_20_0_1
+BUILT	caps_20_0_1	true	1604.334065928328	3271.809724509590	[0.09567467430496791, -1.288716684877586, 5.9433843581069]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	5.943	0.001	None	[20.0, 24.000000000000036, 12.000000000000147]
+BEGIN caps_20_1000000_0
+BUILT	caps_20_1000000_0	true	1604.334065882608	3271.809724505291	[999998.7112833151, 0.09567467481135492, 5.943384357905389]	1604.334	0.001	3271.810	0.001	999998.711	0.001	0.096	0.001	5.943	0.001	None	[24.000000000116415, 20.000000004209824, 12.000000005587934]
+BEGIN caps_20_1000000_1
+BUILT	caps_20_1000000_1	false	1604.664811599308	3269.633556989641	[1000000.0968512463, -1.2891798994150314, 5.944005978361474]	2000.000	1000	3000.000	1000	1000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_10000000_0
+BUILT	caps_20_10000000_0	true	1604.334066254625	3271.809724444339	[9999998.711283317, 0.09567467433314139, 5.943384358103882]	1604.334	0.001	3271.810	0.001	9999998.711	0.001	0.096	0.001	5.943	0.001	None	[24.0, 20.0, 12.0]
+BEGIN caps_20_10000000_1
+BUILT	caps_20_10000000_1	false	1784.557790100024	3573.138287927174	[10000000.088229023, 1.860170062298294e-6, 5.94931224322692]	2000.000	1000	4000.000	1000	10000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_35000000_0
+BUILT	caps_20_35000000_0	false	1604.300022905774	3271.740743854458	[34999998.71127212, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	35000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_35000000_1
+BUILT	caps_20_35000000_1	false	1604.644669402141	3269.750915466401	[35000000.096898355, -1.289332181928225, 5.943958223927563]	2000.000	1000	3000.000	1000	35000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_36000000_0
+BUILT	caps_20_36000000_0	false	1604.300022905774	3271.740743854458	[35999998.71127212, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	36000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_36000000_1
+BUILT	caps_20_36000000_1	false	1604.642783767717	3269.755566092660	[36000000.09690897, -1.2893471391343505, 5.943953034366519]	2000.000	1000	3000.000	1000	36000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_50000000_0
+BUILT	caps_20_50000000_0	false	1604.300022863122	3271.740743793546	[49999998.71127212, 0.09589407765211688, 5.943250662817084]	1600.000	100	3000.000	1000	50000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_50000000_1
+BUILT	caps_20_50000000_1	false	1604.629638372363	3269.760887391595	[50000000.096987434, -1.289448444767165, 5.943912276703773]	2000.000	1000	3000.000	1000	50000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_35200000_0
+BUILT	caps_20_35200000_0	false	1604.300022905774	3271.740743854458	[35199998.71127212, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	35200000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_35200000_1
+BUILT	caps_20_35200000_1	false	1604.644669508260	3269.750915505122	[35200000.096898355, -1.2893321811113556, 5.943958223880121]	2000.000	1000	3000.000	1000	35200000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.000000000000004, 12.0]
+BEGIN caps_20_100000000_0
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+BUILT	caps_20_100000000_0	false	1604.300022905582	3271.740743853865	[99999998.71127212, 0.09589407772389409, 5.943250662961028]	1600.000	100	3000.000	1000	100000000.000	10	0.000	10	10.000	10	Some("The exact kernel reports that the 2 mm fillet cannot end at (99999988.000, -10.000, 12.000), where the selected edge ends.")	[24.0, 20.0, 12.0]
+BEGIN caps_20_100000000_1
+BUILT	caps_20_100000000_1	false	1604.588280722335	3270.056168756829	[100000000.09707099, -1.2897640927013065, 5.943785842932537]	2000.000	1000	3000.000	1000	100000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN caps_20_110000000_0
+ERR	caps_20_110000000_0	sketch rejected
+BEGIN caps_20_110000000_1
+ERR	caps_20_110000000_1	sketch rejected
+BEGIN caps_20_-36000000_0
+BUILT	caps_20_-36000000_0	false	1604.300022905774	3271.740743854458	[-36000001.28872788, 0.09589407772291961, 5.943250662961651]	1600.000	100	3000.000	1000	-36000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[24.0, 20.0, 12.0]
+BEGIN caps_20_-36000000_1
+BUILT	caps_20_-36000000_1	false	1604.642783439729	3269.755565947388	[-35999999.90309103, -1.2893471416590032, 5.943953034412884]	2000.000	1000	3000.000	1000	-36000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.000000000000004, 12.0]
+BEGIN caps_128_0_0
+BUILT	caps_128_0_0	true	309278.582807327970	80336.707631675337	[-6.102968503969586, 0.8185716890279499, 31.60206316055563]	309278.583	0.001	80336.708	0.001	-6.103	0.001	0.819	0.001	31.602	0.001	None	[96.00000000000011, 128.0, 64.00000000000038]
+BEGIN caps_128_0_1
+BUILT	caps_128_0_1	true	309278.582807328203	80336.707631676778	[0.8185716890281005, -6.10296850396971, 31.60206316055564]	309278.583	0.001	80336.708	0.001	0.819	0.001	-6.103	0.001	31.602	0.001	None	[128.0, 96.00000000000011, 64.00000000000038]
+BEGIN caps_128_1000000_0
+BUILT	caps_128_1000000_0	true	309278.582808601263	80336.707631571539	[999993.8970314962, 0.8185716888015474, 31.60206316062949]	309278.583	0.001	80336.708	0.001	999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000000034925, 128.0, 64.0]
+BEGIN caps_128_1000000_1
+BUILT	caps_128_1000000_1	true	309278.582807374536	80336.707631670535	[1000000.818571689, -6.102968503964333, 31.60206316056293]	309278.583	0.001	80336.708	0.001	1000000.819	0.001	-6.103	0.001	31.602	0.001	None	[128.00000000011642, 96.0000000000059, 64.00000000007374]
+BEGIN caps_128_10000000_0
+BUILT	caps_128_10000000_0	true	309278.582762997074	80336.707629657467	[9999993.897031495, 0.8185716977379544, 31.602063155907192]	309278.583	0.001	80336.708	0.001	9999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000001303852, 128.00000000910256, 64.0]
+BEGIN caps_128_10000000_1
+BUILT	caps_128_10000000_1	true	309278.582807795494	80336.707631264377	[10000000.818571689, -6.102968503973802, 31.6020631605383]	309278.583	0.001	80336.708	0.001	10000000.819	0.001	-6.103	0.001	31.602	0.001	None	[128.00000000186265, 96.00000000009334, 64.00000000011313]
+BEGIN caps_128_35000000_0
+BUILT	caps_128_35000000_0	true	309278.582807272265	80336.707631022960	[34999993.89703149, 0.8185716890384319, 31.602063160553538]	309278.583	0.001	80336.708	0.001	34999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.0, 128.0, 64.0]
+BEGIN caps_128_35000000_1
+BUILT	caps_128_35000000_1	false	309303.828670510149	80284.885509699117	[35000000.81955213, -6.104238425444171, 31.602797501419087]	300000.000	100000	100000.000	100000	35000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_36000000_0
+BUILT	caps_128_36000000_0	true	309278.583032088529	80336.707615803884	[35999993.89703151, 0.8185716489370964, 31.602063171826906]	309278.583	0.001	80336.708	0.001	35999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000004470348, 128.0, 64.0]
+BEGIN caps_128_36000000_1
+BUILT	caps_128_36000000_1	false	309303.828670302231	80284.885509704414	[36000000.81955213, -6.104238425470741, 31.60279750142351]	300000.000	100000	100000.000	100000	36000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_50000000_0
+BUILT	caps_128_50000000_0	true	309278.582699521270	80336.707617792970	[49999993.89703149, 0.8185717108236584, 31.602063146456704]	309278.583	0.001	80336.708	0.001	49999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000008940697, 128.0, 64.0]
+BEGIN caps_128_50000000_1
+BUILT	caps_128_50000000_1	false	309303.820711605775	80284.765310268063	[50000000.81955359, -6.104239452770343, 31.602797065455363]	300000.000	100000	100000.000	100000	50000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_35200000_0
+BUILT	caps_128_35200000_0	true	309278.582630444726	80336.707623579714	[35199993.897031486, 0.8185717237894751, 31.602063141984956]	309278.583	0.001	80336.708	0.001	35199993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000005215406, 128.0000000364103, 64.0]
+BEGIN caps_128_35200000_1
+BUILT	caps_128_35200000_1	false	309303.828670215909	80284.885509698666	[35200000.81955213, -6.104238425484605, 31.60279750141627]	300000.000	100000	100000.000	100000	35200000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_100000000_0
+BUILT	caps_128_100000000_0	true	309278.582522133656	80336.707608911049	[99999993.89703149, 0.8185717448052406, 31.6020631284367]	309278.583	0.001	80336.708	0.001	99999993.897	0.001	0.819	0.001	31.602	0.001	None	[96.00000011920929, 128.0, 64.0]
+BEGIN caps_128_100000000_1
+BUILT	caps_128_100000000_1	false	352374.073015337170	88384.206240392348	[100000000.73638758, 0.017776933406427737, 31.644057680911214]	400000.000	100000	100000.000	100000	100000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN caps_128_110000000_0
+ERR	caps_128_110000000_0	sketch rejected
+BEGIN caps_128_110000000_1
+ERR	caps_128_110000000_1	sketch rejected
+BEGIN caps_128_-36000000_0
+BUILT	caps_128_-36000000_0	true	309278.583138999878	80336.707617932101	[-36000006.10296849, 0.8185716261302584, 31.60206319051322]	309278.583	0.001	80336.708	0.001	-36000006.103	0.001	0.819	0.001	31.602	0.001	None	[96.00000011175871, 128.0, 64.00000031292439]
+BEGIN caps_128_-36000000_1
+BUILT	caps_128_-36000000_1	false	309303.828669756593	80284.885509680287	[-35999999.18044787, -6.104238425553048, 31.602797501402392]	300000.000	100000	100000.000	100000	-36000000.000	100	NA	100	NA	100	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+ok
+test farfil ... BEGIN farfil_0_true
+BUILT	farfil_0_true	true	1604.334065928328	3271.809724509590	[0.09567467430496791, -1.288716684877586, 5.9433843581069]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	5.943	0.001	None	[20.0, 24.000000000000036, 12.000000000000147]
+BEGIN farfil_1000000_true
+BUILT	farfil_1000000_true	false	1604.664811599308	3269.633556989641	[1000000.0968512463, -1.2891798994150314, 5.944005978361474]	2000.000	1000	3000.000	1000	1000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN farfil_10000000_true
+BUILT	farfil_10000000_true	false	1784.557779739447	3573.138597429656	[10000000.088228973, 1.8003143666393713e-6, 5.949312271929174]	2000.000	1000	4000.000	1000	10000000.000	10	0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN farfil_36000000_true
+BUILT	farfil_36000000_true	false	1604.642773287897	3269.757111977521	[36000000.09690903, -1.289347215111297, 5.943953066291626]	2000.000	1000	3000.000	1000	36000000.000	10	-0.000	10	10.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+ok
+test neck::neck ... BEGIN	app	2	2	10	2	mirror	12
+BUILT	neck_app	true	4296.001879089046	4632.855436775412	[24.183888298886107, 9.863981383148774, 4.098561336013755]	4296.002	0.001	4632.855	0.001	24.184	0.001	9.864	0.001	4.099	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	plain12	2	2	10	2	plain	12
+BUILT	neck_plain12	false	4104.000000000000	4424.000000000000	[25.0, 10.0, 4.0019493177387915]	4104.000	0.001	4424.000	0.001	25.000	0.001	10.000	0.001	4.002	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	plain5	2	2	10	2	plain	5
+BUILT	neck_plain5	false	4104.000000000000	4424.000000000000	[25.0, 10.0, 4.0019493177387915]	4104.000	0.001	4424.000	0.001	25.000	0.001	10.000	0.001	4.002	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	direct5	2	2	10	2	direct	5
+BUILT	neck_direct5	false	4104.000000000000	4424.000000000000	[25.0, 10.0, 4.0019493177387915]	4104.000	0.001	4424.000	0.001	25.000	0.001	10.000	0.001	4.002	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	one	2	2	10	2	one	12
+BUILT	neck_one	true	4296.001879089046	4632.855436775412	[24.183888298886107, 9.863981383148774, 4.098561336013755]	4296.002	0.001	4632.855	0.001	24.184	0.001	9.864	0.001	4.099	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	right	2	2	10	2	right	12
+BUILT	neck_right	true	4296.001879088997	4632.855436775233	[25.54407446740241, 9.863981383148811, 4.098561336013763]	4296.002	0.001	4632.855	0.001	25.544	0.001	9.864	0.001	4.099	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	both	2	2	10	2	both	12
+BUILT	neck_both	true	4490.780623617571	4840.200551912281	[24.739761844288584, 9.739761844288175, 4.18802813387903]	4490.781	0.001	4840.201	0.001	24.740	0.001	9.740	0.001	4.188	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	pair	2	2	10	2	pair	12
+BUILT	neck_pair	true	4490.780623617560	4840.200551912254	[24.999999999994706, 9.739761844288182, 4.1880281338790315]	4490.781	0.001	4840.201	0.001	25.000	0.001	9.740	0.001	4.188	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	otherMirror	2	2	10	2	rightM	12
+BUILT	neck_otherMirror	true	4296.001879088997	4632.855436775233	[25.54407446740241, 9.863981383148811, 4.098561336013763]	4296.002	0.001	4632.855	0.001	25.544	0.001	9.864	0.001	4.099	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	mirror_w1	2	1	10	2	mirror	12
+BUILT	neck_mirror_w1	true	4198.442214242501	4631.516651466155	[24.164924221268397, 9.860820703540234, 4.078195754109121]	4198.442	0.001	4631.517	0.001	24.165	0.001	9.861	0.001	4.078	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	mirror_w3.9	2	3.9	10	2	mirror	12
+BUILT	neck_mirror_w3.9	true	4464.034474473177	4655.135261792710	[24.21460790194789, 9.869101316973246, 4.127571791559279]	4464.034	0.001	4655.135	0.001	24.215	0.001	9.869	0.001	4.128	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	mirror_w4	2	4	10	2	mirror	12
+BUILT	neck_mirror_w4	true	4471.309709447480	4667.876080052029	[24.215885807653034, 9.869314301249474, 4.128381924481708]	4471.310	0.001	4667.876	0.001	24.216	0.001	9.869	0.001	4.128	0.001	None	[50.0, 20.0, 10.0]
+BEGIN	mirror_w4.1	2	4.1	10	2	mirror	12
+BUILT	neck_mirror_w4.1	true	4470.109709448423	4826.276080051589	[24.215675312368248, 9.869279218701106, 4.125642407448095]	4470.110	0.001	4826.276	0.001	24.216	0.001	9.869	0.001	4.126	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	mirror_w6	2	6	10	2	mirror	12
+BUILT	neck_mirror_w6	true	4447.309709447640	4795.876080051505	[24.211654318991922, 9.868609053141816, 4.073310690452087]	4447.310	0.001	4795.876	0.001	24.212	0.001	9.869	0.001	4.073	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	mirror_thin	2	2	10	1	mirror	12
+BUILT	neck_mirror_thin	true	2441.955742883615	4886.194671059274	[24.397914820455615, 9.899652470058808, 3.827450426316423]	2441.956	0.001	4886.195	0.001	24.398	0.001	9.900	0.001	3.827	0.001	None	[50.0, 20.0, 10.0]
+BEGIN	mirror_three	3	2	10	2	mirror	12
+BUILT	neck_mirror_three	true	6445.225013651016	6946.365758413940	[39.00271929124545, 9.909338117394428, 4.080969392494]	6445.225	0.001	6946.366	0.001	39.003	0.001	9.909	0.001	4.081	0.001	None	[80.0, 20.0, 10.000000000000002]
+BEGIN	mirror_low	2	2	6	2	mirror	12
+BUILT	neck_mirror_low	true	4296.001879089101	4632.855436775270	[24.183888298885723, 9.680347259969691, 4.09856133601375]	4296.002	0.001	4632.855	0.001	24.184	0.001	9.680	0.001	4.099	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	plain_w1	2	1	10	2	plain	12
+BUILT	neck_plain_w1	false	4004.000000000000	4424.000000000000	[25.0, 10.0, 3.977022977022977]	4004.000	0.001	4424.000	0.001	25.000	0.001	10.000	0.001	3.977	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	plain_w3.9	2	3.9	10	2	plain	12
+BUILT	neck_plain_w3.9	false	4293.999999999996	4424.000000000004	[25.0, 10.0, 4.046110852352118]	4294.000	0.001	4424.000	0.001	25.000	0.001	10.000	0.001	4.046	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	plain_w4	2	4	10	2	plain	12
+BUILT	neck_plain_w4	false	4304.000000000000	4424.000000000000	[25.0, 10.0, 4.048327137546469]	4304.000	0.001	4424.000	0.001	25.000	0.001	10.000	0.001	4.048	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	plain_w4.1	2	4.1	10	2	plain	12
+BUILT	neck_plain_w4.1	true	4302.799999999999	4646.400000000000	[25.00000000000001, 9.999999999999995, 4.045458771032814]	4302.800	0.001	4646.400	0.001	25.000	0.001	10.000	0.001	4.045	0.001	None	[50.0, 20.0, 10.0]
+BEGIN	plain_w6	2	6	10	2	plain	12
+BUILT	neck_plain_w6	true	4280.000000000000	4616.000000000000	[25.00000000000001, 10.0, 3.990654205607475]	4280.000	0.001	4616.000	0.001	25.000	0.001	10.000	0.001	3.991	0.001	None	[50.0, 20.0, 10.000000000000004]
+BEGIN	plain_thin	2	2	10	1	plain	12
+BUILT	neck_plain_thin	false	2368.000000000000	4696.000000000000	[25.0, 10.0, 3.768581081081081]	2368.000	0.001	4696.000	0.001	25.000	0.001	10.000	0.001	3.769	0.001	Some("the exact kernel could not offset the shell walls inward by 1 mm")	[50.0, 20.0, 10.0]
+BEGIN	plain_three	3	2	10	2	plain	12
+BUILT	neck_plain_three	false	6256.000000000000	6736.000000000000	[40.0, 10.0, 4.017902813299233]	6256.000	0.001	6736.000	0.001	40.000	0.001	10.000	0.001	4.018	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[80.0, 20.0, 10.0]
+BEGIN	plain_low	2	2	6	2	plain	12
+BUILT	neck_plain_low	false	4104.000000000000	4424.000000000000	[25.0, 9.805068226120857, 4.0019493177387915]	4104.000	0.001	4424.000	0.001	25.000	0.001	9.805	0.001	4.002	0.001	Some("the exact kernel could not offset the shell walls inward by 2 mm")	[50.0, 20.0, 10.0]
+BEGIN	one_w1	2	1	10	2	one	12
+BUILT	neck_one_w1	true	4198.442214242501	4631.516651466155	[24.164924221268397, 9.860820703540234, 4.078195754109121]	4198.442	0.001	4631.517	0.001	24.165	0.001	9.861	0.001	4.078	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	one_w3.9	2	3.9	10	2	one	12
+BUILT	neck_one_w3.9	true	4464.034474473177	4655.135261792710	[24.21460790194789, 9.869101316973246, 4.127571791559279]	4464.034	0.001	4655.135	0.001	24.215	0.001	9.869	0.001	4.128	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	one_w4	2	4	10	2	one	12
+BUILT	neck_one_w4	true	4471.309709447480	4667.876080052029	[24.215885807653034, 9.869314301249474, 4.128381924481708]	4471.310	0.001	4667.876	0.001	24.216	0.001	9.869	0.001	4.128	0.001	None	[50.0, 20.0, 10.0]
+BEGIN	one_w4.1	2	4.1	10	2	one	12
+BUILT	neck_one_w4.1	true	4470.109709448423	4826.276080051589	[24.215675312368248, 9.869279218701106, 4.125642407448095]	4470.110	0.001	4826.276	0.001	24.216	0.001	9.869	0.001	4.126	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	one_w6	2	6	10	2	one	12
+BUILT	neck_one_w6	true	4447.309709447640	4795.876080051505	[24.211654318991922, 9.868609053141816, 4.073310690452087]	4447.310	0.001	4795.876	0.001	24.212	0.001	9.869	0.001	4.073	0.001	None	[50.0, 20.0, 10.000000000000002]
+BEGIN	one_thin	2	2	10	1	one	12
+BUILT	neck_one_thin	true	2441.955742883615	4886.194671059274	[24.397914820455615, 9.899652470058808, 3.827450426316423]	2441.956	0.001	4886.195	0.001	24.398	0.001	9.900	0.001	3.827	0.001	None	[50.0, 20.0, 10.0]
+BEGIN	one_three	3	2	10	2	one	12
+BUILT	neck_one_three	true	6445.225013651016	6946.365758413940	[39.00271929124545, 9.909338117394428, 4.080969392494]	6445.225	0.001	6946.366	0.001	39.003	0.001	9.909	0.001	4.081	0.001	None	[80.0, 20.0, 10.000000000000002]
+BEGIN	one_low	2	2	6	2	one	12
+BUILT	neck_one_low	true	4296.001879089101	4632.855436775270	[24.183888298885723, 9.680347259969691, 4.09856133601375]	4296.002	0.001	4632.855	0.001	24.184	0.001	9.680	0.001	4.099	0.001	None	[50.0, 20.0, 10.000000000000002]
+ok
+test placed ... BEGIN placed_1000000_false
+BUILT	placed_1000000_false	true	1620.000000000000	3304.000000000000	[1000000.0, -1.2777777777777828, 0.0]	1620.000	0.001	3304.000	0.001	1000000.000	0.001	-1.278	0.001	0.000	0.001	None	[20.0, 24.0, 12.0]
+BEGIN placed_1000000_true
+BUILT	placed_1000000_true	false	1604.664811606324	3269.633556931932	[1000000.0968512462, -1.2891798994250538, -0.05599402161359103]	1600.000	100	3000.000	1000	1000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_10000000_false
+BUILT	placed_10000000_false	true	1620.000000000000	3304.000000000000	[10000000.0, -1.2777777777777828, 0.0]	1620.000	0.001	3304.000	0.001	10000000.000	0.001	-1.278	0.001	0.000	0.001	None	[20.0, 24.0, 12.0]
+BEGIN placed_10000000_true
+BUILT	placed_10000000_true	false	1784.557779697157	3573.138598017037	[10000000.088228973, 1.8001362976832233e-6, -0.050687728176090865]	1800.000	100	4000.000	1000	10000000.000	10	0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_36000000_false
+BUILT	placed_36000000_false	false	1620.000000000000	3304.000000000000	[36000000.0, -1.2777777777777777, 0.0]	1620.000	0.001	3304.000	0.001	36000000.000	0.001	-1.278	0.001	0.000	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_36000000_true
+BUILT	placed_36000000_true	false	1604.642773131260	3269.757124231846	[36000000.09690903, -1.2893472104827899, -0.056046933585998736]	1600.000	100	3000.000	1000	36000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_50000000_false
+BUILT	placed_50000000_false	false	1620.000000000000	3304.000000000000	[50000000.0, -1.2777777777777777, 0.0]	1620.000	0.001	3304.000	0.001	50000000.000	0.001	-1.278	0.001	0.000	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_50000000_true
+BUILT	placed_50000000_true	false	1604.643765984149	3269.749644017983	[50000000.09691136, -1.2893357220201993, -0.056044775506934784]	1600.000	100	3000.000	1000	50000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_100000000_false
+BUILT	placed_100000000_false	false	1620.000000000000	3304.000000000000	[100000000.0, -1.2777777777777777, 0.0]	1620.000	0.001	3304.000	0.001	100000000.000	0.001	-1.278	0.001	0.000	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN placed_100000000_true
+BUILT	placed_100000000_true	false	1604.588281263769	3270.056251677770	[100000000.09707099, -1.2897640905718817, -0.05621415438891807]	1600.000	100	3000.000	1000	100000000.000	10	-0.000	10	-0.000	10	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+ok
+test profiles ... BEGIN profile_0_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [-10.0, -12.0], segments: [Line { to: [10.0, -12.0] }, Line { to: [10.0, 12.0] }, Line { to: [-10.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [0.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_0_20	true	1404.000000000000	2896.000000000000	[9.389952168428227e-15, -7.760527064971964e-15, 4.448717948717947]	1404.000	0.001	2896.000	0.001	0.000	0.001	-0.000	0.001	4.449	0.001	None	[20.0, 24.0, 12.0]
+BEGIN profile_0_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [-50.0, -12.0], segments: [Line { to: [50.0, -12.0] }, Line { to: [50.0, 12.0] }, Line { to: [-50.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [0.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_0_100	true	5083.999999999995	10415.999999999995	[2.0996807958706002e-14, -5.662891036807138e-14, 3.6675845790715838]	5084.000	0.001	10416.000	0.001	0.000	0.001	-0.000	0.001	3.668	0.001	None	[100.0, 24.0, 12.0]
+BEGIN profile_1000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [999990.0, -12.0], segments: [Line { to: [1000010.0, -12.0] }, Line { to: [1000010.0, 12.0] }, Line { to: [999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [1000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_1000000_20	true	1404.000000012802	2895.999999997439	[1000000.0000000001, -7.350124815153939e-15, 4.448717948709293]	1404.000	0.001	2896.000	0.001	1000000.000	0.001	-0.000	0.001	4.449	0.001	None	[20.0, 24.0, 12.0]
+BEGIN profile_1000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [999950.0, -12.0], segments: [Line { to: [1000050.0, -12.0] }, Line { to: [1000050.0, 12.0] }, Line { to: [999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [1000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_1000000_100	true	5083.999999999998	10416.000000000000	[1000000.0, -4.1262737007379155e-14, 3.6675845790716033]	5084.000	0.001	10416.000	0.001	1000000.000	0.001	-0.000	0.001	3.668	0.001	None	[100.0, 24.0, 12.0]
+BEGIN profile_10000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [9999990.0, -12.0], segments: [Line { to: [10000010.0, -12.0] }, Line { to: [10000010.0, 12.0] }, Line { to: [9999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [10000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_10000000_20	true	1404.000000204892	2895.999999959022	[10000000.000000002, -2.0156684147513695e-14, 4.448717948579504]	1404.000	0.001	2896.000	0.001	10000000.000	0.001	-0.000	0.001	4.449	0.001	None	[20.0, 24.0, 12.0]
+BEGIN profile_10000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [9999950.0, -12.0], segments: [Line { to: [10000050.0, -12.0] }, Line { to: [10000050.0, 12.0] }, Line { to: [9999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [10000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_10000000_100	true	5084.000000204873	10415.999999959022	[10000000.000000002, -5.6205726801384634e-14, 3.6675845790648305]	5084.000	0.001	10416.000	0.001	10000000.000	0.001	-0.000	0.001	3.668	0.001	None	[100.0, 24.0, 12.0]
+BEGIN profile_35000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [34999990.0, -12.0], segments: [Line { to: [35000010.0, -12.0] }, Line { to: [35000010.0, 12.0] }, Line { to: [34999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35000000_20	false	1404.000000000000	2896.000000000000	[35000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	35000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_35000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [34999950.0, -12.0], segments: [Line { to: [35000050.0, -12.0] }, Line { to: [35000050.0, 12.0] }, Line { to: [34999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35000000_100	false	5084.000000000000	10416.000000000000	[35000000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	35000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_35200000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35199990.0, -12.0], segments: [Line { to: [35200010.0, -12.0] }, Line { to: [35200010.0, 12.0] }, Line { to: [35199990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35200000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35200000_20	false	1404.000000000000	2896.000000000000	[35200000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	35200000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_35200000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35199950.0, -12.0], segments: [Line { to: [35200050.0, -12.0] }, Line { to: [35200050.0, 12.0] }, Line { to: [35199950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [35200000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_35200000_100	false	5084.000000000000	10416.000000000000	[35200000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	35200000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_36000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35999990.0, -12.0], segments: [Line { to: [36000010.0, -12.0] }, Line { to: [36000010.0, 12.0] }, Line { to: [35999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [36000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_36000000_20	false	1404.000000000000	2896.000000000000	[36000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	36000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_36000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [35999950.0, -12.0], segments: [Line { to: [36000050.0, -12.0] }, Line { to: [36000050.0, 12.0] }, Line { to: [35999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [36000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_36000000_100	false	5084.000000000000	10416.000000000000	[36000000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	36000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_50000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [49999990.0, -12.0], segments: [Line { to: [50000010.0, -12.0] }, Line { to: [50000010.0, 12.0] }, Line { to: [49999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [50000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_50000000_20	false	1404.000000000000	2896.000000000000	[50000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	50000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_50000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [49999950.0, -12.0], segments: [Line { to: [50000050.0, -12.0] }, Line { to: [50000050.0, 12.0] }, Line { to: [49999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [50000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_50000000_100	false	5084.000000000000	10416.000000000000	[50000000.0, 0.0, 3.667584579071597]	5084.000	0.001	10416.000	0.001	50000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+BEGIN profile_100000000_20
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [99999990.0, -12.0], segments: [Line { to: [100000010.0, -12.0] }, Line { to: [100000010.0, 12.0] }, Line { to: [99999990.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [100000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_100000000_20	false	1404.000000000000	2896.000000000000	[100000000.0, 0.0, 4.448717948717949]	1404.000	0.001	2896.000	0.001	100000000.000	0.001	0.000	0.001	4.449	0.001	Some("the exact surface failed its triangle check")	[20.0, 24.0, 12.0]
+BEGIN profile_100000000_100
+STOCK Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")], loops: [[(1, "Line 1"), (2, "Line 2"), (3, "Line 3"), (4, "Line 4")]], outline_ids: [1], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [99999950.0, -12.0], segments: [Line { to: [100000050.0, -12.0] }, Line { to: [100000050.0, 12.0] }, Line { to: [99999950.0, 12.0] }] }] }, plane: Xy, height: 12.0, both: false }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [100000000.0, 0.0, 12.0], normal: [0.0, 0.0, 1.0] }] } }
+BUILT	profile_100000000_100	false	5084.000000000000	10416.000000000000	[100000000.0, 0.0, 3.667584579071597]	5084.000	0.01	10416.000	0.01	100000000.000	0.001	0.000	0.001	3.668	0.001	Some("the exact surface failed its triangle check")	[100.0, 24.0, 12.0]
+ok
+test real ... BEGIN bar_5000000
+SOLID Tagged { tag: NodeTag { item: 2, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [5000000.0, 100.0, 100.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 2.0, open: [FacePick { point: [0.0, 50.0, 0.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	bar_5000000	false	2960037632.000000000000	2980038032.000000000000	[0.0, -15.891677139326315, 0.0]	2960000000.000	100000	2980000000.000	100000	0.000	1000	NA	1000	NA	1000	Some("a dimension is outside the exact size range")	[5000000.0, 100.0, 100.0]
+BEGIN bar_70000000
+SOLID Tagged { tag: NodeTag { item: 2, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [70000000.0, 100.0, 100.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 2.0, open: [FacePick { point: [0.0, 50.0, 0.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	bar_70000000	false	41440037632.000000000000	41720038032.000000000000	[0.0, -15.891876552241834, 0.0]	41440000000.000	10000000	41720000000.000	10000000	0.000	100000	NA	100000	NA	100000	Some("a dimension is outside the exact size range")	[70000000.0, 100.0, 100.0]
+BEGIN bar_70200000
+SOLID Tagged { tag: NodeTag { item: 2, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [70200000.0, 100.0, 100.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 2.0, open: [FacePick { point: [0.0, 50.0, 0.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	bar_70200000	false	41558437632.000000000000	41839238032.000000000000	[4.10666705466457e-9, -15.8918765959445, 0.0]	41560000000.000	10000000	41840000000.000	10000000	0.000	100000	NA	100000	NA	100000	Some("a dimension is outside the exact size range")	[70200000.0, 100.0, 100.0]
+BEGIN bar_70400000
+SOLID Tagged { tag: NodeTag { item: 2, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [70400000.0, 100.0, 100.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 2.0, open: [FacePick { point: [0.0, 50.0, 0.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	bar_70400000	false	41676837632.000000000000	41958438032.000000000000	[0.0, -15.891876639398857, 0.0]	41680000000.000	10000000	41960000000.000	10000000	0.000	100000	NA	100000	NA	100000	Some("a dimension is outside the exact size range")	[70400000.0, 100.0, 100.0]
+BEGIN bar_80000000
+SOLID Tagged { tag: NodeTag { item: 2, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [80000000.0, 100.0, 100.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 2.0, open: [FacePick { point: [0.0, 50.0, 0.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	bar_80000000	false	47360037632.000000000000	47680038032.000000000000	[0.0, -15.891878469696568, 0.0]	47360000000.000	10000000	47680000000.000	10000000	0.000	100000	NA	100000	NA	100000	Some("a dimension is outside the exact size range")	[80000000.0, 100.0, 100.0]
+BEGIN bar_100000000
+SOLID Tagged { tag: NodeTag { item: 2, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [100000000.0, 100.0, 100.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 2.0, open: [FacePick { point: [0.0, 50.0, 0.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	bar_100000000	false	59200037632.000000000000	59600038032.000000000000	[-5.765762100611047e-9, -15.891881154133927, 0.0]	59200000000.000	100000000	59600000000.000	100000000	-0.000	100000	NA	100000	NA	100000	Some("a dimension is outside the exact size range")	[100000000.0, 100.0, 100.0]
+BEGIN soft_1_1000000_0.05
+BUILT	soft_1_1000000_0.05	true	87.342486120418	3496.856524445549	[0.12441140781874868, -1.6177853381052174, -0.07595783493481843]	87.342	0.001	3496.857	0.001	0.124	0.001	-1.618	0.001	-0.076	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_1000000_1
+SOLID Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Fillet 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Fillet { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [20.0, 24.0, 12.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, radius: 2.0, edges: [[-10.0, 0.0, 6.0]] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [2.0, 12.0, 2.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	soft_1_1000000_1	true	1604.334065929682	3271.809724509777	[0.09567467429376927, -1.2887166848772258, -0.05661564189130117]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	-0.057	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_10000000_0.05
+BUILT	soft_1_10000000_0.05	true	87.342486120418	3496.856524445549	[0.12441140781874868, -1.6177853381052174, -0.07595783493481843]	87.342	0.001	3496.857	0.001	0.124	0.001	-1.618	0.001	-0.076	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_10000000_1
+SOLID Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Fillet 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Fillet { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [20.0, 24.0, 12.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, radius: 2.0, edges: [[-10.0, 0.0, 6.0]] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [2.0, 12.0, 2.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	soft_1_10000000_1	true	1604.334065929682	3271.809724509777	[0.09567467429376927, -1.2887166848772258, -0.05661564189130117]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	-0.057	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_0.05
+BUILT	soft_1_0_0.05	true	87.342486120418	3496.856524445549	[0.12441140781874868, -1.6177853381052174, -0.07595783493481843]	87.342	0.001	3496.857	0.001	0.124	0.001	-1.618	0.001	-0.076	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_0.06
+BUILT	soft_1_0_0.06	true	104.718838493065	3494.416445276542	[0.12410070696849573, -1.6142308679935216, -0.07574167153293769]	104.719	0.001	3494.416	0.001	0.124	0.001	-1.614	0.001	-0.076	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_0.1
+BUILT	soft_1_0_0.1	true	173.917855548028	3484.671270193162	[0.12285956613685299, -1.600031333932249, -0.07487957136115157]	173.918	0.001	3484.671	0.001	0.123	0.001	-1.600	0.001	-0.075	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_0.2
+BUILT	soft_1_0_0.2	true	344.778600512114	3460.414323633321	[0.11976844222248005, -1.5646619642767292, -0.07274232773066876]	344.779	0.001	3460.414	0.001	0.120	0.001	-1.565	0.001	-0.073	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_0.5
+BUILT	soft_1_0_0.5	true	839.245295798570	3388.551979512958	[0.11059803857692345, -1.459690317128755, -0.06648838794533969]	839.245	0.001	3388.552	0.001	0.111	0.001	-1.460	0.001	-0.066	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_1
+SOLID Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Fillet 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Fillet { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [20.0, 24.0, 12.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, radius: 2.0, edges: [[-10.0, 0.0, 6.0]] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [2.0, 12.0, 2.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	soft_1_0_1	true	1604.334065929682	3271.809724509777	[0.09567467429376927, -1.2887166848772258, -0.05661564189130117]	1604.334	0.001	3271.810	0.001	0.096	0.001	-1.289	0.001	-0.057	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_2
+BUILT	soft_1_0_2	true	2923.398223690660	3049.681408993366	[0.06732377712285526, -0.9632625405528709, -0.039134971184794205]	2923.398	0.001	3049.681	0.001	0.067	0.001	-0.963	0.001	-0.039	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_1_0_5
+BUILT	soft_1_0_5	true	5359.398223690660	2449.681408993366	[0.03672319208957235, -0.17725870710645036, -0.02134700585227764]	5359.398	0.001	2449.681	0.001	0.037	0.001	-0.177	0.001	-0.021	0.001	None	[20.000000000000213, 24.00000000000003, 12.000000000000002]
+BEGIN soft_100_0_0.05
+BUILT	soft_100_0_0.05	true	877231.410856962204	35089572.142200194299	[12.595181049388973, -163.54068382848106, -7.7031584861221525]	877231.000	1	35089572.100	0.1	12.600	0.01	-163.540	0.01	-7.700	0.01	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_0.06
+BUILT	soft_100_0_0.06	true	1052668.455272227526	35089327.309823580086	[12.594867885836935, -163.53711920958582, -7.702940413282349]	1052668.000	1	35089327.300	0.1	12.590	0.01	-163.540	0.01	-7.700	0.01	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_0.1
+BUILT	soft_100_0_0.1	true	1754385.828978240490	35088347.995458692312	[12.593623069237138, -163.5228620497582, -7.70207078710454]	1754386.000	1	35088348.000	0.1	12.590	0.01	-163.520	0.01	-7.700	0.01	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_0.2
+BUILT	soft_100_0_0.2	true	3508463.699833959341	35085899.815537609160	[12.590506762744836, -163.4872197844886, -7.699895420600324]	3508464.000	1	35085899.800	0.1	12.591	0.001	-163.487	0.001	-7.700	0.001	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_0.5
+BUILT	soft_100_0_0.5	true	8768849.777622759342	35078556.184269927442	[12.58116051614261, -163.3803041232317, -7.693371406885072]	8768850.000	1	35078556.200	0.1	12.581	0.001	-163.380	0.001	-7.693	0.001	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_1
+SOLID Tagged { tag: NodeTag { item: 3, label: "Shell 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Shell { solid: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Fillet 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Fillet { solid: Placed { solid: Tagged { tag: NodeTag { item: 1, label: "Box 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], drill_steps: [], hole_instances: [], instance_kinds: [], repeat_tool: false, repeat: Uncounted }, solid: Box { size: [2000.0, 2400.0, 1200.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, radius: 200.0, edges: [[-1000.0, 0.0, 600.0]] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, thickness: 1.0, open: [FacePick { point: [200.0, 1200.0, 200.0], normal: [0.0, 1.0, 0.0] }] } }
+BUILT	soft_100_0_1	true	17530002.833956480026	35066319.827142335474	[12.565586444444188, -163.20214762814683, -7.682503012938956]	17530003.000	1	35066319.800	0.1	12.566	0.001	-163.202	0.001	-7.683	0.001	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_2
+BUILT	soft_100_0_2	true	35029230.150587618351	35041858.469081640244	[12.534450274878873, -162.84597089397096, -7.6607850820478]	35029230.000	1	35041858.500	0.1	12.534	0.001	-162.846	0.001	-7.661	0.001	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+BEGIN soft_100_0_5
+BUILT	soft_100_0_5	true	87342486.121844381094	34968565.244455486536	[12.44114076362846, -161.7785338078287, -7.595783487350438]	87342486.000	1	34968565.200	0.1	12.441	0.001	-161.779	0.001	-7.596	0.001	None	[2000.0000000000273, 2400.0000000000045, 1200.0]
+ok
+test routes ... BEGIN box4_0_0
+ROW	box4_0_0	true	152831.99999999988	78208	[6.672298830025698e-14, -3.55788966503658e-14, 23.708542713567827]	0.0000000074419200000000015	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_0_0
+ROW	box8_0_0	true	284671.99999999994	74752	[7.22177502195582e-14, -2.4958140436100707e-14, 24.94964028776978]	0.000000007147520000000001	0.000074752	0.001	0.001	Some(284671.99999999994)	Some(74752.0)	None
+BEGIN fil_0_0
+ROW	fil_0_0	true	309278.58280732797	80336.70763167534	[-6.102968503969586, 0.8185716890279499, 31.60206316055563]	0.00003412089829112726	0.00008033670763167534	0.001	0.001	Some(309278.58280732797)	Some(80336.70763167534)	None
+BEGIN post_0_0
+ROW	post_0_0	true	3314.9829176870685	3462.309257648584	[-1.9671871379792307e-11, -3.0605939315108806e-12, 11.48100623884758]	0.0000013643320154537617	0.0000034623092576485844	0.001	0.001	Some(3314.9829176870685)	Some(3462.309257648584)	None
+BEGIN turn_0_0
+ROW	turn_0_0	true	3116.4599123711077	3242.1236185086327	[1.3005903932647135e-15, 10.580645161290601, -4.025063730213063e-15]	0.0000012029100826401836	0.000003242123618508633	0.001	0.001	Some(3116.4599123711077)	Some(3242.1236185086327)	None
+BEGIN box4_100000_0
+ROW	box4_100000_0	true	152831.99999999988	78208	[100000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_100000_0
+ROW	box8_100000_0	true	284671.9999999999	74752	[100000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_100000_0
+ROW	fil_100000_0	true	309278.5828073996	80336.70763166723	[99993.89703149603, 0.8185716890103204, 31.602063160560668]	0.00003412089829112447	0.00008033670763166724	0.001	0.001	Some(309278.5828073996)	Some(80336.70763166723)	None
+BEGIN post_100000_0
+ROW	post_100000_0	true	3314.9829176979083	3462.309257647369	[99999.99999999999, -9.548641963993875e-12, 11.481006238855754]	0.0000013643320154535897	0.0000034623092576473694	0.001	0.001	Some(3314.9829176979083)	Some(3462.309257647369)	None
+BEGIN post_0_100000
+ROW	post_0_100000	true	3314.982917685218	3462.309257647973	[-2.311736830636507e-11, 99999.99999999999, 11.48100623884633]	0.0000013643320154536086	0.0000034623092576479733	0.001	0.001	Some(3314.982917685218)	Some(3462.309257647973)	None
+BEGIN turn_0_100000
+ROW	turn_0_100000	true	3116.4599123635617	3242.123618508621	[5.733307220417364e-14, 100010.5806451613, -1.3843786084804921e-12]	0.0000012029100826401793	0.000003242123618508621	0.001	0.001	Some(3116.4599123635617)	Some(3242.123618508621)	None
+BEGIN box4_1000000_0
+ROW	box4_1000000_0	true	152831.99999999988	78208	[1000000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_1000000_0
+ROW	box8_1000000_0	true	284671.9999999999	74752	[1000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_1000000_0
+ROW	fil_1000000_0	true	309278.58280860126	80336.70763157154	[999993.8970314962, 0.8185716888015474, 31.60206316062949]	0.00003412089829100449	0.00008033670763157154	0.001	0.001	Some(309278.58280860126)	Some(80336.70763157154)	None
+BEGIN post_1000000_0
+ROW	post_1000000_0	false	3314.702558477599	3459.4493036225836	[1000000.0000000882, 8.059780517824121e-8, 11.481176395567411]	247.62789093899673	394.2015361918135	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_0_1000000
+ROW	post_0_1000000	false	3314.7025574085005	3459.4493183632	[-7.73352708476246e-8, 1000000.0000000832, 11.481176397517677]	247.47129677621407	393.7078102513088	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact surface failed its triangle check")
+BEGIN turn_0_1000000
+ROW	turn_0_1000000	true	3116.4599123708413	3242.1236185092116	[2.5884572341840766e-13, 1000010.5806451612, -2.5012165766850032e-11]	0.0000012029100826403985	0.000003242123618509212	0.001	0.001	Some(3116.4599123708413)	Some(3242.1236185092116)	None
+BEGIN box4_10000000_0
+ROW	box4_10000000_0	true	152831.99999999988	78208	[10000000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_10000000_0
+ROW	box8_10000000_0	true	284671.9999999999	74752	[10000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_10000000_0
+ROW	fil_10000000_0	true	309278.5827629971	80336.70762965747	[9999993.897031495, 0.8185716977379544, 31.602063155907192]	0.00003412089829240239	0.00008033670762965748	0.001	0.001	Some(309278.5827629971)	Some(80336.70762965747)	None
+BEGIN post_10000000_0
+ROW	post_10000000_0	false	3942.5426446114593	3959.438547481639	[10000000.000000635, -9.454956651571528e-7, 9.81222877976897]	249.06952914807255	665.0378613128286	1000	10000	Some(4000.0)	None	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN post_0_10000000
+ROW	post_0_10000000	false	3942.5428196756316	3959.43845036571	[8.75787255038584e-7, 10000000.000000615, 9.812229027210329]	249.02299903124472	692.6646631668859	1000	10000	Some(4000.0)	None	Some("the exact surface failed its triangle check")
+BEGIN turn_0_10000000
+ROW	turn_0_10000000	false	3114.6099969843385	3240.2338325966025	[-3.815002560599071e-12, 10000010.582279585, 6.884473753913775e-13]	4.3829208146253915	1.752801065245273	10	10	Some(3110.0)	Some(3240.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN box4_35000000_0
+ROW	box4_35000000_0	true	152831.99999999988	78208	[35000000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_35000000_0
+ROW	box8_35000000_0	true	284671.9999999999	74752	[35000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_35000000_0
+ROW	fil_35000000_0	true	309278.58280727227	80336.70763102296	[34999993.89703149, 0.8185716890384319, 31.602063160553538]	0.000034120898291132876	0.00008033670763102296	0.001	0.001	Some(309278.58280727227)	Some(80336.70763102296)	None
+BEGIN post_35000000_0
+ROW	post_35000000_0	false	3313.4796525850106	3460.594212099273	[35000000.00000581, 3.3296311318849004e-5, 11.484632492649068]	249.68992009580947	863.0010607956758	1000	10000	Some(3000.0)	None	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+BEGIN post_0_35000000
+ROW	post_0_35000000	false	3313.4850071017913	3460.8161979771116	[-3.1168522752652035e-5, 34999999.99996884, 11.48465048543559]	250.05206635244193	897.8559306587115	1000	10000	Some(3000.0)	None	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN turn_0_35000000
+ROW	turn_0_35000000	false	3114.609996985098	3240.233832592053	[3.1896162399408193e-11, 35000010.582279585, -2.2594807013171267e-11]	4.382920814609694	1.7528010652452302	10	10	Some(3110.0)	Some(3240.0)	Some("the exact surface failed its triangle check")
+BEGIN box4_35200000_0
+ROW	box4_35200000_0	true	152831.99999999988	78208	[35200000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_35200000_0
+ROW	box8_35200000_0	true	284671.9999999999	74752	[35200000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_35200000_0
+ROW	fil_35200000_0	true	309278.5826304447	80336.70762357971	[35199993.897031486, 0.8185717237894751, 31.602063141984956]	0.0000341208982961863	0.00008033670762357973	0.001	0.001	Some(309278.5826304447)	Some(80336.70762357971)	None
+BEGIN box4_36000000_0
+ROW	box4_36000000_0	true	152831.99999999988	78208	[36000000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_36000000_0
+ROW	box8_36000000_0	true	284671.9999999999	74752	[36000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_36000000_0
+ROW	fil_36000000_0	true	309278.5830320885	80336.70761580388	[35999993.89703151, 0.8185716489370964, 31.602063171826906]	0.00003412089826983083	0.0000803367076158039	0.001	0.001	Some(309278.5830320885)	Some(80336.70761580388)	None
+BEGIN box4_50000000_0
+ROW	box4_50000000_0	true	152831.99999999988	78208	[50000000.0, -7.747987491296496e-15, 23.708542713567816]	0.00000000744192	0.00007820800000000001	0.001	0.001	Some(152831.99999999988)	Some(78208.0)	None
+BEGIN box8_50000000_0
+ROW	box8_50000000_0	true	284671.9999999999	74752	[50000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_50000000_0
+ROW	fil_50000000_0	true	309278.58269952127	80336.70761779297	[49999993.89703149, 0.8185717108236584, 31.602063146456704]	0.00003412089829005198	0.00008033670761779297	0.001	0.001	Some(309278.58269952127)	Some(80336.70761779297)	None
+BEGIN post_50000000_0
+REJECT	post_50000000_0	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN post_0_50000000
+REJECT	post_0_50000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN turn_0_50000000
+ROW	turn_0_50000000	false	3114.6099969716665	3240.233832581657	[1.2310133536789498e-11, 50000010.582279585, 1.8153321576699357e-11]	4.382920814573859	1.7528010652452302	10	10	Some(3110.0)	Some(3240.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN box4_100000000_0
+ROW	box4_100000000_0	false	152832	78208	[100000000.0, 0.0, 23.708542713567837]	0.00695975941558794	0.0011106680253251523	0.1	0.01	Some(152832.0)	Some(78208.0)	Some("the exact surface failed its triangle check")
+BEGIN box8_100000000_0
+ROW	box8_100000000_0	true	284671.9999999999	74752	[100000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_100000000_0
+ROW	fil_100000000_0	true	309278.58252213366	80336.70760891105	[99999993.89703149, 0.8185717448052406, 31.6020631284367]	0.00003412089828763327	0.00008033670760891105	0.001	0.001	Some(309278.58252213366)	Some(80336.70760891105)	None
+BEGIN post_100000000_0
+REJECT	post_100000000_0	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN post_0_100000000
+REJECT	post_0_100000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN turn_0_100000000
+ROW	turn_0_100000000	false	3114.6099969929005	3240.233832584255	[-3.779552646505653e-11, 100000010.5822796, 1.283719717362856e-11]	4.382920814582834	1.7528010652452533	10	10	Some(3110.0)	Some(3240.0)	Some("the exact surface failed its triangle check")
+BEGIN box4_-100000000_0
+ROW	box4_-100000000_0	false	152832	78208	[-100000000.0, 0.0, 23.708542713567837]	0.00695975941558794	0.0011106680253251523	0.1	0.01	Some(152832.0)	Some(78208.0)	Some("the exact surface failed its triangle check")
+BEGIN box8_-100000000_0
+ROW	box8_-100000000_0	true	284671.9999999999	74752	[-100000000.0, -2.2606704044376636e-14, 24.949640287769775]	0.00000000714752	0.000074752	0.001	0.001	Some(284671.9999999999)	Some(74752.0)	None
+BEGIN fil_-100000000_0
+ROW	fil_-100000000_0	true	309278.5828077647	80336.70763072037	[-100000006.1029685, 0.818571688946097, 31.60206316057578]	0.000034120898291124975	0.00008033670763072038	0.001	0.001	Some(309278.5828077647)	Some(80336.70763072037)	None
+BEGIN post_-100000000_0
+REJECT	post_-100000000_0	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN post_0_-100000000
+REJECT	post_0_-100000000	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN turn_0_-100000000
+ROW	turn_0_-100000000	false	3114.609996956502	3240.233832568659	[6.243973829170808e-11, -99999989.41772042, -5.411040313011838e-12]	4.382920814529079	1.7528010652452533	10	10	Some(3110.0)	Some(3240.0)	Some("the exact surface failed its triangle check")
+ok
+test saved ... BEGIN saved
+SECTION 0 12288
+SECTION 8 8959.999999999998
+SECTION 64 3328
+BEGIN STEP
+STEP Ok((284671.9999999999, 74752.0))
+STEP bytes Ok(11594)
+BUILT	saved	true	284671.999999999884	74752.000000000000	[36000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	36000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+ok
+test sides ... BEGIN boxbev_2_1_0
+BUILT	boxbev_2_1_0	true	20046.000000000044	40099.656854249493	[-0.08393594923961924, -0.06298413840450623, -1.7422227151591525e-14]	20046.000	0.001	40099.657	0.001	-0.084	0.001	-0.063	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_1_1
+BUILT	boxbev_2_1_1	true	15523.000000000000	31324.828427124750	[-0.10591067725170923, -0.07949825697213743, 5.681794756168259]	15523.000	0.001	31324.828	0.001	-0.106	0.001	-0.079	0.001	5.682	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_1_2
+BUILT	boxbev_2_1_2	true	11000.000000000015	22550.000000000000	[-0.14595662249992697, -0.10959298613629702, -3.1749633225527634e-14]	11000.000	0.001	22550.000	0.001	-0.146	0.001	-0.110	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_1_3
+BUILT	boxbev_2_1_3	true	8679.999999999985	17874.000000000000	[10.372635616647495, -0.1388851206796674, -1.3411903436282835e-14]	8680.000	0.001	17874.000	0.001	10.373	0.001	-0.139	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_2_0
+BUILT	boxbev_2_2_0	false	38716.353247018335	38746.980664016271	[-0.06923830139266166, -0.05176590347590618, 0.0]	39000.000	1000	39000.000	1000	-0.000	1	-0.000	1	0.000	1	Some("a wall of 2 mm is thicker than the part allows at [38.0 28.0 -18.0]: its inside faces would cross there")	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_2_1
+BUILT	boxbev_2_2_1	true	30205.039538519282	30762.696392768783	[-0.08789145826752355, -0.06572281935704428, 5.353906597448825]	30205.040	0.001	30762.696	0.001	-0.088	0.001	-0.066	0.001	5.354	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_2_2
+BUILT	boxbev_2_2_2	true	21693.725830020281	22778.412121521316	[-0.12118136966391144, -0.09063144453859638, 1.073262589737689e-14]	21693.726	0.001	22778.412	0.001	-0.121	0.001	-0.091	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_2_3
+BUILT	boxbev_2_2_3	true	17213.725830020281	18234.412121521316	[9.997319946311842, -0.11421895113317984, 1.3525871502369298e-14]	17213.726	0.001	18234.412	0.001	9.997	0.001	-0.114	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_4_0
+BUILT	boxbev_2_4_0	false	72112.000000000000	36173.137084989852	[-0.04363582575253525, -0.032541971747652006, 0.0]	72000.000	1000	36000.000	1000	-0.000	1	-0.000	1	0.000	1	Some("the exact kernel could not offset the shell walls inward by 4 mm")	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_4_1
+BUILT	boxbev_2_4_1	true	57136.000000000000	29677.137084989849	[-0.05507327545973001, -0.04107159525812035, 4.718006160739285]	57136.000	0.001	29677.137	0.001	-0.055	0.001	-0.041	0.001	4.718	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_4_2
+BUILT	boxbev_2_4_2	true	42160.000000000000	23181.137084989849	[-0.07463630613536573, -0.055660974067070226, -5.522548473763511e-15]	42160.000	0.001	23181.137	0.001	-0.075	0.001	-0.056	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_2_4_3
+BUILT	boxbev_2_4_3	true	33839.999999999971	18925.137084989849	[9.249802994483852, -0.06934594168639799, -3.440169084720299e-15]	33840.000	0.001	18925.137	0.001	9.250	0.001	-0.069	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.5_2_0
+BUILT	boxbev_1.5_2_0	false	38740.941558772887	38771.568975770810	[-0.043982754460644057, -0.03286830047612652, 7.654743040166009e-16]	38700.000	100	39000.000	1000	-0.000	1	-0.000	1	0.000	1	Some("the shell wall measures 1.895 mm at [38.0 27.8 -16.3], thinner than 2 mm")	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.5_2_1
+BUILT	boxbev_1.5_2_1	true	30229.049423149147	30787.292063836227	[-0.05623221089720234, -0.042023832641729354, 5.350017736680878]	30229.049	0.001	30787.292	0.001	-0.056	0.001	-0.042	0.001	5.350	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.5_2_2
+BUILT	boxbev_1.5_2_2	true	21717.157287525406	22803.015151901644	[-0.07808384965696843, -0.05835626196796812, -1.0721046063777893e-14]	21717.157	0.001	22803.015	0.001	-0.078	0.001	-0.058	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.5_2_3
+BUILT	boxbev_1.5_2_3	true	17237.157287525362	18259.015151901647	[10.037864009084744, -0.0735232671333592, -2.0261227513051467e-14]	17237.157	0.001	18259.015	0.001	10.038	0.001	-0.074	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.2_2_0
+BUILT	boxbev_1.2_2_0	false	38755.214545825576	38785.841962823557	[-0.029413523052800136, -0.02198601826105613, -2.002574762152864e-15]	38800.000	100	39000.000	1000	-0.000	1	-0.000	1	-0.000	1	Some("the shell wall measures 1.999569 mm at [38.0 28.0 -18.0], thinner than 2 mm")	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.2_2_1
+BUILT	boxbev_1.2_2_1	true	30243.215353926877	30801.809466476701	[-0.037690988968105466, -0.028173268799746007, 5.347579043875518]	30243.215	0.001	30801.809	0.001	-0.038	0.001	-0.028	0.001	5.348	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.2_2_2
+BUILT	boxbev_1.2_2_2	true	21731.216162028344	22817.776970129838	[-0.05245293165231959, -0.039207544115352655, 0.0]	21731.216	0.001	22817.777	0.001	-0.052	0.001	-0.039	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_1.2_2_3
+BUILT	boxbev_1.2_2_3	true	17251.216162028373	18273.776970129849	[10.061907077948417, -0.04938942323540078, -1.3496477087009832e-14]	17251.216	0.001	18273.777	0.001	10.062	0.001	-0.049	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.4_0.5_0
+BUILT	boxbev_0.4_0.5_0	false	10218.023701320300	40874.009018843339	[-0.011621143314793178, -0.008708350423714284, -7.843906310706931e-15]	10220.000	10	40900.000	100	-0.000	1	-0.000	1	-0.000	1	Some("the shell wall measures 0.466 mm at [39.5 29.4 -17.6], thinner than 0.5 mm")	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.4_0.5_1
+BUILT	boxbev_0.4_0.5_1	true	7887.526569285910	31689.989119855985	[-0.01504044829980888, -0.011270659775850869, 5.835456521555012]	7887.527	0.001	31689.989	0.001	-0.015	0.001	-0.011	0.001	5.835	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.4_0.5_2
+BUILT	boxbev_0.4_0.5_2	true	5557.029437251520	22505.969220868665	[-0.02132771738308819, -0.015982122615239416, -4.1898400266352833e-14]	5557.029	0.001	22505.969	0.001	-0.021	0.001	-0.016	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.4_0.5_3
+BUILT	boxbev_0.4_0.5_3	true	4377.029437251520	17766.969220868668	[10.689094491457647, -0.02029073076065154, -5.319375777378176e-14]	4377.029	0.001	17766.969	0.001	10.689	0.001	-0.020	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.8_1_0
+BUILT	boxbev_0.8_1_0	false	20076.071861555793	40159.800577361020	[-0.023642390011394544, -0.01770091972453892, -1.4496775393828615e-15]	20100.000	100	40000.000	1000	-0.000	1	-0.000	1	-0.000	1	Some("the shell wall measures 0.932 mm at [39.0 28.9 -17.2], thinner than 1 mm")	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.8_1_1
+BUILT	boxbev_0.8_1_1	true	15552.094805280896	31383.720981411774	[-0.03046233705398529, -0.022807294522309743, 5.672390356532827]	15552.095	0.001	31383.721	0.001	-0.030	0.001	-0.023	0.001	5.672	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.8_1_2
+BUILT	boxbev_0.8_1_2	true	11028.117749006080	22607.641385462484	[-0.042877669391976486, -0.032103164381891786, -1.0556227678782887e-14]	11028.118	0.001	22607.641	0.001	-0.043	0.001	-0.032	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN boxbev_0.8_1_3
+BUILT	boxbev_0.8_1_3	true	8708.117749006036	17931.641385462484	[10.469213053940132, -0.04065602775753221, -1.3368597575546417e-14]	8708.118	0.001	17931.641	0.001	10.469	0.001	-0.041	0.001	-0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN cylbev_2_1_0
+BUILT	cylbev_2_1_0	true	16216.033750983886	32437.483160432461	[5.3861091750888646e-14, -0.3513715523060343, -1.7647262800623752e-14]	16216.034	0.001	32437.483	0.001	0.000	0.001	-0.351	0.001	-0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylbev_2_1_1
+BUILT	cylbev_2_1_1	true	13573.954329314409	27335.536691006841	[1.7520486788910662e-14, 5.322214016289958, 3.36269847430649e-14]	13573.954	0.001	27335.537	0.001	0.000	0.001	5.322	0.001	0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylbev_2_1_2
+ERR	cylbev_2_1_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_2_1_3
+ERR	cylbev_2_1_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_2_2_0
+BUILT	cylbev_2_2_0	false	31398.716812244482	31402.956881282302	[-1.1165176064097755e-5, -0.2904914552087375, -1.6032890704706264e-13]	31000.000	1000	30000.000	10000	-0.000	10	-0.000	10	-0.000	10	Some("a wall of 2 mm is thicker than the part allows at [28.0 28.0 0.0]: its inside faces would cross there")	[60.0, 60.0, 60.0]
+BEGIN cylbev_2_2_1
+BUILT	cylbev_2_2_1	true	26482.662588979052	26856.183599983255	[5.332649010526534e-15, 5.04859952455081, 1.9395077513575297e-14]	26482.663	0.001	26856.184	0.001	0.000	0.001	5.049	0.001	0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylbev_2_2_2
+ERR	cylbev_2_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_2_2_3
+ERR	cylbev_2_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_2_4_0
+BUILT	cylbev_2_4_0	false	58849.169284700220	29432.282895412409	[2.8828117785311984e-14, -0.18216266139578896, 1.9132528625420158e-14]	60000.000	10000	30000.000	10000	0.000	10	-0.000	10	0.000	10	Some("the exact kernel could not offset the shell walls inward by 4 mm")	[60.0, 60.0, 60.0]
+BEGIN cylbev_2_4_1
+BUILT	cylbev_2_4_1	true	50349.258261598850	25886.876691248552	[3.904764130823588e-14, 4.509400998332522, 1.0365115615321971e-15]	50349.258	0.001	25886.877	0.001	0.000	0.001	4.509	0.001	0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylbev_2_4_2
+ERR	cylbev_2_4_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_2_4_3
+ERR	cylbev_2_4_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_1.5_2_0
+BUILT	cylbev_1.5_2_0	false	31508.117974802863	31513.174536395436	[-1.0967700678345704e-12, -0.18612811059466047, 9.133496393409534e-14]	31000.000	1000	30000.000	10000	-0.000	10	-0.000	10	0.000	10	Some("the shell wall measures 1.874 mm at [25.3 28.0 11.6], thinner than 2 mm")	[60.0, 60.0, 60.0]
+BEGIN cylbev_1.5_2_1
+BUILT	cylbev_1.5_2_1	true	26592.430085984215	26965.951096981884	[-5.28010730856849e-16, 5.150605047916604, 1.03668890807183e-13]	26592.430	0.001	26965.951	0.001	-0.000	0.001	5.151	0.001	0.000	0.001	None	[60.0, 60.00000000000001, 60.0]
+BEGIN cylbev_1.5_2_2
+ERR	cylbev_1.5_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_1.5_2_3
+ERR	cylbev_1.5_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_1.2_2_0
+BUILT	cylbev_1.2_2_0	false	31574.263506458341	31568.259494949329	[1.7369656096375235e-11, -0.12394320250253762, 2.6270583511544955e-13]	32000.000	1000	32000.000	1000	0.000	10	-0.000	10	0.000	10	Some("the shell wall measures 1.989 mm at [25.3 28.0 11.9], thinner than 2 mm")	[60.0, 60.0, 60.0]
+BEGIN cylbev_1.2_2_1
+BUILT	cylbev_1.2_2_1	true	26657.665964846026	27031.186975844594	[-4.051898639460349e-14, 5.210246719913189, 3.273770634540543e-14]	26657.666	0.001	27031.187	0.001	-0.000	0.001	5.210	0.001	0.000	0.001	None	[60.0, 60.00000000000001, 60.0]
+BEGIN cylbev_1.2_2_2
+ERR	cylbev_1.2_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_1.2_2_3
+ERR	cylbev_1.2_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_0.4_0.5_0
+BUILT	cylbev_0.4_0.5_0	false	8325.511914382178	33287.832615534935	[5.699146052405055e-6, -0.04798033015318326, -3.2246568896149913e-12]	8300.000	100	33000.000	1000	0.000	10	-0.000	10	-0.000	10	Some("the exact shell could not be verified. Try a thinner wall")	[60.0, 60.0, 60.0]
+BEGIN cylbev_0.4_0.5_1
+BUILT	cylbev_0.4_0.5_1	false	6960.285591873399	27929.576759895954	[6.816991727886751e-6, 5.777903930057386, -4.701496207857797e-12]	7000.000	1000	28000.000	1000	0.000	10	10.000	10	-0.000	10	Some("the shell wall measures 0.493 mm at [-28.2 29.4 -8.7], thinner than 0.5 mm")	[60.0, 60.00000000000001, 60.0]
+BEGIN cylbev_0.4_0.5_2
+ERR	cylbev_0.4_0.5_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_0.4_0.5_3
+ERR	cylbev_0.4_0.5_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_0.8_1_0
+BUILT	cylbev_0.8_1_0	false	16342.439391628403	32680.499631445851	[-1.2465007115611669e-11, -0.09992975993886632, -5.837464824396675e-13]	16000.000	1000	33000.000	1000	-0.000	10	-0.000	10	-0.000	10	Some("the shell wall measures 0.917 mm at [26.2 29.0 12.1], thinner than 1 mm")	[60.0, 60.0, 60.0]
+BEGIN cylbev_0.8_1_1
+BUILT	cylbev_0.8_1_1	true	13707.705338563508	27603.038709491455	[-3.6891648496527224e-14, 5.56508096505495, 1.3690970883464586e-13]	13707.705	0.001	27603.039	0.001	-0.000	0.001	5.565	0.001	0.000	0.001	None	[60.0, 60.000000000000014, 60.00000000000001]
+BEGIN cylbev_0.8_1_2
+ERR	cylbev_0.8_1_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylbev_0.8_1_3
+ERR	cylbev_0.8_1_3	This curved multi-opening shell needs the exact kernel.
+BEGIN boxround_2_1_0
+BUILT	boxround_2_1_0	true	20061.818575977857	40131.207948200929	[-0.051934180841002583, -0.038883806561563615, -1.0828080699980712e-11]	20061.819	0.001	40131.208	0.001	-0.052	0.001	-0.039	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_1_1
+BUILT	boxround_2_1_1	true	15538.033177783902	31355.207948198280	[-0.06651888083581198, -0.04980709893662536, 5.6772832349467715]	15538.033	0.001	31355.208	0.001	-0.067	0.001	-0.050	0.001	5.677	0.001	None	[80.0, 60.0, 40.00000000000002]
+BEGIN boxround_2_1_2
+BUILT	boxround_2_1_2	true	11014.247779586804	22579.207948195290	[-0.09308407281875794, -0.06970324737316805, -2.2893582214890063e-11]	11014.248	0.001	22579.208	0.001	-0.093	0.001	-0.070	0.001	-0.000	0.001	None	[80.0, 60.0, 40.00000000000002]
+BEGIN boxround_2_1_3
+BUILT	boxround_2_1_3	true	8694.247779586760	17903.207948195286	[10.422379400135835, -0.08830307774442545, -2.8975796735972585e-11]	8694.248	0.001	17903.208	0.001	10.422	0.001	-0.088	0.001	-0.000	0.001	None	[80.0, 60.0, 40.00000000000002]
+BEGIN boxround_2_2_0
+BUILT	boxround_2_2_0	true	38749.663706211868	38779.946891454267	[-0.03504836865114089, -0.02618731268639663, -3.983691778924249e-12]	38749.664	0.001	38779.947	0.001	-0.035	0.001	-0.026	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_2_1
+BUILT	boxround_2_2_1	true	30237.663706211868	30795.946891454270	[-0.044914597631570845, -0.033559125791812736, 5.348561369396446]	30237.664	0.001	30795.947	0.001	-0.045	0.001	-0.034	0.001	5.349	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_2_2
+BUILT	boxround_2_2_2	true	21725.663706211868	22811.946891454270	[-0.06251189915523381, -0.046707413577294986, -7.099912044417079e-12]	21725.664	0.001	22811.947	0.001	-0.063	0.001	-0.047	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_2_3
+BUILT	boxround_2_2_3	true	17245.663706211853	18267.946891454270	[10.052491481604873, -0.05884085282271927, -8.94429487020137e-12]	17245.664	0.001	18267.947	0.001	10.052	0.001	-0.059	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_4_0
+BUILT	boxround_2_4_0	true	72157.663706211868	36187.946891454267	[-0.018821458857264526, -0.014062949212143502, -2.1409109459712655e-12]	72157.664	0.001	36187.947	0.001	-0.019	0.001	-0.014	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_4_1
+BUILT	boxround_2_4_1	true	57181.663706211868	29691.946891454270	[-0.023750839179158056, -0.017746065682542462, 4.714238490590844]	57181.664	0.001	29691.947	0.001	-0.024	0.001	-0.018	0.001	4.714	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_4_2
+BUILT	boxround_2_4_2	true	42205.663706211868	23195.946891454270	[-0.03217844192989496, -0.024042971271125063, -3.6602464811282074e-12]	42205.664	0.001	23195.947	0.001	-0.032	0.001	-0.024	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN boxround_2_4_3
+BUILT	boxround_2_4_3	true	33885.663706211839	18939.946891454267	[9.29012015909278, -0.02994627960559056, -4.5555169903376405e-12]	33885.664	0.001	18939.947	0.001	9.290	0.001	-0.030	0.001	-0.000	0.001	None	[80.0, 60.0, 40.000000000000014]
+BEGIN cylround_2_1_0
+BUILT	cylround_2_1_0	true	16284.802273300296	32574.840534249623	[-5.331443418849943e-14, -0.22067688736901026, -5.896637475569694e-15]	16284.802	0.001	32574.841	0.001	-0.000	0.001	-0.221	0.001	-0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylround_2_1_1
+BUILT	cylround_2_1_1	true	13642.722851630877	27472.894064824031	[-7.575111371463605e-14, 5.4496205977905445, 1.2845967519612163e-13]	13642.723	0.001	27472.894	0.001	-0.000	0.001	5.450	0.001	0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylround_2_1_2
+BUILT	cylround_2_1_2	true	11179.714211209328	22722.805972601833	[-8.907315806721576e-14, 0.151069028944096, 1.541328042990486e-13]	11179.714	0.001	22722.806	0.001	-0.000	0.001	0.151	0.001	0.000	0.001	None	[60.0, 60.00000000000006, 60.0]
+BEGIN cylround_2_1_3
+BUILT	cylround_2_1_3	true	5589.857105604755	11482.115375263094	[18.769782745038345, 0.15106902894404228, 1.2242660802384539e-10]	5589.857	0.001	11482.115	0.001	18.770	0.001	0.151	0.001	0.000	0.001	None	[30.000000000000018, 60.00000000000034, 60.0]
+BEGIN cylround_2_2_0
+BUILT	cylround_2_2_0	true	31558.122942491551	31579.066893345680	[-3.19112693563805e-14, -0.14925603462149553, -1.0464108863215743e-14]	31558.123	0.001	31579.067	0.001	-0.000	0.001	-0.149	0.001	-0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylround_2_2_1
+BUILT	cylround_2_2_1	true	26632.105661660928	27004.907989722040	[-5.02703396837347e-14, 5.187132501223461, 4.781205790865262e-14]	26632.106	0.001	27004.908	0.001	-0.000	0.001	5.187	0.001	0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylround_2_2_2
+ERR	cylround_2_2_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylround_2_2_3
+ERR	cylround_2_2_3	This curved multi-opening shell needs the exact kernel.
+BEGIN cylround_2_4_0
+BUILT	cylround_2_4_0	true	59053.341846728232	29543.314853817494	[-1.575049590887629e-14, -0.079762468019496, 2.9629113781103606e-15]	59053.342	0.001	29543.315	0.001	-0.000	0.001	-0.080	0.001	0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylround_2_4_1
+BUILT	cylround_2_4_1	true	50558.475311428629	25949.332858111851	[-2.2405150220592824e-14, 4.611413245001359, -1.1250178170804891e-14]	50558.475	0.001	25949.333	0.001	-0.000	0.001	4.611	0.001	-0.000	0.001	None	[60.0, 60.0, 60.0]
+BEGIN cylround_2_4_2
+ERR	cylround_2_4_2	This curved multi-opening shell needs the exact kernel.
+BEGIN cylround_2_4_3
+ERR	cylround_2_4_3	This curved multi-opening shell needs the exact kernel.
+BEGIN concave_2_1_0
+BUILT	concave_2_1_0	true	17648.942465732369	35306.314135150431	[-5.301192894884003, -4.6212654701507505, 1.761835448234262e-11]	17648.942	0.001	35306.314	0.001	-5.301	0.001	-4.621	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_1_1
+BUILT	concave_2_1_1	true	14323.011049141758	28925.163691069516	[-4.940288811560979, -4.521382481079108, 4.528074606711474]	14323.011	0.001	28925.164	0.001	-4.940	0.001	-4.521	0.001	4.528	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_1_2
+BUILT	concave_2_1_2	true	10997.079632700155	22544.013246993618	[-4.361082729866084, -4.361082730091873, 1.6687804345978753e-10]	10997.080	0.001	22544.013	0.001	-4.361	0.001	-4.361	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_1_3
+BUILT	concave_2_1_3	true	8677.079632700181	17868.013246993611	[5.034046912541352, -5.527110052888802, 2.1148969496433086e-10]	8677.080	0.001	17868.013	0.001	5.034	0.001	-5.527	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_2_0
+BUILT	concave_2_2_0	true	33894.725635963157	33928.442450666589	[-5.376880285697258, -4.6688055174378755, 5.627616133025896e-12]	33894.726	0.001	33928.442	0.001	-5.377	0.001	-4.669	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_2_1
+BUILT	concave_2_2_1	true	27775.858377133023	28334.141562507622	[-5.005796089422784, -4.573766236844518, 4.185594423003801]	27775.858	0.001	28334.142	0.001	-5.006	0.001	-4.574	0.001	4.186	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_2_2
+BUILT	concave_2_2_2	true	21656.991118456728	22739.840674352628	[-4.425023028482347, -4.425023028617168, 8.261610196024105e-11]	21656.991	0.001	22739.841	0.001	-4.425	0.001	-4.425	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_2_3
+BUILT	concave_2_2_3	true	17176.991118456772	18195.840674352636	[4.592615495296263, -5.5791310462259265, 1.0416692775052372e-10]	17176.991	0.001	18195.841	0.001	4.593	0.001	-5.579	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_4_0
+BUILT	concave_2_4_0	true	62379.114978059719	31324.424747816924	[-5.5295286491017395, -4.760040335320403, 1.5956478413814982e-13]	62379.115	0.001	31324.425	0.001	-5.530	0.001	-4.760	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_4_1
+BUILT	concave_2_4_1	true	52172.212313567237	27202.672527422841	[-5.13769489195561, -4.677679896709137, 3.52149621059877]	52172.212	0.001	27202.673	0.001	-5.138	0.001	-4.678	0.001	3.521	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_4_2
+BUILT	concave_2_4_2	true	41965.309649185358	23080.920307031800	[-4.5552556535496, -4.555255653632526, 2.873743628633857e-11]	41965.310	0.001	23080.920	0.001	-4.555	0.001	-4.555	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN concave_2_4_3
+BUILT	concave_2_4_3	true	33645.309649185358	18824.920307031800	[3.715147438704426, -5.681704702055526, 3.5833410004400185e-11]	33645.310	0.001	18824.920	0.001	3.715	0.001	-5.682	0.001	0.000	0.001	None	[80.0, 60.0, 40.0]
+BEGIN plate_0
+BUILT	plate_0	true	20034.230804636733	20737.471600757937	[2.9824280043881988, 9.65055139829367, 0.633700205077579]	20034.231	0.001	20737.472	0.001	2.982	0.001	9.651	0.001	0.634	0.001	None	[100.00000000000001, 30.000000000000007, 60.0]
+BEGIN plate_-8
+BUILT	plate_-8	true	19688.655612674338	20354.197297003346	[-5.667304247710048, 9.764090573691156, 0.29378300099470106]	19688.656	0.001	20354.197	0.001	-5.667	0.001	9.764	0.001	0.294	0.001	None	[100.0, 30.000000000000007, 60.000000000000014]
+ok
+test tracked ... BEGIN part_app/src/export/seedfail.solid_4
+BUILT	part_app/src/export/seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/fixtures/recheck-border.solid_13
+BUILT	part_crates/model/tests/fixtures/recheck-border.solid_13	true	166037.622978694097	39898.426659457902	[-48.67357670530841, 5.66872366330891, -9.605182790998452]	166037.623	0.001	39898.427	0.001	-48.674	0.001	5.669	0.001	-9.605	0.001	None	[200.0, 30.00000000000001, 80.00000000000004]
+BEGIN part_crates/model/tests/seed_off/enclosure-utn.solid_4
+BUILT	part_crates/model/tests/seed_off/enclosure-utn.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/C-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/C-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/C-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/C-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/C-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/C-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/C-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/C-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/CM-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/CM-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/CM-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/CM-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/CM-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/CM-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/CM-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/CM-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/D6-allsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/D6-allsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/D6-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/D6-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/F70n-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/F70n-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/F70n-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/F70n-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/F70p-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/F70p-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/F70p-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/F70p-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/L-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/L-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/L-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/L-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/L-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/L-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/L-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/L-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LL-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LL-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LL-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LL-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LL-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LL-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LL-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LL-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LM-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LM-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LM-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LM-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LM-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LM-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/LM-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/LM-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/M-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/M-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/M-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/M-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/M-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/M-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/M-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/M-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/ML-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/ML-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/ML-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/ML-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/ML-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/ML-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/ML-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/ML-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/MM-m1sup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/MM-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/MM-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/MM-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/MM-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/MM-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/MM-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/MM-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/RP-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/RP-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/RP-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/RP-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/RPxy-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/RPxy-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/Y-on.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/Y-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/Y-seedsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/Y-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/allsup.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/allsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/seed_off/review_ab/none.solid_4
+BUILT	part_crates/model/tests/seed_off/review_ab/none.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_crates/model/tests/step_round/tour.solid_13
+BUILT	part_crates/model/tests/step_round/tour.solid_13	true	7152.000000000000	7431.999999999999	[-3.557529656156995e-15, -2.355704697986592, 1.017331881177772e-15]	7152.000	0.001	7432.000	0.001	-0.000	0.001	-2.356	0.001	0.000	0.001	None	[40.0, 20.0, 30.0]
+BEGIN part_demos/fixtures/history-plate.solid_13
+BUILT	part_demos/fixtures/history-plate.solid_13	true	20034.230804636733	20737.471600757941	[2.982428004388202, 9.650551398293668, 0.6337002050775801]	20034.231	0.001	20737.472	0.001	2.982	0.001	9.651	0.001	0.634	0.001	None	[100.00000000000001, 30.00000000000001, 60.0]
+BEGIN part_docs/notes/2026-12-02/by-hand-4/enclosure.solid_4
+BUILT	part_docs/notes/2026-12-02/by-hand-4/enclosure.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-02/by-hand-5/encl-f9.solid_4
+BUILT	part_docs/notes/2026-12-02/by-hand-5/encl-f9.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid_4
+BUILT	part_docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-02/by-hand-5/enclosure.solid_4
+BUILT	part_docs/notes/2026-12-02/by-hand-5/enclosure.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-03/by-hand-7/tray-v1.solid_3
+BUILT	part_docs/notes/2026-12-03/by-hand-7/tray-v1.solid_3	true	21311.999999999993	21912.000000000000	[1.3656076603197125e-14, 5.932432432432432, 1.09248612825577e-14]	21312.000	0.001	21912.000	0.001	0.000	0.001	5.932	0.001	0.000	0.001	None	[90.0, 20.0, 60.0]
+BEGIN part_docs/notes/2026-12-03/by-hand-7/tray.solid_3
+BUILT	part_docs/notes/2026-12-03/by-hand-7/tray.solid_3	true	35062.499999999927	28900.000000000000	[2.015382909084115e-14, 7.867647058823513, 7.593023061164661e-16]	35062.500	0.001	28900.000	0.001	0.000	0.001	7.868	0.001	0.000	0.001	None	[110.0, 25.0, 60.0]
+BEGIN part_docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid_3
+BUILT	part_docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid_3	true	2337.569250765818	4679.327291709715	[-6.8088816769554166e-15, -8.415043385307216e-15, 2.4149529847737292e-15]	2337.569	0.001	4679.327	0.001	-0.000	0.001	-0.000	0.001	0.000	0.001	None	[26.00000000000002, 22.00000000000002, 18.000000000000018]
+BEGIN part_docs/notes/2026-12-06/by-hand-11/parts/enc.solid_4
+BUILT	part_docs/notes/2026-12-06/by-hand-11/parts/enc.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid_4
+BUILT	part_docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid_4
+BUILT	part_docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+BEGIN part_tools/gate/parts/enclosure.solid_4
+BUILT	part_tools/gate/parts/enclosure.solid_4	true	73737.743068025520	50387.592713903869	[4.143732391581132e-11, -6.449061304896519, 1.2723377159590172e-11]	73737.743	0.001	50387.593	0.001	0.000	0.001	-6.449	0.001	0.000	0.001	None	[140.00000000000006, 40.00000000000003, 70.00000000000006]
+ok
+test wide ... BEGIN wide_0_4
+BUILT	wide_0_4	true	152831.999999999884	78208.000000000000	[6.672298830025698e-14, -3.55788966503658e-14, 23.708542713567827]	152832.000	0.001	78208.000	0.001	0.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_0_8
+BUILT	wide_0_8	true	284671.999999999942	74752.000000000000	[7.22177502195582e-14, -2.4958140436100707e-14, 24.94964028776978]	284672.000	0.001	74752.000	0.001	0.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_10000000_4
+BUILT	wide_10000000_4	true	152831.999999999884	78208.000000000000	[10000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	10000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_10000000_8
+BUILT	wide_10000000_8	true	284671.999999999884	74752.000000000000	[10000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	10000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_20000000_4
+BUILT	wide_20000000_4	true	152831.999999999884	78208.000000000000	[20000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	20000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_20000000_8
+BUILT	wide_20000000_8	true	284671.999999999884	74752.000000000000	[20000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	20000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35000000_4
+BUILT	wide_35000000_4	true	152831.999999999884	78208.000000000000	[35000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35000000_8
+BUILT	wide_35000000_8	true	284671.999999999884	74752.000000000000	[35000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35200000_4
+BUILT	wide_35200000_4	true	152831.999999999884	78208.000000000000	[35200000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35200000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35200000_8
+BUILT	wide_35200000_8	true	284671.999999999884	74752.000000000000	[35200000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35200000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_36000000_4
+BUILT	wide_36000000_4	true	152831.999999999884	78208.000000000000	[36000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	36000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_36000000_8
+BUILT	wide_36000000_8	true	284671.999999999884	74752.000000000000	[36000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	36000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_50000000_4
+BUILT	wide_50000000_4	true	152831.999999999884	78208.000000000000	[50000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	50000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_50000000_8
+BUILT	wide_50000000_8	true	284671.999999999884	74752.000000000000	[50000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	50000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_100000000_4
+BUILT	wide_100000000_4	false	152832.000000000000	78208.000000000000	[100000000.0, 0.0, 23.708542713567837]	152832.000	0.1	78208.000	0.01	100000000.000	0.001	0.000	0.001	23.709	0.001	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN wide_100000000_8
+BUILT	wide_100000000_8	true	284671.999999999884	74752.000000000000	[100000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	100000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35100000_4
+BUILT	wide_35100000_4	true	152831.999999999884	78208.000000000000	[35100000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35100000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35100000_8
+BUILT	wide_35100000_8	true	284671.999999999884	74752.000000000000	[35100000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35100000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35300000_4
+BUILT	wide_35300000_4	true	152831.999999999884	78208.000000000000	[35300000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	35300000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_35300000_8
+BUILT	wide_35300000_8	true	284671.999999999884	74752.000000000000	[35300000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	35300000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_60000000_4
+BUILT	wide_60000000_4	true	152831.999999999884	78208.000000000000	[60000000.0, -7.747987491296496e-15, 23.708542713567816]	152832.000	0.001	78208.000	0.001	60000000.000	0.001	-0.000	0.001	23.709	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_60000000_8
+BUILT	wide_60000000_8	true	284671.999999999884	74752.000000000000	[60000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	60000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_90000000_4
+BUILT	wide_90000000_4	false	152832.000000000000	78208.000000000000	[90000000.0, 0.0, 23.708542713567837]	152832.000	0.1	78208.000	0.01	90000000.000	0.001	0.000	0.001	23.709	0.001	Some("the exact surface failed its triangle check")	[128.0, 96.0, 64.0]
+BEGIN wide_90000000_8
+BUILT	wide_90000000_8	true	284671.999999999884	74752.000000000000	[90000000.0, -2.2606704044376636e-14, 24.949640287769775]	284672.000	0.001	74752.000	0.001	90000000.000	0.001	-0.000	0.001	24.950	0.001	None	[128.0, 96.0, 64.0]
+BEGIN wide_110000000_4
+ERR	wide_110000000_4	sketch rejected
+BEGIN wide_110000000_8
+ERR	wide_110000000_8	sketch rejected
+BEGIN wide_150000000_4
+ERR	wide_150000000_4	sketch rejected
+BEGIN wide_150000000_8
+ERR	wide_150000000_8	sketch rejected
+BEGIN wide_160000000_4
+ERR	wide_160000000_4	sketch rejected
+BEGIN wide_160000000_8
+ERR	wide_160000000_8	sketch rejected
+BEGIN wide_200000000_4
+ERR	wide_200000000_4	sketch rejected
+BEGIN wide_200000000_8
+ERR	wide_200000000_8	sketch rejected
+BEGIN wide_300000000_4
+ERR	wide_300000000_4	sketch rejected
+BEGIN wide_300000000_8
+ERR	wide_300000000_8	sketch rejected
+BEGIN wide_500000000_4
+ERR	wide_500000000_4	sketch rejected
+BEGIN wide_500000000_8
+ERR	wide_500000000_8	sketch rejected
+BEGIN wide_800000000_4
+ERR	wide_800000000_4	sketch rejected
+BEGIN wide_800000000_8
+ERR	wide_800000000_8	sketch rejected
+BEGIN wide_1000000000_4
+ERR	wide_1000000000_4	sketch rejected
+BEGIN wide_1000000000_8
+ERR	wide_1000000000_8	sketch rejected
+BEGIN wide_1100000000_4
+ERR	wide_1100000000_4	sketch rejected
+BEGIN wide_1100000000_8
+ERR	wide_1100000000_8	sketch rejected
+BEGIN wide_1200000000_4
+ERR	wide_1200000000_4	sketch rejected
+BEGIN wide_1200000000_8
+ERR	wide_1200000000_8	sketch rejected
+BEGIN wide_1500000000_4
+ERR	wide_1500000000_4	sketch rejected
+BEGIN wide_1500000000_8
+ERR	wide_1500000000_8	sketch rejected
+BEGIN wide_2000000000_4
+ERR	wide_2000000000_4	sketch rejected
+BEGIN wide_2000000000_8
+ERR	wide_2000000000_8	sketch rejected
+ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 619.71s
+

@@ -1,0 +1,135 @@
+key	before	after	V0	V1	A0	A1	last0	last1	identical
+box4_0_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_0_0	true	true	284671.99999999994	284671.99999999994	74752	74752	None	None	True
+fil_0_0	true	true	309278.58280732797	309278.58280732797	80336.70763167534	80336.70763167534	None	None	True
+post_0_0	true	true	3314.9829176870685	3314.9829176870685	3462.309257648584	3462.309257648584	None	None	True
+turn_0_0	true	true	3116.4599123711077	3116.4599123711077	3242.1236185086327	3242.1236185086327	None	None	True
+box4_100000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_100000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_100000_0	true	true	309278.5828073996	309278.5828073996	80336.70763166723	80336.70763166723	None	None	True
+post_100000_0	true	true	3314.9829176979083	3314.9829176979083	3462.309257647369	3462.309257647369	None	None	True
+post_0_100000	true	true	3314.982917685218	3314.982917685218	3462.309257647973	3462.309257647973	None	None	True
+turn_0_100000	true	true	3116.4599123635617	3116.4599123635617	3242.123618508621	3242.123618508621	None	None	True
+box4_1000000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_1000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_1000000_0	true	true	309278.58280860126	309278.58280860126	80336.70763157154	80336.70763157154	None	None	True
+post_1000000_0	false	false	3314.702558477599	3314.702558477599	3459.4493036225836	3459.4493036225836	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+post_0_1000000	false	false	3314.7025574085005	3314.7025574085005	3459.4493183632	3459.4493183632	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+turn_0_1000000	true	true	3116.4599123708413	3116.4599123708413	3242.1236185092116	3242.1236185092116	None	None	True
+box4_10000000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_10000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_10000000_0	true	true	309278.5827629971	309278.5827629971	80336.70762965747	80336.70762965747	None	None	True
+post_10000000_0	false	false	3942.5426446114593	3942.5426446114593	3959.438547481639	3959.438547481639	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False
+post_0_10000000	false	false	3942.5428196756316	3942.5428196756316	3959.43845036571	3959.43845036571	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+turn_0_10000000	false	false	3114.6099969843385	3114.6099969843385	3240.2338325966025	3240.2338325966025	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+box4_35000000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_35000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_35000000_0	true	true	309278.58280727227	309278.58280727227	80336.70763102296	80336.70763102296	None	None	True
+post_35000000_0	false	false	3313.4796525850106	3313.4796525850106	3460.594212099273	3460.594212099273	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	True
+post_0_35000000	false	false	3313.4850071017913	3313.4850071017913	3460.8161979771116	3460.8161979771116	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+turn_0_35000000	false	false	3114.609996985098	3114.609996985098	3240.233832592053	3240.233832592053	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+box4_35200000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_35200000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_35200000_0	true	true	309278.5826304447	309278.5826304447	80336.70762357971	80336.70762357971	None	None	True
+box4_36000000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_36000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_36000000_0	true	true	309278.5830320885	309278.5830320885	80336.70761580388	80336.70761580388	None	None	True
+box4_50000000_0	true	true	152831.99999999988	152831.99999999988	78208	78208	None	None	True
+box8_50000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_50000000_0	true	true	309278.58269952127	309278.58269952127	80336.70761779297	80336.70761779297	None	None	True
+turn_0_50000000	false	false	3114.6099969716665	3114.6099969716665	3240.233832581657	3240.233832581657	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+box4_100000000_0	false	false	152832	152832	78208	78208	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+box8_100000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_100000000_0	true	true	309278.58252213366	309278.58252213366	80336.70760891105	80336.70760891105	None	None	True
+turn_0_100000000	false	false	3114.6099969929005	3114.6099969929005	3240.233832584255	3240.233832584255	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+box4_-100000000_0	false	false	152832	152832	78208	78208	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+box8_-100000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_-100000000_0	true	true	309278.5828077647	309278.5828077647	80336.70763072037	80336.70763072037	None	None	True
+turn_0_-100000000	false	false	3114.609996956502	3114.609996956502	3240.233832568659	3240.233832568659	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+postM_100000_0	true	true	3314.9829176979083	3314.9829176979083	3462.309257647369	3462.309257647369	None	None	True
+postM_0_100000	true	true	3314.982917685218	3314.982917685218	3462.309257647973	3462.309257647973	None	None	True
+postM_100000_100000	true	true	3314.9829176972767	3314.9829176972767	3462.309257647283	3462.309257647283	None	None	True
+turnM_0_100000	true	true	3116.4599123635617	3116.4599123635617	3242.123618508621	3242.123618508621	None	None	True
+ring_100000_100000	false	false	67861131.82710601	67861131.82710601	70374515.85719414	70374515.85719414	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	True
+postM_1000000_0	false	false	3314.702558477599	3314.702558477599	3459.4493036225836	3459.4493036225836	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+postM_0_1000000	false	false	3314.7025574085005	3314.7025574085005	3459.4493183632	3459.4493183632	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+postM_1000000_1000000	false	false	3314.7025491605787	3314.7025491605787	3459.449723074913	3459.449723074913	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+turnM_0_1000000	true	true	3116.4599123708413	3116.4599123708413	3242.1236185092116	3242.1236185092116	None	None	True
+ring_1000000_1000000	false	false	678580783.3039073	678580783.3039073	703713491.6232094	703713491.6232094	"Some(""the exact shell could not be verified. Try a thinner wall"")"	"Some(""the exact shell could not be verified. Try a thinner wall"")"	True
+postM_10000000_0	false	false	3942.5426446114593	3942.5426446114593	3959.438547481639	3959.438547481639	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False
+postM_0_10000000	false	false	3942.5428196756316	3942.5428196756316	3959.43845036571	3959.43845036571	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+postM_10000000_10000000	false	false	3942.5433825158148	3942.5433825158148	3959.4401332086877	3959.4401332086877	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False
+turnM_0_10000000	false	false	3114.6099969843385	3114.6099969843385	3240.2338325966025	3240.2338325966025	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+ring_10000000_10000000	false	false	6785777281.877465	6785777281.877465	7037103249.282755	7037103249.282755	"Some(""the exact shell could not be verified. Try a thinner wall"")"	"Some(""the exact shell could not be verified. Try a thinner wall"")"	True
+postM_-100000_0	true	true	3314.9829176781086	3314.9829176781086	3462.3092576479658	3462.3092576479658	None	None	True
+postM_0_-100000	true	true	3314.982917686255	3314.982917686255	3462.309257648003	3462.309257648003	None	None	True
+postM_-100000_-100000	true	true	3314.9829176962808	3314.9829176962808	3462.309257647534	3462.309257647534	None	None	True
+turnM_0_-100000	true	true	3116.459912383456	3116.459912383456	3242.1236185086336	3242.1236185086336	None	None	True
+ring_100000_-100000	false	false	67861131.82738243	67861131.82738243	70374515.85719372	70374515.85719372	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	True
+postM_-1000000_0	false	false	3314.7025584777725	3314.7025584777725	3459.449303317987	3459.449303317987	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+postM_0_-1000000	false	false	3314.702557408187	3314.702557408187	3459.4493265650895	3459.4493265650895	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+postM_-1000000_-1000000	false	false	3314.702549154261	3314.702549154261	3459.449723012339	3459.449723012339	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+turnM_0_-1000000	true	true	3116.459912370402	3116.459912370402	3242.123618509461	3242.123618509461	None	None	True
+ring_1000000_-1000000	false	false	678580783.1387513	678580783.1387513	703713491.6232828	703713491.6232828	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	True
+postM_-10000000_0	false	false	3942.5426446122983	3942.5426446122983	3959.4385474836554	3959.4385474836554	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+postM_0_-10000000	false	false	3942.54281967476	3942.54281967476	3959.4384503664814	3959.4384503664814	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact surface failed its triangle check"")"	False
+postM_-10000000_-10000000	false	false	3942.5433825710734	3942.5433825710734	3959.440132212658	3959.440132212658	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False
+turnM_0_-10000000	false	false	3114.609996979682	3114.609996979682	3240.2338325920537	3240.2338325920537	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+ring_10000000_-10000000	false	false	6785777289.670434	6785777289.670434	7037103249.28713	7037103249.28713	"Some(""the exact shell could not be verified. Try a thinner wall"")"	"Some(""the exact shell could not be verified. Try a thinner wall"")"	True
+box4_0_-1000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_-1000000_-1000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_-1000000_1000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box8_0_-1000000	true	true	284672	284672	74752	74752	None	None	True
+box8_-1000000_-1000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+box8_-1000000_1000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_0_-1000000	true	true	309278.5828073763	309278.5828073763	80336.70763166594	80336.70763166594	None	None	True
+fil_-1000000_-1000000	true	true	309278.58281385346	309278.58281385346	80336.70763148855	80336.70763148855	None	None	True
+fil_-1000000_1000000	true	true	309278.58281029534	309278.58281029534	80336.70763160515	80336.70763160515	None	None	True
+box4_0_-36000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_-36000000_-36000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_-36000000_36000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box8_0_-36000000	true	true	284672	284672	74752	74752	None	None	True
+box8_-36000000_-36000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+box8_-36000000_36000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_0_-36000000	false	false	309303.6981912621	309303.6981912621	80285.03546823187	80285.03546823187	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+fil_-36000000_-36000000	false	false	309303.6994419719	309303.6994419719	80285.03546156145	80285.03546156145	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+fil_-36000000_36000000	false	false	309303.69944224175	309303.69944224175	80285.03546161478	80285.03546161478	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+box4_0_36000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_36000000_36000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_36000000_-36000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box8_0_36000000	true	true	284672	284672	74752	74752	None	None	True
+box8_36000000_36000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+box8_36000000_-36000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_0_36000000	false	false	309303.69819262373	309303.69819262373	80285.03546829702	80285.03546829702	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+fil_36000000_36000000	false	false	309303.6994412982	309303.6994412982	80285.0354613909	80285.0354613909	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+fil_36000000_-36000000	false	false	309303.6994410292	309303.6994410292	80285.0354614105	80285.0354614105	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+box4_0_-50000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_-50000000_-50000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box4_-50000000_50000000	true	true	152832.00000000017	152832.00000000017	78208	78208	None	None	True
+box8_0_-50000000	true	true	284672	284672	74752	74752	None	None	True
+box8_-50000000_-50000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+box8_-50000000_50000000	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+fil_0_-50000000	false	false	352374.55823426135	352374.55823426135	88379.86487489898	88379.86487489898	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+fil_-50000000_-50000000	false	false	352374.55924424605	352374.55924424605	88379.86494577628	88379.86494577628	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+fil_-50000000_50000000	false	false	352374.55924451066	352374.55924451066	88379.86494574755	88379.86494574755	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_110000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+limit_120000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+limit_133000000_0	true	true	284671.9999999999	284671.9999999999	74752	74752	None	None	True
+limit_135000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_150000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_160000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_200000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_250000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_270000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_300000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_500000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_1000000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_1100000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact surface failed its triangle check"")"	True
+limit_1200000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False
+limit_2000000000_0	false	false	284672	284672	74752	74752	"Some(""the exact surface failed its triangle check"")"	"Some(""the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	False
+post_50000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	-	-	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	True
+post_0_50000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	-	-	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	True
+post_100000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	-	-	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	True
+post_0_100000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	-	-	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	True
+post_-100000000_0	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	-	-	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	True
+post_0_-100000000	refused	refused	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	-	-	The shell walls do not close. Change the thickness or choose another opening.	The shell walls do not close. Change the thickness or choose another opening.	True

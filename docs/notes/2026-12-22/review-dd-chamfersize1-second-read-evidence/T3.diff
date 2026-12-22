@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..b1fe7472 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1408,7 +1408,7 @@ fn chamfer_chain(
+         Err(e) => e,
+     };
+     // Link 3.
+-    if let Some(run) = run.as_ref().filter(|_| engine.as_before_allowed) {
++    if let Some(run) = run.as_ref().filter(|_| false) {
+         if let Some(before) = engine.chamfer_as_before(run, size, stop)? {
+             picks.spread.volume += as_before_allowance(before.removed, before.angles);
+             picks.kernel_normals.push(before.mesh.clone());

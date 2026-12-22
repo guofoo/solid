@@ -1,4 +1,6 @@
 //! The ninth by-hand session's lever, including its third (small boss) pick as saved.
+#[path = "../../engine/tests/support/answer.rs"]
+mod answer;
 use solid_engine::{DisplayWorker, Job, Mesh, NamedEdge, NodeTag, P3, Solid};
 use solid_model::{Document, FinishPick, Kind};
 use std::{
@@ -65,7 +67,9 @@ impl DisplayBuild {
         loop {
             while let Some((mut built, last)) = self.worker.poll() {
                 if last && built.revision == self.revision {
-                    return built.bodies.pop().unwrap().1.map_err(|e| e.message);
+                    let result = built.bodies.pop().unwrap().1;
+                    answer::display(&self.worker, &result);
+                    return result.map_err(|e| e.message);
                 }
             }
             if let Some(error) = self.worker.take_failure() {

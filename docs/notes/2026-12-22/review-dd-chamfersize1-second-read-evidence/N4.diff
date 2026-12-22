@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..ec899cb1 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1399,7 +1399,7 @@ fn chamfer_chain(
+             crate::exact::with_kernel_normals(std::slice::from_ref(stock), &mut result, false);
+             let result = Arc::new(result);
+             picks.kernel_normals.push(result.clone());
+-            picks.at_size = true;
++            picks.at_size = false;
+             finished(picks, run.as_ref());
+             return push(graph, csg::Op::Mesh { mesh: result });
+         }

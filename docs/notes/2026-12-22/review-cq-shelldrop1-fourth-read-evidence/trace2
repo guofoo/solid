@@ -1,0 +1,9 @@
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+python3 - <<'PY'
+from pathlib import Path
+import os
+s=Path(os.environ['S']);d=Path(os.environ['D']);t=s.read_text();i=t.index('    let why = ||',t.index('pub(super) fn verify('));s.write_text(t[:i]+(d/'gen.rs').read_text()+t[i:])
+PY
+(cd "$D";ulimit -t 60;python3 addmoved.py)
+CQ_TRACE=1 bash $D/model generators genstock

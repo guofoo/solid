@@ -1,0 +1,5 @@
+set -e
+q=crates/model/tests/review_cq5_probe.rs
+trap '/bin/rm -f "$q";git status --short' EXIT
+echo "include!(\"$D/$2.rs\");" >$q
+bash "$D/run" "$1" cargo test --release --offline -p solid-model --test review_cq5_probe -- --nocapture --test-threads=1
