@@ -1,0 +1,21 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+error: expected one of `,`, `.`, `?`, `}`, or an operator, found `;`
+    --> vendor/csg_brep_model/src/ops/shell_check.rs:1111:49
+     |
+1111 |             Err(_) => eprintln!("no {}",line!());return Ok(None),
+     |                    --                           ^ expected one of `,`, `.`, `?`, `}`, or an operator
+     |                    |
+     |                    while parsing the `match` arm starting here
+
+error: expected one of `,`, `.`, `?`, `}`, or an operator, found `;`
+    --> vendor/csg_brep_model/src/ops/shell_check.rs:1172:40
+     |
+1172 |         _ => eprintln!("no {}",line!());return Ok(None),
+     |           --                           ^ expected one of `,`, `.`, `?`, `}`, or an operator
+     |           |
+     |           while parsing the `match` arm starting here
+
+error: could not compile `makepad-csg-brep-model` (lib test) due to 2 previous errors
+real 0.49
+user 0.27
+sys 0.13

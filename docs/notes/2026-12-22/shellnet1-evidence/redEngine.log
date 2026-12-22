@@ -1,0 +1,137 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+warning: struct `I` is never constructed
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:12:8
+   |
+12 | struct I(f64, f64);
+   |        ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `out`, `abs_max`, and `sqrt` are never used
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:20:8
+   |
+19 | impl I {
+   | ------ associated items in this implementation
+20 |     fn out(lo: f64, hi: f64) -> Self {
+   |        ^^^
+...
+27 |     fn abs_max(self) -> f64 {
+   |        ^^^^^^^
+...
+30 |     fn sqrt(self) -> Self {
+   |        ^^^^
+
+warning: type alias `Poly` is never used
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:66:6
+   |
+66 | type Poly = Bern2<I>;
+   |      ^^^^
+
+warning: type alias `Vector` is never used
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:67:6
+   |
+67 | type Vector = [Poly; 3];
+   |      ^^^^^^
+
+warning: function `dot` is never used
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:68:4
+   |
+68 | fn dot(a: &Vector, b: &Vector) -> Poly {
+   |    ^^^
+
+warning: function `cross` is never used
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:71:4
+   |
+71 | fn cross(a: &Vector, b: &Vector) -> Vector {
+   |    ^^^^^
+
+warning: struct `Span` is never constructed
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:82:8
+   |
+82 | struct Span<'a> {
+   |        ^^^^
+
+warning: method `extract` is never used
+  --> vendor/csg_brep_model/src/ops/cone_net.rs:90:8
+   |
+89 | impl Span<'_> {
+   | ------------- method in this implementation
+90 |     fn extract(&self, values: &[I]) -> Vec<I> {
+   |        ^^^^^^^
+
+warning: function `spans` is never used
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:113:4
+    |
+113 | fn spans(knots: &[f64], p: usize, n: usize, lo: f64, hi: f64) -> Option<Vec<Span<'_>>> {
+    |    ^^^^^
+
+warning: function `extract` is never used
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:135:4
+    |
+135 | fn extract(u: &Span, v: &Span, values: &[I]) -> Poly {
+    |    ^^^^^^^
+
+warning: struct `ConeNet` is never constructed
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:150:19
+    |
+150 | pub(super) struct ConeNet {
+    |                   ^^^^^^^
+
+warning: struct `Bound` is never constructed
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:160:19
+    |
+160 | pub(super) struct Bound {
+    |                   ^^^^^
+
+warning: method `charge` is never used
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:169:12
+    |
+166 | impl Bound {
+    | ---------- method in this implementation
+...
+169 |     pub fn charge(&self) -> f64 {
+    |            ^^^^^^
+
+warning: methods `bound` and `patch` are never used
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:175:12
+    |
+174 | impl ConeNet {
+    | ------------ methods in this implementation
+175 |     pub fn bound(&self, net: &NurbSurface, domain: [f64; 4]) -> Option<Bound> {
+    |            ^^^^^
+...
+254 |     fn patch(&self, h: Vector, w: Poly, z: Poly, axis: [I; 3]) -> Option<(f64, f64)> {
+    |        ^^^^^
+
+warning: function `angle_ratio` is never used
+   --> vendor/csg_brep_model/src/ops/cone_net.rs:307:4
+    |
+307 | fn angle_ratio(polys: &[Poly; 4], depth: usize) -> Option<f64> {
+    |    ^^^^^^^^^^^
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+warning: `makepad-csg-brep-model` (lib) generated 15 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.62s
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 1 test
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls has been running for over 60 seconds
+
+thread 'the_stored_bevel_net_keeps_the_far_posts_and_their_walls' (336007824) panicked at crates/engine/tests/shell_far.rs:381:13:
+assertion `left == right` failed: (0,4000000)
+  left: Some(("the exact surface failed its triangle check", true))
+ right: Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls ... FAILED
+
+failures:
+
+failures:
+    the_stored_bevel_net_keeps_the_far_posts_and_their_walls
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 61.36s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_far`
+real 78.58
+user 156.92
+sys 2.19

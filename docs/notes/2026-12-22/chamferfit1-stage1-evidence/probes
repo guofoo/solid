@@ -1,0 +1,7 @@
+set -e
+export FIT_TRACE=1
+bash "$S/run" "$1-buildprobe" cargo build --release --offline -p solid-model --example chamferfit
+for file in "${@:2}"; do
+case "$file" in width|parts) arg=$file;; *) arg="$S/$file";; esac
+bash "$S/run" "$1-$file" target/release/examples/chamferfit "$arg"
+done

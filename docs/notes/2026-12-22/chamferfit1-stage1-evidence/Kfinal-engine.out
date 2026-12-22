@@ -1,0 +1,27 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+error[E0004]: non-exhaustive patterns: `&approximation::Approximation::WorkerStart` and `&approximation::Approximation::WorkerStopped(_)` not covered
+    --> crates/engine/src/mesh_engine.rs:1597:19
+     |
+1597 |             match end {
+     |                   ^^^ patterns `&approximation::Approximation::WorkerStart` and `&approximation::Approximation::WorkerStopped(_)` not covered
+     |
+note: `approximation::Approximation` defined here
+    --> crates/engine/src/approximation.rs:12:17
+     |
+  12 | pub(crate) enum Approximation {
+     |                 ^^^^^^^^^^^^^
+...
+  27 |     WorkerStart,
+     |     ----------- not covered
+  28 |     WorkerStopped(Arc<str>),
+     |     ------------- not covered
+     = note: the matched value is of type `&approximation::Approximation`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern, a match arm with multiple or-patterns as shown, or multiple match arms
+     |
+1599 ~                 | TimedOut | Watchdog | Stuck | MeshOnly | Panicked | Explained(_) => {},
+1600 +                 &approximation::Approximation::WorkerStart | &approximation::Approximation::WorkerStopped(_) => todo!()
+     |
+
+For more information about this error, try `rustc --explain E0004`.
+error: could not compile `solid-engine` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

@@ -1,0 +1,7 @@
+S=$(dirname "$0")
+bash "$S/run" cMeterFinal bash "$S/compiles" || exit $?
+bash "$S/run" newScan "$S/scan" < "$S/files"
+for p in shell_flat shell_documents shell_walls chamfer_runs; do
+ bash "$S/run" "new-$p" "$S/$p" --show-output
+done
+bash "$S/run" comparison python3 "$S/compare.py" oldScan:newScan old-shell_flat:new-shell_flat old-shell_documents:new-shell_documents old-shell_walls:new-shell_walls old-chamfer_runs:new-chamfer_runs

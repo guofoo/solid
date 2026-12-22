@@ -1,0 +1,8 @@
+set -eu
+manifest=vendor/csg_brep/Cargo.toml
+git diff --exit-code -- "$manifest"
+printf '\n[workspace]\n' >> "$manifest"
+sed -n '/^\[patch.crates-io\]/,/^$/p' Cargo.toml | sed 's|../mp/|../../../mp/|g' >> "$manifest"
+git diff -- "$manifest" > "$S/standalone.diff"
+trap 'git apply -R "$S/standalone.diff"' EXIT
+bash "$S/run" "$1-kernel-local" cargo test --release --offline --manifest-path "$manifest"

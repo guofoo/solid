@@ -1,0 +1,7 @@
+S=$(dirname "$0")
+bash "$S/build" "$1" || exit $?
+bash "$S/run" "cLoft$1" python3 "$S/compile" loftprobe
+bash "$S/run" "loft$1" "$S/loftprobe"
+bash "$S/run" "cTest$1" python3 "$S/ctest" checkCover crates/model/tests/shell_documents/cover.rs || exit $?
+bash "$S/run" "charge$1" "$S/checkCover" stock_and_shell --nocapture
+bash "$S/run" "check$1" "$S/legacy" < "$S/quick"

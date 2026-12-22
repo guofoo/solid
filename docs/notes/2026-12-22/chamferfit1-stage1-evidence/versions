@@ -1,0 +1,16 @@
+set -e
+export FIT_TRACE=1
+bash "$S/probes" limits
+for n in 5 9 both; do
+ for t in 0.000025 1e-13; do
+  unset FIT_5 FIT_9
+  if [ "$n" != 9 ]; then export FIT_5="$t"; fi
+  if [ "$n" != 5 ]; then export FIT_9="$t"; fi
+  for scope in local all; do
+   unset FIT_ALL
+   if [ "$scope" = all ]; then export FIT_ALL=1; fi
+   bash "$S/run" "$scope$n-$t" target/release/examples/chamferfit "$S/small"
+  done
+ done
+done
+bash "$S/run" limit-grid target/release/examples/chamferfit "$S/grid"

@@ -1,0 +1,34 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.85s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 17 tests
+test a_mirror_and_a_pattern_of_a_chamfered_body_show_twice_its_figure ... ok
+test leaning_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test leaning_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test leaning_loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test properties_say_how_far_a_chamfer_built_about_runs_on ... ok
+test loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test square_runs_stay_exact_at_size ... ok
+test steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test steep_loft_runs_are_cut_whole_and_held_at_size ... ok
+test tapered_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test the_hand_figure_on_square_walls_is_elementary ... ok
+test tapered_loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test a_drafted_circles_rim_near_the_size_that_fits_builds_wherever_it_stands ... ok
+test the_reviewers_rows_and_a_hole_after ... ok
+test tapered_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.94s
+
+     Running tests/chamferend.rs (target/release/build/solid-model/fd70ed470169a142/out/chamferend-fd70ed470169a142)
+
+running 2 tests
+test one_millimetre_at_the_conical_loft ... ok
+test finishes_up_to_a_wall has been running for over 60 seconds
+test finishes_up_to_a_wall ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.88s
+

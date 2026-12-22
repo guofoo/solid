@@ -1,0 +1,50 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.19s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 24 tests
+test drafted_document_has_a_centred_cavity ... ok
+test mirrored_chamfers_keep_their_insets ... ok
+test chevrons::sharp_mitres_are_material ... ok
+test moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size ... ok
+test round_trips::a_box_rounded_out_there_and_brought_back_is_written_within_its_step ... ok
+test round_trips::a_hole_far_out_pays_for_its_cutters_move_as_a_placed_cylinder_does ... ok
+test round_trips::a_revolve_about_a_far_line_pays_for_its_move_as_a_placed_does ... ok
+test round_trips::a_ring_revolved_about_a_far_line_and_brought_back_is_written_within_its_step ... ok
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land has been running for over 60 seconds
+test round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step has been running for over 60 seconds
+test round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step has been running for over 60 seconds
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land ... ok
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step ... ok
+test round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step ... ok
+test round_trips::every_step_of_the_class_has_rows ... ok
+test round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::features_repeated_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step ... ok
+test round_trips::review_de_documents_are_written_within_their_step ... ok
+test shell_of_a_drafted_tube ... ok
+test round_trips::features_repeated_out_and_back_are_written_within_their_step ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+test table::fallback_at_a_lip_must_leave_the_cavity ... ok
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+test round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step ... ok
+test round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 258.19s
+
+     Running tests/shell_walls.rs (target/release/build/solid-model/45f39c7ecf261189/out/shell_walls-45f39c7ecf261189)
+
+running 3 tests
+test large_blocks_keep_both_skins ... ok
+test thin_slabs_stay_parallel ... ok
+test four_chamfers_survive_save_and_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+real 260.71
+user 931.58
+sys 10.97

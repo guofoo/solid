@@ -1,0 +1,43 @@
+set -eu
+git revert --no-commit e553e6ef
+git commit -m 'trial: remove movement-only D before accounting for the other direction of snap'
+python3 "$S/fd.py" D
+git diff -- vendor/csg_brep_model/src/query.rs vendor/csg_brep_model/src/tess.rs > "$S/unneeded.diff"
+git apply -R "$S/unneeded.diff"
+python3 "$S/finishfd.py" D
+python3 - <<'PY'
+from pathlib import Path
+p=Path('vendor/csg_brep_model/src/ops.rs')
+s=p.read_text().replace('&snap, size, &pre)', '&snap, size, &pre, edges)').replace('    pre: &Body,\n) -> Result<(usize, f64)', '    pre: &Body,\n    edges: &[EdgeId],\n) -> Result<(usize, f64)')
+line='    if displacement == 0.0 { return Ok((count, 0.0)); }'
+assert s.count(line)==1
+s=s.replace(line,'''    // The old vertex can also stay put and the intended rail snap
+    // to it. Charge the larger separation in the same near-fit zone.
+    if count > 0 {
+        for &edge in edges {
+            if let Some(width) = crate::query::face_width_beside(k, pre, &[edge])? {
+                let gap = (size - width).abs();
+                let rounding = 32.0 * f64::EPSILON * width.max(size);
+                let zone = 4.0 * pre.edge(edge)?.tolerance + pre.tolerance();
+                if gap > rounding && gap <= zone + rounding {
+                    displacement = displacement.max(gap + rounding);
+                }
+            }
+        }
+    }
+'''+line)
+s=s.replace('4.0 * pre.tolerance() + pre.vertex(u)?.tolerance','4.0 * rail_zone + pre.vertex(u)?.tolerance')
+s=s.replace('    let new = p1::vertices(b, None)?;', '''    let mut rail_zone = 0.0_f64;
+    for &edge in edges {
+        rail_zone = rail_zone.max(pre.edge(edge)?.tolerance);
+    }
+    let new = p1::vertices(b, None)?;''')
+p.write_text(s)
+PY
+git diff --check
+git add -- vendor/csg_brep_model/src crates/engine/src/exact.rs
+git commit -m 'trial D: charge the sweep for either direction of the corner weld'
+bash "$S/probes" Dfinal band width
+bash "$S/run" Dfinal-parts target/release/examples/chamferfit parts
+bash "$S/kernel" Dfinal
+bash "$S/corpus2" Dfinal

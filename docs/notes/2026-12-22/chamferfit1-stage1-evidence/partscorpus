@@ -1,0 +1,3 @@
+set -u
+bash "$S/run" "$1-parts" target/release/examples/chamferfit parts
+bash "$S/corpus" "$1"

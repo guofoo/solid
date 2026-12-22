@@ -1,0 +1,8 @@
+file	test_or_table	read
+finish/tests.rs:511	the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edit	box Shell volume
+finish/tests.rs:520	the_worker_validates_the_exact_solid_the_document_will_rebuild	created modifier and rebuilt volume including Shell
+refresh/tests/approx1.rs:243,273,277–278	table_enclosure_shell_at_20, table_enclosure_fillet, table_enclosure_chamfer	enclosure route on edits, exact/approximate, held volume
+refresh/tests/bar_answers.rs:279,455	refused_shell_names_the_body_in_properties_on_every_selection, saved_thin_shell_opens_on_its_stock	refusal or retained stock
+measurement/tests/machined_part.rs:34,77,137,230	machined_axes_on_a_pattern_a_mirror_and_a_boss_measure_between_their_centrelines, shell_counterbores_and_mirrored_holes_show_the_bounded_distances_angles_and_sizes, an_oblique_drill_on_the_housing_reports_its_elliptical_rim_as_a_curve	exact downstream housing, distances, angles and sizes
+editor_entry/tests/law_v.rs:709,910	law_v_routes_used_and_free_table	WalkUpShell50 failure route, indirect
+refresh/tests/health_table.rs:558,775,876	enclosure_hole_off	enclosure downstream comparison when showing retained body

@@ -1,0 +1,84 @@
+warning: constant `U` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:21:7
+   |
+21 | const U: f64 = f64::EPSILON / 2.;
+   |       ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Plain4`, `Plain8`, `Fillet8`, and `Turn2` are never constructed
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:26:5
+   |
+24 | enum Stock {
+   |      ----- variants in this enum
+25 |     /// Rectangle 128 x 96 centred at (X, 0), Extrude 64, Shell 4 open at the top (+Z).
+26 |     Plain4,
+   |     ^^^^^^
+27 |     /// The same, wall 8.
+28 |     Plain8,
+   |     ^^^^^^
+...
+31 |     Fillet8,
+   |     ^^^^^^^
+...
+39 |     Turn2,
+   |     ^^^^^
+   |
+   = note: `Stock` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: constant `STOCKS` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:42:7
+   |
+42 | const STOCKS: [Stock; 6] =
+   |       ^^^^^^
+
+warning: constant `PLACES` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:47:7
+   |
+47 | const PLACES: [f64; 10] = [0., 1e5, 1e6, 1e7, 3.5e7, 3.52e7, 3.6e7, 5e7, 1e8, -1e8];
+   |       ^^^^^^
+
+warning: enum `Want` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:50:6
+   |
+50 | enum Want {
+   |      ^^^^
+
+warning: constant `NOT_VERIFIED` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:58:7
+   |
+58 | const NOT_VERIFIED: &str = "the exact kernel could not verify a normal offset of 2 mm on every shell face";
+   |       ^^^^^^^^^^^^
+
+warning: constant `UNPROVED` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:59:7
+   |
+59 | const UNPROVED: &str = "the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its \
+   |       ^^^^^^^^
+
+warning: constant `TRIANGLE_CHECK` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:61:7
+   |
+61 | const TRIANGLE_CHECK: &str = "the exact surface failed its triangle check";
+   |       ^^^^^^^^^^^^^^
+
+warning: constant `NO_OFFSET` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:62:7
+   |
+62 | const NO_OFFSET: &str = "the exact kernel could not offset the shell walls inward by 2 mm";
+   |       ^^^^^^^^^
+
+warning: constant `NOT_CLOSED` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:63:7
+   |
+63 | const NOT_CLOSED: &str = "The shell walls do not close. Change the thickness or choose another opening.";
+   |       ^^^^^^^^^^
+
+warning: function `want` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent.rs:68:4
+   |
+68 | fn want(stock: Stock, x: f64) -> Want {
+   |    ^^^^
+
+warning: 11 warnings emitted
+

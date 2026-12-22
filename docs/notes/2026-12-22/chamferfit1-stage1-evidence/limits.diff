@@ -1,0 +1,28 @@
+diff --git a/vendor/csg_brep/src/intersect/curve_class/p5.rs b/vendor/csg_brep/src/intersect/curve_class/p5.rs
+index ae4f90be..deaf8991 100644
+--- a/vendor/csg_brep/src/intersect/curve_class/p5.rs
++++ b/vendor/csg_brep/src/intersect/curve_class/p5.rs
+@@ -808,6 +808,9 @@ impl<O: ClassObject> CurveClassification<O> {
+             let geometry = access.geometry();
+             let vertex_zone = object_zone_tol_3d(k, geometry, Some(vertex))?;
+             let tolerance = xsect_tol_3d_from_zones(k, source_zone, vertex_zone);
++        let tolerance = if self.doing_fillets() || std::env::var_os("FIT_ALL").is_some() {
++            std::env::var("FIT_5").ok().and_then(|v| v.parse::<f64>().ok()).map_or(tolerance, |t| tolerance.min(t))
++        } else { tolerance };
+             let point = geometry
+                 .classification_vertex_point(vertex)
+                 .ok_or_else(|| {
+diff --git a/vendor/csg_brep/src/intersect/curve_class/p9.rs b/vendor/csg_brep/src/intersect/curve_class/p9.rs
+index 13656138..aa7f6179 100644
+--- a/vendor/csg_brep/src/intersect/curve_class/p9.rs
++++ b/vendor/csg_brep/src/intersect/curve_class/p9.rs
+@@ -363,6 +363,9 @@ impl<O: ClassObject> CurveClassification<O> {
+         let target = curve(geometry, edge.curve)?;
+         let edge_zone = edge.zone_tol_3d;
+         let mut tolerance = xsect_tol_3d_from_zones(k, edge_zone, source_zone);
++        let mut tolerance = if self.doing_fillets() || std::env::var_os("FIT_ALL").is_some() {
++            std::env::var("FIT_9").ok().and_then(|v| v.parse::<f64>().ok()).map_or(tolerance, |t| tolerance.min(t))
++        } else { tolerance };
+         if options.has_big_gaps {
+             if let Some(gap) = edge.face_gap {
+                 if gap > tolerance {

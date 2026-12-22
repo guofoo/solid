@@ -1,0 +1,108 @@
+2026-12-22 08:22:26 PST base-build cargo build --release --offline -p solid-model
+2026-12-22 08:22:59 PST base-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:23:00 PST base-grid target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/grid
+2026-12-22 08:23:04 PST base-width target/release/examples/chamferfit width
+2026-12-22 08:23:06 PST base-parts target/release/examples/chamferfit parts
+2026-12-22 08:33:24 PST base-bis0 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis0
+2026-12-22 08:33:25 PST base-bis1 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis1
+2026-12-22 08:33:26 PST base-bis2 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis2
+2026-12-22 08:33:26 PST base-bis3 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis3
+2026-12-22 08:33:27 PST base-bis4 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis4
+2026-12-22 08:33:28 PST base-bis5 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis5
+2026-12-22 08:33:28 PST base-bis6 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis6
+2026-12-22 08:33:29 PST base-bis7 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis7
+2026-12-22 08:33:30 PST base-bis8 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis8
+2026-12-22 08:33:31 PST base-bis9 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis9
+2026-12-22 08:33:31 PST base-bis10 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis10
+2026-12-22 08:33:32 PST base-bis11 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis11
+2026-12-22 08:33:32 PST base-bis12 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/bis12
+2026-12-22 08:33:32 PST trace-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:34:28 PST trace-small target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:34:44 PST half-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:35:36 PST half-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:35:59 PST factor-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:36:08 PST factor-move target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/move
+2026-12-22 08:36:10 PST factor-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:36:33 PST direct-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:36:54 PST direct-move target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/move
+2026-12-22 08:36:55 PST direct-small target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:19 PST limits-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:37:42 PST local5-0.000025 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST all5-0.000025 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST local5-1e-13 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST all5-1e-13 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST local9-0.000025 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST all9-0.000025 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST local9-1e-13 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST all9-1e-13 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:43 PST localboth-0.000025 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:44 PST allboth-0.000025 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:44 PST localboth-1e-13 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:44 PST allboth-1e-13 target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:37:44 PST limit-grid target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/grid
+2026-12-22 08:38:01 PST edge-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:38:24 PST edge-split target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/split
+2026-12-22 08:38:25 PST edge-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:38:50 PST K-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:39:14 PST K-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:39:25 PST K-width target/release/examples/chamferfit width
+2026-12-22 08:39:54 PST precise-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:40:17 PST precise-small target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:40:17 PST precise-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:40:24 PST precise-width target/release/examples/chamferfit width
+2026-12-22 08:40:47 PST merge-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:41:04 PST merge-small target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/small
+2026-12-22 08:41:05 PST merge-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:41:15 PST merge-width target/release/examples/chamferfit width
+2026-12-22 08:41:42 PST Kfinal-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 08:41:53 PST Kfinal-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 08:42:06 PST Kfinal-width target/release/examples/chamferfit width
+2026-12-22 08:42:10 PST Kfinal-parts target/release/examples/chamferfit parts
+2026-12-22 08:48:19 PST Kfinal-kernel cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 08:48:19 PST Kfinal-facade cargo test --release --offline -p makepad-csg-brep-model
+2026-12-22 09:30:05 PST Kfinal-engine cargo test --release --offline -p solid-engine
+2026-12-22 09:30:11 PST Kfinal-model cargo test --release --offline -p solid-model --test chamfer_runs --test chamferend
+2026-12-22 09:32:48 PST Kfinal-volumes tools/gate/volumes.sh
+2026-12-22 09:34:38 PST Kfinal-standalone cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 09:34:44 PST Kfinal-kernel-local cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 09:39:14 PST Kfinal-engine-testfix cargo test --release --offline -p solid-engine
+2026-12-22 09:46:32 PST Kfinal-engine-all cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-22 09:56:16 PST base-shell cargo test --release --offline -p solid-engine --test shell_far
+2026-12-22 09:57:47 PST baseline-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 09:57:49 PST baseline-split target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/split
+2026-12-22 09:57:51 PST F-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 09:57:55 PST F-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 09:58:07 PST F-width target/release/examples/chamferfit width
+2026-12-22 09:58:11 PST F-parts target/release/examples/chamferfit parts
+2026-12-22 10:03:40 PST F-kernel-local cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 10:07:41 PST F-facade cargo test --release --offline -p makepad-csg-brep-model
+2026-12-22 10:44:43 PST F-engine cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-22 10:55:54 PST F-model cargo test --release --offline -p solid-model --test chamfer_runs --test chamferend
+2026-12-22 10:58:17 PST F-volumes tools/gate/volumes.sh
+2026-12-22 10:59:59 PST Ffinal-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 11:00:04 PST Ffinal-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 11:00:18 PST Ffinal-width target/release/examples/chamferfit width
+2026-12-22 11:00:23 PST Ffinal-parts target/release/examples/chamferfit parts
+2026-12-22 11:07:01 PST Ffinal-kernel-local cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 11:07:09 PST Ffinal-facade cargo test --release --offline -p makepad-csg-brep-model
+2026-12-22 11:45:41 PST Ffinal-engine cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-22 11:55:41 PST Ffinal-model cargo test --release --offline -p solid-model --test chamfer_runs --test chamferend
+2026-12-22 11:57:26 PST Ffinal-volumes tools/gate/volumes.sh
+2026-12-22 11:59:05 PST D-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 11:59:11 PST D-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 11:59:20 PST D-width target/release/examples/chamferfit width
+2026-12-22 11:59:23 PST D-parts target/release/examples/chamferfit parts
+2026-12-22 12:04:33 PST D-kernel-local cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 12:04:45 PST D-facade cargo test --release --offline -p makepad-csg-brep-model
+2026-12-22 12:44:20 PST D-engine cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-22 12:55:43 PST D-model cargo test --release --offline -p solid-model --test chamfer_runs --test chamferend
+2026-12-22 12:57:32 PST D-volumes tools/gate/volumes.sh
+2026-12-22 12:58:43 PST Dfinal-buildprobe cargo build --release --offline -p solid-model --example chamferfit
+2026-12-22 12:58:47 PST Dfinal-band target/release/examples/chamferfit /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferfit1/band
+2026-12-22 12:58:58 PST Dfinal-width target/release/examples/chamferfit width
+2026-12-22 12:59:02 PST Dfinal-parts target/release/examples/chamferfit parts
+2026-12-22 13:05:23 PST Dfinal-kernel-local cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+2026-12-22 13:05:33 PST Dfinal-facade cargo test --release --offline -p makepad-csg-brep-model
+2026-12-22 13:44:48 PST Dfinal-engine cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-22 13:56:01 PST Dfinal-model cargo test --release --offline -p solid-model --test chamfer_runs --test chamferend
+2026-12-22 13:57:58 PST Dfinal-volumes tools/gate/volumes.sh

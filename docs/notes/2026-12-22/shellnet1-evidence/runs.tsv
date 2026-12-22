@@ -1,0 +1,34 @@
+run	start	exit	seconds	passed	failed	ignored	cpu	command
+before	Tue Dec 22 12:14:24 PST 2026	0	110.85	2	0	0	405.86	cargo test --release --offline -p solid-model --test net_probe -- --nocapture --test-threads=1
+postsBefore	Tue Dec 22 12:16:29 PST 2026	0	77.73	1	0	0	161.58	cargo test --release --offline -p solid-engine --test net_posts -- --nocapture
+coneTrial	Tue Dec 22 12:18:08 PST 2026	101	0.94	0	0	0	0.79	cargo test --release --offline -p makepad-csg-brep-model --lib shell_check::tests::law_v_cone -- --nocapture
+coneTrial2	Tue Dec 22 12:18:17 PST 2026	0	7.47	5	0	0	19.39	cargo test --release --offline -p makepad-csg-brep-model --lib shell_check::tests::law_v_cone -- --nocapture
+gains	Tue Dec 22 12:18:28 PST 2026	0	32.40	1	0	0	71.46	cargo test --release --offline -p solid-engine --test net_posts -- --nocapture
+bounded	Tue Dec 22 12:19:47 PST 2026	0	12.47	17	0	0	29.78	cargo test --release --offline -p makepad-csg-brep-model --lib shell_check::tests
+tilt	Tue Dec 22 12:20:20 PST 2026	0	4.01	1	0	0	7.57	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_holds -- --nocapture
+postsAfter	Tue Dec 22 12:20:51 PST 2026	0	90.57	1	0	0	181.17	cargo test --release --offline -p solid-engine --test net_posts -- --nocapture
+precision	Tue Dec 22 12:22:27 PST 2026	0	7.91	0	0	0	7.71	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellnet1/net_decimal.py
+enginePosts	Tue Dec 22 12:22:35 PST 2026	101	65.22	0	1	0	109.8	cargo test --release --offline -p solid-engine --test shell_far the_stored -- --nocapture
+parent	Tue Dec 22 12:23:55 PST 2026	0	6.35	7	0	0	15.81	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_ -- --nocapture
+refinedPosts	Tue Dec 22 12:24:13 PST 2026	0	107.76	1	0	0	213.18	cargo test --release --offline -p solid-engine --test net_posts -- --nocapture
+four	Tue Dec 22 12:26:05 PST 2026	0	4.18	1	0	0	5.77	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_charges -- --nocapture
+decimal	Tue Dec 22 12:26:10 PST 2026	0	9.08	0	0	0	9.05	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellnet1/net_decimal.py
+distance	Tue Dec 22 12:26:31 PST 2026	101	3.17	0	1	0	4.77	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+distanceTrace	Tue Dec 22 12:26:43 PST 2026	101	0.49	0	0	0	0.4	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+distanceTrace2	Tue Dec 22 12:26:47 PST 2026	101	3.15	0	1	0	4.82	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+distanceTrace3	Tue Dec 22 12:26:58 PST 2026	101	3.72	0	1	0	6.06	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+distance2	Tue Dec 22 12:27:11 PST 2026	101	4.62	0	1	0	7.56	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+distanceSweep	Tue Dec 22 12:27:28 PST 2026	0	4.96	1	0	0	5.56	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+distance3	Tue Dec 22 12:27:38 PST 2026	0	3.74	1	0	0	4.24	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_net_spacing -- --nocapture
+enginePosts2	Tue Dec 22 12:27:42 PST 2026	0	87.40	1	0	0	169.35	cargo test --release --offline -p solid-engine --test shell_far the_stored -- --nocapture
+seam	Tue Dec 22 12:29:13 PST 2026	0	4.38	1	0	0	5.6	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_holds -- --nocapture
+redFacade	Tue Dec 22 12:29:38 PST 2026	101	6.99	7	2	0	18.59	cargo test --release --offline -p makepad-csg-brep-model --lib law_v_cone_ -- --nocapture
+redEngine	Tue Dec 22 12:29:45 PST 2026	101	78.58	0	1	0	159.11	cargo test --release --offline -p solid-engine --test shell_far the_stored -- --nocapture
+after	Tue Dec 22 12:31:09 PST 2026	0	142.17	2	0	0	503.92	cargo test --release --offline -p solid-model --test net_probe -- --nocapture --test-threads=1
+kernel	Tue Dec 22 12:33:31 PST 2026	101	0.05	0	0	0	0.02	cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+facade	Tue Dec 22 12:33:31 PST 2026	0	2272.91	94	0	10	4809.31	cargo test --release --offline -p makepad-csg-brep-model
+model	Tue Dec 22 13:11:24 PST 2026	0	260.71	27	0	0	942.55	cargo test --release --offline -p solid-model --test shell_documents --test shell_walls
+volumes	Tue Dec 22 13:15:45 PST 2026	0	66.12	0	0	0	234.27	tools/gate/volumes.sh
+engine	Tue Dec 22 13:16:51 PST 2026	0	1626.13	551	0	0	3152.09	cargo test --release --offline -p solid-engine
+kernelCopy	Tue Dec 22 13:44:04 PST 2026	101	0.11	0	0	0	0.06	(kernel-check/tree) cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml
+kernelLocal	Tue Dec 22 13:44:10 PST 2026	0	281.95	2590	0	0	1017.18	(kernel-check/tree) cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml

@@ -1,0 +1,11 @@
+set -u
+for name in facade engine model volumes; do
+case $name in
+ kernel) args=(--manifest-path vendor/csg_brep/Cargo.toml);;
+ facade) args=(-p makepad-csg-brep-model);;
+ engine) args=(-p solid-engine --no-fail-fast);;
+ model) args=(-p solid-model --test chamfer_runs --test chamferend);;
+ volumes) bash "$S/run" "$1-$name" tools/gate/volumes.sh; continue;;
+esac
+bash "$S/run" "$1-$name" cargo test --release --offline "${args[@]}"
+done

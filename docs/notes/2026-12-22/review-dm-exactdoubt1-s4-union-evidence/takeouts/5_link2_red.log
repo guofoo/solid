@@ -1,0 +1,26 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.95s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 1 test
+test a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link ... FAILED
+
+failures:
+
+---- a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link stdout ----
+MIRRORED AtSize size 1.8: doubts 7.707389812263614e1 and 7.707389812259339e1, apart 4.274625098332763e-11, by hand 3.837101146721689e-6 (-9.999888597539265e-1 of it)
+MIRRORED AsBefore size 1.98: doubts 9.744479829255629e1 and 9.744479463462726e1, apart 3.657929028122453e-6, by hand 3.830910963793487e-6 (-4.515425633900452e-2 of it)
+
+thread 'a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link' (335912116) panicked at crates/model/tests/chamfer_runs.rs:1005:5:
+1 of 2 rows:
+AtSize size 1.8: took Some(AtSize) and Some(AtSize); the mirrored stock's doubt is 4.274625098332763e-11 over the other's, where its mirrors add 3.837101146721689e-6
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.22s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_runs`

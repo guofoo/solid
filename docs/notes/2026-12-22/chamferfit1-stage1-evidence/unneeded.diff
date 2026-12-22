@@ -1,0 +1,48 @@
+diff --git a/vendor/csg_brep_model/src/query.rs b/vendor/csg_brep_model/src/query.rs
+index 1d4ec876..9df980f4 100644
+--- a/vendor/csg_brep_model/src/query.rs
++++ b/vendor/csg_brep_model/src/query.rs
+@@ -203,6 +203,11 @@ pub fn least_distance(k: &Kernel, b: &Body, a: EdgeId, c: EdgeId) -> Result<Opti
+ /// them, from it to an edge of that face that touches none of them ([`least_distance`], on the
+ /// exact curves). A step 3 mm high beside an edge: 3. None when no face has such an edge.
+ pub fn face_width_beside(k: &Kernel, b: &Body, edges: &[EdgeId]) -> Result<Option<f64>, BrepError> {
++    width_on(k, b, edges, None)
++}
++
++/// Restrict the same search to the side lost during a bevel.
++pub(crate) fn width_on(k: &Kernel, b: &Body, edges: &[EdgeId], side: Option<(EdgeId, FaceId)>) -> Result<Option<f64>, BrepError> {
+     let ends = |e: EdgeId| -> Result<Vec<makepad_csg_brep::topology::VertexId>, BrepError> {
+         Ok(edge::vertices(b, e, None)?.into_iter().flatten().collect())
+     };
+@@ -214,6 +219,7 @@ pub fn face_width_beside(k: &Kernel, b: &Body, edges: &[EdgeId]) -> Result<Optio
+     let mut narrowest: Option<f64> = None;
+     for &p in edges {
+         for face in edge::faces(b, p, None)? {
++            if side.is_some_and(|pair| pair != (p, face)) { continue; }
+             for &q in &all {
+                 if edges.contains(&q) || ends(q)?.iter().any(|v| picked_ends.contains(v)) || !edge::faces(b, q, None)?.contains(&face) {
+                     continue;
+diff --git a/vendor/csg_brep_model/src/tess.rs b/vendor/csg_brep_model/src/tess.rs
+index acba77f2..5ab8ef01 100644
+--- a/vendor/csg_brep_model/src/tess.rs
++++ b/vendor/csg_brep_model/src/tess.rs
+@@ -1744,6 +1744,7 @@ pub(crate) fn measure_chamfer_rails(
+     snap: &ChamferSnapshot,
+     size: f64,
+     gap_stop_tol: f64,
++    consumed: &mut Vec<(usize, FaceId)>,
+ ) -> Result<Vec<TargetRailStats>, BrepError> {
+     let mut results: Vec<TargetRailStats> = vec![TargetRailStats::default(); snap.targets.len()];
+ 
+@@ -2010,6 +2011,11 @@ pub(crate) fn measure_chamfer_rails(
+         measure_comp_edges(&comps[ci], adj, &mut results)?;
+     }
+ 
++    for (i, t) in snap.targets.iter().enumerate() {
++        for (index, id) in [(t.f1_idx, t.f1_id), (t.f2_idx, t.f2_id)] {
++            if !surviving_old.contains(&index) { consumed.push((i, id)); }
++        }
++    }
+     Ok(results)
+ }
+ 

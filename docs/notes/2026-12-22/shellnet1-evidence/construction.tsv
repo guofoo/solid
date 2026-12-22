@@ -1,0 +1,13 @@
+file	lines	finding
+surface/surf_of_revolution/p1.rs	607–655	start-angle generator, trim, ensure NURB and sweep about stored position into base.nurb
+nurbs/b_spline_surface/p2.rs	826–1029	unit axis, generator controls and circle controls, product weights and optional sweep parameterisation
+surface/surf_of_revolution/p2.rs	507–681	offset generator, make_nurb_with_sweep_params
+surface/surface/p2.rs	1801–1844	evaluate the base net for revolution, extrusion, B-spline, sphere and torus
+surface/cone/p1.rs	1427–1461	base derivatives, analytically corrected point
+surface/surf_of_revolution/p3.rs	348–397	transform placement, generator and net separately
+surface/surf_of_revolution/p3.rs	978–1020	rebuild analyticals by tolerance and iso-circle tests
+surface/surf_of_revolution/p3.rs	1139–1246	kernel database reader loads base and generator independently
+boolean/merge/p2.rs	848–852	copy_and_add_analytics for new face
+surface/surface/p2.rs	1670–1707	existing revolution copied, bare spline offered recognition
+nurbs/b_spline_surface/p2.rs	382–427	analytic or exact copy, optional parameterisation check on 7 by 7 grid
+blend/fillet_geom/p1.rs	3655–3659,3714–3721	row replacement can write a revolution base directly

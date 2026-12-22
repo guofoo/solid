@@ -1,0 +1,9 @@
+original 620 Counter({'clear': 417, '-': 114, 'shut': 89}) to Counter({'clear': 479, '-': 141})
+edges 220 Counter({'clear': 139, 'shut': 73, '-': 8}) to Counter({'clear': 220})
+new-shell_flat 21953 coarser rows 651 changed 106 both 0
+new-shell_documents 7572 coarser rows 55 changed 12 both 0
+newScan 109 coarser rows 0 changed 0 both 0
+new-chamfer_runs 2199 coarser rows 0 changed 0 both 0
+new-shell_walls 257 coarser rows 0 changed 0 both 0
+other 10
+independent 12

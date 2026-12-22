@@ -1,0 +1,20 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.12s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+25000000: None
+26000000: None
+27000000: None
+28000000: None
+29000000: None
+30000000: Some((1.2058313106503204e-6, 3.079018521627113e-14))
+31000000: None
+32000000: None
+test ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 40 filtered out; finished in 2.29s
+
+real 4.96
+user 5.05
+sys 0.51

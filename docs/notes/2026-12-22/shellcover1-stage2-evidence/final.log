@@ -1,0 +1,28 @@
+engine	Tue Dec 22 12:49:55 PST 2026	101	1575
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p solid-engine --test shell_far`
+model	Tue Dec 22 13:16:10 PST 2026	0	477
+test large_blocks_keep_both_skins ... ok
+test thin_slabs_stay_parallel ... ok
+test four_chamfers_survive_save_and_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+round	Tue Dec 22 13:24:07 PST 2026	0	145
+     Running tests/worker_snapshots.rs (target/release/build/solid-model/218daf192b4b24ba/out/worker_snapshots-218daf192b4b24ba)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+volumes	Tue Dec 22 13:26:32 PST 2026	0	150
+  crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/cover-6x4.solid | Mirror 2 #14
+  tools/gate/parts/cover-v1.solid | Mirror 2 #14
+  tools/gate/parts/cover.solid | Mirror 2 #14
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+volumes: 150.6 s of CPU (user and system, the whole test process)

@@ -1,0 +1,3 @@
+S=$(dirname "$0")
+bash "$S/run" "build$1" cargo build --release --offline -p solid-model || exit $?
+bash "$S/run" "compile$1" python3 "$S/compile" legacy

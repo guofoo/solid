@@ -1,0 +1,76 @@
+paths cargo build --offline --release -p solid-model --message-format=json
+compileBase python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+baseline /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+compileOld bash compiles
+compileMeter bash compiles
+cLoft python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile loftprobe
+cCover python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/ctest earlyCover crates/model/tests/shell_documents/cover.rs
+buildA cargo build --release --offline -p solid-model
+compileA python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+cLoftA python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile loftprobe
+loftA /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/loftprobe
+cTestA python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/ctest checkCover crates/model/tests/shell_documents/cover.rs
+chargeA /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/checkCover stock_and_shell --nocapture
+checkA /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+flatA cargo test --offline --release -p solid-engine --test shell_flat
+oldLoft /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/loftBefore
+oldScan /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/before-scan
+old-shell_flat /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/before-shell_flat --nocapture --test-threads=1
+old-shell_documents /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/before-shell_documents --nocapture --test-threads=1
+old-shell_walls /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/before-shell_walls --nocapture --test-threads=1
+old-chamfer_runs /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/before-chamfer_runs --nocapture --test-threads=1
+quickFlatB cargo test --release --offline -p solid-engine --test shell_flat -- --skip refusal_on_the_exact_route_scale_1 --nocapture
+proofB cargo test --release --offline -p solid-engine --lib shell::aperture
+buildB cargo build --release --offline -p solid-model
+compileB python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+cLoftB python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile loftprobe
+loftB /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/loftprobe
+cTestB python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/ctest checkCover crates/model/tests/shell_documents/cover.rs
+chargeB /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/checkCover stock_and_shell --nocapture
+checkB /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+cMeterB bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compiles
+miniB /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/shell_flat --nocapture --test-threads=1 --skip exact_route_scale_1 --skip large_flat
+quickFlatC cargo test --release --offline -p solid-engine --test shell_flat -- --skip refusal_on_the_exact_route_scale_1 --nocapture
+proofC cargo test --release --offline -p solid-engine --lib shell::aperture
+buildC cargo build --release --offline -p solid-model
+compileC python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+cLoftC python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile loftprobe
+loftC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/loftprobe
+cTestC python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/ctest checkCover crates/model/tests/shell_documents/cover.rs
+chargeC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/checkCover stock_and_shell --nocapture
+checkC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+cpC python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/ctest mFlat /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/crates/engine/tests/shell_flat/main.rs
+miniC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/mFlat --nocapture --test-threads=1 --skip on_the_exact_route places
+revised /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+buildFrame cargo build --release --offline -p solid-model
+compileFrame python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+cLoftFrame python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile loftprobe
+loftFrame /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/loftprobe
+outFrame /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+buildOpening cargo build --release --offline -p solid-model
+compileOpening python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+outOpening /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/legacy
+buildCount cargo build --release --offline -p solid-model
+compileCount python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+cTestCount python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/ctest chargeOnly crates/model/tests/shell_documents/cover.rs
+outCount /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/chargeOnly stock_and_shell --nocapture
+buildRestored cargo build --release --offline -p solid-model
+compileRestored python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile legacy
+cOther python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile other
+other /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/other
+engine cargo test --release --offline -p solid-engine --no-fail-fast
+model cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+round cargo test --release --offline -p solid-model every_tracked_part_round_trips
+volumes tools/gate/volumes.sh
+cMeterFinal bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compiles
+newScan /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/scan
+new-shell_flat /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/shell_flat --show-output
+new-shell_documents /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/shell_documents --show-output
+new-shell_walls /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/shell_walls --show-output
+new-chamfer_runs /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/chamfer_runs --show-output
+comparison python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compare.py oldScan:newScan old-shell_flat:new-shell_flat old-shell_documents:new-shell_documents old-shell_walls:new-shell_walls old-chamfer_runs:new-chamfer_runs
+cFees python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile fees
+fees /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/fees
+cIndependent python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/compile independent
+independent /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/independent
+audit python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s2/audit.py

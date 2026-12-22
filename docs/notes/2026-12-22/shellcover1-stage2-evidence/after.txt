@@ -1,0 +1,48 @@
+cMeterFinal	Tue Dec 22 13:29:02 PST 2026	0	5
+     |    ^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+newScan	Tue Dec 22 13:29:07 PST 2026	0	52
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid 4 REC	main-104	true	73737.74306802552	50387.59271390387	73737.74306802552	50387.59271390387	0.001	0.001	0.000035135687889407005	0.00005038784591222998	Some(73737.74306802552)	Some(50387.59271390387)
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid 4 REC	main-105	true	73737.74306802552	50387.59271390387	73737.74306802552	50387.59271390387	0.001	0.001	0.000035135687889407005	0.00005038784591222998	Some(73737.74306802552)	Some(50387.59271390387)
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid 4 REC	main-106	true	73737.74306802552	50387.59271390387	73737.74306802552	50387.59271390387	0.001	0.001	0.000035135687889407005	0.00005038784591222998	Some(73737.74306802552)	Some(50387.59271390387)
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid 4 REC	main-107	true	73737.74306802552	50387.59271390387	73737.74306802552	50387.59271390387	0.001	0.001	0.000035135687889407005	0.00005038784591222998	Some(73737.74306802552)	Some(50387.59271390387)
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid 4 REC	main-108	true	73737.74306802552	50387.59271390387	73737.74306802552	50387.59271390387	0.001	0.001	0.000035135687889407005	0.00005038784591222998	Some(73737.74306802552)	Some(50387.59271390387)
+tools/gate/parts/enclosure.solid 4 REC	main-109	true	73737.74306802552	50387.59271390387	73737.74306802552	50387.59271390387	0.001	0.001	0.000035135687889407005	0.00005038784591222998	Some(73737.74306802552)	Some(50387.59271390387)
+new-shell_flat	Tue Dec 22 13:29:59 PST 2026	0	855
+    table::rounded_lip_6630_must_leave_the_cavity
+    table::solid_stock_1390_and_partly_hollow_1139
+    table::through_prisms_keep_the_whole_section_at_large_sizes
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 854.72s
+
+new-shell_documents	Tue Dec 22 13:44:14 PST 2026	0	356
+    table::rounded_lip_6630_must_leave_the_cavity
+    table::solid_stock_1390_and_partly_hollow_1139
+    table::through_prisms_keep_the_whole_section_at_large_sizes
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 355.30s
+
+new-shell_walls	Tue Dec 22 13:50:10 PST 2026	0	1
+    four_chamfers_survive_save_and_reopen
+    large_blocks_keep_both_skins
+    thin_slabs_stay_parallel
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+new-chamfer_runs	Tue Dec 22 13:50:11 PST 2026	0	53
+    tapered_loft_runs_round_a_fillet_are_cut_whole_at_size
+    the_hand_figure_on_square_walls_is_elementary
+    the_reviewers_rows_and_a_hole_after
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 52.43s
+
+comparison	Tue Dec 22 13:51:04 PST 2026	0	1
+oldScan newScan 109 109 Counter({'paired': 109, 'both': 109})
+old-shell_flat new-shell_flat 21953 21953 Counter({'paired': 21953, 'both': 17742, 'changed': 920, 'read': 551, 'coarserV': 540, 'words': 151, 'coarserA': 119, 'figure': 106, 'lost': 12})
+old-shell_documents new-shell_documents 7572 7572 Counter({'paired': 7572, 'both': 6965, 'changed': 111, 'read': 45, 'coarserV': 35, 'words': 32, 'coarserA': 28, 'figure': 12, 'lost': 12, 'finerV': 4, 'finerA': 4})
+old-shell_walls new-shell_walls 257 257 Counter({'paired': 257, 'both': 257})
+old-chamfer_runs new-chamfer_runs 2199 2199 Counter({'paired': 2199, 'both': 2051})

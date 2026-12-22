@@ -1,0 +1,5 @@
+S=$(dirname "$0")
+bash "$S/run" "$1-scan" "$S/scan" < "$S/files"
+for p in shell_flat shell_documents shell_walls chamfer_runs; do
+ bash "$S/run" "$1-$p" "$S/$p" --nocapture --test-threads=1
+done

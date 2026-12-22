@@ -1,0 +1,31 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.24s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 11 tests
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e3 ... ok
+
+thread 'table::fallback_at_a_lip_must_leave_the_cavity' (336008884) panicked at crates/engine/tests/shell_flat/table.rs:164:5:
+assertion `left == right` failed: cell 2170
+  left: "A picked face is still covered. Try a thinner wall or choose another opening."
+ right: "The shell did not leave the requested walls and cavity. Try another thickness."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test table::fallback_at_a_lip_must_leave_the_cavity ... FAILED
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e5 ... ok
+test places::large_flat_shells_on_the_exact_route_are_written_within_their_step ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test places::flat_shells_at_every_scale_and_place_are_written_within_their_step ... ok
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+
+failures:
+
+failures:
+    table::fallback_at_a_lip_must_leave_the_cavity
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 8.08s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_flat`

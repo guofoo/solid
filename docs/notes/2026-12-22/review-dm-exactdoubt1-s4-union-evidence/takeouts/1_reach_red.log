@@ -1,0 +1,35 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+warning: unused variable: `reach`
+   --> crates/engine/src/digits.rs:306:18
+    |
+306 |             let (reach, size) = crate::finish_spread::reach_and_size(lo...
+    |                  ^^^^^ help: if this is intentional, prefix it with an underscore: `_reach`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.12s
+     Running tests/crossing_bores.rs (target/release/build/solid-engine/21ebcc57a9b7dea3/out/crossing_bores-21ebcc57a9b7dea3)
+
+running 1 test
+test flat_stock_is_written_to_the_step_at_its_reach ... FAILED
+
+failures:
+
+---- flat_stock_is_written_to_the_step_at_its_reach stdout ----
+a plate [39.1234, 12.0023, 2.4321]: off 0.00e0 of a bound 0.00e0, written to 0.001 (1142.043103328622)
+a plate [8765.4321, 0.3211, 7532.1854]: off 0.00e0 of a bound 0.00e0, written to 0.001 (21199940.24591677)
+
+thread 'flat_stock_is_written_to_the_step_at_its_reach' (335907184) panicked at crates/engine/tests/crossing_bores.rs:87:9:
+assertion `left == right` failed: [8765.4321, 0.3211, 7532.1854]
+  left: 0.001
+ right: 0.01
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    flat_stock_is_written_to_the_step_at_its_reach
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-engine --test crossing_bores`

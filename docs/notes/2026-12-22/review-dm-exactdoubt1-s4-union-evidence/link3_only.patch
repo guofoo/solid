@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 2a0abf91..de04205c 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1492,7 +1492,7 @@ fn chamfer_chain(
+             picks.spread.volume += as_before_allowance(before.removed, before.angles);
+             // Built by the kernel on the same stock where it stands: what the stock's own
+             // placements rounded (N-650, round 5 of `shellwalls1`).
+-            picks.spread.rounded(moved, crate::finish_spread::area_and_edges(&before.mesh));
++            
+             picks.kernel_normals.push(before.mesh.clone());
+             picks.as_before = true;
+             finished(picks, Some(run));

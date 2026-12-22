@@ -1,0 +1,39 @@
+warning: unused import: `Engine`
+ --> crates/model/tests/shell_documents/main.rs:2:30
+  |
+2 | use solid_engine::{BoolMode, Engine, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
+  |                              ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::Record`
+   --> crates/model/tests/shell_documents/chevrons.rs:109:5
+    |
+109 | use crate::Record as _;
+    |     ^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+warning: unused import: `Engine`
+ --> crates/model/tests/shell_walls.rs:3:32
+  |
+3 | use solid_engine::{shown_step, Engine, FacePick, Mesh, MeshEngine};
+  |                                ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: method `record` is never used
+    --> crates/model/tests/chamfer_runs.rs:1011:4
+     |
+1009 | trait Record{
+     |       ------ method in this trait
+1010 | fn logged(&mut self,s:&solid_engine::Solid,_:std::time::Duration)->Answer;
+1011 | fn record(&mut self,s:&solid_engine::Solid)->Answer{self.logged(s,std::time::Duration::from_secs(120))}
+     |    ^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
