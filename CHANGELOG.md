@@ -368,7 +368,14 @@ Size is 10124.649 mm³.
   origin), the same chain builds it, with words that say why the exact body was
   not taken and how it was built instead (decision N-663): the rim is cut at
   Size in triangles, and its figure holds the cut at Size, 1640.752 mm3. Only an exact build that runs out
-  of time is not taken by the chain: Rebuild may finish it, as on `main`. The
+  of time, or whose worker could not start or stopped, is not taken by the chain:
+  Rebuild may finish it, as on `main`. The chain is entered whatever feature of the
+  part ended the exact build: on the shaft of by-hand session 13, whose Linear
+  Pattern of holes is set to a spacing of 5 mm where the holes touch, the kernel
+  cannot verify the Pattern and the body is shown "about 28000 mm3 (approximate:
+  The exact body was not taken (the exact kernel could not verify this shape), so
+  the Chamfer is cut at its size in triangles on the exact body before it.)"; its
+  figure, 28279.143 ± 50.291 mm3, holds the 28279.782 by hand. The
   kernel's build as before this version is shown only where its triangles, in the
   window's single precision, close and agree with its volume, as `main` held it:
   where they do not, `main` did not build it either, and neither does this version.
