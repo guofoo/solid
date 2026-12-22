@@ -62,7 +62,8 @@ pub struct MeshEngine {
     asked: HashSet<csg::Key>,
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
-    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64)>,
+    /// With what the corners' place can move a directly built body's volume and area.
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, [f64; 2])>,
 }
 
 enum Refinement {
@@ -640,7 +641,7 @@ impl Engine for MeshEngine {
         self.batch += 1;
         let oldest = self.batch.saturating_sub(KEEP_BATCHES);
         if let Some(exact) = &mut self.exact { exact.retain(oldest); }
-        self.shells.retain(|_, (_, asked)| *asked >= oldest);
+        self.shells.retain(|_, (_, asked, _)| *asked >= oldest);
         self.meshes.retain(|_, (_, asked)| *asked >= oldest);
         // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
         self.evaluator.keep(std::mem::take(&mut self.asked));
@@ -1009,9 +1010,9 @@ fn lower(
             let pick: Vec<_> = open.iter().map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits))).collect();
             picks.shells.extend_from_slice(&pick);
             let key = (graph.node(shell).key, pick);
-            let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
+            let (mesh, placed) = if let Some((mesh, last, placed)) = engine.shells.get_mut(&key) {
                 *last = engine.batch;
-                mesh.clone()
+                (mesh.clone(), *placed)
             } else {
                 use crate::shell::Construction;
                 let construction = crate::shell::exact_shell(
@@ -1033,9 +1034,15 @@ fn lower(
                     )?;
                 }
                 crate::shell::check_volume(&input, &mesh)?;
-                engine.shells.insert(key, (mesh.clone(), engine.batch));
-                mesh
+                let placed = match construction {
+                    Construction::Direct(_) => crate::shell::placement_spread(&mesh),
+                    _ => [0.; 2],
+                };
+                engine.shells.insert(key, (mesh.clone(), engine.batch, placed));
+                (mesh, placed)
             };
+            picks.spread.volume += placed[0];
+            picks.spread.area += placed[1];
             // A sampled cavity may have a straight lip through an opening
             // on a taper. Allow a band one wall wide round the opening,
             // in addition to the wall mismatch measured on the final mesh.

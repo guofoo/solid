@@ -1,0 +1,22 @@
+plain	7.19	LINE97	base 100 off centre	Ok	exact=true	reason=None	vol=181445.596912	cpu_s=2.855
+plain	7.19	ITEM4	exact_profiles::testers_resized	pillow-v1 Chamfer 1	Ok	exact=true	reason=None	vol=191555.397846	sketch_edges=0	retries=0	cpu_s=2.857
+plain	7.19	ITEM4	exact_profiles::testers_resized	pillow-160 Chamfer 1	Ok	exact=true	reason=None	vol=215555.397846	sketch_edges=0	retries=0	cpu_s=2.749
+plain	7.19	ITEM4	exact_profiles::testers_resized	pillow-h60 Chamfer 1	Ok	exact=true	reason=None	vol=222167.666255	sketch_edges=0	retries=0	cpu_s=0.958
+plain	7.19	ITEM4	exact_profiles::base_resized	base 110 centred Chamfer 1	Ok	exact=true	reason=None	vol=185592.405262	sketch_edges=0	retries=0	cpu_s=3.605
+plain	7.19	ITEM4	exact_profiles::base_resized	base 100 off centre Chamfer 1	Ok	exact=true	reason=None	vol=181445.596912	sketch_edges=0	retries=0	cpu_s=3.880
+plain	7.19	ITEM4	exact_profiles::boss_raised	base 160 centred Chamfer 1	Ok	exact=true	reason=None	vol=215555.397846	sketch_edges=0	retries=0	cpu_s=3.722
+plain	7.19	ITEM4	exact_profiles::turned_profiles	a ball 0 180	Ok	exact=true	reason=None	vol=2094.395102	sketch_edges=0	retries=0	cpu_s=2.739
+plain	7.19	ITEM4	round_part_dimensions::hub_keyway	hub resized sketch_plane_query(5)	Ok	exact=true	reason=None	vol=136511.597302	sketch_edges=39	retries=0	cpu_s=3.096
+plain	7.19	ITEM4	round_part_dimensions::hub_keyway	hub resized tagged_solid_of(7)	Ok	exact=true	reason=None	vol=135625.969374	sketch_edges=0	retries=0	cpu_s=3.368
+plain	7.19	ITEM4	round_part_dimensions::older_version	hub original sketch_plane_query(5)	Ok	exact=true	reason=None	vol=127675.867964	sketch_edges=39	retries=0	cpu_s=2.412
+bg	6.65	LINE97	base 100 off centre	Err	Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.	cpu_s=5.255
+bg	6.65	ITEM4	exact_profiles::testers_resized	pillow-v1 Chamfer 1	Ok	exact=true	reason=None	vol=191555.397846	sketch_edges=0	retries=1	cpu_s=10.209
+bg	6.65	ITEM4	exact_profiles::testers_resized	pillow-160 Chamfer 1	Ok	exact=true	reason=None	vol=215555.397846	sketch_edges=0	retries=1	cpu_s=10.382
+bg	6.65	ITEM4	exact_profiles::testers_resized	pillow-h60 Chamfer 1	Ok	exact=true	reason=None	vol=222167.666255	sketch_edges=0	retries=0	cpu_s=3.219
+bg	6.65	ITEM4	exact_profiles::base_resized	base 110 centred Chamfer 1	Ok	exact=true	reason=None	vol=185592.405262	sketch_edges=0	retries=1	cpu_s=11.016
+bg	6.65	ITEM4	exact_profiles::base_resized	base 100 off centre Chamfer 1	Ok	exact=true	reason=None	vol=181445.596912	sketch_edges=0	retries=1	cpu_s=10.882
+bg	6.65	ITEM4	exact_profiles::boss_raised	base 160 centred Chamfer 1	Ok	exact=true	reason=None	vol=215555.397846	sketch_edges=0	retries=1	cpu_s=10.264
+bg	6.65	ITEM4	exact_profiles::turned_profiles	a ball 0 180	Ok	exact=true	reason=None	vol=2094.395102	sketch_edges=0	retries=1	cpu_s=7.625
+bg	6.65	ITEM4	round_part_dimensions::hub_keyway	hub resized sketch_plane_query(5)	Ok	exact=true	reason=None	vol=136511.597302	sketch_edges=39	retries=1	cpu_s=7.427
+bg	6.65	ITEM4	round_part_dimensions::hub_keyway	hub resized tagged_solid_of(7)	Ok	exact=true	reason=None	vol=135625.969374	sketch_edges=0	retries=1	cpu_s=9.323
+bg	6.65	ITEM4	round_part_dimensions::older_version	hub original sketch_plane_query(5)	Ok	exact=true	reason=None	vol=127675.867964	sketch_edges=39	retries=1	cpu_s=7.436

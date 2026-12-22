@@ -1,0 +1,54 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.07s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 6 tests
+test leaning_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test the_hand_figure_on_square_walls_is_elementary ... ok
+test square_runs_stay_exact_at_size ... ok
+test loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test tapered_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test the_reviewers_rows_and_a_hole_after ... FAILED
+
+failures:
+
+---- the_reviewers_rows_and_a_hole_after stdout ----
+BEGIN Loft.Bottom picks=arc size=1 origin after=Nothing
+ROW Loft.Bottom picks=arc size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10871.666050+-24.600954 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10871.666050+-24.600954 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=bottomX size=1 origin after=Nothing
+ROW Loft.Bottom picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10871.666050+-24.600954 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral size=1 origin after=Nothing
+ROW Loft.Bottom picks=lateral size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10871.666050+-24.600954 truth=10871.675815 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 origin after=Hole
+ROW Loft.Bottom picks=arc size=1 origin after=Hole | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10044.407803+-67.454597 truth=10086.281237 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Hole
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Hole | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10044.407803+-67.454597 truth=10086.281237 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 away after=Hole
+ROW Loft.Bottom picks=arc size=1 away after=Hole | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10044.417879+-67.449266 truth=10086.281237 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Hole
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Hole | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=10044.417879+-67.449266 truth=10086.281237 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=arc size=1 turned after=Hole
+ROW Loft.Bottom picks=arc size=1 turned after=Hole | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=508.782297+-3.413393 truth=510.900404 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Hole
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Hole | exact=false uncut=[(0, 7), (0, 678), (0, 7)] shown=508.782297+-3.413393 truth=510.900404 hand=23.720488 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+
+thread 'the_reviewers_rows_and_a_hole_after' (326884334) panicked at crates/model/tests/chamfer_runs.rs:418:5:
+6 bad rows
+Loft.Bottom picks=arc size=1 origin after=Hole: removes 65.593923 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=lateral+arc+bottomX size=1 origin after=Hole: removes 65.593923 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=arc size=1 away after=Hole: removes 65.583846 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=lateral+arc+bottomX size=1 away after=Hole: removes 65.583846 where the run cut at Size removes 23.720488 (k^3 = 1)
+Loft.Bottom picks=arc size=1 turned after=Hole: removes 3.319622 where the run cut at Size removes 1.201514 (k^3 = 0.050653)
+Loft.Bottom picks=lateral+arc+bottomX size=1 turned after=Hole: removes 3.319622 where the run cut at Size removes 1.201514 (k^3 = 0.050653)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_reviewers_rows_and_a_hole_after
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.17s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_runs`

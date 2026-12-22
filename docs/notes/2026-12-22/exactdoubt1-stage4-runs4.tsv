@@ -1,0 +1,17 @@
+baseline4	2026-12-22 02:56:12 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe4/Cargo.toml --target-dir target	0	327
+score_before4	2026-12-22 03:01:43 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/compare4.py	0	0
+coverage4	2026-12-22 03:01:43 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/coverage4.py	0	1
+law4	2026-12-22 03:02:07 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe4/Cargo.toml --target-dir target	0	224
+score_after4	2026-12-22 03:07:00 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/compare4.py	0	1
+hits4	2026-12-22 03:07:04 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/hits4.py	0	18
+focus4	2026-12-22 03:07:22 PST	cargo test --release --offline -p solid-engine --test shell_flat --test crossing_bores --no-fail-fast -- exact_volume_at_the_body_coordinates flat_stock_is_written_to_the_step_at_its_reach --nocapture	0	61
+coverage_final4	2026-12-22 03:08:28 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/coverage4.py	0	1
+coverage_bands4	2026-12-22 03:09:12 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/coverage4.py	0	1
+red4	2026-12-22 03:09:13 PST	cargo test --release --offline -p solid-engine --test shell_flat --test crossing_bores --no-fail-fast -- exact_volume_at_the_body_coordinates flat_stock_is_written_to_the_step_at_its_reach --nocapture	101	24
+green4	2026-12-22 03:09:41 PST	cargo test --release --offline -p solid-engine --test shell_flat --test crossing_bores --no-fail-fast -- exact_volume_at_the_body_coordinates flat_stock_is_written_to_the_step_at_its_reach --nocapture	0	22
+engine4	2026-12-22 03:10:03 PST	cargo test --release --offline -p solid-engine --no-fail-fast	0	1053
+audit4	2026-12-22 03:27:41 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/audit4.py	0	0
+model4	2026-12-22 03:27:41 PST	cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test sketch_miss --test digits --test bracket_digits --test clamp_digits --no-fail-fast	0	97
+volumes4	2026-12-22 03:29:18 PST	tools/gate/volumes.sh	0	96
+app4	2026-12-22 03:30:54 PST	cargo test --release --offline -p solid --no-run	0	31
+details4	2026-12-22 03:31:29 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/details4.py	0	1

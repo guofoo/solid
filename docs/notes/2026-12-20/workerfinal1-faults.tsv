@@ -1,0 +1,31 @@
+Reason	Helper	Without check	With check	Words in caught panic	Out log line	In log line
+TimedOut	final_body	red at final_answers.rs:61	red at answer.rs:12	the exact build timed out	6	10
+TimedOut	final_mesh	red at final_answers.rs:61	red at answer.rs:12	the exact build timed out	7	14
+TimedOut	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	the exact build timed out	8	18
+Stuck	final_body	red at final_answers.rs:61	red at answer.rs:12	the exact build did not finish in two minutes of processor time. Suppress the last feature or make it simpler (fewer copies, a smaller fillet) to get an exact body	9	22
+Stuck	final_mesh	red at final_answers.rs:61	red at answer.rs:12	the exact build did not finish in two minutes of processor time. Suppress the last feature or make it simpler (fewer copies, a smaller fillet) to get an exact body	10	26
+Stuck	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	the exact build did not finish in two minutes of processor time. Suppress the last feature or make it simpler (fewer copies, a smaller fillet) to get an exact body	11	30
+Watchdog	final_body	red at final_answers.rs:61	red at answer.rs:12	the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	12	34
+Watchdog	final_mesh	red at final_answers.rs:61	red at answer.rs:12	the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	13	38
+Watchdog	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	14	42
+Panicked	final_body	red at final_answers.rs:61	red at answer.rs:12	an internal error stopped the exact build	15	46
+Panicked	final_mesh	red at final_answers.rs:61	red at answer.rs:12	an internal error stopped the exact build	16	50
+Panicked	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	an internal error stopped the exact build	17	54
+WorkerStart	final_body	red at final_answers.rs:61	red at answer.rs:12	the exact worker could not start	18	58
+WorkerStart	final_mesh	red at final_answers.rs:61	red at answer.rs:12	the exact worker could not start	19	62
+WorkerStart	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	the exact worker could not start	20	66
+MeshOnly	final_body	red at final_answers.rs:61	red at answer.rs:12	mesh-only mode is selected	21	70
+MeshOnly	final_mesh	red at final_answers.rs:61	red at answer.rs:12	mesh-only mode is selected	22	74
+MeshOnly	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	mesh-only mode is selected	23	78
+WorkerStopped("The display refinement worker panicked")	final_body	red at final_answers.rs:61	red at answer.rs:12	The display refinement worker panicked	24	82
+WorkerStopped("The display refinement worker panicked")	final_mesh	red at final_answers.rs:61	red at answer.rs:12	The display refinement worker panicked	25	86
+WorkerStopped("The display refinement worker panicked")	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	The display refinement worker panicked	26	90
+WorkerStopped("The display refinement worker stopped")	final_body	red at final_answers.rs:61	red at answer.rs:12	The display refinement worker stopped	27	94
+WorkerStopped("The display refinement worker stopped")	final_mesh	red at final_answers.rs:61	red at answer.rs:12	The display refinement worker stopped	28	98
+WorkerStopped("The display refinement worker stopped")	LastAllowance	red at final_answers.rs:61	red at answer.rs:12	The display refinement worker stopped	29	102
+TriangleBudget	final_body	control accepted	returned mesh		30	103
+TriangleBudget	final_mesh	control accepted	returned mesh		31	104
+TriangleBudget	LastAllowance	control accepted	returned mesh		32	105
+Explained("the exact build timed out")	final_body	control accepted	returned mesh		33	106
+Explained("the exact build timed out")	final_mesh	control accepted	returned mesh		34	107
+Explained("the exact build timed out")	LastAllowance	control accepted	returned mesh		35	108

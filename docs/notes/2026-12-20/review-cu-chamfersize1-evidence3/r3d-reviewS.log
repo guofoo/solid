@@ -1,0 +1,115 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+warning: unused imports: `FacePick`, `P3`, and `Plane3`
+ --> crates/model/tests/review_cu_r3d.rs:2:30
+  |
+2 | use solid_engine::{rotation, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, P3};
+  |                              ^^^^^^^^                                    ^^^^^^           ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/tests/review_cu_r3d.rs:3:19
+  |
+3 | use solid_model::{Axis, Document, ItemId, PatternKind};
+  |                   ^^^^                    ^^^^^^^^^^^
+
+warning: function `unit` is never used
+  --> crates/model/tests/review_cu_r3d.rs:20:4
+   |
+20 | fn unit(a: V) -> V { mul(a, 1. / dot(a, a).sqrt()) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `v` is never used
+  --> crates/model/tests/review_cu_r3d.rs:26:8
+   |
+24 | impl Place {
+   | ---------- method in this implementation
+25 |     fn p(&self, q: V) -> V { add(rotation::apply(&rotation::matrix_of(self.turn), mul(q, self.k)), self.at) }
+26 |     fn v(&self, q: V) -> V { rotation::apply(&rotation::matrix_of(self.turn), q) }
+   |        ^
+
+warning: function `inside` is never used
+  --> crates/model/tests/review_cu_r3d.rs:32:4
+   |
+32 | fn inside(tris: &[[V; 3]], p: V) -> bool {
+   |    ^^^^^^
+
+warning: constant `A` is never used
+   --> crates/model/tests/review_cu_r3d.rs:108:7
+    |
+108 | const A: f64 = 7. / 40.;
+    |       ^
+
+warning: constant `B` is never used
+   --> crates/model/tests/review_cu_r3d.rs:109:7
+    |
+109 | const B: f64 = 3.5 / 40.;
+    |       ^
+
+warning: function `zc` is never used
+   --> crates/model/tests/review_cu_r3d.rs:110:4
+    |
+110 | fn zc() -> f64 { 4. + 2. * B - 2. * B.hypot(1.) }
+    |    ^^
+
+warning: function `phimax` is never used
+   --> crates/model/tests/review_cu_r3d.rs:111:4
+    |
+111 | fn phimax() -> f64 { (B / B.hypot(1.)).acos() }
+    |    ^^^^^^
+
+warning: function `arc_pt` is never used
+   --> crates/model/tests/review_cu_r3d.rs:112:4
+    |
+112 | fn arc_pt(phi: f64) -> V { let y = 2. - 2. * phi.cos(); [8. + A * y, y, zc() + 2. * phi.sin()] }
+    |    ^^^^^^
+
+warning: function `loft` is never used
+   --> crates/model/tests/review_cu_r3d.rs:114:4
+    |
+114 | fn loft(d: &mut Document, pl: &Place, x_sign: f64) -> ItemId {
+    |    ^^^^
+
+warning: function `run_uncut` is never used
+   --> crates/model/tests/review_cu_r3d.rs:127:4
+    |
+127 | fn run_uncut(m: &Mesh, pl: &Place, s: f64, mirror_x: bool) -> [usize; 3] {
+    |    ^^^^^^^^^
+
+warning: `solid-model` (test "review_cu_r3d") generated 12 warnings (run `cargo fix --test "review_cu_r3d" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.18s
+     Running tests/review_cu_r3d.rs (target/release/build/solid-model/476b2aeba4bf187c/out/review_cu_r3d-476b2aeba4bf187c)
+
+running 1 test
+STOCK Rev270 origin exact=true V=6685.650865 Vn=6685.650865 edges=[9, 12, 1]
+ROW rev origin topR S=1 | exact=false V=6655.803333 Vn=6655.803333 shown=6672.353965+-26.910895 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=13.296900
+ROW rev origin arc S=1 | exact=false V=6655.803333 Vn=6655.803333 shown=6672.353965+-26.910895 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=13.296900
+ROW rev origin gen S=1 | exact=false V=6655.803333 Vn=6655.803333 shown=6672.353965+-26.910895 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=13.296900
+ROW rev origin all-three S=1 | exact=false V=6655.803333 Vn=6655.803333 shown=6672.353965+-26.910895 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=13.296900
+ROW rev origin topR S=1.8 | exact=false V=6628.708638 Vn=6628.708638 shown=6645.077388+-53.817917 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=40.573477
+ROW rev origin arc S=1.8 | exact=false V=6628.708638 Vn=6628.708638 shown=6645.077388+-53.817917 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=40.573477
+ROW rev origin gen S=1.8 | exact=false V=6628.708638 Vn=6628.708638 shown=6645.077388+-53.817917 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=40.573477
+ROW rev origin all-three S=1.8 | exact=false V=6628.708638 Vn=6628.708638 shown=6645.077388+-53.817917 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=40.573477
+ROW rev origin topR S=1.9 | exact=false V=6624.341422 Vn=6624.341422 shown=6640.656090+-58.120740 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.994775
+ROW rev origin arc S=1.9 | exact=false V=6624.341422 Vn=6624.341422 shown=6640.656090+-58.120740 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.994775
+ROW rev origin gen S=1.9 | exact=false V=6624.341422 Vn=6624.341422 shown=6640.656090+-58.120740 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.994775
+ROW rev origin all-three S=1.9 | exact=false V=6624.341422 Vn=6624.341422 shown=6640.656090+-58.120740 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.994775
+STOCK Rev270 mine exact=true V=81344.314068 Vn=6685.650864 edges=[9, 12, 1]
+ROW rev mine topR S=1 | exact=false V=81133.504558 Vn=6668.324530 shown=81190.678889+-167.806491 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=12.627203
+ROW rev mine arc S=1 | exact=false V=81133.504558 Vn=6668.324530 shown=81190.678889+-167.806491 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=12.627203
+ROW rev mine gen S=1 | exact=false V=81133.504558 Vn=6668.324530 shown=81190.678889+-167.806491 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=12.627203
+ROW rev mine all-three S=1 | exact=false V=81133.504558 Vn=6668.324530 shown=81190.678889+-167.806491 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 658), (0, 7)] removedn=12.627203
+ROW rev mine topR S=1.8 | exact=false V=80805.564914 Vn=6641.371325 shown=80861.773441+-495.724117 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=39.659787
+ROW rev mine arc S=1.8 | exact=false V=80805.564914 Vn=6641.371325 shown=80861.773441+-495.724117 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=39.659787
+ROW rev mine gen S=1.8 | exact=false V=80805.564914 Vn=6641.371325 shown=80861.773441+-495.724117 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=39.659787
+ROW rev mine all-three S=1.8 | exact=false V=80805.564914 Vn=6641.371325 shown=80861.773441+-495.724117 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 7), (0, 498), (0, 7)] removedn=39.659787
+ROW rev mine topR S=1.9 | exact=false V=80752.707069 Vn=6637.026964 shown=80808.787581+-548.522233 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.014670
+ROW rev mine arc S=1.9 | exact=false V=80752.707069 Vn=6637.026964 shown=80808.787581+-548.522233 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.014670
+ROW rev mine gen S=1.9 | exact=false V=80752.707069 Vn=6637.026964 shown=80808.787581+-548.522233 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.014670
+ROW rev mine all-three S=1.9 | exact=false V=80752.707069 Vn=6637.026964 shown=80808.787581+-548.522233 reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.") kept=[(0, 5), (0, 478), (0, 7)] removedn=44.014670
+test review_cu_r3d_rev ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.05s
+

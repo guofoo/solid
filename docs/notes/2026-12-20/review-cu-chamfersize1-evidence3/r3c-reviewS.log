@@ -1,0 +1,176 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+warning: unused imports: `FacePick`, `P3`, `Plane3`, and `Segment`
+ --> crates/model/tests/review_cu_r3c.rs:2:30
+  |
+2 | use solid_engine::{rotation, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, P3};
+  |                              ^^^^^^^^                                    ^^^^^^  ^^^^^^^  ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/tests/review_cu_r3c.rs:3:19
+  |
+3 | use solid_model::{Axis, Document, ItemId, PatternKind};
+  |                   ^^^^                    ^^^^^^^^^^^
+
+warning: function `unit` is never used
+  --> crates/model/tests/review_cu_r3c.rs:20:4
+   |
+20 | fn unit(a: V) -> V { mul(a, 1. / dot(a, a).sqrt()) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `v` is never used
+  --> crates/model/tests/review_cu_r3c.rs:26:8
+   |
+24 | impl Place {
+   | ---------- method in this implementation
+25 |     fn p(&self, q: V) -> V { add(rotation::apply(&rotation::matrix_of(self.turn), mul(q, self.k)), self.at) }
+26 |     fn v(&self, q: V) -> V { rotation::apply(&rotation::matrix_of(self.turn), q) }
+   |        ^
+
+warning: function `inside` is never used
+  --> crates/model/tests/review_cu_r3c.rs:32:4
+   |
+32 | fn inside(tris: &[[V; 3]], p: V) -> bool {
+   |    ^^^^^^
+
+warning: function `phimax` is never used
+   --> crates/model/tests/review_cu_r3c.rs:111:4
+    |
+111 | fn phimax() -> f64 { (B / B.hypot(1.)).acos() }
+    |    ^^^^^^
+
+warning: function `loft` is never used
+   --> crates/model/tests/review_cu_r3c.rs:114:4
+    |
+114 | fn loft(d: &mut Document, pl: &Place, x_sign: f64) -> ItemId {
+    |    ^^^^
+
+warning: function `run_uncut` is never used
+   --> crates/model/tests/review_cu_r3c.rs:127:4
+    |
+127 | fn run_uncut(m: &Mesh, pl: &Place, s: f64, mirror_x: bool) -> [usize; 3] {
+    |    ^^^^^^^^^
+
+warning: function `run_uncut_pts` is never used
+   --> crates/model/tests/review_cu_r3c.rs:202:4
+    |
+202 | fn run_uncut_pts(s: f64) -> Vec<Vec<V>> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `bounds` is never used
+   --> crates/model/tests/review_cu_r3c.rs:220:4
+    |
+220 | fn bounds(m: &Mesh) -> [V; 2] {
+    |    ^^^^^^
+
+warning: `solid-model` (test "review_cu_r3c") generated 10 warnings (run `cargo fix --test "review_cu_r3c" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.62s
+     Running tests/review_cu_r3c.rs (target/release/build/solid-model/3608d6113a2f5410/out/review_cu_r3c-3608d6113a2f5410)
+
+running 1 test
+STOCK Loft origin exact=true V=10895.396303 edges=[3, 12, 4]
+ROW fit Loft origin arc-middle S=1.9 | exact=false V=10809.695184 Vn=10809.695184 shown=10810.554357+-85.678417 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.841946
+ROW fit Loft origin all-three S=1.9 | exact=false V=10809.695184 Vn=10809.695184 shown=10810.554357+-85.678417 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.841946
+ROW fit Loft origin bottom-middle S=1.9 | exact=false V=10809.695184 Vn=10809.695184 shown=10810.554357+-85.678417 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.841946
+ROW fit Loft origin side-middle S=1.9 | exact=false V=10809.695184 Vn=10809.695184 shown=10810.554357+-85.678417 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.841946
+ROW fit Loft origin side-point S=1.9 | exact=false V=10809.695184 Vn=10809.695184 shown=10810.554357+-85.678417 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.841946
+ROW fit Loft origin arc-middle S=1.91 | exact=false V=10808.809706 Vn=10808.809706 shown=10809.668567+-86.563580 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 516), (0, 7)] removedn=85.727737
+ROW fit Loft origin all-three S=1.91 | exact=false V=10808.809706 Vn=10808.809706 shown=10809.668567+-86.563580 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 516), (0, 7)] removedn=85.727737
+ROW fit Loft origin bottom-middle S=1.91 | exact=false V=10808.809706 Vn=10808.809706 shown=10809.668567+-86.563580 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 516), (0, 7)] removedn=85.727737
+ROW fit Loft origin side-middle S=1.91 | exact=false V=10808.809706 Vn=10808.809706 shown=10809.668567+-86.563580 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 516), (0, 7)] removedn=85.727737
+ROW fit Loft origin side-point S=1.91 | exact=false V=10808.809706 Vn=10808.809706 shown=10809.668567+-86.563580 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 516), (0, 7)] removedn=85.727737
+ROW fit Loft origin arc-middle S=1.92 | exact=false V=10807.919733 Vn=10807.919733 shown=10808.778281+-87.453240 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 514), (0, 7)] removedn=86.618022
+ROW fit Loft origin all-three S=1.92 | exact=false V=10807.919733 Vn=10807.919733 shown=10808.778281+-87.453240 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 514), (0, 7)] removedn=86.618022
+ROW fit Loft origin bottom-middle S=1.92 | exact=false V=10807.919733 Vn=10807.919733 shown=10808.778281+-87.453240 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 514), (0, 7)] removedn=86.618022
+ROW fit Loft origin side-middle S=1.92 | exact=false V=10807.919733 Vn=10807.919733 shown=10808.778281+-87.453240 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 514), (0, 7)] removedn=86.618022
+ROW fit Loft origin side-point S=1.92 | exact=false V=10807.919733 Vn=10807.919733 shown=10808.778281+-87.453240 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 514), (0, 7)] removedn=86.618022
+ROW fit Loft origin arc-middle S=1.93 | exact=false V=10807.025266 Vn=10807.025266 shown=10807.883174+-88.347064 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 512), (0, 7)] removedn=87.513130
+ROW fit Loft origin all-three S=1.93 | exact=false V=10807.025266 Vn=10807.025266 shown=10807.883174+-88.347064 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 512), (0, 7)] removedn=87.513130
+ROW fit Loft origin bottom-middle S=1.93 | exact=false V=10807.025266 Vn=10807.025266 shown=10807.883174+-88.347064 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 512), (0, 7)] removedn=87.513130
+ROW fit Loft origin side-middle S=1.93 | exact=false V=10807.025266 Vn=10807.025266 shown=10807.883174+-88.347064 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 512), (0, 7)] removedn=87.513130
+ROW fit Loft origin side-point S=1.93 | exact=false V=10807.025266 Vn=10807.025266 shown=10807.883174+-88.347064 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 512), (0, 7)] removedn=87.513130
+ROW fit Loft origin arc-middle S=1.94 | exact=false V=10806.126307 Vn=10806.126307 shown=10806.984212+-89.246019 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 511), (0, 7)] removedn=88.412092
+ROW fit Loft origin all-three S=1.94 | exact=false V=10806.126307 Vn=10806.126307 shown=10806.984212+-89.246019 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 511), (0, 7)] removedn=88.412092
+ROW fit Loft origin bottom-middle S=1.94 | exact=false V=10806.126307 Vn=10806.126307 shown=10806.984212+-89.246019 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 511), (0, 7)] removedn=88.412092
+ROW fit Loft origin side-middle S=1.94 | exact=false V=10806.126307 Vn=10806.126307 shown=10806.984212+-89.246019 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 511), (0, 7)] removedn=88.412092
+ROW fit Loft origin side-point S=1.94 | exact=false V=10806.126307 Vn=10806.126307 shown=10806.984212+-89.246019 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 511), (0, 7)] removedn=88.412092
+ROW fit Loft origin arc-middle S=1.95 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft origin all-three S=1.95 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft origin bottom-middle S=1.95 | exact=false V=10883.884337 Vn=10883.884337 shown=10883.943095+-22.787188 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(7, 7), (510, 510), (0, 7)] removedn=11.453208
+ROW fit Loft origin side-middle S=1.95 | exact=false V=10819.043641 Vn=10819.043641 shown=10819.108157+-87.687542 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (130, 510), (7, 7)] removedn=76.288146
+ROW fit Loft origin side-point S=1.95 | exact=false V=10819.043641 Vn=10819.043641 shown=10819.108157+-87.687542 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (130, 510), (7, 7)] removedn=76.288146
+ROW fit Loft origin arc-middle S=1.97 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft origin all-three S=1.97 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft origin bottom-middle S=1.97 | exact=false V=10883.646196 Vn=10883.646196 shown=10883.704953+-23.025330 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(7, 7), (505, 505), (0, 7)] removedn=11.691350
+ROW fit Loft origin side-middle S=1.97 | exact=false V=10817.463439 Vn=10817.463439 shown=10817.528137+-89.267926 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (128, 505), (7, 7)] removedn=77.868166
+ROW fit Loft origin side-point S=1.97 | exact=false V=10817.463439 Vn=10817.463439 shown=10817.528137+-89.267926 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (128, 505), (7, 7)] removedn=77.868166
+ROW fit Loft origin arc-middle S=1.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft origin all-three S=1.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft origin bottom-middle S=1.99 | exact=false V=10883.405624 Vn=10883.405624 shown=10883.464381+-23.265901 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(7, 7), (502, 502), (0, 7)] removedn=11.931922
+ROW fit Loft origin side-middle S=1.99 | exact=false V=10815.867080 Vn=10815.867080 shown=10815.931713+-90.864220 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (127, 502), (7, 7)] removedn=79.464590
+ROW fit Loft origin side-point S=1.99 | exact=false V=10815.867080 Vn=10815.867080 shown=10815.931713+-90.864220 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (127, 502), (7, 7)] removedn=79.464590
+STOCK Loft mine exact=true V=132564.287617 edges=[3, 11, 4]
+ROW fit Loft mine arc-middle S=1.9 | exact=false V=131530.488939 Vn=10810.428942 shown=131533.494282+-1033.874749 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.720419
+ROW fit Loft mine all-three S=1.9 | exact=false V=131530.488939 Vn=10810.428942 shown=131533.494282+-1033.874749 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.720419
+ROW fit Loft mine bottom-middle S=1.9 | exact=false V=131530.488939 Vn=10810.428942 shown=131533.494282+-1033.874749 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.720419
+ROW fit Loft mine side-middle S=1.9 | exact=false V=131530.488939 Vn=10810.428942 shown=131533.494282+-1033.874749 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.720419
+ROW fit Loft mine side-point S=1.9 | exact=false V=131530.488939 Vn=10810.428942 shown=131533.494282+-1033.874749 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 518), (0, 7)] removedn=84.720419
+ROW fit Loft mine arc-middle S=1.95 | exact=false V=131476.133600 Vn=10805.961502 shown=131479.117776+-1088.209020 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 510), (0, 7)] removedn=89.189598
+ROW fit Loft mine all-three S=1.95 | exact=false V=131476.133600 Vn=10805.961502 shown=131479.117776+-1088.209020 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 510), (0, 7)] removedn=89.189598
+ROW fit Loft mine bottom-middle S=1.95 | exact=false V=131476.133600 Vn=10805.961502 shown=131479.117776+-1088.209020 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 510), (0, 7)] removedn=89.189598
+ROW fit Loft mine side-middle S=1.95 | exact=false V=131476.133600 Vn=10805.961502 shown=131479.117776+-1088.209020 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 510), (0, 7)] removedn=89.189598
+ROW fit Loft mine side-point S=1.95 | exact=false V=131476.133600 Vn=10805.961502 shown=131479.117776+-1088.209020 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 510), (0, 7)] removedn=89.189598
+ROW fit Loft mine arc-middle S=1.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft mine all-three S=1.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Loft mine bottom-middle S=1.99 | exact=false V=132418.396233 Vn=10883.405624 shown=132419.111129+-283.076224 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(7, 7), (502, 502), (0, 7)] removedn=11.931987
+ROW fit Loft mine side-middle S=1.99 | exact=false V=131596.654766 Vn=10815.867080 shown=131597.443655+-1105.547459 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (127, 502), (7, 7)] removedn=79.464450
+ROW fit Loft mine side-point S=1.99 | exact=false V=131596.654766 Vn=10815.867080 shown=131597.443655+-1105.547459 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (127, 502), (7, 7)] removedn=79.464450
+STOCK Lean origin exact=true V=5106.265482 edges=[2, 12, 9]
+ROW fit Lean origin arc-middle S=1.85 | exact=false V=5024.453659 Vn=5024.453659 shown=5025.474245+-81.786311 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 546), (0, 7)] removedn=80.791237
+ROW fit Lean origin all-three S=1.85 | exact=false V=5024.453659 Vn=5024.453659 shown=5025.474245+-81.786311 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 546), (0, 7)] removedn=80.791237
+ROW fit Lean origin bottom-middle S=1.85 | exact=false V=5024.453659 Vn=5024.453659 shown=5025.474245+-81.786311 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 546), (0, 7)] removedn=80.791237
+ROW fit Lean origin side-middle S=1.85 | exact=false V=5024.453659 Vn=5024.453659 shown=5025.474245+-81.786311 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 546), (0, 7)] removedn=80.791237
+ROW fit Lean origin side-point S=1.85 | exact=false V=5024.453659 Vn=5024.453659 shown=5025.474245+-81.786311 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 546), (0, 7)] removedn=80.791237
+ROW fit Lean origin arc-middle S=1.9 | exact=false V=5020.074467 Vn=5020.074467 shown=5021.092109+-86.162570 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 537), (0, 7)] removedn=85.173373
+ROW fit Lean origin all-three S=1.9 | exact=false V=5020.074467 Vn=5020.074467 shown=5021.092109+-86.162570 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 537), (0, 7)] removedn=85.173373
+ROW fit Lean origin bottom-middle S=1.9 | exact=false V=5020.074467 Vn=5020.074467 shown=5021.092109+-86.162570 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 537), (0, 7)] removedn=85.173373
+ROW fit Lean origin side-middle S=1.9 | exact=false V=5020.074467 Vn=5020.074467 shown=5021.092109+-86.162570 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 537), (0, 7)] removedn=85.173373
+ROW fit Lean origin side-point S=1.9 | exact=false V=5020.074467 Vn=5020.074467 shown=5021.092109+-86.162570 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 537), (0, 7)] removedn=85.173373
+ROW fit Lean origin arc-middle S=1.95 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Lean origin all-three S=1.95 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Lean origin bottom-middle S=1.95 | exact=false V=5095.237862 Vn=5095.237862 shown=5095.300552+-24.824828 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(7, 7), (528, 528), (0, 7)] removedn=10.964930
+ROW fit Lean origin side-middle S=1.95 | exact=false V=5029.154164 Vn=5029.154164 shown=5029.184396+-90.876069 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 528), (7, 7)] removedn=77.081086
+ROW fit Lean origin side-point S=1.95 | exact=false V=5029.154164 Vn=5029.154164 shown=5029.184396+-90.876069 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 528), (7, 7)] removedn=77.081086
+ROW fit Lean origin arc-middle S=1.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Lean origin all-three S=1.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW fit Lean origin bottom-middle S=1.99 | exact=false V=5094.779179 Vn=5094.779179 shown=5094.841870+-25.283513 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(7, 7), (522, 522), (0, 7)] removedn=11.423613
+ROW fit Lean origin side-middle S=1.99 | exact=false V=5025.941853 Vn=5025.941853 shown=5025.971901+-94.088195 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 522), (7, 7)] removedn=80.293581
+ROW fit Lean origin side-point S=1.99 | exact=false V=5025.941853 Vn=5025.941853 shown=5025.971901+-94.088195 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 522), (7, 7)] removedn=80.293581
+STOCK Taper origin exact=true V=3900.112105 edges=[2, 12, 3]
+ROW fit Taper origin arc-middle S=1.85 | exact=false V=3833.355532 Vn=3833.355532 shown=3834.720423+-66.685341 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.391682
+ROW fit Taper origin all-three S=1.85 | exact=false V=3833.355532 Vn=3833.355532 shown=3834.720423+-66.685341 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.391682
+ROW fit Taper origin bottom-middle S=1.85 | exact=false V=3833.355532 Vn=3833.355532 shown=3834.720423+-66.685341 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.391682
+ROW fit Taper origin side-middle S=1.85 | exact=false V=3833.355532 Vn=3833.355532 shown=3834.720423+-66.685341 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.391682
+ROW fit Taper origin side-point S=1.85 | exact=false V=3833.355532 Vn=3833.355532 shown=3834.720423+-66.685341 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.391682
+ROW fit Taper origin arc-middle S=1.9 | exact=false V=3829.823641 Vn=3829.823641 shown=3831.187681+-70.216379 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.924424
+ROW fit Taper origin all-three S=1.9 | exact=false V=3829.823641 Vn=3829.823641 shown=3831.187681+-70.216379 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.924424
+ROW fit Taper origin bottom-middle S=1.9 | exact=false V=3829.823641 Vn=3829.823641 shown=3831.187681+-70.216379 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.924424
+ROW fit Taper origin side-middle S=1.9 | exact=false V=3829.823641 Vn=3829.823641 shown=3831.187681+-70.216379 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.924424
+ROW fit Taper origin side-point S=1.9 | exact=false V=3829.823641 Vn=3829.823641 shown=3831.187681+-70.216379 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.924424
+ROW fit Taper origin arc-middle S=1.95 | exact=false V=3826.210716 Vn=3826.210716 shown=3827.574933+-73.829115 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.537172
+ROW fit Taper origin all-three S=1.95 | exact=false V=3826.210716 Vn=3826.210716 shown=3827.574933+-73.829115 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.537172
+ROW fit Taper origin bottom-middle S=1.95 | exact=false V=3826.210716 Vn=3826.210716 shown=3827.574933+-73.829115 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.537172
+ROW fit Taper origin side-middle S=1.95 | exact=false V=3826.210716 Vn=3826.210716 shown=3827.574933+-73.829115 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.537172
+ROW fit Taper origin side-point S=1.95 | exact=false V=3826.210716 Vn=3826.210716 shown=3827.574933+-73.829115 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.537172
+ROW fit Taper origin arc-middle S=1.99 | FAILED The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length. 
+ROW fit Taper origin all-three S=1.99 | FAILED The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length. 
+ROW fit Taper origin bottom-middle S=1.99 | FAILED The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length. 
+ROW fit Taper origin side-middle S=1.99 | FAILED The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length. 
+ROW fit Taper origin side-point S=1.99 | FAILED The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length. 
+test review_cu_r3c_fit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+

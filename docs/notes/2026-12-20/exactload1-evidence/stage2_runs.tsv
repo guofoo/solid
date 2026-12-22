@@ -1,0 +1,2 @@
+run	started_at	load1	load5	load15	ended_at	exit	targets	passed	failed	ignored	real_s	cpu_s	status
+solid-model whole crate	Sun Dec 20 11:29:49 PST 2026	2.84	3.66	4.27	Sun Dec 20 12:45:22 PST 2026	0	109	969	0	4	4532.90	6289.25	PASS

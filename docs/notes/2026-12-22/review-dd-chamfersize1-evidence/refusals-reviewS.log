@@ -1,0 +1,466 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+warning: unused imports: `FacePick`, `P3`, `Plane3`, and `Segment`
+ --> crates/model/tests/dd_probe.rs:2:30
+  |
+2 | use solid_engine::{rotation, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, P3};
+  |                              ^^^^^^^^                                    ^^^^^^  ^^^^^^^  ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/tests/dd_probe.rs:3:19
+  |
+3 | use solid_model::{Axis, Document, ItemId, PatternKind};
+  |                   ^^^^                    ^^^^^^^^^^^
+
+warning: function `budget` is never used
+ --> crates/model/tests/dd_probe.rs:6:4
+  |
+6 | fn budget() -> Duration {
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `flush` is never used
+  --> crates/model/tests/dd_probe.rs:12:4
+   |
+12 | fn flush() { std::io::stdout().flush().unwrap(); }
+   |    ^^^^^
+
+warning: type alias `V` is never used
+  --> crates/model/tests/dd_probe.rs:14:6
+   |
+14 | type V = [f64; 3];
+   |      ^
+
+warning: function `add` is never used
+  --> crates/model/tests/dd_probe.rs:15:4
+   |
+15 | fn add(a: V, b: V) -> V { [a[0] + b[0], a[1] + b[1], a[2] + b[2]] }
+   |    ^^^
+
+warning: function `sub` is never used
+  --> crates/model/tests/dd_probe.rs:16:4
+   |
+16 | fn sub(a: V, b: V) -> V { [a[0] - b[0], a[1] - b[1], a[2] - b[2]] }
+   |    ^^^
+
+warning: function `mul` is never used
+  --> crates/model/tests/dd_probe.rs:17:4
+   |
+17 | fn mul(a: V, s: f64) -> V { [a[0] * s, a[1] * s, a[2] * s] }
+   |    ^^^
+
+warning: function `dot` is never used
+  --> crates/model/tests/dd_probe.rs:18:4
+   |
+18 | fn dot(a: V, b: V) -> f64 { a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
+   |    ^^^
+
+warning: function `cross` is never used
+  --> crates/model/tests/dd_probe.rs:19:4
+   |
+19 | fn cross(a: V, b: V) -> V { [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]] }
+   |    ^^^^^
+
+warning: function `unit` is never used
+  --> crates/model/tests/dd_probe.rs:20:4
+   |
+20 | fn unit(a: V) -> V { mul(a, 1. / dot(a, a).sqrt()) }
+   |    ^^^^
+
+warning: struct `Place` is never constructed
+  --> crates/model/tests/dd_probe.rs:23:8
+   |
+23 | struct Place { name: &'static str, at: V, turn: V, k: f64 }
+   |        ^^^^^
+
+warning: methods `p` and `v` are never used
+  --> crates/model/tests/dd_probe.rs:25:8
+   |
+24 | impl Place {
+   | ---------- methods in this implementation
+25 |     fn p(&self, q: V) -> V { add(rotation::apply(&rotation::matrix_of(self.turn), mul(q, self.k)), self.at) }
+   |        ^
+26 |     fn v(&self, q: V) -> V { rotation::apply(&rotation::matrix_of(self.turn), q) }
+   |        ^
+
+warning: constant `ORIGIN` is never used
+  --> crates/model/tests/dd_probe.rs:28:7
+   |
+28 | const ORIGIN: Place = Place { name: "origin", at: [0.; 3], turn: [0.; 3], k: 1. };
+   |       ^^^^^^
+
+warning: constant `MINE` is never used
+  --> crates/model/tests/dd_probe.rs:29:7
+   |
+29 | const MINE: Place = Place { name: "mine", at: [-4000., 3000., 750.], turn: [-40., 10., 70.], k: 2.3 };
+   |       ^^^^
+
+warning: function `inside` is never used
+  --> crates/model/tests/dd_probe.rs:32:4
+   |
+32 | fn inside(tris: &[[V; 3]], p: V) -> bool {
+   |    ^^^^^^
+
+warning: function `dist2` is never used
+  --> crates/model/tests/dd_probe.rs:57:4
+   |
+57 | fn dist2(p: V, a: V, b: V, c: V) -> f64 {
+   |    ^^^^^
+
+warning: function `kept` is never used
+  --> crates/model/tests/dd_probe.rs:79:4
+   |
+79 | fn kept(stock: &Mesh, edge: u32, result: &Mesh, size: f64) -> (usize, usize) {
+   |    ^^^^
+
+warning: `solid-model` (test "dd_probe") generated 18 warnings (run `cargo fix --test "dd_probe" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.64s
+     Running tests/dd_probe.rs (target/release/build/solid-model/3c449c439e5d7ad3/out/dd_probe-3c449c439e5d7ad3)
+
+running 1 test
+test dd_refusals ... [solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.3
+ phase build+entities+names: engine_cpu_ms=0.4
+  names.entities: calls=1 cpu_ms=0.2 items=0
+  read.entities: calls=1 cpu_ms=7.7 items=0
+  step.other: calls=1 cpu_ms=6.0 items=0
+  step.place: calls=2 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=2.7 items=0
+  query.volume_centre: calls=1 cpu_ms=177.5 items=3
+  read.display: calls=1 cpu_ms=180.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=11.5 items=0
+ phase acceptance: engine_cpu_ms=0.6
+ phase names: engine_cpu_ms=0.2
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-exact] Chamfer 1
+ phase lower: engine_cpu_ms=0.2
+  read.finish_edges: calls=1 cpu_ms=0.2 items=0
+  read.mesh: calls=1 cpu_ms=16.5 items=0
+  step.blend: calls=1 cpu_ms=20.6 items=0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=18.4 items=0
+  read.entities: calls=1 cpu_ms=12.7 items=0
+ phase display_properties: engine_cpu_ms=0.3
+  query.bounds: calls=1 cpu_ms=3.5 items=0
+  query.volume_centre: calls=1 cpu_ms=310.3 items=4
+  read.display: calls=1 cpu_ms=313.9 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=1.0
+[solid-engine] mesh fallback: The exact triangles do not form a closed, oriented surface.
+DOC trace0.6-0.999 exact=false chain=false volume=356.30082937159835 shown=410.0443548074374 doubt=152.62471631863474 rounded=0 why=Some("the exact surface failed its triangle check")
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=0.1 items=0
+  read.entities: calls=1 cpu_ms=7.6 items=0
+  step.other: calls=1 cpu_ms=2.0 items=0
+  step.place: calls=2 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=2.4 items=0
+  query.volume_centre: calls=1 cpu_ms=182.3 items=3
+  read.display: calls=1 cpu_ms=184.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=11.5 items=0
+ phase acceptance: engine_cpu_ms=0.5
+ phase names: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-exact] Chamfer 1
+ phase lower: engine_cpu_ms=0.2
+  read.finish_edges: calls=1 cpu_ms=0.2 items=0
+  read.mesh: calls=1 cpu_ms=17.2 items=0
+  step.blend: calls=1 cpu_ms=19.4 items=0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=18.3 items=0
+  read.entities: calls=1 cpu_ms=13.9 items=0
+ phase display_properties: engine_cpu_ms=0.3
+  query.bounds: calls=1 cpu_ms=4.0 items=0
+  query.volume_centre: calls=1 cpu_ms=315.6 items=4
+  read.display: calls=1 cpu_ms=319.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=1.0
+[solid-engine] mesh fallback: The exact triangles do not form a closed, oriented surface.
+DOC trace0.6-0.9999 failed BuildError { message: "The triangle model could not verify the 3.5996399999999995 mm chamfer.", hole_failure: None, feature: None, kind: MeshFinish, beside: None, lost: None }
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=0.1 items=0
+  read.entities: calls=1 cpu_ms=7.8 items=0
+  step.other: calls=1 cpu_ms=2.2 items=0
+  step.place: calls=2 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  query.bounds: calls=1 cpu_ms=2.5 items=0
+  query.volume_centre: calls=1 cpu_ms=177.3 items=3
+  read.display: calls=1 cpu_ms=179.8 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=19.2 items=0
+ phase acceptance: engine_cpu_ms=1.0
+ phase names: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-exact] Chamfer 1
+ phase lower: engine_cpu_ms=0.2
+  read.finish_edges: calls=1 cpu_ms=0.2 items=0
+  read.mesh: calls=1 cpu_ms=25.7 items=0
+  step.blend: calls=1 cpu_ms=17.2 items=0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=27.0 items=0
+  read.entities: calls=1 cpu_ms=12.7 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=3.7 items=0
+  query.volume_centre: calls=1 cpu_ms=298.9 items=4
+  read.display: calls=1 cpu_ms=302.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=1.2
+[solid-engine] mesh fallback: The exact triangles do not form a closed, oriented surface.
+DOC trace1-0.999 exact=false chain=false volume=1649.5408767203605 shown=1898.3001169008721 doubt=706.5425312950214 rounded=0 why=Some("the exact surface failed its triangle check")
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=0.1 items=0
+  read.entities: calls=1 cpu_ms=7.6 items=0
+  step.other: calls=1 cpu_ms=2.0 items=0
+  step.place: calls=2 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  query.bounds: calls=1 cpu_ms=2.5 items=0
+  query.volume_centre: calls=1 cpu_ms=175.2 items=3
+  read.display: calls=1 cpu_ms=177.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=18.9 items=0
+ phase acceptance: engine_cpu_ms=1.0
+ phase names: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-exact] Chamfer 1
+ phase lower: engine_cpu_ms=0.2
+  read.finish_edges: calls=1 cpu_ms=0.2 items=0
+  read.mesh: calls=1 cpu_ms=26.0 items=0
+  step.blend: calls=1 cpu_ms=17.1 items=0
+ phase build+entities+names: engine_cpu_ms=0.0
+  names.entities: calls=1 cpu_ms=27.8 items=0
+  read.entities: calls=1 cpu_ms=12.6 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=3.8 items=0
+  query.volume_centre: calls=1 cpu_ms=300.9 items=4
+  read.display: calls=1 cpu_ms=304.8 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=1.1
+[solid-engine] mesh fallback: The exact triangles do not form a closed, oriented surface.
+DOC trace1-0.9999 failed BuildError { message: "The triangle model could not verify the 5.9994 mm chamfer.", hole_failure: None, feature: None, kind: MeshFinish, beside: None, lost: None }
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=0.1 items=0
+  read.entities: calls=1 cpu_ms=7.6 items=0
+  step.other: calls=1 cpu_ms=2.0 items=0
+  step.place: calls=2 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  query.bounds: calls=1 cpu_ms=2.6 items=0
+  query.volume_centre: calls=1 cpu_ms=177.6 items=3
+  read.display: calls=1 cpu_ms=180.2 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=60.8 items=0
+ phase acceptance: engine_cpu_ms=2.8
+ phase names: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-exact] Chamfer 1
+ phase lower: engine_cpu_ms=0.4
+  read.finish_edges: calls=1 cpu_ms=0.2 items=0
+  read.mesh: calls=1 cpu_ms=87.0 items=0
+  step.blend: calls=1 cpu_ms=17.9 items=0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=89.0 items=0
+  read.entities: calls=1 cpu_ms=12.8 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=4.0 items=0
+  query.volume_centre: calls=1 cpu_ms=303.0 items=4
+  read.display: calls=1 cpu_ms=307.1 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase acceptance: engine_cpu_ms=4.2
+ phase names: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+DOC trace3.2-0.999 exact=true chain=true volume=53789.77330473371 shown=53789.77330473371 doubt=0.000011972391003628966 rounded=53789.77330473371 why=None
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=0.1 items=0
+  read.entities: calls=1 cpu_ms=7.6 items=0
+  step.other: calls=1 cpu_ms=2.0 items=0
+  step.place: calls=2 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=2.7 items=0
+  query.volume_centre: calls=1 cpu_ms=181.9 items=3
+  read.display: calls=1 cpu_ms=184.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=61.6 items=0
+ phase acceptance: engine_cpu_ms=2.9
+ phase names: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-exact] Chamfer 1
+ phase lower: engine_cpu_ms=0.5
+  read.finish_edges: calls=1 cpu_ms=0.2 items=0
+  read.mesh: calls=1 cpu_ms=89.6 items=0
+  step.blend: calls=1 cpu_ms=18.7 items=0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=96.3 items=0
+  read.entities: calls=1 cpu_ms=13.3 items=0
+ phase display_properties: engine_cpu_ms=0.3
+  query.bounds: calls=1 cpu_ms=3.7 items=0
+  query.volume_centre: calls=1 cpu_ms=319.6 items=4
+  read.display: calls=1 cpu_ms=323.3 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=3.0
+[solid-engine] mesh fallback: The exact triangles do not form a closed, oriented surface.
+DOC trace3.2-0.9999 failed BuildError { message: "The triangle model could not verify the 19.198080000000004 mm chamfer.", hole_failure: None, feature: None, kind: MeshFinish, beside: None, lost: None }
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=3.9 items=0
+  boolean.input_check: calls=2 cpu_ms=5.5 items=0
+  boolean.kernel: calls=1 cpu_ms=2.2 items=0
+  names.entities: calls=1 cpu_ms=5.1 items=0
+  query.bounds: calls=3 cpu_ms=5.8 items=0
+  query.volume: calls=3 cpu_ms=3.6 items=13
+  read.entities: calls=1 cpu_ms=2.1 items=0
+  step.difference: calls=1 cpu_ms=11.7 items=0
+  step.extrude: calls=2 cpu_ms=4.0 items=0
+  step.place: calls=1 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.volume_centre: calls=1 cpu_ms=1.6 items=4
+  read.display: calls=1 cpu_ms=1.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=2.5 items=0
+ phase acceptance: engine_cpu_ms=0.2
+ phase combination: engine_cpu_ms=0.1
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Chamfer 1
+ phase rest: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.2 items=0
+  read.finish_edges: calls=1 cpu_ms=0.1 items=0
+  step.blend: calls=1 cpu_ms=6.8 items=0
+[solid-engine] mesh fallback: The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+DOC curve10 exact=false chain=true volume=40293.42456552636 shown=40363.93367462682 doubt=93.23752890419384 rounded=40000 why=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=2.6 items=0
+  boolean.input_check: calls=2 cpu_ms=5.0 items=0
+  boolean.kernel: calls=1 cpu_ms=1.5 items=0
+  names.entities: calls=1 cpu_ms=4.8 items=0
+  query.bounds: calls=3 cpu_ms=4.7 items=0
+  query.volume: calls=3 cpu_ms=2.9 items=13
+  read.entities: calls=1 cpu_ms=1.6 items=0
+  step.difference: calls=1 cpu_ms=9.3 items=0
+  step.extrude: calls=2 cpu_ms=4.0 items=0
+  step.place: calls=1 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.volume_centre: calls=1 cpu_ms=1.2 items=4
+  read.display: calls=1 cpu_ms=1.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=2.5 items=0
+ phase acceptance: engine_cpu_ms=0.2
+ phase combination: engine_cpu_ms=0.0
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Chamfer 1
+ phase rest: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.1 items=0
+  read.finish_edges: calls=1 cpu_ms=0.1 items=0
+  step.blend: calls=1 cpu_ms=6.1 items=0
+[solid-engine] mesh fallback: The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+DOC curve0 exact=false chain=true volume=25022.056554075345 shown=25051.747383768736 doubt=88.5544401196671 rounded=25000 why=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=2.3 items=0
+  boolean.input_check: calls=2 cpu_ms=4.9 items=0
+  boolean.kernel: calls=1 cpu_ms=1.5 items=0
+  names.entities: calls=1 cpu_ms=3.2 items=0
+  query.bounds: calls=3 cpu_ms=4.5 items=0
+  query.volume: calls=3 cpu_ms=2.7 items=13
+  read.entities: calls=1 cpu_ms=1.3 items=0
+  step.difference: calls=1 cpu_ms=8.8 items=0
+  step.extrude: calls=2 cpu_ms=3.7 items=0
+  step.place: calls=1 cpu_ms=0.1 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.volume_centre: calls=1 cpu_ms=0.9 items=4
+  read.display: calls=1 cpu_ms=0.9 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=1.0 items=0
+ phase acceptance: engine_cpu_ms=0.1
+ phase combination: engine_cpu_ms=0.0
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.1
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Chamfer 1
+ phase rest: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.1 items=0
+  read.finish_edges: calls=1 cpu_ms=0.1 items=0
+  step.blend: calls=1 cpu_ms=6.2 items=0
+[solid-engine] mesh fallback: The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+DOC curve-10 exact=false chain=true volume=9723.3511040074 shown=9757.711729657362 doubt=77.18023608316543 rounded=10000 why=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+[solid-engine] kernel ended live=0 retired=0
+[solid-engine] kernel started live=1 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+  query.volume: calls=1 cpu_ms=10.2 items=6
+  query.volume_area: calls=1 cpu_ms=14.7 items=0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=0.1 items=0
+  read.entities: calls=1 cpu_ms=9.3 items=0
+  step.place: calls=1 cpu_ms=0.3 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=1.6 items=0
+  query.volume_centre: calls=1 cpu_ms=9.9 items=6
+  read.display: calls=1 cpu_ms=12.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=2.7 items=0
+ phase acceptance: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Chamfer 1
+ phase rest: engine_cpu_ms=0.2
+  read.body: calls=1 cpu_ms=2.5 items=0
+  read.finish_edges: calls=1 cpu_ms=2.5 items=0
+  step.blend: calls=1 cpu_ms=103.4 items=0
+[solid-engine] mesh fallback: The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+DOC rail exact=false chain=true volume=50944.00000001557 shown=50944.00000001557 doubt=256.0000014269755 rounded=51000 why=Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+[solid-engine] kernel ended live=0 retired=0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s
+

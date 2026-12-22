@@ -43,10 +43,14 @@ Still open, also present before this change
 When Shell uses triangles, it can now build the inside directly from
 the flat faces of a block, a bevelled block, a straight or drafted
 extrusion, or a right-angled part with a narrow arm. This also works
-after a move or a mirror. Previously the cut could leave solid stock,
-lose a wall or tilt the side of a slab. Shell now allows the extra
-material where the walls meet inside a sharp notch. Properties still
-rounds approximate measurements, sometimes to a large step.
+on stock that was moved or mirrored before the Shell. Previously the cut
+could leave solid stock, lose a wall or tilt the side of a slab. Shell
+now allows the extra material where the walls meet inside a sharp notch.
+Properties still rounds approximate measurements, sometimes to a large
+step. Far from the origin a figure can be about ten times coarser than
+before, because the rounding of the place is now counted: on a 200 × 240
+× 120 mm part sketched 3 km out with a 0.05 mm wall, Properties read
+7677.600 mm³ and now reads “about 7677.6”.
 
 | Shell | Previous reading (mm³) | Now (mm³) | By hand (mm³) |
 |---|---:|---:|---:|
@@ -66,6 +70,51 @@ walls and then shelled again at 58 mm with one end open, was stopped
 unfinished after 105 minutes before this version. It now builds in about
 a second, and its volume, 103661401.55 mm³, is the figure by hand.
 
+- **Inside bevels in Shell** (`shelldrop1`, decisions N-552, N-567, N-645) — An exact
+  Shell on a chamfered part now keeps the inside bevel where it survives the wall
+  thickness. Solid also measures the inside walls against the outside faces at sample
+  points and withholds an exact result whose wall comes out thinner than asked. Of 94
+  parts a reviewer compared by hand (boxes, cylinders and two plates, with none to three
+  faces open), 19 that read a wrong exact volume now read the right one, 7 closed ones
+  are rebuilt from triangles and marked "about", and none that was right changed. On the
+  plate of the version 0.16 demo, Shell 1 now reads 20034.231 mm³ and 20737.472 mm² with a 2 mm wall (where it read
+  20030.879 mm³ and 20749.7 mm² with a 1.768 mm wall at the boss bevel), and 19688.656 mm³
+  and 20354.197 mm² after moving Union 1 to X = −8; `demos/v0.16.sh` now checks those
+  figures.
+- **Shallow arcs in Shell** (`shallowarc1`, decisions N-493, N-523, N-587) — Shell now
+  keeps the slight curve of a shallow arc instead of falling back to a flattened copy,
+  checking that the whole curved surface stays at the requested wall thickness rather
+  than testing only isolated points (three kinds of hand-made surface still pass that
+  check: see "Still open" below). In a 40 × 20 × 10 mm outline whose upper edge bows
+  out by 0.001 mm with a 2 mm wall, Shell now builds exact with one face open
+  (3392.06 mm³, matching 3392.056 mm³ by hand) and with both ends open (2240 mm³,
+  matching 2240.004 mm³ by hand), keeping the slight curve on the inside wall. **Still
+  open:** with three faces open, some parts still fall back to triangles and lose the
+  slight curve (showing "about 1920 mm3"); approximate triangle builds can still flatten
+  a very slight curve; and an extremely shallow arc (a bow below roughly 1.25 × 10⁻⁷ of
+  its chord) can still become straight.
+- **Still open** (`shelldrop1`, decision N-645) — The check that an exact Shell's inside
+  faces stand one wall from the outside ones still passes three kinds of surface made by
+  hand in a test: a flat floor tilted by 0.0000007 mm over 20 m, a bevel cutter moved
+  sideways by 0.00000025 mm, and a bevel whose outline doubles back on itself. No command
+  of Solid is known to make one; they are closed next. The wall is measured at sample
+  points, which need not include its thinnest point. A closed cylinder of radius 30 mm
+  with a 1.5 mm chamfer and a 2 mm wall is rebuilt from triangles and reads "about
+  31000 mm3" where the body by hand is 31518.447 mm³ (`shellabout1`).
+- **Shell across a narrow neck** (`shelldrop1`, decisions N-659, N-660) — On a part with
+  a curved face, a Shell whose walls close a neck narrower than two walls now builds
+  exact where it was rebuilt from triangles, and the part is written to STEP where it
+  was left out. Two 20 × 20 mm chambers joined by a 10 × 2 mm neck, extruded 10 mm, with
+  a 2 mm Hole through one chamber and a 2 mm Shell open at the top, now read
+  4296.002 mm³, the figure by hand, and read back from STEP as the same body.
+- **Still open** (`shellcorner1`, decision N-660) — Around an inside corner of a part
+  (the inner corner of an L, the mouth of a neck) a Shell's cavity is sharp-cornered
+  when every face of the part is flat, and rounded, with the wall thickness as its
+  radius, as soon as the part has one curved face, for instance a Hole anywhere on it.
+  Each reading is right for the body that was built. On the two chambers above without
+  the Hole the cavity stops square at the neck (4104 mm³ by hand, built from
+  triangles); with the Hole it is rounded there (4296.002 mm³, where square corners
+  would give 4298.779). One rule is owed.
 - **Still open** — A selected opening can stay covered. On an L with
   a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
   arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
@@ -75,8 +124,30 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   the top open and 0.5 mm walls, Shell gives 5812.405 mm³. Extending
   the inset faces to their intersection gives 5841.854 mm³.
 - **Still open** — Some Shell refusals suggest a thinner wall even
-  where that cannot help, such as when no face is left to form a wall
-  (`shellsay1`, decision N-493).
+  where that cannot help, such as when no face is left to form a wall.
+  So far from the origin that a wall can no longer be told from the
+  rounding of the place (about 560,000 km for a 0.05 mm wall), Shell
+  says “The body could not be hollowed with 0.05 mm walls. Try a thinner
+  wall.” and does not name the distance (`shellsay1`, decision N-493).
+- **Still open** (`shellwalls1`, decision N-650) — From about 280,000 km
+  from the origin outward, Properties can write the centre of mass of
+  such a Shell to 0.001 mm where it is known less finely. A part 5.5
+  million km out read Cx 5519117041771.272 mm where the figure by hand
+  is 5519117041771.471. Volume, area and sides are right there. A sketch
+  cannot be drawn more than 100 km out; the offset of a Mirror or a
+  Pattern can reach that far. Before this version these Shells were
+  refused.
+- **Still open, as before this version** (`shellwalls1`, decision N-650)
+  — A Shell that is moved after it is built can read a volume outside
+  its step from about 335 km from the origin. A 200 × 240 × 120 mm box
+  with 0.05 mm walls and both ends open, moved 334.664 km along each
+  axis and combined with a 1 mm box beside it, reads 7678.602 mm³ where
+  the figure by hand is 7678.6. At 10 km and at 33 km the figures are
+  right.
+- **Still open** — Properties can cut off a very long figure. On the
+  first block of the table above, the line with the volume needs three
+  rows where the panel has two, and the figure itself is not shown
+  (`propswrap1`, decision N-650).
 - **Still open, as before this version** — A Shell on a drafted 80 × 60
   mm block with a Rib reads 8006.971 mm³ with 0.5 mm walls, where our
   figure by hand is 8007.189. Which of the two is right is not yet known
@@ -85,10 +156,6 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   part still uses the earlier method, which took 40 to 140 times longer
   on smaller copies of the drafted tube above. Whether it can run
   without end on a round part has not been measured (`shellend1`).
-- **Still open, as before this version** — An outline with an edge that bows out by
-  0.001 mm is shelled as if that edge were straight: a 40 × 20 outline 10 mm high with a
-  2 mm wall and its top open is written as 3392 mm³, where the body by hand is
-  3392.056427 mm³ (`shallowarc1`, decision N-493).
 
 **Measurements on approximate bodies** (N-412)
 
@@ -154,15 +221,12 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   bottom and front open, Properties shows 2428736 mm³ where the
   volume by hand is 2544886.463 mm³, about 116150 mm³ short
   (`shellmass1`).
-- An exact Shell can leave out an inside bevel that should be there, so
-  the wall beside a chamfered edge is thinner than asked. The plate of
-  the version 0.16 demo reads 20030.879 mm³ where the body by hand is
-  20034.231, with a wall of 1.768 mm where 2 mm was asked. As before
-  this change (`shelldrop1`, decision N-552).
 - An exact Shell on a part 20 m across or more can show a volume whose
   last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
   three sides, read 119999600.003 mm³ on the build before this change,
-  where the body by hand is 119999600. Area and centre are right
+  where the body by hand is 119999600. Area and centre are right. The
+  same happens on a smaller part far from the origin: an L-shaped part
+  3 km out reads 33598559.991 mm³ where the body by hand is 33598560
   (`exactdoubt1`, decision N-543).
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
@@ -366,7 +430,8 @@ and Cmd+Z there brings back the entry before it. This also works when a click ca
 a length, a command still needs a pick or the sketch is checking support
 edges. A drawing click that leaves Size unused, like placing a free
 corner of a Path, keeps that entry’s history too. Selecting a line with
-Select or making the first pick for Dimension leaves Size behind.
+Select or making the first pick for Dimension leaves Size as it is, and
+Cmd+Z in Size no longer goes back past that click.
 
 Save or Cmd+S leaves an open form out of the file. For example, type 3
 for Fillet’s Radius and save without pressing Apply. The field still

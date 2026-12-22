@@ -1,0 +1,36 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.66s
+     Running tests/review_cu_r3b.rs (target/release/build/solid-model/1d5d7dfb8de50e34/out/review_cu_r3b-1d5d7dfb8de50e34)
+
+running 2 tests
+ROW box R=1 S=0.5 | exact=true V=7990.794338653 shown=7990.794339+-0.000000 reason=None
+ROW box R=1 S=1 | exact=true V=7976.184364494 shown=7976.184364+-0.000000 reason=None
+ROW box R=1 S=1.5 | FAILED The exact kernel reports that the 1.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+ROW box R=2 S=1 | exact=true V=7963.522856135 shown=7963.522856+-0.000000 reason=None
+ROW fit all-three S=1.85 | exact=true V=10820.533161643 shown=10820.533162+-0.002688 reason=None
+ROW box R=2 S=2 | FAILED The 2 mm chamfer could not be closed as a solid body.
+ROW box R=2 S=3 | FAILED The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+ROW box R=3 S=1 | exact=true V=7942.277274313 shown=7942.277274+-0.000000 reason=None
+ROW box R=3 S=2 | exact=true V=7886.041286557 shown=7886.041287+-0.000000 reason=None
+ROW fit arc S=1.85 | exact=true V=10820.533161643 shown=10820.533162+-0.002688 reason=None
+ROW box R=3 S=3 | exact=true V=7794.234502474 shown=7794.234502+-0.000000 reason=None
+ROW box R=3 S=4 | FAILED The exact kernel reports that the 4 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+ROW box R=5 S=2 | exact=true V=7819.085513538 shown=7819.085514+-0.000000 reason=None
+ROW fit side-point S=1.85 | exact=true V=10820.533161643 shown=10820.533162+-0.002688 reason=None
+ROW box R=5 S=3 | exact=true V=7729.424747821 shown=7729.424748+-0.000000 reason=None
+ROW box R=5 S=5 | exact=true V=7452.249234753 shown=7452.249235+-0.000000 reason=None
+ROW box R=5 S=6 | FAILED The exact kernel reports that the 6 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+test review_cu_r3b_box ... ok
+ROW fit all-three S=1.9 | exact=true V=10816.463280710 shown=10816.463281+-0.002974 reason=None
+ROW fit arc S=1.9 | exact=true V=10816.463280710 shown=10816.463281+-0.002974 reason=None
+ROW fit side-point S=1.9 | exact=true V=10816.463280710 shown=10816.463281+-0.002974 reason=None
+ROW fit all-three S=1.95 | exact=true V=10812.287348586 shown=10812.287349+-0.003819 reason=None
+ROW fit arc S=1.95 | exact=true V=10812.287348586 shown=10812.287349+-0.003819 reason=None
+ROW fit side-point S=1.95 | exact=true V=10812.287348586 shown=10812.287349+-0.003819 reason=None
+ROW fit all-three S=1.99 | exact=true V=10808.870403391 shown=10808.870403+-0.003728 reason=None
+ROW fit arc S=1.99 | exact=true V=10808.870403391 shown=10808.870403+-0.003728 reason=None
+ROW fit side-point S=1.99 | exact=true V=10808.870403391 shown=10808.870403+-0.003728 reason=None
+test review_cu_r3b_fit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
