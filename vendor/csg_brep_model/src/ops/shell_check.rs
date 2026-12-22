@@ -1065,8 +1065,9 @@ fn rev_bound_against_cone(
     budget_a: f64,
 ) -> Result<Option<(f64, f64)>, BrepError> {
     // `budget_a < 1/2` is a hypothesis of the angle bound below (`asin(x) <= x (1 + x)` and
-    // `base_turn`); every caller's is at most `ANGLE`.
-    if budget_d <= 0.0 || budget_a <= 0.0 || budget_a >= 0.5 {
+    // `base_turn`); every caller's is at most `ANGLE`, and a larger one is refused (review
+    // CQ's third read), not only one at or above 1/2. A NaN is refused too.
+    if !(budget_d > 0.0 && budget_a > 0.0 && budget_a <= ANGLE) {
         return Ok(None);
     }
     let pos = rev.position();
@@ -4254,6 +4255,28 @@ mod tests {
                 }
             }
             assert!(wrong.is_empty(), "cone axis shift, wrong answers (a control refused or a case passed): {wrong:?}");
+            Ok(())
+        });
+    }
+
+    /// Law V, `base_turn` in the cone's angle bound (review CQ's third read, its isolate
+    /// case): the cutter in the radius-12 stock moved 3.3e-10 mm in X. Its bevel's normal is
+    /// measured within 2.4e-11 of the stock cone's at 33 turns, but the bound has no measure:
+    /// it holds a generator turned about an axis 3.3e-10 mm off the cone's, and the turn of
+    /// the generator's own normal (`base_turn`, about `delta / x_min` with
+    /// `delta = 2 * 3.3e-10`) takes the sum past `ANGLE`. Without `base_turn` the bound
+    /// passed this face at 6.8e-11. The unmoved cutter passes.
+    #[test]
+    fn law_v_cone_base_turn_is_in_the_angle_bound() {
+        run_guarded(|k| {
+            let (verdict, angle) = shifted_closed_bevel(k, 12., [3.3e-10, 0., 0.])?;
+            assert!(angle <= ANGLE, "the moved bevel's measured angle {angle:e}");
+            assert!(
+                verdict.is_some(),
+                "X shift 3.3e-10: the bound with base_turn must refuse (measured {angle:e}), verify passed"
+            );
+            let (control, _) = shifted_closed_bevel(k, 12., [0.; 3])?;
+            assert!(control.is_none(), "the unmoved cutter is refused: {control:?}");
             Ok(())
         });
     }
