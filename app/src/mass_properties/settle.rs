@@ -60,7 +60,7 @@ const SETTLE_OUTCOMES: &[SettleOutcome] = &[
         rebuild: false,
         failed: false,
     },
-    // --- All 14 variants of enum Approximation (crates/engine/src/approximation.rs) ---
+    // --- All 16 variants of enum Approximation (crates/engine/src/approximation.rs) ---
     SettleOutcome {
         key: "General",
         text: "approximate: the exact kernel could not verify this shape",
@@ -140,18 +140,44 @@ const SETTLE_OUTCOMES: &[SettleOutcome] = &[
         failed: false,
     },
     SettleOutcome {
+        key: "WorkerStart",
+        text: "approximate: the exact worker could not start",
+        rebuild: false,
+        failed: false,
+    },
+    // All four texts `Shared::on_exit` (`crates/engine/src/display_worker.rs`) × `solid_worker::Exit`
+    // (`crates/worker/src/lib.rs`) can place in `Approximation::WorkerStopped`.
+    SettleOutcome {
+        key: "WorkerStopped",
+        text: "approximate: The display refinement worker panicked",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "WorkerStoppedRefinementStopped",
+        text: "approximate: The display refinement worker stopped",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "WorkerStoppedPreviewPanicked",
+        text: "approximate: The display preview worker panicked",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "WorkerStoppedPreviewStopped",
+        text: "approximate: The display preview worker stopped",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
         key: "Explained",
         text: "approximate: a wall of 5 mm is thicker than the 2 mm round at (10, 20, 30) allows: its inside would turn inside out there",
         rebuild: false,
         failed: false,
     },
     // --- Every explain(...) / unsupported(...) / Approximation::Explained(...) in crates/engine/src/ ---
-    SettleOutcome {
-        key: "the exact worker could not start",
-        text: "approximate: the exact worker could not start",
-        rebuild: false,
-        failed: false,
-    },
     SettleOutcome {
         key: "the exact kernel could not offset the shell walls inward by",
         text: "approximate: the exact kernel could not offset the shell walls inward by 5 mm",
