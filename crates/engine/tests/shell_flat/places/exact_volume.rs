@@ -2,19 +2,33 @@
 //! even when the recipe didn't move it. Keep the step as well as the figure
 //! under test. A larger allowance can hide a wrong digit by dropping it.
 use super::*;
-use solid_engine::BoolMode;
+use solid_engine::{BoolMode, Bounded, SMALLEST_LENGTH};
 use std::f64::consts::PI;
 
 #[derive(Default)]
 struct Table {
     rows: usize,
     failures: Vec<String>,
+    centre_failures: Vec<String>,
+}
+
+// Replay fields::measure_text and show_number, including the trailing
+// zeros they remove. A written integer has a last unit of one.
+fn coordinate(value: f64, error: f64) -> (String, f64) {
+    let v = Bounded { value, error }.readable(Some(f64::INFINITY)).unwrap();
+    if v.abs() < SMALLEST_LENGTH {
+        return ("0".into(), 1.);
+    }
+    let text = if v.abs() < 0.0005 { format!("{v:.6}") } else { format!("{v:.3}") };
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    let decimals = text.split_once('.').map_or(0, |(_, digits)| digits.len());
+    (text.into(), 10_f64.powi(-(decimals as i32)))
 }
 
 impl Table {
     // These are straight plane faces, except for the two circular controls.
     // The only move in a row, if any, is a single translation.
-    fn check(&mut self, label: String, body: Solid, volume: f64, translation: f64, curved_area: f64) {
+    fn check(&mut self, label: String, body: Solid, (volume, centre): (f64, V3), translation: f64, curved_area: f64) {
         let m = ask(MeshEngine::new, &body).unwrap_or_else(|e| panic!("{label}: {}", e.message));
         assert!(m.exact, "{label}: {:?}", m.approximation_reason());
         let [lo, hi] = m.exact_bounds.unwrap();
@@ -30,6 +44,20 @@ impl Table {
         let step = shown_step(reading.error);
         let written: f64 = format!("{:.3}", reading.shown()).parse().unwrap();
         self.rows += 1;
+
+        // N-665. The window also counts the identity world transform.
+        let (point, error) = m.shown_centre(0.);
+        let far = point.map(f64::abs).into_iter().fold(0., f64::max);
+        for (axis, value) in point.into_iter().enumerate() {
+            let doubt = error + f64::EPSILON * (value.abs() + 4. * far);
+            let (text, unit) = coordinate(value, doubt);
+            let want = centre[axis];
+            if (text.parse::<f64>().unwrap() - want).abs() > unit {
+                self.centre_failures.push(format!(
+                    "{label} axis {axis}: wrote {text} for {want}, last unit {unit}, raw {value} ± {doubt}"
+                ));
+            }
+        }
         // On flat stock check the distance itself as well. At the 0.001
         // floor a missing term might never change the step.
         let distance_ok = curved_area > 0. || (reading.error - allowance).abs() <= 1e-12 * allowance;
@@ -62,7 +90,7 @@ fn openings_on_box(size: V3, mask: usize) -> Vec<FacePick> {
         .collect()
 }
 
-// Open both Z ends and vary the remaining sides of the thin rim.
+// Open both Z ends, then vary the open ends too on the largest boxes.
 // Count the walls as disjoint slabs to avoid subtracting almost equal volumes.
 fn boxes(table: &mut Table) {
     for w in [
@@ -84,19 +112,36 @@ fn boxes(table: &mut Table) {
                 }
             }
             for t in walls {
-                for mask in [49, 51, 52, 53, 54, 57, 60] {
-                    let [a, b] = [0, 1].map(|i| t * (0..2).filter(|j| mask & (1 << (2 * i + j)) == 0).count() as f64);
-                    let volume = a * y * z + (x - a) * b * z;
+                // At large sizes a tiny residual on a symmetry plane can
+                // show through. Include all 21 thin-wall opening patterns.
+                let masks: &[usize] = if w >= 50000. && t <= 0.1 {
+                    &[7, 13, 15, 19, 22, 23, 25, 27, 28, 29, 30, 37, 39, 45, 49, 51, 52, 53, 54, 57, 60]
+                } else {
+                    &[49, 51, 52, 53, 54, 57, 60]
+                };
+                for &mask in masks {
+                    let wall = |i: usize| if mask & (1 << i) == 0 { t } else { 0. };
+                    let [a, b, c] = [0, 2, 4].map(|i| wall(i) + wall(i + 1));
+                    let volume = a * y * z + (x - a) * b * z + (x - a) * (y - b) * c;
+                    // The centred outer box has zero moment. Subtract
+                    // the cavity at the midpoint between its two walls.
+                    let cavity = (x - a) * (y - b) * (z - c);
+                    let centre = [0, 2, 4].map(|i| (wall(i) - wall(i + 1)) * 0.5 * cavity / volume);
                     let body = Solid::Shell {
                         solid: Box::new(Solid::Box { size }),
                         thickness: t,
                         open: openings_on_box(size, mask),
                     };
-                    table.check(format!("{size:?} wall {t} mask {mask}"), body, volume, 0., 0.);
+                    table.check(format!("{size:?} wall {t} mask {mask}"), body, (volume, centre), 0., 0.);
                 }
             }
         }
     }
+}
+
+fn prism_reference(hand: Hand) -> (f64, V3) {
+    let [volume, _, x, y, z] = hand.figures;
+    (volume, [x, y, z])
 }
 
 fn profiles(table: &mut Table) {
@@ -133,17 +178,14 @@ fn profiles(table: &mut Table) {
                 thickness: t,
                 open,
             };
-            table.check(
-                format!("{name} width {w}"),
-                body,
-                p.hand(t, 2, [0.; 3]).unwrap().figures[0],
-                0.,
-                0.,
-            );
+            // The XZ sketch's second coordinate runs towards negative Z.
+            let (volume, [x, y, z]) = prism_reference(p.hand(t, 2, [0.; 3]).unwrap());
+            table.check(format!("{name} width {w}"), body, (volume, [x, y, -z]), 0., 0.);
         }
     }
 }
 
+// All controls are symmetric about the origin on every axis.
 fn controls(table: &mut Table) {
     let extrude = |outlines, height| Solid::Extrude {
         profile: Profile { outlines },
@@ -169,7 +211,7 @@ fn controls(table: &mut Table) {
                 height: w,
                 both: true,
             };
-            table.check(format!("frame {w} {t}"), frame, 4. * t * (w - t) * w, 0., 0.);
+            table.check(format!("frame {w} {t}"), frame, (4. * t * (w - t) * w, [0.; 3]), 0., 0.);
         }
     }
     let (w, t) = (15000., 0.05);
@@ -180,7 +222,7 @@ fn controls(table: &mut Table) {
             size: [t, w + 1., w / 2.],
         }],
     };
-    table.check("slot".into(), slot, w * w * (w - t / 2.), 0., 0.);
+    table.check("slot".into(), slot, (w * w * (w - t / 2.), [0.; 3]), 0., 0.);
     // Both caps of the pierced plate have a circular trim. On the tube
     // every face is cylindrical or bounded by circles.
     let r = 0.4 * w;
@@ -188,7 +230,7 @@ fn controls(table: &mut Table) {
     table.check(
         "pierced plate".into(),
         extrude(vec![square(w), circle(r)], t),
-        section * t,
+        (section * t, [0.; 3]),
         0.,
         2. * section + 2. * PI * r * t,
     );
@@ -196,12 +238,12 @@ fn controls(table: &mut Table) {
     table.check(
         "tube".into(),
         extrude(vec![circle(w / 2.), circle(w / 2. - t)], w),
-        ring * w,
+        (ring * w, [0.; 3]),
         0.,
         2. * ring + 2. * PI * (w - t) * w,
     );
     let size = [34567.9, 30432.2, 0.3211];
-    table.check("plate".into(), Solid::Box { size }, size.iter().product(), 0., 0.);
+    table.check("plate".into(), Solid::Box { size }, (size.iter().product(), [0.; 3]), 0., 0.);
 }
 
 #[test]
@@ -211,7 +253,14 @@ fn exact_volume_at_the_body_coordinates() {
     profiles(&mut table);
     controls(&mut table);
     translated(&mut table);
-    eprintln!("{} exact volumes", table.rows);
+    eprintln!("{} exact volumes, {} coordinates", table.rows, 3 * table.rows);
+    assert!(
+        table.centre_failures.is_empty(),
+        "{} of {} written centre coordinates failed\n{}",
+        table.centre_failures.len(),
+        3 * table.rows,
+        table.centre_failures.join("\n")
+    );
     assert!(
         table.failures.is_empty(),
         "{} of {} exact volumes failed\n{}",
@@ -223,10 +272,18 @@ fn exact_volume_at_the_body_coordinates() {
 
 fn placed_shell(table: &mut Table, kind: &str, n: usize, t: f64, g: f64, shift: f64) {
     let (body, hand) = case(kind, n, t, g, [shift; 3], false);
+    let (volume, mut centre) = prism_reference(hand.unwrap());
+    // Use symmetry directly. A residual in a sum of hand moments can
+    // otherwise push a reading exactly one last unit away over the limit.
+    match kind {
+        "six" if n < 3 => centre[0] = shift,
+        "T" => centre[1] = shift,
+        _ => {}
+    }
     table.check(
         format!("{kind} open {n} wall {t} scale {g} shift {shift}"),
         body,
-        hand.unwrap().figures[0],
+        (volume, centre),
         shift,
         0.,
     );
@@ -239,6 +296,9 @@ fn translated(table: &mut Table) {
     // shift. At the distant places only the thicker walls built exactly
     // for some stocks. Keep thin walls too on the longer tenfold shift
     // for six, L and edge.
+    for t in WALLS {
+        placed_shell(table, "six", 1, t, 1000., 0.);
+    }
     for kind in ["Block", "six", "L", "T", "edge"] {
         let counts: &[usize] = match kind {
             "Block" => &[3],
@@ -286,7 +346,7 @@ fn translated(table: &mut Table) {
                 height: w,
                 both: true,
             },
-            w * w * w,
+            (w * w * w, [x, 0., 0.]),
             0.,
             0.,
         );

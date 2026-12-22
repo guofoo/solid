@@ -453,13 +453,22 @@ pub fn shown_step(error: f64) -> f64 {
     doubt_step(error).max(1e-3)
 }
 
-/// `value` rounded to the step [`shown_step`] gives for `error`.
+/// The writer normally supplies the three decimals of [`shown_step`].
+/// Below half a thousandth it writes six (N-387), so round to the
+/// uncertainty there too, down to a millionth (N-665).
 pub fn rounded_within(value: f64, error: f64) -> f64 {
-    let step = shown_step(error);
-    if step <= 1e-3 {
-        return value;
-    }
-    (value / step).round() * step
+    let step = doubt_step(error);
+    let rounded = if step > 1e-3 {
+        (value / step).round() * step
+    } else if value.abs() < 0.0005 && step > 0. {
+        // Use an integer scale so that e.g. 49 / 100000 does not
+        // acquire another rounding from the representation of 1e-5.
+        let scale = (1. / step.max(1e-6)).round();
+        (value * scale).round() / scale
+    } else {
+        value
+    };
+    if rounded == 0. { 0. } else { rounded }
 }
 
 impl Bounded {
@@ -472,7 +481,9 @@ impl Bounded {
         if !self.error.is_finite() || !value.is_finite() { return None; }
         let kept = match axis_span {
             Some(span) => doubt_step(self.error) < span,
-            None => value >= shown_step(0.) / 2.,
+            // Rounding a tiny coordinate up to 0.0005 must not promote
+            // a positive measure that was below the three-decimal limit.
+            None => self.value >= 0.0005 && value >= 0.0005,
         };
         kept.then_some(value)
     }
@@ -481,6 +492,32 @@ impl Bounded {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tiny_coordinates_keep_only_the_decimals_their_error_allows() {
+        for sign in [-1., 1.] {
+            let tiny = sign * 0.00049;
+            for (error, want) in [(1e-9, tiny), (3e-6, tiny), (2e-4, 0.)] {
+                let got = rounded_within(tiny, error);
+                assert_eq!(got.to_bits(), want.to_bits(), "{tiny} ± {error}");
+                assert_eq!(rounded_within(sign * 0.0005, error), sign * 0.0005);
+            }
+            assert_eq!(rounded_within(sign * 0.0004934, 3e-6), tiny);
+            assert_eq!(rounded_within(sign * 0.0000024, 1e-9), sign * 0.000002);
+            assert_eq!(rounded_within(sign * 0.0002, 0.), sign * 0.0002);
+            for error in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+                assert_eq!(Bounded { value: tiny, error }.readable(Some(1.)), None);
+            }
+        }
+    }
+
+    #[test]
+    fn tiny_coordinates_do_not_change_the_limits_on_readable_measures() {
+        let tiny = Bounded { value: 0.00049, error: 0.00003 };
+        assert_eq!(tiny.readable(Some(1.)), Some(0.0005));
+        assert_eq!(tiny.readable(Some(0.0001)), None);
+        assert_eq!(tiny.readable(None), None);
+    }
 
     #[test]
     fn a_step_is_the_smallest_power_of_ten_at_least_twice_the_error_and_no_finer_than_a_thousandth() {

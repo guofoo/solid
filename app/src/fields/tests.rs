@@ -1,6 +1,16 @@
 use super::*;
 
 #[test]
+fn tiny_centre_coordinates_are_written_to_their_doubt() {
+    use solid_engine::Bounded;
+    let span = Some(50_000.);
+    let uncertain = Bounded { value: -0.000002, error: 0.00009 };
+    let exact = Bounded { value: 0.0002, error: 0. };
+    assert_eq!(measure_text(uncertain, span).as_deref(), Some("0"));
+    assert_eq!(measure_text(exact, span).as_deref(), Some("0.0002"));
+}
+
+#[test]
 fn numbers_show_without_trailing_zeros() {
     assert_eq!(show_number(40.0), "40");
     assert_eq!(show_number(12.5), "12.5");
