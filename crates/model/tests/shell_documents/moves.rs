@@ -156,12 +156,16 @@ fn a_moved_exact_body_pays_for_its_move_and_not_for_its_size() {
     let l = Solid::Extrude { profile, plane: Plane::Xy, height: 2. * h, both: true };
     let at = [12345.678, -2345.6, 777.7];
     // Review DE's form: shelled where it was placed, open at its top.
-    let shelled = Solid::Shell { solid: Box::new(placed(l, at)), thickness: 0.057, open: vec![FacePick { point: [-x / 2. + at[0], at[1], h + at[2]], normal: [0., 0., 1.] }] };
+    let t = 0.057;
+    let shelled = Solid::Shell { solid: Box::new(placed(l, at)), thickness: t, open: vec![FacePick { point: [-x / 2. + at[0], at[1], h + at[2]], normal: [0., 0., 1.] }] };
+    // The L has area 32 m² and perimeter 28 m. Above its floor the
+    // wall strips overlap at five outer corners and leave one inner corner.
+    let l_volume = 32_000_000. * t + (28_000. * t - 4. * t * t) * (4000. - t);
     let copies = Solid::Pattern { solid: Box::new(Solid::Box { size: [200., 240., 120.] }), step: solid_engine::PatternStep::Linear([3000., 0., 0.]), count: 32 };
     let rows = [
         ("4 m Box moved 100 mm", placed(Solid::Box { size: [4000.; 3] }, [100., 0., 0.]), 6.4e10, 0.001),
         ("2 m Box moved 100 m", placed(Solid::Box { size: [2000.; 3] }, [1e5, 0., 0.]), 8e9, 0.01),
-        ("8 x 6 x 4 m L shelled 0.057 where it was moved 12.3 m", shelled, 8207857.044724, 0.01),
+        ("8 x 6 x 4 m L shelled 0.057 where it was moved 12.3 m", shelled, l_volume, 0.01),
         ("32 Boxes 3 m apart", copies, 32. * 5760000., 0.01),
     ];
     let mut bad = vec![];
