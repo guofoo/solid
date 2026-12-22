@@ -7,10 +7,12 @@
 //!
 //! The allowance is the app's own, in CPU time: one build of up to 120 s, which tells the
 //! window when it has used the first 5 s and goes on (N-081; this test cannot change it). A
-//! body that runs out of it is recorded as `approximate (ran out of time)` without numbers. One
-//! that still runs out is the only body not compared: it is listed at the end. Every other
+//! failed exact evaluation stops the run before writing. The comparator still understands
+//! historical rows recorded as `approximate (ran out of time)` without numbers. Every other
 //! change is a difference, a body recorded as exact that is not exact now above all (review F,
 //! finding 10). Those that needed more than 5 s are listed too.
+#[path = "../../engine/tests/support/answer.rs"]
+mod answer;
 use solid_engine::{DisplayWorker, Job};
 use solid_model::Document;
 use std::collections::BTreeMap;
@@ -20,8 +22,6 @@ use std::time::Duration;
 
 const TABLE: &str = "tools/gate/volumes.txt";
 const WRITE: &str = "SOLID_VOLUMES_WRITE";
-const TIMEOUT: &str = "the exact build timed out";
-const STUCK: &str = "the exact build did not finish";
 const RAN_OUT: &str = "approximate (ran out of time)";
 const HEADER: &str = "# The table of volumes (decision N-085). Written by SOLID_VOLUMES_WRITE=1 tools/gate/volumes.sh; never by hand.\n\
 # file | body #id | exact or approximate (why) | volume mm3 | area mm2 | faces | sharp edges. An approximate body gives its \"about\" volume.\n\
@@ -122,8 +122,8 @@ fn lines_of(file: &str) -> (Vec<String>, Vec<String>) {
                 let Some(at) = pending.iter().position(|p| *p == id) else { continue };
                 pending.remove(at);
                 let body = &names[&id];
+                answer::display(&worker, &result);
                 lines.push(match result {
-                    Err(e) if e.message.contains("timed out") || e.message.contains(STUCK) => format!("{file} | {body} | {RAN_OUT}"),
                     Err(e) => format!("{file} | {body} | failed: {}", e.message),
                     Ok(mesh) if mesh.exact => format!(
                         "{file} | {body} | exact | {:.6} mm3 | {:.4} mm2 | {} faces | {} edges",
@@ -132,15 +132,12 @@ fn lines_of(file: &str) -> (Vec<String>, Vec<String>) {
                         mesh.face_info.len(),
                         mesh.edge_info.len()
                     ),
-                    Ok(mesh) => match mesh.approximation_reason() {
-                        Some(why) if why == TIMEOUT || why.starts_with(STUCK) => format!("{file} | {body} | {RAN_OUT}"),
-                        why => format!(
-                            "{file} | {body} | approximate ({}) | about {:.6} mm3 | {:.4} mm2",
-                            why.unwrap_or("no reason given"),
-                            mesh.volume,
-                            mesh.area
-                        ),
-                    },
+                    Ok(mesh) => format!(
+                        "{file} | {body} | approximate ({}) | about {:.6} mm3 | {:.4} mm2",
+                        mesh.approximation_reason().unwrap_or("no reason given"),
+                        mesh.volume,
+                        mesh.area
+                    ),
                 });
             }
             continue;

@@ -1,13 +1,16 @@
 //! A part that can be exact stays exact (decision N-081): a dimensioned profile resized
 //! through its dimensions, and a Revolve whose profile touches its axis. The fixtures are
 //! the fourth by-hand session's own saved parts, kept under tools/gate/parts.
+#[path = "support/last_allowance.rs"]
+mod last_allowance;
+use last_allowance::LastAllowance;
 #[path = "support/trim_check.rs"]
 mod trim_check;
 #[allow(unused_imports)]
 use trim_check::Checked;
 #[path = "support/temp_place.rs"]
 mod temp_place;
-use solid_engine::{Constraint::*, Engine, Mesh, MeshEngine, Outline, Plane, Segment};
+use solid_engine::{Constraint::*, Mesh, Outline, Plane, Segment};
 use solid_model::{Document, ItemId};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -19,7 +22,7 @@ fn open(name: &str) -> Document {
 fn named(d: &Document, name: &str) -> ItemId {
     d.items().iter().find(|i| i.name == name).unwrap().id
 }
-fn exact(e: &mut MeshEngine, d: &Document, id: ItemId, what: &str) -> Arc<Mesh> {
+fn exact(e: &mut LastAllowance, d: &Document, id: ItemId, what: &str) -> Arc<Mesh> {
     let mesh = e.build(&d.tagged_solid_of(id).unwrap()).unwrap_or_else(|err| panic!("{what}: {err:?}"));
     assert!(mesh.exact, "{what}: about {} ({:?})", mesh.volume, mesh.approximation_reason());
     mesh
@@ -44,7 +47,7 @@ const BOSS: u32 = 16;
 
 /// What each feature after the extrusion adds, measured on the exact part as the tester left it.
 struct Steps { extrusion: f64, before_oil_hole: f64, chamfers: f64 }
-fn steps(e: &mut MeshEngine, d: &Document, what: &str) -> Steps {
+fn steps(e: &mut LastAllowance, d: &Document, what: &str) -> Steps {
     let extrusion = exact(e, d, named(d, "Extrude 1"), what).volume;
     let before_oil_hole = exact(e, d, named(d, "Mirror 2"), what).volume;
     let cut = exact(e, d, named(d, "Cut 2"), what).volume;
@@ -54,7 +57,7 @@ fn steps(e: &mut MeshEngine, d: &Document, what: &str) -> Steps {
 
 #[test]
 fn the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     // By hand: 191,555.398 as built; the 160 base adds 40 x 12 x 50; the boss at 60 with a
     // 40 bore leaves the oil hole in the bore and its chamfers at R20.
     let v1 = open("pillow-v1.solid");
@@ -73,7 +76,7 @@ fn the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them() {
 
 #[test]
 fn the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     let v1 = open("pillow-v1.solid");
     let reference = steps(&mut e, &v1, "v1");
     let sketch = named(&v1, "Sketch 1");
@@ -104,7 +107,7 @@ fn the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact(
 
 #[test]
 fn the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     let v1 = open("pillow-v1.solid");
     let reference = steps(&mut e, &v1, "v1");
     let sketch = named(&v1, "Sketch 1");
@@ -135,7 +138,7 @@ fn the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_
 fn an_older_file_opened_and_resized_stays_exact() {
     // samples/plate.solid is file version 9: a plate 100 x 50 with a rounded corner, a
     // slot of two arcs and two holes, its length dimensioned from a fixed corner.
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     let plate = Document::from_json(include_str!("../../../samples/plate.solid")).unwrap();
     let extrusion = named(&plate, "Extrude 1");
     let sketch = named(&plate, "Sketch 1");
@@ -163,7 +166,7 @@ fn curve(d: &Document, s: ItemId, id: u32) -> solid_engine::Curve {
 
 #[test]
 fn a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     // A slot 40 between centres and 10 wide, its length and radius dimensioned.
     let (mut d, s) = new_sketch();
     let slot = d.sketch_slot(s, [-20., 3.], [20., 3.], 10.).unwrap();
@@ -235,7 +238,7 @@ fn turned(points: &[[f64; 2]]) -> Outline {
 fn revolve(outline: Outline, angle: f64) -> solid_engine::Solid {
     solid_engine::Solid::Revolve { profile: solid_engine::Profile { outlines: vec![outline] }, plane: Plane::Xy, angle }
 }
-fn exact_solid(e: &mut MeshEngine, solid: &solid_engine::Solid, what: &str) -> f64 {
+fn exact_solid(e: &mut LastAllowance, solid: &solid_engine::Solid, what: &str) -> f64 {
     let mesh = e.build(solid).unwrap_or_else(|err| panic!("{what}: {err:?}"));
     assert!(mesh.exact, "{what}: about {} ({:?})", mesh.volume, mesh.approximation_reason());
     mesh.volume
@@ -243,7 +246,7 @@ fn exact_solid(e: &mut MeshEngine, solid: &solid_engine::Solid, what: &str) -> f
 
 #[test]
 fn the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     let mut d = open("knob-revolve-approx.solid");
     let knob = named(&d, "Revolve 1");
     // By hand: a neck R12.5 x 6 under a head R20 x 18.
@@ -266,7 +269,7 @@ fn the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis
 
 #[test]
 fn turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     // A residue such as a solver leaves (the tester's knob had 2e-9), on either side.
     for hair in [0., 2e-9, -2e-9, 4e-7, -9e-7] {
         let cases: Vec<(&str, Outline, f64)> = vec![
@@ -310,7 +313,7 @@ fn turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it() {
 
 #[test]
 fn a_profile_that_crosses_its_axis_is_refused_in_words() {
-    let mut e = MeshEngine::new();
+    let mut e = LastAllowance::new();
     for hair in [1e-5, 0.5] {
         let crossing = revolve(turned(&[[-hair, 0.], [10., 0.], [10., 20.], [-hair, 20.]]), 360.);
         let err = e.build(&crossing).map(|m| m.exact).unwrap_err();
@@ -353,7 +356,7 @@ fn the_repaired_parts_export_to_step_and_read_back_to_the_same_volume() {
     step_round_trip("parts", vec![
         ("pillow 160", root(&wide, "Chamfer 1"), 215555.398),
         // The tester's steps by hand, each to three decimals: 222,167.668.
-        ("pillow boss 60", root(&tall, "Chamfer 1"), exact(&mut MeshEngine::new(), &tall, named(&tall, "Chamfer 1"), "boss 60").volume),
+        ("pillow boss 60", root(&tall, "Chamfer 1"), exact(&mut LastAllowance::new(), &tall, named(&tall, "Chamfer 1"), "boss 60").volume),
         ("knob", knob.tagged_solid_of(turned).unwrap(), PI * (12.5 * 12.5 * 6. + 400. * 18.)),
         ("knob with its fillet and hole", knob.tagged_solid_of(hole).unwrap(),
             PI * (12.5 * 12.5 * 6. + 400. * 18.) - 2. * PI * centroid * spandrel - PI * 90.),
