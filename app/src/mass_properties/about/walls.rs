@@ -552,12 +552,21 @@ fn a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands() {
                     continue;
                 }
             };
-            let shown = BodyMeasures::from_mesh(&m, doc.sketch_miss(id)).world_centre(&doc.world_matrix(id));
-            for (j, (centre, _)) in shown.into_iter().enumerate() {
-                let step = shown_step(centre.error);
+            // The centre as the window writes it, read from its text as the first test here reads
+            // it, and each coordinate's step from the same bound the writer used.
+            let doubt = BodyMeasures::from_mesh(&m, doc.sketch_miss(id)).world_centre(&doc.world_matrix(id));
+            let [_, _, note] = read(Document::from_json(&doc.to_json()).unwrap(), id, m);
+            let written: Vec<f64> = note.split_once("centre (").map_or("", |x| x.1)
+                .split([' ', ')', ',']).filter_map(|v| v.parse::<f64>().ok()).collect();
+            if written.len() != 3 {
+                bad.push(format!("{label}: the centre is not written in full: {note}"));
+                continue;
+            }
+            for j in 0..3 {
+                let step = shown_step(doubt[j].0.error);
                 let apart = f64::from_bits(truth[j].abs().to_bits() + 1) - truth[j].abs();
-                if !((centre.shown() - truth[j]).abs() <= step) || step < apart {
-                    bad.push(format!("{label}: centre {} written {} vs {} step {step}, doubles {apart} apart", ["X", "Y", "Z"][j], centre.shown(), truth[j]));
+                if !((written[j] - truth[j]).abs() <= step) || step < apart {
+                    bad.push(format!("{label}: centre {} written {} vs {} step {step}, doubles {apart} apart: {note}", ["X", "Y", "Z"][j], written[j], truth[j]));
                 }
             }
         }

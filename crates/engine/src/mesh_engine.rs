@@ -881,6 +881,8 @@ fn lower(
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
             }
+            // Turned about the origin and put on its axis: its corners are worked out again there.
+            count_moves(graph, engine, &mut picks.spread, &[(source, placement_matrix(at, rotate), rotate != [0.; 3])], stop)?;
             csg::Op::Transform { source, at, rotate, scale: [1.; 3] }
         }
         Solid::Placed { solid, position, rotation } => {
@@ -907,6 +909,7 @@ fn lower(
             let source = lower(graph, body, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             let blend = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+            count_moves(graph, engine, &mut picks.spread, &blend.moves, stop)?;
             let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
             crate::finish::check_blend_body(&result, &blend.chains, *size, round)?;
             for step in &blend.steps {
@@ -972,10 +975,13 @@ fn lower(
                     shape.single(*diameter,*depth,*at,face,(bounds.max-bounds.min).length())?
                 }
             };
+            // Each cutter is built about the origin and put at its hole (N-650, round 5).
+            let mut tool_moves = Vec::new();
             let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
                 if let Some(profile) = crate::hole_shape::parallel::profile(parts, stop)? {
                     let prism = push(graph, csg::Op::Extrude { sketch:profile.sketch, plane:csg::Plane::Xz,
                         height:profile.height, both:true, draft:0. })?;
+                    tool_moves.push((prism, placement_matrix(profile.center, profile.rotation), profile.rotation != [0.; 3]));
                     let tool = push(graph, csg::Op::Transform { source:prism, at:profile.center, rotate:profile.rotation, scale:[1.;3] })?;
                     return Ok(vec![tool]);
                 }
@@ -983,19 +989,21 @@ fn lower(
                     let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,
                         height:part.height, segments:ROUND_SEGMENTS})?;
                     let rotate = part.rotation();
+                    tool_moves.push((node, placement_matrix(part.center, rotate), rotate != [0.; 3]));
                     push(graph, csg::Op::Transform {source:node, at:part.center, rotate, scale:[1.;3]})
                 }).collect()
             };
             let cutters = round_tools(&tools.shafts)?;
             let heads = round_tools(&tools.heads)?;
+            count_moves(graph, engine, &mut picks.spread, &tool_moves, stop)?;
             let source = if heads.is_empty() {source} else {
-                let seated = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &heads, stop)?;
+                let seated = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &heads, &mut picks.spread, stop)?;
                 check_boolean(graph, engine, csg::BoolMode::Difference, source, &heads, seated, stop)?;
                 seated
             };
             picks.hole_row = Some(tools.row);
             if cutters.is_empty() { return Ok(source); }
-            let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, stop)?;
+            let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, &mut picks.spread, stop)?;
             check_boolean(graph, engine, csg::BoolMode::Difference, source, &cutters, drilled, stop)?;
             return Ok(drilled);
         }
@@ -1007,8 +1015,9 @@ fn lower(
             let openings = open.iter().map(|&p| {
                 crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
             }).collect::<Result<Vec<_>, _>>()?;
+            let mut turns = Vec::new();
             let shell = if let [(_, p)] = openings.as_slice() {
-                crate::finish::open_shell(graph, source, *thickness, p.normal)?
+                crate::finish::open_shell(graph, source, *thickness, p.normal, &mut turns)?
             } else {
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
@@ -1041,6 +1050,12 @@ fn lower(
                 crate::shell::check_volume(&input, &mesh)?;
                 let placed = match construction {
                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
+                    // Turned so that its opening looks up, and back (N-650, round 5).
+                    Construction::Sampled => {
+                        let mut turned = Default::default();
+                        count_moves(graph, engine, &mut turned, &turns, stop)?;
+                        turned
+                    }
                     _ => Default::default(),
                 };
                 engine.shells.insert(key, (mesh.clone(), engine.batch, placed));
@@ -1099,6 +1114,14 @@ fn lower(
                 for (span, copy) in picks.spread.span.iter_mut().zip(moved.span) { *span = span.max(copy); }
                 copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
             }
+            // N-650, round 5: each copy's corners are worked out again where it lands, whatever
+            // later stays of the copies: a copy brought back by a second Pattern after a Cut took
+            // the seed away was written 7677.776 at a step of 0.001 where it is 7677.6 (review DE).
+            let body = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            picks.spread.moved(&body, (1..*count).map(|i| {
+                let (at, rotate) = step.placement(i);
+                (placement_matrix(at, rotate), rotate != [0.; 3])
+            }));
             let joined = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies.clone() })?;
             check_boolean(graph, engine, csg::BoolMode::Union, source, &copies, joined, stop)?;
             return Ok(joined);
@@ -1112,7 +1135,7 @@ fn lower(
             let a = lower(graph, a, engine, stop, picks)?;
             let pieces = tools.iter().map(|tool| lower_tool(graph, tool, mode, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
             let b = pieces.concat();
-            let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, stop)?;
+            let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, &mut picks.spread, stop)?;
             check_boolean(graph, engine, mode, a, &b, joined, stop)?;
             picks.combination = Some((joined, a, pieces));
             return Ok(joined);
@@ -1122,9 +1145,14 @@ fn lower(
 }
 
 /// The mesh Boolean welds vertices in the coordinates it receives. Evaluate it in
-/// the stock's frame so translating a thin pad cannot merge its top with the plate.
+/// the stock's frame so translating a thin pad cannot merge its top with the plate. The stock
+/// and every tool are taken there and the result is taken back, each worked out again where it
+/// lands, and each is counted in `spread` (N-650, round 5): a Shell at the origin joined to a
+/// small cube far out, taken to the cube's frame and back, was written 7677.48 at a step of 0.01
+/// where it is 7677.6 once a Cut took the cube away (review DE).
 fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode: csg::BoolMode,
-    stock: csg::NodeId, tools: &[csg::NodeId], stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+    stock: csg::NodeId, tools: &[csg::NodeId], spread: &mut crate::finish_spread::FinishSpread,
+    stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
     let input = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e| build_error(graph,e))?;
     let bounds = input.bounding_box();
     let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
@@ -1134,10 +1162,31 @@ fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode:
     }
     let translate = |g: &mut csg::Graph, source, at| push(g, csg::Op::Transform {source, at, rotate:[0.;3], scale:[1.;3]});
     let local = origin.map(|v| -v);
+    let there = placement_matrix(local, [0.; 3]);
+    let taken: Vec<_> = std::iter::once(stock).chain(tools.iter().copied()).map(|n| (n, there, false)).collect();
+    count_moves(graph, engine, spread, &taken, stop)?;
     let a = translate(graph, stock, local)?;
     let b = tools.iter().map(|&t| translate(graph,t,local)).collect::<Result<Vec<_>,_>>()?;
     let joined = push(graph, csg::Op::Boolean { mode, a, b })?;
+    count_moves(graph, engine, spread, &[(joined, placement_matrix(origin, [0.; 3]), false)], stop)?;
     translate(graph, joined, origin)
+}
+
+/// N-650, round 5 of `shellwalls1`: a step that takes a body somewhere else has its corners
+/// worked out again where it lands, and each counts where it put the body
+/// ([`crate::finish_spread::FinishSpread::moved`]), whatever box a later step makes. A step that
+/// leaves the body where it is counts nothing.
+fn count_moves(graph: &csg::Graph, engine: &mut MeshEngine, spread: &mut crate::finish_spread::FinishSpread,
+    moves: &[crate::finish::Moved], stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
+    const STILL: [[f64; 4]; 3] = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.]];
+    for &(node, matrix, turned) in moves {
+        if matrix == STILL {
+            continue;
+        }
+        let body = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
+        spread.moved(&body, [(matrix, turned)]);
+    }
+    Ok(())
 }
 
 /// A cut's or a join's tool as the pieces the mesh boolean takes one after another

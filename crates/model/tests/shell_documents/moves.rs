@@ -12,7 +12,7 @@ use std::time::Duration;
 
 /// The Box of the app's `walls.rs`, 20 x 24 x 12 a unit, about its middle at the origin:
 /// shelled `t` with both Y ends open, and +X as well where `n` is 3; a whole Box where `n` is 0.
-fn body(d: &mut Document, g: f64, t: f64, n: usize) -> ItemId {
+pub(super) fn body(d: &mut Document, g: f64, t: f64, n: usize) -> ItemId {
     let i = d.add(ShapeKind::Box);
     d.set_shape(i, Shape::Box { width: 20. * g, height: 24. * g, depth: 12. * g });
     d.set_position(i, [0.; 3]);
@@ -31,7 +31,7 @@ fn body(d: &mut Document, g: f64, t: f64, n: usize) -> ItemId {
 /// S = 2t(W + D) - 4t² and the area 2S + H(4W + 4D - 8t); open at +X as well S = t(2W + D - 2t),
 /// the area 2S + H(4W + 2D - 2t) and the centre (t/2)(W - t)(D - 2t)/S to -X. Expanded so that
 /// nothing cancels.
-fn hand(g: f64, t: f64, n: usize) -> (f64, f64, [f64; 3]) {
+pub(super) fn hand(g: f64, t: f64, n: usize) -> (f64, f64, [f64; 3]) {
     let (w, h, d) = (20. * g, 24. * g, 12. * g);
     match n {
         0 => (w * h * d, 2. * (w * h + h * d + w * d), [0.; 3]),
@@ -56,7 +56,7 @@ fn together(parts: &[((f64, f64, [f64; 3]), [f64; 3])]) -> [f64; 5] {
 
 /// What is wrong with a built body against its hand figures: each figure as the window writes
 /// it within its step, and no coordinate written finer than the doubles at its place.
-fn misses(m: &Mesh, truth: [f64; 5]) -> Vec<String> {
+pub(super) fn misses(m: &Mesh, truth: [f64; 5]) -> Vec<String> {
     let (v, a) = (m.shown_volume(0.), m.shown_area(0.));
     let (c, e) = m.shown_centre(0.);
     let mut bad = vec![];
@@ -139,4 +139,43 @@ fn bodies_put_elsewhere_are_written_within_their_step_where_they_land() {
         }
     }
     assert!(bad.is_empty(), "{} of {rows} rows:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// N-666, round 5 of `shellwalls1`: a move of an exact body is charged what the move rounds, the
+/// coordinates where it puts the body, and never four roundings of the body's own size, which
+/// is the measurement's to hold: a 2 m Box moved 100 m and an 8 x 6 x 4 m L shelled 0.057 and
+/// moved 12.3 m each lost a digit to that (review DE, finding 4). Each writes the step it wrote
+/// on `main` (its engine at `f8767b0d`, where moves are not counted), and the hand figure within it. A
+/// Pattern of 32 copies (the most the exact route builds as one) is charged along the way each
+/// copy went, not the sum of every copy's move.
+#[test]
+fn a_moved_exact_body_pays_for_its_move_and_not_for_its_size() {
+    use solid_engine::{FacePick, Outline, Plane, Segment, Solid};
+    let placed = |s: Solid, at: [f64; 3]| Solid::Placed { solid: Box::new(s), position: at, rotation: [0.; 3] };
+    let g = 100.;
+    let (x, y, h, c) = (40. * g, 30. * g, 20. * g, 20. * g);
+    let points = [[-x, -y], [x, -y], [x, -y + c], [0., -y + c], [0., y], [-x, y]];
+    let profile = solid_engine::Profile { outlines: vec![Outline::Path { start: points[0], segments: points[1..].iter().map(|&to| Segment::Line { to }).collect() }] };
+    let l = Solid::Extrude { profile, plane: Plane::Xy, height: 2. * h, both: true };
+    let at = [12345.678, -2345.6, 777.7];
+    // Review DE's form: shelled where it was placed, open at its top.
+    let shelled = Solid::Shell { solid: Box::new(placed(l, at)), thickness: 0.057, open: vec![FacePick { point: [-x / 2. + at[0], at[1], h + at[2]], normal: [0., 0., 1.] }] };
+    let copies = Solid::Pattern { solid: Box::new(Solid::Box { size: [200., 240., 120.] }), step: solid_engine::PatternStep::Linear([3000., 0., 0.]), count: 32 };
+    let rows = [
+        ("4 m Box moved 100 mm", placed(Solid::Box { size: [4000.; 3] }, [100., 0., 0.]), 6.4e10, 0.01),
+        ("2 m Box moved 100 m", placed(Solid::Box { size: [2000.; 3] }, [1e5, 0., 0.]), 8e9, 0.001),
+        ("8 x 6 x 4 m L shelled 0.057 where it was moved 12.3 m", shelled, 8207857.044724, 0.01),
+        ("32 Boxes 3 m apart", copies, 32. * 5760000., 0.001),
+    ];
+    let mut bad = vec![];
+    for (what, solid, hand, before) in rows {
+        let m = MeshEngine::new().build_within(&solid, Duration::from_secs(120)).unwrap_or_else(|e| panic!("{what}: {}", e.message));
+        let v = m.shown_volume(0.);
+        let step = shown_step(v.error);
+        let written = rounded_within(v.value, v.error);
+        if !m.exact || step > before || (written - hand).abs() > step {
+            bad.push(format!("{what}: exact {} written {written} step {step} where it wrote step {before} (hand {hand}, error {})", m.exact, v.error));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
