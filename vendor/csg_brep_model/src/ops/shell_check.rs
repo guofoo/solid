@@ -4259,6 +4259,65 @@ mod tests {
         });
     }
 
+    /// The words of a face not proven over the whole face (review CQ's third read): a
+    /// 40 x 40 x 10 box open at its top, wall 2, the result's top ring replaced by a
+    /// biquadratic spline on the parent's plane at its middle and 1.5e-6 mm above it at its
+    /// corners. It is refused in its own words, not as an opening the offset does not reach
+    /// (the ring makes no rim, and the opening it borders read as not reached). The same
+    /// spline lying in the plane passes.
+    #[test]
+    fn a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening() {
+        run_guarded(|k| {
+            for (name, rise) in [("raised_corners", 1.5e-6), ("control_in_the_plane", 0.)] {
+                let mut src = ops::make_box(k, [40., 40., 10.])?;
+                let open = vec![face_at_z(k, &mut src, 5.)?];
+                let mut cut = ops::make_box(k, [36., 36., 10.])?;
+                ops::place(k, &mut cut, [0., 0., 2.], [0.; 3])?;
+                let base = ops::copy_body(k, &src, 1)?;
+                let mut out = ops::boolean(k, ops::BoolMode::Difference, base, cut)?;
+                let ring = face_at_z(k, &mut out, 5.)?;
+                biquadratic_floor(k, &mut out, ring, rise, -rise)?;
+                let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                if rise == 0. {
+                    assert!(verdict.is_none(), "{name}: {verdict:?}");
+                } else {
+                    let words = verdict.unwrap_or_else(|| panic!("{name}: passed"));
+                    assert!(
+                        words.contains("on its offset at its middle and not proven over the whole face"),
+                        "{name}: {words}"
+                    );
+                }
+            }
+            Ok(())
+        });
+    }
+
+    /// The cone bound's guard (review CQ's third read): an angle budget above `ANGLE` is
+    /// refused, not only one at or above 1/2, and a NaN; `ANGLE` itself is the control, on the
+    /// `shelldrop1` chamfered cylinder's surviving inside bevel.
+    #[test]
+    fn the_cone_bound_refuses_an_angle_budget_above_angle() {
+        run_guarded(|k| {
+            let (src, _open, out, parent, cand) = chamfered_cylinder_bevel_bodies(k)?;
+            let pref = build_parent_ref(k, &src, parent, Carrier::read(k, &src, parent)?)?
+                .expect("the stock bevel's reference cone");
+            let RefSurface::Cone { origin, axis, radius, slope, sign } = pref.surface else {
+                panic!("expected a cone reference, got {pref:?}");
+            };
+            let SurfaceKind::SurfOfRevolution(rev) = out.face(cand)?.surface.as_ref().unwrap().kind() else {
+                panic!("the inside bevel is a revolution");
+            };
+            let bound = |budget_a: f64| {
+                rev_bound_against_cone(k, &out, cand, rev, origin, axis, radius, slope, sign, 2., DIST, budget_a)
+            };
+            assert!(bound(ANGLE)?.is_some(), "the control, a budget of ANGLE, is refused");
+            for budget_a in [ANGLE * (1. + 1e-9), 2. * ANGLE, 1e-6, 0.25, f64::NAN] {
+                assert!(bound(budget_a)?.is_none(), "an angle budget of {budget_a:e} must be refused");
+            }
+            Ok(())
+        });
+    }
+
     /// Law V, `base_turn` in the cone's angle bound (review CQ's third read, its isolate
     /// case): the cutter in the radius-12 stock moved 3.3e-10 mm in X. Its bevel's normal is
     /// measured within 2.4e-11 of the stock cone's at 33 turns, but the bound has no measure:
