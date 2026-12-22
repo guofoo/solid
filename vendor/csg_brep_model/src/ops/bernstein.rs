@@ -9,7 +9,7 @@ use makepad_csg_brep::math::Vec3;
 /// Surfaces of higher degree are refused (Law V, v2).
 pub(super) const MAX_BERN_DEG: usize = 8;
 
-/// Exact binomial coefficient `C(n, k)` as `f64` for `n <= 24`.
+/// Exact through n=40 (the cone net reaches 5*8-1). Even 40*C(40,20) < 2^53.
 pub(super) fn binom(n: usize, k: usize) -> f64 {
     if k > n {
         return 0.0;
@@ -24,40 +24,42 @@ pub(super) fn binom(n: usize, k: usize) -> f64 {
 
 /// Scalar 2D Bernstein polynomial of degree `(p, q)` on `[0, 1]^2`.
 #[derive(Clone)]
-pub(super) struct Bern2 {
+pub(super) struct Bern2<T = f64> {
     pub(super) p: usize,
     pub(super) q: usize,
-    pub(super) c: Vec<f64>,
+    pub(super) c: Vec<T>,
 }
 
-impl Bern2 {
-    pub(super) fn new(p: usize, q: usize, c: Vec<f64>) -> Self {
+// The cone proof encloses every coefficient in an interval, including the
+// Bernstein product weights. The plane and cylinder proofs use f64.
+impl<T> Bern2<T>
+where
+    T: Copy
+        + From<f64>
+        + std::ops::Add<Output = T>
+        + std::ops::Sub<Output = T>
+        + std::ops::Mul<Output = T>
+        + std::ops::Div<Output = T>,
+{
+    pub(super) fn new(p: usize, q: usize, c: Vec<T>) -> Self {
         debug_assert_eq!(c.len(), (p + 1) * (q + 1));
         Self { p, q, c }
     }
 
-    pub(super) fn constant(v: f64) -> Self {
-        Self { p: 0, q: 0, c: vec![v] }
+    pub(super) fn constant(v: T) -> Self {
+        Self {
+            p: 0,
+            q: 0,
+            c: vec![v],
+        }
     }
 
     #[inline]
-    pub(super) fn get(&self, i: usize, j: usize) -> f64 {
+    pub(super) fn get(&self, i: usize, j: usize) -> T {
         self.c[i * (self.q + 1) + j]
     }
 
-    pub(super) fn max_abs(&self) -> f64 {
-        self.c.iter().fold(0.0_f64, |acc, &v| acc.max(v.abs()))
-    }
-
-    pub(super) fn min_val(&self) -> f64 {
-        self.c.iter().fold(f64::INFINITY, |acc, &v| acc.min(v))
-    }
-
-    pub(super) fn max_val(&self) -> f64 {
-        self.c.iter().fold(f64::NEG_INFINITY, |acc, &v| acc.max(v))
-    }
-
-    pub(super) fn scale(&self, s: f64) -> Self {
+    pub(super) fn scale(&self, s: T) -> Self {
         Self {
             p: self.p,
             q: self.q,
@@ -71,7 +73,7 @@ impl Bern2 {
         Self {
             p: self.p,
             q: self.q,
-            c: self.c.iter().zip(&other.c).map(|(a, b)| a + b).collect(),
+            c: self.c.iter().zip(&other.c).map(|(&a, &b)| a + b).collect(),
         }
     }
 
@@ -81,20 +83,20 @@ impl Bern2 {
         Self {
             p: self.p,
             q: self.q,
-            c: self.c.iter().zip(&other.c).map(|(a, b)| a - b).collect(),
+            c: self.c.iter().zip(&other.c).map(|(&a, &b)| a - b).collect(),
         }
     }
 
     pub(super) fn mul(&self, other: &Self) -> Self {
         let p = self.p + other.p;
         let q = self.q + other.q;
-        let mut out = vec![0.0; (p + 1) * (q + 1)];
-        let bp: Vec<f64> = (0..=p).map(|m| binom(p, m)).collect();
-        let bq: Vec<f64> = (0..=q).map(|n| binom(q, n)).collect();
-        let bp1: Vec<f64> = (0..=self.p).map(|i| binom(self.p, i)).collect();
-        let bp2: Vec<f64> = (0..=other.p).map(|k| binom(other.p, k)).collect();
-        let bq1: Vec<f64> = (0..=self.q).map(|j| binom(self.q, j)).collect();
-        let bq2: Vec<f64> = (0..=other.q).map(|l| binom(other.q, l)).collect();
+        let mut out = vec![T::from(0.0); (p + 1) * (q + 1)];
+        let bp: Vec<T> = (0..=p).map(|m| T::from(binom(p, m))).collect();
+        let bq: Vec<T> = (0..=q).map(|n| T::from(binom(q, n))).collect();
+        let bp1: Vec<T> = (0..=self.p).map(|i| T::from(binom(self.p, i))).collect();
+        let bp2: Vec<T> = (0..=other.p).map(|k| T::from(binom(other.p, k))).collect();
+        let bq1: Vec<T> = (0..=self.q).map(|j| T::from(binom(self.q, j))).collect();
+        let bq2: Vec<T> = (0..=other.q).map(|l| T::from(binom(other.q, l))).collect();
         for i in 0..=self.p {
             for k in 0..=other.p {
                 let wu = bp1[i] * bp2[k] / bp[i + k];
@@ -102,7 +104,8 @@ impl Bern2 {
                 for j in 0..=self.q {
                     let a = self.get(i, j) * wu * bq1[j];
                     for l in 0..=other.q {
-                        out[row + j + l] += a * other.get(k, l) * bq2[l] / bq[j + l];
+                        out[row + j + l] =
+                            out[row + j + l] + a * other.get(k, l) * bq2[l] / bq[j + l];
                     }
                 }
             }
@@ -115,12 +118,12 @@ impl Bern2 {
             return Self {
                 p: 0,
                 q: self.q,
-                c: vec![0.0; self.q + 1],
+                c: vec![T::from(0.0); self.q + 1],
             };
         }
         let p = self.p - 1;
         let mut c = Vec::with_capacity((p + 1) * (self.q + 1));
-        let scale = self.p as f64;
+        let scale = T::from(self.p as f64);
         for i in 0..=p {
             for j in 0..=self.q {
                 c.push(scale * (self.get(i + 1, j) - self.get(i, j)));
@@ -134,12 +137,12 @@ impl Bern2 {
             return Self {
                 p: self.p,
                 q: 0,
-                c: vec![0.0; self.p + 1],
+                c: vec![T::from(0.0); self.p + 1],
             };
         }
         let q = self.q - 1;
         let mut c = Vec::with_capacity((self.p + 1) * (q + 1));
-        let scale = self.q as f64;
+        let scale = T::from(self.q as f64);
         for i in 0..=self.p {
             for j in 0..=q {
                 c.push(scale * (self.get(i, j + 1) - self.get(i, j)));
@@ -147,11 +150,10 @@ impl Bern2 {
         }
         Self { p: self.p, q, c }
     }
-
-    pub(super) fn split_u(&self, s: f64) -> (Self, Self) {
-        let mut left = vec![0.0; self.c.len()];
-        let mut right = vec![0.0; self.c.len()];
-        let mut col = vec![0.0; self.p + 1];
+    pub(super) fn split_u(&self, s: T) -> (Self, Self) {
+        let mut left = vec![T::from(0.0); self.c.len()];
+        let mut right = vec![T::from(0.0); self.c.len()];
+        let mut col = vec![T::from(0.0); self.p + 1];
         for j in 0..=self.q {
             for i in 0..=self.p {
                 col[i] = self.get(i, j);
@@ -160,7 +162,7 @@ impl Bern2 {
             right[self.p * (self.q + 1) + j] = col[self.p];
             for r in 1..=self.p {
                 for i in 0..=(self.p - r) {
-                    col[i] = (1.0 - s) * col[i] + s * col[i + 1];
+                    col[i] = (T::from(1.0) - s) * col[i] + s * col[i + 1];
                 }
                 left[r * (self.q + 1) + j] = col[0];
                 right[(self.p - r) * (self.q + 1) + j] = col[self.p - r];
@@ -172,10 +174,10 @@ impl Bern2 {
         )
     }
 
-    pub(super) fn split_v(&self, t: f64) -> (Self, Self) {
-        let mut left = vec![0.0; self.c.len()];
-        let mut right = vec![0.0; self.c.len()];
-        let mut row = vec![0.0; self.q + 1];
+    pub(super) fn split_v(&self, t: T) -> (Self, Self) {
+        let mut left = vec![T::from(0.0); self.c.len()];
+        let mut right = vec![T::from(0.0); self.c.len()];
+        let mut row = vec![T::from(0.0); self.q + 1];
         for i in 0..=self.p {
             let base = i * (self.q + 1);
             for j in 0..=self.q {
@@ -185,7 +187,7 @@ impl Bern2 {
             right[base + self.q] = row[self.q];
             for r in 1..=self.q {
                 for j in 0..=(self.q - r) {
-                    row[j] = (1.0 - t) * row[j] + t * row[j + 1];
+                    row[j] = (T::from(1.0) - t) * row[j] + t * row[j + 1];
                 }
                 left[base + r] = row[0];
                 right[base + self.q - r] = row[self.q - r];
@@ -195,6 +197,21 @@ impl Bern2 {
             Self { p: self.p, q: self.q, c: left },
             Self { p: self.p, q: self.q, c: right },
         )
+    }
+
+}
+
+impl Bern2 {
+    pub(super) fn max_abs(&self) -> f64 {
+        self.c.iter().fold(0.0_f64, |acc, &v| acc.max(v.abs()))
+    }
+
+    pub(super) fn min_val(&self) -> f64 {
+        self.c.iter().fold(f64::INFINITY, |acc, &v| acc.min(v))
+    }
+
+    pub(super) fn max_val(&self) -> f64 {
+        self.c.iter().fold(f64::NEG_INFINITY, |acc, &v| acc.max(v))
     }
 
     pub(super) fn clip(&self, s0: f64, s1: f64, t0: f64, t1: f64) -> Self {
@@ -409,10 +426,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn binom_exact_up_to_24() {
+    fn binom_exact_up_to_40() {
         assert_eq!(binom(0, 0), 1.0);
         assert_eq!(binom(6, 3), 20.0);
         assert_eq!(binom(24, 12), 2_704_156.0);
+        assert_eq!(binom(40, 20), 137_846_528_820.0);
         assert_eq!(binom(24, 0), 1.0);
         assert_eq!(binom(24, 24), 1.0);
         assert_eq!(binom(5, 6), 0.0);
