@@ -1,0 +1,331 @@
+
+running 1 test
+test tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn ... FAILED
+
+failures:
+
+---- tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn stdout ----
+open list row: 00002e9b6af1e842 by Click, Panel form, First showing, Body
+[bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 17 chars, 1 lines at 1320: Opened part.solid
+open list row: param0 by Pressed, Panel form, First showing, Body
+open list row: param1 by Click, Panel form, First showing, Body
+open list row: param1 by Pressed, Panel form, First showing, Body
+open list row: param2 by Click, Panel form, First showing, Body
+open list row: param2 by Pressed, Panel form, First showing, Body
+open list row: param3 by Click, Panel form, First showing, Body
+open list row: param3 by Pressed, Panel form, First showing, Body
+open list row: param4 by Click, Panel form, First showing, Body
+open list row: param4 by Pressed, Panel form, First showing, Body
+open list row: param5 by Click, Panel form, First showing, Body
+open list row: param5 by Pressed, Panel form, First showing, Body
+open list row: param0 by Click, Panel form, First showing, Sketch
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+open list row: param0 by Pressed, Panel form, First showing, Sketch
+open list row: param1 by Click, Panel form, First showing, Sketch
+open list row: param1 by Pressed, Panel form, First showing, Sketch
+open list row: param2 by Click, Panel form, First showing, Sketch
+open list row: param2 by Pressed, Panel form, First showing, Sketch
+open list row: param3 by Click, Panel form, First showing, Sketch
+open list row: param3 by Pressed, Panel form, First showing, Sketch
+open list row: param4 by Click, Panel form, First showing, Sketch
+open list row: param4 by Pressed, Panel form, First showing, Sketch
+open list row: param5 by Click, Panel form, First showing, Sketch
+open list row: param5 by Pressed, Panel form, First showing, Sketch
+open list row: param0 by Click, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param0 by Pressed, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param1 by Click, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param1 by Pressed, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param2 by Click, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param2 by Pressed, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param3 by Click, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param3 by Pressed, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param4 by Click, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param4 by Pressed, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param5 by Click, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param5 by Pressed, Hole form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param0 by Click, Circular form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param0 by Pressed, Circular form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param2 by Click, Circular form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param2 by Pressed, Circular form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param3 by Click, Circular form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param3 by Pressed, Circular form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param2 by Click, Extrude form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param2 by Pressed, Extrude form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param3 by Click, Grid form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: param3 by Pressed, Grid form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: section_plane by Click, Section form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: section_plane by Pressed, Section form, First showing, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: copy_direction by Click, Row form, First showing, Sketch
+[bar-longest] 106 chars, 1 lines at 1320: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: copy_direction by Pressed, Row form, First showing, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: choose_mirror_plane pressed
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: choose_circular_axis pressed
+[bar-longest] 139 chars, 1 lines at 1320: Circular Pattern of Box 1: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+open list row: Revolve asking for its axis
+[bar-longest] 152 chars, 1 lines at 1320: Revolve needs an axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve
+open list row: RevolveCut asking for its axis
+[bar-longest] 160 chars, 2 lines at 1320: Revolve Cut needs an axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve Cut
+open lists: 20 owners, 128 cells, 20 red
+Escape:
+param1 by Click, Hole form, First showing, Body, the keys on View: Escape -> "Selected Hole 1"
+param1 by Click, Hole form, First showing, Body, the keys on Nothing: Escape -> "Selected Hole 1"
+param1 by Pressed, Hole form, First showing, Body, the keys on View: Escape -> "Selected Hole 1"
+param1 by Pressed, Hole form, First showing, Body, the keys on Nothing: Escape -> "Selected Hole 1"
+param4 by Click, Hole form, First showing, Body, the keys on View: Escape -> "Selected Hole 1"
+param4 by Click, Hole form, First showing, Body, the keys on Nothing: Escape -> "Selected Hole 1"
+param4 by Pressed, Hole form, First showing, Body, the keys on View: Escape -> "Selected Hole 1"
+param4 by Pressed, Hole form, First showing, Body, the keys on Nothing: Escape -> "Selected Hole 1"
+param5 by Click, Hole form, First showing, Body, the keys on View: Escape -> "Selected Hole 1"
+param5 by Click, Hole form, First showing, Body, the keys on Nothing: Escape -> "Selected Hole 1"
+param5 by Pressed, Hole form, First showing, Body, the keys on View: Escape -> "Selected Hole 1"
+param5 by Pressed, Hole form, First showing, Body, the keys on Nothing: Escape -> "Selected Hole 1"
+param0 by Click, Circular form, First showing, Body, the keys on View: Escape -> "Selected Circular Pattern 1"
+param0 by Click, Circular form, First showing, Body, the keys on Nothing: Escape -> "Selected Circular Pattern 1"
+param0 by Pressed, Circular form, First showing, Body, the keys on View: Escape -> "Selected Circular Pattern 1"
+param0 by Pressed, Circular form, First showing, Body, the keys on Nothing: Escape -> "Selected Circular Pattern 1"
+param2 by Click, Extrude form, First showing, Body, the keys on View: Escape -> "Selected Extrude 1"
+param2 by Click, Extrude form, First showing, Body, the keys on Nothing: Escape -> "Selected Extrude 1"
+param2 by Pressed, Extrude form, First showing, Body, the keys on View: Escape -> "Selected Extrude 1"
+param2 by Pressed, Extrude form, First showing, Body, the keys on Nothing: Escape -> "Selected Extrude 1"
+param3 by Click, Grid form, First showing, Body, the keys on View: Escape -> "Selected Linear Pattern 1"
+param3 by Click, Grid form, First showing, Body, the keys on Nothing: Escape -> "Selected Linear Pattern 1"
+param3 by Pressed, Grid form, First showing, Body, the keys on View: Escape -> "Selected Linear Pattern 1"
+param3 by Pressed, Grid form, First showing, Body, the keys on Nothing: Escape -> "Selected Linear Pattern 1"
+section_plane by Click, Section form, First showing, Body, the keys on View: Escape -> "Section on"
+section_plane by Click, Section form, First showing, Body, the keys on Nothing: Escape -> "Section on"
+section_plane by Pressed, Section form, First showing, Body, the keys on View: Escape -> "Section on"
+section_plane by Pressed, Section form, First showing, Body, the keys on Nothing: Escape -> "Section on"
+copy_direction by Click, Row form, First showing, Sketch, the keys on View: Escape -> "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last"
+copy_direction by Click, Row form, First showing, Sketch, the keys on Nothing: Escape -> "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last"
+copy_direction by Pressed, Row form, First showing, Sketch, the keys on View: Escape -> "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last"
+copy_direction by Pressed, Row form, First showing, Sketch, the keys on Nothing: Escape -> "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last"
+choose_mirror_plane pressed, the keys on View: Escape -> "Mirror cancelled"
+choose_mirror_plane pressed, the keys on Nothing: Escape -> "Mirror cancelled"
+choose_circular_axis pressed, the keys on View: Escape -> "Circular Pattern cancelled"
+choose_circular_axis pressed, the keys on Nothing: Escape -> "Circular Pattern cancelled"
+Revolve asking for its axis, the keys on View: Escape -> "Revolve cancelled"
+Revolve asking for its axis, the keys on Nothing: Escape -> "Revolve cancelled"
+RevolveCut asking for its axis, the keys on View: Escape -> "Revolve Cut cancelled"
+RevolveCut asking for its axis, the keys on Nothing: Escape -> "Revolve Cut cancelled"
+
+thread 'tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn' (334353116) panicked at app/src/tests/focus_held/lists.rs:275:5:
+20 red:
+B param1 by Click, Hole form, First showing, Body: name clicked with the list open: the keys on none
+B param1 by Pressed, Hole form, First showing, Body: name clicked with the list open: the keys on choice1 (button)
+B param4 by Click, Hole form, First showing, Body: name clicked with the list open: the keys on none
+B param4 by Pressed, Hole form, First showing, Body: name clicked with the list open: the keys on choice4 (button)
+B param5 by Click, Hole form, First showing, Body: name clicked with the list open: the keys on none
+B param5 by Pressed, Hole form, First showing, Body: name clicked with the list open: the keys on choice5 (button)
+B param0 by Click, Circular form, First showing, Body: name clicked with the list open: the keys on none
+B param0 by Pressed, Circular form, First showing, Body: name clicked with the list open: the keys on choice0 (button)
+B param2 by Click, Extrude form, First showing, Body: name clicked with the list open: the keys on none
+B param2 by Pressed, Extrude form, First showing, Body: name clicked with the list open: the keys on choice2 (button)
+B param3 by Click, Grid form, First showing, Body: name clicked with the list open: the keys on none
+B param3 by Pressed, Grid form, First showing, Body: name clicked with the list open: the keys on choice3 (button)
+B section_plane by Click, Section form, First showing, Body: section_offset clicked with the list open: the keys on none
+B section_plane by Pressed, Section form, First showing, Body: section_offset clicked with the list open: the keys on choose_section_plane (button)
+B copy_direction by Click, Row form, First showing, Sketch: copy_count clicked with the list open: the keys on none
+B copy_direction by Pressed, Row form, First showing, Sketch: copy_count clicked with the list open: the keys on choose_copy_direction (button)
+B choose_mirror_plane pressed: name clicked with the list open: the keys on choose_mirror_plane (list)
+B choose_circular_axis pressed: name clicked with the list open: the keys on choose_circular_axis (list)
+B Revolve asking for its axis: name clicked with the list open: the keys on the view
+B RevolveCut asking for its axis: name clicked with the list open: the keys on the view
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 26.96s
+
+
+--- STDERR ---
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `text_field_at` is never used
+   --> app/src/panel_text.rs:570:19
+    |
+336 | impl App {
+    | -------- method in this implementation
+...
+570 |     pub(crate) fn text_field_at(&self, cx: &Cx, at: DVec2) -> Option<Li...
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+
+warning: `solid` (bin "solid" test) generated 6 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.05s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+error: test failed, to rerun pass `-p solid --bin solid`

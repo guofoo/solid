@@ -1,0 +1,284 @@
+
+running 1 test
+test tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys ... FAILED
+
+failures:
+
+---- tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys stdout ----
+refusal row: 000011775e187ad1 "" by Return, Panel form, Body
+[bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 17 chars, 1 lines at 1320: Opened part.solid
+[bar-longest] 32 chars, 1 lines at 1320: Name cannot be empty. Kept Box 1
+refusal row: name "" by Tab, Panel form, Body
+refusal tab: name "" by Tab, Panel form, Body: the keys to param0 (field), Backspace there changed the document: false
+refusal row: name "Sketch 1" by Return, Panel form, Body
+[bar-longest] 75 chars, 1 lines at 1320: Another row is named Sketch 1. Each row needs a name of its own. Kept Box 1
+refusal row: name "Sketch 1" by Tab, Panel form, Body
+refusal tab: name "Sketch 1" by Tab, Panel form, Body: the keys to param0 (field), Backspace there changed the document: false
+refusal row: param0 "abc" by Return, Panel form, Body
+refusal row: param0 "abc" by Tab, Panel form, Body
+refusal tab: param0 "abc" by Tab, Panel form, Body: the keys to param1 (field), Backspace there changed the document: false
+refusal row: param0 "-5" by Return, Panel form, Body
+refusal row: param0 "-5" by Tab, Panel form, Body
+refusal tab: param0 "-5" by Tab, Panel form, Body: the keys to param1 (field), Backspace there changed the document: false
+refusal row: param1 "abc" by Return, Panel form, Body
+refusal row: param1 "abc" by Tab, Panel form, Body
+refusal tab: param1 "abc" by Tab, Panel form, Body: the keys to param2 (field), Backspace there changed the document: false
+refusal row: param1 "-5" by Return, Panel form, Body
+refusal row: param1 "-5" by Tab, Panel form, Body
+refusal tab: param1 "-5" by Tab, Panel form, Body: the keys to param2 (field), Backspace there changed the document: false
+refusal row: param2 "abc" by Return, Panel form, Body
+refusal row: param2 "abc" by Tab, Panel form, Body
+refusal tab: param2 "abc" by Tab, Panel form, Body: the keys to pos_x (field), Backspace there changed the document: false
+refusal row: param2 "-5" by Return, Panel form, Body
+refusal row: param2 "-5" by Tab, Panel form, Body
+refusal tab: param2 "-5" by Tab, Panel form, Body: the keys to pos_x (field), Backspace there changed the document: false
+refusal row: param3 "abc" by Return, Panel form, Body
+refusal row: param3 "abc" by Tab, Panel form, Body
+refusal row: param4 "abc" by Return, Panel form, Body
+refusal row: param4 "abc" by Tab, Panel form, Body
+refusal row: param5 "abc" by Return, Panel form, Body
+refusal row: param5 "abc" by Tab, Panel form, Body
+refusal row: param6 "abc" by Return, Panel form, Body
+refusal row: param6 "abc" by Tab, Panel form, Body
+refusal row: param7 "abc" by Return, Panel form, Body
+refusal row: param7 "abc" by Tab, Panel form, Body
+refusal row: pos_x "abc" by Return, Panel form, Body
+refusal row: pos_x "abc" by Tab, Panel form, Body
+refusal tab: pos_x "abc" by Tab, Panel form, Body: the keys to pos_y (field), Backspace there changed the document: false
+refusal row: pos_y "abc" by Return, Panel form, Body
+refusal row: pos_y "abc" by Tab, Panel form, Body
+refusal tab: pos_y "abc" by Tab, Panel form, Body: the keys to pos_z (field), Backspace there changed the document: false
+refusal row: pos_z "abc" by Return, Panel form, Body
+refusal row: pos_z "abc" by Tab, Panel form, Body
+refusal tab: pos_z "abc" by Tab, Panel form, Body: the keys to rot_x (field), Backspace there changed the document: false
+refusal row: rot_x "abc" by Return, Panel form, Body
+refusal row: rot_x "abc" by Tab, Panel form, Body
+refusal tab: rot_x "abc" by Tab, Panel form, Body: the keys to rot_y (field), Backspace there changed the document: false
+refusal row: rot_y "abc" by Return, Panel form, Body
+refusal row: rot_y "abc" by Tab, Panel form, Body
+refusal tab: rot_y "abc" by Tab, Panel form, Body: the keys to rot_z (field), Backspace there changed the document: false
+refusal row: rot_z "abc" by Return, Panel form, Body
+refusal row: rot_z "abc" by Tab, Panel form, Body
+refusal tab: rot_z "abc" by Tab, Panel form, Body: the keys to density (field), Backspace there changed the document: false
+refusal row: density "abc" by Return, Panel form, Body
+refusal row: density "abc" by Tab, Panel form, Body
+refusal tab: density "abc" by Tab, Panel form, Body: the keys to another widget, Backspace there changed the document: true
+refusal row: density "0" by Return, Panel form, Body
+refusal row: density "0" by Tab, Panel form, Body
+refusal tab: density "0" by Tab, Panel form, Body: the keys to another widget, Backspace there changed the document: true
+refusal row: name "" by Return, Panel form, Sketch
+refusal row: name "" by Tab, Panel form, Sketch
+refusal tab: name "" by Tab, Panel form, Sketch: the keys to param0 (field), Backspace there changed the document: false
+refusal row: name "Box 1" by Return, Panel form, Sketch
+refusal row: name "Box 1" by Tab, Panel form, Sketch
+refusal tab: name "Box 1" by Tab, Panel form, Sketch: the keys to param0 (field), Backspace there changed the document: false
+refusal row: param0 "abc" by Return, Panel form, Sketch
+refusal row: param0 "abc" by Tab, Panel form, Sketch
+refusal tab: param0 "abc" by Tab, Panel form, Sketch: the keys to param1 (field), Backspace there changed the document: false
+refusal row: param1 "abc" by Return, Panel form, Sketch
+refusal row: param1 "abc" by Tab, Panel form, Sketch
+refusal tab: param1 "abc" by Tab, Panel form, Sketch: the keys to param2 (field), Backspace there changed the document: false
+refusal row: param2 "abc" by Return, Panel form, Sketch
+[bar-longest] 109 chars, 1 lines at 1320: Diameter 1 stays 16 mm. "abc" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+refusal row: param2 "abc" by Tab, Panel form, Sketch
+refusal tab: param2 "abc" by Tab, Panel form, Sketch: the keys to another widget, Backspace there changed the document: true
+refusal row: param3 "abc" by Return, Panel form, Sketch
+refusal row: param3 "abc" by Tab, Panel form, Sketch
+refusal row: param4 "abc" by Return, Panel form, Sketch
+refusal row: param4 "abc" by Tab, Panel form, Sketch
+refusal row: param5 "abc" by Return, Panel form, Sketch
+refusal row: param5 "abc" by Tab, Panel form, Sketch
+refusal row: param6 "abc" by Return, Panel form, Sketch
+refusal row: param6 "abc" by Tab, Panel form, Sketch
+refusal row: param7 "abc" by Return, Panel form, Sketch
+refusal row: param7 "abc" by Tab, Panel form, Sketch
+refusal row: pos_x "abc" by Return, Panel form, Sketch
+refusal row: pos_x "abc" by Tab, Panel form, Sketch
+refusal row: pos_y "abc" by Return, Panel form, Sketch
+refusal row: pos_y "abc" by Tab, Panel form, Sketch
+refusal row: pos_z "abc" by Return, Panel form, Sketch
+refusal row: pos_z "abc" by Tab, Panel form, Sketch
+refusal row: rot_x "abc" by Return, Panel form, Sketch
+refusal row: rot_x "abc" by Tab, Panel form, Sketch
+refusal row: rot_y "abc" by Return, Panel form, Sketch
+refusal row: rot_y "abc" by Tab, Panel form, Sketch
+refusal row: rot_z "abc" by Return, Panel form, Sketch
+refusal row: rot_z "abc" by Tab, Panel form, Sketch
+refusal row: density "abc" by Return, Panel form, Sketch
+refusal row: density "abc" by Tab, Panel form, Sketch
+refusal row: density "0" by Return, Panel form, Sketch
+refusal row: density "0" by Tab, Panel form, Sketch
+refusal row: driving_value "abc" by Return, Driving form, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: driving_value "abc" by Tab, Driving form, Body
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: driving_value "abc" by Tab, Driving form, Body: the keys to choice0 (button), Backspace there changed the document: false
+refusals [Panel, Driving]: 22 rows held, 22 red, 36 not shown
+param3 "abc" by Return, Panel form, Body: param3 is not shown
+param3 "abc" by Tab, Panel form, Body: param3 is not shown
+param4 "abc" by Return, Panel form, Body: param4 is not shown
+param4 "abc" by Tab, Panel form, Body: param4 is not shown
+param5 "abc" by Return, Panel form, Body: param5 is not shown
+param5 "abc" by Tab, Panel form, Body: param5 is not shown
+param6 "abc" by Return, Panel form, Body: param6 is not shown
+param6 "abc" by Tab, Panel form, Body: param6 is not shown
+param7 "abc" by Return, Panel form, Body: param7 is not shown
+param7 "abc" by Tab, Panel form, Body: param7 is not shown
+param3 "abc" by Return, Panel form, Sketch: param3 is not shown
+param3 "abc" by Tab, Panel form, Sketch: param3 is not shown
+param4 "abc" by Return, Panel form, Sketch: param4 is not shown
+param4 "abc" by Tab, Panel form, Sketch: param4 is not shown
+param5 "abc" by Return, Panel form, Sketch: param5 is not shown
+param5 "abc" by Tab, Panel form, Sketch: param5 is not shown
+param6 "abc" by Return, Panel form, Sketch: param6 is not shown
+param6 "abc" by Tab, Panel form, Sketch: param6 is not shown
+param7 "abc" by Return, Panel form, Sketch: param7 is not shown
+param7 "abc" by Tab, Panel form, Sketch: param7 is not shown
+pos_x "abc" by Return, Panel form, Sketch: pos_x is not shown
+pos_x "abc" by Tab, Panel form, Sketch: pos_x is not shown
+pos_y "abc" by Return, Panel form, Sketch: pos_y is not shown
+pos_y "abc" by Tab, Panel form, Sketch: pos_y is not shown
+pos_z "abc" by Return, Panel form, Sketch: pos_z is not shown
+pos_z "abc" by Tab, Panel form, Sketch: pos_z is not shown
+rot_x "abc" by Return, Panel form, Sketch: rot_x is not shown
+rot_x "abc" by Tab, Panel form, Sketch: rot_x is not shown
+rot_y "abc" by Return, Panel form, Sketch: rot_y is not shown
+rot_y "abc" by Tab, Panel form, Sketch: rot_y is not shown
+rot_z "abc" by Return, Panel form, Sketch: rot_z is not shown
+rot_z "abc" by Tab, Panel form, Sketch: rot_z is not shown
+density "abc" by Return, Panel form, Sketch: density is not shown
+density "abc" by Tab, Panel form, Sketch: density is not shown
+density "0" by Return, Panel form, Sketch: density is not shown
+density "0" by Tab, Panel form, Sketch: density is not shown
+
+thread 'tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys' (334340274) panicked at app/src/tests/focus_held/refusals.rs:241:5:
+22 rows red:
+name "" by Return, Panel form, Body:
+    (the bar said: Name cannot be empty. Kept Box 1)
+    after the refusal: the keys on the view
+name "Sketch 1" by Return, Panel form, Body:
+    (the bar said: Another row is named Sketch 1. Each row needs a name of its own. Kept Box 1)
+    after the refusal: the keys on the view
+param0 "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+param0 "-5" by Return, Panel form, Body:
+    (the bar said: Width cannot be "-5"; it stays 60)
+    after the refusal: the keys on the view
+param1 "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+param1 "-5" by Return, Panel form, Body:
+    (the bar said: Height cannot be "-5"; it stays 10)
+    after the refusal: the keys on the view
+param2 "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+param2 "-5" by Return, Panel form, Body:
+    (the bar said: Depth cannot be "-5"; it stays 40)
+    after the refusal: the keys on the view
+pos_x "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+pos_y "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+pos_z "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+rot_x "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+rot_y "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+rot_z "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+density "abc" by Return, Panel form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+density "0" by Return, Panel form, Body:
+    (the bar said: Density must be greater than zero)
+    after the refusal: the keys on the view
+name "" by Return, Panel form, Sketch:
+    (the bar said: Name cannot be empty. Kept Sketch 1)
+    after the refusal: the keys on the view
+name "Box 1" by Return, Panel form, Sketch:
+    (the bar said: Another row is named Box 1. Each row needs a name of its own. Kept Sketch 1)
+    after the refusal: the keys on the view
+param0 "abc" by Return, Panel form, Sketch:
+    (the bar said: 'abc' is not a number)
+    after the refusal: the keys on the view
+param1 "abc" by Return, Panel form, Sketch:
+    (the bar said: 'abc' is not a number)
+    after the refusal: the keys on the view
+param2 "abc" by Return, Panel form, Sketch:
+    (the bar said: Diameter 1 stays 16 mm. "abc" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move)
+    after the refusal: the keys on the view
+driving_value "abc" by Return, Driving form, Body:
+    (the bar said: "abc" is not a number)
+    after the refusal: the keys on the view
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 6.26s
+
+
+--- STDERR ---
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.17s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+error: test failed, to rerun pass `-p solid --bin solid`

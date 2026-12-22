@@ -1,0 +1,823 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 0729fcad..a34edeb8 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -381,7 +381,10 @@ letter could switch the tool, and Backspace or Cmd+Z could change the
+ part. Now the click gives the field the keys. While its list is open no
+ key reaches the part, and Escape closes the list. Return or Tab in the
+ field closes the list as the field’s turn ends, and so do Tab and
+-Shift+Tab on its ▾, a click elsewhere and the end of the command.
++Shift+Tab on its ▾, a click elsewhere and the end of the command. A
++click on another field used to close the list and leave the keys
++nowhere, so Backspace deleted the box; now that click closes the list
++and goes on to the field, which takes the keys.
+ 
+ The Mirror’s “Plane ▾” and a Circular Pattern’s “Axis ▾” were the same:
+ with the list open, Backspace deleted the body. Now a key on either does
+@@ -394,16 +397,33 @@ field or button takes them; Cmd+S still saves.
+ 
+ A field that refuses what you typed keeps the keys. Return on an empty
+ name for the copy said “Enter a new filename or a full path” and left
+-the keys nowhere, so Backspace deleted Box 1. Now the name keeps the
+-keys after Return, after Save Copy and after a name the disk refuses,
+-and so do Size, a command’s value and count and the fields of a new
+-Sketch Row when Return or Apply is refused.
++the keys nowhere, so Backspace deleted Box 1. Typing “abc” or −5 for
++Box 1’s Width in Properties said so and gave the keys to the view, and
++Backspace deleted the box; so did a Count of 1 for a Circular Pattern,
++“abc” for the Width label’s value and for the section’s Offset. Now
++every field that can refuse what you type keeps the keys when Return
++or its form’s button is refused: the copy’s name (also a name the disk
++refuses), Size, a command’s value and count, a Sketch Row’s fields, the
++fields of Properties (the name, sizes, counts, position, rotation,
++density), a dimension’s value and the section’s Plane and Offset. Where
++the field goes back to what it read, that text is selected, so what you
++type next replaces it. Tab or a click away from a refused field takes
++the keys where you sent them, as it does from any field.
+ 
+ **Still open** (`focusheld1`)
+ 
+ - Tab stops on a choice field’s ▾ button as well as on the field (in a
+   feature’s panel the button comes first). A key there no longer reaches
+   the part: a letter, Backspace or Cmd+Z does nothing.
++- Shift+Tab from Properties goes on through the tree’s rows to the
++  toolbar’s buttons, as before, and a key there still reaches the part:
++  with the keys on Intersect, Backspace deleted Box 1.
++- With a choice field’s list open, a click on a button (Apply Row, for
++  one) only closes the list; a second click presses it.
++- An existing Sketch Row’s Direction takes typing that Apply does not
++  read: Apply answers “The sketch pattern already has these settings.”
++- With Revolve’s list of axes replaced by the view’s menu, pressing
++  Revolve again opens the list, and the bar adds “Revolve cancelled”.
+ 
+ **A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
+ 
+diff --git a/app/src/commands.rs b/app/src/commands.rs
+index 0ac379e1..ccd586dc 100644
+--- a/app/src/commands.rs
++++ b/app/src/commands.rs
+@@ -62,6 +62,8 @@ impl App {
+         let mut refused = false;
+         let mut cancel_dimension = false;
+         let mut asked = None;
++        // Law D (N-656, round 3): a Return whose text the document did not take.
++        let mut kept = None;
+         for (key, field, ref shown) in self.s.shown_fields.clone() {
+             let input = self.ui.text_input(cx, &[key]);
+             // N-357, N-393: the open ask's Value field, whose one text the Size field shows too.
+@@ -121,13 +123,19 @@ impl App {
+                 (FieldExit::Blur(_), _) => WorkerExit::Blur(if actions.is_some() {
+                     AskEnd::TakenByClick
+                 } else { AskEnd::TakenByCommand }),
++                (FieldExit::Return(_), None) => WorkerExit::Keys(key),
+                 _ => WorkerExit::Independent,
+             };
+             if self.start_field_edit(cx, key, id, field, &exit, response) {
+                 return FieldCommit::Taken;
+             }
+             let taken = source.map(|s| (s, exit.clone()));
++            let returned = match (&exit, source) { (FieldExit::Return(text), None) => Some(text.clone()), _ => None };
++            let revision = self.s.doc.revision();
+             let status = exit.finish_displayed(&mut self.s, id, field);
++            if let Some(text) = returned.filter(|text| self.s.doc.revision() == revision && !panel_text::reads_as(text, shown)) {
++                kept = Some((key, text));
++            }
+             if let Some((source, exit)) = taken { asked = Some((source, exit, status.clone())); }
+             if let Some(status) = status {
+                 // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
+@@ -142,6 +150,7 @@ impl App {
+         if let Some((source, exit, said)) = asked {
+             self.ask_answered(cx, source, &exit, said.as_deref(), actions.is_some());
+         }
++        if let Some((key, typed)) = kept { self.keep_refused_field(cx, key, &typed); }
+         if cancel_dimension { self.cancel_dimension_tool(cx); }
+         if refused { FieldCommit::Refused } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }
+     }
+diff --git a/app/src/dimension_edit.rs b/app/src/dimension_edit.rs
+index b64fdfd4..4b910e4b 100644
+--- a/app/src/dimension_edit.rs
++++ b/app/src/dimension_edit.rs
+@@ -68,6 +68,8 @@ pub(super) struct Pending {
+     pub(super) submitted: Option<(ItemId, Field, String)>,
+     /// The ask whose value this is (N-393): its answer ends it, or is said first.
+     ask: Option<dimensions::ask::Waiting>,
++    /// The field whose Return asked, which keeps the keys if the answer refuses (law D).
++    kept: Option<LiveId>,
+ }
+ 
+ impl Pending {
+@@ -207,15 +209,16 @@ impl App {
+             Ok(ready) => {
+                 // N-450. Capture ownership before Save or a blur ends the
+                 // ask. A drawing submits no field and keeps its ordinary wait.
+-                let (submitted, ask) = match submitted {
++                let (submitted, ask, kept) = match submitted {
+                     Some((owner, field, text, exit)) => {
+                         let ask = self.ask().filter(|a| a.sketch == owner && self.ask_owns(field))
+                             .map(|ask| dimensions::ask::Waiting { ask, exit });
+-                        (Some((owner, field, text)), ask)
++                        let kept = match exit { dimensions::ask::WorkerExit::Keys(key) => Some(key), _ => None };
++                        (Some((owner, field, text)), ask, kept)
+                     }
+-                    None => (None, None),
++                    None => (None, None, None),
+                 };
+-                self.dimension_edit = Some(Pending { revision, ready, submitted, ask });
++                self.dimension_edit = Some(Pending { revision, ready, submitted, ask, kept });
+                 self.status(cx, "Solving sketch");
+                 if let Some(waiting) = ask {
+                     self.ask_on_worker(cx, waiting.exit);
+@@ -283,6 +286,10 @@ impl App {
+                         self.document_changed(cx);
+                     } else {
+                         self.refresh_selection_panels(cx);
++                        // Law D (N-656 round 3): the worker refused what Return gave it.
++                        if let (Some(key), Some((_, _, text))) = (pending.kept, &pending.submitted) {
++                            self.keep_refused_field(cx, key, text);
++                        }
+                     }
+                     if let (Some(waiting), Some((_, _, text))) = (pending.ask, pending.submitted) {
+                         self.ask_worker_answer(cx, waiting, &message, &text);
+diff --git a/app/src/dimensions/ask.rs b/app/src/dimensions/ask.rs
+index 4c05d42f..022c000c 100644
+--- a/app/src/dimensions/ask.rs
++++ b/app/src/dimensions/ask.rs
+@@ -102,6 +102,9 @@ pub(crate) enum WorkerExit {
+     Blur(AskEnd),
+     // Save, replay and reply have their own completion paths.
+     Independent,
++    /// Return in a field no ask owns: a text the worker refuses leaves the keys in it (N-656
++    /// law D, round 3).
++    Keys(LiveId),
+ }
+ 
+ #[derive(Clone, Copy)]
+@@ -409,7 +412,7 @@ impl App {
+                 }
+             }
+             WorkerExit::Blur(reason) => { self.end_ask(cx, reason); }
+-            WorkerExit::Independent => {}
++            WorkerExit::Independent | WorkerExit::Keys(_) => {}
+         }
+     }
+ 
+@@ -431,7 +434,7 @@ impl App {
+             // The click already ended the ask. Properties has refreshed
+             // from the document. Only the receipt belongs to this reply.
+             WorkerExit::Blur(_) => self.ask_said = Some(Said::new(message)),
+-            WorkerExit::Independent => {}
++            WorkerExit::Independent | WorkerExit::Keys(_) => {}
+         }
+     }
+ 
+diff --git a/app/src/dimensions/ask_ends/wait.rs b/app/src/dimensions/ask_ends/wait.rs
+index 45c21e5a..87a3c24c 100644
+--- a/app/src/dimensions/ask_ends/wait.rs
++++ b/app/src/dimensions/ask_ends/wait.rs
+@@ -492,10 +492,12 @@ fn corrected(source: Typed, sent: &str, dest: Typed, all: bool, then: Then) -> S
+                 words,
+                 ends,
+             ),
++            // Size refuses a size with no first point and keeps the keys (N-656 law D): its
++            // text stays as typed. Before law D the keys went nowhere.
+             Return if size => want(
+                 value,
+                 draft,
+-                "none",
++                "Size",
+                 4,
+                 "Click the first point before entering a size".into(),
+                 ends,
+diff --git a/app/src/inspect_view.rs b/app/src/inspect_view.rs
+index 0de6a2ae..02a7a6b6 100644
+--- a/app/src/inspect_view.rs
++++ b/app/src/inspect_view.rs
+@@ -329,16 +329,17 @@ impl App {
+         None
+     }
+ 
+-    fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) {
++    /// The section's field took `text`, or refused it (false).
++    fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) -> bool {
+         match self.s.section.edit(field,text) {
+-            Ok(message) => { self.sync_section(cx); self.view_status(cx,&message); }
+-            Err(reason) => self.status(cx,&reason),
++            Ok(message) => { self.sync_section(cx); self.view_status(cx,&message); true }
++            Err(reason) => { self.status(cx,&reason); false }
+         }
+     }
+ 
+     pub(super) fn choose_section_plane(&mut self, cx: &mut Cx, text: &str) {
+         self.s.panel_text.forget(live_id!(section_plane));
+-        self.apply_section_field(cx,SectionField::Plane,text);
++        let _ = self.apply_section_field(cx,SectionField::Plane,text);
+         self.sync_section_fields(cx);
+     }
+ 
+@@ -362,10 +363,14 @@ impl App {
+             if exit.focuses_view() {
+                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+             }
+-            if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
+-                if edited { self.apply_section_field(cx, field, &text); }
++            let mut kept = None;
++            if let FieldExit::Return(text) | FieldExit::Blur(text) = &exit {
++                let took = !edited || self.apply_section_field(cx, field, text);
++                // Law D (N-656, round 3): a Return refused keeps the keys in its field.
++                if !took && matches!(exit, FieldExit::Return(_)) { kept = Some(text.clone()); }
+             }
+             self.publish_panel_text(cx, path, Some(panel_text::Binding::Section), &self.s.section.field_text(field));
++            if let Some(typed) = kept { self.keep_refused_field(cx, path[0], &typed); }
+         }
+         if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
+             if self.s.editor.is_some() {
+diff --git a/app/src/panel_text.rs b/app/src/panel_text.rs
+index 1df8d935..0050e8fa 100644
+--- a/app/src/panel_text.rs
++++ b/app/src/panel_text.rs
+@@ -45,6 +45,17 @@ pub(crate) const UNHELD: [LiveId; 15] = [
+     live_id!(rot_x), live_id!(rot_y), live_id!(rot_z),
+ ];
+ 
++/// Whether a field's typed text says what the field showed: the same words, or the same number
++/// (a Return that changes nothing is no refusal, N-656 round 3).
++pub(crate) fn reads_as(typed: &str, shown: &str) -> bool {
++    let (typed, shown) = (typed.trim(), shown.trim());
++    if typed.eq_ignore_ascii_case(shown) { return true; }
++    [Quantity::Length, Quantity::Angle, Quantity::Scalar].into_iter().any(|quantity| {
++        matches!((read_value(typed, quantity), read_value(shown, quantity)),
++            (Ok(a), Ok(b)) if (a - b).abs() <= 1e-9 * a.abs().max(1.))
++    })
++}
++
+ /// The fields of `UNHELD` by form, for the forms' answers (`answer_fields`).
+ pub(crate) const SIZE_FIELD: &[LiveId] = &[live_id!(sketch_size)];
+ pub(crate) const PICK_FORM_FIELDS: &[LiveId] = &[live_id!(feature_pick_value), live_id!(feature_pick_count)];
+@@ -166,7 +177,7 @@ pub(crate) struct PanelText {
+     /// the visit of this field alone: the form's other fields ended theirs when the focus left
+     /// them, and the refusal does not give it back (law U (a), round 5).
+     last: std::cell::Cell<Option<LiveId>>,
+-    /// N-656, law D: the field of `UNHELD` whose visit the door opened last, kept when the focus
++    /// N-656, law D: the field (of `UNHELD` or of the texts) whose visit the door opened last, kept when the focus
+     /// leaves it (a press on the form's button moves the focus before the window sees the press)
+     /// until its form takes its text or closes: the field a refusal gives the keys back to.
+     held: std::cell::Cell<Option<LiveId>>,
+@@ -398,6 +409,9 @@ impl App {
+             if text.visit.get() != Some(key) {
+                 text.visit.set(Some(key));
+                 text.last.set(Some(key));
++                // Law D: a form whose fields the texts hold at times (an existing Sketch Row's)
++                // gives the keys back to the field it refuses, as a form of `UNHELD` does.
++                text.held.set(Some(key));
+                 if !value.edited.get() { break_history(cx, &input); }
+             }
+             return;
+@@ -551,6 +565,27 @@ impl App {
+         }
+     }
+ 
++    /// The text field drawn under a point of the window: of `UNHELD`, of the panel's texts, or
++    /// the section's.
++    pub(crate) fn text_field_at(&self, cx: &Cx, at: DVec2) -> Option<LiveId> {
++        let section = [live_id!(section_plane), live_id!(section_offset)];
++        UNHELD.into_iter().chain(self.s.shown_fields.iter().map(|(k, _, _)| *k)).chain(section).find(|&key| {
++            let area = self.ui.text_input(cx, &[key]).area();
++            area.is_valid(cx) && area.rect(cx).contains(at)
++        })
++    }
++
++    /// Law D for the panel's fields and the section's (N-656, round 3): Return in `key` was
++    /// refused, the field is still shown, and it keeps the keys. Where it reads again what it
++    /// read before, that text is selected whole, so the next typing replaces it; where it still
++    /// reads what was typed, the caret stays where it was.
++    pub(crate) fn keep_refused_field(&mut self, cx: &mut Cx, key: LiveId, typed: &str) {
++        let input = self.ui.text_input(cx, &[key]);
++        if !input.area().is_valid(cx) { return; }
++        let caret = if input.text() == typed { crate::field_keys::Caret::Keep } else { crate::field_keys::Caret::All };
++        self.give_field_keys(cx, key, caret);
++    }
++
+     /// Law D: the refused field is drawn, and the keys are going to nothing (a Return lets them
+     /// go after its answer) or to a control that is not the part's (the view, the tree) and takes
+     /// no text (the form's button that was pressed). Where they are going is the platform's next
+diff --git a/app/src/refresh/tests/field_numbers/intent/operations.rs b/app/src/refresh/tests/field_numbers/intent/operations.rs
+index b81fef81..2312ad6a 100644
+--- a/app/src/refresh/tests/field_numbers/intent/operations.rs
++++ b/app/src/refresh/tests/field_numbers/intent/operations.rs
+@@ -135,9 +135,27 @@ fn text_input_operations_stay_in_the_table() {
+     assert_eq!(operations().len(), 31);
+ }
+ 
++/// The event, then the platform's turn after it, as the window gives it: the focus the handler
++/// asked for lands (`Event::KeyFocus`), and the window's own actions come back, its `ResumeInput`
++/// among them, until nothing moves. A worker's refusal gives the refused field the keys (N-656
++/// law D, round 3), and the input held behind the worker waits for that focus to land.
+ fn send(app: &mut App, cx: &mut Cx, event: Event) {
+-    let actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
+-    app.handle_actions(cx, &actions);
++    let mut actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
++    for _ in 0..100 {
++        if !actions.is_empty() {
++            let batch = std::mem::take(&mut actions);
++            actions = cx.capture_actions(|cx| app.handle_actions(cx, &batch));
++        }
++        let prev = cx.keyboard.key_focus();
++        cx.action(());
++        cx.handle_actions();
++        let focus = cx.keyboard.key_focus();
++        if focus != prev {
++            let moved = Event::KeyFocus(KeyFocusEvent { prev, focus });
++            actions.extend(cx.capture_actions(|cx| app.handle_event(cx, &moved)));
++        }
++        if actions.is_empty() && focus == prev { break; }
++    }
+ }
+ fn key(code: KeyCode, modifiers: KeyModifiers) -> Event {
+     Event::KeyDown(KeyEvent {
+diff --git a/app/src/tests/focus_held.rs b/app/src/tests/focus_held.rs
+index 63fb0383..ef65c203 100644
+--- a/app/src/tests/focus_held.rs
++++ b/app/src/tests/focus_held.rs
+@@ -21,6 +21,7 @@ use solid_viewport::{Snap, ViewportAction};
+ mod win;
+ use win::{Key, Win};
+ mod lists;
++mod refusals;
+ 
+ /// The text fields, the choice buttons and the other ▾ buttons ("list", N-656 law C) that
+ /// `layout.rs` declares, in its order.
+diff --git a/app/src/tests/focus_held/lists.rs b/app/src/tests/focus_held/lists.rs
+index 6710155b..930f2674 100644
+--- a/app/src/tests/focus_held/lists.rs
++++ b/app/src/tests/focus_held/lists.rs
+@@ -7,7 +7,8 @@
+ //!    owns it, the key is theirs (the table's rows); anywhere else (the view, nothing) Escape
+ //!    closes the list and does what it does for its command, and every other key does nothing.
+ //! B: a list does not outlive its field's turn: Return in the field, Tab or Shift+Tab away from
+-//!    the field or the button, a click elsewhere and the end of the command each close it.
++//!    the field or the button, a click elsewhere and the end of the command each close it. A
++//!    click on another text field closes it and gives that field the keys (review DC, item 3).
+ //! C: the ▾ buttons are found in `layout.rs`, not listed: each one that is no choice field's is
+ //!    the window's (`field_choices::LIST_BUTTONS`), and a row here opens its list and holds it.
+ use super::*;
+@@ -165,6 +166,9 @@ enum End {
+     ShiftTab,
+     /// A click on the view.
+     Elsewhere,
++    /// A click on another text field of the window (review DC, item 3): the list closes and the
++    /// field takes the keys as a click gives them.
++    ClickField,
+     /// The command the list chooses for ended, by no key or click of the person (its visit
+     /// ended, as Cancel or another command ends it).
+     Command,
+@@ -190,6 +194,24 @@ fn law_b(opener: Opener, end: End) -> Result<Option<String>, String> {
+             w.settle(actions);
+             w.event(Event::Signal);
+         }
++        End::ClickField => {
++            let Some(other) = fields().into_iter().find(|f| Some(*f) != owner && button_of(*f).is_none() && w.shown(*f)) else {
++                return Ok(Some(format!("no other text field is shown: {}", w.app.status_text())));
++            };
++            let at = w.centre(other);
++            w.click_at(at);
++            w.draw();
++            if !(w.holds(other) && w.cx.key_focus_takes_text()) {
++                return Ok(Some(format!("{other} clicked with the list open: the keys on {}", w.focus())));
++            }
++            for key in [Key::Backspace, Key::Delete] {
++                let before = w.seen();
++                w.key(key);
++                w.draw();
++                let changed = before.changed(&w.seen());
++                if !changed.is_empty() { return Ok(Some(format!("{other} clicked with the list open: {key:?} changed {}", changed.join(", ")))); }
++            }
++        }
+     }
+     w.draw();
+     Ok(w.app.open_menu_target(&w.cx).map(|target| format!("{target:?} still open after {end:?}, the keys on {}", w.focus())))
+@@ -203,7 +225,7 @@ fn ends(opener: Opener) -> Vec<End> {
+     let mut out = vec![];
+     if field { out.push(End::Return); }
+     if owner(opener).is_some() { out.extend([End::Tab, End::ShiftTab]); }
+-    out.push(End::Elsewhere);
++    out.extend([End::Elsewhere, End::ClickField]);
+     if matches!(opener, Opener::Button(_) | Opener::Command(_)) { out.push(End::Command); }
+     out
+ }
+diff --git a/app/src/tests/focus_held/refusals.rs b/app/src/tests/focus_held/refusals.rs
+new file mode 100644
+index 00000000..679e15e3
+--- /dev/null
++++ b/app/src/tests/focus_held/refusals.rs
+@@ -0,0 +1,273 @@
++//! N-656 law D, round 3 (review DC, finding 2): a field that refuses what was typed keeps the
++//! keys. The class is every text field `layout.rs` declares that can refuse a text; the table is
++//! generated from that list, each field by every form that shows it (`Form::fields`), each by the
++//! texts it refuses and by each way the text is given: Return, the form's own button where it has
++//! one, and Tab.
++//!
++//! By Return or the button: the field is still shown, holds the keys and takes text; Backspace
++//! and Delete change the field and not the document, the tool, the view or the selection. The
++//! field left on purpose (the keys to the view, a click on another field) and clicked again holds
++//! the keys again, and Backspace there changes the field and nothing else.
++//!
++//! By Tab: the keys go where Tab sends them, as from the field holding its own text, and a
++//! Backspace there changes the document exactly when it does from that field.
++use super::*;
++
++/// How a typed text is given to its field.
++#[derive(Clone, Copy, Debug, PartialEq)]
++enum Exit {
++    Return,
++    Button(LiveId),
++    Tab,
++    /// Return while the window holds the input behind a worker's answer (the large sketch's
++    /// Centre u solving): the Return is held and played when the answer comes.
++    Held,
++}
++
++/// A field that cannot refuse, and why. Empty: every declared text field can refuse a text.
++const CANNOT: &[(LiveId, &str)] = &[];
++
++/// The texts a field refuses wherever it is shown: not a number, plus what each refuses of its
++/// own (an empty name or one in use, a count under two, a size that is not positive).
++fn refused_texts(form: Form, state: State, field: LiveId) -> Vec<&'static str> {
++    let id = |s: &str| LiveId::from_str(s);
++    match field {
++        // The name of another row: the box's when the sketch is open, else the sketch's.
++        f if f == id("name") => vec!["", if state == State::Sketch { "Box 1" } else { "Sketch 1" }],
++        // An existing Row's Direction is the Row's own: Apply does not read the field (see the
++        // hand-back of round 3), so it refuses nothing.
++        f if f == id("copy_direction") && form == Form::RowEdit => vec![],
++        f if f == id("conflict_name") => vec![""],
++        f if [id("copy_count"), id("copy_second_count"), id("feature_pick_count")].contains(&f) => vec!["abc", "1"],
++        f if f == id("density") => vec!["abc", "0"],
++        f if f == id("param5") && form == Form::Circular => vec!["abc", "1"],
++        f if [id("param0"), id("param1"), id("param2")].contains(&f) && form == Form::Panel && state == State::Body => vec!["abc", "-5"],
++        _ => vec!["abc"],
++    }
++}
++
++/// The form's own button that takes its fields, if it has one.
++fn button(form: Form) -> Option<LiveId> {
++    match form {
++        Form::Fillet | Form::LinearPattern => Some(live_id!(feature_pick_apply)),
++        Form::Row | Form::RowGrid | Form::RowEdit => Some(live_id!(copy_apply)),
++        Form::Conflict => Some(live_id!(save_copy)),
++        _ => None,
++    }
++}
++
++/// The forms of the table and the fields each shows of its own (the panel's name, placement and
++/// density are the Panel form's rows).
++fn forms() -> Vec<(Form, State, Vec<LiveId>)> {
++    let mut out = vec![];
++    for form in FORMS {
++        // The bars have no text field; the gate's refusal is the table's own row (`refuse_at_gate`).
++        if matches!(form, Form::Bars | Form::GateRow) { continue; }
++        for &state in form.states() {
++            let mut fields: Vec<LiveId> = form.fields().into_iter().filter(|f| form == Form::Panel || is_param(*f)
++                || !(PANEL.contains(f) || *f == live_id!(density))).collect();
++            // A field the window answers itself, held behind the worker and played after it.
++            if form == Form::AskLarge { fields.push(live_id!(name)); }
++            out.push((form, state, fields));
++        }
++    }
++    out
++}
++
++fn is_param(field: LiveId) -> bool {
++    (0..8).any(|i| LiveId::from_str(&format!("param{i}")) == field)
++}
++
++/// A row of the table.
++#[derive(Clone, Copy, Debug)]
++struct Refusal { form: Form, state: State, field: LiveId, text: &'static str, exit: Exit }
++
++impl std::fmt::Display for Refusal {
++    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
++        write!(f, "{} {:?} by {:?}, {:?} form, {:?}", self.field, self.text, self.exit, self.form, self.state)
++    }
++}
++
++fn rows_of(forms: &[Form]) -> Vec<Refusal> {
++    let mut out = vec![];
++    for (form, state, fields) in self::forms() {
++        if !forms.contains(&form) { continue; }
++        for field in fields {
++            // Return in a field with a next one in its form's chain goes on to it: the form
++            // judges its fields by Return in its last field or by its button.
++            let goes_on = form.fields().into_iter().any(|g| form.chained(g) == Some(field));
++            for text in refused_texts(form, state, field) {
++                let mut exits = if goes_on { vec![] } else { vec![Exit::Return] };
++                exits.extend(button(form).map(Exit::Button));
++                if form == Form::AskLarge { exits.push(Exit::Held); }
++                exits.push(Exit::Tab);
++                for exit in exits { out.push(Refusal { form, state, field, text, exit }); }
++            }
++        }
++    }
++    out
++}
++
++/// The form shown, the field clicked as a hand clicks it, its text selected and `text` typed.
++fn typed(row: &Refusal) -> Result<Win, String> {
++    let mut w = shown_form(row.form, row.state)?;
++    if !w.shown(row.field) { return Err(format!("{} is not shown", row.field)); }
++    // A click on a choice field opens its list, and a click elsewhere then only closes it: the
++    // field is given the keys as Tab gives them before its form's button is pressed.
++    if matches!(row.exit, Exit::Button(_)) && button_of(row.field).is_some() { w.focus_to(row.field); }
++    if row.exit == Exit::Held {
++        w.click(live_id!(param0));
++        w.type_text("17");
++        w.hold_sketch_worker();
++        w.key(Key::Return);
++        if w.app.dimension_edit.is_none() { return Err(format!("no edit waits for the worker: {}", w.app.status_text())); }
++    }
++    enter(&mut w, row.field, row.text);
++    Ok(w)
++}
++
++fn shown_form(form: Form, state: State) -> Result<Win, String> {
++    let mut w = Win::open(&mut document(form), form == Form::Hole);
++    show(&mut w, form, state, None);
++    w.draw();
++    Ok(w)
++}
++
++fn enter(w: &mut Win, field: LiveId, text: &str) {
++    if !w.holds(field) { w.click(field); }
++    if !w.holds(field) { w.focus_to(field); }
++    if let Some(mut input) = w.app.ui.text_input(&w.cx, &[field]).borrow_mut() { input.select_all(&mut w.cx); }
++    if text.is_empty() { w.key(Key::Backspace); } else { w.type_text(text); }
++}
++
++fn give(w: &mut Win, exit: Exit) {
++    match exit {
++        Exit::Return | Exit::Held => w.key(Key::Return),
++        Exit::Button(b) => w.click(b),
++        Exit::Tab => w.key(Key::Tab),
++    }
++    // A large sketch's edit is solved on the worker: its answer taken, and the input held behind it.
++    w.release();
++    w.draw();
++}
++
++/// Backspace and Delete with the keys on `field`: they change the field and nothing the part has.
++fn keys_stay(w: &mut Win, field: LiveId, wrong: &mut Vec<String>, when: &str) {
++    if !(w.holds(field) && w.cx.key_focus_takes_text()) {
++        wrong.push(format!("{when}: the keys on {}", w.focus()));
++        return;
++    }
++    let text = w.text(field);
++    for key in [Key::Backspace, Key::Delete] {
++        let before = w.seen();
++        w.key(key);
++        w.draw();
++        let changed = before.changed(&w.seen());
++        if !changed.is_empty() { wrong.push(format!("{when}: {key:?} changed {}", changed.join(", "))); }
++    }
++    if w.text(field) == text && !text.is_empty() { wrong.push(format!("{when}: Backspace and Delete left the field reading {text:?}")); }
++}
++
++/// What a row found wrong; empty when it holds. `Err`: the form does not show the field.
++fn run(row: Refusal) -> Result<Vec<String>, String> {
++    let mut wrong = vec![];
++    let mut w = typed(&row)?;
++    let before = w.seen();
++    give(&mut w, row.exit);
++    let changed = before.changed(&w.seen());
++    // The held row's first edit (Centre u) is taken when the worker answers: its refusal is told
++    // by the field, which reads again what it read.
++    if row.exit == Exit::Held && w.text(row.field) == row.text {
++        return Ok(vec![format!("the held Return was not refused: {}", w.app.status_text())]);
++    }
++    if row.exit != Exit::Held && changed.iter().any(|c| c == "the document") {
++        return Ok(vec![format!("the text was taken: {}", w.app.status_text())]);
++    }
++    if row.exit == Exit::Tab && row.form == Form::Ask {
++        // The dimension's ask keeps its Value open on a value it refuses, Tab or Return (N-352):
++        // the keys stay in it.
++        keys_stay(&mut w, row.field, &mut wrong, "after the refused Tab, the ask open");
++        return Ok(wrong);
++    }
++    if row.exit == Exit::Tab {
++        // Where Tab sends the keys from the field holding its own text.
++        let mut c = shown_form(row.form, row.state)?;
++        c.click(row.field);
++        if !c.holds(row.field) { c.focus_to(row.field); }
++        c.key(Key::Tab);
++        c.draw();
++        if w.focus() != c.focus() { wrong.push(format!("Tab sent the keys to {}, from the field's own text to {}", w.focus(), c.focus())); }
++        let (a, b) = (w.seen(), c.seen());
++        w.key(Key::Backspace);
++        c.key(Key::Backspace);
++        w.draw();
++        c.draw();
++        let (moved, own) = (a.doc != w.seen().doc, b.doc != c.seen().doc);
++        eprintln!("refusal tab: {row}: the keys to {}, Backspace there changed the document: {moved}", w.focus());
++        if moved != own { wrong.push(format!("Backspace after the refused Tab changed the document {moved}, from the field's own text {own}")); }
++        return Ok(wrong);
++    }
++    if !w.shown(row.field) { return Ok(vec![format!("the field is not shown after the refusal: {}", w.app.status_text())]); }
++    let said = w.app.status_text();
++    keys_stay(&mut w, row.field, &mut wrong, "after the refusal");
++    // Left on purpose, and clicked again.
++    w.focus_to(live_id!(viewport));
++    w.click(row.field);
++    keys_stay(&mut w, row.field, &mut wrong, "the view, then the field clicked again");
++    let other = row.form.fields().into_iter().find(|f| *f != row.field && w.shown(*f) && button_of(*f).is_none());
++    if let Some(other) = other {
++        w.click(other);
++        if !w.holds(other) { wrong.push(format!("{other} clicked after the refusal: the keys on {}", w.focus())); }
++        w.click(row.field);
++        keys_stay(&mut w, row.field, &mut wrong, &format!("{other} clicked, then the field again"));
++    }
++    if !wrong.is_empty() { wrong.insert(0, format!("(the bar said: {said})")); }
++    Ok(wrong)
++}
++
++fn table(forms: &[Form]) {
++    let mut red = vec![];
++    let mut held = 0;
++    let mut unshown = vec![];
++    for row in rows_of(forms) {
++        eprintln!("refusal row: {row}");
++        match run(row) {
++            Err(why) => unshown.push(format!("{row}: {why}")),
++            Ok(wrong) if wrong.is_empty() => held += 1,
++            Ok(wrong) => red.push(format!("{row}:\n    {}", wrong.join("\n    "))),
++        }
++    }
++    eprintln!("refusals {forms:?}: {held} rows held, {} red, {} not shown\n{}", red.len(), unshown.len(), unshown.join("\n"));
++    assert!(red.is_empty(), "{} rows red:\n{}", red.len(), red.join("\n"));
++}
++
++/// Every declared text field is in the table, refusing by Return or its form's button in a form
++/// that shows it, or is
++/// listed with why it cannot refuse.
++#[test]
++fn every_text_field_that_can_refuse_is_in_the_table() {
++    let mut missing = vec![];
++    let all: Vec<Form> = FORMS.to_vec();
++    let rows = rows_of(&all);
++    for field in fields() {
++        if CANNOT.iter().any(|(f, _)| *f == field) { continue; }
++        let mut shown = false;
++        for row in rows.iter().filter(|r| r.field == field && r.exit != Exit::Tab) {
++            if matches!(run(*row), Ok(ref wrong) if wrong.is_empty()) { shown = true; break; }
++        }
++        if !shown { missing.push(format!("{field}")); }
++    }
++    assert!(missing.is_empty(), "{} text fields with no refusal held by Return or a button: {}", missing.len(), missing.join(", "));
++}
++
++#[test]
++fn a_refusal_in_the_panel_keeps_the_keys() { table(&[Form::Panel, Form::Driving]); }
++
++#[test]
++fn a_refusal_in_a_feature_s_panel_keeps_the_keys() { table(&[Form::Hole, Form::Circular, Form::Extrude, Form::Linear, Form::Grid]); }
++
++#[test]
++fn a_refusal_in_a_form_keeps_the_keys() { table(&[Form::Fillet, Form::LinearPattern, Form::Section, Form::Conflict]); }
++
++#[test]
++fn a_refusal_in_a_sketch_keeps_the_keys() { table(&[Form::SketchBar, Form::Row, Form::RowGrid, Form::RowEdit, Form::Ask, Form::AskLarge]); }
+diff --git a/app/src/tests/focus_held/win.rs b/app/src/tests/focus_held/win.rs
+index fdf1858d..5773d00e 100644
+--- a/app/src/tests/focus_held/win.rs
++++ b/app/src/tests/focus_held/win.rs
+@@ -354,12 +354,16 @@ impl Key {
+             Key::Tab => (KeyCode::Tab, false, false, None),
+             Key::ShiftTab => (KeyCode::Tab, false, true, None),
+             Key::Char(c) => {
++                const LETTERS: [KeyCode; 26] = [KeyCode::KeyA, KeyCode::KeyB, KeyCode::KeyC, KeyCode::KeyD, KeyCode::KeyE,
++                    KeyCode::KeyF, KeyCode::KeyG, KeyCode::KeyH, KeyCode::KeyI, KeyCode::KeyJ, KeyCode::KeyK, KeyCode::KeyL,
++                    KeyCode::KeyM, KeyCode::KeyN, KeyCode::KeyO, KeyCode::KeyP, KeyCode::KeyQ, KeyCode::KeyR, KeyCode::KeyS,
++                    KeyCode::KeyT, KeyCode::KeyU, KeyCode::KeyV, KeyCode::KeyW, KeyCode::KeyX, KeyCode::KeyY, KeyCode::KeyZ];
+                 let code = match c {
+-                    'a' => KeyCode::KeyA, 'b' => KeyCode::KeyB, 'e' => KeyCode::KeyE, 'f' => KeyCode::KeyF,
+-                    'q' => KeyCode::KeyQ, 'w' => KeyCode::KeyW, 'x' => KeyCode::KeyX,
++                    'a'..='z' | 'A'..='Z' => LETTERS[(c.to_ascii_lowercase() as u8 - b'a') as usize],
+                     '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '3' => KeyCode::Key3,
+                     '4' => KeyCode::Key4, '5' => KeyCode::Key5, '6' => KeyCode::Key6, '7' => KeyCode::Key7,
+-                    '8' => KeyCode::Key8, '9' => KeyCode::Key9, '.' => KeyCode::Period,
++                    '8' => KeyCode::Key8, '9' => KeyCode::Key9, '.' => KeyCode::Period, '-' => KeyCode::Minus,
++                    ' ' => KeyCode::Space,
+                     other => panic!("no key for {other}"),
+                 };
+                 (code, false, false, Some(c.to_string()))
+diff --git a/app/src/tree_menu.rs b/app/src/tree_menu.rs
+index b24a72db..08d58f94 100644
+--- a/app/src/tree_menu.rs
++++ b/app/src/tree_menu.rs
+@@ -302,7 +302,9 @@ impl App {
+         if escape || matches!(event, Event::MouseDown(m) if !menu.popup.menu_contains_pos(cx,m.abs)) {
+             drop(menu);
+             self.close_tree_menu(cx);
+-            return true;
++            // N-656 round 3 (review DC, item 3): a click on a text field closes the list and
++            // goes on to the field, which takes the keys as a click gives them.
++            return !matches!(event, Event::MouseDown(m) if self.text_field_at(cx, m.abs).is_some());
+         }
+         if matches!(
+             event,
+diff --git a/app/src/visit/tests.rs b/app/src/visit/tests.rs
+index 98783109..732067cc 100644
+--- a/app/src/visit/tests.rs
++++ b/app/src/visit/tests.rs
+@@ -179,9 +179,23 @@ fn press(cx: &mut Cx, app: &mut App, what: Pressed) {
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+ enum End { Delete, DeletePart }
+ 
+-/// Delete or Shift+Delete, and Yes to Delete's question where it asks one.
++/// Delete or Shift+Delete, and Yes to Delete's question where it asks one. With a list open
++/// (Revolve's axes) the key does nothing (N-656 law A): the person closes the list with a click
++/// elsewhere, as the window's click closes it, and the Delete that follows is the cell's. A list
++/// whose command an exit ended is closed first, as the window closes it after the exit's event
++/// (law B; the cell's exit is given by `command`, not by an event).
+ fn end(cx: &mut Cx, app: &mut App, end: End) -> Result<(), String> {
+     let mut agreement = Ok(());
++    let mut listed = Ok(());
++    app.close_list_of_ended_command(cx);
++    if app.open_menu_target(cx).is_some() {
++        let bytes = saved(app);
++        key(cx, app, KeyCode::Delete, end == End::DeletePart);
++        if saved(app) != bytes || app.open_menu_target(cx).is_none() {
++            listed = Err(format!("Delete with the list open changed the part or closed the list: {}", app.status_text()));
++        }
++        app.close_tree_menu(cx);
++    }
+     let lit = shown_selection(cx, app);
+     key(cx, app, KeyCode::Delete, end == End::DeletePart);
+     if let Some(question) = &app.s.delete_question {
+@@ -194,7 +208,7 @@ fn end(cx: &mut Cx, app: &mut App, end: End) -> Result<(), String> {
+             else { Err(format!("asked about {asked:?} when the tree lit {selected:?}")) };
+         app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All));
+     }
+-    agreement.and_then(|_| agree(cx, app))
++    listed.and(agreement).and_then(|_| agree(cx, app))
+ }
+ 
+ mod agreement;
+@@ -411,6 +425,8 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
+             // The profile lies away from the part: about either axis it cuts nothing.
+             app.command(cx, Command::Pick(Some(f.profile), false));
+             let axis = app.s.revolve_ask.as_ref().unwrap().choices[0].1;
++            // Chosen from the list, which the choice closes.
++            app.close_tree_menu(cx);
+             app.revolve_axis_chosen(cx, axis);
+             if stage == Stage::WorkerRefused { drain(cx, app); app.handle_event(cx, &Event::Signal); }
+         }
+diff --git a/app/src/visit/tests/agreement.rs b/app/src/visit/tests/agreement.rs
+index 1651e72b..c7c769b4 100644
+--- a/app/src/visit/tests/agreement.rs
++++ b/app/src/visit/tests/agreement.rs
+@@ -11,7 +11,10 @@ pub(super) fn agree(cx: &Cx, app: &App) -> Result<(), String> {
+     let title = |id, heading| if heading { app.s.doc.part_name(id) }
+         else { app.s.doc.item(id).map(|item| item.name.clone()) };
+     let expected = match lit.as_slice() { &[(id, heading)] => title(id, heading), _ => None };
+-    if props != expected { return Err(format!("tree {lit:?}, Properties {props:?}, expected {expected:?}")); }
++    // While the name holds the keys (Rename, N-633), it shows the person's draft, not yet the
++    // row's name: the cell that typed it asserts the draft (`menus::walk`, N-656 round 3).
++    let drafting = cx.has_key_focus(app.ui.widget(cx, ids!(name)).area()) && props.is_some() && expected.is_some();
++    if props != expected && !drafting { return Err(format!("tree {lit:?}, Properties {props:?}, expected {expected:?}")); }
+     let selection_words = app.s.selection_status();
+     if (status.starts_with("Nothing selected") || status.starts_with("Selected ")) && !status.starts_with(&selection_words) {
+         return Err(format!("status {status}, selection {selection_words}"));
+diff --git a/app/src/visit/tests/menus/walk.rs b/app/src/visit/tests/menus/walk.rs
+index 79011866..bdbbfd58 100644
+--- a/app/src/visit/tests/menus/walk.rs
++++ b/app/src/visit/tests/menus/walk.rs
+@@ -58,7 +58,9 @@ pub(super) fn walk(from: From, index: usize, choice: Choice, next: KeyCode, actu
+         }
+         Choice::View(label, cmd) => {
+             let before = app.s.inputs().clone();
+-            if actual { app.choose_menu_entry(&mut cx, targets[index], label); } else { app.command(&mut cx, cmd); }
++            // The menu opened on the view takes the place of a list that was open (Revolve's
++            // axes): the command runs with no list open, as in the window (N-656 round 3).
++            if actual { app.choose_menu_entry(&mut cx, targets[index], label); } else { app.close_tree_menu(&mut cx); app.command(&mut cx, cmd); }
+             if app.s.visit.is_none() || app.s.inputs() != &before { return Err(format!("{label} changed the open tool")); }
+         }
+         Choice::List | Choice::Alternative(_) => {
+@@ -80,8 +82,20 @@ pub(super) fn walk(from: From, index: usize, choice: Choice, next: KeyCode, actu
+     agree(&cx, &app)?;
+     let receipt = app.ui.label(&cx, ids!(status)).text();
+     let first = outcome(&cx, &mut app, &left);
++    let named = app.ui.text_input(&cx, ids!(name)).text();
+     key(&mut cx, &mut app, next, false);
+     agree(&cx, &app)?;
++    if matches!(choice, Choice::Command("Rename")) {
++        // Rename gives the name the keys with its text selected (N-633): Delete empties the
++        // draft and nothing else, Return and Escape end the rename with the row's name kept.
++        let draft = app.ui.text_input(&cx, ids!(name)).text();
++        let renaming = cx.has_key_focus(app.ui.widget(&cx, ids!(name)).area());
++        let held = first.renaming && match next {
++            KeyCode::Delete => renaming && draft.is_empty() && saved(&mut app) == first.bytes,
++            _ => !renaming && draft == named,
++        };
++        if !held { return Err(format!("Rename then {next:?}: renaming {}/{renaming}, the name {named:?} then {draft:?}", first.renaming)); }
++    }
+     let unchanged = app.ui.label(&cx, ids!(status)).text() == receipt;
+     Ok((first, outcome(&cx, &mut app, if unchanged { &left } else { "" })))
+ }

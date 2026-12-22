@@ -1,0 +1,106 @@
+OPEN  | r3_i1_param0_abc_neg | pid=64280 | 2026-12-22 08:15:33 PST
+QUIT  | r3_i1_param0_abc_neg | pid=64280 | 2026-12-22 08:15:36 PST | rc={"ok":1}
+OPEN  | r3_i1_driving_abc | pid=64314 | 2026-12-22 08:15:36 PST
+QUIT  | r3_i1_driving_abc | pid=64314 | 2026-12-22 08:15:37 PST | rc={"ok":1}
+OPEN  | r3_i1_circ_count1 | pid=64354 | 2026-12-22 08:15:37 PST
+QUIT  | r3_i1_circ_count1 | pid=64354 | 2026-12-22 08:15:37 PST | rc={"ok":1}
+OPEN  | r3_i1_section_offset_abc | pid=64376 | 2026-12-22 08:15:37 PST
+QUIT  | r3_i1_section_offset_abc | pid=64376 | 2026-12-22 08:15:38 PST | rc={"ok":1}
+OPEN  | r3_i1_click_other_field | pid=64409 | 2026-12-22 08:15:38 PST
+QUIT  | r3_i1_click_other_field | pid=64409 | 2026-12-22 08:15:39 PST | rc={"ok":1}
+OPEN  | r3_i2a_revolve_esc_del | pid=66031 | 2026-12-22 08:18:32 PST
+QUIT  | r3_i2a_revolve_esc_del | pid=66031 | 2026-12-22 08:18:32 PST | rc={"ok":1}
+OPEN  | r3_i2a_revolve_box_del | pid=66081 | 2026-12-22 08:18:32 PST
+QUIT  | r3_i2a_revolve_box_del | pid=66081 | 2026-12-22 08:18:33 PST | rc={"ok":1}
+OPEN  | r3_i2a_revolve_undo_del | pid=66108 | 2026-12-22 08:18:33 PST
+QUIT  | r3_i2a_revolve_undo_del | pid=66108 | 2026-12-22 08:18:34 PST | rc={"ok":1}
+OPEN  | r3_i2b_64circles_worker_refusal | pid=66144 | 2026-12-22 08:18:34 PST
+QUIT  | r3_i2b_64circles_worker_refusal | pid=66144 | 2026-12-22 08:18:36 PST | rc={"ok":1}
+OPEN  | r3_i2c_answered_ask_size_40 | pid=66256 | 2026-12-22 08:18:36 PST
+QUIT  | r3_i2c_answered_ask_size_40 | pid=66256 | 2026-12-22 08:18:37 PST | rc={"ok":1}
+OPEN  | r3_i2b_64circles_diameter | pid=66627 | 2026-12-22 08:19:44 PST
+QUIT  | r3_i2b_64circles_diameter | pid=66627 | 2026-12-22 08:19:46 PST | rc={"ok":1}
+OPEN  | r3_i4b_untested_texts | pid=66748 | 2026-12-22 08:19:46 PST
+QUIT  | r3_i4b_untested_texts | pid=66748 | 2026-12-22 08:19:48 PST | rc={"ok":1}
+OPEN  | r3_i4b_count_201_and_long | pid=66845 | 2026-12-22 08:19:48 PST
+QUIT  | r3_i4b_count_201_and_long | pid=66845 | 2026-12-22 08:19:49 PST | rc={"ok":1}
+OPEN  | r3_i4d_narrow_wrap | pid=66871 | 2026-12-22 08:19:49 PST
+QUIT  | r3_i4d_narrow_wrap | pid=66871 | 2026-12-22 08:19:50 PST | rc={"ok":1}
+OPEN  | r3_i4e_escape_after_refusal | pid=66909 | 2026-12-22 08:19:50 PST
+QUIT  | r3_i4e_escape_after_refusal | pid=66909 | 2026-12-22 08:19:51 PST | rc={"ok":1}
+OPEN  | r3_i4e_undo_redo_refused | pid=66954 | 2026-12-22 08:19:51 PST
+QUIT  | r3_i4e_undo_redo_refused | pid=66954 | 2026-12-22 08:19:53 PST | rc={"ok":1}
+OPEN  | r3_i4e_undo_redo_sketch_size | pid=67003 | 2026-12-22 08:19:53 PST
+QUIT  | r3_i4e_undo_redo_sketch_size | pid=67003 | 2026-12-22 08:19:53 PST | rc={"ok":1}
+OPEN  | r3_i4e_choice_list_refusal_and_dup_name | pid=67041 | 2026-12-22 08:19:53 PST
+QUIT  | r3_i4e_choice_list_refusal_and_dup_name | pid=67041 | 2026-12-22 08:19:54 PST | rc={"ok":1}
+OPEN  | r3_i4e_choice_click_twice | pid=67117 | 2026-12-22 08:19:54 PST
+QUIT  | r3_i4e_choice_click_twice | pid=67117 | 2026-12-22 08:19:55 PST | rc={"ok":1}
+OPEN  | r3_i4f_row_1d | pid=67148 | 2026-12-22 08:19:55 PST
+QUIT  | r3_i4f_row_1d | pid=67148 | 2026-12-22 08:19:56 PST | rc={"ok":1}
+OPEN  | r3_i4f_revolve_space_1d3 | pid=67174 | 2026-12-22 08:19:56 PST
+QUIT  | r3_i4f_revolve_space_1d3 | pid=67174 | 2026-12-22 08:19:56 PST | rc={"ok":1}
+OPEN  | r3_i4f_revolve_space_1d4 | pid=67201 | 2026-12-22 08:19:56 PST
+QUIT  | r3_i4f_revolve_space_1d4 | pid=67201 | 2026-12-22 08:19:57 PST | rc={"ok":1}
+OPEN  | r3_tab_head_density_unchanged | pid=67502 | 2026-12-22 08:20:49 PST
+QUIT  | r3_tab_head_density_unchanged | pid=67502 | 2026-12-22 08:20:50 PST | rc={"ok":1}
+OPEN  | r3_tab_head_density_unchanged | pid=67686 | 2026-12-22 08:21:15 PST
+QUIT  | r3_tab_head_density_unchanged | pid=67686 | 2026-12-22 08:21:16 PST | rc={"ok":1}
+OPEN  | r3_tab_head_density_refused | pid=67717 | 2026-12-22 08:21:16 PST
+QUIT  | r3_tab_head_density_refused | pid=67717 | 2026-12-22 08:21:16 PST | rc={"ok":1}
+OPEN  | r3_tab_head_section_offset_unchanged | pid=67748 | 2026-12-22 08:21:16 PST
+QUIT  | r3_tab_head_section_offset_unchanged | pid=67748 | 2026-12-22 08:21:17 PST | rc={"ok":1}
+OPEN  | r3_tab_head_section_offset_refused | pid=67775 | 2026-12-22 08:21:17 PST
+QUIT  | r3_tab_head_section_offset_refused | pid=67775 | 2026-12-22 08:21:18 PST | rc={"ok":1}
+OPEN  | r3_tab_head_circ_param5_unchanged | pid=67824 | 2026-12-22 08:21:18 PST
+QUIT  | r3_tab_head_circ_param5_unchanged | pid=67824 | 2026-12-22 08:21:18 PST | rc={"ok":1}
+OPEN  | r3_tab_head_circ_param5_refused | pid=67843 | 2026-12-22 08:21:18 PST
+QUIT  | r3_tab_head_circ_param5_refused | pid=67843 | 2026-12-22 08:21:19 PST | rc={"ok":1}
+OPEN  | r3_tab_head_conflict_name_unchanged | pid=67866 | 2026-12-22 08:21:19 PST
+QUIT  | r3_tab_head_conflict_name_unchanged | pid=67866 | 2026-12-22 08:21:20 PST | rc={"ok":1}
+OPEN  | r3_tab_head_conflict_name_refused | pid=67897 | 2026-12-22 08:21:20 PST
+QUIT  | r3_tab_head_conflict_name_refused | pid=67897 | 2026-12-22 08:21:20 PST | rc={"ok":1}
+OPEN  | r3_tab_head_fillet_value_unchanged | pid=67943 | 2026-12-22 08:21:20 PST
+QUIT  | r3_tab_head_fillet_value_unchanged | pid=67943 | 2026-12-22 08:21:21 PST | rc={"ok":1}
+OPEN  | r3_tab_head_fillet_value_refused | pid=67965 | 2026-12-22 08:21:21 PST
+QUIT  | r3_tab_head_fillet_value_refused | pid=67965 | 2026-12-22 08:21:22 PST | rc={"ok":1}
+OPEN  | r3_tab_head_sketch_size_unchanged | pid=67990 | 2026-12-22 08:21:22 PST
+QUIT  | r3_tab_head_sketch_size_unchanged | pid=67990 | 2026-12-22 08:21:22 PST | rc={"ok":1}
+OPEN  | r3_tab_head_sketch_size_refused | pid=68013 | 2026-12-22 08:21:22 PST
+QUIT  | r3_tab_head_sketch_size_refused | pid=68013 | 2026-12-22 08:21:23 PST | rc={"ok":1}
+OPEN  | r3_tab_head_row_direction_unchanged | pid=68041 | 2026-12-22 08:21:23 PST
+QUIT  | r3_tab_head_row_direction_unchanged | pid=68041 | 2026-12-22 08:21:23 PST | rc={"ok":1}
+OPEN  | r3_tab_head_row_direction_refused | pid=68073 | 2026-12-22 08:21:23 PST
+QUIT  | r3_tab_head_row_direction_refused | pid=68073 | 2026-12-22 08:21:24 PST | rc={"ok":1}
+OPEN  | r3_i4f_existing_row_dir | pid=68100 | 2026-12-22 08:21:24 PST
+QUIT  | r3_i4f_existing_row_dir | pid=68100 | 2026-12-22 08:21:25 PST | rc={"ok":1}
+OPEN  | r3_i4f_existing_row_real | pid=68862 | 2026-12-22 08:22:30 PST
+QUIT  | r3_i4f_existing_row_real | pid=68862 | 2026-12-22 08:22:31 PST | rc={"ok":1}
+OPEN  | r3_tab_before_density_unchanged | pid=76520 | 2026-12-22 08:36:43 PST
+QUIT  | r3_tab_before_density_unchanged | pid=76520 | 2026-12-22 08:36:45 PST | rc={"ok":1}
+OPEN  | r3_tab_before_density_refused | pid=76549 | 2026-12-22 08:36:45 PST
+QUIT  | r3_tab_before_density_refused | pid=76549 | 2026-12-22 08:36:45 PST | rc={"ok":1}
+OPEN  | r3_tab_before_section_offset_unchanged | pid=76593 | 2026-12-22 08:36:45 PST
+QUIT  | r3_tab_before_section_offset_unchanged | pid=76593 | 2026-12-22 08:36:46 PST | rc={"ok":1}
+OPEN  | r3_tab_before_section_offset_refused | pid=76641 | 2026-12-22 08:36:46 PST
+QUIT  | r3_tab_before_section_offset_refused | pid=76641 | 2026-12-22 08:36:47 PST | rc={"ok":1}
+OPEN  | r3_tab_before_circ_param5_unchanged | pid=76670 | 2026-12-22 08:36:47 PST
+QUIT  | r3_tab_before_circ_param5_unchanged | pid=76670 | 2026-12-22 08:36:47 PST | rc={"ok":1}
+OPEN  | r3_tab_before_circ_param5_refused | pid=76690 | 2026-12-22 08:36:47 PST
+QUIT  | r3_tab_before_circ_param5_refused | pid=76690 | 2026-12-22 08:36:48 PST | rc={"ok":1}
+OPEN  | r3_tab_before_conflict_name_unchanged | pid=76711 | 2026-12-22 08:36:48 PST
+QUIT  | r3_tab_before_conflict_name_unchanged | pid=76711 | 2026-12-22 08:36:48 PST | rc={"ok":1}
+OPEN  | r3_tab_before_conflict_name_refused | pid=76741 | 2026-12-22 08:36:48 PST
+QUIT  | r3_tab_before_conflict_name_refused | pid=76741 | 2026-12-22 08:36:49 PST | rc={"ok":1}
+OPEN  | r3_tab_before_fillet_value_unchanged | pid=76773 | 2026-12-22 08:36:49 PST
+QUIT  | r3_tab_before_fillet_value_unchanged | pid=76773 | 2026-12-22 08:36:50 PST | rc={"ok":1}
+OPEN  | r3_tab_before_fillet_value_refused | pid=76807 | 2026-12-22 08:36:50 PST
+QUIT  | r3_tab_before_fillet_value_refused | pid=76807 | 2026-12-22 08:36:50 PST | rc={"ok":1}
+OPEN  | r3_tab_before_sketch_size_unchanged | pid=76834 | 2026-12-22 08:36:50 PST
+QUIT  | r3_tab_before_sketch_size_unchanged | pid=76834 | 2026-12-22 08:36:51 PST | rc={"ok":1}
+OPEN  | r3_tab_before_sketch_size_refused | pid=76858 | 2026-12-22 08:36:51 PST
+QUIT  | r3_tab_before_sketch_size_refused | pid=76858 | 2026-12-22 08:36:52 PST | rc={"ok":1}
+OPEN  | r3_tab_before_row_direction_unchanged | pid=76886 | 2026-12-22 08:36:52 PST
+QUIT  | r3_tab_before_row_direction_unchanged | pid=76886 | 2026-12-22 08:36:52 PST | rc={"ok":1}
+OPEN  | r3_tab_before_row_direction_refused | pid=76943 | 2026-12-22 08:36:52 PST
+QUIT  | r3_tab_before_row_direction_refused | pid=76943 | 2026-12-22 08:36:53 PST | rc={"ok":1}

@@ -1,0 +1,67 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 35.88s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+[bar-longest] 95 chars, 1 lines at 1320: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 131 chars, 1 lines at 1320: Picked: Box 1 edge (front / right). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 146 chars, 1 lines at 1320: Removed Box 1 edge (front / right) from the picks. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 148 chars, 1 lines at 1320: Fillet 1: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly. Hole tool closed. Click a part or sketch to select it.
+test visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool has been running for over 60 seconds
+[bar-longest] 152 chars, 1 lines at 1320: Revolve needs an axis: Sketch 2 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve
+[bar-longest] 170 chars, 2 lines at 1320: Picked: Sketch 2. Revolve needs an axis: Sketch 2 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve
+[bar-longest] 178 chars, 2 lines at 1320: Picked: Sketch 2. Revolve Cut needs an axis: Sketch 2 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve Cut
+[bar-longest] 182 chars, 2 lines at 1320: Pick one or two flat faces for a plane. Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+[bar-longest] 214 chars, 2 lines at 1320: Click a round face, a round edge or a straight edge for the pattern axis. Circular Pattern of Hole 1: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z
+menu table: 2997 cells
+test visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 411.80s
+
