@@ -34,15 +34,14 @@ impl Table {
         let [lo, hi] = m.exact_bounds.unwrap();
         let reach = lo.into_iter().chain(hi).map(f64::abs).fold(0., f64::max);
         let diagonal = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
-        let moved = if translation == 0. {
-            0.
-        } else {
-            // N-666. All three axes translate here. Each addition rounds
-            // at its destination, independently of the stock diagonal.
-            let end = [0, 1, 2].map(|k| lo[k].abs().max(hi[k].abs()));
-            0.5 * end.iter().map(|x| x * x).sum::<f64>().sqrt()
-        };
-        let allowance = f64::EPSILON * (4. * reach + moved) * m.area + 1e-11 * curved_area * diagonal;
+        // A Shell lands each offset corner once, even on stock drawn in
+        // place. Here a translation, when present, precedes the offset
+        // and moves all three axes. Both land in the same bounding box.
+        let end = [0, 1, 2].map(|k| lo[k].abs().max(hi[k].abs()));
+        let landing = 0.5 * end.iter().map(|x| x * x).sum::<f64>().sqrt();
+        let moved = if translation == 0. { 0. } else { landing };
+        let offset = if matches!(body, Solid::Shell { .. }) { landing } else { 0. };
+        let allowance = f64::EPSILON * (4. * reach + moved + offset) * m.area + 1e-11 * curved_area * diagonal;
         let reading = m.shown_volume(0.);
         let step = shown_step(reading.error);
         let written: f64 = format!("{:.3}", reading.shown()).parse().unwrap();
