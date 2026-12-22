@@ -13,6 +13,7 @@ use std::sync::Arc;
 const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
 
 mod direct;
+mod mitres;
 
 fn straight(o: &Outline) -> bool {
     match o {
@@ -397,7 +398,8 @@ pub(super) fn exact_shell(
     push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)
 }
 
-// Erode the source by a convex polyhedron tangent to each face normal at t.
+// Build the cavity from the local mitres if the faces keep their neighbours.
+// For changes of topology, erode by a convex polyhedron tangent to the faces.
 // Its sweep over a boundary triangle is the hull of its three translated
 // copies. Subtracting these sweeps leaves the cavity, including where narrow
 // branches vanish or a growing hole splits it into separate chambers.
@@ -411,6 +413,10 @@ fn wall_layers(
     nested: bool,
     stop: &dyn Fn() -> bool,
 ) -> Result<NodeId, BuildError> {
+    if let Some(cavity) = mitres::cutter(mesh, t, opened, stop) {
+        return push(graph, Op::Mesh { mesh: Arc::new(cavity) });
+    }
+    if stop() { return Err(BuildError::cancelled()); }
     // Polar dual: each face of the hull of the unit normals gives one
     // intersection of the tangent planes. Its outward normal divided by its
     // distance from the origin is that corner of the unit offset polyhedron.

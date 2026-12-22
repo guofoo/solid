@@ -4,6 +4,7 @@ use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 mod chevrons;
 mod moves;
 mod round_trips;
+mod steps;
 #[path = "../../../engine/tests/shell_flat/table.rs"]
 mod table;
 
