@@ -311,7 +311,7 @@ impl App {
     pub(crate) fn refuse_field(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field) -> bool {
         let Some(words) = self.s.edit_refusal(Input::Field(field)) else { return false };
         self.status(cx, &words);
-        self.ui.text_input(cx, &[key]).set_key_focus(cx);
+        self.give_field_keys(cx, key, crate::field_keys::Caret::Keep);
         let view = self.ui.solid_viewport(cx, ids!(viewport));
         view.end_press(cx);
         view.forget_tap();

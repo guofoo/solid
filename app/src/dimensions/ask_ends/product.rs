@@ -395,7 +395,7 @@ fn canvas(m: &Made, path: Path, standing: bool, text: &str, by: SendBy) -> Vec<S
         } {
             w.click(p, None, false, false);
         }
-        check(&mut f, "awaiting Value", w.app.dimension_value_focus, true);
+        check(&mut f, "awaiting Value", w.app.value_awaited(), true);
         check(
             &mut f,
             "standing Value",

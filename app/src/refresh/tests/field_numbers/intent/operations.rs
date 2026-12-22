@@ -135,9 +135,27 @@ fn text_input_operations_stay_in_the_table() {
     assert_eq!(operations().len(), 31);
 }
 
+/// The event, then the platform's turn after it, as the window gives it: the focus the handler
+/// asked for lands (`Event::KeyFocus`), and the window's own actions come back, its `ResumeInput`
+/// among them, until nothing moves. A worker's refusal gives the refused field the keys (N-656
+/// law D, round 3), and the input held behind the worker waits for that focus to land.
 fn send(app: &mut App, cx: &mut Cx, event: Event) {
-    let actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
-    app.handle_actions(cx, &actions);
+    let mut actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
+    for _ in 0..100 {
+        if !actions.is_empty() {
+            let batch = std::mem::take(&mut actions);
+            actions = cx.capture_actions(|cx| app.handle_actions(cx, &batch));
+        }
+        let prev = cx.keyboard.key_focus();
+        cx.action(());
+        cx.handle_actions();
+        let focus = cx.keyboard.key_focus();
+        if focus != prev {
+            let moved = Event::KeyFocus(KeyFocusEvent { prev, focus });
+            actions.extend(cx.capture_actions(|cx| app.handle_event(cx, &moved)));
+        }
+        if actions.is_empty() && focus == prev { break; }
+    }
 }
 fn key(code: KeyCode, modifiers: KeyModifiers) -> Event {
     Event::KeyDown(KeyEvent {
@@ -386,6 +404,7 @@ impl Table {
                 std::time::Instant::now() < until,
                 "waiting for the dimension before Save: {what}"
             );
+            crate::tests::frame_for_asked_field(cx, app);
             send(app, cx, Event::Signal);
             std::thread::yield_now();
         }
@@ -397,6 +416,7 @@ impl Table {
                 std::time::Instant::now() < until,
                 "waiting for Save to take the field: {what}"
             );
+            crate::tests::frame_for_asked_field(cx, app);
             send(app, cx, Event::Signal);
             std::thread::yield_now();
         }

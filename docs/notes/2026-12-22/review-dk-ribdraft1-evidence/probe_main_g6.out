@@ -1,0 +1,43 @@
+group	name	route	status	kind	raw_v	raw_a	written_v	written_a	dv	da	note
+6a_hex_draft	in_alone	mesh	OK	tri	12948.238005000514	26136.481055138978	12948.238(±0.001)	26136.481(±0.001)	+0.000000000	+0.000000000	
+6a_hex_draft	in_boss_t0.5	mesh	WRONG	tri	6936.470104054955	27865.923224917511	6936.470(±0.001)	27865.923(±0.001)	-0.138258012	-0.538478563	flare=(1.000000,0.985225)
+6a_hex_draft	in_boss_t1	mesh	WRONG	tri	13667.714079911537	27575.491418860431	13667.714(±0.001)	27575.491(±0.001)	-0.523925089	-0.989636279	flare=(0.999951,0.999990)
+6a_hex_draft	in_boss_t2	mesh	WRONG	tri	26524.791154907474	27004.828239632545	26524.791(±0.001)	27004.828(±0.001)	-1.862844760	-1.629989165	flare=(0.993612,0.927247)
+6a_hex_draft	out_alone	mesh	OK	tri	13833.314146664792	27906.841278074276	13833.314(±0.001)	27906.841(±0.001)	-0.000000000	+0.000000000	
+6a_hex_draft	out_boss_t0.5	mesh	WRONG	tri	7384.888923183894	29659.632752206224	7384.889(±0.001)	29659.633(±0.001)	-0.138324495	-0.556478624	flare=(1.000000,0.985225)
+6a_hex_draft	out_boss_t1	mesh	WRONG	tri	14552.789959453034	29345.816173217070	14552.790(±0.001)	29345.816(±0.001)	-0.524187212	-1.025104857	flare=(1.000000,0.991955)
+6a_hex_draft	out_boss_t2	mesh	WRONG	tri	28248.519721254848	28729.320770907012	28248.520(±0.001)	28729.321(±0.001)	-1.863862322	-1.698800227	flare=(0.948742,0.985612)
+6b_nonsim_loft	alone_t1	mesh	WRONG	tri	12813.434827568761	25909.161003417470	13000.000(±1000)	26000.000(±1000)	-57.899119236	-118.511647529	
+6b_nonsim_loft	boss_t0.5	mesh	WRONG	tri	6878.740448214029	27659.041480962871	7000.000(±1000)	28000.000(±1000)	-44.675171454	-177.305448809	flare=(0.855469,0.989583)
+6b_nonsim_loft	boss_t1	mesh	WRONG	tri	13568.098317119156	27417.148763226669	14000.000(±1000)	30000.000(±10000)	-71.235629686	-146.523887720	flare=(0.925781,0.925370)
+6b_nonsim_loft	boss_t2	mesh	WRONG	tri	26406.523022337889	26974.527049825134	30000.000(±10000)	30000.000(±10000)	-52.534386391	-53.083294115	flare=(0.895833,0.885417)
+6b_nonsim_loft	rib_t0.5	mesh	WRONG	tri	6854.756586976957	27564.280619994879	7000.000(±1000)	28000.000(±1000)	-44.659032691	-176.066309777	flare=(0.855469,0.974609)
+6b_nonsim_loft	rib_t1	mesh	WRONG	tri	13520.909698617830	27323.558474510464	14000.000(±1000)	27000.000(±1000)	-70.424248187	-144.114176437	flare=(1.000000,1.000000)
+6b_nonsim_loft	rib_t2	mesh	WRONG	tri	26313.898290355017	26884.568213238548	30000.000(±10000)	30000.000(±10000)	-49.159118374	-47.042130701	flare=(0.895833,0.916667)
+6c_step_meets_lean	flush_edge_t0.5	mesh	BUILT	tri	8088.517800672154	32551.257298464290	8100.000(±100)	32551.000(±1)	-	-	
+6c_step_meets_lean	flush_edge_t1	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6c_step_meets_lean	flush_edge_t2	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6c_step_meets_lean	rib_flush_t0.5	mesh	BUILT	tri	8343.724429798349	33549.042280632100	8300.000(±100)	33549.000(±1)	-	-	
+6c_step_meets_lean	rib_flush_t1	mesh	BUILT	tri	16460.896179981428	33218.723272038129	16500.000(±100)	33219.000(±1)	-	-	
+6d_pyramid	convex_t1	mesh	OK	tri	2106.512935963277	4435.071278072583	2106.513(±0.001)	4435.071(±0.001)	-0.000000000	-0.000000000	
+6d_pyramid	convex_t2	mesh	OK	tri	3915.653288924532	4351.286573549234	3915.653(±0.001)	4351.287(±0.001)	+0.000000000	+0.000000000	
+6d_pyramid	plinth_t1	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6d_pyramid	plinth_t2	mesh	OK	tri	12183.338136172526	12663.717164502541	12183.338(±0.001)	12663.717(±0.001)	-0.000000000	+0.000000000	
+6e_through_pocket	t0.5_both=false	mesh	OK	tri	8818.689423097632	35446.790964586609	8818.689(±0.001)	35446.791(±0.001)	+0.000000034	-0.000000002	
+6e_through_pocket	t1_both=false	mesh	OK	tri	17471.987579321132	35287.982276313254	17471.988(±0.001)	35287.982(±0.001)	+0.000000002	+0.000000000	
+6e_through_pocket	t2_both=false	mesh	OK	tri	34282.064329433495	34969.840856816569	34282.064(±0.001)	34969.841(±0.001)	-0.000000009	+0.000000000	
+6e_through_pocket	t1_both=true	mesh	WRONG	tri	13572.807611163284	27824.137601610357	13572.808(±0.001)	27824.138(±0.001)	-0.000874778	-0.119794569	
+6f_open_lean	t0.5	mesh	WRONG	tri	9208.806787417279	36934.119024155276	9208.807(±0.001)	36934.119(±0.001)	-0.218445520	-0.844961644	flare=(0.985225,0.985225)
+6f_open_lean	t1	mesh	WRONG	tri	18139.633466375482	36477.109521828206	18139.633(±0.001)	36477.110(±0.001)	-0.816141400	-1.517001821	flare=(1.000000,1.000000)
+6f_open_lean	t2	mesh	WRONG	tri	35179.710341472419	35575.630881587538	35179.710(±0.001)	35575.631(±0.001)	-2.803441681	-2.342317763	flare=(0.953326,0.943622)
+6f_open_step_side	t0.5	mesh	REFUSED	-	-	-	-	-	-	-	Only the outermost face can be opened. The picked plane is at 10.000 mm and the outermost is at 40.000 mm along its normal.
+6f_open_step_side	t1	mesh	REFUSED	-	-	-	-	-	-	-	Only the outermost face can be opened. The picked plane is at 10.000 mm and the outermost is at 40.000 mm along its normal.
+6f_open_step_side	t2	mesh	REFUSED	-	-	-	-	-	-	-	Only the outermost face can be opened. The picked plane is at 10.000 mm and the outermost is at 40.000 mm along its normal.
+6g_far_placed	10m_x	mesh	REFUSED	-	-	-	-	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+6g_far_placed	1km_x	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6g_far_placed	1km_xyz	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6g_mirrored	mirror_yz_0	mesh	WRONG	tri	8006.970977590376	32167.946002943649	8006.971(±0.001)	32167.946(±0.001)	-0.218445473	-0.844961645	
+6g_mirrored	mirror_yz_50	mesh	WRONG	tri	8006.970977488771	32167.946002981480	8006.971(±0.001)	32167.946(±0.001)	-0.218445575	-0.844961607	
+6g_mirrored	mirror_xy_0	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6h_2m_005	2000x60x40	mesh	REFUSED	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+6h_2m_005	2000x1500x1000	mesh	WRONG	tri	507805.502627591311	20312551.933540854603	507806.000(±1)	20312552.000(±1)	+0.400059919	-2.326345321	

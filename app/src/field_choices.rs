@@ -253,6 +253,7 @@ impl App {
             && self.ui.widget(cx, ids!(copy_direction)).area().rect(cx).contains(m.abs)
         {
             self.open_copy_directions(cx);
+            self.choice_field_takes_keys(cx, live_id!(copy_direction));
             return true;
         }
         if !self.s.accepts_commands() {
@@ -267,6 +268,7 @@ impl App {
                 .contains(m.abs)
         {
             self.open_section_planes(cx);
+            self.choice_field_takes_keys(cx, live_id!(section_plane));
             return true;
         }
         for (key, _) in controls() {
@@ -278,12 +280,43 @@ impl App {
                     self.sync_section(cx);
                 }
                 self.open_field_choice(cx, key);
+                self.choice_field_takes_keys(cx, key);
                 return true;
             }
         }
         false
     }
+
+    /// N-633: a click in a choice field opens its list and gives the field the keys, as a click
+    /// in any field does: what is typed goes in the field, not to the document, while the list is
+    /// open and after.
+    fn choice_field_takes_keys(&mut self, cx: &mut Cx, key: LiveId) {
+        if self.tree_menu_open(cx) {
+            self.give_field_keys_from_user(cx, key, crate::field_keys::Caret::Keep);
+        }
+    }
+
+    /// N-633: the key focus is on a button that opens a list (a choice field's, where Tab stops
+    /// beside the field, or the Mirror's Plane; a press on it opens the list): a key goes to the
+    /// panel alone, so it does what a button does and nothing to the document.
+    pub(super) fn keys_held_by_choice_button(&self, cx: &Cx) -> bool {
+        // A button never drawn has no area, and the focus on nothing is not on it.
+        let focus = cx.key_focus();
+        !focus.is_empty() && CHOICE_BUTTONS.iter().chain(&LIST_BUTTONS).any(|b| self.ui.widget(cx, &[*b]).area() == focus)
+    }
 }
+
+/// The buttons beside the choice fields (`ChoiceButton` in `layout.rs`; `tests::focus_held`
+/// holds that the lists agree).
+pub(crate) const CHOICE_BUTTONS: [LiveId; 8] = [
+    live_id!(choose_section_plane), live_id!(choose_copy_direction),
+    live_id!(choice0), live_id!(choice1), live_id!(choice2), live_id!(choice3), live_id!(choice4), live_id!(choice5),
+];
+
+/// The buttons that open a list with no field beside them (N-643: to a person the same as a
+/// choice field's): the ▾ buttons of `layout.rs` that are not `ChoiceButton`s (N-656, law C:
+/// `tests::focus_held` finds them there and fails for one missing here or held by no row).
+pub(crate) const LIST_BUTTONS: [LiveId; 2] = [live_id!(choose_mirror_plane), live_id!(choose_circular_axis)];
 
 #[cfg(test)]
 mod tests {

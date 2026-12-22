@@ -89,6 +89,7 @@ pub(super) fn settle(cx: &mut Cx, app: &mut App) {
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.input_is_held() {
         assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker");
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_signal(cx);
         app.replay_deferred_input(cx);
         std::thread::yield_now();

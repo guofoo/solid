@@ -11,7 +11,10 @@ pub(super) fn agree(cx: &Cx, app: &App) -> Result<(), String> {
     let title = |id, heading| if heading { app.s.doc.part_name(id) }
         else { app.s.doc.item(id).map(|item| item.name.clone()) };
     let expected = match lit.as_slice() { &[(id, heading)] => title(id, heading), _ => None };
-    if props != expected { return Err(format!("tree {lit:?}, Properties {props:?}, expected {expected:?}")); }
+    // While the name holds the keys (Rename, N-633), it shows the person's draft, not yet the
+    // row's name: the cell that typed it asserts the draft (`menus::walk`, N-656 round 3).
+    let drafting = cx.has_key_focus(app.ui.widget(cx, ids!(name)).area()) && props.is_some() && expected.is_some();
+    if props != expected && !drafting { return Err(format!("tree {lit:?}, Properties {props:?}, expected {expected:?}")); }
     let selection_words = app.s.selection_status();
     if (status.starts_with("Nothing selected") || status.starts_with("Selected ")) && !status.starts_with(&selection_words) {
         return Err(format!("status {status}, selection {selection_words}"));

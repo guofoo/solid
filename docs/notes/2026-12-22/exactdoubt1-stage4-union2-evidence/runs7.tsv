@@ -1,0 +1,18 @@
+merge7	2026-12-22 10:49:48 PST	git merge --no-edit ready22b	0	3
+pins7	2026-12-22 10:49:54 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test chamfer_runs -- pays_for_its --nocapture	0	35
+links7	2026-12-22 10:51:04 PST	cargo test --release --offline --no-fail-fast -p solid-model --test chamfer_runs -- a_chamfer_through_each_link_sent --nocapture	0	18
+linksout7	2026-12-22 10:51:22 PST	cargo test --release --offline --no-fail-fast -p solid-model --test chamfer_runs -- a_chamfer_through_each_link_sent --nocapture	0	11
+link27	2026-12-22 10:51:33 PST	cargo test --release --offline --no-fail-fast -p solid-model --test chamfer_runs -- a_chamfer_on_a_stock_mirrored a_chamfer_through_each_link_sent --nocapture	101	12
+link37	2026-12-22 10:51:46 PST	cargo test --release --offline --no-fail-fast -p solid-model --test chamfer_runs -- a_chamfer_on_a_stock_mirrored a_chamfer_through_each_link_sent --nocapture	101	13
+score7	2026-12-22 10:52:24 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/score7.py	0	0
+reach7	2026-12-22 10:52:00 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test crossing_bores -- exact_volume_at_the_body_coordinates flat_stock_is_written	101	41
+factor7	2026-12-22 10:52:55 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test crossing_bores -- exact_volume_at_the_body_coordinates flat_stock_is_written	101	37
+centre7	2026-12-22 10:53:33 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --lib -- digits::tests exact_volume_at_the_body_coordinates	101	46
+standing7	2026-12-22 10:54:20 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat -p solid-model --test shell_documents -- exact_volume_at_the_body_coordinates moves::	101	128
+model7	2026-12-22 10:56:35 PST	cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast	0	322
+engine7	2026-12-22 11:01:57 PST	cargo test --release --offline -p solid-engine --no-fail-fast	101	1393
+volumes7	2026-12-22 11:25:10 PST	tools/gate/volumes.sh	0	74
+batchfar7	2026-12-22 11:26:28 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_far -- --nocapture	101	16
+unionfar7	2026-12-22 11:26:44 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_far -- --nocapture	101	18
+meet7	2026-12-22 11:27:10 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_far	0	90
+restore7	2026-12-22 11:28:41 PST	cargo test --release --offline --no-fail-fast -p solid-model --test chamfer_runs -- a_chamfer_on_a_stock_mirrored a_chamfer_through_each_link_sent --nocapture	0	8

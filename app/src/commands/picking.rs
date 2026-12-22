@@ -476,8 +476,7 @@ impl App {
         }
         if value.returned(actions).is_some() {
             if pick.tool.count().is_some() {
-                count.set_key_focus(cx);
-                if let Some(mut field) = count.borrow_mut() { field.select_all(cx); }
+                self.give_field_keys(cx, live_id!(feature_pick_count), crate::field_keys::Caret::All);
                 return true;
             }
             return self.apply_feature_pick(cx);

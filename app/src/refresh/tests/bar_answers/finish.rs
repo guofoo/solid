@@ -36,6 +36,7 @@ fn chain(app: &mut App, cx: &mut Cx) {
     let end = std::time::Instant::now() + GATE_WAIT;
     while app.input_is_held() {
         assert!(std::time::Instant::now() < end, "waiting for Escape to finish the chain");
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_signal(cx);
     }
 }
