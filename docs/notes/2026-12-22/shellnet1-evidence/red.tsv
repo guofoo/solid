@@ -1,0 +1,4 @@
+run	panic
+redFacade	edited 12
+redFacade	net tilt (Y, factor, rad, refusal): [(0.0, 1.02, 9.997919829137947e-11, None), (262160.0, 1.02, 2.7706697909250976e-10, None)]
+redEngine	assertion `left == right` failed: (0,4000000)

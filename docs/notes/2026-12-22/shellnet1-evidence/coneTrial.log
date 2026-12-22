@@ -1,0 +1,40 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+error[E0369]: cannot add `&T` to `&T`
+  --> vendor/csg_brep_model/src/ops/bernstein.rs:68:59
+   |
+68 |             c: self.c.iter().zip(&other.c).map(|(a, b)| a + b).collect(),
+   |                                                         - ^ - &T
+   |                                                         |
+   |                                                         &T
+   |
+help: consider introducing a `where` clause, but there might be an alternative better way to express this requirement
+   |
+62 |     pub(super) fn add(&self, other: &Self) -> Self where &T: Add<&T> {
+   |                                                    +++++++++++++++++
+help: consider extending the `where` clause, but there might be an alternative better way to express this requirement
+   |
+38 |         + std::ops::Mul<Output=T> + std::ops::Div<Output=T>, &T: Add<&T>
+   |                                                              +++++++++++
+
+error[E0369]: cannot subtract `&T` from `&T`
+  --> vendor/csg_brep_model/src/ops/bernstein.rs:78:59
+   |
+78 |             c: self.c.iter().zip(&other.c).map(|(a, b)| a - b).collect(),
+   |                                                         - ^ - &T
+   |                                                         |
+   |                                                         &T
+   |
+help: consider introducing a `where` clause, but there might be an alternative better way to express this requirement
+   |
+72 |     pub(super) fn sub(&self, other: &Self) -> Self where &T: Sub<&T> {
+   |                                                    +++++++++++++++++
+help: consider extending the `where` clause, but there might be an alternative better way to express this requirement
+   |
+38 |         + std::ops::Mul<Output=T> + std::ops::Div<Output=T>, &T: Sub<&T>
+   |                                                              +++++++++++
+
+For more information about this error, try `rustc --explain E0369`.
+error: could not compile `makepad-csg-brep-model` (lib test) due to 2 previous errors
+real 0.94
+user 0.68
+sys 0.11

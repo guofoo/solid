@@ -1,0 +1,31 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -583,7 +583,6 @@
+                 // This route can succeed independently of the preview. Check
+                 // the kernel's own stock and result before any later operation.
+                 let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
+-                crate::shell::aperture::check(&mesh, &result, &picks, stop)?;
+             }
+             Ok(shell)
+         }
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1223,7 +1223,6 @@
+                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+                     )?;
+                 }
+-                crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
+                 crate::shell::check_volume(&input, &mesh)?;
+                 let placed = match construction {
+                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -27,7 +27,7 @@
+         cells::build(stock, t, open, &mut covered, stop)
+     };
+     if covered {
+-        return Err(super::aperture::covered());
++        return Ok(None);
+     }
+     Ok(body)
+ }

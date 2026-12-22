@@ -1,0 +1,25 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.34s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+
+thread '<unnamed>' (335993886) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:3844:48:
+same tilt, enough distance
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance' (335993885) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2314:14:
+called `Result::unwrap()` on an `Err` value: Internal("same tilt, enough distance")
+test ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance ... FAILED
+
+failures:
+
+failures:
+    ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.31s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`
+real 3.17
+user 4.22
+sys 0.55

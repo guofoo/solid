@@ -1,0 +1,11 @@
+error: no matching package named `smallvec` found
+location searched: crates.io index
+required by package `wayland-backend v0.3.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellnet1/kernel-check/mp/makepad/libs/linux/wayland-backend)`
+    ... which satisfies path dependency `wayland-backend` of package `wayland-client v0.31.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellnet1/kernel-check/mp/makepad/libs/linux/wayland-client)`
+    ... which satisfies path dependency `wayland-client` of package `makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellnet1/kernel-check/mp/makepad/platform/hal)`
+    ... which satisfies path dependency `makepad-hal` of package `makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellnet1/kernel-check/tree/vendor/csg_brep)`
+note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+help: if this error is too confusing you may wish to retry without `--offline`
+real 0.11
+user 0.04
+sys 0.02

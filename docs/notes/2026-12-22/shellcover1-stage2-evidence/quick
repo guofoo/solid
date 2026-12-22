@@ -1,0 +1,10 @@
+L	side	2	0	0
+L	side	2	10000000	0
+lip	lo	1	0	0
+lip	both	1	0	0
+lip	lo	1	10000000	0
+lip	both	1	10000000	0
+small	hi	1	10000000	0
+big	hi	8	0	-50000000
+post	lo	2	10000000	0
+post	lo	2	3582579	0

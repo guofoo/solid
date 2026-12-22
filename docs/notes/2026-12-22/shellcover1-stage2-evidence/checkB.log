@@ -1,0 +1,10 @@
+L	side	2	0	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+L	side	2	10000000	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+lip	lo	1	0	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+lip	both	1	0	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+lip	lo	1	10000000	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+lip	both	1	10000000	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+small	hi	1	10000000	0	tri	1604.6648385672104	3269.6327810212583	1604.444178637017	55.9244498032727	3269.6664239649353	166.58734537142928	Some(2000.0)	Some(3000.0)	0	[[23.0, 24.0]]	Some("the exact surface failed its triangle check")
+big	hi	8	0	-50000000	tri	309303.63761513314	80284.6830013569	309291.16959777474	16453.708256590613	80285.8865828638	5955.142124135359	Some(300000.0)	Some(100000.0)	0	[[88.0, 96.0]]	Some("the exact surface failed its triangle check")
+post	lo	2	10000000	0	tri	3314.69370356985	3460.581116245545	3310.106335549597	252.0744155296061	3461.5792491287157	482.17508522024895	Some(3000.0)	Some(3000.0)	0	[[18.00000000000059, 20.0]]	Some("The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)), so the Chamfer is cut at its size in triangles on the exact body before it.")
+post	lo	2	3582579	0	tri	3314.693703537923	3460.5811161813463	3310.1015227177318	252.0832454620701	3461.5792490561716	428.62728414469734	Some(3000.0)	Some(3000.0)	0	[[18.00000000000059, 19.999999999999996]]	Some("The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)), so the Chamfer is cut at its size in triangles on the exact body before it.")

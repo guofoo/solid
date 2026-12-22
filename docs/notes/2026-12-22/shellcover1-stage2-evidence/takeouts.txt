@@ -1,0 +1,61 @@
+buildFrame	Tue Dec 22 12:44:55 PST 2026	0	5
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.73s
+compileFrame	Tue Dec 22 12:45:00 PST 2026	0	0
+cLoftFrame	Tue Dec 22 12:45:00 PST 2026	0	1
+loftFrame	Tue Dec 22 12:45:01 PST 2026	0	0
+10 0.05 0 19571.93961737305 false 19571.939617375727 0.0004381030813726834 0.001
+10 0.05 0 782939.8956837439 false 782939.8956837439 0.000437696165900946 0.001
+10 0.05 98765432.1 The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+100 0.05 0 1957716.6402893066 false 1957716.6402856905 0.43818868955490425 1
+100 0.05 0 78309288.72149783 false 78309288.72149783 0.4377641781734722 1
+100 0.05 98765432.1 The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+outFrame	Tue Dec 22 12:45:01 PST 2026	0	265
+big	hi	8	0	100000000	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+big	hi	8	100000000	100000000	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+big	hi	8	0	-100000000	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+big	hi	8	-100000000	-100000000	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+post	hi	2	10000000	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+post	lo	0.5	10000000	0	refused	A picked face is still covered. Try a thinner wall or choose another opening.
+buildOpening	Tue Dec 22 12:49:26 PST 2026	0	6
+91 | pub(crate) fn check(
+   |               ^^^^^
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+warning: `solid-engine` (lib) generated 5 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.24s
+compileOpening	Tue Dec 22 12:49:32 PST 2026	0	0
+outOpening	Tue Dec 22 12:49:32 PST 2026	0	4
+L	side	2	0	0	tri	7983.999999999996	7736.000000000004	7983.999999999996	0.00000046460200897397195	7736.000000000004	0.00000046524291671135425	Some(7983.999999999996)	Some(7736.000000000004)	9	[[0.0, 40.0]]	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+L	side	2	10000000	0	tri	7983.99999999999	7736.000000000002	7983.99999999999	0.000039678428904935434	7736.000000000002	0.00007648665923759085	Some(7983.99999999999)	Some(7736.000000000002)	9	[[0.0, 40.0]]	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+lip	lo	1	0	0	tri	131.06122941544896	271.88662622709467	131.06122941544896	14.976000002931146	271.88662622709467	51.84000000301515	Some(100.0)	None	9	[[1.8401946633161967e-16, 0.7512135623816352, 5.0, 6.0]]	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+lip	both	1	0	0	tri	119.06122941544902	263.8866262270944	119.06122941544902	14.9760000028449	263.8866262270944	51.84000000292923	Some(100.0)	None	9,0	[[1.8401946633161967e-16, 0.7512135623816352], [5.248786437618365, 6.0]]	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+lip	lo	1	10000000	0	refused	The shell did not leave the requested walls and cavity. Try another thickness.
+lip	both	1	10000000	0	refused	The shell did not leave the requested walls and cavity. Try another thickness.
+buildCount	Tue Dec 22 12:49:36 PST 2026	0	6
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.31s
+compileCount	Tue Dec 22 12:49:42 PST 2026	0	0
+cTestCount	Tue Dec 22 12:49:43 PST 2026	0	0
+outCount	Tue Dec 22 12:49:43 PST 2026	101	1
+
+failures:
+    stock_and_shell_each_pay_for_the_trip_even_on_reuse
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+buildRestored	Tue Dec 22 12:49:44 PST 2026	0	5
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.63s
+compileRestored	Tue Dec 22 12:49:49 PST 2026	0	0
+cOther	Tue Dec 22 12:49:49 PST 2026	0	1
+other	Tue Dec 22 12:49:50 PST 2026	0	1
+Chamfer	final	false	5727.398223686155	1978.6225344902891	5725.917899878746	1978.254457652363	5728.184606577565	14.266718721670982	true	1978.9314464636586	50.34992915775831	true	Some("The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.")
+Chamfer	tri	false	5727.398223686155	1978.6225344902891	5727.312363066095	1978.5939087800757	5727.420343000492	32.79563590798057	true	1978.6275517237527	146.78588249888273	true	None
+Rib	final	false	5787.398223686155	2057.681408993335	5787.312363066009	2057.6527832831257	5787.420343000406	20.7956292859726	true	2057.6864262268027	97.7858627446924	true	Some("the exact surface failed its triangle check")
+Rib	tri	false	5787.398223686155	2057.681408993335	5787.312363066009	2057.6527832831257	5787.420343000406	20.7956292859726	true	2057.6864262268027	97.7858627446924	true	None
+Pattern	final	false	11478.79644737231	3987.3628179866696	11478.624726132024	3987.3055665662446	11478.840686000818	41.591265772645535	true	3987.3728524535986	195.57174171414277	true	Some("the exact surface failed its triangle check")
+Pattern	tri	false	11478.79644737231	3987.3628179866696	11478.624726132024	3987.3055665662446	11478.840686000818	41.591265772645535	true	3987.3728524535986	195.57174171414277	true	None

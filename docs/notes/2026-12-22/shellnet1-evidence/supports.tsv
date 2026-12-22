@@ -1,0 +1,14 @@
+route	parent	result	coverage	lines_in_shell_check.rs
+carrier plane	Plane by kind	Plane by kind	whole face by constant normal and reach	196–224,384–419
+carrier cone (including cylinder)	cone or recognised net	same family	carrier comparison only, sign at middle, separate lawvarms1	73–170,237–255
+carrier sphere	sphere or recognised net	same family	carrier comparison only, sign at middle, separate lawvarms1	73–170,226–229
+carrier torus	torus or recognised net	same family	carrier comparison only, sign at middle, separate lawvarms1	73–170,229–237
+roll	vertex / line / circle	sphere / cylinder / torus	carrier and feature relation, outside bounded support path	260–308
+rim	opening plane	plane / cylinder	extruded trim and internal point, adjacency. No new net proof	439–494,2000–2060
+RefSurface::Plane	true plane	plane	constant normal with rounding and reach	1419,1768–1791,384
+RefSurface::Plane	revolution planar / BSpline / zero curvature extrusion	plane or spline	whole net via both hodographs and Jacobian. True plane uses constant normal	1484–1503,1605–1744,1768–1796,646–1049
+RefSurface::Cylinder	extrusion	candidate with face_nurb	whole net via both hodographs and Jacobian with parent and lateral charges	1605–1699,1796–1822,646–1049
+RefSurface::Cylinder	Cone by kind with near zero slope	candidate with face_nurb	parent now also takes whole-net cylinder proof. Originally assumed exact	1431–1459,1796–1822
+RefSurface::Cone	Cone by kind	Cone or revolution	parent derivative net now checked, candidate generator and net	1460–1483,1823–1845,1388–1399
+RefSurface::Cone	revolution with recognised carrier or inferred cone	Cone or revolution	both generators plus both stored nets, originally generators plus midpoint	1484–1604,1823–1845,1066–1399
+other bounded kinds	Sphere/Torus and all unsupported kinds	unsupported candidate kinds	no RefSurface or no face_nurb. Cannot enter this proof	619–633,1743,1834–1839

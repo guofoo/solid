@@ -1,0 +1,6 @@
+S=$(dirname "$0")
+bash "$S/run" oldLoft "$S/loftBefore"
+bash "$S/run" oldScan "$S/before-scan" < "$S/files"
+for p in shell_flat shell_documents shell_walls chamfer_runs; do
+ bash "$S/run" "old-$p" "$S/before-$p" --nocapture --test-threads=1
+done

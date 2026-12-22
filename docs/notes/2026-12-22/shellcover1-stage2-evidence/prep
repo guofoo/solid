@@ -1,0 +1,7 @@
+from pathlib import Path
+for p in [*Path('crates').rglob('*.rs'),Path('scan.rs')]:
+ s=p.read_text()
+ if '.build' in s or p.name=='main.rs':
+  s=s.replace('.build(','.record(').replace('.build_within(','.logged(')
+  s+='\n'+(Path("record").read_text() if p.stem in ['main','scan','shell_walls','chamfer_runs'] else 'use crate::Record as _;\n')
+  p.write_text(s)

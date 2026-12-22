@@ -1,0 +1,16 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.54s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+TILT	0	0.98	0.00000000009997919829137947	0.00000000009798215306057086
+TILT	0	1.02	0.00000000009997919829137947	0.00000000010199000415841051
+TILT	262160	0.98	0.00000000027706697909250976	0.0000000002716626922928966
+TILT	262160	1.02	0.00000000027706697909250976	0.0000000002827451463546257
+test ops::shell_check::tests::law_v_cone_holds_the_net_on_both_sides_of_the_spacing_limit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 40 filtered out; finished in 1.34s
+
+real 4.38
+user 5.05
+sys 0.55

@@ -1,0 +1,55 @@
+case	before	V0	A0	why0	after	V1	A1	why1	same
+Plain4_0	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_100000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_1000000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_10000000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_35000000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_35200000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_36000000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_50000000	exact	152831.999999999884	78208.000000000000	None	exact	152831.999999999884	78208.000000000000	None	True
+Plain4_100000000	triangles	152832.000000000000	78208.000000000000	"Some(""the exact surface failed its triangle check"")"	triangles	152832.000000000000	78208.000000000000	"Some(""the exact surface failed its triangle check"")"	True
+Plain4_-100000000	triangles	152832.000000000000	78208.000000000000	"Some(""the exact surface failed its triangle check"")"	triangles	152832.000000000000	78208.000000000000	"Some(""the exact surface failed its triangle check"")"	True
+Plain8_0	exact	284671.999999999942	74752.000000000000	None	exact	284671.999999999942	74752.000000000000	None	True
+Plain8_100000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_1000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_10000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_35000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_35200000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_36000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_50000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_100000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Plain8_-100000000	exact	284671.999999999884	74752.000000000000	None	exact	284671.999999999884	74752.000000000000	None	True
+Fillet8_0	exact	309278.582807327970	80336.707631675337	None	exact	309278.582807327970	80336.707631675337	None	True
+Fillet8_100000	exact	309278.582807399624	80336.707631667232	None	exact	309278.582807399624	80336.707631667232	None	True
+Fillet8_1000000	exact	309278.582808601263	80336.707631571539	None	exact	309278.582808601263	80336.707631571539	None	True
+Fillet8_10000000	exact	309278.582762997074	80336.707629657467	None	exact	309278.582762997074	80336.707629657467	None	True
+Fillet8_35000000	exact	309278.582807272265	80336.707631022960	None	exact	309278.582807272265	80336.707631022960	None	True
+Fillet8_35200000	exact	309278.582630444726	80336.707623579714	None	exact	309278.582630444726	80336.707623579714	None	True
+Fillet8_36000000	exact	309278.583032088529	80336.707615803884	None	exact	309278.583032088529	80336.707615803884	None	True
+Fillet8_50000000	exact	309278.582699521270	80336.707617792970	None	exact	309278.582699521270	80336.707617792970	None	True
+Fillet8_100000000	exact	309278.582522133656	80336.707608911049	None	exact	309278.582522133656	80336.707608911049	None	True
+Fillet8_-100000000	exact	309278.582807764702	80336.707630720368	None	exact	309278.582807764702	80336.707630720368	None	True
+Chamfer2_0	exact	3314.982917687068	3462.309257648584	None	exact	3314.982917687068	3462.309257648584	None	True
+Chamfer2_100000	exact	3314.982917697908	3462.309257647369	None	exact	3314.982917697908	3462.309257647369	None	True
+Chamfer2_1000000	AtSize	3314.687500908163	3460.582942902869	"Some(""The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it."")"	AtSize	3314.687500908163	3460.582942902869	"Some(""The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it."")"	True
+Chamfer2_10000000	triangles	3942.542644611459	3959.438547481639	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	triangles	3942.542644611459	3959.438547481639	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"")"	True
+Chamfer2_35000000	triangles	3313.479652585011	3460.594212099273	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	triangles	3313.479652585011	3460.594212099273	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	True
+Chamfer2_50000000	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	True
+Chamfer2_100000000	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	True
+Chamfer2_-100000000	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	True
+Chamfer2V_0	exact	3314.982917687068	3462.309257648584	None	exact	3314.982917687068	3462.309257648584	None	True
+Chamfer2V_100000	exact	3314.982917685218	3462.309257647973	None	exact	3314.982917685218	3462.309257647973	None	True
+Chamfer2V_1000000	AtSize	3314.687975489103	3460.582621193800	"Some(""The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it."")"	AtSize	3314.687975489103	3460.582621193800	"Some(""The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it."")"	True
+Chamfer2V_10000000	triangles	3942.542819675632	3959.438450365710	"Some(""the exact surface failed its triangle check"")"	triangles	3942.542819675632	3959.438450365710	"Some(""the exact surface failed its triangle check"")"	True
+Chamfer2V_35000000	triangles	3313.485007101791	3460.816197977112	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	triangles	3313.485007101791	3460.816197977112	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+Chamfer2V_50000000	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	True
+Chamfer2V_100000000	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	True
+Chamfer2V_-100000000	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	refused	-	-	The shell walls do not close. Change the thickness or choose another opening.	True
+Turn2_0	exact	3116.459912371108	3242.123618508633	None	exact	3116.459912371108	3242.123618508633	None	True
+Turn2_100000	exact	3116.459912363562	3242.123618508621	None	exact	3116.459912363562	3242.123618508621	None	True
+Turn2_1000000	exact	3116.459912370841	3242.123618509212	None	exact	3116.459912370841	3242.123618509212	None	True
+Turn2_10000000	triangles	3114.609996984339	3240.233832596602	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	triangles	3114.609996984339	3240.233832596602	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+Turn2_35000000	triangles	3114.609996985098	3240.233832592053	"Some(""the exact surface failed its triangle check"")"	triangles	3114.609996985098	3240.233832592053	"Some(""the exact surface failed its triangle check"")"	True
+Turn2_50000000	triangles	3114.609996971667	3240.233832581657	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	triangles	3114.609996971667	3240.233832581657	"Some(""the exact kernel could not verify a normal offset of 2 mm on every shell face"")"	True
+Turn2_100000000	triangles	3114.609996992901	3240.233832584255	"Some(""the exact surface failed its triangle check"")"	triangles	3114.609996992901	3240.233832584255	"Some(""the exact surface failed its triangle check"")"	True
+Turn2_-100000000	triangles	3114.609996956502	3240.233832568659	"Some(""the exact surface failed its triangle check"")"	triangles	3114.609996956502	3240.233832568659	"Some(""the exact surface failed its triangle check"")"	True

@@ -1,0 +1,27 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+python3 "$S/patches.py"
+for trial in Frame Opening Count; do
+ git apply "$S/$trial.patch"
+ bash "$S/build" "$trial"
+ case $trial in
+ Frame)
+  bash "$S/run" cLoftFrame python3 "$S/compile" loftprobe
+  bash "$S/run" loftFrame "$S/loftprobe"
+  bash "$S/run" outFrame "$S/legacy" < "$S/far"
+  ;;
+ Opening)
+  head -6 "$S/quick"|bash "$S/run" outOpening "$S/legacy"
+  ;;
+ Count)
+  bash "$S/run" cTestCount python3 "$S/ctest" chargeOnly crates/model/tests/shell_documents/cover.rs
+  bash "$S/run" outCount "$S/chargeOnly" stock_and_shell --nocapture || test "$?" == 101
+  ;;
+ esac
+ git apply -R "$S/$trial.patch"
+ test -z "$(git status --short)"
+done
+bash "$S/build" Restored
+bash "$S/run" cOther python3 "$S/compile" other
+bash "$S/run" other "$S/other"

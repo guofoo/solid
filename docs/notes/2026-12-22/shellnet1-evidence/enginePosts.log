@@ -1,0 +1,43 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.68s
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 1 test
+WALL	250000	0	1.9999999999243823	2.0000000000794653	[true, true]
+WALL	0	200000	1.9999999999402274	2.000000000051015	[true, true]
+WALL	0	225000	1.9999999999313829	2.000000000048224	[true, true]
+WALL	130000	130000	1.9999999999479166	2.000000000031237	[true, true]
+WALL	0	262144	1.999999999944972	2.0000000000539444	[true, true]
+TRIWALL	262144	0	18.000000003692982	9.984904495543994
+TRIWALL	262144	262144	18.000000002606875	9.984904505301856
+WALL	0	262160	1.999999999950009	2.0000000000342464	[true, true]
+TRIWALL	262160	0	18.000000003734453	9.984904585448295
+TRIWALL	262160	262160	18.000000002571703	9.98490454181784
+WALL	0	500000	1.9999999998471232	2.0000000000921765	[true, true]
+TRIWALL	500000	0	18.000000002737075	9.984858223174417
+TRIWALL	500000	500000	18.000000003915495	9.984904504754976
+WALL	0	3500000	1.9999999990584314	2.0000000006943837	[true, true]
+TRIWALL	3500000	0	18.00000002212415	9.98490495455892
+TRIWALL	3500000	3500000	18.000000042064247	9.984860150588467
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls has been running for over 60 seconds
+TRIWALL	0	4000000	18.00000001405481	9.984904332417898
+
+thread 'the_stored_bevel_net_keeps_the_far_posts_and_their_walls' (335976243) panicked at crates/engine/tests/shell_far.rs:347:13:
+assertion `left == right` failed: (0,4000000)
+  left: Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))
+ right: Some(("the exact surface failed its triangle check", true))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls ... FAILED
+
+failures:
+
+failures:
+    the_stored_bevel_net_keeps_the_far_posts_and_their_walls
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 60.92s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_far`
+real 65.22
+user 107.81
+sys 1.99
