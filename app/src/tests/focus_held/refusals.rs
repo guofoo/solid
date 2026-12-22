@@ -64,8 +64,10 @@ fn forms() -> Vec<(Form, State, Vec<LiveId>)> {
         // The bars have no text field; the gate's refusal is the table's own row (`refuse_at_gate`).
         if matches!(form, Form::Bars | Form::GateRow) { continue; }
         for &state in form.states() {
-            let fields = form.fields().into_iter().filter(|f| form == Form::Panel || is_param(*f)
+            let mut fields: Vec<LiveId> = form.fields().into_iter().filter(|f| form == Form::Panel || is_param(*f)
                 || !(PANEL.contains(f) || *f == live_id!(density))).collect();
+            // A field the window answers itself, held behind the worker and played after it.
+            if form == Form::AskLarge { fields.push(live_id!(name)); }
             out.push((form, state, fields));
         }
     }
@@ -174,8 +176,8 @@ fn run(row: Refusal) -> Result<Vec<String>, String> {
     give(&mut w, row.exit);
     let changed = before.changed(&w.seen());
     // The held row's first edit (Centre u) is taken when the worker answers: its refusal is told
-    // by the bar.
-    if row.exit == Exit::Held && !w.app.status_text().contains("not a number") {
+    // by the field, which reads again what it read.
+    if row.exit == Exit::Held && w.text(row.field) == row.text {
         return Ok(vec![format!("the held Return was not refused: {}", w.app.status_text())]);
     }
     if row.exit != Exit::Held && changed.iter().any(|c| c == "the document") {
