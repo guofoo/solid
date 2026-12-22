@@ -1,0 +1,35 @@
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+verified 620 paired rows local guard
+guard 620
+stock exact tri refused doc panic clear mixed shut Vout Aout either shutVout shutBothIn clearVout clearAout wouldShut
+post 10 22 45 0 0 32 0 0 0 0 0 0 0 0 0 2
+small 25 23 27 0 0 48 0 0 9 0 9 0 0 9 0 0
+big 49 16 12 0 0 65 0 0 7 0 7 0 0 7 0 0
+L 4 16 63 0 0 20 0 0 0 0 0 0 0 0 0 0
+lip 3 5 63 0 0 8 0 0 1 0 1 0 0 1 0 0
+turn 29 45 3 0 0 74 0 0 0 0 0 0 0 0 0 0
+box 68 15 0 0 0 83 0 0 15 0 15 0 0 15 0 0
+hole 21 53 3 0 0 74 0 0 0 0 0 0 0 0 0 0
+sum 209 195 216 0 0 404 0 0 32 0 32 0 0 32 0 2
+Counter({('exact', 'exact'): 209, ('clear', 'clear'): 195, ('refused', 'refused'): 114, ('shut', 'refused'): 102})
+Counter({('L', 'shut', 'refused'): 50, ('post', 'shut', 'refused'): 26, ('small', 'shut', 'refused'): 12, ('big', 'shut', 'refused'): 12, ('lip', 'shut', 'refused'): 2})
+verified 220 paired rows localbounds guardbounds
+guardbounds 220
+stock exact tri refused doc panic clear mixed shut Vout Aout either shutVout shutBothIn clearVout clearAout wouldShut
+post 0 32 40 0 0 32 0 0 0 0 0 0 0 0 0 0
+small 6 26 43 0 0 32 0 0 0 0 0 0 0 0 0 0
+big 4 32 37 0 0 36 0 0 0 0 0 0 0 0 0 0
+sum 10 90 120 0 0 100 0 0 0 0 0 0 0 0 0 0
+Counter({('shut', 'refused'): 112, ('clear', 'clear'): 90, ('exact', 'exact'): 10, ('refused', 'refused'): 8})
+Counter({('post', 'shut', 'refused'): 40, ('big', 'shut', 'refused'): 37, ('small', 'shut', 'refused'): 35})
+base 620 Counter({'tri': 297, 'exact': 209, 'refused': 114})
+local 620 Counter({'tri': 322, 'exact': 209, 'refused': 89})
+guard 620 Counter({'refused': 216, 'exact': 209, 'tri': 195})
+brackets 220 Counter({'tri': 202, 'exact': 10, 'refused': 8})
+localbounds 220 Counter({'tri': 210, 'exact': 10})
+guardbounds 220 Counter({'refused': 120, 'tri': 90, 'exact': 10})

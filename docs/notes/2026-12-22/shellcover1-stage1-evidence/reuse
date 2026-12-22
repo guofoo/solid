@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+D=$(dirname "$0")
+bash "$D/testtrial" local
+bash "$D/run" localbounds "$D/legacy" < "$D/bracketkeys"

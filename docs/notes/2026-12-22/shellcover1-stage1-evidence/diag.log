@@ -1,0 +1,46 @@
+stock 1052 Vec3d { x: 3582566.5, y: -20.000000000000004, z: -12.0 } Vec3d { x: 3582590.5, y: 0.0, z: 12.0 } v=8955.121833876028
+cavity 49008 Vec3d { x: 3582568.4995509903, y: -18.00000001984412, z: -10.000449198600263 } Vec3d { x: 3582588.500448895, y: -1.999999999667769, z: 10.00044922349689 } v=5012.495440859762
+cut -2.6666666666666665 regions 1 [606]
+prism 2420 Vec3d { x: 3582568.5019053705, y: -3.333333333333333, z: -9.998094629660526 } Vec3d { x: 3582588.4980946295, y: 1.0, z: 9.998094629652577 } v=1359.0527695760102
+classes 0.0035825885004488953 pairs 91408 cp 11119 n 122 [6, 166, 0, 0]
+mode 5 5954.071634831912 BooleanReport { classes: 122, aliases: 11, refused: 172, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4753, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8744, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+union 57492 Vec3d { x: 3582568.4995509903, y: -18.00000001984412, z: -10.000449198600263 } Vec3d { x: 3582588.500448895, y: 1.0, z: 10.00044922349689 } v=5954.071634831912
+diff 61276 Vec3d { x: 3582566.5, y: -20.000000000000004, z: -12.0 } Vec3d { x: 3582590.5, y: 0.0, z: 12.0 } v=3314.685650860522
+actual 3582578.5 false 3314.685652206828 Bounded { value: 3310.754153169526, error: 247.59778201506316 } Bounded { value: 3460.819614827221, error: 486.17126237094413 } Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+stock 1052 Vec3d { x: 3582567.0, y: -20.000000000000004, z: -12.0 } Vec3d { x: 3582591.0, y: 0.0, z: 12.0 } v=8955.12183352492
+cavity 49008 Vec3d { x: 3582568.9995509903, y: -18.00000001984412, z: -10.000449198600263 } Vec3d { x: 3582589.000448895, y: -1.999999999667769, z: 10.00044922349689 } v=5012.495437123337
+cut -2.6666666666666665 regions 1 [606]
+prism 2420 Vec3d { x: 3582569.0019053705, y: -3.333333333333333, z: -9.998094629660526 } Vec3d { x: 3582588.9980946295, y: 1.0, z: 9.998094629652577 } v=1359.0527694662742
+classes 0.0035825890004488954 pairs 91408 cp 11119 n 122 [5, 166, 0, 0]
+mode 0 5117.053838980174 BooleanReport { classes: 122, aliases: 12, refused: 171, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4755, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8743, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+classes 0.00358258850045 pairs 91408 cp 11119 n 122 [6, 166, 0, 0]
+mode 1 5954.071632794511 BooleanReport { classes: 122, aliases: 11, refused: 172, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4753, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8744, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+classes 0.00358258850045 pairs 91408 cp 11119 n 122 [6, 166, 0, 0]
+mode 2 5954.071632794511 BooleanReport { classes: 122, aliases: 11, refused: 172, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4753, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8744, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+classes 0.0035825890004488954 pairs 91408 cp 11119 n 122 [5, 166, 0, 0]
+mode 3 5117.053838980174 BooleanReport { classes: 122, aliases: 12, refused: 171, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4755, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8743, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+classes 0.0035825890004488954 pairs 91408 cp 11119 n 122 [6, 166, 0, 0]
+mode 4 5954.071632794511 BooleanReport { classes: 122, aliases: 11, refused: 172, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4753, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8744, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+classes 0.0035825890004488954 pairs 91408 cp 11119 n 122 [5, 166, 0, 0]
+mode 5 5117.053838980174 BooleanReport { classes: 122, aliases: 12, refused: 171, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 4755, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 8743, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 73 }
+union 65162 Vec3d { x: 3582568.9995509903, y: -18.00000001984412, z: -10.000449198600263 } Vec3d { x: 3582589.000448895, y: 1.0, z: 10.00044922349689 } v=5117.053838980174
+diff 65414 Vec3d { x: 3582567.0, y: -20.000000000000004, z: -12.0 } Vec3d { x: 3582591.0, y: 0.0, z: 12.0 } v=3942.6133042591973
+actual 3582579 false 3942.6132974249194 Bounded { value: 3939.4813603358107, error: 248.96291844939302 } Bounded { value: 3960.6861889546526, error: 486.96208048747764 } Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+stock 1052 Vec3d { x: 9999988.0, y: -20.000000000000004, z: -12.0 } Vec3d { x: 10000012.0, y: 0.0, z: 12.0 } v=8955.121833965803
+cavity 49008 Vec3d { x: 9999989.999551186, y: -18.000000044620585, z: -10.000449273713649 } Vec3d { x: 10000010.000448978, y: -1.9999998965606778, z: 10.000449270526916 } v=5012.495641049793
+cut -2.6666666666666665 regions 1 [610]
+prism 2436 Vec3d { x: 9999990.00190537, y: -3.333333333333333, z: -9.998094629576165 } Vec3d { x: 10000009.998095503, y: 1.0, z: 9.998094629612991 } v=1359.0527841605751
+classes 0.010000010000448978 pairs 216371 cp 11861 n 145 [60, 266, 0, 0]
+mode 5 5117.134940426772 BooleanReport { classes: 145, aliases: 18, refused: 326, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 2858, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 9769, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 26 }
+union 65674 Vec3d { x: 9999989.999551186, y: -18.000000044620585, z: -10.000449273713649 } Vec3d { x: 10000010.000448978, y: 1.0, z: 10.000449270526916 } v=5117.134940426772
+diff 66066 Vec3d { x: 9999988.0, y: -20.000000000000004, z: -12.0 } Vec3d { x: 10000012.0, y: 0.0, z: 12.0 } v=3942.542665646101
+actual 10000000 false 3942.5426446114593 Bounded { value: 3939.523007595875, error: 249.06952914807255 } Bounded { value: 3960.7790587907807, error: 665.0378613128286 } Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+stock 1052 Vec3d { x: 19999988.0, y: -20.000000000000004, z: -12.0 } Vec3d { x: 20000012.0, y: 0.0, z: 12.0 } v=8955.121832454577
+cavity 49008 Vec3d { x: 19999989.999552503, y: -18.000000155326035, z: -10.000449217946327 } Vec3d { x: 20000010.000448875, y: -1.9999999333190244, z: 10.000449204605523 } v=5012.494624952417
+cut -2.6666666666666665 regions 1 [610]
+prism 2436 Vec3d { x: 19999990.00190537, y: -3.333333333333333, z: -9.998094629662413 } Vec3d { x: 20000009.99809463, y: 1.0, z: 9.998094629667136 } v=1359.052735350405
+classes 0.020000010000448876 pairs 495152 cp 12693 n 81 [0, 354, 0, 0]
+mode 5 5954.179661747533 BooleanReport { classes: 81, aliases: 0, refused: 354, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 3424, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 11859, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+union 58986 Vec3d { x: 19999989.999552503, y: -18.000000155326035, z: -10.000449217946327 } Vec3d { x: 20000010.000448875, y: 1.0, z: 10.000449204605523 } v=5954.179661747533
+diff 63140 Vec3d { x: 19999988.0, y: -20.000000000000004, z: -12.0 } Vec3d { x: 20000012.0, y: 0.0, z: 12.0 } v=3314.5738378409296
+actual 20000000 false 3314.5738311945406 Bounded { value: 3310.612282968175, error: 248.3968273933074 } Bounded { value: 3460.9686778353735, error: 786.1325370738232 } Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")

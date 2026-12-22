@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+D=$(dirname "$0")
+bash "$D/run" cpins2 python3 "$D/compile" pins
+bash "$D/run" pins "$D/pins"
+bash "$D/run" cproof python3 "$D/compile" proof
+bash "$D/run" proof "$D/proof"
+bash "$D/run" bounds "$D/brackets" < "$D/limits"

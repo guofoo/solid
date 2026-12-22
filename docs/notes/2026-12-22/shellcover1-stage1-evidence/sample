@@ -1,0 +1,8 @@
+L	side	2	0	0
+lip	lo	1	0	0
+turn	hi	2	10000000	0
+box	side	8	100000000	0
+hole	hi	2	10000000	0
+small	hi	1	10000000	0
+big	hi	8	0	-50000000
+post	lo	2	10000000	0

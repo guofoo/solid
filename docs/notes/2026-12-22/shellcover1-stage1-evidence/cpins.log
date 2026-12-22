@@ -1,0 +1,30 @@
+error[E0425]: cannot find type `Profile` in this scope
+ --> /Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine/tests/shell_flat/stocks.rs:2:44
+  |
+2 | pub(super) fn profile(v: Vec<[f64; 2]>) -> Profile {
+  |                                            ^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `Profile` in this scope
+ --> /Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine/tests/shell_flat/stocks.rs:3:5
+  |
+3 |     Profile {
+  |     ^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `Profile` in this scope
+  --> /Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine/tests/shell_flat/stocks.rs:97:30
+   |
+97 |                     profile: Profile {
+   |                              ^^^^^^^ not found in this scope
+
+warning: unused import: `Plane3`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/pins.rs:2:76
+  |
+2 | use solid_engine::{BoolMode, FacePick, Engine, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
+  |                                                                            ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error: aborting due to 3 previous errors; 1 warning emitted
+
+Some errors have detailed explanations: E0422, E0425.
+For more information about an error, try `rustc --explain E0422`.

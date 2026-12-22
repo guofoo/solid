@@ -1,0 +1,8 @@
+## 4. Document table
+
+The full tables are beside this report. `base.tsv`, `local.tsv` and `guard.tsv` give the stock, pick, t, X, Y, hand figures, summed opening area, route, raw figures, corrected figures and doubts, readable numbers, blocked rays by face, one ray’s depths, words and both strict inclusion tests. Refusals have no measured figures. Units are mm, mm² and mm³. Where a mouth vanishes the hand columns describe the limiting erosion, not a successful opening.
+
+`jobs.py` crosses each main recipe with zero and ten distances (10⁵, 10⁶, 3.5 million, 3.5825785 million, 3.582579 million, 10 million, 17 million, 20 million, 50 million and 100 million), along X, Y and XY in both signs. It varies picks and walls (0.5, 2 and 8 where feasible, plus the 1 mm examples) at zero and +10 million X. That is 488 placement rows plus 132 additional controls. These are round-tripped, tagged model documents. At 10⁸ six L and five Revolve sketches hit the creation limit. I reopened those coordinates through serialized documents using the precedent in `crates/model/tests/shell_documents/main.rs:42–83`. All builds use `build_within` with 120 CPU seconds.
+
+`lo` and `hi` are the negative and positive ends of the axis below, `both` selects both, `side` is +X. Nine normal rays per pick test for material from the face to 1.1 walls back, with 10⁻⁵ mm surface slack. They use evaluation coordinates. In each face’s cyclic coordinates the offsets are (−0.18, 0.137, 0.29) × (−0.133, 0.091, 0.227) mm. The first wide grid hit the rim of a valid 0.186 mm lip slot. I reduced its offsets by ten and repeated the thin controls. This is a diagnostic for these known mouth centres. A pick near the rim need not be in the aperture.
+
