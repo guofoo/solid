@@ -148,6 +148,128 @@ impl Exact {
         self.meshes.retain(|_, (_, batch)| *batch >= oldest);
     }
 
+    /// The kernel's own triangles of `solid`'s exact body, at the display chord, for a
+    /// Chamfer the kernel refused to be built on in triangles (decision N-630): its edges
+    /// are then the exact body's edges, so a pick on a curved edge resolves and a run of
+    /// tangent edges is one chain, as the kernel would have run it. None when the kernel
+    /// does not build this body, notes a fault in it, or its triangles do not close.
+    pub(crate) fn triangles(
+        &mut self,
+        solid: &Solid,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<Arc<makepad_csg_graph::TriMesh>>, BuildError> {
+        // A primitive the display draws from its own surfaces (`round`) is not asked for.
+        if round::Round::identify(solid).is_some() || round::RoundShell::identify(solid).is_some() {
+            return Ok(None);
+        }
+        let worker = &self.worker;
+        let mut graph = graph::Graph::new();
+        let mut origins = names::Origins::default();
+        let Ok(root) = recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins) else { return Ok(None) };
+        let steps = graph::eval::brep_steps(&graph, root);
+        let mesh = match worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop)) {
+            Ok(mesh) => mesh,
+            Err(e) if matches!(e.kind, makepad_csg_brep_model::guard::DiagnosticKind::Cancelled) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        check_cancelled(stop)?;
+        if steps.iter().any(|s| worker.note(s.key).is_some()) {
+            return Ok(None);
+        }
+        // Every triangle an ordinary surface: the triangle route reads tags as its own marks
+        // (a Fillet's round faces, a Shell's cavity), never as the kernel's face numbers.
+        let mut mesh = mesh.as_ref().clone();
+        mesh.tags = vec![0; mesh.triangles.len()];
+        if !crate::shell::closed(&mesh) {
+            return Ok(None);
+        }
+        Ok(Some(Arc::new(mesh)))
+    }
+
+    /// What a Chamfer of `size` picked at `edges` on `stock` finishes on the exact stock, for
+    /// a Chamfer the kernel refused at Size (decision N-640): each picked edge's whole tangent
+    /// run, as the exact build chains it. None when the kernel does not build the stock or a
+    /// pick lies on no run of it.
+    pub(crate) fn chamfer_run(
+        &mut self,
+        stock: &Solid,
+        edges: &[crate::P3],
+        size: f64,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<ChamferRun>, BuildError> {
+        if edges.is_empty() || round::Round::identify(stock).is_some() || round::RoundShell::identify(stock).is_some() {
+            return Ok(None);
+        }
+        let worker = &self.worker;
+        let mut graph = graph::Graph::new();
+        let mut origins = names::Origins::default();
+        let source = match recipe::lower(&mut graph, worker, stock, stop, 0, &mut origins) {
+            Ok(source) => source,
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+            Err(_) => return Ok(None),
+        };
+        match recipe::finish_plan(&graph, worker, stock, source, edges, size, stop) {
+            Ok(plan) => Ok(Some(ChamferRun { plan, picked: edges.len() })),
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+            Err(_) => Ok(None),
+        }
+    }
+
+    /// The Chamfer of `run` built by the kernel as `main` builds it, by the rolling-ball law
+    /// (`makepad_csg_brep_model::ops::chamfer_as_before`), and held to the checks `main`'s
+    /// exact build holds it to (the cut inside its bounds; on a composite stock, a removal
+    /// its size and length allow). None where that build fails: `main` then builds the
+    /// Chamfer in triangles alone, and so does the caller (decision N-640, link 4).
+    pub(crate) fn chamfer_as_before(
+        &mut self,
+        run: &ChamferRun,
+        size: f64,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<ChamferAsBefore>, BuildError> {
+        let worker = &self.worker;
+        let plan = &run.plan;
+        let cancelled = |e: &makepad_csg_brep_model::engine::Diagnostic| matches!(e.kind, makepad_csg_brep_model::guard::DiagnosticKind::Cancelled);
+        let built = match worker.chamfer_as_before(plan.input_steps.clone(), plan.sel.clone(), size, recipe::CHORD, Some(stop)) {
+            Ok(built) => built,
+            Err(e) if cancelled(&e) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        let stock_volume = match worker.volume_cancellable(plan.input_steps.clone(), stop) {
+            Ok(v) => v,
+            Err(e) if cancelled(&e) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        check_cancelled(stop)?;
+        if crate::finish::check_blend_bounds(&plan.input, &built.mesh, size, false).is_err() {
+            return Ok(None);
+        }
+        if plan.composite && acceptance::finish_volume(stock_volume, built.volume, size, plan.length).is_err() {
+            return Ok(None);
+        }
+        let mut mesh = built.mesh.as_ref().clone();
+        mesh.tags = vec![0; mesh.triangles.len()];
+        if !crate::shell::closed(&mesh) {
+            return Ok(None);
+        }
+        // `main`'s body is taken only where it passes what `main` held it to as an exact body
+        // (`build_once`, decision N-663): the triangles the window is given, in single
+        // precision, close and agree with its volume, and none of its faces is lost. Where they
+        // do not, `main` did not build it exact either, and neither is it built here.
+        let area: f64 = mesh.triangles.iter().map(|t| {
+            let [a, b, c] = t.map(|i| mesh.vertices[i as usize]);
+            0.5 * (b - a).cross(c - a).length()
+        }).sum();
+        match crate::display::exact_vertices(&mesh) {
+            Ok(shown) if !shown.lost_display_facets && acceptance::surface(&shown, built.volume, area, recipe::CHORD).is_ok() => {}
+            _ => return Ok(None),
+        }
+        Ok(Some(ChamferAsBefore {
+            mesh: Arc::new(mesh),
+            removed: stock_volume - built.volume,
+            angles: (built.angles.least, built.angles.most),
+        }))
+    }
+
     pub(crate) fn build(
         &mut self,
         solid: &Solid,
@@ -375,6 +497,7 @@ impl Exact {
         if !named_faces.is_empty() {
             mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
         }
+        mesh.chamfer_unmeasured = properties.chamfer_unmeasured;
         mesh.fitted = crate::digits::fitted_trims(
             &properties.edges,
             &properties.faces,
@@ -616,6 +739,101 @@ impl Exact {
         PhaseTrace::mark(&mut trace, "names");
         Ok(mesh)
     }
+}
+
+/// What a Chamfer the exact kernel refused at Size finishes on the exact stock
+/// ([`Exact::chamfer_run`]).
+pub(crate) struct ChamferRun {
+    plan: recipe::FinishPlan,
+    /// How many points the Chamfer was picked at.
+    pub picked: usize,
+}
+
+impl ChamferRun {
+    /// Each run's points along it, in order, in the stock's frame.
+    pub(crate) fn runs(&self) -> &[Vec<crate::P3>] {
+        &self.plan.runs
+    }
+
+    /// The exact edges the runs hold.
+    pub(crate) fn edges(&self) -> usize {
+        self.plan.selected_edges.len()
+    }
+
+    /// The runs' length in all, mm.
+    pub(crate) fn length(&self) -> f64 {
+        self.plan.length
+    }
+}
+
+/// A Chamfer built by the kernel as `main` builds it ([`Exact::chamfer_as_before`]).
+pub(crate) struct ChamferAsBefore {
+    /// Its triangles, with the kernel's normals; every tag 0.
+    pub mesh: Arc<makepad_csg_graph::TriMesh>,
+    /// The volume it removed from the stock, exact, mm3.
+    pub removed: f64,
+    /// The least and the most angle inside the part along its edges, radians.
+    pub angles: (f64, f64),
+}
+
+/// The kernel's corner normals given back to a body cut from its triangles (decision N-630):
+/// a mesh Boolean drops every corner normal, and the display then works them out round each
+/// point, which on the kernel's long, unevenly fanned facets of a round face makes points
+/// look like tips and facets look as if they stood off by tens of cubic millimetres
+/// (`display::facet_shortfall`: the reviewer's Loft, its Fillet on the bottom edge, read 42
+/// mm3 under; with the Fillet on its side edge, 581). A
+/// triangle of `cut` lying on a triangle of one of `kernel` (meshes that have the kernel's
+/// normals; its corners within a millionth of the body's size of it) takes those normals,
+/// interpolated across that triangle; any other takes, when `smooth`, the display's own
+/// ([`crate::display::smooth_corner_normals`]: a later feature's face, which can be round)
+/// and otherwise its own as flat (a Chamfer tool's face: the display's own, averaged with the
+/// kernel's facets round its corners, read the Loft with its Fillet on the side edge 1.6
+/// mm3 over where flat reads 0.3).
+pub(crate) fn with_kernel_normals(kernel: &[Arc<makepad_csg_graph::TriMesh>], cut: &mut makepad_csg_graph::TriMesh, smooth: bool) {
+    use makepad_csg_math::Vec3d;
+    let kernel: Vec<_> = kernel.iter().filter_map(|m| m.exact_normals().map(|n| (m, n, makepad_csg_mesh::bvh::Bvh::build(m)))).collect();
+    if kernel.is_empty() || cut.triangles.is_empty() { return; }
+    let bounds = cut.bounding_box();
+    let near = 1e-6 * (bounds.max - bounds.min).length().max(1.);
+    let mut out: Vec<Vec3d> = if smooth {
+        crate::display::smooth_corner_normals(cut).into_iter().map(|[x, y, z]| Vec3d { x, y, z }).collect()
+    } else {
+        (0..cut.triangles.len()).flat_map(|t| {
+            let (a, b, c) = cut.triangle_vertices(t);
+            let twice = (b - a).cross(c - a);
+            // A sliver the Boolean left has no direction of its own (the display drops it).
+            [if twice.length() > 0. { twice.normalize() } else { Vec3d { x: 0., y: 0., z: 1. } }; 3]
+        }).collect()
+    };
+    for t in 0..cut.triangles.len() {
+        let (a, b, c) = cut.triangle_vertices(t);
+        let middle = a + ((b - a) + (c - a)) / 3.;
+        let on = kernel.iter().find_map(|(mesh, normals, tree)| {
+            let (d, _, s) = tree.closest(middle)?;
+            let s = s as usize;
+            let (p, q, r) = mesh.triangle_vertices(s);
+            let plane = (q - p).cross(r - p);
+            if d > near || !(plane.length() > 0.) { return None; }
+            let plane = plane.normalize();
+            [a, b, c].iter().all(|v| (*v - p).dot(plane).abs() <= near).then_some((p, q, r, &normals[s * 3..s * 3 + 3]))
+        });
+        let Some((p, q, r, normals)) = on else { continue };
+        let at = |v: Vec3d| -> Option<Vec3d> {
+            let (e0, e1, e2) = (q - p, r - p, v - p);
+            let (d00, d01, d11, d20, d21) = (e0.dot(e0), e0.dot(e1), e1.dot(e1), e2.dot(e0), e2.dot(e1));
+            let det = d00 * d11 - d01 * d01;
+            if !(det.abs() > 0.) { return None; }
+            let (u, w) = ((d11 * d20 - d01 * d21) / det, (d00 * d21 - d01 * d20) / det);
+            let weights = [1. - u - w, u, w].map(|x: f64| x.max(0.));
+            let total: f64 = weights.iter().sum();
+            let n = normals[0] * (weights[0] / total) + normals[1] * (weights[1] / total) + normals[2] * (weights[2] / total);
+            (n.length() > 0.5).then(|| n.normalize())
+        };
+        if let (Some(na), Some(nb), Some(nc)) = (at(a), at(b), at(c)) {
+            out[t * 3..t * 3 + 3].copy_from_slice(&[na, nb, nc]);
+        }
+    }
+    cut.corner_normals = out;
 }
 
 /// What each tool of a feature repeat does on its own, in tool order (see

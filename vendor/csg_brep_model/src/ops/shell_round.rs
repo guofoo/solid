@@ -132,6 +132,7 @@ pub(crate) fn display(
         cylinders: Default::default(),
         non_plane_flat_faces: Default::default(),
         non_plane_flat_trim_gaps: Default::default(),
+        chamfer_unmeasured: 0,
     }))
 }
 

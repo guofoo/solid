@@ -322,11 +322,9 @@ fn hand_class(kind: &str, t: f64, c_in: f64, n: usize) -> (f64, f64) {
         "cone" => PI * 0.5 + (1.0_f64 / 6.0).atan(),
         _ => PI * 0.5,
     };
-    let c = if matches!(kind, "wedge" | "cone") {
-        c_in / (a * 0.5).tan()
-    } else {
-        c_in
-    };
+    // An exact Chamfer of Size `c_in` sets each face back `c_in`, at any angle (`chamfersize1`,
+    // decisions N-412, N-630; `main`'s rolling ball set it back `c_in / tan(a / 2)`).
+    let c = c_in;
     match kind {
         "edge" | "wedge" | "oct" => {
             let sect = |u: f64| -> (f64, f64) {
@@ -459,11 +457,8 @@ fn measure_min_wall(mesh: &Mesh, kind: &str, t: f64, c: f64, n: usize) -> f64 {
         "cone" => PI * 0.5 + (1.0_f64 / 6.0).atan(),
         _ => PI * 0.5,
     };
-    let leg = if matches!(kind, "cone" | "wedge") {
-        c / (a * 0.5).tan()
-    } else {
-        c
-    };
+    // Size along each face (`chamfersize1`): the bevel's leg is the Chamfer's Size at any angle.
+    let leg = c;
     let (cs, sn) = ((a * 0.5).cos(), (a * 0.5).sin());
     let mut low = f64::INFINITY;
     for (_, tri) in mesh.face_triangles() {
@@ -633,11 +628,20 @@ fn thin_kernel_shells_are_refused_and_never_published_as_exact() {
         let mesh = eng
             .build(&solid)
             .unwrap_or_else(|e| panic!("{kind} t={t} r={r} n={n}: {e}"));
-        assert!(
-            !mesh.exact,
-            "{kind} t={t} r={r} n={n}: thin shell must not be published as exact (volume={})",
-            mesh.volume
-        );
+        // At Size along each face (`chamfersize1`) the bevel is not `main`'s, and a row whose
+        // corner wall `main`'s rolling ball left thin can be whole: such a row may be exact,
+        // and then its wall is measured at no thinner than asked. A row that is not exact is
+        // refused with the measured wall's sentence.
+        if mesh.exact {
+            let wall = measure_min_wall(&mesh, kind, t, t * r, n);
+            println!("{kind} t={t} r={r} n={n}: exact at Size, wall {wall:.6}, volume {}", mesh.volume);
+            assert!(
+                wall >= t - 1e-4,
+                "{kind} t={t} r={r} n={n}: thin shell must not be published as exact (wall {wall:.6}, volume={})",
+                mesh.volume
+            );
+            continue;
+        }
         let reason = mesh.approximation_reason().unwrap_or("");
         assert!(
             reason.contains("thinner than"),

@@ -82,6 +82,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     // region is shared.
     let mut mesh = Mesh {
         exact,
+        chamfer_unmeasured: 0,
         projected_miss: 0.,
         item_frames: Default::default(),
         approximation: Default::default(), named_root:None, sketch_frame:None, face_names: vec![], edge_names: vec![], sketch_face_fill: Default::default(), incomplete_reference_faces: Default::default(), sketch_error: None, sketch_edges: Default::default(), sketch_geometry: None, edge_pattern_axes: vec![], referenced_revolves: vec![], measure_trims: Default::default(), part_edges: vec![], makers: None, straight_edges: vec![], straight_segments: vec![], tangent_runs: vec![], round_edges: vec![], surface_axes: Default::default(), round_faces: vec![], quadric: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
@@ -550,6 +551,30 @@ fn exact_normals(source: &TriMesh) -> Option<Vec<V>> {
         // Close to unit length: anything else is not a normal the kernel meant.
         if length > 0.9 && length < 1.1 { unit(n) } else { None }
     }).collect()
+}
+
+/// [`smooth_normals`] for `source` as the display would work them out (its points welded, its
+/// collapsed triangles left out), three per triangle of `source` in its order; a collapsed
+/// triangle takes straight up, which nothing reads (the display drops it).
+pub(crate) fn smooth_corner_normals(source: &TriMesh) -> Vec<V> {
+    let mut ids: HashMap<[u64; 3], u32> = HashMap::new();
+    let mut points: Vec<V> = Vec::new();
+    let welded: Vec<u32> = source.vertices.iter().map(|p| {
+        let p = [p.x + 0.0, p.y + 0.0, p.z + 0.0];
+        *ids.entry(p.map(f64::to_bits)).or_insert_with(|| { points.push(p); points.len() as u32 - 1 })
+    }).collect();
+    let mut kept = Vec::with_capacity(source.triangles.len());
+    let mut origin = Vec::with_capacity(source.triangles.len());
+    for (i, t) in source.triangles.iter().enumerate() {
+        let t = t.map(|v| welded.get(v as usize).copied().unwrap_or(0));
+        if t[0] != t[1] && t[1] != t[2] && t[0] != t[2] { kept.push(t); origin.push(i); }
+    }
+    let normals = smooth_normals(&points, &kept);
+    let mut out = vec![UP; source.triangles.len() * 3];
+    for (k, &i) in origin.iter().enumerate() {
+        out[i * 3..i * 3 + 3].copy_from_slice(&normals[k * 3..k * 3 + 3]);
+    }
+    out
 }
 
 /// Smooth normals with a crease angle, three per triangle: a corner's normal is the average of the

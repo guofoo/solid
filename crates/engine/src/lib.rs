@@ -350,6 +350,8 @@ pub(crate) struct FaceBoundary {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    /// Count of chamfer targets whose rails could not be fully measured on this exact build (N-511).
+    pub chamfer_unmeasured: usize,
     pub(crate) approximation: std::sync::OnceLock<approximation::Approximation>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub(crate) named_root: Option<u64>,
