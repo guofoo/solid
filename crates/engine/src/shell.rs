@@ -324,6 +324,7 @@ pub(super) fn exact_shell(
     source: NodeId,
     solid: &Solid,
     mesh: &TriMesh,
+    origin: crate::P3,
     t: f64,
     open: &[(usize, FacePick)],
     stop: &dyn Fn() -> bool,
@@ -340,6 +341,13 @@ pub(super) fn exact_shell(
             return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
         }
         if stop() { return Err(BuildError::cancelled()); }
+        // A displaced stock may already have lost coplanarity before
+        // translation (e.g. the many facets of one straight bevel). If the
+        // plane and cell builders cannot establish the stock, a local weld
+        // cannot recover digits the fallback needs for its plane tests.
+        if origin.iter().any(|x| x.abs() * f64::EPSILON > direct::PLANE_TOLERANCE) {
+            return Err(verify::failure());
+        }
     }
     let prism_tool = if open.len() <= 1 || planar {
         prism(mesh, open, t, stop)?

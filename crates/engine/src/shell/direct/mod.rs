@@ -7,6 +7,8 @@ use makepad_csg_math::{dvec3, Vec3d};
 mod cells;
 mod convex;
 
+pub(super) const PLANE_TOLERANCE: f64 = 2e-6;
+
 type Pick = (usize, FacePick);
 
 pub(super) fn build(

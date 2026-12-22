@@ -1171,7 +1171,14 @@ fn lower(
             // construction below (including the sampled opening union) needs the same
             // local coordinates. A world-sized weld can leave an entire cap in place.
             crate::shell::check_resolution(solid, &input, *thickness)?;
-            let origin = stock_origin(&input);
+            let bounds = input.bounding_box();
+            // On a displaced axis use the centre the plane solver itself uses.
+            // Taking a different origin there would round those corners twice.
+            let centre = (bounds.min + bounds.max) * 0.5;
+            let nearest = stock_origin(&input);
+            let origin = std::array::from_fn(|k| {
+                if nearest[k] == 0. { 0. } else { [centre.x, centre.y, centre.z][k] }
+            });
             let (source, input) = if origin == [0.; 3] {
                 (source, input)
             } else {
@@ -1199,7 +1206,7 @@ fn lower(
             } else {
                 use crate::shell::Construction;
                 let construction = crate::shell::exact_shell(
-                    graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
+                    graph, &mut engine.evaluator, source, solid, &input, origin, *thickness, &openings, stop,
                 )?;
                 let mesh = match construction {
                     Construction::Direct(node) | Construction::Difference(node) => {
