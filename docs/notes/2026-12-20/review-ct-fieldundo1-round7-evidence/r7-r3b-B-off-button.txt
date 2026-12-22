@@ -1,0 +1,54 @@
+== B r7-r3b-B-off-button mode=off-button pid=73854
+-- editor open
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick: click an outline to edit it
+size=[]
+-- attempt 1: after the exit
+focus=d5 (button Offset body.relation_bar.sketch_offset)
+bar=Checking support edges: the sketch can be changed when they are checked
+size=[9]
+CAUGHT on attempt 1
+-- check over
+focus=d5 (button Offset body.relation_bar.sketch_offset)
+bar=Selected Circle 1. Press Delete to remove it
+size=[9]
+-- refocused Size
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Selected Circle 1. Press Delete to remove it
+size=[9]
+-- after Cmd+Z
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Selected Circle 1. Press Delete to remove it
+size=[7]
+-- circle picked again
+focus=105 (canvas 3D view body.1.viewport)
+bar=Selected Circle 1. Press Delete to remove it
+size=[7]
+-- after retry
+focus=105 (canvas 3D view body.1.viewport)
+bar=Created 1 linked sketch curve
+size=[]
+-- after Escape x2
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick: click an outline to edit it
+size=[]
+-- after Cmd+S
+focus=105 (canvas 3D view body.1.viewport)
+bar=Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-r3b-B-off-button/part.solid
+size=[]
+item Sketch 3 plane xy
+  line 1 [-77.5, -6.000000000000002] [22.5, -6.000000000000002] len=100.0000
+  line 2 [22.5, -6.000000000000002] [22.5, 5.999999999999999] len=12.0000
+  line 3 [22.5, 5.999999999999999] [-77.5, 5.999999999999999] len=100.0000
+  line 4 [-77.5, 5.999999999999999] [-77.5, -6.000000000000002] len=12.0000
+  line 5 [50.0, -20.0] [-50.0, -20.0] len=100.0000
+  line 6 [-50.0, 20.0] [5.0, 20.0] len=55.0000
+  line 7 [-15.0, -28.0] [-15.0, 28.0] len=56.0000
+  circle 8 [40.0, -35.0] r= 4.0
+  circle 10 [40.0, -35.0] r= 11.0
+  constraint {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+  constraint {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+  constraint {'id': 9, 'type': 'offset_radius', 'a': 8, 'b': 10, 'value': 7.0}
+item Extrude 3 {"id": 7, "name": "Extrude 3", "extrude": {"sketch": 6, "height": 3.0, "both": false, "draft": 0.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+{"ok":1}
+gone 73854

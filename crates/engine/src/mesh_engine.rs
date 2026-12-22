@@ -70,7 +70,8 @@ pub struct MeshEngine {
     asked: HashSet<csg::Key>,
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
-    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64)>,
+    /// With what the corners' place can move a directly built body's volume and area.
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, [f64; 2])>,
     /// Set only while the triangles stand in for a Chamfer the exact kernel refused at Size
     /// ([`chamfer_size_refusal`]): each Chamfer is then cut on its stock's exact triangles
     /// where the kernel builds that stock (decision N-630).
@@ -757,7 +758,7 @@ impl Engine for MeshEngine {
         self.batch += 1;
         let oldest = self.batch.saturating_sub(KEEP_BATCHES);
         if let Some(exact) = &mut self.exact { exact.retain(oldest); }
-        self.shells.retain(|_, (_, asked)| *asked >= oldest);
+        self.shells.retain(|_, (_, asked, _)| *asked >= oldest);
         self.meshes.retain(|_, (_, asked)| *asked >= oldest);
         // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
         self.evaluator.keep(std::mem::take(&mut self.asked));
@@ -1096,24 +1097,39 @@ fn lower(
             let pick: Vec<_> = open.iter().map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits))).collect();
             picks.shells.extend_from_slice(&pick);
             let key = (graph.node(shell).key, pick);
-            let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
+            let (mesh, placed) = if let Some((mesh, last, placed)) = engine.shells.get_mut(&key) {
                 *last = engine.batch;
-                mesh.clone()
+                (mesh.clone(), *placed)
             } else {
-                let exact = crate::shell::exact_shell(
+                use crate::shell::Construction;
+                let construction = crate::shell::exact_shell(
                     graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
                 )?;
-                let mesh = if let Some(node) = exact {
-                    engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
-                } else {
-                    if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
-                    let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
-                    Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                let mesh = match construction {
+                    Construction::Direct(node) | Construction::Difference(node) => {
+                        engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
+                    }
+                    Construction::Sampled => {
+                        if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
+                        let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                        Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                    }
                 };
+                if !matches!(construction, Construction::Direct(_)) {
+                    crate::shell::verify::fallback(
+                        solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+                    )?;
+                }
                 crate::shell::check_volume(&input, &mesh)?;
-                engine.shells.insert(key, (mesh.clone(), engine.batch));
-                mesh
+                let placed = match construction {
+                    Construction::Direct(_) => crate::shell::placement_spread(&mesh),
+                    _ => [0.; 2],
+                };
+                engine.shells.insert(key, (mesh.clone(), engine.batch, placed));
+                (mesh, placed)
             };
+            picks.spread.volume += placed[0];
+            picks.spread.area += placed[1];
             // A sampled cavity may have a straight lip through an opening
             // on a taper. Allow a band one wall wide round the opening,
             // in addition to the wall mismatch measured on the final mesh.

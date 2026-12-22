@@ -1,0 +1,88 @@
+== B r7-f9-offset-pointpick-B new pid 77466
+-- ready
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Created 1 linked sketch curve. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Offset 7 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f9-offset-pointpick-B/part.solid. Sketch Offset is still open and is not in the file.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [20.0, 20.0] r= 4.0
+  circle 2 [20.0, 20.0] r= 11.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 8.0}
+  constraint {'id': 2, 'type': 'offset_radius', 'a': 1, 'b': 2, 'value': 7.0}
+
+{"ok":1}
+gone 77466
+== C r7-f9-offset-pointpick-C new pid 77528
+-- ready
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Created 1 linked sketch curve. Enter a signed distance in Size. Click a curve to offset its chain.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Offset 7 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f9-offset-pointpick-C/part.solid. Sketch Offset is still open and is not in the file.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [20.0, 20.0] r= 4.0
+  circle 2 [20.0, 20.0] r= 11.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 8.0}
+  constraint {'id': 2, 'type': 'offset_radius', 'a': 1, 'b': 2, 'value': 7.0}
+
+{"ok":1}
+gone 77528

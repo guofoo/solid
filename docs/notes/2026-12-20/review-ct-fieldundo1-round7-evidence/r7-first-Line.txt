@@ -1,0 +1,64 @@
+== B r7-first-Line-B cd2-AtOnce.solid pid 79293
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 7 mm at 0 degrees, 1 corner
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry1
+   focus: canvas 3D view body.1.viewport
+   bar: 2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- retry2
+   focus: canvas 3D view body.1.viewport
+   bar: 3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [10.0, -20.0] [17.0, -20.0] len=7.0000
+  line 6 [17.0, -20.0] [40.0, -30.0] len=25.0799
+  constraint {'id': 1, 'number': 1, 'type': 'length', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 79293
+== C r7-first-Line-C cd2-AtOnce.solid pid 79354
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 7 mm at 0 degrees, 1 corner
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry1
+   focus: canvas 3D view body.1.viewport
+   bar: 2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- retry2
+   focus: canvas 3D view body.1.viewport
+   bar: 3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [10.0, -20.0] [17.0, -20.0] len=7.0000
+  line 6 [17.0, -20.0] [40.0, -30.0] len=25.0799
+  constraint {'id': 1, 'number': 1, 'type': 'length', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 79354

@@ -208,6 +208,38 @@ impl App {
     /// change a sketch whose support is unchecked. True when refused.
     pub(crate) fn refuse_unchecked_edit(&mut self, cx: &mut Cx, input: Input) -> bool {
         let Some(words) = self.s.edit_refusal(input) else { return false };
+        // The gate refuses the text of the field the input would have taken: a refused draft
+        // keeps its visit (law U (e)).
+        use crate::panel_text::{Answer, COPY_FIELDS, SIZE_FIELD};
+        // Classify the input being stopped, before any tool has had
+        // the chance to read its field. A first Dimension pick (unlike
+        // a drawing click) has no Size. A pattern only applies on Apply.
+        let pattern = self.s.editor.as_ref().is_some_and(|e|
+            matches!(e.pending_copy, Some(sketch_copies::CopyTool::Row | sketch_copies::CopyTool::Ring)));
+        let session = self.s.editor.as_ref().and_then(|e| e.pick_session.as_ref());
+        let fields: &[LiveId] = match input {
+            Input::TypedSize => SIZE_FIELD,
+            Input::Pick => match session {
+                Some(s) if s.command().pattern().is_none() => SIZE_FIELD,
+                _ => &[],
+            },
+            Input::Picks => if pattern { COPY_FIELDS } else { SIZE_FIELD },
+            Input::Click(tool) => match tool {
+                SketchTool::Pick | SketchTool::Dimension => &[],
+                SketchTool::Line | SketchTool::Rectangle | SketchTool::CentreRectangle | SketchTool::Circle
+                | SketchTool::Centreline | SketchTool::Slot | SketchTool::Path | SketchTool::Trim | SketchTool::Point => SIZE_FIELD,
+            },
+            Input::Command(command) => match command {
+                SketchCommand::ApplyPattern(_) => COPY_FIELDS,
+                SketchCommand::Fillet | SketchCommand::Copy(_) => SIZE_FIELD,
+                SketchCommand::New(_) | SketchCommand::Edit | SketchCommand::Finish | SketchCommand::Tool(_)
+                | SketchCommand::Arc | SketchCommand::Constrain(_) | SketchCommand::Part(_)
+                | SketchCommand::Feature(_) | SketchCommand::Sections(_) => &[],
+            },
+            // A Return with typed text was classified above by key_input.
+            Input::Drag | Input::Delete | Input::Key(_) | Input::Field(_) => &[],
+        };
+        self.answer_fields(cx, fields, Answer::Refused);
         self.status(cx, &words);
         true
     }
@@ -350,4 +382,4 @@ pub(crate) fn tests_drawn_label(id: u64) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

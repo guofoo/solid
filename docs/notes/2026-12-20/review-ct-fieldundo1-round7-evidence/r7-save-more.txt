@@ -1,0 +1,168 @@
+== B r7-save-lp-B cd2-box.solid pid 78871
+   wait Box 1 ['-- 1 matches, 25 ms']
+   wait Pick the body ['-- 2 matches, 18 ms']
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-lp-B/part.solid. Linear Pattern is still open and is not in the file. Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+   field feature_pick_value (142) = []
+   field feature_pick_count (146) = [5]
+-- after-undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_count_row.feature_pick_count
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-lp-B/part.solid. Linear Pattern is still open and is not in the file. Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+   field feature_pick_value (142) = []
+   field feature_pick_count (146) = [4]
+   gone Building ['-- 0 matches, 23 ms']
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Linear Pattern 1: 4 of Box 1 along X, 70 mm apart
+   field name (136) = [Linear Pattern 1]
+   field param0 (153) = [X]
+   field param1 (158) = [70]
+   field param2 (15d) = [4]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+   field density (1bd) = [1]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+item Linear Pattern 1 {"id": 2, "name": "Linear Pattern 1", "pattern": {"source": 1, "type": "linear", "axis": "x", "spacing": 70.0, "count": 4}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+{"ok":1}
+gone 78871
+== B r7-save-row-B new pid 78937
+-- form
+   focus: button Sketch Row body.relation_bar.sketch_row
+   bar: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+   field copy_count (11b) = [2]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-row-B/part.solid. Sketch Row is still open and is not in the file.
+   field copy_count (11b) = [5]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- after-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_count
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-row-B/part.solid. Sketch Row is still open and is not in the file.
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created 3 linked sketch curves
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [15.0, 10.0] r= 2.0
+  circle 2 [25.0, 10.0] r= 2.0
+  circle 3 [35.0, 10.0] r= 2.0
+  circle 4 [45.0, 10.0] r= 2.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 4.0}
+  constraint {'id': 2, 'type': 'translation_x', 'a': 1, 'b': 2, 'value': 10.0}
+  constraint {'id': 3, 'type': 'translation_y', 'a': 1, 'b': 2, 'value': 0.0}
+  constraint {'id': 5, 'type': 'translation_x', 'a': 1, 'b': 3, 'value': 20.0}
+  constraint {'id': 6, 'type': 'translation_y', 'a': 1, 'b': 3, 'value': 0.0}
+  constraint {'id': 8, 'type': 'translation_x', 'a': 1, 'b': 4, 'value': 30.0}
+  constraint {'id': 9, 'type': 'translation_y', 'a': 1, 'b': 4, 'value': 0.0}
+
+{"ok":1}
+gone 78937
+== C r7-save-lp-C cd2-box.solid pid 79009
+   wait Box 1 ['-- 1 matches, 20 ms']
+   wait Pick the body ['-- 2 matches, 17 ms']
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-lp-C/part.solid. Linear Pattern is still open and is not in the file. Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+   field feature_pick_value (142) = []
+   field feature_pick_count (146) = [5]
+-- after-undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_count_row.feature_pick_count
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-lp-C/part.solid. Linear Pattern is still open and is not in the file. Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+   field feature_pick_value (142) = []
+   field feature_pick_count (146) = [4]
+   gone Building ['-- 0 matches, 18 ms']
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Linear Pattern 1: 4 of Box 1 along X, 70 mm apart
+   field name (136) = [Linear Pattern 1]
+   field param0 (153) = [X]
+   field param1 (158) = [70]
+   field param2 (15d) = [4]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+   field density (1bd) = [1]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+item Linear Pattern 1 {"id": 2, "name": "Linear Pattern 1", "pattern": {"source": 1, "type": "linear", "axis": "x", "spacing": 70.0, "count": 4}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+{"ok":1}
+gone 79009
+== C r7-save-row-C new pid 79066
+-- form
+   focus: button Sketch Row body.relation_bar.sketch_row
+   bar: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+   field copy_count (11b) = [2]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-row-C/part.solid. Sketch Row is still open and is not in the file.
+   field copy_count (11b) = [5]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- after-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_count
+   bar: Count 5. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-row-C/part.solid. Sketch Row is still open and is not in the file.
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created 3 linked sketch curves
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [15.0, 10.0] r= 2.0
+  circle 2 [25.0, 10.0] r= 2.0
+  circle 3 [35.0, 10.0] r= 2.0
+  circle 4 [45.0, 10.0] r= 2.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 4.0}
+  constraint {'id': 2, 'type': 'translation_x', 'a': 1, 'b': 2, 'value': 10.0}
+  constraint {'id': 3, 'type': 'translation_y', 'a': 1, 'b': 2, 'value': 0.0}
+  constraint {'id': 5, 'type': 'translation_x', 'a': 1, 'b': 3, 'value': 20.0}
+  constraint {'id': 6, 'type': 'translation_y', 'a': 1, 'b': 3, 'value': 0.0}
+  constraint {'id': 8, 'type': 'translation_x', 'a': 1, 'b': 4, 'value': 30.0}
+  constraint {'id': 9, 'type': 'translation_y', 'a': 1, 'b': 4, 'value': 0.0}
+
+{"ok":1}
+gone 79066

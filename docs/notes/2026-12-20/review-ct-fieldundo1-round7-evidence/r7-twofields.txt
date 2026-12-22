@@ -1,0 +1,122 @@
+== B r7-twofields-B new pid 81771
+-- form
+   focus: button Sketch Row body.relation_bar.sketch_row
+   bar: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+   field copy_count (11b) = [2]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- refused
+   focus: button Apply Row body.1.property_scroll.sketch_pattern_fields.1.copy_apply
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [1]
+   field copy_spacing (120) = [14]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- count-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_count
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [14]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- spacing-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_row_fields.copy_spacing
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created 3 linked sketch curves
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [15.0, 10.0] r= 2.0
+  circle 2 [25.0, 10.0] r= 2.0
+  circle 3 [35.0, 10.0] r= 2.0
+  circle 4 [45.0, 10.0] r= 2.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 4.0}
+  constraint {'id': 2, 'type': 'translation_x', 'a': 1, 'b': 2, 'value': 10.0}
+  constraint {'id': 3, 'type': 'translation_y', 'a': 1, 'b': 2, 'value': 0.0}
+  constraint {'id': 5, 'type': 'translation_x', 'a': 1, 'b': 3, 'value': 20.0}
+  constraint {'id': 6, 'type': 'translation_y', 'a': 1, 'b': 3, 'value': 0.0}
+  constraint {'id': 8, 'type': 'translation_x', 'a': 1, 'b': 4, 'value': 30.0}
+  constraint {'id': 9, 'type': 'translation_y', 'a': 1, 'b': 4, 'value': 0.0}
+
+{"ok":1}
+gone 81771
+== C r7-twofields-C new pid 81856
+-- form
+   focus: button Sketch Row body.relation_bar.sketch_row
+   bar: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+   field copy_count (11b) = [2]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- refused
+   focus: button Apply Row body.1.property_scroll.sketch_pattern_fields.1.copy_apply
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [1]
+   field copy_spacing (120) = [14]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- count-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_count
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [1]
+   field copy_spacing (120) = [14]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- spacing-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_row_fields.copy_spacing
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [1]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created 3 linked sketch curves
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [15.0, 10.0] r= 2.0
+  circle 2 [25.0, 10.0] r= 2.0
+  circle 3 [35.0, 10.0] r= 2.0
+  circle 4 [45.0, 10.0] r= 2.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 4.0}
+  constraint {'id': 2, 'type': 'translation_x', 'a': 1, 'b': 2, 'value': 10.0}
+  constraint {'id': 3, 'type': 'translation_y', 'a': 1, 'b': 2, 'value': 0.0}
+  constraint {'id': 5, 'type': 'translation_x', 'a': 1, 'b': 3, 'value': 20.0}
+  constraint {'id': 6, 'type': 'translation_y', 'a': 1, 'b': 3, 'value': 0.0}
+  constraint {'id': 8, 'type': 'translation_x', 'a': 1, 'b': 4, 'value': 30.0}
+  constraint {'id': 9, 'type': 'translation_y', 'a': 1, 'b': 4, 'value': 0.0}
+
+{"ok":1}
+gone 81856

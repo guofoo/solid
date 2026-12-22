@@ -3,6 +3,7 @@
 use super::*;
 
 mod handover;
+mod visits;
 use crate::refresh::tests::bar_answers::click;
 use makepad_widgets::makepad_platform::event::keyboard::{CharOffset, FullTextState};
 use solid_engine::{Engine, MeshEngine};

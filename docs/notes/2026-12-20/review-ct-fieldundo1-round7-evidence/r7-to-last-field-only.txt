@@ -1,0 +1,96 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.21s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 15 tests
+test dimensions::ask_ends::undo::law_u_h_line_ends_the_refused_size ... ok
+test dimensions::ask_ends::undo::law_u_h_first_projected_pick_leaves_size ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_departures ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_open_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_row ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_input_kinds ... ok
+
+failures:
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure stdout ----
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 499 chars, 4 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure' (324955441) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:647:5:
+assertion `left == right` failed: a second press resurrected the departed field
+  left: "7"
+ right: "9"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support stdout ----
+LAW-U-H	F3 Line Return toolbar Undo=false	Checking support edges: the sketch can be changed when they are checked	"7"	"7"	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)
+LAW-U-H	F3 Line Return toolbar Undo=true	Checking support edges: the sketch can be changed when they are checked	"7"	"9"	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)	new points (-50.000, -20.000) (-52.512, -55.008) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)
+LAW-U-H	F3 Line click toolbar Undo=false	Checking support edges: the sketch can be changed when they are checked	"7"	"7"	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)
+LAW-U-H	F3 Line click toolbar Undo=true	Checking support edges: the sketch can be changed when they are checked	"7"	"9"	new points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)	new points (-50.000, -20.000) (-52.512, -55.008) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)
+LAW-U-H	F3 Offset button toolbar Undo=false	Checking support edges: the sketch can be changed when they are checked	"7"	"7"	[4.0, 11.0]	[4.0, 11.0]
+LAW-U-H	F3 Offset button toolbar Undo=true	Checking support edges: the sketch can be changed when they are checked	"7"	"9"	[4.0, 11.0]	[4.0, 13.0]
+LAW-U-H	F3 Offset pick toolbar Undo=false	Checking support edges: the sketch can be changed when they are checked	"7"	"7"	[4.0, 11.0]	[4.0, 11.0]
+LAW-U-H	F3 Offset pick toolbar Undo=true	Checking support edges: the sketch can be changed when they are checked	"7"	"9"	[4.0, 11.0]	[4.0, 13.0]
+LAW-U-H	F3 Offset Return toolbar Undo=false	Checking support edges: the sketch can be changed when they are checked	"7"	"7"	[4.0, 11.0]	[4.0, 11.0]
+LAW-U-H 9 cells, 4 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support' (324957142) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:52:9:
+[
+    "F3 Line Return toolbar Undo=true\tChecking support edges: the sketch can be changed when they are checked\t\"7\"\t\"9\"\tnew points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)\tnew points (-50.000, -20.000) (-52.512, -55.008) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)",
+    "F3 Line click toolbar Undo=true\tChecking support edges: the sketch can be changed when they are checked\t\"7\"\t\"9\"\tnew points (-50.000, -20.000) (-54.176, -56.117) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)\tnew points (-50.000, -20.000) (-52.512, -55.008) (-60.000, -60.000) (-77.500, -6.000) (-77.500, 6.000) (22.500, -6.000) (22.500, 6.000) (5.000, 20.000)",
+    "F3 Offset button toolbar Undo=true\tChecking support edges: the sketch can be changed when they are checked\t\"7\"\t\"9\"\t[4.0, 11.0]\t[4.0, 13.0]",
+    "F3 Offset pick toolbar Undo=true\tChecking support edges: the sketch can be changed when they are checked\t\"7\"\t\"9\"\t[4.0, 11.0]\t[4.0, 13.0]",
+]
+
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support
+
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 1668 filtered out; finished in 20.90s
+
+error: test failed, to rerun pass `-p solid --bin solid`

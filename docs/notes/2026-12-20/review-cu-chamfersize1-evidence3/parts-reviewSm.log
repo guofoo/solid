@@ -1,0 +1,55 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.63s
+     Running tests/review_cu_parts.rs (target/release/build/solid-model/3ae11a7911482b56/out/review_cu_parts-3ae11a7911482b56)
+
+running 1 test
+BEGIN docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-chamfer-large.solid.unchecked #5
+CH docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-chamfer-large.solid.unchecked #5 exact=true V=10888.945190 A=3336.491809 reason=None
+BEGIN docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-chamfer-side.solid.unchecked #5
+CH docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-chamfer-side.solid.unchecked #5 exact=true V=10886.893047 A=3334.928266 reason=None
+BEGIN docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked #6
+CH docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked #6 exact=true V=10873.374203 A=3319.545792 reason=None
+BEGIN crates/model/tests/copykept/returned-entire.solid.unchecked #5
+CH crates/model/tests/copykept/returned-entire.solid.unchecked #5 ERR Edge break: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/ML-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/ML-m1sup.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN docs/notes/2026-12-03/by-hand-6/clevis-v1.solid #14
+CH docs/notes/2026-12-03/by-hand-6/clevis-v1.solid #14 exact=true V=26185.356792 A=9221.563392 reason=None
+BEGIN docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid #14
+CH docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid #14 ERR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+BEGIN docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid #15
+CH docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid #15 ERR Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+BEGIN docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid #17
+CH docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+BEGIN docs/notes/2026-12-11/review-al-evidence/chamfer-mirror-failed.solid.unchecked #7
+CH docs/notes/2026-12-11/review-al-evidence/chamfer-mirror-failed.solid.unchecked #7 ERR The face of Extrude 1 is 20 mm wide beside this edge. A 30 mm chamfer needs 30 mm.
+BEGIN docs/notes/2026-12-12/review-al-4-evidence/parts/outer-c.solid.unchecked #7
+CH docs/notes/2026-12-12/review-al-4-evidence/parts/outer-c.solid.unchecked #7 exact=true V=79169.585102 A=13580.923078 reason=None
+BEGIN docs/notes/2026-12-14/by-hand-16-parts/b-done.solid.unchecked #5
+CH docs/notes/2026-12-14/by-hand-16-parts/b-done.solid.unchecked #5 exact=true V=70380.053021 A=15182.115057 reason=None
+BEGIN docs/notes/2026-12-15/review-bp-evidence/rename/middle.solid.unchecked #5
+CH docs/notes/2026-12-15/review-bp-evidence/rename/middle.solid.unchecked #5 exact=true V=47540.280275 A=9246.329423 reason=None
+BEGIN docs/notes/2026-12-16/review-bp-evidence-fourth/head-rec-floatid-input.solid.unchecked #4
+CH docs/notes/2026-12-16/review-bp-evidence-fourth/head-rec-floatid-input.solid.unchecked #4 ERR Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+BEGIN docs/notes/2026-12-16/review-bp-evidence-fourth/kind-head-linear_row-input.solid.unchecked #4
+CH docs/notes/2026-12-16/review-bp-evidence-fourth/kind-head-linear_row-input.solid.unchecked #4 ERR Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+BEGIN docs/notes/2026-12-16/review-bp-evidence-fourth/prior-main-edge-backmain/resave.solid.unchecked #5
+CH docs/notes/2026-12-16/review-bp-evidence-fourth/prior-main-edge-backmain/resave.solid.unchecked #5 ERR Bevel: edge at Base plate top / Ports at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN docs/notes/2026-12-16/review-bp-evidence-third/head-movedplain-in.solid.unchecked #5
+CH docs/notes/2026-12-16/review-bp-evidence-third/head-movedplain-in.solid.unchecked #5 ERR Chamfer 1: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN docs/notes/2026-12-16/review-bp-evidence-third/main-bad-in.solid.unchecked #5
+CH docs/notes/2026-12-16/review-bp-evidence-third/main-bad-in.solid.unchecked #5 ERR Chamfer 1: Extrude 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+BEGIN docs/notes/2026-12-16/review-bu-evidence/parts/Reopen.solid.unchecked #5
+CH docs/notes/2026-12-16/review-bu-evidence/parts/Reopen.solid.unchecked #5 exact=false V=5750.000000 A=2003.284271 reason=Some("an exact loft needs two sections")
+BEGIN docs/notes/2026-12-16/review-bu-evidence/parts/sweepR-2-ch.solid.unchecked #4
+CH docs/notes/2026-12-16/review-bu-evidence/parts/sweepR-2-ch.solid.unchecked #4 exact=true V=38411.206178 A=6310.997242 reason=None
+BEGIN docs/notes/2026-12-18/review-bu-aboutdigits1-third-read-evidence/parts/TwoBetween.solid.unchecked #5
+CH docs/notes/2026-12-18/review-bu-aboutdigits1-third-read-evidence/parts/TwoBetween.solid.unchecked #5 ERR The triangle model could not verify the 100 mm chamfer.
+BEGIN docs/notes/2026-12-19/review-bp-evidence-seventh/edge-head/part.solid.unchecked #5
+CH docs/notes/2026-12-19/review-bp-evidence-seventh/edge-head/part.solid.unchecked #5 ERR Chamfer 1: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN docs/notes/2026-12-19/review-cg-repeatin1-read2-evidence/results-8ad485e5-pause-pre-line23.solid.unchecked #7
+CH docs/notes/2026-12-19/review-cg-repeatin1-read2-evidence/results-8ad485e5-pause-pre-line23.solid.unchecked #7 exact=true V=102303.000000 A=24957.406854 reason=None
+test review_cu_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.14s
+

@@ -1,0 +1,28 @@
+tag	key	exact	V	A	faces	floors	hollow	reason
+noK	app	false	4298.441709103437	4630.037218052445	384	[163, 270]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	plain12	false	4104.000000000005	4424.000000000000	24	[7, 12]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	plain5	false	4104.000000000005	4424.000000000000	24	[7, 12]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	direct5	false	4104.000000000005	4424.000000000000	24	[7, 12]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	one	false	4298.441709103437	4630.037218052445	384	[163, 270]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	right	false	4298.441047280013	4629.494147025727	380	[159, 266]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	both	false	4493.156243529190	4837.989553068141	464	[243, 350]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	pair	false	4493.156905352771	4838.532624095926	468	[247, 354]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+noK	otherMirror	false	4298.441047280013	4629.494147025727	380	[159, 266]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+trace	app	true	4296.001879089046	4632.855436775412	33	[23, 32]	2	None
+trace	plain12	false	4104.000000000005	4424.000000000000	24	[7, 12]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+trace	plain5	false	4104.000000000005	4424.000000000000	24	[7, 12]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+trace	direct5	false	4104.000000000005	4424.000000000000	24	[7, 12]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+trace	one	true	4296.001879089046	4632.855436775412	33	[23, 32]	2	None
+trace	right	true	4296.001879088997	4632.855436775233	33	[23, 31]	2	None
+trace	both	true	4490.780623617571	4840.200551912281	36	[25, 34]	2	None
+trace	pair	true	4490.780623617560	4840.200551912254	36	[25, 34]	2	None
+trace	otherMirror	true	4296.001879088997	4632.855436775233	33	[23, 31]	2	None
+swap	app	false	4298.441709103437	4630.037218052445	384	[163, 270]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+swap	plain12	true	4101.223134560471	4425.510321638363	30	[21, 29]	2	None
+swap	plain5	true	4101.223134560471	4425.510321638363	30	[21, 29]	2	None
+swap	direct5	true	4101.223134560471	4425.510321638363	30	[21, 29]	2	None
+swap	one	false	4298.441709103437	4630.037218052445	384	[163, 270]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+swap	right	false	4298.441047280013	4629.494147025727	380	[159, 266]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+swap	both	false	4493.156243529190	4837.989553068141	464	[243, 350]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+swap	pair	false	4493.156905352771	4838.532624095926	468	[247, 354]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"
+swap	otherMirror	false	4298.441047280013	4629.494147025727	380	[159, 266]	2	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"

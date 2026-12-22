@@ -1,0 +1,149 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+warning: unused import: `P3`
+ --> crates/model/tests/review_cu_r3.rs:2:91
+  |
+2 | use solid_engine::{rotation, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, P3};
+  |                                                                                           ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `v` is never used
+  --> crates/model/tests/review_cu_r3.rs:26:8
+   |
+24 | impl Place {
+   | ---------- method in this implementation
+25 |     fn p(&self, q: V) -> V { add(rotation::apply(&rotation::matrix_of(self.turn), mul(q, self.k)), self.at) }
+26 |     fn v(&self, q: V) -> V { rotation::apply(&rotation::matrix_of(self.turn), q) }
+   |        ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_cu_r3") generated 2 warnings (run `cargo fix --test "review_cu_r3" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.06s
+     Running tests/review_cu_r3.rs (target/release/build/solid-model/b46c9d70800db24c/out/review_cu_r3-b46c9d70800db24c)
+
+running 2 tests
+STOCK origin exact=true V=10895.396303 Vn=10895.396303327
+STOCK side V=10895.396303327 mirrored edges [1, 11, 10] [[-11.65974578370084, 20.912833049719087, 5.82987289185042], [-8.091951602010969, 0.5254377257769591, 3.518530469290689], [-8.0, 0.0, -0.9163208256456938]]
+EDGES origin [3, 12, 4] mids [[11.659745783700838, 20.912833049719087, 5.829872891850419], [8.091951602010967, 0.5254377257769528, 3.5185304692907446], [8.0, 0.0, -0.9163208256456947]]
+BEGIN side two-runs side+side S=1
+BEGIN replay origin arc-middle S=1
+ROW replay origin arc-middle S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin all-three-middles S=1
+ROW side two-runs side+side S=1 | exact=false V=10847.068175 Vn=10847.068175 shown=10847.878976+-48.259350 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7), (0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] mirror_uncut=[0, 0, 0] removed=47.517328
+BEGIN side two-runs arc+arc S=1
+ROW replay origin all-three-middles S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin bottom-middle S=1
+ROW side two-runs arc+arc S=1 | exact=false V=10847.068175 Vn=10847.068175 shown=10847.878976+-48.259350 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7), (0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] mirror_uncut=[0, 0, 0] removed=47.517328
+BEGIN side two-runs all six S=1
+ROW replay origin bottom-middle S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin side-middle S=1
+ROW replay origin side-middle S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin corner-point S=1
+ROW side two-runs all six S=1 | exact=false V=10847.068175 Vn=10847.068175 shown=10847.878976+-48.259350 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7), (0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] mirror_uncut=[0, 0, 0] removed=47.517328
+BEGIN side two-runs arc+mirrored-bottom S=1.8
+ROW replay origin corner-point S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin arc-point S=1
+ROW side two-runs arc+mirrored-bottom S=1.8 | exact=false V=10742.100551 Vn=10742.100551 shown=10742.871330+-153.194411 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 534), (0, 7), (0, 7), (0, 534), (0, 7)] mine_uncut=[0, 0, 0] mirror_uncut=[0, 0, 0] removed=152.524974
+BEGIN side fit all-three S=2
+ROW replay origin arc-point S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin bottom-point S=1
+ROW side fit all-three S=2 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit arc S=2
+ROW side fit arc S=2 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW replay origin bottom-point S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN side fit all-three S=2.5
+BEGIN replay origin three-points S=1
+ROW side fit all-three S=2.5 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit arc S=2.5
+ROW replay origin three-points S=1 | exact=false V=10870.789906 Vn=10870.789906 shown=10871.666050+-24.600954 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.730253
+BEGIN replay origin arc-middle S=1.8
+ROW side fit arc S=2.5 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit all-three S=2.9
+ROW replay origin arc-middle S=1.8 | exact=false V=10818.305328 Vn=10818.305328 shown=10819.170103+-77.073898 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 534), (0, 7)] mine_uncut=[0, 0, 0] removedn=76.226201
+BEGIN replay origin all-three-middles S=1.8
+ROW side fit all-three S=2.9 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit arc S=2.9
+ROW replay origin all-three-middles S=1.8 | exact=false V=10818.305328 Vn=10818.305328 shown=10819.170103+-77.073898 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 534), (0, 7)] mine_uncut=[0, 0, 0] removedn=76.226201
+ROW side fit arc S=2.9 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit all-three S=2.95
+STOCK mine exact=true V=132564.287617 Vn=10895.396368583
+EDGES mine [3, 11, 4] mids [[-4034.916868988171, 3036.9983880115005, 725.0107585186606], [-3999.1672199904024, 3020.203965107367, 752.1082625108099], [-3992.625321011199, 3016.3008883740504, 745.2149332267421]]
+BEGIN replay mine arc-middle S=1
+ROW side fit all-three S=2.95 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit arc S=2.95
+ROW side fit arc S=2.95 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit all-three S=2.99
+ROW replay mine arc-middle S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine all-three-middles S=1
+ROW side fit all-three S=2.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+BEGIN side fit arc S=2.99
+ROW replay mine all-three-middles S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine bottom-middle S=1
+ROW side fit arc S=2.99 | FAILED The edge is no longer at the stored point. Pick it again. 
+ROW replay mine bottom-middle S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine side-middle S=1
+ROW replay mine side-middle S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine corner-point S=1
+ROW replay mine corner-point S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine arc-point S=1
+ROW replay mine arc-point S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine bottom-point S=1
+ROW replay mine bottom-point S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine three-points S=1
+ROW replay mine three-points S=1 | exact=false V=132272.907827 Vn=10871.448001 shown=132276.037079+-291.588171 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removedn=23.691176
+BEGIN replay mine arc-middle S=1.8
+ROW replay mine arc-middle S=1.8 | exact=false V=131635.087865 Vn=10819.025879 shown=131638.114008+-929.297433 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 534), (0, 7)] mine_uncut=[0, 0, 0] removedn=76.121773
+BEGIN replay mine all-three-middles S=1.8
+ROW replay mine all-three-middles S=1.8 | exact=false V=131635.087865 Vn=10819.025879 shown=131638.114008+-929.297433 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 534), (0, 7)] mine_uncut=[0, 0, 0] removedn=76.121773
+test review_cu_r3_replay ... ok
+ROW side shell-stock | exact=true V=2695.203332 Vn=2695.203332 shown=2695.203332+-0.000104 reason=None 
+SHELL edges [Some(3), Some(12), Some(4)]
+BEGIN side shell+chamfer arc S=1
+ROW side shell+chamfer arc S=1 | exact=false V=2670.798735 Vn=2670.798735 shown=2671.394437+-24.881397 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removed=23.808896
+BEGIN side shell+chamfer all-three S=1
+ROW side shell+chamfer all-three S=1 | exact=false V=2670.798735 Vn=2670.798735 shown=2671.394437+-24.881397 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removed=23.808896
+BEGIN side shell+chamfer side S=1
+ROW side shell+chamfer side S=1 | exact=false V=2670.798735 Vn=2670.798735 shown=2671.394437+-24.881397 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 678), (0, 7)] mine_uncut=[0, 0, 0] removed=23.808896
+BEGIN side shell+chamfer arc S=0.6
+ROW side shell+chamfer arc S=0.6 | exact=false V=2685.945991 Vn=2685.945991 shown=2686.549507+-9.741729 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 751), (0, 7)] mine_uncut=[0, 0, 0] removed=8.653826
+BEGIN side chamfer-then-mirror
+ROW side chamfer-then-mirror | exact=false V=21741.579811 Vn=21741.579811 shown=21701.319011+-91.249189 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") one=10870.789906(exact=false) twice=21741.579811 mine_uncut=[0, 0, 0] copy_uncut=[0, 0, 0]
+BEGIN side chamfer-then-pattern
+ROW side chamfer-then-pattern | exact=false V=21741.579811 Vn=21741.579811 shown=21701.318812+-91.249112 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") one=10870.789906(exact=false) twice=21741.579811 mine_uncut=[0, 0, 0] copy_uncut=[0, 0, 0]
+ROW sweep stock | exact=true V=5600.000000 Vn=5600.000000 shown=5600.000000+-0.000000 reason=None 
+SWEEP bounds [[-9.797174393178826e-16, 0.0, -8.0], [40.0, 10.0, 8.000000000000005]]
+SWEEP fillet edge Some(8)
+ROW sweep fillet-stock | exact=true V=5586.418875 Vn=5586.418875 shown=5586.418875+-0.000153 reason=None 
+SWEEP run edges [Some(3), Some(12), Some(9)]
+SWEEP mids [[19.0, 0.0, 8.000000000000002], [39.41421356237309, 0.5857864376269039, 7.882842712474625], [40.0, 6.0, 6.800000000000005]]
+BEGIN sweep lateral S=1
+ROW sweep lateral S=1 | exact=false V=5561.384653 Vn=5561.384653 shown=5562.400097+-25.028806 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 688), (0, 7)] removed=24.018778
+BEGIN sweep arc S=1
+ROW sweep arc S=1 | exact=false V=5561.384653 Vn=5561.384653 shown=5562.400097+-25.028806 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 688), (0, 7)] removed=24.018778
+BEGIN sweep cap S=1
+ROW sweep cap S=1 | exact=false V=5561.384653 Vn=5561.384653 shown=5562.400097+-25.028806 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 688), (0, 7)] removed=24.018778
+BEGIN sweep all-three S=1
+ROW sweep all-three S=1 | exact=false V=5561.384653 Vn=5561.384653 shown=5562.400097+-25.028806 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 688), (0, 7)] removed=24.018778
+BEGIN sweep all-three S=1.8
+ROW sweep all-three S=1.8 | exact=false V=5508.331959 Vn=5508.331959 shown=5509.334589+-78.069295 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 7), (0, 551), (0, 7)] removed=77.084286
+ROW revolve stock | exact=true V=2175.552913 Vn=2175.552913 shown=2175.552913+-0.000000 reason=None 
+REV bounds [[-12.0, 0.0, -12.0], [12.0, 15.000000000000002, 0.0]]
+ROW revolve fillet-stock | exact=true V=2173.085606 Vn=2173.085606 shown=2173.085606+-0.003570 reason=None 
+REV run edges (top circle, generator) [Some(9), Some(1)]
+REV arc edge Some(12)
+REV mids [[-0.7405777099764637, 15.0, -7.965647786306273], [8.10637693055821, 14.557161068658914, -0.4358942420781693], [10.2, 6.75, 0.0]]
+BEGIN revolve topcircle S=1
+ROW revolve topcircle S=1 | exact=false V=2149.860280 Vn=2149.860280 shown=2154.155305+-27.862605 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 840), (0, 650), (0, 7)] removed=18.930301
+BEGIN revolve arc S=1
+ROW revolve arc S=1 | exact=false V=2149.860280 Vn=2149.860280 shown=2154.155305+-27.862605 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 840), (0, 650), (0, 7)] removed=18.930301
+BEGIN revolve generator S=1
+ROW revolve generator S=1 | exact=false V=2149.860280 Vn=2149.860280 shown=2154.155305+-27.862605 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 840), (0, 650), (0, 7)] removed=18.930301
+BEGIN revolve all-three S=1
+ROW revolve all-three S=1 | exact=false V=2149.860280 Vn=2149.860280 shown=2154.155305+-27.862605 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 840), (0, 650), (0, 7)] removed=18.930301
+BEGIN revolve all-three S=0.6
+ROW revolve all-three S=0.6 | exact=false V=2161.720954 Vn=2161.720954 shown=2165.384145+-11.262048 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") kept=[(0, 850), (0, 734), (0, 7)] removed=7.701462
+test review_cu_r3_side ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.33s
+
