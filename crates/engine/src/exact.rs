@@ -522,8 +522,20 @@ impl Exact {
             [lo, hi],
         );
         mesh.fitted.standing = moved_through(&steps, [lo, hi]);
-        if mesh.fitted.standing > 0. {
+        let weld = properties.chamfer_weld;
+        if mesh.fitted.standing > 0. || weld.distance > 0. {
             mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];
+        }
+        if weld.distance > 0. {
+            // N-694. Keep all the stock sweeps, including copies. A later
+            // feature (notably a Shell) can expose more skin. Allow for the
+            // entire final skin too, at the largest local displacement.
+            mesh.fitted.volume += weld.volume.max(area * weld.distance);
+            // Add the final triangles to the strips on vanished boundaries.
+            // Moving the ends of a side by d sweeps a strip at most d wide
+            // along a side at most 2d longer. Include the internal diagonals.
+            let d = weld.distance;
+            mesh.fitted.area += weld.area + d * (mesh.fitted.edges + 6. * d * source.triangle_count() as f64);
         }
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary {
