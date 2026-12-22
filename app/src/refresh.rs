@@ -1290,6 +1290,10 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
+        let readout_box = self.ui.widget(cx, ids!(readout_box));
+        if let Some(mut inner) = readout_box.borrow_mut::<crate::readouts::ReadoutBox>() {
+            inner.set_item(self.s.props_item);
+        }
         self.refresh_edges_said(cx);
         let guide = self.s.props_item.filter(|id| self.s.properties_row() == Some((*id, false)) && self.s.editor.is_none())
             .and_then(|id| self.s.cylinder_hole_guide(id));

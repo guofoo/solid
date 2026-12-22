@@ -46,7 +46,7 @@ script_mod! {
         draw_text.text_style: theme.font_bold{}
     }
     let Caption = Label{width: 62 draw_text.color: #x4b5563}
-    let PropertyNote = Label{width: Fill text: "" draw_text.color: #x6b7280}
+    let PropertyNote = Label{width: Fill height: Fit text: "" draw_text.color: #x6b7280}
     let Field = TextInput{width: Fill height: Fit empty_text: ""}
     let Row = View{
         width: Fill height: Fit
@@ -383,7 +383,10 @@ script_mod! {
                                 // At least the two lines' height it had: a notice of one or two
                                 // lines coming or going moves no field under it (review AS, 2).
                                 note_floor := View{width: 0 height: 42}
-                                selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
+                                View{
+                                    width: Fill height: Fit flow: Down
+                                    selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
+                                }
                             }
                             feature_pick_panel := View{
                                 visible: false width: Fill height: Fit flow: Down spacing: 4
@@ -439,26 +442,35 @@ script_mod! {
                                 edges_said := PropertyNote{visible: false}
                                 take_away_lost := Button{visible: false text: "Take Away Lost"}
                                 readouts := View{
-                                    // Fixed, so a readout never moves the fields below it; four lines
-                                    // for the build state hold the longest reason a body is approximate
-                                    // (review E, S6).
-                                    width: Fill height: 184 flow: Down
-                                    padding: Inset{right: 10}
-                                    size_note_slot := View{width: Fill height: 42
-                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                        measure := PropertyNote{}
-                                    }
-                                    body_mass := Label{width: Fill height: 20 draw_text.color: #x6b7280}
-                                    mass_note_slot := View{width: Fill height: 42
-                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                        mass_note := PropertyNote{visible: false padding: Inset{top: 3 bottom: 3}}
-                                    }
-                                    View{width: Fill height: Fill flow: Right spacing: 4
-                                        View{width: Fill height: Fill
+                                    // Fixed at 184 while ordinary readouts fit: size_note_slot
+                                    // (42, two lines), body_mass (20 + 6 margin, one line),
+                                    // mass_note_slot (42, two lines) and build_state (74, three
+                                    // lines, or 158 / eight lines when a failure hides the size
+                                    // and mass slots), so settling between preview and the
+                                    // settled answer moves nothing below (review E, S6). When a
+                                    // readout needs more lines, ReadoutBox grows that slot by
+                                    // whole rows and holds that height while the same item stays
+                                    // selected (propswrap1, N-650, N-653).
+                                    width: Fill height: Fit flow: Down
+                                    readout_box := mod.widgets.ReadoutBox{
+                                        width: Fill height: Fit flow: Down
+                                        padding: Inset{right: 10}
+                                        size_note_slot := View{width: Fill height: 42
                                             scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                            build_state := PropertyNote{}
+                                            measure := PropertyNote{}
                                         }
-                                        rebuild := Button{visible: false text: "Rebuild"}
+                                        body_mass := Label{width: Fill height: 20 draw_text.color: #x6b7280}
+                                        mass_note_slot := View{width: Fill height: 42
+                                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                            mass_note := PropertyNote{visible: false padding: Inset{top: 3 bottom: 3}}
+                                        }
+                                        build_state_row := View{width: Fill height: 74 flow: Right spacing: 4
+                                            build_state_slot := View{width: Fill height: Fill
+                                                scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                                build_state := PropertyNote{}
+                                            }
+                                            rebuild := Button{visible: false text: "Rebuild"}
+                                        }
                                     }
                                 }
                                 placement_fields := View{width: Fill height: Fit flow: Down spacing: 4

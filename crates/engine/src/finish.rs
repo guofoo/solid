@@ -123,7 +123,14 @@ pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePic
     face.ok_or_else(|| BuildError::new("There is no flat outer face at the picked point. Pick a flat outer face to open."))
 }
 
-pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3) -> Result<NodeId, BuildError> {
+/// A body taken somewhere else by a step of a construction (N-650, round 5 of `shellwalls1`):
+/// the node of the body before the step, the matrix (3 rows of 4) that takes it there, and
+/// whether that turns it ([`crate::finish_spread::FinishSpread::moved`]).
+pub(super) type Moved = (NodeId, [[f64; 4]; 3], bool);
+
+/// A Shell open at one flat face: turned so that the face looks up, shelled and turned back. Each
+/// turn is listed in `moves`, the body it takes and where.
+pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3, moves: &mut Vec<Moved>) -> Result<NodeId, BuildError> {
     if n[1].abs() == 1. && n[0] == 0. && n[2] == 0. {
         return push(
             g,
@@ -137,9 +144,12 @@ pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3) -> Result
     let forward = basis.map(|[x, y, z]| [x, y, z, 0.]);
     let inverse = std::array::from_fn(|i| [basis[0][i], basis[1][i], basis[2][i], 0.]);
     let turn = |source, rotate| Op::Transform { source, rotate, at: [0.; 3], scale: [1.; 3] };
-    let aligned = push(g, turn(source, placement_from_matrix(forward).1))?;
+    let (there, back) = (placement_from_matrix(forward).1, placement_from_matrix(inverse).1);
+    let aligned = push(g, turn(source, there))?;
     let shell = push(g, Op::Shell { source: aligned, thickness: t, open: Open::Top, cell: None })?;
-    push(g, turn(shell, placement_from_matrix(inverse).1))
+    moves.push((source, crate::placement_matrix([0.; 3], there), true));
+    moves.push((shell, crate::placement_matrix([0.; 3], back), true));
+    push(g, turn(shell, back))
 }
 
 fn segments(c: &cad::EdgeChain) -> impl Iterator<Item = (P3, P3)> + '_ {
@@ -217,7 +227,7 @@ fn fit(
 
 // Recognize the six supporting planes on the built body, so placed boxes and
 // rectangular extrusions get the same tangent spherical corner as a primitive.
-fn rounded_box(g: &mut Graph, mesh: &TriMesh, chain: &cad::EdgeChain, r: f64) -> Result<Option<NodeId>, BuildError> {
+fn rounded_box(g: &mut Graph, mesh: &TriMesh, chain: &cad::EdgeChain, r: f64) -> Result<Option<(NodeId, Vec<Moved>)>, BuildError> {
     let x = chain.n1;
     let y = chain.n2;
     if x.dot(y).abs() > 1e-10 {
@@ -264,9 +274,11 @@ fn rounded_box(g: &mut Graph, mesh: &TriMesh, chain: &cad::EdgeChain, r: f64) ->
     };
     let body = push(g, Op::Box { size, radius: r })?;
     if at == [0.; 3] && rotate == [0.; 3] {
-        return Ok(Some(body));
+        return Ok(Some((body, Vec::new())));
     }
-    push(g, Op::Transform { source: body, at, rotate, scale: [1.; 3] }).map(Some)
+    // Built about the origin and put where the stock stands: its corners are worked out again there.
+    let moved = vec![(body, crate::placement_matrix(at, rotate), rotate != [0.; 3])];
+    Ok(Some((push(g, Op::Transform { source: body, at, rotate, scale: [1.; 3] })?, moved)))
 }
 
 // Boolean meshes can retain unused cutter vertices. Only triangle corners
@@ -296,6 +308,8 @@ pub(super) struct Blend {
     pub(super) uncertain: bool,
     pub(super) steps: Vec<BlendStep>,
     pub(super) chains: Vec<cad::EdgeChain>,
+    /// Every body a step of the blend took somewhere else, and where (N-650, round 5).
+    pub(super) moves: Vec<Moved>,
 }
 
 pub(super) fn mesh_finish_error(message: String) -> BuildError {
@@ -569,8 +583,8 @@ pub(super) fn blend(
         if stop() {
             return Err(BuildError::new("Build cancelled."));
         }
-        if let Some(body) = rounded_box(g, mesh, &chains[0], size)? {
-            return Ok(Blend { node: body, uncertain: false, steps: Vec::new(), chains });
+        if let Some((body, moves)) = rounded_box(g, mesh, &chains[0], size)? {
+            return Ok(Blend { node: body, uncertain: false, steps: Vec::new(), chains, moves });
         }
     }
     let tol = crate::sketch::tolerance();
@@ -603,6 +617,7 @@ pub(super) fn blend(
     }
     let mut body = source;
     let mut steps = Vec::new();
+    let mut moves = Vec::new();
     // Mirror `mesh_engine::boolean_in_stock_frame`: the mesh Boolean welds in the
     // coordinates it receives, so evaluate a finish whose stock sits away from the
     // origin in the stock's own frame (no-op when the stock already spans 0).
@@ -626,6 +641,9 @@ pub(super) fn blend(
                 push(g, Op::Boolean { mode, a: body, b: vec![tool] })?
             } else {
                 let neg = shift.map(|v| -v);
+                // The stock and every tool taken to the stock's frame, and the result taken back.
+                let (there, back) = (crate::placement_matrix(neg, [0.; 3]), crate::placement_matrix(shift, [0.; 3]));
+                moves.extend(std::iter::once(body).chain(tools.iter().copied()).map(|n| (n, there, false)));
                 let local_body = translate(g, body, neg)?;
                 let local_a = translate(g, a, neg)?;
                 let local_tool = if rest.is_empty() {
@@ -636,6 +654,7 @@ pub(super) fn blend(
                     push(g, Op::Boolean { mode: BoolMode::Union, a: local_a, b: local_rest })?
                 };
                 let local_next = push(g, Op::Boolean { mode, a: local_body, b: vec![local_tool] })?;
+                moves.push((local_next, back, false));
                 translate(g, local_next, shift)?
             };
             steps.push(BlendStep { mode, stock: body, tools, result: next });
@@ -646,7 +665,7 @@ pub(super) fn blend(
         let mut axes = chains.iter().zip(&chosen).filter(|(_, yes)| **yes).map(|(c, _)| c.n1.cross(c.n2));
         axes.next().is_some_and(|axis| axes.all(|other| axis.dot(other).abs() > 1. - 1e-10))
     };
-    Ok(Blend { node: body, uncertain: !parallel_box, steps, chains: chosen_chains })
+    Ok(Blend { node: body, uncertain: !parallel_box, steps, chains: chosen_chains, moves })
 }
 
 // The platform deliberately enlarges its arc to intersect the faces at an
