@@ -2,7 +2,7 @@
 //! Find air on the picked island, in a region that was material before the cut.
 use super::{direct, BuildError, FacePick, TriMesh, EPS};
 use makepad_csg_math::{dvec3, Vec3d};
-use makepad_csg_mesh::bvh::Bvh;
+use makepad_csg_mesh::bvh::{closest_on_tri, Bvh};
 use std::collections::{HashMap, HashSet};
 
 pub(super) fn covered() -> BuildError {
@@ -100,7 +100,6 @@ pub(crate) fn check(
     let eps = EPS
         .max(direct::rounding(stock))
         .max(direct::rounding(result));
-    let before = Bvh::build(stock);
     let after = Bvh::build(result);
     'pick: for &(seed, pick) in open {
         let (patch, _) = island(stock, seed, pick, eps);
@@ -121,7 +120,29 @@ pub(crate) fn check(
                 [p.dot(u), p.dot(v)]
             })
         };
-        let face: Vec<_> = patch.into_iter().map(|i| project(stock, i)).collect();
+        let face: Vec<_> = patch.iter().map(|&i| project(stock, i)).collect();
+        let reach = result
+            .vertices
+            .iter()
+            .map(|&p| (p - at).dot(n))
+            .fold(0., f64::max);
+        let clear = |p| {
+            // At a point inside the patch, keep a disc of positive radius
+            // clear of every other stock face (including bore and island
+            // boundaries). A ball missing the entire result, reaching past
+            // its support plane, joins outside air to newly removed stock.
+            // No parity ray from a point almost on a triangulation seam.
+            after
+                .closest(p)
+                .is_some_and(|(d, _, _)| d > reach + 4. * eps)
+                && (0..stock.triangle_count()).all(|i| {
+                    if patch.contains(&i) {
+                        return true;
+                    }
+                    let (a, b, c) = stock.triangle_vertices(i);
+                    closest_on_tri(p, a, b, c).distance(p) > 4. * eps
+                })
+        };
         let cap: Vec<_> = (0..result.triangle_count())
             .filter(|&i| direct::on_cap(result, i, pick, eps))
             .map(|i| project(result, i))
@@ -143,14 +164,7 @@ pub(crate) fn check(
                     let end = right.min(lo);
                     if end - left > 2. * eps {
                         let p: Vec3d = at + u * ((left + end) * 0.5) + v * y;
-                        // A ball free of the result spans the face and reaches
-                        // inside the original stock. This proves an open disc
-                        // and a path into newly excavated air, even for a shallow floor.
-                        let inside = p - n * (2. * eps);
-                        if after.closest(p).is_some_and(|(d, _, _)| d > 4. * eps)
-                            && before.inside(inside)
-                            && !after.inside(inside)
-                        {
+                        if clear(p) {
                             continue 'pick;
                         }
                     }
@@ -164,4 +178,48 @@ pub(crate) fn check(
         return Err(covered());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ends(m: &TriMesh, x: f64) -> [(usize, FacePick); 2] {
+        [1., -1.]
+            .map(|z| crate::finish::outer_face(m, [x + 0.45, 0.01, 0.5 * z], [0., 0., z]).unwrap())
+    }
+
+    #[test]
+    fn neither_an_existing_bore_nor_another_opening_counts() {
+        let cube = makepad_csg_mesh::make_unit_cube();
+        let picks = ends(&cube, 0.);
+        for n in [1, 2] {
+            let cut = direct::build(&cube, 0.1, &picks[..n], &|| false)
+                .unwrap()
+                .unwrap();
+            check(&cube, &cut, &picks[..n], &|| false).unwrap();
+            let caps = ends(&cut, 0.);
+            assert!(check(&cut, &cut, &caps, &|| false).is_err());
+            if n == 1 {
+                assert!(check(&cube, &cut, &picks, &|| false).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn only_the_picked_island_can_supply_the_aperture() {
+        let mut cube = makepad_csg_mesh::make_unit_cube();
+        let picks = ends(&cube, 0.);
+        let mut result = direct::build(&cube, 0.1, &picks, &|| false)
+            .unwrap()
+            .unwrap();
+        let mut next = cube.clone();
+        for p in &mut next.vertices {
+            p.x += 2.;
+        }
+        cube.merge(&next);
+        result.merge(&next);
+        check(&cube, &result, &picks, &|| false).unwrap();
+        assert!(check(&cube, &result, &ends(&cube, 2.), &|| false).is_err());
+    }
 }
