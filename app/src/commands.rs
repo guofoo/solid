@@ -62,6 +62,8 @@ impl App {
         let mut refused = false;
         let mut cancel_dimension = false;
         let mut asked = None;
+        // Law D (N-656, round 3): a Return whose text the document did not take.
+        let mut kept = None;
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             // N-357, N-393: the open ask's Value field, whose one text the Size field shows too.
@@ -121,13 +123,19 @@ impl App {
                 (FieldExit::Blur(_), _) => WorkerExit::Blur(if actions.is_some() {
                     AskEnd::TakenByClick
                 } else { AskEnd::TakenByCommand }),
+                (FieldExit::Return(_), None) => WorkerExit::Keys(key),
                 _ => WorkerExit::Independent,
             };
             if self.start_field_edit(cx, key, id, field, &exit, response) {
                 return FieldCommit::Taken;
             }
             let taken = source.map(|s| (s, exit.clone()));
+            let returned = match (&exit, source) { (FieldExit::Return(text), None) => Some(text.clone()), _ => None };
+            let revision = self.s.doc.revision();
             let status = exit.finish_displayed(&mut self.s, id, field);
+            if let Some(text) = returned.filter(|text| self.s.doc.revision() == revision && !panel_text::reads_as(text, shown)) {
+                kept = Some((key, text));
+            }
             if let Some((source, exit)) = taken { asked = Some((source, exit, status.clone())); }
             if let Some(status) = status {
                 // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
@@ -142,6 +150,7 @@ impl App {
         if let Some((source, exit, said)) = asked {
             self.ask_answered(cx, source, &exit, said.as_deref(), actions.is_some());
         }
+        if let Some((key, typed)) = kept { self.keep_refused_field(cx, key, &typed); }
         if cancel_dimension { self.cancel_dimension_tool(cx); }
         if refused { FieldCommit::Refused } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }
     }

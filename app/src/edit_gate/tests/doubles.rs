@@ -113,7 +113,7 @@ fn label(refused: usize, accepted: usize, pause: bool) -> Result<Came, String> {
     for (i, gap) in gaps(refused, accepted, pause).into_iter().enumerate() {
         doubles.push(give(&mut app, &mut cx, gap));
         if refused_now() { return Err(format!("accepted press {i} refused")); }
-        if app.dimension_value_focus && opened.is_none() {
+        if app.value_awaited() && opened.is_none() {
             opened = Some(i);
             let key = length_field(&mut app, &mut cx);
             type_into(&mut app, &mut cx, &[key], "18");

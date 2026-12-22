@@ -329,16 +329,17 @@ impl App {
         None
     }
 
-    fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) {
+    /// The section's field took `text`, or refused it (false).
+    fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) -> bool {
         match self.s.section.edit(field,text) {
-            Ok(message) => { self.sync_section(cx); self.view_status(cx,&message); }
-            Err(reason) => self.status(cx,&reason),
+            Ok(message) => { self.sync_section(cx); self.view_status(cx,&message); true }
+            Err(reason) => { self.status(cx,&reason); false }
         }
     }
 
     pub(super) fn choose_section_plane(&mut self, cx: &mut Cx, text: &str) {
         self.s.panel_text.forget(live_id!(section_plane));
-        self.apply_section_field(cx,SectionField::Plane,text);
+        let _ = self.apply_section_field(cx,SectionField::Plane,text);
         self.sync_section_fields(cx);
     }
 
@@ -362,10 +363,14 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
-                if edited { self.apply_section_field(cx, field, &text); }
+            let mut kept = None;
+            if let FieldExit::Return(text) | FieldExit::Blur(text) = &exit {
+                let took = !edited || self.apply_section_field(cx, field, text);
+                // Law D (N-656, round 3): a Return refused keeps the keys in its field.
+                if !took && matches!(exit, FieldExit::Return(_)) { kept = Some(text.clone()); }
             }
             self.publish_panel_text(cx, path, Some(panel_text::Binding::Section), &self.s.section.field_text(field));
+            if let Some(typed) = kept { self.keep_refused_field(cx, path[0], &typed); }
         }
         if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
             if self.s.editor.is_some() {

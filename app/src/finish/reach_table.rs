@@ -161,6 +161,7 @@ impl Window {
     fn settle(&mut self, what: &str) {
         let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         loop {
+            crate::tests::frame_for_asked_field(&mut self.cx, &mut self.app);
             self.app.handle_signal(&mut self.cx);
             let s = &self.app.s;
             let rows = s.tree_rows();

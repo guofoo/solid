@@ -83,6 +83,7 @@ fn settle(cx: &mut Cx, app: &mut App) {
             "waiting for edit and file answers: {}",
             status(cx, app)
         );
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_event(cx, &Event::Signal);
         std::thread::yield_now();
     }
@@ -91,7 +92,15 @@ fn settle(cx: &mut Cx, app: &mut App) {
 type Start = (Cx, App, Option<LiveId>);
 
 impl Case {
+    /// The case's window as a person finds it: after its setup the window has drawn the frame it
+    /// asked for, a field given the keys among it (N-633), before anything is pressed.
     fn start(self) -> Start {
+        let (mut cx, mut app, focus) = self.set_up();
+        crate::tests::frame_for_asked_field(&mut cx, &mut app);
+        (cx, app, focus)
+    }
+
+    fn set_up(self) -> Start {
         match self {
             Self::Visit(tool, stage) => part::visit(tool, stage),
             Self::Face(stage) => part::face(stage),

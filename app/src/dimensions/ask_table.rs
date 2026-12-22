@@ -614,8 +614,9 @@ impl Win {
             if self.framed && self.cx.new_draw_event.will_redraw() { self.draw(); }
             let actions = self.cx.capture_actions(|cx| { self.app.handle_signal(cx); self.app.replay_deferred_input(cx); });
             self.settle(actions);
-            // A placement in the replayed input gives Value the focus at the next frame.
-            if self.app.dimension_value_focus || self.framed && self.app.dimension_edit.is_none() { self.draw(); }
+            // A placement in the replayed input gives Value the focus at the next frame, as does
+            // any field the window gives the keys before it is drawn (N-633).
+            if self.app.field_keys_waiting() || self.framed && self.app.dimension_edit.is_none() { self.draw(); }
             std::thread::yield_now();
         }
     }
@@ -1455,7 +1456,7 @@ fn no_ask_opens_on_a_placement_the_gate_refuses() {
     win.click(at, None, false, false);
     win.click([at[0], at[1] + 8.], None, false, false);
     assert_eq!(win.bar(), crate::edit_gate::CHECKING, "the tool's placement");
-    assert!(win.app.ask().is_none() && !win.app.dimension_value_focus, "the tool: an ask opened");
+    assert!(win.app.ask().is_none() && !win.app.value_awaited(), "the tool: an ask opened");
     win.key(KeyCode::Escape, false);
     win.press(ids!(sketch_pick));
     // Picks and then the command.

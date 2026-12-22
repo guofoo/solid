@@ -2092,6 +2092,7 @@ fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
         let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.nested_builds.pending.contains(&id) || app.input_is_held() {
             assert!(std::time::Instant::now() < until, "waiting for the resized cylinder");
+            crate::tests::frame_for_asked_field(&mut cx, &mut app);
             app.handle_signal(&mut cx);
             std::thread::yield_now();
         }
@@ -2133,6 +2134,7 @@ fn typed_radial_coordinates_survive_an_input_rebuild_and_the_next_return() {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.input_is_held() {
         assert!(std::time::Instant::now() < until, "waiting for both radial coordinates");
+        crate::tests::frame_for_asked_field(&mut cx, &mut app);
         app.handle_signal(&mut cx);
         std::thread::yield_now();
     }
@@ -2180,6 +2182,7 @@ fn a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates() {
         let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.input_is_held() || app.s.file.is_some() {
             assert!(std::time::Instant::now() < limit, "waiting for the offset followed by Save");
+            crate::tests::frame_for_asked_field(&mut cx, &mut app);
             app.handle_signal(&mut cx);
             std::thread::yield_now();
         }

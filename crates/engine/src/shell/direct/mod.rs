@@ -69,22 +69,19 @@ pub(super) fn reference(
     convex::build(stock, t, open, &mut false, stop)
 }
 
-// How far a corner can stand off its planes for the doubles at its place (mm), with room to
-// spare: the refusal's edge (round 3 of `shellwalls1`). What the figures count is
-// `finish_spread::rounding_at`.
-pub(super) fn rounding(body: &TriMesh) -> f64 {
-    let bounds = body.bounding_box();
+// Use the same distance for placement, fallback planes and opening clearance.
+pub(super) fn rounding(stock: &TriMesh) -> f64 {
+    let bounds = stock.bounding_box();
     let reach = [bounds.min, bounds.max]
         .iter()
         .flat_map(|p| [p.x, p.y, p.z])
         .fold(0., |a: f64, c| a.max(c.abs()));
-    4. * f64::EPSILON * (reach + bounds.size().length())
+    crate::finish_spread::rounding(reach, bounds.size().length())
 }
 
-/// Whether a wall of `t` stands where it is asked to, to a hundredth of itself, at the
-/// stock's place: the route builds nothing it cannot place (round 3 of `shellwalls1`).
-pub(super) fn resolved(stock: &TriMesh, t: f64) -> bool {
-    t > 1e2 * rounding(stock)
+/// The flat builder must place a wall to a hundredth of its thickness.
+pub(super) fn resolved(rounding: f64, t: f64) -> bool {
+    t > 1e2 * rounding
 }
 
 pub(super) fn single_caps(stock: &TriMesh, open: &[Pick]) -> bool {

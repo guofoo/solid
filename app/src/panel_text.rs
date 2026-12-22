@@ -45,6 +45,17 @@ pub(crate) const UNHELD: [LiveId; 15] = [
     live_id!(rot_x), live_id!(rot_y), live_id!(rot_z),
 ];
 
+/// Whether a field's typed text says what the field showed: the same words, or the same number
+/// (a Return that changes nothing is no refusal, N-656 round 3).
+pub(crate) fn reads_as(typed: &str, shown: &str) -> bool {
+    let (typed, shown) = (typed.trim(), shown.trim());
+    if typed.eq_ignore_ascii_case(shown) { return true; }
+    [Quantity::Length, Quantity::Angle, Quantity::Scalar].into_iter().any(|quantity| {
+        matches!((read_value(typed, quantity), read_value(shown, quantity)),
+            (Ok(a), Ok(b)) if (a - b).abs() <= 1e-9 * a.abs().max(1.))
+    })
+}
+
 /// The fields of `UNHELD` by form, for the forms' answers (`answer_fields`).
 pub(crate) const SIZE_FIELD: &[LiveId] = &[live_id!(sketch_size)];
 pub(crate) const PICK_FORM_FIELDS: &[LiveId] = &[live_id!(feature_pick_value), live_id!(feature_pick_count)];
@@ -166,6 +177,10 @@ pub(crate) struct PanelText {
     /// the visit of this field alone: the form's other fields ended theirs when the focus left
     /// them, and the refusal does not give it back (law U (a), round 5).
     last: std::cell::Cell<Option<LiveId>>,
+    /// N-656, law D: the field (of `UNHELD` or of the texts) whose visit the door opened last, kept when the focus
+    /// leaves it (a press on the form's button moves the focus before the window sees the press)
+    /// until its form takes its text or closes: the field a refusal gives the keys back to.
+    held: std::cell::Cell<Option<LiveId>>,
 }
 
 /// What a form's exit did with the text of its fields (law U (b), (e)). Every exit of a form
@@ -394,6 +409,9 @@ impl App {
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
                 text.last.set(Some(key));
+                // Law D: a form whose fields the texts hold at times (an existing Sketch Row's)
+                // gives the keys back to the field it refuses, as a form of `UNHELD` does.
+                text.held.set(Some(key));
                 if !value.edited.get() { break_history(cx, &input); }
             }
             return;
@@ -408,6 +426,7 @@ impl App {
             if text.visit.get() != Some(key) {
                 text.visit.set(Some(key));
                 text.last.set(Some(key));
+                text.held.set(Some(key));
                 // Law U (e): a draft its form refused, still in the field, is the same visit.
                 let refused = text.refused.borrow().get(&key).is_some_and(|draft| *draft == input.text());
                 if !refused {
@@ -506,7 +525,14 @@ impl App {
     /// its draft as edited; another is remembered with the text it refused, for the door. A
     /// take, an exit that found nothing to change, or the form closing ends the visit: the
     /// field's history is emptied and nothing typed before can come back.
-    pub(crate) fn answer_fields(&self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
+    ///
+    /// N-656, law D: a refusal keeps the keys in the field it refuses. The field whose text was
+    /// refused (the last of `UNHELD` the door opened, `held`), still drawn where the person typed in it, takes
+    /// the keys back when its exit let them go: the focus on nothing (a Return lets it go) or on
+    /// the form's button that was pressed. The view, the tree or another field the person or
+    /// the form gave the focus to keeps it.
+    pub(crate) fn answer_fields(&mut self, cx: &mut Cx, keys: &[LiveId], answer: Answer) {
+        let mut keep = None;
         let text = &self.s.panel_text;
         for &key in keys {
             let input = self.ui.text_input(cx, &[key]);
@@ -515,8 +541,10 @@ impl App {
                     if !text.texts.contains_key(&key) && text.last.get() == Some(key) {
                         text.refused.borrow_mut().insert(key, input.text());
                     }
+                    if text.held.get() == Some(key) { keep = Some(key); }
                 }
                 Answer::Took | Answer::Closed => {
+                    if text.held.get() == Some(key) { text.held.set(None); }
                     // A field of the texts is ended by its own commit (`end_panel_input`).
                     if !text.texts.contains_key(&key) {
                         text.refused.borrow_mut().remove(&key);
@@ -524,11 +552,56 @@ impl App {
                     }
                 }
                 Answer::Unchanged => {
+                    if text.held.get() == Some(key) { text.held.set(None); }
                     text.refused.borrow_mut().remove(&key);
                     self.end_panel_input(cx, key);
                 }
             }
         }
+        // A form of one field refuses that field, whether or not the door saw it visited.
+        if answer == Answer::Refused && keep.is_none() && keys.len() == 1 { keep = Some(keys[0]); }
+        if let Some(key) = keep.filter(|key| self.refusal_let_the_keys_go(cx, *key)) {
+            self.give_field_keys(cx, key, crate::field_keys::Caret::Keep);
+        }
+    }
+
+    /// The text field drawn under a point of the window: of `UNHELD`, of the panel's texts, or
+    /// the section's.
+    pub(crate) fn text_field_at(&self, cx: &Cx, at: DVec2) -> Option<LiveId> {
+        let section = [live_id!(section_plane), live_id!(section_offset)];
+        UNHELD.into_iter().chain(self.s.shown_fields.iter().map(|(k, _, _)| *k)).chain(section).find(|&key| {
+            let area = self.ui.text_input(cx, &[key]).area();
+            area.is_valid(cx) && area.rect(cx).contains(at)
+        })
+    }
+
+    /// Law D for the panel's fields and the section's (N-656, round 3): Return in `key` was
+    /// refused, the field is still shown, and it keeps the keys. Where it reads again what it
+    /// read before, that text is selected whole, so the next typing replaces it; where it still
+    /// reads what was typed, the caret stays where it was.
+    pub(crate) fn keep_refused_field(&mut self, cx: &mut Cx, key: LiveId, typed: &str) {
+        let input = self.ui.text_input(cx, &[key]);
+        if !input.area().is_valid(cx) { return; }
+        let caret = if input.text() == typed { crate::field_keys::Caret::Keep } else { crate::field_keys::Caret::All };
+        self.give_field_keys(cx, key, caret);
+    }
+
+    /// Law D: the refused field is drawn, and the keys are going to nothing (a Return lets them
+    /// go after its answer) or to a control that is not the part's (the view, the tree) and takes
+    /// no text (the form's button that was pressed). Where they are going is the platform's next
+    /// focus: the focus that this input's own answers set, and else the focus as it is.
+    fn refusal_let_the_keys_go(&self, cx: &Cx, key: LiveId) -> bool {
+        let area = self.ui.text_input(cx, &[key]).area();
+        let rect = area.rect(cx);
+        if !area.is_valid(cx) || rect.size.x <= 0. || rect.size.y <= 0. { return false; }
+        let going = cx.next_key_focus();
+        if going == area { return false; }
+        if going.is_empty() { return true; }
+        if self.ui.widget(cx, ids!(viewport)).area() == going { return false; }
+        if going == cx.key_focus() && cx.key_focus_takes_text() { return false; }
+        let fields = UNHELD.iter().copied().chain(self.s.shown_fields.iter().map(|(k, _, _)| *k));
+        if fields.into_iter().any(|k| self.ui.text_input(cx, &[k]).area() == going) { return false; }
+        !self.ui.widget(cx, ids!(object_list)).area().rect(cx).contains(going.rect(cx).center())
     }
 
     pub(crate) fn has_focused_property_draft(&self, cx: &Cx) -> bool {

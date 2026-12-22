@@ -309,6 +309,15 @@ impl SolidViewportRef {
         out
     }
 
+    /// For the app's tests (N-633): the camera the view draws with now, as target, yaw, pitch
+    /// and distance, so that a test can tell whether a key moved the view.
+    #[doc(hidden)]
+    pub fn camera_for_test(&self) -> Option<[f64; 6]> {
+        let inner = self.borrow()?;
+        let c = &inner.state.camera;
+        Some([c.target[0], c.target[1], c.target[2], c.yaw, c.pitch, c.distance])
+    }
+
     /// For the app's tests: where a point of the sketch plane shows in the window.
     #[doc(hidden)]
     pub fn window_point_for_test(&self, p: [f64; 2]) -> Option<Vec2d> {

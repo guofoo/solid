@@ -310,12 +310,13 @@ pub(super) enum Construction {
     Sampled,
 }
 
-pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<(), BuildError> {
+pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<f64, BuildError> {
+    let rounding = direct::rounding(mesh);
     // An L at 5e14 with a 0.05 mm wall lost 36 percent of its area on placement.
-    if known_planar(solid) && !direct::resolved(mesh, t) {
+    if known_planar(solid) && !direct::resolved(rounding, t) {
         return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
     }
-    Ok(())
+    Ok(rounding)
 }
 
 pub(super) fn exact_shell(
@@ -324,7 +325,7 @@ pub(super) fn exact_shell(
     source: NodeId,
     solid: &Solid,
     mesh: &TriMesh,
-    origin: crate::P3,
+    stock_rounding: f64,
     t: f64,
     open: &[(usize, FacePick)],
     stop: &dyn Fn() -> bool,
@@ -345,7 +346,7 @@ pub(super) fn exact_shell(
         // translation (e.g. the many facets of one straight bevel). If the
         // plane and cell builders cannot establish the stock, a local weld
         // cannot recover digits the fallback needs for its plane tests.
-        if origin.iter().any(|x| x.abs() * f64::EPSILON > direct::PLANE_TOLERANCE) {
+        if stock_rounding > direct::PLANE_TOLERANCE {
             return Err(verify::failure());
         }
     }

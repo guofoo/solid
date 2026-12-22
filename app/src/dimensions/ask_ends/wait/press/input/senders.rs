@@ -171,6 +171,7 @@ fn held_exit(w: &mut Win, sent: &str) {
             std::time::Instant::now() < end,
             "ordinary edit before held exit"
         );
+        if w.app.field_keys_waiting() { w.draw(); }
         w.event(Event::Signal);
         std::thread::yield_now();
     }
