@@ -1,0 +1,1153 @@
+//! The triangle-mesh backend: a [`Solid`] becomes nodes of a `makepad-csg-graph` graph, the
+//! graph's evaluator builds (and caches) the triangles, and `display` turns them into a [`Mesh`].
+
+use crate::approximation::{self, settled, Approximation};
+use crate::display::display_mesh_with_box;
+use crate::{BoolMode, BuildError, Engine, Mesh, Plane3, Solid, P3};
+use makepad_csg_graph as csg;
+use makepad_csg_mesh::TriMesh;
+use std::collections::{HashMap, HashSet};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::Arc;
+use std::time::Duration;
+use makepad_csg_brep_model::work_time::WorkTime;
+
+/// The CPU an exact build has before a person is told that it is still being built.
+pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
+/// The CPU a display build has in all, for a build that is truly stuck (N-081): a part
+/// that can be exact on a busy machine's slower cores is well inside it.
+pub(crate) const LAST_ALLOWANCE: Duration = Duration::from_secs(120);
+
+/// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
+/// smooth and keeps volumes within 1% of exact.
+pub(crate) const ROUND_SEGMENTS: u32 = 72;
+/// Facets from pole to pole of a sphere, and round a torus's tube.
+pub(crate) const CROSS_SEGMENTS: u32 = 36;
+/// A display mesh that this many batches in a row did not ask for is dropped.
+const KEEP_BATCHES: u64 = 4;
+const REVOLVE_AXIS_ERROR: &str = "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)";
+
+/// Rows of the 3x4 matrix of a placement; identical to what `Solid::Placed` does.
+pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
+    csg::eval::transform_matrix(position, rotation, [1.0; 3])
+}
+
+#[derive(Default)]
+struct BuildPicks {
+    spread: crate::finish_spread::FinishSpread,
+    repaired_hole: Option<(crate::FacePick, bool)>,
+    shells: Vec<PickKey>,
+    /// The last cut or join as built: its result, its stock, and for each tool (one per
+    /// copy) the pieces it went in as, one after another (mesh_boolean::touching_pieces).
+    combination: Option<(csg::NodeId, csg::NodeId, Vec<Vec<csg::NodeId>>)>,
+    hole_row: Option<crate::BuiltHoleRow>,
+}
+
+type PickKey = ([u64; 3], [u64; 3]);
+
+/// Backend on makepad-csg-graph (triangle meshes).
+pub struct MeshEngine {
+    pub(crate) exact: Option<crate::exact::Exact>,
+    preview_first: bool,
+    retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
+    /// Called (perhaps more than once) when an exact build has used `first_allowance` and
+    /// goes on.
+    pub(crate) long_build: Option<Arc<dyn Fn() + Send + Sync>>,
+    pub(crate) first_allowance: Duration,
+    evaluator: csg::Evaluator,
+    /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool, [u64; 5]), (Arc<Mesh>, u64)>,
+    /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
+    asked: HashSet<csg::Key>,
+    batch: u64,
+    /// Classified shell triangles, shared across downstream edits.
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64)>,
+}
+
+enum Refinement {
+    Ready(Arc<Mesh>),
+    Unsupported(Option<Approximation>),
+    TimedOut,
+}
+
+/// Keep the first observed stop reason. Building the triangle fallback or waiting for
+/// the kernel to retire can consume more time after the exact work has already stopped.
+struct BuildBudget {
+    clock: WorkTime,
+    cause: std::cell::OnceCell<Approximation>,
+}
+
+impl BuildBudget {
+    fn new(allowance: Duration) -> Self {
+        Self { clock: WorkTime::new(allowance), cause: Default::default() }
+    }
+
+    fn expired(&self) -> bool {
+        if self.cause.get().is_some() { return true; }
+        if !self.clock.expired() { return false; }
+        self.cause.get_or_init(|| expired_reason(self.clock.spent(), self.clock.allowance()));
+        true
+    }
+
+    fn timeout(&self) -> Approximation {
+        // A first attempt can also defer while a retired worker is stopping.
+        self.cause.get().cloned().unwrap_or(Approximation::TimedOut)
+    }
+}
+
+fn expired_reason(spent: Duration, allowance: Duration) -> Approximation {
+    if spent < allowance { Approximation::Watchdog }
+    else if allowance == LAST_ALLOWANCE { Approximation::Stuck }
+    else { Approximation::TimedOut }
+}
+
+fn timeout_error(cause: Approximation) -> BuildError {
+    if cause == Approximation::TimedOut {
+        BuildError::out_of_time()
+    } else {
+        cause.into()
+    }
+}
+
+fn timed_out(preview: Result<Arc<Mesh>, BuildError>, cause: Approximation) -> Result<Arc<Mesh>, BuildError> {
+    match preview {
+        Ok(mesh) => Ok(settled(mesh, cause)),
+        Err(_) => Err(timeout_error(cause)),
+    }
+}
+
+impl MeshEngine {
+    /// Build only with the historical mesh evaluator.
+    pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
+
+    /// For feature commands that need a usable body before committing the edit.
+    pub fn for_command() -> Self {
+        let mut engine = Self { preview_first: true, ..Self::new() };
+        if let Some(exact) = &mut engine.exact { exact.reuse_kept = true; }
+        engine
+    }
+
+    /// Only the named stock underneath a settled, additive Rib may supply references.
+    fn inherit_rib_references(
+        &mut self,
+        solid: &Solid,
+        mesh: &mut Arc<Mesh>,
+        deadline: &BuildBudget,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<(), BuildError> {
+        if deadline.expired() {
+            return Ok(());
+        }
+        let Some((stock, frame, thickness)) = crate::rib::references::stock(solid) else {
+            return Ok(());
+        };
+        if let Refinement::Ready(input) = self.exact_until(&stock, stop, deadline, false)? {
+            crate::rib::references::inherit(Arc::make_mut(mesh), &input, frame, thickness, &|| {
+                stop() || deadline.expired()
+            });
+        }
+        check_cancelled(stop)
+    }
+
+    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &BuildBudget, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
+        let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
+        check_cancelled(stop)?;
+        while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
+            if deadline.clock.allowance() <= FIRST_ALLOWANCE || deadline.expired() { return Ok(Refinement::TimedOut); }
+            check_cancelled(stop)?;
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        self.retired_wait = None;
+        let long = self.long_build.clone().filter(|_| deadline.clock.allowance() > self.first_allowance);
+        let first = self.first_allowance;
+        let bounded_stop = || {
+            if let Some(notice) = long.as_ref().filter(|_| deadline.clock.spent() >= first) { notice(); }
+            stop() || deadline.expired()
+        };
+        #[cfg(feature = "testtime")]
+        let timing = crate::testtime::Attempt::begin(&deadline.clock);
+        let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
+        let expired = deadline.expired();
+        #[cfg(feature = "testtime")]
+        {
+            let flags = [extrusion_next_faces, exact.reuse_kept, exact.exchange_steps.is_some()];
+            let (mesh, kind, error) = match &result {
+                _ if expired => (None, "timeout", None),
+                Ok(Refinement::Ready(mesh)) => (Some(mesh.as_ref()), "ok", None),
+                Ok(Refinement::Unsupported(_)) => (None, "unsupported", None),
+                Ok(Refinement::TimedOut) => (None, "timeout", None),
+                Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => (None, "cancelled", None),
+                Err(e) if e.gave_up_for_time() => (None, "timeout", None),
+                Err(e) => (None, "error", Some(e)),
+            };
+            timing.finish(&deadline.clock, solid, flags, mesh, kind, error);
+        }
+        if expired {
+            self.retired_wait = Some(exact.retire());
+            *exact = crate::exact::Exact::default();
+            exact.reuse_kept = self.preview_first;
+            check_cancelled(stop)?;
+            return Ok(Refinement::TimedOut);
+        }
+        result
+    }
+
+    fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        #[cfg(feature = "testtime")]
+        let _phase = crate::testtime::span(crate::testtime::Phase::Mesh);
+        let mut repaired_hole = None;
+        let built = guarded(|| {
+            let mut graph = csg::Graph::new();
+            let mut picks = BuildPicks::default();
+            let root = lower(&mut graph, solid, self, stop, &mut picks)?;
+            repaired_hole = picks.repaired_hole;
+            self.asked.extend(graph.nodes.iter().map(|node| node.key));
+            let row = picks.hole_row.filter(|_| solid.is_hole_row());
+            let has_copies = solid.has_feature_copies();
+            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies, picks.spread.key());
+            if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
+                *asked = self.batch;
+                return Ok(mesh.clone());
+            }
+            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
+            if stop() {
+                return Err(BuildError::cancelled());
+            }
+            let native_box = crate::topology::rounded_box_node(&graph, root)
+                .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
+                .transpose()
+                .map_err(|e| build_error(&graph, e))?;
+            if stop() { return Err(BuildError::cancelled()); }
+            let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
+            mesh.hole_row = row;
+            if let Some(f) = &mut mesh.facets { f.finish = picks.spread; }
+            if let (Some((mode, _)), Some((joined, base, tools))) = (solid.combination(), picks.combination) {
+                let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                let mut volumes = vec![f64::NAN; tools.len()+1];
+                volumes[0] = makepad_csg_mesh::volume::mesh_volume(&stock).abs();
+                volumes[tools.len()] = makepad_csg_mesh::volume::mesh_volume(&triangles).abs();
+                let mut bounds = stock.bounding_box();
+                if mode == BoolMode::Union && tools.len() > 1 {
+                    for (i,pieces) in tools.iter().enumerate() {
+                        let mut tool_bounds = makepad_csg_math::BBox3d::empty();
+                        for &piece in pieces {
+                            let body = self.evaluator.mesh(&graph,piece,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                            tool_bounds = tool_bounds.union(body.bounding_box());
+                        }
+                        // A tool that extends the bounds necessarily adds material.
+                        if bounds.contains(tool_bounds.min) && bounds.contains(tool_bounds.max) {
+                            for count in [i,i+1] {
+                                if volumes[count].is_finite() { continue; }
+                                let prefix = push(&mut graph,csg::Op::Boolean {mode:csg::BoolMode::Union,a:base,b:tools[..count].concat()})?;
+                                let partial = self.evaluator.mesh(&graph,prefix,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                                volumes[count] = makepad_csg_mesh::volume::mesh_volume(&partial).abs();
+                            }
+                        }
+                        bounds = bounds.union(tool_bounds);
+                    }
+                }
+                let mut report = crate::CombinationReport::measured(mode, &volumes, false);
+                if mode == BoolMode::Union {
+                    let result = self.evaluator.mesh(&graph, joined, Some(stop)).map_err(|e| build_error(&graph, e))?;
+                    report.separate_pieces = crate::combination::loose_copies(solid, &result, || Ok(stock), |tool| {
+                        let id = lower(&mut graph, tool, self, stop, &mut BuildPicks::default())?;
+                        self.evaluator.mesh(&graph, id, Some(stop)).map_err(|e| build_error(&graph, e))
+                    })?;
+                } else {
+                    report.split_pieces = crate::combination::split_pieces(&triangles, || Ok(stock))?;
+                }
+                if has_copies {
+                    let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
+                    report.ineffective_copy = crate::combination::ineffective_copy(
+                        solid, base, volumes[0], false, |base, tool| {
+                            check_cancelled(stop).ok()?;
+                            let parts = lower_tool(&mut graph, tool, operation, self, stop, &mut BuildPicks::default()).ok()?;
+                            let result = push(&mut graph, csg::Op::Boolean { mode: operation, a: base, b: parts }).ok()?;
+                            let body = self.evaluator.mesh(&graph, result, Some(stop)).ok()?;
+                            let volume = makepad_csg_mesh::volume::mesh_volume(&body).abs();
+                            Some((result, volume))
+                        },
+                    );
+                }
+                mesh.combination = Some(report);
+            }
+            let mesh = Arc::new(mesh);
+            self.meshes.insert(key, (mesh.clone(), self.batch));
+            Ok(mesh)
+        });
+        let built = built.map(|mut m| {
+            if repaired_hole.is_some() { Arc::make_mut(&mut m).repaired_hole_entry = repaired_hole; }
+            m
+        });
+        match built {
+            Ok(mesh) if !crate::exact::enabled() && matches!(solid,Solid::Tagged { .. }) => {
+                let axes = solid.item_frames();
+                if axes == mesh.item_frames { return Ok(mesh); }
+                let mut local = (*mesh).clone();
+                local.item_frames = axes;
+                Ok(Arc::new(local))
+            }
+            Ok(mesh) => Ok(mesh),
+            Err(Failed::Error(error)) => Err(error),
+            Err(Failed::Panic(error)) => {
+                // The kernel stopped half way: do not trust what it left behind.
+                self.evaluator = evaluator();
+                Err(error)
+            }
+        }
+    }
+
+    fn build_named(&mut self, solid: &Solid, verified_preview: Option<Arc<Mesh>>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let mut prepared = solid.clone();
+        let mut bindings = crate::bindings::Bindings::default();
+        let deadline = BuildBudget::new(allowance);
+        let mut timed_out = false;
+        let mut reason = None;
+        let for_command = self.preview_first;
+        let mut exact = |s: &Solid, input: crate::bindings::ResolveInput<'_>| {
+            if matches!(input, crate::bindings::ResolveInput::Facets) {
+                return self.build_preview(s, stop).map(Some);
+            }
+            if let crate::bindings::ResolveInput::MaterialVolume(out) = input {
+                let cancel = || stop() || deadline.expired();
+                let worker = self.exact.as_ref().expect("named build has exact engine");
+                let volume = deadline.clock.run(|| worker.material_volume(s, &cancel));
+                check_cancelled(&cancel)?;
+                out.set(volume.ok().filter(|v| v.is_finite() && *v >= 0.));
+                return Ok(None);
+            }
+            if let crate::bindings::ResolveInput::Seat(ring, out) = input {
+                let cancel = || stop() || deadline.expired();
+                let worker = self.exact.as_ref().expect("named build has exact engine");
+                out.set(deadline.clock.run(|| worker.seat(s, ring, &cancel))?);
+                return Ok(None);
+            }
+            if let crate::bindings::ResolveInput::DrillLines(axes, out) = input {
+                let cancel = || stop() || deadline.expired();
+                let worker = self.exact.as_ref().expect("named build has exact engine");
+                *out.borrow_mut() = deadline.clock.run(|| worker.drill_lines(s, axes.to_vec(), &cancel))?;
+                return Ok(None);
+            }
+            match self.exact_until(s, stop, &deadline, matches!(input, crate::bindings::ResolveInput::ExtrusionNext))? {
+                Refinement::Ready(mesh) => Ok(Some(mesh)),
+                Refinement::Unsupported(why) => {
+                    if matches!(input, crate::bindings::ResolveInput::Bounds) {
+                        return self.build_preview(s, stop).map(Some);
+                    }
+                    reason = why;
+                    if matches!(input, crate::bindings::ResolveInput::SketchPlane | crate::bindings::ResolveInput::HoleReferences)
+                        && crate::rib::references::stock(s).is_some() {
+                        let mut mesh = self.build_preview(s, stop)?;
+                        self.inherit_rib_references(s, &mut mesh, &deadline, stop)?;
+                        if mesh.has_reference_geometry() { return Ok(Some(mesh)); }
+                    }
+                    Ok(None)
+                },
+                Refinement::TimedOut => { timed_out = true; Ok(None) }
+            }
+        };
+        let resolve = bindings.prepare(&mut prepared, &[], &|| stop() || deadline.expired(), &mut exact);
+        // A command resolves its names (on the bodies already kept) and is checked on the
+        // triangle preview; its exact body is the display worker's business (N-088).
+        let command = resolve.is_ok() && for_command;
+        let final_build = if command { Ok(None) } else {
+            resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact))
+        };
+        timed_out |= deadline.expired();
+        let result = match final_build {
+            Ok(None) if command => match self.build_preview(&prepared, stop) {
+                Ok(mesh) => mesh,
+                Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) || stop() => return Err(e),
+                // What the triangles cannot build, the kernel may.
+                Err(e) => match self.exact_until(&prepared, stop, &deadline, false)? {
+                    Refinement::Ready(mesh) => mesh,
+                    Refinement::TimedOut => return Err(timeout_error(deadline.timeout())),
+                    Refinement::Unsupported(why) => return Err(approximation::finish_error(e, why.as_ref())),
+                },
+            },
+            Ok(Some(mesh)) => mesh,
+            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty()).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { approximation::finish_error(e, reason.as_ref()) })?,
+            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
+            Err(e) => return Err(e),
+        };
+        let mut result = result;
+        if !result.exact && !timed_out {
+            self.inherit_rib_references(&prepared, &mut result, &deadline, stop)?;
+        }
+        let mut mesh = (*result).clone();
+        if !mesh.exact {
+            if timed_out { reason = Some(deadline.timeout()); }
+            if let Some(why) = reason { mesh.approximation = std::sync::OnceLock::from(why); }
+        }
+        if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
+        mesh.sketch_frame = bindings.sketch_frame;
+        mesh.sketch_edges = bindings.sketch_edges;
+        mesh.sketch_face_fill = bindings.sketch_face_fill;
+        mesh.sketch_error = bindings.sketch_error;
+        mesh.sketch_geometry = bindings.sketch_geometry;
+        mesh.projected_miss = bindings.projected_miss;
+        mesh.edge_pattern_axes = bindings.edge_pattern_axes;
+        mesh.referenced_revolves = bindings.referenced_revolves;
+        mesh.captured = bindings.captured;
+        mesh.hole_command_input = bindings.hole_command_input;
+        mesh.left_out = bindings.left_out;
+        mesh.hole_counts = bindings.hole_counts;
+        mesh.unheld_ends = bindings.unheld_ends;
+        mesh.resolved = bindings.hints;
+        Ok(Arc::new(mesh))
+    }
+
+    /// The exact body of `solid` with `allowance` of CPU time, or the reason it is not
+    /// exact: for a command-line tool or a test that must have the exact answer and measures
+    /// it in CPU time (N-078). The display worker begins with [`FIRST_ALLOWANCE`].
+    pub fn build_within(&mut self, solid: &Solid, allowance: Duration) -> Result<Arc<Mesh>,BuildError> {
+        if self.exact.is_none() { return self.build_cancellable(solid, &|| false); }
+        if solid.needs_pick_resolution() {
+            return self.build_named(solid,None,allowance,&|| false);
+        }
+        let preview = self.build_preview(solid, &|| false);
+        self.refine_for(solid, preview, allowance, &|| false)
+    }
+
+    pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        self.refine_for(solid, preview, FIRST_ALLOWANCE, stop)
+    }
+
+    pub(crate) fn refine_for(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let started = trace_start();
+        if self.exact.is_some() && solid.needs_pick_resolution() {
+            let mesh=self.build_named(solid,preview.ok(),allowance,stop)?;
+            trace(&mesh,started);
+            return Ok(mesh);
+        }
+        let deadline = BuildBudget::new(allowance);
+        match self.exact_until(solid, stop, &deadline, false)? {
+            Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
+            Refinement::Unsupported(Some(reason)) => {
+                let mut mesh = preview.map_err(|e| approximation::finish_error(e, Some(&reason)))?;
+                self.inherit_rib_references(solid, &mut mesh, &deadline, stop)?;
+                Ok(settled(mesh, reason))
+            },
+            Refinement::Unsupported(None) => preview,
+            Refinement::TimedOut => timed_out(preview, deadline.timeout()),
+        }
+    }
+
+    pub(crate) fn named_preview(&mut self, solid: &Solid, hints: &[crate::bindings::Hint], stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
+        let mut prepared = solid.clone();
+        let mut bindings = crate::bindings::Bindings::default();
+        bindings.prepare(&mut prepared, hints, stop, &mut |source, input| {
+            use crate::bindings::ResolveInput::*;
+            match input {
+                RadialHole => return Ok(crate::exact::kept::find(source)),
+                Seat(..) | DrillLines(..) | Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
+                MaterialVolume(_) => return Ok(None),
+                Bounds | Facets => return self.build_preview(source, stop).map(Some),
+                SketchPlane => {}
+            }
+            // A composite may have several parallel faces with different owners. Wait for exact.
+            let mut primitive = source;
+            while let Solid::Tagged {solid,..} | Solid::Placed {solid,..} = primitive { primitive = solid; }
+            if !matches!(primitive,Solid::Box {..}|Solid::Cylinder {..}|Solid::Extrude {..}) { return Ok(None); }
+            let mut mesh = self.build_preview(source, stop)?;
+            Arc::make_mut(&mut mesh).item_frames = source.item_frames();
+            Ok(Some(mesh))
+        })?;
+        let mut result = self.build_preview(&prepared, stop)?;
+        if bindings.sketch_frame.is_some() { Arc::make_mut(&mut result).sketch_frame = bindings.sketch_frame; }
+        let mesh = Arc::make_mut(&mut result);
+        mesh.hole_counts = bindings.hole_counts;
+        mesh.left_out = bindings.left_out;
+        Ok(result)
+    }
+
+    /// An engine with nothing built yet.
+    pub fn new() -> MeshEngine {
+        MeshEngine {
+            exact: crate::exact::enabled().then(crate::exact::Exact::default),
+            preview_first: false,
+            retired_wait: None,
+            long_build: None,
+            first_allowance: FIRST_ALLOWANCE,
+            evaluator: evaluator(),
+            meshes: HashMap::new(),
+            asked: HashSet::new(),
+            batch: 0,
+            shells: HashMap::new(),
+        }
+    }
+}
+
+fn evaluator() -> csg::Evaluator {
+    let mut evaluator = csg::Evaluator::new();
+    evaluator.tolerance = crate::sketch::tolerance();
+    evaluator
+}
+
+impl Default for MeshEngine {
+    fn default() -> MeshEngine {
+        MeshEngine::new()
+    }
+}
+
+impl Engine for MeshEngine {
+    fn build(&mut self, solid: &Solid) -> Result<Arc<Mesh>, BuildError> {
+        self.build_cancellable(solid, &|| false)
+    }
+
+    fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s, Solid::Holes { picks,seed,layout,.. } if layout.needs_placement(*seed,picks)) || matches!(s,Solid::DeferredRepeat { .. } | Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
+            return self.named_preview(solid, &[], stop);
+        }
+        let started = trace_start();
+        if self.exact.is_some() && solid.needs_pick_resolution() {
+            let mut answer = self.build_named(solid, None, self.first_allowance, stop);
+            // The display has a separate refinement stage. A caller of build
+            // needs that same final measurement before using the drilled part.
+            let unfinished = match &answer {
+                Ok(mesh) => mesh.exact_given_up().is_some(),
+                Err(error) => error.gave_up_for_time(),
+            };
+            if unfinished && !stop()
+                && solid.any_node(|s| matches!(s, Solid::Hole { .. } | Solid::Holes { .. }
+                    | Solid::SketchHoles(_) | Solid::RadialHole(_))) {
+                answer = self.build_named(solid, None, LAST_ALLOWANCE, stop);
+            }
+            let mesh = answer?;
+            trace(&mesh,started);
+            return Ok(mesh);
+        }
+        let deadline = BuildBudget::new(FIRST_ALLOWANCE);
+        let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_until(solid, stop, &deadline, false)? };
+        if let Refinement::Ready(mesh) = refinement {
+            trace(&mesh, started);
+            return Ok(mesh);
+        }
+        match self.build_preview(solid, stop) {
+            Ok(mut mesh) => {
+                let mesh = match refinement {
+                    Refinement::Unsupported(Some(reason)) => {
+                        self.inherit_rib_references(solid, &mut mesh, &deadline, stop)?;
+                        settled(mesh, reason)
+                    },
+                    Refinement::TimedOut => settled(mesh, deadline.timeout()),
+                    _ if !crate::exact::enabled() => settled(mesh, Approximation::MeshOnly),
+                    _ => mesh,
+                };
+                trace(&mesh, started);
+                Ok(mesh)
+            }
+            Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error(deadline.timeout())),
+            Err(e) if self.preview_first => self.refine(solid, Err(e), stop),
+            Err(e) if let Refinement::Unsupported(why) = refinement => Err(approximation::finish_error(e, why.as_ref())),
+            Err(e) => Err(e),
+        }
+    }
+
+    fn begin_batch(&mut self) {
+        self.batch += 1;
+        let oldest = self.batch.saturating_sub(KEEP_BATCHES);
+        if let Some(exact) = &mut self.exact { exact.retain(oldest); }
+        self.shells.retain(|_, (_, asked)| *asked >= oldest);
+        self.meshes.retain(|_, (_, asked)| *asked >= oldest);
+        // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
+        self.evaluator.keep(std::mem::take(&mut self.asked));
+        self.evaluator.begin();
+    }
+}
+
+/// An unwinding exact call and a reported failure both restart the whole recipe.
+fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &dyn Fn() -> bool)
+    -> Result<Refinement, BuildError>
+{
+    match guarded(build) {
+        Ok(mesh) => Ok(Refinement::Ready(mesh)),
+        Err(Failed::Error(e)) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(BuildError::cancelled()),
+        Err(Failed::Error(e)) if e.feature_refusal().is_some() => Err(e),
+        Err(failure) => {
+            check_cancelled(stop)?;
+            let (e, reason) = match failure {
+                Failed::Error(e) => { let why = approximation::checked_error(&e); (e, why) }
+                Failed::Panic(e) => (e, Approximation::Panicked),
+            };
+            if std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
+                eprintln!("[solid-engine] mesh fallback: {e}");
+            }
+            Ok(Refinement::Unsupported(Some(reason)))
+        }
+    }
+}
+
+fn trace_start() -> Option<(std::time::Instant, u64)> {
+    std::env::var_os("SOLID_ENGINE_TRACE").map(|_| (std::time::Instant::now(), makepad_csg_brep_model::cost::process_cpu()))
+}
+
+fn trace(mesh: &Mesh, started: Option<(std::time::Instant, u64)>) {
+    if let Some((started, cpu)) = started {
+        let backend = if mesh.exact { "exact" } else { "mesh" };
+        let cpu = makepad_csg_brep_model::cost::process_cpu().saturating_sub(cpu);
+        eprintln!("[solid-engine] {backend} volume={:.3} triangles={} time_ms={:.3} process_cpu_ms={:.1}",
+            mesh.volume, mesh.indices.len()/3, started.elapsed().as_secs_f64()*1000., cpu as f64 / 1e6);
+    }
+}
+
+/// Describe a failed operation in the app's terms, including failures inside another operation.
+fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
+    if let csg::Op::Boolean { mode, .. } = &graph.node(failure.node).op {
+        if failure.message == format!("the {} is empty", failure.op) {
+            let message = match mode {
+                csg::BoolMode::Union => "The union is empty.",
+                csg::BoolMode::Difference => "The cut removes the entire base body.",
+                csg::BoolMode::Intersection => "The intersection is empty because the bodies share no volume.",
+            };
+            return BuildError::empty_result(message);
+        }
+    }
+    if failure.message == "cancelled" {
+        return BuildError::cancelled();
+    }
+    match &graph.node(failure.node).op {
+        csg::Op::Shell { thickness, .. } => {
+            if let Some(extent) = failure.message.split("thinnest extent is ").nth(1) {
+                return BuildError::new(format!(
+                    "A {thickness} mm wall fills the body. Its narrowest dimension is {} mm.",
+                    extent.trim_end_matches(')')
+                ));
+            }
+            return BuildError::new(format!(
+                "The body could not be hollowed with {thickness} mm walls. Try a thinner wall."
+            ));
+        }
+        csg::Op::Hole { diameter, depth, .. } => {
+            return BuildError::new(format!(
+                "The {} mm diameter hole {} could not be drilled in this body.",
+                diameter,
+                depth.map_or_else(|| "through the body".into(), |d| format!("{d} mm deep"))
+            ))
+        }
+        _ => {}
+    }
+    let message = match failure.message.as_str() {
+        "a revolve sketch must stay on the +X side of its axis" => REVOLVE_AXIS_ERROR,
+        "a cap of the sketch could not be triangulated" => "The sketch outline could not be filled to form a solid face.",
+        reason if reason.ends_with("use a coarser cell or fewer segments") => "The body is too complex to build.",
+        reason => reason,
+    };
+    BuildError::new(message)
+}
+
+/// How a guarded build failed.
+#[derive(Debug)]
+pub(crate) enum Failed {
+    /// It reported an error.
+    Error(BuildError),
+    /// It panicked.
+    Panic(BuildError),
+}
+
+/// Runs `build`, turning a panic inside it into an error.
+pub(crate) fn guarded<T>(build: impl FnOnce() -> Result<T, BuildError>) -> Result<T, Failed> {
+    match catch_unwind(AssertUnwindSafe(build)) {
+        Ok(result) => result.map_err(Failed::Error),
+        Err(_) => Err(Failed::Panic(BuildError::new("An unexpected error stopped the body from being built."))),
+    }
+}
+
+pub(super) fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, BuildError> {
+    graph.push(op).map_err(|_| BuildError::new("A feature needs an earlier step that has not been built."))
+}
+
+pub(crate) fn check_cancelled(stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
+    if stop() { Err(BuildError::cancelled()) } else { Ok(()) }
+}
+
+/// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
+fn lower(
+    graph: &mut csg::Graph,
+    solid: &Solid,
+    engine: &mut MeshEngine,
+    stop: &dyn Fn() -> bool,
+    picks: &mut BuildPicks,
+) -> Result<csg::NodeId, BuildError> {
+    if stop() { return Err(BuildError::cancelled()); }
+    let op = match solid {
+        Solid::Embedded(source) => csg::Op::Mesh { mesh: source.body().map_err(BuildError::new)?.preview_mesh() },
+        Solid::Imported(source) => csg::Op::Mesh { mesh:source.preview_mesh() },
+        Solid::DeferredRepeat { .. } => return Err(BuildError::new("The pattern needs its named edge on an exact input.")),
+        Solid::Tagged { tag, solid } => {
+            if tag.capture {
+                let faces = match solid.as_ref() {
+                    Solid::Hole { solid, at, .. } => Some((solid, std::slice::from_ref(at))),
+                    Solid::Shell { solid, open, .. } if !open.is_empty() => Some((solid, open.as_slice())),
+                    _ => None,
+                };
+                if let Some((source, entries)) = faces {
+                    let input = engine.build_preview(source, stop)?;
+                    for (index, pick) in entries.iter().enumerate() {
+                        let face = input.flat_face_at(tag.edge_hit(index, pick.point), pick.normal)
+                            .ok_or_else(|| BuildError::stale_pick("The face is no longer at the stored point. Pick it again."))?;
+                        if let (Some(prior), Solid::Hole { shape, diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
+                            let at = input.replacement_entry(face as usize, Some(prior), *at);
+                            picks.repaired_hole = Some(at);
+                            let hole = Solid::Hole { solid: source.clone(), shape: *shape, diameter: *diameter, depth: *depth, at: at.0 };
+                            return lower(graph, &hole, engine, stop, picks);
+                        }
+                    }
+                }
+            }
+            return lower(graph, solid, engine, stop, picks);
+        }
+        Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
+        Solid::OnPlane(_) | Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
+        Solid::SketchHoles(_) | Solid::RadialHole(_) => return Err(BuildError::new("The hole positions have not been resolved.")),
+        Solid::HoleToNext(_) => return Err(BuildError::new("Up to Next for a Hole needs an exact body.")),
+        Solid::Rib { solid, path, thickness, flipped, include_stock } => {
+            let stock = lower(graph, solid, engine, stop, picks)?;
+            let mesh = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e|build_error(graph,e))?;
+            let tool = crate::rib::tool(&mesh, path, *thickness, *flipped, None)?;
+            let prism = lower(graph, &tool.solid, engine, stop, picks)?;
+            if !include_stock { return Ok(prism); }
+            csg::Op::Boolean {mode:csg::BoolMode::Union, a:stock, b:vec![prism]}
+        }
+        Solid::Invalid(reason) => return Err(BuildError::new(reason)),
+        Solid::Box { size } => {
+            positive("box width (X)", size[0])?;
+            positive("box height (Y)", size[1])?;
+            positive("box depth (Z)", size[2])?;
+            csg::Op::Box { size: *size, radius: 0.0 }
+        }
+        Solid::Cylinder { radius, top_radius, height } => {
+            positive("cylinder radius", *radius)?;
+            positive("cylinder height", *height)?;
+            finite("cylinder top radius", *top_radius)?;
+            if *top_radius < 0.0 {
+                return Err(BuildError::new(format!("the cylinder top radius must not be negative (it is {top_radius})")));
+            }
+            csg::Op::Cylinder { radius: *radius, top_radius: *top_radius, height: *height, segments: ROUND_SEGMENTS }
+        }
+        Solid::Sphere { radius } => {
+            positive("sphere radius", *radius)?;
+            csg::Op::Sphere { radius: *radius, segments: ROUND_SEGMENTS, rings: CROSS_SEGMENTS }
+        }
+        Solid::Torus { radius, tube } => {
+            positive("torus radius", *radius)?;
+            positive("torus tube radius", *tube)?;
+            if tube >= radius {
+                return Err(BuildError::new(format!("the torus tube radius ({tube}) must be smaller than the torus radius ({radius})")));
+            }
+            csg::Op::Torus { radius: *radius, tube: *tube, segments: ROUND_SEGMENTS, sides: CROSS_SEGMENTS }
+        }
+        Solid::Sweep { profile, path } => crate::sweep::sweep(profile, path, stop)?,
+        Solid::Loft { sections } => return crate::sections::loft(graph, sections, stop),
+        Solid::Extrude { profile, plane, height, both } | Solid::DraftedExtrude { profile, plane, height, both, .. } => {
+            if !height.is_finite() || *height == 0.0 {
+                return Err(BuildError::new("The extrusion height must be a valid number other than zero."));
+            }
+            let sketch = profile.sketch_cancellable(stop)?;
+            let draft = match solid {
+                Solid::DraftedExtrude { draft, .. } => {
+                    crate::draft::validate(&sketch, *height, *draft, stop)?;
+                    *draft
+                }
+                _ => 0.,
+            };
+            let extrude = csg::Op::Extrude { sketch, plane: plane.kernel(), height: height.abs(), both: *both, draft };
+            let mut scale = plane.kernel_frame_scale();
+            if *height < 0. {
+                let normal = crate::plane_axes(*plane).2;
+                for i in 0..3 {
+                    if normal[i] != 0. { scale[i] = -scale[i]; }
+                }
+            }
+            if scale == [1.; 3] { extrude } else {
+                let source = push(graph, extrude)?;
+                csg::Op::Transform { source, at: [0.; 3], rotate: [0.; 3], scale }
+            }
+        }
+        Solid::RevolveAbout { profile, plane, angle, .. } | Solid::Revolve { profile, plane, angle } => {
+            if !(*angle > 0. && *angle <= 360.) {
+                return Err(BuildError::new("revolve angle must be greater than zero and at most 360 degrees"));
+            }
+            let axis = match solid {
+                Solid::RevolveAbout { axis, .. } => *axis,
+                _ => [[0., 0.], [0., 1.]],
+            };
+            let (sketch, at, rotate, _) = profile.revolve_sketch(*plane, axis, stop)?;
+            let source = push(graph, csg::Op::Revolve { sketch, angle: *angle })?;
+            if at == [0.; 3] && rotate == [0.; 3] {
+                return Ok(source);
+            }
+            csg::Op::Transform { source, at, rotate, scale: [1.; 3] }
+        }
+        Solid::Placed { solid, position, rotation } => {
+            for (axis, (at, turn)) in ["X", "Y", "Z"].iter().zip(position.iter().zip(rotation)) {
+                finite(&format!("position {axis}"), *at)?;
+                finite(&format!("rotation about {axis}"), *turn)?;
+            }
+            let before = picks.spread;
+            let source = lower(graph, solid, engine, stop, picks)?;
+            picks.spread.turn(before, *rotation, false);
+            csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
+        }
+        Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
+            let round = matches!(solid, Solid::Fillet { .. });
+            positive(if round { "fillet radius" } else { "chamfer size" }, *size)?;
+            if !edges.iter().flatten().all(|v| v.is_finite()) {
+                return Err(BuildError::new("Each edge pick needs three finite coordinates."));
+            }
+            let source = lower(graph, body, engine, stop, picks)?;
+            let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            // A finish saved on a side edge of a Loft as it was joined before stands (N-482).
+            let edges = crate::finish::carried_picks(graph, source, &mesh, body, edges, stop);
+            let (node, uncertain) = crate::finish::blend(graph, source, &mesh, &edges, *size, round, stop)?;
+            let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let change = crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
+            if uncertain { picks.spread.blend(&mesh, &result, change); }
+            return Ok(node);
+        }
+        Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {
+            positive("hole diameter", *diameter)?;
+            if let Some(d) = depth {
+                positive("hole depth", *d)?;
+            }
+            if let Solid::Holes { ref layout, .. } = solid {
+                if let Some(passed) = &layout.passed_body { return lower(graph, passed, engine, stop, picks); }
+            }
+            let entries = match solid {
+                Solid::Hole { at, .. } => std::slice::from_ref(at),
+                Solid::Holes { picks, .. } if (1..=4096).contains(&picks.len()) => picks,
+                _ => return Err(BuildError::new("A hole pattern needs 1 to 4096 entries.")),
+            };
+            let source = lower(graph, body, engine, stop, picks)?;
+            let tools = match solid {
+                Solid::Holes { layout, .. } if layout.count.is_some() => layout.cutters(*shape, *diameter)?,
+                _ => {
+                    let [at] = entries else { return Err(BuildError::new("The Hole row is waiting for its drill placements.")) };
+                    let input = engine.evaluator.mesh(graph,source,Some(stop)).map_err(|e|build_error(graph,e))?;
+                    let face = crate::finish::hole_start(&input,at.point,crate::finish::normal(*at)?)?;
+                    let bounds = input.bounding_box();
+                    shape.single(*diameter,*depth,*at,face,(bounds.max-bounds.min).length())?
+                }
+            };
+            let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
+                if let Some(profile) = crate::hole_shape::parallel::profile(parts, stop)? {
+                    let prism = push(graph, csg::Op::Extrude { sketch:profile.sketch, plane:csg::Plane::Xz,
+                        height:profile.height, both:true, draft:0. })?;
+                    let tool = push(graph, csg::Op::Transform { source:prism, at:profile.center, rotate:profile.rotation, scale:[1.;3] })?;
+                    return Ok(vec![tool]);
+                }
+                parts.iter().map(|part| {
+                    let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,
+                        height:part.height, segments:ROUND_SEGMENTS})?;
+                    let rotate = part.rotation();
+                    push(graph, csg::Op::Transform {source:node, at:part.center, rotate, scale:[1.;3]})
+                }).collect()
+            };
+            let cutters = round_tools(&tools.shafts)?;
+            let heads = round_tools(&tools.heads)?;
+            let source = if heads.is_empty() {source} else {
+                let seated = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &heads, stop)?;
+                check_boolean(graph, engine, csg::BoolMode::Difference, source, &heads, seated, stop)?;
+                seated
+            };
+            picks.hole_row = Some(tools.row);
+            if cutters.is_empty() { return Ok(source); }
+            let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, stop)?;
+            check_boolean(graph, engine, csg::BoolMode::Difference, source, &cutters, drilled, stop)?;
+            return Ok(drilled);
+        }
+        Solid::Shell { solid, thickness, open } => {
+            crate::shell::check_cavity(solid, *thickness, open)?;
+            positive("wall thickness", *thickness)?;
+            let source = lower(graph, solid, engine, stop, picks)?;
+            let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let openings = open.iter().map(|&p| {
+                crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
+            }).collect::<Result<Vec<_>, _>>()?;
+            let shell = if let [(_, p)] = openings.as_slice() {
+                crate::finish::open_shell(graph, source, *thickness, p.normal)?
+            } else {
+                push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
+            };
+            let pick: Vec<_> = open.iter().map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits))).collect();
+            picks.shells.extend_from_slice(&pick);
+            let key = (graph.node(shell).key, pick);
+            let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
+                *last = engine.batch;
+                mesh.clone()
+            } else {
+                let exact = crate::shell::exact_shell(
+                    graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
+                )?;
+                let mesh = if let Some(node) = exact {
+                    engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
+                } else {
+                    if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
+                    let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                    Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                };
+                crate::shell::check_volume(&input, &mesh)?;
+                engine.shells.insert(key, (mesh.clone(), engine.batch));
+                mesh
+            };
+            // A sampled cavity may have a straight lip through an opening
+            // on a taper. Allow a band one wall wide round the opening,
+            // in addition to the wall mismatch measured on the final mesh.
+            if !open.is_empty() && mesh.tags.iter().any(|&tag| crate::topology::sampled_wall(tag)) {
+                let bb = input.bounding_box();
+                let band = 2. * (bb.max - bb.min).length() * thickness;
+                picks.spread.area += band;
+                // The taper leaves a wedge, from zero at the start of
+                // the straight lip to at most a wall at the rim.
+                picks.spread.volume += band * thickness / 2.;
+            }
+            csg::Op::Mesh { mesh }
+        }
+        Solid::Mirror { solid, plane, offset, keep } => {
+            finite("mirror offset", *offset)?;
+            let (plane, center) = match plane {
+                Plane3::Yz => (csg::MirrorPlane::Yz, [*offset, 0., 0.]),
+                Plane3::Xz => (csg::MirrorPlane::Xz, [0., *offset, 0.]),
+                Plane3::Xy => (csg::MirrorPlane::Xy, [0., 0., *offset]),
+            };
+            let before = picks.spread;
+            let source = lower(graph, solid, engine, stop, picks)?;
+            if *keep { picks.spread.repeat(before, 2); }
+            csg::Op::Mirror { source, plane, center, keep: *keep }
+        }
+        Solid::Pattern { solid, step, count } => {
+            step.check_grid(*count)?;
+            let limit = if matches!(step, crate::PatternStep::Grid { .. }) { 4096 } else { 200 };
+            if !(2..=limit).contains(count) { return Err(BuildError::new(format!("Pattern count must be from 2 to {limit}."))); }
+            let before = picks.spread;
+            let source = lower(graph, solid, engine, stop, picks)?;
+            picks.spread.repeat(before, *count);
+            let seed = picks.spread;
+            let mut copies = Vec::new();
+            for i in 1..*count {
+                if stop() { return Err(BuildError::cancelled()); }
+                let (at, rotate) = step.placement(i);
+                let mut moved = seed;
+                moved.turn(before, rotate, true);
+                for (span, copy) in picks.spread.span.iter_mut().zip(moved.span) { *span = span.max(copy); }
+                copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
+            }
+            let joined = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies.clone() })?;
+            check_boolean(graph, engine, csg::BoolMode::Union, source, &copies, joined, stop)?;
+            return Ok(joined);
+        }
+        Solid::Boolean { mode, a, tools } => {
+            let mode = match mode {
+                BoolMode::Union => csg::BoolMode::Union,
+                BoolMode::Difference => csg::BoolMode::Difference,
+                BoolMode::Intersection => csg::BoolMode::Intersection,
+            };
+            let a = lower(graph, a, engine, stop, picks)?;
+            let pieces = tools.iter().map(|tool| lower_tool(graph, tool, mode, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
+            let b = pieces.concat();
+            let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, stop)?;
+            check_boolean(graph, engine, mode, a, &b, joined, stop)?;
+            picks.combination = Some((joined, a, pieces));
+            return Ok(joined);
+        }
+    };
+    push(graph, op)
+}
+
+/// The mesh Boolean welds vertices in the coordinates it receives. Evaluate it in
+/// the stock's frame so translating a thin pad cannot merge its top with the plate.
+fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode: csg::BoolMode,
+    stock: csg::NodeId, tools: &[csg::NodeId], stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+    let input = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e| build_error(graph,e))?;
+    let bounds = input.bounding_box();
+    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
+    let origin = [nearest(bounds.min.x,bounds.max.x), nearest(bounds.min.y,bounds.max.y), nearest(bounds.min.z,bounds.max.z)];
+    if origin == [0.;3] {
+        return push(graph, csg::Op::Boolean { mode, a: stock, b: tools.to_vec() });
+    }
+    let translate = |g: &mut csg::Graph, source, at| push(g, csg::Op::Transform {source, at, rotate:[0.;3], scale:[1.;3]});
+    let local = origin.map(|v| -v);
+    let a = translate(graph, stock, local)?;
+    let b = tools.iter().map(|&t| translate(graph,t,local)).collect::<Result<Vec<_>,_>>()?;
+    let joined = push(graph, csg::Op::Boolean { mode, a, b })?;
+    translate(graph, joined, origin)
+}
+
+/// A cut's or a join's tool as the pieces the mesh boolean takes one after another
+/// ([`crate::mesh_boolean::touching_pieces`]); an intersection takes its tool whole.
+fn lower_tool(
+    graph: &mut csg::Graph,
+    tool: &Solid,
+    mode: csg::BoolMode,
+    engine: &mut MeshEngine,
+    stop: &dyn Fn() -> bool,
+    picks: &mut BuildPicks,
+) -> Result<Vec<csg::NodeId>, BuildError> {
+    let pieces = if mode == csg::BoolMode::Intersection { None } else { crate::mesh_boolean::touching_pieces(tool, stop)? };
+    match pieces {
+        Some(pieces) => pieces.iter().map(|piece| lower(graph, piece, engine, stop, picks)).collect(),
+        None => Ok(vec![lower(graph, tool, engine, stop, picks)?]),
+    }
+}
+
+/// Fails a cut or a join of triangles whose volume its stock and tools cannot explain
+/// ([`crate::mesh_boolean::check_volume`]). The meshes are the ones the result is built from,
+/// kept by the evaluator, so this costs one pass over their triangles.
+fn check_boolean(
+    graph: &csg::Graph,
+    engine: &mut MeshEngine,
+    mode: csg::BoolMode,
+    stock: csg::NodeId,
+    tools: &[csg::NodeId],
+    result: csg::NodeId,
+    stop: &dyn Fn() -> bool,
+) -> Result<(), BuildError> {
+    let mut volume = |id| {
+        engine.evaluator.mesh(graph, id, Some(stop)).map(|m| makepad_csg_mesh::volume::mesh_volume(&m)).map_err(|e| build_error(graph, e))
+    };
+    let stock = volume(stock)?;
+    let tools = tools.iter().map(|&t| volume(t)).collect::<Result<Vec<_>, _>>()?;
+    crate::mesh_boolean::check_volume(mode, stock, &tools, volume(result)?)
+}
+
+fn finite(what: &str, value: f64) -> Result<(), BuildError> {
+    if value.is_finite() {
+        Ok(())
+    } else {
+        Err(BuildError::new(format!("the {what} must be finite (it is {value})")))
+    }
+}
+
+fn positive(what: &str, value: f64) -> Result<(), BuildError> {
+    finite(what, value)?;
+    if value > 0.0 {
+        Ok(())
+    } else {
+        Err(BuildError::new(format!("the {what} must be greater than zero (it is {value})")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_command_waits_for_the_measurement_after_the_first_allowance_is_used() {
+        let hole = Solid::Hole {
+            solid: Box::new(Solid::Box { size: [20.; 3] }),
+            at: crate::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] },
+            shape: Default::default(), diameter: 3., depth: Some(4.),
+        };
+        let row = crate::Repeat {
+            operation: crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear([30., 0., 0.]), count: 2 },
+            position: [0.; 3], rotation: [0.; 3], whole_body: false, seed: Some(6),
+            name: crate::RepeatName { label: "Linear Pattern 1".into(), kind: crate::RepeatKind::LinearRow },
+        }.solid_for(hole.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7)).unwrap();
+        for mut engine in [MeshEngine::for_command(), MeshEngine::new()] {
+            engine.first_allowance = Duration::ZERO;
+            let answer = engine.build(&row).unwrap();
+            let count = answer.hole_counts.iter().find(|c| c.owner == 7).unwrap();
+            assert_eq!((count.cut, count.of), (1, 2));
+        }
+    }
+
+    #[test]
+    fn elapsed_time_and_cpu_exhaustion_give_distinct_final_answers() {
+        let preview = MeshEngine::mesh_only().build(&Solid::Box { size: [4.; 3] }).unwrap();
+        for (spent, allowance, expected) in [
+            (LAST_ALLOWANCE / 10, LAST_ALLOWANCE, Approximation::Watchdog),
+            (LAST_ALLOWANCE, LAST_ALLOWANCE, Approximation::Stuck),
+            (LAST_ALLOWANCE * 2, LAST_ALLOWANCE, Approximation::Stuck),
+            (FIRST_ALLOWANCE / 2, FIRST_ALLOWANCE, Approximation::Watchdog),
+            (FIRST_ALLOWANCE, FIRST_ALLOWANCE, Approximation::TimedOut),
+        ] {
+            let reason = expired_reason(spent, allowance);
+            assert_eq!(reason, expected);
+            let result = timed_out(Ok(preview.clone()), reason.clone()).unwrap();
+            assert!(!result.exact);
+            assert_eq!(result.approximation_reason(), Some(expected.reason()));
+            let error = timed_out(Err(BuildError::new("no preview")), reason).unwrap_err();
+            match expected {
+                Approximation::Watchdog => assert!(error.message.contains("elapsed") && error.message.contains("Rebuild")),
+                Approximation::Stuck => assert!(error.message.contains("processor time") && error.message.contains("Suppress")),
+                _ => assert!(error.message.contains("timed out")),
+            }
+        }
+    }
+
+    #[test]
+    fn a_retired_exact_worker_keeps_a_verified_named_preview() {
+        let mut engine = MeshEngine::new();
+        let plate = Solid::Box { size: [60.,10.,40.] }.tagged(crate::NodeTag::new(1, "Plate"));
+        let mut tag = crate::NodeTag::new(2, "Fillet");
+        let at = [30.,5.,0.];
+        let source = engine.build(&plate).unwrap();
+        tag.picks = vec![source.edge_name(source.edge_at(at).unwrap() as usize)];
+        let recipe = Solid::Fillet { solid: plate.into(), radius: 1., edges: vec![at] }.tagged(tag);
+        let preview = MeshEngine::mesh_only().build(&recipe).unwrap();
+        engine.retired_wait = Some(Arc::new(std::sync::atomic::AtomicBool::new(true)));
+        let reply = engine.refine(&recipe, Ok(preview.clone()), &|| false).unwrap();
+        assert!(Arc::ptr_eq(&preview, &reply));
+        assert_eq!(reply.approximation_reason(), Some(approximation::TIMEOUT));
+        let no_preview = Err(BuildError::new("Checking the named edge."));
+        assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error(Approximation::TimedOut).message);
+    }
+
+    #[test]
+    fn a_retry_waits_for_the_retired_workers_cpu_slot_then_returns_exact() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let mut engine = MeshEngine::new();
+        let solid = Solid::Box { size: [2., 3., 4.] };
+        let preview = MeshEngine::mesh_only().build(&solid);
+        let waiting = Arc::new(AtomicBool::new(true));
+        engine.retired_wait = Some(waiting.clone());
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(30));
+                waiting.store(false, Ordering::Release);
+            });
+            let mesh = engine.refine_for(&solid, preview, FIRST_ALLOWANCE * 2, &|| false).unwrap();
+            assert!(mesh.exact, "the retry exhausted its allowance without trying the available worker");
+        });
+    }
+
+    #[test]
+    fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
+        let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
+        assert!(matches!(result, Refinement::Unsupported(Some(why)) if why.reason().contains("internal error")));
+    }
+
+    #[test]
+    fn a_drag_rebuilds_only_what_moved_and_old_steps_are_forgotten() {
+        let cut = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Box { size: [40.0, 20.0, 30.0] }), tools: vec![Solid::Cylinder { radius: 6.0, top_radius: 6.0, height: 60.0 }] };
+        let at = |x: f64| Solid::Placed { solid: Box::new(cut.clone()), position: [x, 0.0, 0.0], rotation: [0.0; 3] };
+        let mut engine = MeshEngine::mesh_only();
+        engine.begin_batch();
+        engine.build(&at(0.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 4, "the box, the cylinder, the cut and its placement");
+        for step in 1..40 {
+            engine.begin_batch();
+            engine.build(&at(f64::from(step))).unwrap();
+            assert_eq!(engine.evaluator.built, 1, "step {step}: only the placement is new, the cut is kept");
+            assert!(engine.meshes.len() <= KEEP_BATCHES as usize + 1, "step {step}: {} display meshes held", engine.meshes.len());
+        }
+        // A recent step is still held by the evaluator (nothing to build); the first is not.
+        engine.begin_batch();
+        engine.meshes.clear();
+        engine.build(&at(39.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 0);
+        engine.build(&at(0.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 1);
+
+        // A body left alone for many batches is answered from the display meshes, without the
+        // evaluator. Its parts are kept all the same, so the first move after that is cheap too.
+        for _ in 0..20 {
+            engine.begin_batch();
+            engine.build(&at(39.0)).unwrap();
+            assert_eq!(engine.evaluator.built, 0);
+        }
+        engine.begin_batch();
+        engine.build(&at(40.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 1, "only the placement: the cut was kept");
+    }
+}

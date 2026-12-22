@@ -1,0 +1,38 @@
+2026-12-22 02:40:06 replay-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:40:15 replay-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:41:07 hand /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dd python3 hand.py
+2026-12-22 02:41:38 table-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:41:51 table-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:42:19 more-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:42:48 more-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:43:23 compare /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dd python3 compare.py
+2026-12-22 02:43:23 swing-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:43:25 swing-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:43:46 swing2-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:43:55 swing2-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:43:59 verify-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:44:22 verify-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:44:52 T2 /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-engine --lib a_cut_on_fewer
+2026-12-22 02:45:10 T4 /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-model --test chamfer_runs near_the_size
+2026-12-22 02:45:25 T8 /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-engine --test chamfer_size returning_trim
+2026-12-22 02:45:31 F1 /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p makepad-csg-brep-model --test chamfer_size a_chamfer_as_before_refuses
+2026-12-22 02:45:34 F2 /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p makepad-csg-brep-model --lib chamfer_verdict_tests
+2026-12-22 02:45:38 facade /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p makepad-csg-brep-model --test chamfer_size
+2026-12-22 02:45:50 verdict /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p makepad-csg-brep-model --lib chamfer_verdict_tests
+2026-12-22 02:45:52 engine /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-engine --test chamfer_size
+2026-12-22 02:45:58 unit /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-engine --lib a_cut_on_fewer
+2026-12-22 02:46:03 model /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-model --test chamfer_runs
+2026-12-22 02:46:25 T4steep /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-model --test chamfer_runs steep_loft_runs
+2026-12-22 02:46:40 restored /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --release --offline -p solid-model --test chamfer_runs steep_loft_runs
+2026-12-22 02:46:54 refusals-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:46:59 refusals-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:47:03 analyze /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dd python3 analyze.py
+2026-12-22 02:47:04 moves-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:48:16 moves-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:48:19 parts-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 02:57:56 parts-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 03:07:49 checks-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 03:07:58 checks-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 03:08:04 words-reviewSm /Users/edwardtan/git/solid-new/.worktrees/new/reviewSm cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 03:08:06 words-reviewS /Users/edwardtan/git/solid-new/.worktrees/new/reviewS cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1
+2026-12-22 03:08:07 extra /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dd python3 extra.py

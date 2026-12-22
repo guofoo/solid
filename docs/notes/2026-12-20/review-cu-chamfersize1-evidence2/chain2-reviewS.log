@@ -1,0 +1,19 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.62s
+     Running tests/review_cu_probe.rs (target/release/build/solid-model/4ac042a535f9be4c/out/review_cu_probe-4ac042a535f9be4c)
+
+running 1 test
+stock exact=true
+EDGE corner index=3 middle=[11.659745783700838, 20.912833049719087, 5.829872891850419]
+EDGE arc index=12 middle=[8.091951602010967, 0.5254377257769528, 3.5185304692907446]
+EDGE bottom index=4 middle=[8.0, 0.0, -0.9163208256456947]
+BEGIN arc middle only
+CHAIN2 arc middle only ERR The edge is no longer at the stored point. Pick it again.
+BEGIN all three middles
+CHAIN2 all three middles ERR The edge is no longer at the stored point. Pick it again.
+BEGIN bottom middle only
+CHAIN2 bottom middle only exact=false V=10892.396981 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") bottom_uncut=false max_x=8 back=true fillet_end=true setback=4
+test review_cu_chain2 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.10s
+

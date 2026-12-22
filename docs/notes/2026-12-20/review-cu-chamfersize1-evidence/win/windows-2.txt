@@ -1,0 +1,209 @@
+window t2 pid=17698 (shell job 17698)
+settle: -- 0 matches, 204 ms
+== t2: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | about 30 x 40 x 15 mm, about 10100 mm3
+    static_text | Mass about 10.1 g
+    static_text | about 4000 mm2, centre (0, 24, 0) (approximate)
+    static_text | approximate: The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.
+== t2: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    static_text | 1 edge
+    static_text | 1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body
+quit: {"ok":1}
+app exit 0
+gone
+window mcl reviewSm main-chamfer-large pid= (shell job 17777)
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+settle: onewin.sh: line 14: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or director
+== mcl reviewSm main-chamfer-large: Part 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== mcl reviewSm main-chamfer-large: Chamfer 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+onewin.sh: line 16: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+onewin.sh: line 17: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+quit: onewin.sh: line 19: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+app exit 127
+gone
+window tcl reviewS trial-chamfer-large pid= (shell job 20325)
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+settle: onewin.sh: line 14: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or director
+== tcl reviewS trial-chamfer-large: Part 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== tcl reviewS trial-chamfer-large: Chamfer 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+onewin.sh: line 16: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+onewin.sh: line 17: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+quit: onewin.sh: line 19: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+app exit 127
+gone
+window mcs reviewSm main-chamfer-side pid= (shell job 22851)
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+settle: onewin.sh: line 14: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or director
+== mcs reviewSm main-chamfer-side: Part 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== mcs reviewSm main-chamfer-side: Chamfer 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+onewin.sh: line 16: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+onewin.sh: line 17: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+quit: onewin.sh: line 19: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+app exit 127
+gone
+window tcs reviewS trial-chamfer-side pid= (shell job 25378)
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+settle: onewin.sh: line 14: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or director
+== tcs reviewS trial-chamfer-side: Part 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== tcs reviewS trial-chamfer-side: Chamfer 1
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 4: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-cu/win/props.sh: line 6: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+onewin.sh: line 16: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+onewin.sh: line 17: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+quit: onewin.sh: line 19: /Users/edwardtan/git/solid-new/.worktrees/new//target/release/solid-remote: No such file or directory
+app exit 127
+gone

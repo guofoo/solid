@@ -1,0 +1,56 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: struct `Clock` is never constructed
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:7:8
+  |
+7 | struct Clock((i64,i64));
+  |        ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `makepad-csg-brep-model` (lib test) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.02s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 6 tests
+test ops::shell_check::bernstein::tests::bern1_helpers_match_analytic_polynomials ... ok
+test ops::shell_check::bernstein::tests::bern2_mul_deriv_split_and_clip_match_pointwise ... ok
+test ops::shell_check::bernstein::tests::binom_exact_up_to_24 ... ok
+test ops::shell_check::cq_many ... CASE 64-gon
+MANY 66 132
+REJECT10	68552	66
+ok
+test ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps ... ok
+test ops::shell_check::tests::review_cq2_old::cq_synthetic ... CASE false 0.125 false false
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714292, y: -1.800000000000001, z: -3.0000000000000004 }
+INTEGRAL Ok(5632.073728)
+RESULT hole=false centre=0.125 edge=false parent=false carrier=None peak=Vec3 { x: -13.499999999999996, y: -13.499999999999996, z: -2.9199999999999995 } class=Face grid=25 samples=26 max_err=2.220446049250313e-15 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.25 false false
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714285, y: -1.800000000000001, z: -2.999999999999999 }
+INTEGRAL Ok(5632.073728000006)
+RESULT hole=false centre=0.25 edge=false parent=false carrier=None peak=Vec3 { x: -9.0, y: -8.999999999999998, z: -2.92 } class=Face grid=25 samples=26 max_err=8.000000000000007e-2 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE true 0.125 false false
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -12.782302172973285, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714285, y: -12.782302172973285, z: -2.999999999999999 }
+INTEGRAL Ok(5781.29937899865)
+RESULT hole=true centre=0.125 edge=false parent=false carrier=None peak=Vec3 { x: -13.499999999999996, y: -13.499999999999996, z: -2.9199999999999995 } class=Face grid=16 samples=21 max_err=4.440892098500626e-16 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.125 true false
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714292, y: -1.800000000000001, z: -3.0000000000000004 }
+INTEGRAL Ok(5634.764800000001)
+RESULT hole=false centre=0.125 edge=true parent=false carrier=None peak=Vec3 { x: -13.499999999999996, y: -13.499999999999996, z: -2.9199999999999995 } class=Face grid=25 samples=29 max_err=2.220446049250313e-15 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.25 true false
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714285, y: -1.800000000000001, z: -2.999999999999999 }
+INTEGRAL Ok(5634.7648000000045)
+RESULT hole=false centre=0.25 edge=true parent=false carrier=None peak=Vec3 { x: -9.0, y: -8.999999999999998, z: -2.92 } class=Face grid=25 samples=28 max_err=8.00000000000014e-2 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.125 false true
+DOMAIN Vec3 { x: -20.0, y: -20.0, z: -5.0 } Vec3 { x: 20.0, y: 20.0, z: -5.0 } interior Vec3 { x: -18.095238095238095, y: -2.0, z: -5.0 } before None
+INTERIOR Vec3 { x: -18.0952380952381, y: -2.0, z: -5.000000000000002 }
+INTEGRAL Ok(5632.000000000002)
+RESULT hole=false centre=0.125 edge=false parent=true carrier=None peak=Vec3 { x: -15.0, y: -15.0, z: -4.92 } class=Face grid=25 samples=26 max_err=1.7763568394002505e-15 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 2.74s
+

@@ -1,0 +1,62 @@
+== B r7-first-Circle-B cd2-AtOnce.solid pid 79420
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Circle diameter 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry1
+   focus: canvas 3D view body.1.viewport
+   bar: Outline added: 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- retry2
+   focus: canvas 3D view body.1.viewport
+   bar: Circle diameter 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  circle 5 [10.0, -20.0] r= 3.5
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 79420
+== C r7-first-Circle-C cd2-AtOnce.solid pid 79478
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive circle diameter. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Circle diameter 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry1
+   focus: canvas 3D view body.1.viewport
+   bar: Outline added: 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- retry2
+   focus: canvas 3D view body.1.viewport
+   bar: Circle diameter 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  circle 5 [10.0, -20.0] r= 3.5
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 79478

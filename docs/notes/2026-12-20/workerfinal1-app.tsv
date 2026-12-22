@@ -1,0 +1,42 @@
+File under app/src	Starts	CY	What the test checks
+patterns/tests/source_timing.rs	41 direct	Possible	Command and saved document equality across phases. Counts of holes cut come from the command receipt (85–90), not a direct check of the source mesh.
+visit/tests/body_timing.rs	295 direct	Possible	Tool outcomes, saved rows, edge counts and receipts. Edges requires exact at 388. Source counts at 641 use a separate build.
+finish/tests.rs	828 direct	Preview	Preview only, deliberately checks nonexact at 834.
+parts.rs	568 direct	No	Waits for exact at 582, checks replacement and view construction.
+replacement.rs	422 direct, 372 factory	Preview	422 compares the retained allocation after a preview. 372 checks resubmission only.
+combine.rs	1555,1639,1766	No	1555 waits for exact at 1567. 1639 and 1766 test failure history and notices.
+delete_question/tests.rs	164	No	Current exact volume and the pending state.
+dimension_edit.rs	865	Deliberately	Unrelated preview while input is held.
+dimensions/ask_table.rs	548	Possible	Field, focus, command and sketch state.
+edge_edit/tests.rs	71,903	Possible	Failure and readiness at 71 and 903. The volume at 94–96 comes from a separate exact build.
+edit_gate/tests.rs	183,864,1001	Possible	Volumes at 538, 820, 913, 964–968 and 1043–1044, including the 75269.425 cut. All three starts feed figure checks.
+edit_gate/tests/doors.rs	39	Possible	Held input, exit, field focus and undo.
+edit_gate/tests/doubles.rs	79	Possible	Compares volumes with a control at 150 via finished at 68 and 124.
+edit_gate/tests/entries.rs	254,411,530	Possible	All three check volumes through finished or done, at 329, 484 and 596.
+editor_entry/tests.rs	236,623,655,707	Possible	236 checks pose and 3600 volume at 462. 623 checks Escape, 655 recovery and saved point, 707 stock and editor state.
+editor_entry/tests/reentry.rs	10	Possible	Checks the displayed 3600 volume on the extrusion route at 73–79.
+editor_entry/tests/transition.rs	65,363	Possible	Presses, tool transitions and pending editor state.
+fields/tests/size/documents.rs	61	Possible	Document, selected sketch geometry and field state.
+fields/tests/size/tools/poses.rs	36	Possible	Entry and sketch tool placement. Support mesh prepared separately.
+finish/reach_table.rs	153	Possible	Compares input and result exact flags and measured removals at 364–365 and 392–395. Both flags can be false. 432 requires exact.
+finish/tests.rs	1074,1165,1321,1615	Mixed	1074 checks 24000 and equality of exact flags at 1079–1085. 1165 tests discard after failure, 1321 waits for changed input allocation and checks field continuity, 1615 checks history and edge picks.
+history/failed_marks.rs	102	Possible	Failure markers, row and history state.
+history/lost_picks_tests.rs	60	Possible	Corrupts stored pick names, checks recovery words and buttons. No returned mesh name comparison.
+history/tests.rs	523	Possible	Command and failed hole state.
+measurement/tests.rs	330	Possible	Checks the mass panel at 367–369, accepting approximate area 15600 and centre (50, 0, 0).
+part_sketch/follows_tests.rs	28,68	Possible	28 checks sketch point 3 and saved release. 68 checks approximate dimensions and volumes 18500 and 9824 at 60–78.
+refresh/tests.rs	124,182,276	Possible	Failure and refresh state, including the approximation flag at 244. Shared fixtures also reach health_table::shown_body (558–561) for volume equality.
+refresh/tests/approx1.rs	50	Mixed	held at 40 records current or retained state, exactness and volume.
+refresh/tests/approx1/table.rs	172,244	Mixed	read at 304–321 compares kind, panel measurements and error words across routes.
+refresh/tests/bar_answers.rs	472	Possible	Checks 5760 and Showing Box 1 in the panels at 480–486.
+refresh/tests/bar_fit/readout.rs	64	Possible	Nested empty sketch, status, hints and layout.
+refresh/tests/field_numbers/intent/operations/visits/unheld.rs	270	Possible	Focus, field edits, saved values and refusals across visits.
+refresh/tests/health_table.rs	93,140,796,971,1123,1167,1615,1660	Possible	93, 140 and 796 feed status checks including shown_body volume equality at 558–561 when Showing applies. 971 requires exact volume at 978. 1123 and 1167 check volumes at 1126–1133 and 1170–1179. 1615 and 1660 check work count or absence.
+refresh/tests/health_table/notices.rs	138	Possible	Panel and row notices, counts and order.
+refresh/tests/orders.rs	615	Possible	Ordering and receipt checks. opened_as_saved also feeds health_table at 69, 776 and 931, including displayed versus history volume at 561.
+refresh/tests/seed_off.rs	362	Mixed	Receipt checks and hand volumes. Requires exact for measured bodies at 285 and 509.
+refresh/tests/seed_off/table.rs	439	Possible	Command receipts, face selection and document state.
+refresh/tests/sketch_area.rs	161	No	Volume 3600 at 186. Successful extrusions require exact and compare volume with sketch area at 205.
+tests.rs	115	Possible	First available mesh centre X equals 1.999 at 125–127. Intentionally does not wait for final.
+tests/new_features.rs	19,56,89	Exact	19 requires exact at 44 before measuring. 56 and 89 check pending and rebuild only.
+visit/tests/savehand/part.rs	263	No	Requires exact stock at 269.

@@ -1,0 +1,184 @@
+== B r7-slotA-B cd2-AtOnce.solid pid 91468
+-- abc-click
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- same-point
+   focus: canvas 3D view body.1.viewport
+   bar: Choose two different ends
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- second
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- esc1
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 91468
+== B r7-slotB-B cd2-AtOnce.solid pid 91520
+-- abc-click
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- second
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- third
+   focus: canvas 3D view body.1.viewport
+   bar: Slot added: 2 horizontal, 4 tangent, 1 parallel, 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [10.0, -23.5] [40.0, -23.5] len=30.0000
+  arc 6 centre [40.0, -20.0] start [40.0, -23.5] end [40.0, -16.5] r=3.5000
+  line 7 [40.0, -16.5] [10.0, -16.5] len=30.0000
+  arc 8 centre [10.0, -20.0] start [10.0, -16.5] end [10.0, -23.5] r=3.5000
+  constraint {'id': 3, 'number': 1, 'type': 'diameter', 'curve': 6, 'value': 7.0}
+
+{"ok":1}
+gone 91520
+== B r7-slotC-B cd2-AtOnce.solid pid 91559
+-- first
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- same-point
+   focus: canvas 3D view body.1.viewport
+   bar: Choose two different ends
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- second
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 91559
+== C r7-slotA-C cd2-AtOnce.solid pid 91591
+-- abc-click
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- same-point
+   focus: canvas 3D view body.1.viewport
+   bar: Choose two different ends
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- second
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- esc1
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 91591
+== C r7-slotB-C cd2-AtOnce.solid pid 91632
+-- abc-click
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- second
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- third
+   focus: canvas 3D view body.1.viewport
+   bar: Slot added: 2 horizontal, 4 tangent, 1 parallel, 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [10.0, -23.5] [40.0, -23.5] len=30.0000
+  arc 6 centre [40.0, -20.0] start [40.0, -23.5] end [40.0, -16.5] r=3.5000
+  line 7 [40.0, -16.5] [10.0, -16.5] len=30.0000
+  arc 8 centre [10.0, -20.0] start [10.0, -16.5] end [10.0, -23.5] r=3.5000
+  constraint {'id': 3, 'number': 1, 'type': 'diameter', 'curve': 6, 'value': 7.0}
+
+{"ok":1}
+gone 91632
+== C r7-slotC-C cd2-AtOnce.solid pid 91671
+-- first
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- same-point
+   focus: canvas 3D view body.1.viewport
+   bar: Choose two different ends
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- second
+   focus: canvas 3D view body.1.viewport
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 91671

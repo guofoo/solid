@@ -1,0 +1,8 @@
+ready /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+trial /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+noK /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+trace /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+swap /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+restored /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+trial_final /Users/edwardtan/git/solid-new/.worktrees/new/reviewQ cargo test --release --offline -p solid-model --test review_cq4_neck -- --nocapture --test-threads=1
+finish /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm cargo test --release --offline -p solid-engine --test finish -- a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers --exact

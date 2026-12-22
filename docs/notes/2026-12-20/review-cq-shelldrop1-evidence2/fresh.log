@@ -1,0 +1,196 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: multiple fields are never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_trial.rs:20:16
+   |
+18 | pub(super) struct BodyMeasures {
+   |                   ------------ fields in this struct
+19 |     pub(super) exact: bool,
+20 |     pub(super) hole_counts: Vec<solid_engine::HoleCount>,
+   |                ^^^^^^^^^^^
+21 |     pub(super) finish_runs: Vec<solid_engine::FinishRun>,
+   |                ^^^^^^^^^^^
+22 |     pub(super) combination: Option<solid_engine::CombinationReport>,
+   |                ^^^^^^^^^^^
+23 |     /// Hole entries left out of this body's history because they have nothing to cut.
+24 |     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+   |                ^^^^^^^^
+...
+27 |     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
+   |                ^^^^^^^^^^^
+28 |     pub(super) reason: Option<String>,
+   |                ^^^^^^
+...
+34 |     centre: (P3, f64),
+   |     ^^^^^^
+35 |     // A cached nested measure may be turned after evaluation.
+36 |     approximate: Option<std::sync::Arc<Mesh>>,
+   |     ^^^^^^^^^^^
+   |
+   = note: `BodyMeasures` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `has_volume` and `has_area` are never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_trial.rs:57:8
+   |
+39 | impl BodyMeasures {
+   | ----------------- methods in this implementation
+...
+57 |     fn has_volume(&self) -> bool {
+   |        ^^^^^^^^^^
+...
+72 |     fn has_area(&self) -> bool {
+   |        ^^^^^^^^
+
+warning: `solid-model` (test "review_cq2_replay") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.03s
+     Running tests/review_cq2_replay.rs (target/release/build/solid-model/911ce1e35f288e90/out/review_cq2_replay-911ce1e35f288e90)
+
+running 1 test
+test replay::matrix ... CELL	5	1.00e-5	1
+BUILD	5	5	5	0.5	1.00e-5	1	true	53.000076265687	53	0.001	4.500009999997	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	1.00e-5	2
+BUILD	5	5	5	0.5	1.00e-5	2	true	45.000094665847	45	0.001	4.500010000018	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	1.00e-5	3
+BUILD	5	5	5	0.5	1.00e-5	3	true	35.000124916303	35	0.01	4.500009650064	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	5	-1.00e-5	1
+BUILD	5	5	5	0.5	-1.00e-5	1	true	52.999932266514	53	0.01	4.499989999937	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	-1.00e-5	2
+BUILD	5	5	5	0.5	-1.00e-5	2	true	44.999905333358	45	0.01	4.499989999937	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	-1.00e-5	3
+BUILD	5	5	5	0.5	-1.00e-5	3	true	34.999875084180	35	0.001	4.499990349935	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	5	1.00e-4	1
+BUILD	5	5	5	0.5	1.00e-4	1	true	53.000250672614	53	0.001	4.500100000001	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	1.00e-4	2
+BUILD	5	5	5	0.5	1.00e-4	2	true	45.000093339960	45	0.001	4.500100000001	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	1.00e-4	3
+BUILD	5	5	5	0.5	1.00e-4	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-4	1
+BUILD	5	5	5	0.5	-1.00e-4	1	true	52.999749339561	53	0.001	4.499899999997	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	-1.00e-4	2
+BUILD	5	5	5	0.5	-1.00e-4	2	true	44.999906673583	45	0.001	4.499899999997	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	-1.00e-4	3
+BUILD	5	5	5	0.5	-1.00e-4	3	true	34.999953343369	35	0.001	4.499903499941	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	5	1.00e-3	1
+BUILD	5	5	5	0.5	1.00e-3	1	true	53.002507281650	53	0.01	4.501000000000	5 x 5.001 x 5 mm, volume 53 mm3	None
+CELL	5	1.00e-3	2
+BUILD	5	5	5	0.5	1.00e-3	2	true	45.000934016322	45	0.01	4.501000000000	5 x 5.001 x 5 mm, volume 45 mm3	None
+CELL	5	1.00e-3	3
+BUILD	5	5	5	0.5	1.00e-3	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-3	1
+BUILD	5	5	5	0.5	-1.00e-3	1	true	52.997493947480	52.997	0.001	4.498999999999	5 x 5 x 5 mm, volume 52.997 mm3	None
+CELL	5	-1.00e-3	2
+BUILD	5	5	5	0.5	-1.00e-3	2	true	44.999067349113	44.999	0.001	4.498999999999	5 x 5 x 5 mm, volume 44.999 mm3	None
+CELL	5	-1.00e-3	3
+BUILD	5	5	5	0.5	-1.00e-3	3	true	34.999534341119	35	0.001	4.499034994410	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	20	1.00e-5	1
+BUILD	20	10	10	1	1.00e-5	1	true	704.000733895149	704	0.01	9.000009999610	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	1.00e-5	2
+BUILD	20	10	10	1	1.00e-5	2	true	560.000991297959	560	0.01	9.000009999610	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	1.00e-5	3
+BUILD	20	10	10	1	1.00e-5	3	true	480.001150353378	480	0.01	9.000009787857	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	20	-1.00e-5	1
+BUILD	20	10	10	1	-1.00e-5	1	true	703.999363335229	704	0.1	8.999989999917	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	-1.00e-5	2
+BUILD	20	10	10	1	-1.00e-5	2	true	559.999008732394	560	0.01	8.999990000390	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	-1.00e-5	3
+BUILD	20	10	10	1	-1.00e-5	3	true	479.998849730850	480	0.1	8.999990212419	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	20	1.00e-4	1
+BUILD	20	10	10	1	1.00e-4	1	true	704.001507332270	704	0.1	9.000100000006	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	1.00e-4	2
+BUILD	20	10	10	1	1.00e-4	2	true	560.000193333542	560	0.1	9.000100000001	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	1.00e-4	3
+BUILD	20	10	10	1	1.00e-4	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-4	1
+BUILD	20	10	10	1	-1.00e-4	1	true	703.998492680354	704	0.1	8.999899999997	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	-1.00e-4	2
+BUILD	20	10	10	1	-1.00e-4	2	true	559.999806681812	560	0.1	8.999899999991	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	-1.00e-4	3
+BUILD	20	10	10	1	-1.00e-4	3	true	479.999903345748	480	0.1	8.999902124995	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	20	1.00e-3	1
+BUILD	20	10	10	1	1.00e-3	1	true	704.015074207856	704.02	0.01	9.001000000010	20 x 10.001 x 10 mm, volume 704.02 mm3	None
+CELL	20	1.00e-3	2
+BUILD	20	10	10	1	1.00e-3	2	true	560.001934304596	560	0.01	9.001000000010	20 x 10.001 x 10 mm, volume 560 mm3	None
+CELL	20	1.00e-3	3
+BUILD	20	10	10	1	1.00e-3	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-3	1
+BUILD	20	10	10	1	-1.00e-3	1	true	703.984927541688	703.98	0.01	8.999000000004	20 x 10 x 10 mm, volume 703.98 mm3	None
+CELL	20	-1.00e-3	2
+BUILD	20	10	10	1	-1.00e-3	2	true	559.998067638842	560	0.01	8.999000000004	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	-1.00e-3	3
+BUILD	20	10	10	1	-1.00e-3	3	true	479.999034486163	480	0.01	8.999021249579	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	40	1.00e-5	1
+BUILD	40	20	10	2	1.00e-5	1	true	3392.001682008911	3392	1	18.000009996830	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	1.00e-5	2
+BUILD	40	20	10	2	1.00e-5	2	true	2240.001982893602	2240	1	18.000009996830	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	1.00e-5	3
+BUILD	40	20	10	2	1.00e-5	3	true	1920.002300957094	1920	1	18.000009784318	40 x 20 x 10 mm, volume 1920 mm3	None
+CELL	40	-1.00e-5	1
+BUILD	40	20	10	2	-1.00e-5	1	true	3391.998464325262	3392	1	17.999989999445	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	-1.00e-5	2
+BUILD	40	20	10	2	-1.00e-5	2	true	2239.998017900602	2240	1	17.999989999445	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	-1.00e-5	3
+BUILD	40	20	10	2	-1.00e-5	3	true	1919.997699882719	1920	1	17.999990211957	40 x 20 x 10 mm, volume 1920 mm3	None
+CELL	40	1.00e-4	1
+BUILD	40	20	10	2	1.00e-4	1	true	3392.005642659152	3392	1	18.000099999987	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	1.00e-4	2
+BUILD	40	20	10	2	1.00e-4	2	true	2240.000386661784	2240	1	18.000099999987	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	1.00e-4	3
+BUILD	40	20	10	2	1.00e-4	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-4	1
+BUILD	40	20	10	2	-1.00e-4	1	true	3391.994357423403	3392	1	17.999900000006	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	-1.00e-4	2
+BUILD	40	20	10	2	-1.00e-4	2	true	2239.999613421790	2240	1	17.999900000028	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	-1.00e-4	3
+BUILD	40	20	10	2	-1.00e-4	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	1.00e-3	1
+BUILD	40	20	10	2	1.00e-3	1	true	3392.056427430789	3392.06	0.01	18.000999999958	40 x 20.001 x 10 mm, volume 3392.06 mm3	None
+CELL	40	1.00e-3	2
+BUILD	40	20	10	2	1.00e-3	2	true	2240.003867626649	2240	0.01	18.000999999958	40 x 20.001 x 10 mm, volume 2240 mm3	None
+CELL	40	1.00e-3	3
+BUILD	40	20	10	2	1.00e-3	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-3	1
+BUILD	40	20	10	2	-1.00e-3	1	true	3391.943574136472	3391.94	0.01	17.999000000010	40 x 20 x 10 mm, volume 3391.94 mm3	None
+CELL	40	-1.00e-3	2
+BUILD	40	20	10	2	-1.00e-3	2	true	2239.996134330083	2240	0.01	17.999000000010	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	-1.00e-3	3
+BUILD	40	20	10	2	-1.00e-3	3	true	1919.998067827388	1920	0.01	17.999021249797	40 x 20 x 10 mm, volume 1920 mm3	None
+CELL	200	1.00e-4	1
+BUILD	200	100	50	5	1.00e-4	1	true	230500.068838746520	230500	10	95.000100008283	200 x 100 x 50 mm, volume 230500 mm3	None
+CELL	200	1.00e-4	2
+BUILD	200	100	50	5	1.00e-4	2	true	145000.002410302288	145000	10	95.000100008282	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	1.00e-4	3
+BUILD	200	100	50	5	1.00e-4	3	true	122500.000868940086	122500	10	95.000098852025	200 x 100 x 50 mm, volume 122500 mm3	None
+CELL	200	-1.00e-4	1
+BUILD	200	100	50	5	-1.00e-4	1	true	230499.931155555532	230500	10	94.999899991714	200 x 100 x 50 mm, volume 230500 mm3	None
+CELL	200	-1.00e-4	2
+BUILD	200	100	50	5	-1.00e-4	2	true	144999.997584045399	145000	10	94.999899991714	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	-1.00e-4	3
+BUILD	200	100	50	5	-1.00e-4	3	true	122499.998812930251	122500	10	94.999901147974	200 x 100 x 50 mm, volume 122500 mm3	None
+CELL	200	1.00e-3	1
+BUILD	200	100	50	5	1.00e-3	1	true	230500.688791845692	230500	10	95.000999999841	200 x 100.001 x 50 mm, volume 230500 mm3	None
+CELL	200	1.00e-3	2
+BUILD	200	100	50	5	1.00e-3	2	true	145000.024584392842	145000	10	95.000999999841	200 x 100.001 x 50 mm, volume 145000 mm3	None
+CELL	200	1.00e-3	3
+BUILD	200	100	50	5	1.00e-3	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-3	1
+BUILD	200	100	50	5	-1.00e-3	1	true	230499.311211767723	230500	10	94.999000000297	200 x 100 x 50 mm, volume 230500 mm3	None
+CELL	200	-1.00e-3	2
+BUILD	200	100	50	5	-1.00e-3	2	true	144999.975419385446	145000	10	94.999000000297	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	-1.00e-3	3
+BUILD	200	100	50	5	-1.00e-3	3	true	122499.987711298338	122500	10	94.999011562782	200 x 100 x 50 mm, volume 122500 mm3	None
+CELL	200	1.00e-2	1
+BUILD	200	100	50	5	1.00e-2	1	true	230506.888174245076	230507	1	95.010000000003	200 x 100.01 x 50 mm, volume 230507 mm3	None
+CELL	200	1.00e-2	2
+BUILD	200	100	50	5	1.00e-2	2	true	145000.246119312709	145000	1	95.010000000003	200 x 100.01 x 50 mm, volume 145000 mm3	None
+CELL	200	1.00e-2	3
+BUILD	200	100	50	5	1.00e-2	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-2	1
+BUILD	200	100	50	5	-1.00e-2	1	true	230493.112340433174	230493	1	94.990000000031	200 x 100 x 50 mm, volume 230493 mm3	None
+CELL	200	-1.00e-2	2
+BUILD	200	100	50	5	-1.00e-2	2	true	144999.754452325986	145000	1	94.990000000031	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	-1.00e-2	3
+BUILD	200	100	50	5	-1.00e-2	3	true	122499.877392749826	122500	1	94.990115623878	200 x 100 x 50 mm, volume 122500 mm3	None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 24.50s
+

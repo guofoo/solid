@@ -1,0 +1,408 @@
+CHANGELOG.md	24	20034.231	  demo, Shell 1 now reads 20034.231 mm³ and 20737.472 mm² with a 2 mm wall (where it read
+CHANGELOG.md	25	20030.879	  20030.879 mm³ and 20749.7 mm² with a 1.768 mm wall at the boss bevel), and
+CHANGELOG.md	25	19688.656	749.7 mm² with a 1.768 mm wall at the boss bevel), and 19688.656 mm³
+demos/v0.16.sh	106	20034.231	    w.volume(20034.231,.002)
+demos/v0.16.sh	113	19688.656	    w.volume(19688.656,.002)
+demos/v0.16.sh	127	19688.656	assert abs(volume(without_mirror)-19688.656)<1  # chord error of the exported round faces
+docs/DECISIONS.md	602	20000	ed figure outside its estimate. It begins at a side of 20000 mm (none at 15000): a 20000 mm cube with a 0.1 mm wall open on t
+docs/DECISIONS.md	602	20000	te. It begins at a side of 20000 mm (none at 15000): a 20000 mm cube with a 0.1 mm wall open on three sides reads 119999600.0
+docs/DECISIONS.md	602	20000	s1`'s merge, the branch about written digits, with the 20000 mm example. *The third figure:* open on five sides, a 70000 mm c
+docs/DECISIONS.md	607	20030.879	 since 1.5 > 2(2 − √2) = 1.172: 0.328 mm wide. Written 20030.879 mm3 and 20749.700 mm2 as exact; by hand 20034.231 and 20737.472;
+docs/DECISIONS.md	607	20034.231	tten 20030.879 mm3 and 20749.700 mm2 as exact; by hand 20034.231 and 20737.472; the wall under the bevel is 1.768 mm for 2. I red
+docs/DECISIONS.md	607	20030.879	makes the model trusted). `demos/v0.16.sh:106` asserts 20030.879: the demo has held the kernel's figure, not a hand figure, since
+docs/DECISIONS.md	611	20030.879	n all 282 spans (c − (2 − √2)t, not c − t). The plate: 20030.879 / 20749.700 for 20034.231 / 20737.472, wall 1.768 for 2; only th
+docs/DECISIONS.md	611	20034.231	√2)t, not c − t). The plate: 20030.879 / 20749.700 for 20034.231 / 20737.472, wall 1.768 for 2; only the plate among the tracked 
+docs/DECISIONS.md	622	20030.879	abtilt1`); the dropped bevel (`shelldrop1`: the plate, 20030.879 for 20034.231, which the v0.16 demo still asserts on this build)
+docs/DECISIONS.md	622	20034.231	 dropped bevel (`shelldrop1`: the plate, 20030.879 for 20034.231, which the v0.16 demo still asserts on this build); the exact Sh
+docs/notes/2026-12-02/reports/v016-report.md	18	20,030.879	omatic Cut target and the new exact shell volumes of **20,030.879 mm³** before the failed Mirror and **19,685.304 mm³** after it. 
+docs/notes/2026-12-02/reports/v016-report.md	18	19,685.304	s of **20,030.879 mm³** before the failed Mirror and **19,685.304 mm³** after it. The sole change to an earlier demo was v0.10’s e
+docs/notes/2026-12-05/holes6-logs/changed-expectations.diff	229	19685.304	     w.volume(19685.304,.002)
+docs/notes/2026-12-05/review-w-replay-work/probes/remaining-surfaces.py	75	20000	"(facets' table) a plate with forty small holes",face0=20000-40*pi)
+docs/notes/2026-12-06/review-ae-work/run-on2.log	24	20040.000000000	.000000000000 | Ok("written vol 1000.000000000000 area 20040.000000000")
+docs/notes/2026-12-13/port1-round4-evidence/bodies.log	2148	20030.879242908468	RESULT	73	true	20030.879242908468	20749.700067937018	None
+docs/notes/2026-12-13/port1-round4-evidence/bodies.log	2629	20031.943242908874	RESULT	553	true	20031.943242908874	20750.792067937036	None
+docs/notes/2026-12-13/port1-round4-evidence/probe7-old.log	6	20000.000222200004	RESULT	flat-1000.solid	false	0.0011	20000.000222200004	Some("a sketch detail is smaller than the exact surface toleranc
+docs/notes/2026-12-13/review-aq-port1-second-read.md	70	20000.003	d datum guide are saved. At 0.01 it places a radius of 20000.003 mm. See tilt and snap, 2 s each. finite and finite2 were script 
+docs/notes/2026-12-14/chamferend1-stage2-handback-codex.md	307	20030.879243	s/fixtures/history-plate.solid | Shell 1 #13 | exact | 20030.879243 mm3 | 20749.7001 mm2 | 32 faces | 41 edges
+docs/notes/2026-12-16/review-bu-evidence/extra-base	21	20000.000222200004	.solid	2	false	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/extra-base	22	20000.000222200004	r.solid	2	true	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/extra-head	21	20000.000222200004	.solid	2	false	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/extra-head	22	20000.000222200004	r.solid	2	true	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/newresults.out	103	20030.879242908468	demos/fixtures/history-plate.solid	13	false	E	20030.879242908468	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00
+docs/notes/2026-12-16/review-bu-evidence/newresults.out	103	20030.879242908468	ures/history-plate.solid	13	false	E	20030.879242908468	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00002074970006793702	
+docs/notes/2026-12-16/review-bu-evidence/newresults.out	307	20000.000222200004	.solid	2	false	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/newresults.out	308	20000.000222200004	r.solid	2	true	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/oldresults.out	103	20030.879242908468	demos/fixtures/history-plate.solid	13	false	E	20030.879242908468	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00
+docs/notes/2026-12-16/review-bu-evidence/oldresults.out	103	20030.879242908468	ures/history-plate.solid	13	false	E	20030.879242908468	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00002074970006793702	
+docs/notes/2026-12-16/review-bu-evidence/oldresults.out	307	20000.000222200004	.solid	2	false	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-16/review-bu-evidence/oldresults.out	308	20000.000222200004	r.solid	2	true	A	0.0011	0.0011	0.000020001000197212364	20000.000222200004	0.000020001000197212364	[500.0, 5.5e-8, 5.0]	36.367273131313134	
+docs/notes/2026-12-18/aboutdigits1-stage2-round3-handback-codex.md	77	20000.2	d_doubt_below_display_precision`, digits.rs 462 | area 20000.2 mm2, centre (—, 12, 0) with injected allowance | 11 |
+docs/notes/2026-12-18/chamfersize1-stage1-evidence/all_chamfers.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	90°	all_90	81.288710	84.823002	84.823002	68236.525786	
+docs/notes/2026-12-18/chamfersize1-stage2-evidence/spread_tracked_before.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	0.000000000e0	90°	all_90	81.288710	84.823002	84.823002	68236
+docs/notes/2026-12-18/chamfersize1-stage2-evidence/tracked_after.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	0.000000000e0	90°	all_90	81.288710	84.823002	84.823002	68236
+docs/notes/2026-12-18/review-bu-aboutdigits1-report2.md	79	20000.2	e4 | “unavailable x 100 x 100 mm, volume 5 mm3”, “area 20000.2 mm2, centre (unavailable, 12, 0)” | “0 x 100 x 100 mm, volume 5 
+docs/notes/2026-12-18/review-bu-aboutdigits1-report2.md	79	20000.2	ble, 12, 0)” | “0 x 100 x 100 mm, volume 5 mm3”, “area 20000.2 mm2, centre (-5, 12, 0)” |
+docs/notes/2026-12-18/review-bu-aboutdigits1-third-read-report.md	93	20000.2	nd_doubt_below_display_precision, digits.rs:462 | area 20000.2 mm2, centre (—, 12, 0) | 7 |
+docs/notes/2026-12-18/review-bu-evidence-second/boundary.tsv	1	20000.199999999997	05274	5.00000000005274	0.00000000000005000000000052739	20000.199999999997	0.0000200002	[-4.999750000000003, 12.000000000185036, -2.7755930
+docs/notes/2026-12-18/review-bu-evidence-second/boundary.tsv	2	20000.2	9999999997229	4.999999999997229	0.00000282845540903513	20000.2	0.00000282845540903513	[-4.99975, 12.0, -5.921189464670783e-16]	
+docs/notes/2026-12-18/review-bu-evidence-second/boundary.tsv	3	20000.4	05885	10.00000000005885	0.0000000000001000000000005885	20000.4	0.000020000400000000003	[-4.999500000000003, 12.000000000092518,
+docs/notes/2026-12-18/review-bu-evidence-second/boundary.tsv	4	20000.4	00000003338	10.000000000003338	0.000002828483693359387	20000.4	0.000002828483693359387	[-4.999499999999999, 12.0, -3.5527136787
+docs/notes/2026-12-18/review-bu-evidence-second/corpus.out	103	20030.879242908468	demos/fixtures/history-plate.solid	13	false	E	20030.879242908468	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00
+docs/notes/2026-12-18/review-bu-evidence-second/corpus.out	103	20030.879242908468	ures/history-plate.solid	13	false	E	20030.879242908468	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00002074970006793702	
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	21	20000.004	, about 0.1 mm3", "body_mass": "", "mass_note": "about 20000.004 mm2, centre (unavailable, 12, 0) (approximate)", "build_state": 
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	22	20000.004	''), ('mass_note', [1083, 324, 217, 38.199997], 'about 20000.004 mm2, centre (unavailable, 12, 0) (approximate)'), ('build_state'
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	23	20000.004	3", "body_mass": "Mass about 0 g", "mass_note": "about 20000.004 mm2, centre (-5, 12, 0) (approximate)", "build_state": "approxim
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	24	20000.004	g'), ('mass_note', [1083, 324, 217, 38.199997], 'about 20000.004 mm2, centre (-5, 12, 0) (approximate)'), ('build_state', [1083, 
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	25	20000.04	"body_mass": "Mass about 0.001 g", "mass_note": "about 20000.04 mm2, centre (unavailable, 12, 0) (approximate)", "build_state": 
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	26	20000.04	g'), ('mass_note', [1083, 324, 217, 38.199997], 'about 20000.04 mm2, centre (unavailable, 12, 0) (approximate)'), ('build_state'
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	27	20000.04	"body_mass": "Mass about 0.001 g", "mass_note": "about 20000.04 mm2, centre (-5, 12, 0) (approximate)", "build_state": "approxim
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	28	20000.04	g'), ('mass_note', [1083, 324, 217, 38.199997], 'about 20000.04 mm2, centre (-5, 12, 0) (approximate)'), ('build_state', [1083, 
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	29	20000.2	 mm3", "body_mass": "Mass 0.005 g", "mass_note": "area 20000.2 mm2, centre (unavailable, 12, 0)", "build_state": ""}
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	30	20000.2	 g'), ('mass_note', [1083, 324, 217, 38.199997], 'area 20000.2 mm2, centre (unavailable, 12, 0)'), ('build_state', [1083, 366, 
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	31	20000.2	 mm3", "body_mass": "Mass 0.005 g", "mass_note": "area 20000.2 mm2, centre (-5, 12, 0)", "build_state": ""}
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	32	20000.2	 g'), ('mass_note', [1083, 324, 217, 38.199997], 'area 20000.2 mm2, centre (-5, 12, 0)'), ('build_state', [1083, 366, 217, 19],
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	33	20000.4	0 mm3", "body_mass": "Mass 0.01 g", "mass_note": "area 20000.4 mm2, centre (-5, 12, 0)", "build_state": ""}
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	34	20000.4	 g'), ('mass_note', [1083, 324, 217, 38.199997], 'area 20000.4 mm2, centre (-5, 12, 0)'), ('build_state', [1083, 366, 217, 19],
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	35	20000.4	0 mm3", "body_mass": "Mass 0.01 g", "mass_note": "area 20000.4 mm2, centre (-5, 12, 0)", "build_state": ""}
+docs/notes/2026-12-18/review-bu-evidence-second/edgecases.out	36	20000.4	 g'), ('mass_note', [1083, 324, 217, 38.199997], 'area 20000.4 mm2, centre (-5, 12, 0)'), ('build_state', [1083, 366, 217, 19],
+docs/notes/2026-12-18/review-bu-evidence-second/exact.out	8	20000.4	 "body_mass": "Mass about 0.01 g", "mass_note": "about 20000.4 mm2, centre (unavailable, -10, -30) (approximate)", "build_state
+docs/notes/2026-12-18/review-bu-evidence-second/exact.out	9	20000.2	"body_mass": "Mass about 0.005 g", "mass_note": "about 20000.2 mm2, centre (unavailable, -10, -30) (approximate)", "build_state
+docs/notes/2026-12-18/review-bu-evidence-second/exact.out	18	20000.4	 "body_mass": "Mass about 0.01 g", "mass_note": "about 20000.4 mm2, centre (1000, -10, -30) (approximate)", "build_state": "app
+docs/notes/2026-12-18/review-bu-evidence-second/exact.out	19	20000.2	"body_mass": "Mass about 0.005 g", "mass_note": "about 20000.2 mm2, centre (1000, -10, -30) (approximate)", "build_state": "app
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	231	20000.000000000004	7607725990507, -5.098407879098677]	17.904773000296945	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	Some("the 0.00025 
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	232	20000.000000000004	7607725990507, -5.098407879098677]	17.904773000296945	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	None	182
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	233	20000.000000000004	9844835e-6, -3.241032924156511e-6]	11.200000240178513	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	Some("the 0.00039999999999999
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	234	20000.000000000004	9844835e-6, -3.241032924156511e-6]	11.200000240178513	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	None	152
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	235	20000.000000000004	8210193130611, -0.8287488111762369]	7.465635512610788	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	Some("the 0.0006 m
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	236	20000.000000000004	8210193130611, -0.8287488111762369]	7.465635512610788	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	None	176
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	447	20000.000000000004	77717748e-5, 7.321457043038435e-5]	112.00000331360815	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	Some("the 0.00004 mm shell wa
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	448	20000.000000000004	77717748e-5, 7.321457043038435e-5]	112.00000331360815	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	None	188
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	455	20000.000000000004	2851844e-6, -1.9680905580120873e-6]	56.00000066235727	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	Some("the 0.00008 mm shell wa
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	456	20000.000000000004	2851844e-6, -1.9680905580120873e-6]	56.00000066235727	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	None	174
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	463	20000.000000000004	75539857e-6, 1.8119165065593146e-5]	37.33334682159753	[20000.000000000004, 24000.0, 12000.0]	[3.950194163597907e-21, 4.343284576125707e-5,
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	464	20000.000000000004	75539857e-6, 1.8119165065593146e-5]	37.33334682159753	[20000.000000000004, 24000.0, 12000.0]	[3.950194163597907e-21, 4.343284576125707e-5,
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	471	20000.000000000004	0470925e-7, -6.564821909751168e-6]	17.920001785742148	[20000.000000000004, 24000.000000000025, 12000.000000000002]	[2.8319331252689915e-26
+docs/notes/2026-12-18/review-bu-evidence-second/new-thin.out	472	20000.000000000004	0470925e-7, -6.564821909751168e-6]	17.920001785742148	[20000.000000000004, 24000.000000000025, 12000.000000000002]	[2.8319331252689915e-26
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	231	20000.000000000004	7607725990507, -5.098407879098677]	17.904773000296945	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	Some("the 0.00025 
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	232	20000.000000000004	7607725990507, -5.098407879098677]	17.904773000296945	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	None	182
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	233	20000.000000000004	9844835e-6, -3.241032924156511e-6]	11.200000240178513	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	Some("the 0.00039999999999999
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	234	20000.000000000004	9844835e-6, -3.241032924156511e-6]	11.200000240178513	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	None	152
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	235	20000.000000000004	8210193130611, -0.8287488111762369]	7.465635512610788	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	Some("the 0.0006 m
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	236	20000.000000000004	8210193130611, -0.8287488111762369]	7.465635512610788	[20000.000000000004, 24000.0, 12000.000000000002]	[0.0, 0.0, 0.0]	None	176
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	447	20000.000000000004	77717748e-5, 7.321457043038435e-5]	112.00000331360815	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	Some("the 0.00004 mm shell wa
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	448	20000.000000000004	77717748e-5, 7.321457043038435e-5]	112.00000331360815	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	None	188
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	455	20000.000000000004	2851844e-6, -1.9680905580120873e-6]	56.00000066235727	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	Some("the 0.00008 mm shell wa
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	456	20000.000000000004	2851844e-6, -1.9680905580120873e-6]	56.00000066235727	[20000.000000000004, 24000.0, 12000.0]	[0.0, 0.0, 0.0]	None	174
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	463	20000.000000000004	75539857e-6, 1.8119165065593146e-5]	37.33334682159753	[20000.000000000004, 24000.0, 12000.0]	[3.950194163597907e-21, 4.343284576125707e-5,
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	464	20000.000000000004	75539857e-6, 1.8119165065593146e-5]	37.33334682159753	[20000.000000000004, 24000.0, 12000.0]	[3.950194163597907e-21, 4.343284576125707e-5,
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	471	20000.000000000004	0470925e-7, -6.564821909751168e-6]	17.920001785742148	[20000.000000000004, 24000.000000000025, 12000.000000000002]	[2.8319331252689915e-26
+docs/notes/2026-12-18/review-bu-evidence-second/prior-thin.out	472	20000.000000000004	0470925e-7, -6.564821909751168e-6]	17.920001785742148	[20000.000000000004, 24000.000000000025, 12000.000000000002]	[2.8319331252689915e-26
+docs/notes/2026-12-18/review-cb-chamfersize1-round2-evidence/all_chamfers.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	90°	all_90	81.288710	84.823002	84.823002	68236.525786	
+docs/notes/2026-12-19/aboutdigits1-round4-evidence/scan-tracked.err	209	20030.879242908468		E	100.00000000000001x30.00000000000001x60	0e0/0e0/0e0	20030.879242908468	0.0000187410712928415	20749.700067937018	0.00002074970006793702
+docs/notes/2026-12-19/architect-read-shelldrop1-kernel.md	73	20034.231	(20034.231 mm³, 20737.472 mm²); 704 shallow-arc cells identical; CPU of 50
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/checkA_fillet.tsv	96	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/checkA_fillet.tsv	99	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/checkA_fillet.tsv	102	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/checkA_fillet.tsv	105	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/checkA_fillet.tsv	108	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	96	20000	e	ok	18559.963664	18560.407709	1059.634604	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	97	20000	.	ok	18114.205807	18114.657841	1951.345939	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	99	20000	e	ok	18559.963664	18560.407709	1059.634604	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	100	20000	.	ok	18114.205807	18114.657841	1951.345939	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	102	20000	e	ok	18559.963664	18560.407709	1059.634604	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	103	20000	.	ok	18114.205807	18114.657841	1951.345939	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	105	20000	e	ok	18559.963664	18560.407709	1059.634604	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	106	20000	.	ok	18114.205807	18114.657841	1951.345939	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	108	20000	e	ok	18559.963664	18560.407709	1059.634604	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_chain.tsv	109	20000	.	ok	18114.205807	18114.657841	1951.345939	10000	about 20000	none	S_top:0.00;A_tr:0.00;S_right:0.00;A_br:0.00;S_bot:0.00;A_bl
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	96	20000	l_round_R4	plate_fillet_all_round_R4_S_top_s4	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 4 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	97	20000	l_round_R4	plate_fillet_all_round_R4_S_top_s5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	99	20000	ll_round_R4	plate_fillet_all_round_R4_A_tr_s4	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 4 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	100	20000	ll_round_R4	plate_fillet_all_round_R4_A_tr_s5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	102	20000	round_R4	plate_fillet_all_round_R4_S_right_s4	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 4 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	103	20000	round_R4	plate_fillet_all_round_R4_S_right_s5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	105	20000	R4	plate_fillet_all_round_R4_S_top+S_right_s4	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 4 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	106	20000	R4	plate_fillet_all_round_R4_S_top+S_right_s5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	108	20000	nd_R4	plate_fillet_all_round_R4_S_top+A_tr_s4	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 4 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	109	20000	nd_R4	plate_fillet_all_round_R4_S_top+A_tr_s5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm ch
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	305	20000	l_round_R4	plate_fillet_all_round_R4_S_top_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its d
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	305	20000	_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its doubt	same part within its doubt -> same pa
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	306	20000	l_round_R4	plate_fillet_all_round_R4_S_top_r5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm fi
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	308	20000	ll_round_R4	plate_fillet_all_round_R4_A_tr_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its d
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	308	20000	_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its doubt	same part within its doubt -> same pa
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	309	20000	ll_round_R4	plate_fillet_all_round_R4_A_tr_r5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm fi
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	311	20000	round_R4	plate_fillet_all_round_R4_S_right_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its d
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	311	20000	_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its doubt	same part within its doubt -> same pa
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	312	20000	round_R4	plate_fillet_all_round_R4_S_right_r5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm fi
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	314	20000	R4	plate_fillet_all_round_R4_S_top+S_right_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its d
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	314	20000	_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its doubt	same part within its doubt -> same pa
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	315	20000	R4	plate_fillet_all_round_R4_S_top+S_right_r5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm fi
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	317	20000	nd_R4	plate_fillet_all_round_R4_S_top+A_tr_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its d
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	317	20000	_r4	ok	about 20000	same part within its doubt	ok	about 20000	same part within its doubt	same part within its doubt -> same pa
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	318	20000	nd_R4	plate_fillet_all_round_R4_S_top+A_tr_r5	ok	about 20000	other part	failed	failed	failed	other part -> failed	The 5 mm fi
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	658	20030.879	emos/fixtures/history-plate.solid#13(Shell s=NA)	exact	20030.879	exact	exact	20030.879	exact	exact -> exact	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	658	20030.879	plate.solid#13(Shell s=NA)	exact	20030.879	exact	exact	20030.879	exact	exact -> exact	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	669	20000	xtures/history-plate.solid#13(Shell s=NA)	approx	about 20000	approx_closed	approx	about 20000	approx_closed	approx_closed -> 
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_checkA.tsv	669	20000	ll s=NA)	approx	about 20000	approx_closed	approx	about 20000	approx_closed	approx_closed -> approx_closed	none
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	96	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	97	20000	).	ok	18380.564775	18412.284950	850.755013	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.98;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	99	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	100	20000	).	ok	18380.564775	18412.284950	850.755013	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.98;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	102	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	103	20000	).	ok	18380.564775	18412.284950	850.755013	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.98;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	105	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	106	20000	).	ok	18380.564775	18412.284950	850.755013	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.98;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	108	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/stage1b_fillet.tsv	109	20000	).	ok	18380.564775	18412.284950	850.755013	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.98;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_afterA.tsv	254	20030.879243	mos/fixtures/history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_afterA.tsv	254	20030.879243	history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_afterA.tsv	254	20030.879		Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_afterA.tsv	265	20000	nly	approx	19707.880734	19586.081472	1336.534562	about 20000	0	none
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_beforeA.tsv	254	20030.879243	mos/fixtures/history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_beforeA.tsv	254	20030.879243	history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_beforeA.tsv	254	20030.879		Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage1b-evidence/tracked_beforeA.tsv	265	20000	nly	approx	19707.880734	19586.081472	1336.534562	about 20000	0	none
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_fillet.tsv	96	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_fillet.tsv	99	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_fillet.tsv	102	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_fillet.tsv	105	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_fillet.tsv	108	20000	ne	ok	18593.291210	18709.446322	722.863902	10000	about 20000	S_top,A_tr,S_right,A_br,S_bot,A_bl,S_left,A_tl	S_top:1.58;A_tr:1
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_tracked.tsv	254	20030.879243	mos/fixtures/history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_tracked.tsv	254	20030.879243	history-plate.solid	13	Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_tracked.tsv	254	20030.879		Shell	NA	app	exact	20030.879243	20030.879243	0.000019	20030.879	0	exact
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/s2_a1_tracked.tsv	265	20000	nly	approx	19707.880734	19586.081472	1336.534562	about 20000	0	none
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	222	20000	l_round_R4	at	plate_fillet_all_round_R4_S_top_r4	about 20000	same part within its doubt	ok	failed	failed	The triangle model c
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	225	20000	ll_round_R4	at	plate_fillet_all_round_R4_A_tr_r4	about 20000	same part within its doubt	ok	failed	failed	The triangle model c
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	228	20000	round_R4	at	plate_fillet_all_round_R4_S_right_r4	about 20000	same part within its doubt	ok	failed	failed	The triangle model c
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	231	20000	R4	at	plate_fillet_all_round_R4_S_top+S_right_r4	about 20000	same part within its doubt	ok	failed	failed	The triangle model c
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	234	20000	nd_R4	at	plate_fillet_all_round_R4_S_top+A_tr_r4	about 20000	same part within its doubt	ok	failed	failed	The triangle model c
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	658	20030.879	l	NA	demos/fixtures/history-plate.solid#13(Shell s=NA)	20030.879	exact	exact	20030.879	exact	exact	exact -> exact
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	658	20030.879	story-plate.solid#13(Shell s=NA)	20030.879	exact	exact	20030.879	exact	exact	exact -> exact
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	669	20000	emos/fixtures/history-plate.solid#13(Shell s=NA)	about 20000	approx_closed	none	about 20000	approx_closed	none	approx_closed 
+docs/notes/2026-12-19/chamferabout1-stage2-evidence/stage2_A2.tsv	669	20000	id#13(Shell s=NA)	about 20000	approx_closed	none	about 20000	approx_closed	none	approx_closed -> approx_closed
+docs/notes/2026-12-19/chamfersize1-round3-evidence/tracked_n501_final.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	0.000000000e0	90°	all_90	81.288710	84.823002	84.823002	68236
+docs/notes/2026-12-19/chamfersize1-round3-evidence/tracked_round3_final.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	0.000000000e0	90°	all_90	81.288710	84.823002	84.823002	68236
+docs/notes/2026-12-19/chamfersize1-round4-evidence/tracked_round4_final.tsv	59	20030.879243	ll 1 #13	exact_90_only	exact	68321.348787	68240.060077	20030.879243	1	0	0.000000000e0	90°	all_90	81.288710	84.823002	84.823002	68236
+docs/notes/2026-12-19/entryomit1-stage2-evidence/scan-after.tsv	1083	20030.879243	xtures/history-plate.solid	13	13	Shell 1	built	-	false	20030.879243	
+docs/notes/2026-12-19/entryomit1-stage2-evidence/scan-before.tsv	1083	20030.879243	xtures/history-plate.solid	13	13	Shell 1	built	-	false	20030.879243	
+docs/notes/2026-12-19/mirrorframe1-stage1-evidence/method.md	17	20,000	 the adjacent disk in the joined case. analyze.py uses 20,000 midpoint slices of these elementary areas. For Shell subtract th
+docs/notes/2026-12-19/mirrorframe1-stage2-evidence/law_else.tsv	1647	20030.8792429	001, 30.000000000000007, 30.0]])  | 13 13 Shell 1 true 20030.8792429 [2.978744, 9.647500, 0.633806] Some([[-50.00000000000001, -4.440
+docs/notes/2026-12-19/mirrorframe1-stage2-evidence/law_else.tsv	1647	20030.8792429	001, 30.000000000000007, 30.0]])  | 13 13 Shell 1 true 20030.8792429 [2.978744, 9.647500, 0.633806] Some([[-50.00000000000001, -4.440
+docs/notes/2026-12-19/mirrorframe1-stage2b-evidence/law2_else.tsv	1647	20030.8792429	001, 30.000000000000007, 30.0]])  | 13 13 Shell 1 true 20030.8792429 [2.978744, 9.647500, 0.633806] Some([[-50.00000000000001, -4.440
+docs/notes/2026-12-19/mirrorframe1-stage2b-evidence/law2_else.tsv	1647	20030.8792429	001, 30.000000000000007, 30.0]])  | 13 13 Shell 1 true 20030.8792429 [2.978744, 9.647500, 0.633806] Some([[-50.00000000000001, -4.440
+docs/notes/2026-12-19/review-cb-chamfersize1-read2-evidence/math.log	38	20000.0196	arc 2.0000400147081097 V1 19960.00080029416 V0 20000.0196 x(0.5) 10.003266666666667
+docs/notes/2026-12-19/review-cb-chamfersize1-read2-evidence/tr-docs.log	9	20000.040000000	 "Solid 1 'ProbeASlab' was left out: the file encloses 20000.040000000 mm³ but the built solid measures 20000.000000000 mm³", hole_fail
+docs/notes/2026-12-19/review-cb-chamfersize1-read2-evidence/tr-docs.log	10	20000.120000000	 "Solid 1 'ProbeASlab' was left out: the file encloses 20000.120000000 mm³ but the built solid measures 20000.000000000 mm³", hole_fail
+docs/notes/2026-12-19/review-cb-chamfersize1-read2-evidence/tr-docs.log	11	20000.400000000	 "Solid 1 'ProbeASlab' was left out: the file encloses 20000.400000000 mm³ but the built solid measures 20000.000000000 mm³", hole_fail
+docs/notes/2026-12-19/review-cb-chamfersize1-report2.md	53	20000.012	h. Both wrote 19800.006. Stock by the knot integral is 20000.012. Subtract twice the rim length 100.000015, since net turn is zer
+docs/notes/2026-12-19/review-ce-shellmesh1-evidence/head.scan	864	20030.879242908	history-plate.solid	13	13	Shell 1	false	None	None	true	20030.879242908	20749.700067937	None	0
+docs/notes/2026-12-19/review-ce-shellmesh1-evidence/main.scan	864	20030.879242908	history-plate.solid	13	13	Shell 1	false	None	None	true	20030.879242908	20749.700067937	None	0
+docs/notes/2026-12-19/review-cg-repeatin1-evidence/probe-e787d107-corpus.txt	1000	20030.87924291	s/fixtures/history-plate.solid 13 13 None Some((true, "20030.87924291"))
+docs/notes/2026-12-19/review-cg-repeatin1-evidence/probe-eed457b2-corpus.txt	1000	20030.87924291	s/fixtures/history-plate.solid 13 13 None Some((true, "20030.87924291"))
+docs/notes/2026-12-19/review-cg-repeatin1-read2-evidence/probe-8ad485e5-corpus.txt	1076	20030.87924291	s/fixtures/history-plate.solid 13 13 None Some((true, "20030.87924291"))
+docs/notes/2026-12-19/review-cg-repeatin1-read2-evidence/probe-bad73086-corpus.txt	1074	20030.87924291	s/fixtures/history-plate.solid 13 13 None Some((true, "20030.87924291"))
+docs/notes/2026-12-19/review-cg-repeatin1-read2-evidence/review2-corpus-8ad485e5.txt	1309	20030.87924291	s/fixtures/history-plate.solid 13 13 None Some((true, "20030.87924291"))
+docs/notes/2026-12-19/review-cg-repeatin1-read2-evidence/review2-corpus-bad73086.txt	1309	20030.87924291	s/fixtures/history-plate.solid 13 13 None Some((true, "20030.87924291"))
+docs/notes/2026-12-19/review-cq-shallowarc1-evidence/main_parts.tsv	52	20030.879242908467859	demos/fixtures/history-plate.solid	13	false	true	20030.879242908467859	20749.700067937017593	100 x 30 x 60 mm, volume 20030.879 mm3	"So
+docs/notes/2026-12-19/review-cq-shallowarc1-evidence/main_parts.tsv	52	20030.879	8467859	20749.700067937017593	100 x 30 x 60 mm, volume 20030.879 mm3	"Some(""20749.7"")"	None
+docs/notes/2026-12-19/review-cq-shallowarc1-evidence/trial_parts.tsv	52	20030.879242908467859	demos/fixtures/history-plate.solid	13	false	true	20030.879242908467859	20749.700067937017593	100 x 30 x 60 mm, volume 20030.879 mm3	"So
+docs/notes/2026-12-19/review-cq-shallowarc1-evidence/trial_parts.tsv	52	20030.879	8467859	20749.700067937017593	100 x 30 x 60 mm, volume 20030.879 mm3	"Some(""20749.7"")"	None
+docs/notes/2026-12-19/review-cr-shellwalls1-report.md	177	20030.879	  - `shelldrop1`: `demos/v0.16.sh` passes with `20030.879` — matches changelog.
+docs/notes/2026-12-19/shallowarc1-stage2-evidence/tracked_shells_after.tsv	53	20030.879242908	tures/history-plate.solid	13	13	Shell 1	false	ok	exact	20030.879242908	20749.700067937	20030.879242908468	0.001	
+docs/notes/2026-12-19/shallowarc1-stage2-evidence/tracked_shells_after.tsv	53	20030.879242908468	Shell 1	false	ok	exact	20030.879242908	20749.700067937	20030.879242908468	0.001	
+docs/notes/2026-12-19/shallowarc1-stage2-evidence/tracked_shells_before.tsv	53	20030.879242908	tures/history-plate.solid	13	13	Shell 1	false	ok	exact	20030.879242908	20749.700067937	20030.879242908468	0.001	
+docs/notes/2026-12-19/shallowarc1-stage2-evidence/tracked_shells_before.tsv	53	20030.879242908468	Shell 1	false	ok	exact	20030.879242908	20749.700067937	20030.879242908468	0.001	
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	44	20030.879	reads 20030.879 / 20749.700 for 20034.231 / 20737.472, wall 1.768 for
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	44	20034.231	reads 20030.879 / 20749.700 for 20034.231 / 20737.472, wall 1.768 for
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	98	20034.231	20034.231 mm³, an area of 20737.472 mm² and a measured wall of 2 (and
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	99	19688.656	with its item 5 moved to X = −8: 19688.656 and 20354.197); and a table generated from the
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	102	20030.879	(`w.volume(20030.879,.002)`, by hand 20034.231) and at lines 113 and
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	102	20034.231	(`w.volume(20030.879,.002)`, by hand 20034.231) and at lines 113 and
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	103	19685.304	127 (19685.304, by hand 19688.656; check line 127's allowance of 1
+docs/notes/2026-12-19/shelldrop1-commit-round-message.md	103	19688.656	127 (19685.304, by hand 19688.656; check line 127's allowance of 1
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/cause_drop.txt	29	20034.230804636733	raw before verifier 20034.230804636733 Ok((20034.230822970945, 20737.471612394977))
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/cause_drop.txt	29	20034.230822970945	raw before verifier 20034.230804636733 Ok((20034.230822970945, 20737.471612394977))
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	2	19688.655612554187	not verify a normal offset of 2 mm on every shell face	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	2	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	3	20034.230804449064	not verify a normal offset of 2 mm on every shell face	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	3	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	4	19688.655612554187	1	hist	2.0	0.75	1.5	1	for_command	triangles	-	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	4	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	5	19688.655612554187		1.5	1	mesh_only	fail	Checking the named face or edge.	19688.655612554187	20354.197296980376	1 bevel				0.328427125															0	refuse
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	6	20034.230804449064	1	doc	2.0	0.75	1.5	1	for_command	triangles	-	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	6	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	7	20034.230804449064		1.5	1	mesh_only	fail	Checking the named face or edge.	20034.230804449064	20737.47160071833	1 bevel				0.328427125															0	refused
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	8	19688.655612554187	gles	The shell wall measures 1.9889413 mm, below 2 mm.	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	8	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	9	20034.230804449064	gles	The shell wall measures 1.9889413 mm, below 2 mm.	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	9	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	10	19688.655612554187	2	hist	2.0	0.75	1.5	1	for_command	triangles	-	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	10	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	11	19688.655612554187		1.5	1	mesh_only	fail	Checking the named face or edge.	19688.655612554187	20354.197296980376	1 bevel				0.328427125															0	refuse
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	12	20034.230804449064	2	doc	2.0	0.75	1.5	1	for_command	triangles	-	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	12	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	13	20034.230804449064		1.5	1	mesh_only	fail	Checking the named face or edge.	20034.230804449064	20737.47160071833	1 bevel				0.328427125															0	refused
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	14	19688.655612554187	3	hist	2.0	0.75	1.5	1	new	exact	-	19688.655612554187	20354.197296980376	1 bevel	1 bevel	2.0	2.0	0.328427125	0.3284271
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	14	19688.656	l	1 bevel	2.0	2.0	0.328427125	0.3284271	24	False	False	19688.656	0.001	19688.655612674338	0.00001826469336421835	True	20354.197	0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	14	19688.655612674338	0	0.328427125	0.3284271	24	False	False	19688.656	0.001	19688.655612674338	0.00001826469336421835	True	20354.197	0.001	20354.197297003346	0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	15	20034.230804449064	3	doc	2.0	0.75	1.5	1	new	exact	-	20034.230804449064	20737.47160071833	1 bevel	1 bevel	2.0	2.0	0.328427125	0.3284271	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	15	20034.231	l	1 bevel	2.0	2.0	0.328427125	0.3284271	24	False	False	20034.231	0.001	20034.230804636733	0.000018726348688937966	True	20737.472	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	15	20034.230804636733	0	0.328427125	0.3284271	24	False	False	20034.231	0.001	20034.230804636733	0.000018726348688937966	True	20737.472	0.001	20737.47160075794	0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	16	19688.655612554187	3	hist	2.0	0.75	1.5	1	for_command	triangles	-	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	16	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	17	19688.655612554187		1.5	1	mesh_only	fail	Checking the named face or edge.	19688.655612554187	20354.197296980376	1 bevel				0.328427125															0	refuse
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	18	20034.230804449064	3	doc	2.0	0.75	1.5	1	for_command	triangles	-	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	18	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	19	20034.230804449064		1.5	1	mesh_only	fail	Checking the named face or edge.	20034.230804449064	20737.47160071833	1 bevel				0.328427125															0	refused
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	20	19688.655612554187	4	hist	2.0	0.75	1.5	1	new	exact	-	19688.655612554187	20354.197296980376	1 bevel	1 bevel	2.0	2.0	0.328427125	0.3284271
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	20	19688.656	l	1 bevel	2.0	2.0	0.328427125	0.3284271	24	False	False	19688.656	0.001	19688.655612674338	0.00001826469336421835	True	20354.197	0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	20	19688.655612674338	0	0.328427125	0.3284271	24	False	False	19688.656	0.001	19688.655612674338	0.00001826469336421835	True	20354.197	0.001	20354.197297003346	0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	21	20034.230804449064	4	doc	2.0	0.75	1.5	1	new	exact	-	20034.230804449064	20737.47160071833	1 bevel	1 bevel	2.0	2.0	0.328427125	0.3284271	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	21	20034.231	l	1 bevel	2.0	2.0	0.328427125	0.3284271	24	False	False	20034.231	0.001	20034.230804636733	0.000018726348688937966	True	20737.472	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	21	20034.230804636733	0	0.328427125	0.3284271	24	False	False	20034.231	0.001	20034.230804636733	0.000018726348688937966	True	20737.472	0.001	20737.47160075794	0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	22	19688.655612554187	4	hist	2.0	0.75	1.5	1	for_command	triangles	-	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	22	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	23	19688.655612554187		1.5	1	mesh_only	fail	Checking the named face or edge.	19688.655612554187	20354.197296980376	1 bevel				0.328427125															0	refuse
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	24	20034.230804449064	4	doc	2.0	0.75	1.5	1	for_command	triangles	-	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	24	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/drop_replay_options.tsv	25	20034.230804449064		1.5	1	mesh_only	fail	Checking the named face or edge.	20034.230804449064	20737.47160071833	1 bevel				0.328427125															0	refused
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_changes.tsv	348	19700.0	1	cone	5.0	0.4	1	new	triangles	50000.0	19700.0	46457.85808661893	19490.687839060538	off	4.726219625497488	exact
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_changes.tsv	961	19700.0	3	cone	5.0	0.4	1	new	triangles	50000.0	19700.0	46457.85808661893	19490.687839060538	off	4.726219625497488	exact
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_changes.tsv	1452	19700.0	4	cone	5.0	0.4	1	new	triangles	50000.0	19700.0	46457.85808661893	19490.687839060538	off	4.726219625497488	exact
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_reach.tsv	53	20030.879	mos/fixtures/history-plate.solid	13	2.0	100,30,60 boss	20030.879	20034.230804449064	20749.7	20737.47160071833	4 sides, 3 R3 corne
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_reach.tsv	53	20034.230804449064	es/history-plate.solid	13	2.0	100,30,60 boss	20030.879	20034.230804449064	20749.7	20737.47160071833	4 sides, 3 R3 corners, 2 bores, deck, 
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	2	20034.230804449064	doc	2.0	0.75	1.5	1	for_command	triangles	-	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.819796000747501	1.9301371	0.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	2	20000.0	819796000747501	1.9301371	0.328427125		10929	True	True	20000.0	10000	19932.281484944437	639.2846810329967	True	20800.0	100	2075
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	3	20034.230804449064		1.5	1	mesh_only	fail	Checking the named face or edge.	20034.230804449064	20737.47160071833	1 bevel				0.328427125															0	refused
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	4	20034.230804449064	doc	2.0	0.75	1.5	1	new	exact	-	20034.230804449064	20737.47160071833	1 bevel	0 bevel	1.767767	1.767767	0.328427125	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	4	20030.879	el	0 bevel	1.767767	1.767767	0.328427125		23	True	True	20030.879	0.001	20030.879242908468	0.0000187410712928415	False	20749.7	0.0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	4	20030.879242908468	767	1.767767	0.328427125		23	True	True	20030.879	0.001	20030.879242908468	0.0000187410712928415	False	20749.7	0.001	20749.700067937018	0.0
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	5	19688.655612554187	hist	2.0	0.75	1.5	1	for_command	triangles	-	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.8197960007474852	1.9301371	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	5	20000.0	197960007474852	1.9301371	0.328427125		10929	True	True	20000.0	10000	19586.6930296724	568.6039047213151	True	20400.0	100	20359.
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	6	19688.655612554187		1.5	1	mesh_only	fail	Checking the named face or edge.	19688.655612554187	20354.197296980376	1 bevel				0.328427125															0	refuse
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	7	19688.655612554187	hist	2.0	0.75	1.5	1	new	exact	-	19688.655612554187	20354.197296980376	1 bevel	0 bevel	1.767767	1.767767	0.328427125
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	7	19685.304	el	0 bevel	1.767767	1.767767	0.328427125		23	True	True	19685.304	0.001	19685.30405094607	0.000018279415968121878	False	20366.426	
+docs/notes/2026-12-19/shelldrop1-stage1-evidence/stage1_drop_replay.tsv	7	19685.30405094607	767	1.767767	0.328427125		23	True	True	19685.304	0.001	19685.30405094607	0.000018279415968121878	False	20366.426	0.001	20366.425764182422
+docs/notes/2026-12-19/shelldrop1-stage1-message.md	31	20030.879	demo asserts (`demos/v0.16.sh:106`: `w.volume(20030.879,.002)`). I
+docs/notes/2026-12-19/shelldrop1-stage1-message.md	36	20034.231	cavity is 2π · 9.891 · 0.328²/2 = 3.352 mm³, your 20034.231 − 20030.879.
+docs/notes/2026-12-19/shelldrop1-stage1-message.md	36	20030.879	is 2π · 9.891 · 0.328²/2 = 3.352 mm³, your 20034.231 − 20030.879.
+docs/notes/2026-12-19/shelldrop1-stage1-report-codex.md	13	20034.230804	he three routes and the edited control. Hand volume is 20034.230804 mm³ and area 20737.471601 mm². The offset has four sides, three 
+docs/notes/2026-12-19/shelldrop1-stage1-report-codex.md	17	20030.879	| new | exact, 32 faces | 20030.879 / 20749.700 | .001 / .001 | 1.767767 mm |
+docs/notes/2026-12-19/shelldrop1-stage1-report-codex.md	63	19685.304	 and edited STL volumes. Moving item 5 to X = −8 gives 19685.304 / 20366.426 for 19688.656 / 20354.197. Line 126 and `crates/mode
+docs/notes/2026-12-19/shelldrop1-stage1-report-codex.md	63	19688.656	oving item 5 to X = −8 gives 19685.304 / 20366.426 for 19688.656 / 20354.197. Line 126 and `crates/model/tests/history.rs:12–36` 
+docs/notes/2026-12-19/shelldrop1-stage1-report-codex.md	79	20034.231	drop_iv_fallback.tsv`). Both iii and iv gave the plate 20034.231 / 20737.472 and 2 mm. No other tracked result changed.
+docs/notes/2026-12-19/shellsolid1-stage1-evidence/solid_overlap.tsv	87	20034.230804449064	13			2.0				for_command	triangles	-		20034.230804449064	20737.47160071833		20000	10000	20800	100	19932.281484944437	2075
+docs/notes/2026-12-19/shellsolid1-stage1-evidence/solid_overlap.tsv	87	20000	and	triangles	-		20034.230804449064	20737.47160071833		20000	10000	20800	100	19932.281484944437	20751.25023471785	0.170861585
+docs/notes/2026-12-19/shellsolid1-stage1-report-codex.md	109	20030.879	o fixtures only the history plate has Shell. Its final 20030.879 against 68393.817 stock and 20034.231 hand remains the known dro
+docs/notes/2026-12-19/shellsolid1-stage1-report-codex.md	109	20034.231	Shell. Its final 20030.879 against 68393.817 stock and 20034.231 hand remains the known dropped bevel. None of the six trials cha
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	new	exact	-	20000,0.05,20000	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	new	exact	-	20000,0.05,20000	9947000	1000	9946
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	new	exact	-	20000,0.05,20000	9947000	1000	9946903.5186828
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	e-20000-0.05	plate	20000	0.05	20000	0.05	0	new	exact	-	20000,0.05,20000	9947000	1000	9946903.51868281	112.53707807529986	3978
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	5	plate	20000	0.05	20000	0.05	0	new	exact	-	20000,0.05,20000	9947000	1000	9946903.51868281	112.53707807529986	397882654	1	397
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	98901147723057e-12]	0,0,0	10	0.6400040446165012	7	4112	20000,0.05,20000	9946903.50851266163691954117350559077056905792199968	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	41	20000	057e-12]	0,0,0	10	0.6400040446165012	7	4112	20000,0.05,20000	9946903.50851266163691954117350559077056905792199968	397882653.6
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	for_command	triangles	-	20000
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	for_command	triangles	-	20000,0.05,20000	99469
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	for_command	triangles	-	20000,0.05,20000	9946900	100	9946
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000		plate	20000	0.05	20000	0.05	0	for_command	triangles	-	20000,0.05,20000	9946900	100	9946903.511362536	26.393604910001155	3978
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000	0	0.05	20000	0.05	0	for_command	triangles	-	20000,0.05,20000	9946900	100	9946903.511362536	26.393604910001155	397880000	10000
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000	53977813329454e-12]	0,0,0	1	0.15010176375415987	7	2064	20000,0.05,20000	9946903.50851266163691954117350559077056905792199968	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	42	20000	454e-12]	0,0,0	1	0.15010176375415987	7	2064	20000,0.05,20000	9946903.50851266163691954117350559077056905792199968	397882653.6
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	mesh_only	triangles	-	20000,0
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	mesh_only	triangles	-	20000,0.05,20000	9946900
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	plate-20000-0.05	plate	20000	0.05	20000	0.05	0	mesh_only	triangles	-	20000,0.05,20000	9946900	100	994690
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	05	plate	20000	0.05	20000	0.05	0	mesh_only	triangles	-	20000,0.05,20000	9946900	100	9946903.511362536	26.393604910001155	3978
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	000	0.05	20000	0.05	0	mesh_only	triangles	-	20000,0.05,20000	9946900	100	9946903.511362536	26.393604910001155	397880000	10000
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	53977813329454e-12]	0,0,0	1	0.15010176375415987	7	2064	20000,0.05,20000	9946903.50851266163691954117350559077056905792199968	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	43	20000	454e-12]	0,0,0	1	0.15010176375415987	7	2064	20000,0.05,20000	9946903.50851266163691954117350559077056905792199968	397882653.6
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	new	exact	-	20000,0.1,20000	1989
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	new	exact	-	20000,0.1,20000	19894000	1000	198938
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	new	exact	-	20000,0.1,20000	19894000	1000	19893807.0373656
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	late-20000-0.1	plate	20000	0.1	20000	0.1	0	new	exact	-	20000,0.1,20000	19894000	1000	19893807.037365627	112.53778938842487	39
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	-0.1	plate	20000	0.1	20000	0.1	0	new	exact	-	20000,0.1,20000	19894000	1000	19893807.037365627	112.53778938842487	397889167	1	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	97222283417686e-12]	0,0,0	1	0.32000404494657725	7	4112	20000,0.1,20000	19893807.01702532327383908234701118154113811584399936	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	53	20000	7686e-12]	0,0,0	1	0.32000404494657725	7	4112	20000,0.1,20000	19893807.01702532327383908234701118154113811584399936	397889166.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	for_command	triangles	-	20000,0.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	for_command	triangles	-	20000,0.1,20000	19893800
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	for_command	triangles	-	20000,0.1,20000	19893800	100	19893
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	.1	plate	20000	0.1	20000	0.1	0	for_command	triangles	-	20000,0.1,20000	19893800	100	19893807.02272507	41.53328766740694	39789
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	0000	0.1	20000	0.1	0	for_command	triangles	-	20000,0.1,20000	19893800	100	19893807.02272507	41.53328766740694	397890000	10000
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	17537904002396e-12]	0,0,0	1	0.11810095200473372	7	2064	20000,0.1,20000	19893807.01702532327383908234701118154113811584399936	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	54	20000	2396e-12]	0,0,0	1	0.11810095200473372	7	2064	20000,0.1,20000	19893807.01702532327383908234701118154113811584399936	397889166.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	mesh_only	triangles	-	20000,0.1,
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	mesh_only	triangles	-	20000,0.1,20000	19893800	1
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000	plate-20000-0.1	plate	20000	0.1	20000	0.1	0	mesh_only	triangles	-	20000,0.1,20000	19893800	100	1989380
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000	-0.1	plate	20000	0.1	20000	0.1	0	mesh_only	triangles	-	20000,0.1,20000	19893800	100	19893807.02272507	41.53328766740694	39789
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000		20000	0.1	20000	0.1	0	mesh_only	triangles	-	20000,0.1,20000	19893800	100	19893807.02272507	41.53328766740694	397890000	10000
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000	17537904002396e-12]	0,0,0	1	0.11810095200473372	7	2064	20000,0.1,20000	19893807.01702532327383908234701118154113811584399936	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	55	20000	2396e-12]	0,0,0	1	0.11810095200473372	7	2064	20000,0.1,20000	19893807.01702532327383908234701118154113811584399936	397889166.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	plate-20000-1	plate	20000	1	20000	1	0	new	exact	-	20000,1,20000	198938000	10
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	plate-20000-1	plate	20000	1	20000	1	0	new	exact	-	20000,1,20000	198938000	1000	198938070.3
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	plate-20000-1	plate	20000	1	20000	1	0	new	exact	-	20000,1,20000	198938000	1000	198938070.37365618	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	plate-20000-1	plate	20000	1	20000	1	0	new	exact	-	20000,1,20000	198938000	1000	198938070.37365618	112.5505930848207	3980
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	te-20000-1	plate	20000	1	20000	1	0	new	exact	-	20000,1,20000	198938000	1000	198938070.37365618	112.5505930848207	398006406	1	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	9489262134e-12]	0,0,0	0.1	0.032004045277851105	7	10250	20000,1,20000	198938070.1702532327383908234701118154113811584399936	39
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	65	20000	34e-12]	0,0,0	0.1	0.032004045277851105	7	10250	20000,1,20000	198938070.1702532327383908234701118154113811584399936	398006405.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	plate-20000-1	plate	20000	1	20000	1	0	for_command	triangles	-	20000,1,20000	
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	plate-20000-1	plate	20000	1	20000	1	0	for_command	triangles	-	20000,1,20000	198938000	1000
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	plate-20000-1	plate	20000	1	20000	1	0	for_command	triangles	-	20000,1,20000	198938000	1000	1989380
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	0000-1	plate	20000	1	20000	1	0	for_command	triangles	-	20000,1,20000	198938000	1000	198938070.2272406	314.0475773067223	39801
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	late	20000	1	20000	1	0	for_command	triangles	-	20000,1,20000	198938000	1000	198938070.2272406	314.0475773067223	398010000	100
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	60550655509778e-13]	0,0,0	1	0.08930022148658531	7	2064	20000,1,20000	198938070.1702532327383908234701118154113811584399936	39
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	66	20000	509778e-13]	0,0,0	1	0.08930022148658531	7	2064	20000,1,20000	198938070.1702532327383908234701118154113811584399936	398006405.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000	plate-20000-1	plate	20000	1	20000	1	0	mesh_only	triangles	-	20000,1,20000	19
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000	plate-20000-1	plate	20000	1	20000	1	0	mesh_only	triangles	-	20000,1,20000	198938000	1000	1
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000	plate-20000-1	plate	20000	1	20000	1	0	mesh_only	triangles	-	20000,1,20000	198938000	1000	198938070
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000	-20000-1	plate	20000	1	20000	1	0	mesh_only	triangles	-	20000,1,20000	198938000	1000	198938070.2272406	314.0475773067223	39801
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000		plate	20000	1	20000	1	0	mesh_only	triangles	-	20000,1,20000	198938000	1000	198938070.2272406	314.0475773067223	398010000	100
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000	60550655509778e-13]	0,0,0	1	0.08930022148658531	7	2064	20000,1,20000	198938070.1702532327383908234701118154113811584399936	39
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_controls.tsv	67	20000	509778e-13]	0,0,0	1	0.08930022148658531	7	2064	20000,1,20000	198938070.1702532327383908234701118154113811584399936	398006405.
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_exact.tsv	359	20000	block-20000-0-52	block	20000	24000	12000	0.05	52	new	exact	-	20000,24000,120
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_exact.tsv	359	20000	block-20000-0-52	block	20000	24000	12000	0.05	52	new	exact	-	20000,24000,12000	40799940.001	0
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_exact.tsv	359	20000	20000-0-52	block	20000	24000	12000	0.05	52	new	exact	-	20000,24000,12000	40799940.001	0.001	40799940.00088422	0.0000004079994
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_exact.tsv	359	20000		0,-3529.392,0	0.001	0.0000000006693280212312186	10	28	20000,24000,12000	40799940	1632005599.99	0,-3529.391955024933860196853
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_exact.tsv	726	20000.00000007276	9999990000.0 -X=10000000000.0 i-X=9999989999.999998 +Y=20000.00000007276 -Y=10000000000.0 i-Y=9999979999.999998 +Z=29999.979999927236 -Z=
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_reach.tsv	155	20030.879	late.solid	13	new	2.0	100,30,60 boss	exact	-	100,30,60	20030.879	0.001	20030.879242908468	0.0000187410712928415	20749.7	0.001	207
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_reach.tsv	155	20030.879242908468	w	2.0	100,30,60 boss	exact	-	100,30,60	20030.879	0.001	20030.879242908468	0.0000187410712928415	20749.7	0.001	20749.700067937018	0.0000207
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_reach.tsv	155	20034.230804449064	79,9.647,0.634	0.001	0.0000002253244899976469	32	14126	20034.230804449064	20737.47160071833	V,A	off outside its doubt
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_reach.tsv	156	20000	3	for_command	2.0	100,30,60 boss	triangles	-	100,30,60	20000	10000	19932.281484944437	639.2846810329967	20800	100	20751.25023
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_reach.tsv	156	20034.230804449064	335547426690766]	0,0,0	100	7.724160382991253	95	263504	20034.230804449064	20737.47160071833		right to a step
+docs/notes/2026-12-19/shellwalls1-stage1-evidence/stage1_reach.tsv	157	20034.230804449064	s	fail	Checking the named face or edge.																20034.230804449064	20737.47160071833		failed with a sentence
+docs/notes/2026-12-19/shellwalls1-stage1-final-report-codex.md	6	20030.879	 10 to a flat cap. That predicts both written figures, 20030.879 mm³ and 20749.700 mm². The offset by hand gives 20034.230804 mm³
+docs/notes/2026-12-19/shellwalls1-stage1-final-report-codex.md	6	20034.230804	30.879 mm³ and 20749.700 mm². The offset by hand gives 20034.230804 mm³ and 20737.471601 mm², both at step 0.001. See `hand.py`.
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	191	20000	ne	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	191	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	191	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	197	20000	ne	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	197	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	197	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	203	20000	ne	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	203	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	203	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	209	20000	ne	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	209	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	209	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	215	20000	ne	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	215	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)	ok(exact=false,c
+docs/notes/2026-12-20/chamferabout1-round4b-evidence/moved_all_472.tsv	215	20000	0)	ok(exact=false,closed=true,vol=18593.291210,written=20000,step=10000,unch=false,out_step=false,d=1.577e0)
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	20034.231	` (109 Shells) | 109 rows (`history-plate.solid` exact 20034.231 / 20737.472) | **109/109 identical** (`shelled-fillet.solid` als
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	20034.231	 for_command`) and both `history-plate.solid` states (`20034.231 / 20737.472` and `19688.656 / 20354.197`) came back **`exact, ri
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	19688.656	tory-plate.solid` states (`20034.231 / 20737.472` and `19688.656 / 20354.197`) came back **`exact, right`** with 0 thin/missing (
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	20030.879242908	** Only `demos/fixtures/history-plate.solid` changed (`20030.879242908 / 20749.700067937` → `20034.230804637 / 20737.471600758`); all o
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	20034.230804637	solid` changed (`20030.879242908 / 20749.700067937` → `20034.230804637 / 20737.471600758`); all other 108 identical.\n3. **704 `shallow
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	19689.233641	):** Exported STL volume at Union 1 `X = -8` measured `19689.233641 mm³` (`+0.578 mm³` vs hand `19688.656`, well inside allowance `1
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/out4.json	1	19688.656	-8` measured `19689.233641 mm³` (`+0.578 mm³` vs hand `19688.656`, well inside allowance `1`).\n\n### `shelldrop1` take-outs (on 
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/part2_tracked_lawv.tsv	53	20034.230804637	tures/history-plate.solid	13	13	Shell 1	false	ok	exact	20034.230804637	20737.471600758	20034.230804636733	0.001	
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/part2_tracked_lawv.tsv	53	20034.230804636733	Shell 1	false	ok	exact	20034.230804637	20737.471600758	20034.230804636733	0.001	
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/progress.md	17	20034.231	racked 109 Shells: only history-plate.solid changed to 20034.231/20737.472; 704 shallowarc cells identical; 50-Shell CPU median 1
+docs/notes/2026-12-20/shelldrop1-lawv-evidence/progress.md	30	20034.231	cked109 = 109/109 (including history-plate.solid exact 20034.231/20737.472).
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	140	20034.231	` (109 Shells) | 109 rows (`history-plate.solid` exact 20034.231 / 20737.472) | **109/109 identical** (`shelled-fillet.solid` als
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	175	20034.231	 for_command`) and both `history-plate.solid` states (`20034.231 / 20737.472` and `19688.656 / 20354.197`) came back **`exact, ri
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	175	19688.656	tory-plate.solid` states (`20034.231 / 20737.472` and `19688.656 / 20354.197`) came back **`exact, right`** with 0 thin/missing (
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	188	20030.879242908	** Only `demos/fixtures/history-plate.solid` changed (`20030.879242908 / 20749.700067937` → `20034.230804637 / 20737.471600758`); all o
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	188	20034.230804637	solid` changed (`20030.879242908 / 20749.700067937` → `20034.230804637 / 20737.471600758`); all other 108 identical.
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	191	19689.233641	):** Exported STL volume at Union 1 `X = -8` measured `19689.233641 mm³` (`+0.578 mm³` vs hand `19688.656`, well inside allowance `1
+docs/notes/2026-12-20/shelldrop1-lawv-report-agy.md	191	19688.656	-8` measured `19689.233641 mm³` (`+0.578 mm³` vs hand `19688.656`, well inside allowance `1`).
+docs/notes/2026-12-20/shellwalls1-round2-evidence/grep9-specific.tsv	3	20030.879	n all 282 spans (c − (2 − √2)t, not c − t). The plate: 20030.879 / 20749.700 for 20034.231 / 20737.472, wall 1.768 for 2; only th
+docs/notes/2026-12-20/shellwalls1-round2-evidence/grep9-specific.tsv	3	20034.231	√2)t, not c − t). The plate: 20030.879 / 20749.700 for 20034.231 / 20737.472, wall 1.768 for 2; only the plate among the tracked 

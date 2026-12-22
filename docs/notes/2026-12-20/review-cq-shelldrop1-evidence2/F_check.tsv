@@ -1,0 +1,95 @@
+case	leg	if_dropped	hand	main	main_route	trial	trial_route	warnings
+boxbev_2_1_0	1.4142135623730951	0.0	20046.0	right	exact	right	exact	
+boxbev_2_1_1	1.4142135623730951	0.0	15523.0	right	exact	right	exact	
+boxbev_2_1_2	1.4142135623730951	0.0	11000.0	right	exact	right	exact	
+boxbev_2_1_3	1.4142135623730951	0.0	8680.0	right	exact	right	exact	
+boxbev_2_2_0	0.8284271247461903	1.414213562373095	38716.35324701827	right	triangles	right	triangles	"about 80 x 60 x 40 mm, about 39000 mm3 Some(""a wall of 2 mm is thicker than the part allows at [38.0 28.0 -18.0]: its inside faces would cross there"")"
+boxbev_2_2_1	0.8284271247461903	1.414213562373095	30205.039538519282	right	triangles	right	exact	
+boxbev_2_2_2	0.8284271247461903	1.414213562373095	21693.725830020296	wrong	exact	right	exact	
+boxbev_2_2_3	0.8284271247461903	1.414213562373095	17213.725830020296	wrong	exact	right	exact	
+boxbev_2_4_0	0	4.242640687119285	72112.0	right	triangles	right	triangles	"about 80 x 60 x 40 mm, about 72000 mm3 Some(""the exact kernel could not offset the shell walls inward by 4 mm"")"
+boxbev_2_4_1	0	4.242640687119285	57136.0	right	triangles	right	exact	
+boxbev_2_4_2	0	4.242640687119285	42160.0	right	triangles	right	exact	
+boxbev_2_4_3	0	4.242640687119285	33840.0	right	triangles	right	exact	
+boxbev_1.5_2_0	0.3284271247461903	1.7677669529663687	38740.94155877284	wrong	exact	right	triangles	"about 80 x 60 x 40 mm, about 38700 mm3 Some(""the shell wall measures 1.989 mm at [37.7 28.0 -1.8], thinner than 2 mm"")"
+boxbev_1.5_2_1	0.3284271247461903	1.7677669529663687	30229.04942314909	wrong	exact	right	exact	
+boxbev_1.5_2_2	0.3284271247461903	1.7677669529663687	21717.157287525362	wrong	exact	right	exact	
+boxbev_1.5_2_3	0.3284271247461903	1.7677669529663687	17237.157287525362	wrong	exact	right	exact	
+boxbev_1.2_2_0	0.028427124746190247	1.9798989873223327	38755.21454582558	wrong	exact	right	triangles	"about 80 x 60 x 40 mm, about 38800 mm3 Some(""the shell wall measures 1.991 mm at [38.0 28.0 -16.3], thinner than 2 mm"")"
+boxbev_1.2_2_1	0.028427124746190247	1.9798989873223327	30243.215353926993	wrong	exact	right	exact	
+boxbev_1.2_2_2	0.028427124746190247	1.9798989873223327	21731.21616202843	wrong	exact	right	exact	
+boxbev_1.2_2_3	0.028427124746190247	1.9798989873223327	17251.21616202843	wrong	exact	right	exact	
+boxbev_0.4_0.5_0	0.1071067811865476	0.42426406871192845	10218.023701320199	wrong	exact	right	triangles	"about 80 x 60 x 40 mm, about 10220 mm3 Some(""the shell wall measures 0.466 mm at [39.5 29.4 -17.6], thinner than 0.5 mm"")"
+boxbev_0.4_0.5_1	0.1071067811865476	0.42426406871192845	7887.526569285867	wrong	exact	right	exact	
+boxbev_0.4_0.5_2	0.1071067811865476	0.42426406871192845	5557.029437251505	wrong	exact	right	exact	
+boxbev_0.4_0.5_3	0.1071067811865476	0.42426406871192845	4377.029437251505	wrong	exact	right	exact	
+boxbev_0.8_1_0	0.2142135623730952	0.8485281374238569	20076.07186155577	wrong	exact	right	triangles	"about 80 x 60 x 40 mm, about 20100 mm3 Some(""the shell wall measures 0.997 mm at [38.8 29.0 -19.0], thinner than 1 mm"")"
+boxbev_0.8_1_1	0.2142135623730952	0.8485281374238569	15552.09480528094	wrong	exact	right	exact	
+boxbev_0.8_1_2	0.2142135623730952	0.8485281374238569	11028.11774900608	wrong	exact	right	exact	
+boxbev_0.8_1_3	0.2142135623730952	0.8485281374238569	8708.11774900608	wrong	exact	right	exact	
+cylbev_2_1_0	1.4142135623730951	0.0	16216.033750974108	right	triangles	right	exact	
+cylbev_2_1_1	1.4142135623730951	0.0	13573.954329305096	right	triangles	right	exact	
+cylbev_2_1_2	2.414213562373095	0.0	11268.895039206836	refused	-	refused	-	
+cylbev_2_1_3	2.414213562373095	0.0	5634.447519603418	refused	-	refused	-	
+cylbev_2_2_0	0.8284271247461903	1.414213562373095	31408.679869771586	right	triangles	right	triangles	"about 60 x 60 x 60 mm, about 31000 mm3 Some(""a wall of 2 mm is thicker than the part allows at [28.0 28.0 0.0]: its inside faces would cross there"")"
+cylbev_2_2_1	0.8284271247461903	1.414213562373095	26482.662588942796	right	triangles	right	exact	
+cylbev_2_2_2	2.8284271247461903	1.414213562373095	22176.892709697684	refused	-	refused	-	
+cylbev_2_2_3	2.8284271247461903	1.414213562373095	11088.446354848842	refused	-	refused	-	
+cylbev_2_4_0	0	4.242640687119285	58844.1247968392	right	triangles	right	triangles	"about 60 x 60 x 60 mm, about 60000 mm3 Some(""the exact kernel could not offset the shell walls inward by 4 mm"")"
+cylbev_2_4_1	0	4.242640687119285	50349.258261532406	right	triangles	right	exact	
+cylbev_2_4_2	3.6568542494923806	4.242640687119285	42895.47352557913	refused	-	refused	-	
+cylbev_2_4_3	3.6568542494923806	4.242640687119285	21447.736762789566	refused	-	refused	-	
+cylbev_1.5_2_0	0.3284271247461903	1.7677669529663687	31518.44736677059	wrong	exact	right	triangles	"about 60 x 60 x 60 mm, about 31000 mm3 Some(""the shell wall measures 1.874 mm at [25.3 28.0 11.6], thinner than 2 mm"")"
+cylbev_1.5_2_1	0.3284271247461903	1.7677669529663687	26592.4300859418	wrong	exact	right	exact	
+cylbev_1.5_2_2	2.3284271247461903	1.7677669529663687	22120.648568214325	refused	-	refused	-	
+cylbev_1.5_2_3	2.3284271247461903	1.7677669529663687	11060.324284107162	refused	-	refused	-	
+cylbev_1.2_2_0	0.028427124746190247	1.9798989873223327	31583.68324563338	wrong	exact	right	triangles	"about 60 x 60 x 60 mm, about 32000 mm3 Some(""the shell wall measures 1.989 mm at [25.3 28.0 11.9], thinner than 2 mm"")"
+cylbev_1.2_2_1	0.028427124746190247	1.9798989873223327	26657.66596480459	wrong	exact	right	exact	
+cylbev_1.2_2_2	2.02842712474619	1.9798989873223327	22084.76949951396	refused	-	refused	-	
+cylbev_1.2_2_3	2.02842712474619	1.9798989873223327	11042.38474975698	refused	-	refused	-	
+cylbev_0.4_0.5_0	0.1071067811865476	0.42426406871192845	8327.763160259958	right	triangles	right	triangles	"about 60 x 60 x 60 mm, about 8300 mm3 Some(""the exact shell could not be verified. Try a thinner wall"")"
+cylbev_0.4_0.5_1	0.1071067811865476	0.42426406871192845	6960.777656866703	right	triangles	right	triangles	"about 60 x 60 x 60 mm, about 7000 mm3 Some(""the shell wall measures 0.493 mm at [-28.2 29.4 -8.7], thinner than 0.5 mm"")"
+cylbev_0.4_0.5_2	0.6071067811865476	0.42426406871192845	5626.654691540229	refused	-	refused	-	
+cylbev_0.4_0.5_3	0.6071067811865476	0.42426406871192845	2813.3273457701143	refused	-	refused	-	
+cylbev_0.8_1_0	0.2142135623730952	0.8485281374238569	16349.784760216833	wrong	exact	right	triangles	"about 60 x 60 x 60 mm, about 16000 mm3 Some(""the shell wall measures 0.917 mm at [26.2 29.0 12.1], thinner than 1 mm"")"
+cylbev_0.8_1_1	0.2142135623730952	0.8485281374238569	13707.705338547821	wrong	exact	right	exact	
+cylbev_0.8_1_2	1.2142135623730952	0.8485281374238569	11193.900136574433	refused	-	refused	-	
+cylbev_0.8_1_3	1.2142135623730952	0.8485281374238569	5596.950068287217	refused	-	refused	-	
+boxround_2_1_0	0	0	20061.818575934536	right	exact	right	exact	
+boxround_2_1_1	0	0	15538.03317777114	right	exact	right	exact	
+boxround_2_1_2	0	0	11014.247779607744	right	exact	right	exact	
+boxround_2_1_3	0	0	8694.247779607744	right	exact	right	exact	
+boxround_2_2_0	0	0	38749.66370614362	right	exact	right	exact	
+boxround_2_2_1	0	0	30237.66370614362	right	exact	right	exact	
+boxround_2_2_2	0	0	21725.66370614362	right	exact	right	exact	
+boxround_2_2_3	0	0	17245.66370614362	right	exact	right	exact	
+boxround_2_4_0	0	0	72157.66370614362	right	exact	right	exact	
+boxround_2_4_1	0	0	57181.66370614362	right	exact	right	exact	
+boxround_2_4_2	0	0	42205.66370614362	right	exact	right	exact	
+boxround_2_4_3	0	0	33885.66370614362	right	exact	right	exact	
+cylround_2_1_0	0	0	16284.80227323019	right	exact	right	exact	
+cylround_2_1_1	0	0	13642.722851561179	right	exact	right	exact	
+cylround_2_1_2	0	0	11179.714211146784	right	exact	right	exact	
+cylround_2_1_3	0	0	5589.857105573392	right	exact	right	exact	
+cylround_2_2_0	0	0	31558.12294228989	right	exact	right	exact	
+cylround_2_2_1	0	0	26632.1056614611	right	exact	right	exact	
+cylround_2_2_2	0	0	21706.08838063228	refused	-	refused	-	
+cylround_2_2_3	0	0	10853.04419031614	refused	-	refused	-	
+cylround_2_4_0	0	0	59053.34184650774	right	exact	right	exact	
+cylround_2_4_1	0	0	50558.475311200935	right	exact	right	exact	
+cylround_2_4_2	0	0	42063.60877589414	refused	-	refused	-	
+cylround_2_4_3	0	0	21031.80438794707	refused	-	refused	-	
+concave_2_1_0	0	0	17648.94246573832	right	exact	right	exact	
+concave_2_1_1	0	0	14323.0110492089	right	exact	right	exact	
+concave_2_1_2	0	0	10997.079632679466	right	exact	right	exact	
+concave_2_1_3	0	0	8677.079632679466	right	exact	right	exact	
+concave_2_2_0	0	0	33894.725635973315	right	exact	right	exact	
+concave_2_2_1	0	0	27775.85837720202	right	exact	right	exact	
+concave_2_2_2	0	0	21656.991118430742	right	exact	right	exact	
+concave_2_2_3	0	0	17176.991118430742	right	exact	right	exact	
+concave_2_4_0	0	0	62379.11497809025	right	exact	right	exact	
+concave_2_4_1	0	0	52172.212313619486	right	exact	right	exact	
+concave_2_4_2	0	0	41965.30964914872	right	exact	right	exact	
+concave_2_4_3	0	0	33645.30964914872	right	exact	right	exact	
+plate_0	0.3284271247461903	1.7677669529663687	20034.23079578601	wrong	exact	right	exact	
+plate_-8	0.3284271247461903	1.7677669529663687	19688.655603891122	wrong	exact	right	exact	

@@ -1,0 +1,99 @@
+BEGIN head-proof
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.43s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe proof`
+BEGIN	proof-E-2-4-0-17
+BEGIN	proof-E-2-4-0-17
+ROW	proof-E-2-4-0-17	stock	false	14166.666666666664	14166.666666666664	0.000000222648	14166.666667	0.001	80	10	None
+VERIFY	E-2-4-0-17	true	true	[]
+BEGIN	worker-proof-E-2-4-0-17
+ROW	proof-E-2-4-0-17	worker	false	14166.666666666664	14166.666666666664	0.000000222648	14166.666667	0.001	80	10	Some("an exact loft needs two sections")
+BEGIN	history-proof-E-2-4-0-17
+HIST	proof-E-2-4-0-17	None	Some(14166.666666666664)
+BEGIN	proof-E-2-4-10-19
+BEGIN	proof-E-2-4-10-19
+ROW	proof-E-2-4-10-19	stock	false	14166.666666666666	14166.666666666666	0.000000226337	14166.666667	0.001	76	10	None
+VERIFY	E-2-4-10-19	true	true	[]
+BEGIN	worker-proof-E-2-4-10-19
+ROW	proof-E-2-4-10-19	worker	false	14166.666666666666	14166.666666666666	0.000000226337	14166.666667	0.001	76	10	Some("an exact loft needs two sections")
+BEGIN	history-proof-E-2-4-10-19
+HIST	proof-E-2-4-10-19	None	Some(14166.666666666666)
+BEGIN	proof-E-2-3-10-10
+BEGIN	proof-E-2-3-10-10
+ROW	proof-E-2-3-10-10	stock	false	3197.143993182649	3197.143993182649	0.000000331783	3197.143993	0.001	1430	12	None
+VERIFY	E-2-3-10-10	true	true	[]
+BEGIN	worker-proof-E-2-3-10-10
+ROW	proof-E-2-3-10-10	worker	false	3197.143993182649	3197.143993182649	0.000000331783	3197.143993	0.001	1430	12	Some("an exact loft needs two sections")
+BEGIN	history-proof-E-2-3-10-10
+HIST	proof-E-2-3-10-10	None	Some(3197.1439931826485)
+BEGIN	proof-E-2-2-10-10
+BEGIN	proof-E-2-2-10-10
+ROW	proof-E-2-2-10-10	stock	false	3410.267377179392	3410.267377179392	0.000000382284	3410.267377	0.001	848	12	None
+VERIFY	E-2-2-10-10	true	true	[]
+BEGIN	worker-proof-E-2-2-10-10
+ROW	proof-E-2-2-10-10	worker	false	3410.267377179392	3410.267377179392	0.000000382284	3410.267377	0.001	848	12	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+BEGIN	history-proof-E-2-2-10-10
+HIST	proof-E-2-2-10-10	None	Some(3410.2673771793925)
+BEGIN	proof-E-7-4-10-15
+BEGIN	proof-E-7-4-10-15
+ROW	proof-E-7-4-10-15	stock	false	3797.287636398582	3797.287636398582	0.000000263731	3797.287636	0.001	4408	24	None
+VERIFY	E-7-4-10-15	true	true	[]
+BEGIN	worker-proof-E-7-4-10-15
+ROW	proof-E-7-4-10-15	worker	false	3797.287636398582	3797.287636398582	0.000000263731	3797.287636	0.001	4408	24	Some("an exact loft needs two sections")
+BEGIN	history-proof-E-7-4-10-15
+HIST	proof-E-7-4-10-15	None	Some(3797.287636398582)
+BEGIN	proof-E-7-3-0-12
+BEGIN	proof-E-7-3-0-12
+ROW	proof-E-7-3-0-12	stock	false	3352.839442262072	3352.839442262072	0.000000290477	3352.839442	0.001	2062	21	None
+VERIFY	E-7-3-0-12	true	true	[]
+BEGIN	worker-proof-E-7-3-0-12
+ROW	proof-E-7-3-0-12	worker	false	3352.839442262072	3352.839442262072	0.000000290477	3352.839442	0.001	2062	21	Some("an exact loft needs two sections")
+BEGIN	history-proof-E-7-3-0-12
+HIST	proof-E-7-3-0-12	None	Some(3352.8394422620718)
+BEGIN	proof-E-7-2-10-15
+BEGIN	proof-E-7-2-10-15
+ROW	proof-E-7-2-10-15	stock	false	4619.481815376780	4619.481815376780	0.000000321887	4619.481815	0.001	654	12	None
+VERIFY	E-7-2-10-15	true	true	[]
+BEGIN	worker-proof-E-7-2-10-15
+ROW	proof-E-7-2-10-15	worker	false	4619.481815376780	4619.481815376780	0.000000321887	4619.481815	0.001	654	12	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	history-proof-E-7-2-10-15
+HIST	proof-E-7-2-10-15	None	Some(4619.48181537678)
+BEGIN	proof-E-2-3-10-6
+BEGIN	proof-E-2-3-10-6
+ERR	proof-E-2-3-10-6	stock	The shell walls do not close. Change the thickness or choose another opening.
+VERIFY	E-2-3-10-6	true	true	[]
+BEGIN	worker-proof-E-2-3-10-6
+ERR	proof-E-2-3-10-6	worker	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN	history-proof-E-2-3-10-6
+HIST	proof-E-2-3-10-6	Some("The shell walls do not close. Change the thickness or choose another opening.")	Some(15000.0)
+BEGIN	proof-E-7-4-0-3
+BEGIN	proof-E-7-4-0-3
+ERR	proof-E-7-4-0-3	stock	The shell walls do not close. Change the thickness or choose another opening.
+VERIFY	E-7-4-0-3	true	true	[]
+BEGIN	worker-proof-E-7-4-0-3
+ERR	proof-E-7-4-0-3	worker	The shell walls do not close. Change the thickness or choose another opening.
+BEGIN	history-proof-E-7-4-0-3
+HIST	proof-E-7-4-0-3	Some("The shell walls do not close. Change the thickness or choose another opening.")	Some(9355.555555555557)

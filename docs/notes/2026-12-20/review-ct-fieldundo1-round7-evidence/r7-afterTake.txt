@@ -1,0 +1,52 @@
+== B r7-afterTake-B cd2-AtOnce.solid pid 82539
+-- taken
+   focus: canvas 3D view body.1.viewport
+   bar: Segment 28.541 mm at 26.565 degrees, 2 corners
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- undo1
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 28.541 mm at 26.565 degrees, 2 corners
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- undo2
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 28.541 mm at 26.565 degrees, 2 corners
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [0.0, 0.0] [4.47213595499958, 2.23606797749979] len=5.0000
+  constraint {'id': 3, 'number': 1, 'type': 'length', 'curve': 5, 'value': 5.0}
+
+{"ok":1}
+gone 82539
+== C r7-afterTake-C cd2-AtOnce.solid pid 82584
+-- taken
+   focus: canvas 3D view body.1.viewport
+   bar: Segment 28.541 mm at 26.565 degrees, 2 corners
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- undo1
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 28.541 mm at 26.565 degrees, 2 corners
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- undo2
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 28.541 mm at 26.565 degrees, 2 corners
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [0.0, 0.0] [4.47213595499958, 2.23606797749979] len=5.0000
+  constraint {'id': 3, 'number': 1, 'type': 'length', 'curve': 5, 'value': 5.0}
+
+{"ok":1}
+gone 82584

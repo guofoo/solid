@@ -1,0 +1,146 @@
+BEGIN main-E7
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.62s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/trialB/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe E7`
+BEGIN	worker-E-7-2-0-2
+ROW	E-7-2-0-2	worker	false	650.477888985669	650.548023876278	6.553454692345	700.000000	100	577868	732	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-3
+ROW	E-7-2-0-3	worker	false	968.602539165660	968.113683429362	12.228976095018	1000.000000	100	577940	2059	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-4
+ROW	E-7-2-0-4	worker	false	1282.077745688816	1281.315331047199	18.438093183326	1300.000000	100	554952	828	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-5
+ROW	E-7-2-0-5	worker	false	1590.541122159342	1591.850605663722	30.494476349138	1600.000000	100	540928	755	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-6
+ROW	E-7-2-0-6	worker	false	1894.350783066473	1894.212897333438	39.899561507506	1900.000000	100	529658	725	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-7
+ROW	E-7-2-0-7	worker	false	2193.341576355897	2193.806989585193	41.552558163866	2200.000000	100	523196	615	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-8
+ROW	E-7-2-0-8	worker	false	2488.174478598680	2488.181959531906	51.718526966802	2000.000000	1000	509746	623	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-9
+ROW	E-7-2-0-9	worker	false	2778.265952797650	2781.743265968302	59.758130672221	3000.000000	1000	500356	612	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-10
+ROW	E-7-2-0-10	worker	false	3066.753822335930	3067.327947287222	106.648496880599	3000.000000	1000	122204	292	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-11
+ROW	E-7-2-0-11	worker	false	3346.888064188866	3347.622888406290	90.697559548933	3000.000000	1000	121266	283	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-12
+ROW	E-7-2-0-12	worker	false	3624.328818663398	3626.671103131807	134.510939928676	4000.000000	1000	116988	281	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-13
+ROW	E-7-2-0-13	worker	false	3896.273792340683	3898.601519271433	126.780370635341	4000.000000	1000	115372	259	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-14
+ROW	E-7-2-0-14	worker	false	4163.734522727626	4167.267219161856	136.694111556066	4000.000000	1000	114546	246	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-15
+ROW	E-7-2-0-15	worker	false	4429.003707074980	4432.681958675143	165.750088489931	4000.000000	1000	110644	255	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-16
+ROW	E-7-2-0-16	worker	false	4687.398742893115	4692.298644595171	171.963259458165	5000.000000	1000	109016	216	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-17
+ROW	E-7-2-0-17	worker	false	4943.715545183843	4948.949121343847	211.089990471373	5000.000000	1000	104652	239	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-18
+ROW	E-7-2-0-18	worker	false	5193.921695252272	5201.049020830108	211.144638043613	5000.000000	1000	103500	200	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-19
+ROW	E-7-2-0-19	worker	false	5444.775389342260	5450.100087231646	242.216461030335	5000.000000	1000	26836	61	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-20
+ROW	E-7-2-0-20	worker	false	5694.089974986458	5698.817884043926	345.548426114645	6000.000000	1000	25184	85	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-21
+ROW	E-7-2-0-21	worker	false	5931.480147911329	5936.851250849441	326.646430368642	6000.000000	1000	24460	80	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-22
+ROW	E-7-2-0-22	worker	false	6164.850833417938	6171.745656570436	314.638634700323	6000.000000	1000	24358	79	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-23
+ROW	E-7-2-0-23	worker	false	6393.984269430234	6403.243106894062	340.390044508870	6000.000000	1000	24188	81	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-24
+ROW	E-7-2-0-24	worker	false	6619.737519553536	6631.054968102488	367.963914190009	7000.000000	1000	24038	74	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-25
+ROW	E-7-2-0-25	worker	false	6847.019298014554	6860.156843343898	494.555374838537	7000.000000	1000	22424	70	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-26
+ROW	E-7-2-0-26	worker	false	7064.240565624795	7078.729368268732	461.024054668707	7000.000000	1000	22048	67	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-27
+ROW	E-7-2-0-27	worker	false	7279.666667346685	7294.657745401649	454.436570696165	7000.000000	1000	21576	61	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-28
+ROW	E-7-2-0-28	worker	false	7492.290809512378	7508.046349081069	482.655384386913	8000.000000	1000	21580	64	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-29
+ROW	E-7-2-0-29	worker	false	7698.402407165388	7718.220694986862	518.097999437100	10000.000000	10000	21062	58	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-30
+ROW	E-7-2-0-30	worker	false	7905.516570718813	7926.679839776046	633.158391305685	10000.000000	10000	19576	58	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-0-31
+ROW	E-7-2-0-31	worker	false	8106.284216774108	8127.543862321852	615.019900582429	10000.000000	10000	19716	59	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-2
+ROW	E-7-2-10-2	worker	false	662.469199500215	661.942349003787	7.932226227768	700.000000	100	580674	908	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-3
+ROW	E-7-2-10-3	worker	false	986.245709283854	985.632540418965	13.022757446646	1000.000000	100	582466	1910	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-4
+ROW	E-7-2-10-4	worker	false	1305.367187175362	1304.428110352286	19.620713166668	1300.000000	100	556142	909	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-5
+ROW	E-7-2-10-5	worker	false	1619.202362679823	1618.611294863657	32.714869045942	1600.000000	100	542420	880	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-6
+ROW	E-7-2-10-6	worker	false	1928.290184681681	1927.882162310649	39.424559363830	1900.000000	100	531142	837	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-7
+ROW	E-7-2-10-7	worker	false	2232.215700054816	2232.443881909049	43.141944445234	2200.000000	100	526402	727	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-8
+ROW	E-7-2-10-8	worker	false	2531.947561759620	2532.575612793082	53.193593948052	3000.000000	1000	512034	779	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-9
+ROW	E-7-2-10-9	worker	false	2826.906500640832	2827.857032371533	64.313291915899	3000.000000	1000	501172	736	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-10
+ROW	E-7-2-10-10	worker	false	3120.191434305743	3120.461072249217	106.612022328524	3000.000000	1000	122492	361	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-11
+ROW	E-7-2-10-11	worker	false	3404.572811259040	3405.608888629949	91.622381213653	3000.000000	1000	121730	358	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-12
+ROW	E-7-2-10-12	worker	false	3686.334012270077	3688.098418126835	133.428672744993	4000.000000	1000	117232	331	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-13
+ROW	E-7-2-10-13	worker	false	3962.403688028913	3965.220032956071	126.328173008407	4000.000000	1000	115478	340	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-14
+ROW	E-7-2-10-14	worker	false	4234.067367873769	4238.159151077183	137.713967622008	4000.000000	1000	114742	306	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-15
+ROW	E-7-2-10-15	worker	false	4502.964373856001	4507.366426811628	175.004575491283	5000.000000	1000	110614	322	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-16
+ROW	E-7-2-10-16	worker	false	4765.135328927964	4771.462487929485	173.303970633175	5000.000000	1000	109686	279	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-17
+ROW	E-7-2-10-17	worker	false	5025.313996245613	5032.329440142757	230.742219275487	5000.000000	1000	104036	289	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-18
+ROW	E-7-2-10-18	worker	false	5279.226375988611	5287.586725661143	215.365626186849	5000.000000	1000	104060	292	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-19
+ROW	E-7-2-10-19	worker	false	5532.856203354068	5539.556897451556	244.178430957591	6000.000000	1000	27100	95	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-20
+ROW	E-7-2-10-20	worker	false	5786.563402066268	5798.219717358424	379.774718238770	6000.000000	1000	24868	92	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-21
+ROW	E-7-2-10-21	worker	false	6027.190568059373	6037.301735013031	307.297758716478	6000.000000	1000	24616	88	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-22
+ROW	E-7-2-10-22	worker	false	6262.460295390949	6275.194578184910	313.709442241942	6000.000000	1000	24562	89	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-23
+ROW	E-7-2-10-23	worker	false	6493.661649176737	6505.306786677167	345.760927227204	7000.000000	1000	24312	100	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-24
+ROW	E-7-2-10-24	worker	false	6722.599757282820	6736.644095590194	372.508081194582	7000.000000	1000	24248	91	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-25
+ROW	E-7-2-10-25	worker	false	6955.176605506766	6968.058866098059	466.320849255270	7000.000000	1000	22358	86	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-26
+ROW	E-7-2-10-26	worker	false	7172.883252880657	7189.360760572074	449.910683084153	7000.000000	1000	22066	88	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-27
+ROW	E-7-2-10-27	worker	false	7389.645344327204	7407.892758890762	469.052842006408	7000.000000	1000	21636	83	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-28
+ROW	E-7-2-10-28	worker	false	7603.032489902350	7621.910957050196	481.709807146605	8000.000000	1000	21418	90	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-29
+ROW	E-7-2-10-29	worker	false	7811.481183108063	7833.801225948748	518.902837967378	10000.000000	10000	21496	86	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-30
+ROW	E-7-2-10-30	worker	false	8022.382201405936	8044.766727062014	642.758810670855	10000.000000	10000	19096	83	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	worker-E-7-2-10-31
+ROW	E-7-2-10-31	worker	false	8224.327409343045	8248.678416210685	631.942459949072	10000.000000	10000	19534	84	Some("an exact loft needs identical outlines here, directly in line")

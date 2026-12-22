@@ -1,0 +1,48 @@
+window r2m pid=69843 (shell job 69843)
+settle: -- 0 matches, 324 ms
+== r2m: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | 30 x 40 x 15 mm, volume 10126.35 mm3
+    static_text | Mass 10.126 g
+    static_text | area 3793.59 mm2, centre (-0.245, 24.208, -0.229)
+    static_text | 
+== r2m: Fillet 1
+   status | Selected Fillet 1
+    text_field | Fillet 1
+    text_field | 2
+    static_text | 1 edge
+    static_text | 1 edge picked
+== r2m: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    text_field | 1
+    static_text | 1 edge
+    static_text | 1 edge picked. Chamfer 1 runs on from it round the edges tangent to it: 3 edges, 48.054 mm in all
+quit: {"ok":1}
+app exit 0
+gone
+window r2t pid=70111 (shell job 70111)
+settle: -- 0 matches, 145 ms
+== r2t: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | about 30 x 40 x 15 mm, about 10100 mm3
+    static_text | Mass about 10.1 g
+    static_text | about 4000 mm2, centre (0, 24, 0) (approximate)
+    static_text | approximate: The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.
+== r2t: Fillet 1
+   status | Selected Fillet 1
+    text_field | Fillet 1
+    text_field | 2
+    static_text | 1 edge
+    static_text | 1 edge picked
+== r2t: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    text_field | 1
+    static_text | 1 edge
+    static_text | 1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body
+quit: {"ok":1}
+app exit 0
+gone

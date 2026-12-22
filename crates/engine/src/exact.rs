@@ -740,29 +740,101 @@ fn read_next_faces(
 
 /// How far a corner of an exact body can stand from where its recipe asked it to be, for the
 /// doubles at the places the recipe moved it through (mm; none when nothing moves it): the
-/// kernel rounds each corner where a placement or a mirror puts it, and a Shell taken 4.6e10 mm
-/// out and mirrored back was written 6238.888 mm3 at a step of 0.001 where it is 6238.8 (round
-/// 4 of `shellwalls1`, N-650). The places are bounded by every move of the recipe added up
-/// beside the body's own reach, and a turn rounds a corner by up to 6 units in the last place
-/// of where it stood (`FinishSpread::moved`).
+/// kernel works each corner out again where a placement or a mirror puts it, and a Shell taken
+/// 4.6e10 mm out and mirrored back was written 6238.888 mm3 at a step of 0.001 where it is
+/// 6238.8 (round 4 of `shellwalls1`, N-650).
+///
+/// What the move rounds, and only that (round 5, N-666): the kernel's move (`p5::transform`,
+/// `mirror::mirror` under `csg_brep`) works out every vertex, every curve's points and every
+/// surface's frame or control points at the place it puts them, one at a time; nothing is summed
+/// or solved across the body there (the planes it re-derives from their moved control points are
+/// held by the measurement in `tests/exact_moves.rs`). A translation by `at` rounds only the
+/// coordinates it changes, each by half a unit in the last place of where it lands: at most
+/// `ε/2` times the length of the corner's coordinates on those axes. A mirror in a plane at `c`
+/// along axis k works out `2 (x - c)`, twice half a unit of `x - c` (at most where it lands and
+/// `c` together), and then `x - 2 (x - c)`, half a unit of where it lands; in a plane through the
+/// origin both are exact and it rounds nothing. A turn rounds the turn's entries, three products
+/// and two sums of each coordinate: six units in the last place of the corner's distance from
+/// the origin before it, besides where it lands. The body's own size is the measurement's to
+/// hold (`EXACT_ROUNDING` and `EXACT_VOLUME_ERROR`), not the move's: a 4 m Box moved 100 mm
+/// lost a digit to a charge of four roundings of its size (review DE, finding 4).
+///
+/// Where a corner stands at each step is bounded from where it ends: the body's box, and every
+/// move after that step on the way to the end, axis by axis where no turn follows and as a
+/// distance from the origin where one does. A corner goes through the steps of one path of the
+/// recipe; the charge is the largest sum of the steps' roundings along any path.
 fn moved_through(steps: &[makepad_csg_graph::BrepStep], [lo, hi]: [[f64; 3]; 2]) -> f64 {
     use makepad_csg_graph::BrepOp;
-    let far = |p: &[f64; 3]| p.iter().fold(0., |r: f64, c| r.max(c.abs()));
-    let (mut moves, mut turned) = (0., false);
-    for step in steps {
-        match &step.op {
-            BrepOp::Place { at, rotate, .. } => {
-                moves += far(at);
-                turned |= *rotate != [0.; 3];
-            }
-            BrepOp::Mirror { center, .. } => moves += 2. * far(center),
-            _ => {}
+    let half = f64::EPSILON / 2.;
+    let norm = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
+    // What each step does to a corner: how far it can take it on each axis, which axes it works
+    // out again, whether it turns it, and a mirror's axis and plane.
+    struct Move { far: [f64; 3], axes: [bool; 3], turn: bool, mirror: Option<(usize, f64)> }
+    let moves: Vec<Option<Move>> = steps.iter().map(|step| match &step.op {
+        BrepOp::Place { at, rotate, scale } => {
+            let turn = *rotate != [0.; 3] || *scale != [1.; 3];
+            let axes = std::array::from_fn(|k| turn || at[k] != 0.);
+            (axes != [false; 3]).then(|| Move { far: at.map(f64::abs), axes, turn, mirror: None })
         }
-    }
-    if moves == 0. && !turned {
+        BrepOp::Mirror { plane, center, .. } => {
+            let k = match plane {
+                makepad_csg_graph::MirrorPlane::Yz => 0,
+                makepad_csg_graph::MirrorPlane::Xz => 1,
+                makepad_csg_graph::MirrorPlane::Xy => 2,
+            };
+            let mut far = [0.; 3];
+            far[k] = 2. * center[k].abs();
+            (center[k] != 0.).then(|| Move { far, axes: std::array::from_fn(|j| j == k), turn: false, mirror: Some((k, center[k])) })
+        }
+        _ => None,
+    }).collect();
+    if moves.iter().all(Option::is_none) {
         return 0.;
     }
-    let reach = moves + far(&lo).max(far(&hi));
-    let size = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
-    crate::finish_spread::rounding_at(reach, size) + if turned { 6. * f64::EPSILON * reach } else { 0. }
+    let index: std::collections::HashMap<_, _> = steps.iter().enumerate().map(|(i, s)| (s.key, i)).collect();
+    let end = [0, 1, 2].map(|k| lo[k].abs().max(hi[k].abs()));
+    // From the end back (the steps come inputs first): how much farther than at the end a
+    // corner can stand at each step's output, axis by axis and as a distance, and whether a turn
+    // follows it.
+    let n = steps.len();
+    let (mut after, mut apart, mut turned) = (vec![[0_f64; 3]; n], vec![0_f64; n], vec![false; n]);
+    for s in (0..n).rev() {
+        let (far, turn) = moves[s].as_ref().map_or(([0.; 3], false), |m| (m.far, m.turn));
+        for input in &steps[s].inputs {
+            let Some(&i) = index.get(input) else { continue };
+            for k in 0..3 {
+                after[i][k] = after[i][k].max(after[s][k] + far[k]);
+            }
+            apart[i] = f64::max(apart[i], apart[s] + norm(far));
+            turned[i] |= turned[s] || turn;
+        }
+    }
+    // From the start on: the largest sum of roundings along a path to each step.
+    let mut sum = vec![0.; n];
+    for s in 0..n {
+        let before = steps[s].inputs.iter().filter_map(|k| index.get(k)).map(|&i| sum[i]).fold(0., f64::max);
+        let here = moves[s].as_ref().map_or(0., |m| {
+            // Where the corner lands: each axis, or (a turn following) its distance.
+            let out: [f64; 3] = std::array::from_fn(|k| end[k] + after[s][k]);
+            let distance = norm(end) + apart[s];
+            let landed = |axes: [bool; 3]| if turned[s] {
+                distance
+            } else {
+                norm(std::array::from_fn(|k| if axes[k] { out[k] } else { 0. }))
+            };
+            match m.mirror {
+                Some((k, c)) => {
+                    let to = if turned[s] { distance } else { out[k] };
+                    half * (to + 2. * c.abs() + 2. * to)
+                }
+                None if m.turn => {
+                    let from = if turned[s] { distance } else { norm(out) } + norm(m.far);
+                    half * landed(m.axes) + 6. * f64::EPSILON * from
+                }
+                None => half * landed(m.axes),
+            }
+        });
+        sum[s] = before + here;
+    }
+    sum.iter().copied().fold(0., f64::max)
 }

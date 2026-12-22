@@ -1,4 +1,5 @@
 use super::*;
+use crate::panel_text::{Answer, COPY_FIELDS};
 
 fn layout_tool(layout: SketchPatternLayout) -> CopyTool {
     match layout {
@@ -137,7 +138,16 @@ impl App {
         Ok((second, spacing))
     }
 
+    /// Apply Row or Apply Ring, from the button, Return in the form's last field or the pick
+    /// session: the form's answer for its fields' text (law U (b), (e)), and the sentence.
     pub(crate) fn apply_pattern_fields(&mut self, cx: &mut Cx, tool: CopyTool, creating: bool) -> String {
+        let (answer, message) = self.pattern_fields_answer(cx, tool, creating);
+        self.answer_fields(cx, COPY_FIELDS, answer);
+        message
+    }
+
+    fn pattern_fields_answer(&mut self, cx: &mut Cx, tool: CopyTool, creating: bool) -> (Answer, String) {
+        let refused = |message: String| (Answer::Refused, message);
         let count_text = self.ui.text_input(cx, ids!(copy_count)).text();
         let edit = (!creating).then(|| self.selected_pattern()).flatten();
         if creating {
@@ -147,7 +157,7 @@ impl App {
         let input = if tool == CopyTool::Row {
             let (second, second_spacing) = match self.second_direction(cx) {
                 Ok(settings) => settings,
-                Err(message) => return message,
+                Err(message) => return refused(message),
             };
             Some((self.ui.text_input(cx, ids!(copy_spacing)).text(),
                 self.ui.text_input(cx, ids!(copy_direction)).text(), second, second_spacing))
@@ -162,17 +172,17 @@ impl App {
                         Ok((count, spacing, _)) => SketchPatternLayout::Row {
                             direction, count: [count, second], spacing: [spacing, second_spacing],
                         },
-                        Err(message) => return message,
+                        Err(message) => return refused(message),
                     }
                 }
                 (SketchPatternLayout::Ring { pivot, .. }, _) => match count(&count_text) {
                     Ok(count) => SketchPatternLayout::Ring { count, pivot },
-                    Err(message) => return message,
+                    Err(message) => return refused(message),
                 },
-                _ => return "Select a sketch pattern to edit.".into(),
+                _ => return refused("Select a sketch pattern to edit.".into()),
             };
             if prior == layout {
-                return "The sketch pattern already has these settings.".into();
+                return (Answer::Unchanged, "The sketch pattern already has these settings.".into());
             }
             let e = self.s.editor.as_ref().unwrap();
             let sketch = e.id;
@@ -189,21 +199,24 @@ impl App {
                     if !e.picked.iter().all(|pick| pick.exists(sk)) {
                         e.picked = vec![member_pick(id)];
                     }
-                    format!("Updated the sketch {}.", if tool == CopyTool::Row { "row" } else { "ring" })
+                    (Answer::Took, format!("Updated the sketch {}.", if tool == CopyTool::Row { "row" } else { "ring" }))
                 }
-                Err(message) => message,
+                Err(message) => refused(message),
             };
         }
         if !creating {
-            return "Select a sketch pattern to edit.".into();
+            return refused("Select a sketch pattern to edit.".into());
         }
-        if let Some((spacing, direction, second, second_spacing)) = input {
+        let message = if let Some((spacing, direction, second, second_spacing)) = input {
             self.s.apply_copy(tool, CopyInput::RowFields {
                 count: &count_text, spacing: &spacing, direction: &direction, second, second_spacing,
             })
         } else {
             self.s.copy_sketch_picks(tool, &count_text)
-        }
+        };
+        // A creation that succeeds ends the pending row or ring; a refusal keeps it.
+        let made = self.s.editor.as_ref().is_some_and(|e| e.pending_copy != Some(tool));
+        (if made { Answer::Took } else { Answer::Refused }, message)
     }
 
     pub(crate) fn cancel_sketch_pattern(&mut self, cx: &mut Cx) -> bool {
@@ -218,6 +231,7 @@ impl App {
             e.picked.clear();
         }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+        self.answer_fields(cx, COPY_FIELDS, Answer::Closed);
         self.sync_pattern_fields(cx);
         if pending.is_none() {
             self.refresh_selection_panels(cx);

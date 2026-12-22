@@ -1,0 +1,22 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.87s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+
+thread '<unnamed>' (323690221) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2658:29:
+cell whole_u_span side=candidate deg=3 height=2e-6 (vol=5632.000009, dz=2.0000000011677344e-6) must be refused
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump' (323690220) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1953:14:
+called `Result::unwrap()` on an `Err` value: Internal("cell whole_u_span side=candidate deg=3 height=2e-6 (vol=5632.000009, dz=2.0000000011677344e-6) must be refused")
+test ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump ... FAILED
+
+failures:
+
+failures:
+    ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.24s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

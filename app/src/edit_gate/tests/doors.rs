@@ -234,3 +234,67 @@ fn a_typed_field_is_refused_at_every_door_that_takes_it() {
     eprintln!("edit gate field doors: {} rows, {} faults", rows.len(), faults.len());
     assert!(faults.is_empty(), "{}", faults.join("\n"));
 }
+
+/// Law U (e) (fieldundo1, N-457): a refused draft is the same visit and keeps its own Undo.
+/// Length 1 (12) made 14 while the check runs, then "5" typed at its end through the window
+/// (145); its Return is refused and the focus given back to the field; Cmd+Z in the field takes
+/// the "5" back (14), and Cmd+Shift+Z puts it back (145). The window gives every focus change
+/// as the platform does, `Event::KeyFocus` through `App::handle_event`, so the door sees it.
+#[test]
+fn a_refused_draft_keeps_its_own_undo() {
+    use makepad_widgets::ui_checks::UiCheckTarget;
+    fn window(app: &mut App, cx: &mut Cx, event: Event) {
+        let actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
+        app.handle_actions(cx, &actions);
+        for _ in 0..4 {
+            let prev = cx.keyboard.key_focus();
+            cx.action(());
+            cx.handle_actions();
+            let focus = cx.keyboard.key_focus();
+            if focus == prev { return; }
+            let event = Event::KeyFocus(KeyFocusEvent { prev, focus });
+            let actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
+            app.handle_actions(cx, &actions);
+        }
+    }
+    let key_down = |code: KeyCode, shift: bool, primary: bool| Event::KeyDown(KeyEvent {
+        key_code: code,
+        modifiers: KeyModifiers { logo: primary && cfg!(target_os = "macos"), control: primary && !cfg!(target_os = "macos"), shift, ..Default::default() },
+        ..Default::default()
+    });
+    let place = TempPlace::new("refused-undo");
+    let (mut cx, mut app, key) = typed_at(&place, false, Door::Save);
+    let input = app.ui.text_input(&cx, &[key]);
+    let widget = app.ui.widget(&cx, &[key]);
+    let mut target = UiCheckTarget::new(&mut cx);
+    target.draw(&mut cx, &widget, dvec2(170., 32.));
+    cx.set_key_focus_from_user(input.area());
+    window(&mut app, &mut cx, Event::Signal);
+    assert!(cx.has_key_focus(input.area()), "the field has the focus");
+    window(&mut app, &mut cx, key_down(KeyCode::KeyA, false, true));
+    window(&mut app, &mut cx, key_down(KeyCode::ArrowRight, false, false));
+    window(&mut app, &mut cx, Event::TextInput(TextInputEvent { input: "5".into(), ..Default::default() }));
+    assert_eq!(input.text(), "145");
+    window(&mut app, &mut cx, key_down(KeyCode::ReturnKey, false, false));
+    assert_eq!(app.status_text(), CHECKING, "the Return is refused");
+    target.draw(&mut cx, &widget, dvec2(170., 32.));
+    window(&mut app, &mut cx, Event::Signal);
+    assert!(cx.has_key_focus(input.area()), "the focus is given back to the field");
+    assert_eq!(input.text(), "145", "the draft stays as typed");
+    window(&mut app, &mut cx, key_down(KeyCode::KeyZ, false, true));
+    let undone = input.text();
+    window(&mut app, &mut cx, key_down(KeyCode::KeyZ, true, true));
+    let redone = input.text();
+    assert_eq!((undone.as_str(), redone.as_str()), ("14", "145"), "the refused draft's own Undo and Redo");
+    // The focus taken away (a press elsewhere): the blur is refused, the focus comes back with
+    // no key between, and the draft's own Undo is still there.
+    cx.set_key_focus_from_user(Area::Empty);
+    window(&mut app, &mut cx, Event::Signal);
+    target.draw(&mut cx, &widget, dvec2(170., 32.));
+    window(&mut app, &mut cx, Event::Signal);
+    assert!(cx.has_key_focus(input.area()), "the refused blur gives the focus back to the field");
+    assert_eq!(input.text(), "145");
+    window(&mut app, &mut cx, key_down(KeyCode::KeyZ, false, true));
+    assert_eq!(input.text(), "14", "the refused draft's own Undo after the focus came back");
+    app.s.gate = None;
+}

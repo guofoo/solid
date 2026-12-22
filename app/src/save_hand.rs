@@ -295,6 +295,8 @@ impl App {
 
     fn enter_form(&mut self, cx: &mut Cx, entry: &mut Entry) {
         use Quantity::{Angle, Length};
+        use crate::panel_text::Answer;
+        let mut answers = Vec::new();
         let mut enter =
             |cx: &mut Cx, key: LiveId, label: &str, unit: Option<Quantity>, valid: &dyn Fn(&str) -> bool| {
                 let Some((_, last)) = self.s.panel_text.form.get_mut(&key) else {
@@ -302,9 +304,6 @@ impl App {
                 };
                 let input = self.ui.text_input(cx, &[key]);
                 let text = input.text();
-                if text == *last {
-                    return;
-                }
                 // Keep the expression in the form. Say its value in document
                 // units, including when the designer supplied a different unit.
                 let display = |text: &str| match unit.and_then(|q| read_value(text.trim(), q).ok()) {
@@ -315,7 +314,12 @@ impl App {
                     ),
                     None => text.to_owned(),
                 };
-                if valid(text.trim()) {
+                // Save never applies the form. Unchanged or accepted text
+                // stays a draft, even when Save moves the focus. Replacing
+                // invalid input ends the visit of the discarded text.
+                let answer = if text == *last {
+                    Answer::Refused
+                } else if valid(text.trim()) {
                     let value = if text.is_empty() {
                         "cleared".into()
                     } else {
@@ -323,10 +327,13 @@ impl App {
                     };
                     entry.words.push(format!("{label} {value}"));
                     *last = text;
+                    Answer::Refused
                 } else {
                     input.set_text(cx, last);
                     entry.words.push(kept(&display(last)));
-                }
+                    Answer::Closed
+                };
+                answers.push((key, answer));
             };
         let count = |t: &str| read_value(t, Quantity::Count).is_ok_and(|n| (2. ..=200.).contains(&n));
         let spacing = |t: &str| read_value(t, Quantity::Length).is_ok_and(|n| n.abs() >= solid_engine::SMALLEST_LENGTH);
@@ -379,5 +386,6 @@ impl App {
                 _ => {}
             }
         }
+        for (key, answer) in answers { self.answer_fields(cx, &[key], answer); }
     }
 }

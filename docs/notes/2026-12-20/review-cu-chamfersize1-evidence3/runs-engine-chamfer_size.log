@@ -1,0 +1,20 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.34s
+     Running tests/chamfer_size.rs (target/release/build/solid-engine/f66886939e23f987/out/chamfer_size-f66886939e23f987)
+
+running 12 tests
+test box_three_edge_corner_and_mixed_angle_corners_through_engine ... ok
+test cut_cylinders_fall_back_to_mesh_with_curved_reason_and_doubt_holding_hand_figure ... ok
+test flat_faces_convex_and_concave_match_hand_figures_on_exact_and_mesh ... ok
+test fillet_tangent_chain_chamfer_under_at_and_over_radius_through_engine ... ok
+test mixed_good_and_bad_edges_in_one_feature_still_refuse_through_engine ... ok
+test narrow_60_degree_wedge_3_9_and_engine_envelope_assumptions ... ok
+test high_degree_aliased_step_prisms_fall_back_to_mesh ... ok
+test cone_rims_3_1_and_3_2_match_hand_figures_through_engine ... ok
+test split_edge_and_consumed_face_chamfers_stay_exact_through_engine ... ok
+test returning_trim_extrusion_from_probe_a_is_not_exact ... ok
+test varying_angle_edges_build_approximately_with_reason ... ok
+test bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.70s
+

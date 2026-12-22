@@ -1,0 +1,68 @@
+window mcl pid=27960 (shell job 27960)
+settle: -- 0 matches, 21 ms
+== mcl: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | 30 x 40 x 14.905 mm, volume 10888.945 mm3
+    static_text | Mass 10.889 g
+    static_text | area 3336.492 mm2, centre (0, 23.911, -0.012)
+    static_text | 
+== mcl: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    static_text | 1 edge
+    static_text | 1 edge picked
+quit: {"ok":1}
+app exit 0
+gone
+window tcl pid=28018 (shell job 28018)
+settle: -- 0 matches, 106 ms
+== tcl: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | 30 x 40 x 14.913 mm, volume 10891.782 mm3
+    static_text | Mass 10.892 g
+    static_text | area 3338.474 mm2, centre (0, 23.915, -0.01)
+    static_text | 
+== tcl: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    static_text | 1 edge
+    static_text | 1 edge picked
+quit: {"ok":1}
+app exit 0
+gone
+window mcs pid=28075 (shell job 28075)
+settle: -- 0 matches, 126 ms
+== mcs: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | 30 x 40 x 15 mm, volume 10886.893 mm3
+    static_text | Mass 10.887 g
+    static_text | area 3334.928 mm2, centre (-0.02, 23.944, -0.01)
+    static_text | 
+== mcs: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    static_text | 1 edge
+    static_text | 1 edge picked
+quit: {"ok":1}
+app exit 0
+gone
+window tcs pid=28137 (shell job 28137)
+settle: -- 0 matches, 145 ms
+== tcs: Part 1
+   status | Selected Part 1
+    text_field | Part 1
+    static_text | 30 x 40 x 15 mm, volume 10886.29 mm3
+    static_text | Mass 10.886 g
+    static_text | area 3334.548 mm2, centre (-0.021, 23.944, -0.01)
+    static_text | 
+== tcs: Chamfer 1
+   status | Selected Chamfer 1
+    text_field | Chamfer 1
+    static_text | 1 edge
+    static_text | 1 edge picked
+quit: {"ok":1}
+app exit 0
+gone

@@ -161,7 +161,13 @@ const CALLERS: &[(&str, &str, &str, &[Act])] = &[
         "finish_sketch_for_feature",
         &[],
     ),
-    ("sketch_ui.rs", "sketch_command", "finish_sketch", &[]),
+    // sketch_command only answers Size for this body; it is the level above.
+    (
+        "sketch_ui.rs",
+        "sketch_command_result",
+        "finish_sketch",
+        &[],
+    ),
 ];
 
 #[test]

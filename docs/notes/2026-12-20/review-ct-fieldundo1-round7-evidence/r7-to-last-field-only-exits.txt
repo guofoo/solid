@@ -1,0 +1,85 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.48s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it ... ok
+
+failures:
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history stdout ----
+R5U	form refused	other field	it shows	its visit	refused	status	Cmd+Z back in the other field	written	wanted	law (a)
+[bar-longest] 90 chars, 1 lines at 1320: Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+[bar-longest] 92 chars, 1 lines at 1320: Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+[bar-longest] 121 chars, 1 lines at 1320: Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.
+R5U	PatternCount	PatternSpacing	""	"90" typed and taken back: ""	"1"	Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.	"90"	count 3 spacing 90	count 3 spacing 70	broken
+R5U	PatternSpacing	PatternCount	"3"	"1" typed and taken back: "3"	"abc"	"abc" is not a number. Pick a direction edge, or press Return or Apply to use the default direction.	"13"	count 13 spacing 90	count 3 spacing 90	broken
+R5U	RowCount	RowSpacing	"10"	"1" typed and taken back: "10"	"1"	Enter counts that give between 2 and 200 instances, including the original.	"101"	points (116.000, 10.000) (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+[bar-longest] 164 chars, 2 lines at 1320: Entry not applied. Kept X. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-87953-9/case.solid. Sketch Row is still open and is not in the file.
+R5U	RowCount	RowDirection	"X"	"Y" typed and taken back: "X"	"1"	Enter counts that give between 2 and 200 instances, including the original.	"XY"	points (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5U	RowSpacing	RowCount	"2"	"1" typed and taken back: "2"	"abc"	Enter a length for Spacing	"21"	points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+[bar-longest] 165 chars, 2 lines at 1320: Entry not applied. Kept X. Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-law-u-g-87953-13/case.solid. Sketch Row is still open and is not in the file.
+R5U	RowSpacing	RowDirection	"X"	"Y" typed and taken back: "X"	"abc"	Enter a length for Spacing	"XY"	points (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5U	RowDirection	RowCount	"2"	"1" typed and taken back: "2"	"Q"	Enter X, Y or Line for the row direction	"21"	points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5U	RowDirection	RowSpacing	"10"	"1" typed and taken back: "10"	"Q"	Enter X, Y or Line for the row direction	"101"	points (116.000, 10.000) (15.000, 10.000)	points (15.000, 10.000) (25.000, 10.000)	broken
+R5U	RowSecondCount	RowSecondSpacing	"10"	"1" typed and taken back: "10"	"1"	Enter a Second Count of at least 2, or turn off Second direction.	"101"	points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	broken
+R5U	RowSecondSpacing	RowSecondCount	"2"	"1" typed and taken back: "2"	"oops"	Enter a length for Second Spacing.	"21"	points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.000, 200.000) (15.000, 210.000) (15.000, 30.000) (15.000, 40.000) (15.000, 50.000) (15.000, 60.000) (15.000, 70.000) (15.000, 80.000) (15.000, 90.000) (25.000, 10.000) (25.000, 100.000) (25.000, 110.000) (25.000, 120.000) (25.000, 130.000) (25.000, 140.000) (25.000, 150.000) (25.000, 160.000) (25.000, 170.000) (25.000, 180.000) (25.000, 190.000) (25.000, 20.000) (25.000, 200.000) (25.000, 210.000) (25.000, 30.000) (25.000, 40.000) (25.000, 50.000) (25.000, 60.000) (25.000, 70.000) (25.000, 80.000) (25.000, 90.000)	points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000)	broken
+LAW-U-A other fields: 10 cells, 10 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history' (324960653) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/exits.rs:188:5:
+[
+    "PatternCount | PatternSpacing | \"\" | \"90\" typed and taken back: \"\" | \"1\" | Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction. | \"90\" | count 3 spacing 90 | count 3 spacing 70 | broken",
+    "PatternSpacing | PatternCount | \"3\" | \"1\" typed and taken back: \"3\" | \"abc\" | \"abc\" is not a number. Pick a direction edge, or press Return or Apply to use the default direction. | \"13\" | count 13 spacing 90 | count 3 spacing 90 | broken",
+    "RowCount | RowSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"1\" | Enter counts that give between 2 and 200 instances, including the original. | \"101\" | points (116.000, 10.000) (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowCount | RowDirection | \"X\" | \"Y\" typed and taken back: \"X\" | \"1\" | Enter counts that give between 2 and 200 instances, including the original. | \"XY\" | points (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSpacing | RowCount | \"2\" | \"1\" typed and taken back: \"2\" | \"abc\" | Enter a length for Spacing | \"21\" | points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSpacing | RowDirection | \"X\" | \"Y\" typed and taken back: \"X\" | \"abc\" | Enter a length for Spacing | \"XY\" | points (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowDirection | RowCount | \"2\" | \"1\" typed and taken back: \"2\" | \"Q\" | Enter X, Y or Line for the row direction | \"21\" | points (105.000, 10.000) (115.000, 10.000) (125.000, 10.000) (135.000, 10.000) (145.000, 10.000) (15.000, 10.000) (155.000, 10.000) (165.000, 10.000) (175.000, 10.000) (185.000, 10.000) (195.000, 10.000) (205.000, 10.000) (215.000, 10.000) (25.000, 10.000) (35.000, 10.000) (45.000, 10.000) (55.000, 10.000) (65.000, 10.000) (75.000, 10.000) (85.000, 10.000) (95.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowDirection | RowSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"Q\" | Enter X, Y or Line for the row direction | \"101\" | points (116.000, 10.000) (15.000, 10.000) | points (15.000, 10.000) (25.000, 10.000) | broken",
+    "RowSecondCount | RowSecondSpacing | \"10\" | \"1\" typed and taken back: \"10\" | \"1\" | Enter a Second Count of at least 2, or turn off Second direction. | \"101\" | points (15.000, 10.000) (15.000, 111.000) (25.000, 10.000) (25.000, 111.000) | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | broken",
+    "RowSecondSpacing | RowSecondCount | \"2\" | \"1\" typed and taken back: \"2\" | \"oops\" | Enter a length for Second Spacing. | \"21\" | points (15.000, 10.000) (15.000, 100.000) (15.000, 110.000) (15.000, 120.000) (15.000, 130.000) (15.000, 140.000) (15.000, 150.000) (15.000, 160.000) (15.000, 170.000) (15.000, 180.000) (15.000, 190.000) (15.000, 20.000) (15.000, 200.000) (15.000, 210.000) (15.000, 30.000) (15.000, 40.000) (15.000, 50.000) (15.000, 60.000) (15.000, 70.000) (15.000, 80.000) (15.000, 90.000) (25.000, 10.000) (25.000, 100.000) (25.000, 110.000) (25.000, 120.000) (25.000, 130.000) (25.000, 140.000) (25.000, 150.000) (25.000, 160.000) (25.000, 170.000) (25.000, 180.000) (25.000, 190.000) (25.000, 20.000) (25.000, 200.000) (25.000, 210.000) (25.000, 30.000) (25.000, 40.000) (25.000, 50.000) (25.000, 60.000) (25.000, 70.000) (25.000, 80.000) (25.000, 90.000) | points (15.000, 10.000) (15.000, 20.000) (25.000, 10.000) (25.000, 20.000) | broken",
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1681 filtered out; finished in 1.61s
+
+error: test failed, to rerun pass `-p solid --bin solid`

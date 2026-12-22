@@ -1,0 +1,108 @@
+== B r7-f6-slot-B cd2-AtOnce.solid pid 77179
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive slot width. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive slot width. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Slot added: 2 horizontal, 4 tangent, 1 parallel, 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f6-slot-B/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [10.0, -23.5] [40.0, -23.5] len=30.0000
+  arc 6 centre [40.0, -20.0] start [40.0, -23.5] end [40.0, -16.5] r=3.5000
+  line 7 [40.0, -16.5] [10.0, -16.5] len=30.0000
+  arc 8 centre [10.0, -20.0] start [10.0, -16.5] end [10.0, -23.5] r=3.5000
+  constraint {'id': 3, 'number': 1, 'type': 'diameter', 'curve': 6, 'value': 7.0}
+
+{"ok":1}
+gone 77179
+== C r7-f6-slot-C cd2-AtOnce.solid pid 77222
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: Slot: click the other centre
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot: click the other centre
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive slot width. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive slot width. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Slot width 7 mm
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Slot added: 2 horizontal, 4 tangent, 1 parallel, 1 diameter dimension
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f6-slot-C/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [10.0, -23.5] [40.0, -23.5] len=30.0000
+  arc 6 centre [40.0, -20.0] start [40.0, -23.5] end [40.0, -16.5] r=3.5000
+  line 7 [40.0, -16.5] [10.0, -16.5] len=30.0000
+  arc 8 centre [10.0, -20.0] start [10.0, -16.5] end [10.0, -23.5] r=3.5000
+  constraint {'id': 3, 'number': 1, 'type': 'diameter', 'curve': 6, 'value': 7.0}
+
+{"ok":1}
+gone 77222

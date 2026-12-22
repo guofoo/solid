@@ -1,0 +1,57 @@
+(20034.23079578601, 20737.471599409248) (19688.655603891122, 20354.197295671293)
+94 Counter({('right', 'right'): 50, ('wrong', 'right'): 26, ('refused', 'refused'): 18})
+boxbev_2_2_1 30205.039539 right triangles 30205.039538519293 right exact 30205.039538519282 80 x 60 x 40 mm, volume 30205.04 mm3 None
+boxbev_2_2_2 21693.72583 wrong exact 21680.000000000000 right exact 21693.725830020281 80 x 60 x 40 mm, volume 21693.726 mm3 None
+boxbev_2_2_3 17213.72583 wrong exact 17200.000000000000 right exact 17213.725830020281 80 x 60 x 40 mm, volume 17213.726 mm3 None
+boxbev_2_4_1 57136.0 right triangles 57136.000000000116 right exact 57136.000000000000 80 x 60 x 40 mm, volume 57136 mm3 None
+boxbev_2_4_2 42160.0 right triangles 42160.000000001077 right exact 42160.000000000000 80 x 60 x 40 mm, volume 42160 mm3 None
+boxbev_2_4_3 33840.0 right triangles 33840.000000001477 right exact 33839.999999999971 80 x 60 x 40 mm, volume 33840 mm3 None
+boxbev_1.5_2_0 38740.941559 wrong exact 38739.000000000044 right triangles 38740.941558772851 about 80 x 60 x 40 mm, about 38700 mm3 Some("the shell wall measures 1.989 mm at [37.7 28.0 -1.8], thinner than 2 mm")
+boxbev_1.5_2_1 30229.049423 wrong exact 30227.000000000044 right exact 30229.049423149147 80 x 60 x 40 mm, volume 30229.049 mm3 None
+boxbev_1.5_2_2 21717.157288 wrong exact 21715.000000000044 right exact 21717.157287525406 80 x 60 x 40 mm, volume 21717.157 mm3 None
+boxbev_1.5_2_3 17237.157288 wrong exact 17235.000000000015 right exact 17237.157287525362 80 x 60 x 40 mm, volume 17237.157 mm3 None
+boxbev_1.2_2_0 38755.214546 wrong exact 38755.199999999881 right triangles 38755.214545825576 about 80 x 60 x 40 mm, about 38800 mm3 Some("the shell wall measures 1.991 mm at [38.0 28.0 -16.3], thinner than 2 mm")
+boxbev_1.2_2_1 30243.215354 wrong exact 30243.199999999924 right exact 30243.215353926877 80 x 60 x 40 mm, volume 30243.215 mm3 None
+boxbev_1.2_2_2 21731.216162 wrong exact 21731.200000000008 right exact 21731.216162028344 80 x 60 x 40 mm, volume 21731.216 mm3 None
+boxbev_1.2_2_3 17251.216162 wrong exact 17251.199999999993 right exact 17251.216162028373 80 x 60 x 40 mm, volume 17251.216 mm3 None
+boxbev_0.4_0.5_0 10218.023701 wrong exact 10217.799999999988 right triangles 10218.023701320219 about 80 x 60 x 40 mm, about 10220 mm3 Some("the shell wall measures 0.466 mm at [39.5 29.4 -17.6], thinner than 0.5 mm")
+boxbev_0.4_0.5_1 7887.526569 wrong exact 7887.300000000003 right exact 7887.526569285910 80 x 60 x 40 mm, volume 7887.527 mm3 None
+boxbev_0.4_0.5_2 5557.029437 wrong exact 5556.800000000017 right exact 5557.029437251520 80 x 60 x 40 mm, volume 5557.029 mm3 None
+boxbev_0.4_0.5_3 4377.029437 wrong exact 4376.799999999988 right exact 4377.029437251520 80 x 60 x 40 mm, volume 4377.029 mm3 None
+boxbev_0.8_1_0 20076.071862 wrong exact 20075.199999999895 right triangles 20076.071861555771 about 80 x 60 x 40 mm, about 20100 mm3 Some("the shell wall measures 0.997 mm at [38.8 29.0 -19.0], thinner than 1 mm")
+boxbev_0.8_1_1 15552.094805 wrong exact 15551.199999999968 right exact 15552.094805280896 80 x 60 x 40 mm, volume 15552.095 mm3 None
+boxbev_0.8_1_2 11028.117749 wrong exact 11027.199999999997 right exact 11028.117749006080 80 x 60 x 40 mm, volume 11028.118 mm3 None
+boxbev_0.8_1_3 8708.117749 wrong exact 8707.199999999983 right exact 8708.117749006036 80 x 60 x 40 mm, volume 8708.118 mm3 None
+cylbev_2_1_0 16216.033751 right triangles 16208.872431129466 right exact 16216.033750983886 60 x 60 x 60 mm, volume 16216.034 mm3 None
+cylbev_2_1_1 13573.954329 right triangles 13569.485732236890 right exact 13573.954329314409 60 x 60 x 60 mm, volume 13573.954 mm3 None
+cylbev_2_1_2 11268.895039 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_2_1_3 5634.44752 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_2_2_1 26482.662589 right triangles 26476.479523531325 right exact 26482.662588979052 60 x 60 x 60 mm, volume 26482.663 mm3 None
+cylbev_2_2_2 22176.89271 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_2_2_3 11088.446355 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_2_4_1 50349.258262 right triangles 50354.204409260325 right exact 50349.258261598850 60 x 60 x 60 mm, volume 50349.258 mm3 None
+cylbev_2_4_2 42895.473526 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_2_4_3 21447.736763 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_1.5_2_0 31518.447367 wrong exact 31508.996218300748 right triangles 31508.117974802863 about 60 x 60 x 60 mm, about 31000 mm3 Some("the shell wall measures 1.874 mm at [25.3 28.0 11.6], thinner than 2 mm")
+cylbev_1.5_2_1 26592.430086 wrong exact 26582.978937472773 right exact 26592.430085984215 60 x 60 x 60 mm, volume 26592.43 mm3 None
+cylbev_1.5_2_2 22120.648568 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_1.5_2_3 11060.324284 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_1.2_2_0 31583.683246 wrong exact 31583.612185418260 right triangles 31574.263506458341 about 60 x 60 x 60 mm, about 32000 mm3 Some("the shell wall measures 1.989 mm at [25.3 28.0 11.9], thinner than 2 mm")
+cylbev_1.2_2_1 26657.665965 wrong exact 26657.594904587899 right exact 26657.665964846026 60 x 60 x 60 mm, volume 26657.666 mm3 None
+cylbev_1.2_2_2 22084.7695 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_1.2_2_3 11042.38475 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_0.4_0.5_1 6960.777657 right triangles 6960.285591873399 right triangles 6960.285591873399 about 60 x 60 x 60 mm, about 7000 mm3 Some("the shell wall measures 0.493 mm at [-28.2 29.4 -8.7], thinner than 0.5 mm")
+cylbev_0.4_0.5_2 5626.654692 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_0.4_0.5_3 2813.327346 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_0.8_1_0 16349.78476 wrong exact 16345.614423258467 right triangles 16342.439391628403 about 60 x 60 x 60 mm, about 16000 mm3 Some("the shell wall measures 0.917 mm at [26.2 29.0 12.1], thinner than 1 mm")
+cylbev_0.8_1_1 13707.705339 wrong exact 13703.535001589862 right exact 13707.705338563508 60 x 60 x 60 mm, volume 13707.705 mm3 None
+cylbev_0.8_1_2 11193.900137 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylbev_0.8_1_3 5596.950068 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylround_2_2_2 21706.088381 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylround_2_2_3 10853.04419 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylround_2_4_2 42063.608776 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+cylround_2_4_3 21031.804388 refused - - refused - - This curved multi-opening shell needs the exact kernel.
+plate_0 20034.230796 wrong exact 20030.879242908468 right exact 20034.230804636733 100 x 30 x 60 mm, volume 20034.231 mm3 None
+plate_-8 19688.655604 wrong exact 19685.304050946070 right exact 19688.655612674338 100 x 30 x 60 mm, volume 19688.656 mm3 None
+CPU first 50 [212.727961, 3.222048]
+CPU first 50 [216.109896, 3.063409]

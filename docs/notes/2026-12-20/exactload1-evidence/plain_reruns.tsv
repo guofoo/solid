@@ -1,0 +1,7 @@
+binary	test	tree	started_at	load1	load5	load15	ended_at	exit	result	real_s	cpu_s	reason
+solid-model/exact_profiles	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	eed3b512	Sun Dec 20 10:32:27 PST 2026	7.53	7.17	7.99	Sun Dec 20 10:32:34 PST 2026	0	ok	6.86	6.80	
+solid-model/exact_profiles	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	eed3b512	Sun Dec 20 10:32:34 PST 2026	7.65	7.20	8.00	Sun Dec 20 10:33:30 PST 2026	0	ok	56.68	56.67	
+solid-model/exact_profiles	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	eed3b512	Sun Dec 20 10:33:30 PST 2026	6.99	7.06	7.89	Sun Dec 20 10:33:49 PST 2026	0	ok	18.34	18.33	
+solid-model/exact_profiles	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	eed3b512	Sun Dec 20 10:33:49 PST 2026	6.62	6.98	7.84	Sun Dec 20 10:34:06 PST 2026	0	ok	17.45	17.44	
+solid-model/round_part_dimensions	the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo	e8fd753f	Sun Dec 20 10:49:21 PST 2026	3.50	7.81	8.17	Sun Dec 20 10:49:25 PST 2026	0	ok	3.61	3.61	
+solid-model/round_part_dimensions	an_older_version_cannot_read_the_new_relation	e8fd753f	Sun Dec 20 10:49:25 PST 2026	3.50	7.81	8.17	Sun Dec 20 10:49:27 PST 2026	0	ok	1.99	1.98	

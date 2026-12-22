@@ -1,0 +1,25 @@
+kind	parent	degree	requested	measured	shift	tilt	carrier	reference	proof	angle	distance	misses	accepted	volume	main_ok
+reverse	true	4	0e0	5.939696961966847e-2	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	1.647409738915086e-14	4.440892098500626e-15	0	true	3314.982917760012	false
+level	true	4	0e0	4.9799983399999803e-1	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+middle	true	4	1e-2	1.0000000000000986e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+fold	true	4	0e0	2.4e1	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+cone	true	2	0e0	3.552713678800501e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+cone	true	2	2e-6	1.999999998578824e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+cone	true	2	1e-5	9.99999999917449e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+cone	true	2	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+cone	true	2	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	4	0e0	5.0242958677880805e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+curved_rev	true	4	2e-6	2.0000000036031197e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	4	1e-5	1.0000000004198784e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	4	1e-3	1.000000000004118e-3	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	4	8e-2	8.000000000000412e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	8	0e0	3.972054645195637e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+curved_rev	true	8	2e-6	2.0000000010909716e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	8	1e-5	1.0000000000430563e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	8	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	8	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	9	0e0	3.944304526105059e-31	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	9	2e-6	2.0000000023470456e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	9	1e-5	1.0000000001686637e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	9	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+curved_rev	true	9	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false

@@ -1,0 +1,6 @@
+case	class	max_mm	same_indices	main_tags	trial_tags	sameRounded1e9	writtenMoves	refusals
+B-width-1e-9	ordered	2.5000090886351245e-10	True	0	16	False	0	0
+B-width-4e-10	ordered	1.000017846308765e-10	True	0	16	True	0	0
+B-width-4.9e-10	ordered	1.2250112035872007e-10	True	0	16	True	0	0
+B-width-6e-10	ordered	1.4999912423263595e-10	True	0	16	True	0	0
+B-width-8e-10	ordered	2.000000165480742e-10	True	0	16	True	0	0

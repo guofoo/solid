@@ -1,0 +1,91 @@
+mode	run	exit	test	status	real_s	user_s	sys_s	cpu_s	reason
+plain	1	0	a_profile_that_crosses_its_axis_is_refused_in_words	ok	83.32	167.59	0.50	168.09	
+plain	1	0	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	83.32	167.59	0.50	168.09	
+plain	1	0	an_older_file_opened_and_resized_stays_exact	ok	83.32	167.59	0.50	168.09	
+plain	1	0	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	83.32	167.59	0.50	168.09	
+plain	1	0	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	83.32	167.59	0.50	168.09	
+plain	1	0	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	ok	83.32	167.59	0.50	168.09	
+plain	1	0	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	ok	83.32	167.59	0.50	168.09	
+plain	1	0	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	83.32	167.59	0.50	168.09	
+plain	1	0	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	ok	83.32	167.59	0.50	168.09	
+plain	2	0	a_profile_that_crosses_its_axis_is_refused_in_words	ok	77.97	158.02	0.39	158.41	
+plain	2	0	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	77.97	158.02	0.39	158.41	
+plain	2	0	an_older_file_opened_and_resized_stays_exact	ok	77.97	158.02	0.39	158.41	
+plain	2	0	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	77.97	158.02	0.39	158.41	
+plain	2	0	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	77.97	158.02	0.39	158.41	
+plain	2	0	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	ok	77.97	158.02	0.39	158.41	
+plain	2	0	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	ok	77.97	158.02	0.39	158.41	
+plain	2	0	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	77.97	158.02	0.39	158.41	
+plain	2	0	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	ok	77.97	158.02	0.39	158.41	
+plain	3	0	a_profile_that_crosses_its_axis_is_refused_in_words	ok	86.10	164.55	0.40	164.95	
+plain	3	0	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	86.10	164.55	0.40	164.95	
+plain	3	0	an_older_file_opened_and_resized_stays_exact	ok	86.10	164.55	0.40	164.95	
+plain	3	0	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	86.10	164.55	0.40	164.95	
+plain	3	0	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	86.10	164.55	0.40	164.95	
+plain	3	0	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	ok	86.10	164.55	0.40	164.95	
+plain	3	0	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	ok	86.10	164.55	0.40	164.95	
+plain	3	0	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	86.10	164.55	0.40	164.95	
+plain	3	0	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	ok	86.10	164.55	0.40	164.95	
+plain	4	101	a_profile_that_crosses_its_axis_is_refused_in_words	ok	83.92	166.00	0.45	166.45	
+plain	4	101	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	83.92	166.00	0.45	166.45	
+plain	4	101	an_older_file_opened_and_resized_stays_exact	ok	83.92	166.00	0.45	166.45	
+plain	4	101	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	83.92	166.00	0.45	166.45	
+plain	4	101	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	FAILED	83.92	166.00	0.45	166.45	thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (314441057) panicked at crates/model/tests/exact_profiles.rs:24:5: | v1: about 191560.57837421552 (Some("the exact build timed out"))
+plain	4	101	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	83.92	166.00	0.45	166.45	
+plain	4	101	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	ok	83.92	166.00	0.45	166.45	
+plain	4	101	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	83.92	166.00	0.45	166.45	
+plain	4	101	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	ok	83.92	166.00	0.45	166.45	
+plain	5	0	a_profile_that_crosses_its_axis_is_refused_in_words	ok	79.75	160.82	0.37	161.19	
+plain	5	0	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	79.75	160.82	0.37	161.19	
+plain	5	0	an_older_file_opened_and_resized_stays_exact	ok	79.75	160.82	0.37	161.19	
+plain	5	0	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	79.75	160.82	0.37	161.19	
+plain	5	0	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	79.75	160.82	0.37	161.19	
+plain	5	0	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	ok	79.75	160.82	0.37	161.19	
+plain	5	0	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	ok	79.75	160.82	0.37	161.19	
+plain	5	0	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	79.75	160.82	0.37	161.19	
+plain	5	0	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	ok	79.75	160.82	0.37	161.19	
+bg	1	101	a_profile_that_crosses_its_axis_is_refused_in_words	ok	90.18	150.76	1.03	151.79	
+bg	1	101	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	90.18	150.76	1.03	151.79	
+bg	1	101	an_older_file_opened_and_resized_stays_exact	ok	90.18	150.76	1.03	151.79	
+bg	1	101	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	90.18	150.76	1.03	151.79	
+bg	1	101	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	FAILED	90.18	150.76	1.03	151.79	thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (314549663) panicked at crates/model/tests/exact_profiles.rs:24:5: | v1: about 191560.57837421552 (Some("the exact build timed out"))
+bg	1	101	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	90.18	150.76	1.03	151.79	
+bg	1	101	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	ok	90.18	150.76	1.03	151.79	
+bg	1	101	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	90.18	150.76	1.03	151.79	
+bg	1	101	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	FAILED	90.18	150.76	1.03	151.79	thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (314549172) panicked at crates/model/tests/exact_profiles.rs:97:33: | base 100 off centre: about 181450.05399732792
+bg	2	101	a_profile_that_crosses_its_axis_is_refused_in_words	ok	59.62	121.50	0.80	122.30	
+bg	2	101	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	59.62	121.50	0.80	122.30	
+bg	2	101	an_older_file_opened_and_resized_stays_exact	ok	59.62	121.50	0.80	122.30	
+bg	2	101	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	59.62	121.50	0.80	122.30	
+bg	2	101	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	FAILED	59.62	121.50	0.80	122.30	thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (314553137) panicked at crates/model/tests/exact_profiles.rs:97:33: | base 110 centred: about 185597.18532389976
+bg	2	101	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	FAILED	59.62	121.50	0.80	122.30	thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (314553507) panicked at crates/model/tests/exact_profiles.rs:24:5: | v1: about 191560.57837421552 (Some("the exact build timed out"))
+bg	2	101	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	59.62	121.50	0.80	122.30	
+bg	2	101	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	FAILED	59.62	121.50	0.80	122.30	thread 'the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo' (314553138) panicked at crates/model/tests/exact_profiles.rs:24:5: | 160: about 215560.57837421552 (Some("the exact build timed out"))
+bg	2	101	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	59.62	121.50	0.80	122.30	
+bg	3	101	a_profile_that_crosses_its_axis_is_refused_in_words	ok	56.05	102.33	0.78	103.11	
+bg	3	101	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	56.05	102.33	0.78	103.11	
+bg	3	101	an_older_file_opened_and_resized_stays_exact	ok	56.05	102.33	0.78	103.11	
+bg	3	101	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	56.05	102.33	0.78	103.11	
+bg	3	101	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	FAILED	56.05	102.33	0.78	103.11	thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (314556907) panicked at crates/model/tests/exact_profiles.rs:97:33: | base 110 centred: about 185597.18532389976
+bg	3	101	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	FAILED	56.05	102.33	0.78	103.11	thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (314557775) panicked at crates/model/tests/exact_profiles.rs:24:5: | v1: about 191560.57837421552 (Some("the exact build timed out"))
+bg	3	101	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	56.05	102.33	0.78	103.11	
+bg	3	101	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	FAILED	56.05	102.33	0.78	103.11	thread 'turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it' (314558118) panicked at crates/model/tests/exact_profiles.rs:240:5: | a ball 0 180: about 2087.757978973482 (Some("the exact build timed out"))
+bg	3	101	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	FAILED	56.05	102.33	0.78	103.11	thread 'the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo' (314556908) panicked at crates/model/tests/exact_profiles.rs:24:5: | 160: about 215560.57837421552 (Some("the exact build timed out"))
+bg	4	101	a_profile_that_crosses_its_axis_is_refused_in_words	ok	124.63	113.89	1.31	115.20	
+bg	4	101	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	124.63	113.89	1.31	115.20	
+bg	4	101	an_older_file_opened_and_resized_stays_exact	ok	124.63	113.89	1.31	115.20	
+bg	4	101	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	124.63	113.89	1.31	115.20	
+bg	4	101	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	FAILED	124.63	113.89	1.31	115.20	thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (314560767) panicked at crates/model/tests/exact_profiles.rs:97:33: | base 110 centred: about 185597.18532389976
+bg	4	101	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	FAILED	124.63	113.89	1.31	115.20	thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (314569856) panicked at crates/model/tests/exact_profiles.rs:24:5: | v1: about 191560.57837421552 (Some("the exact build timed out"))
+bg	4	101	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	124.63	113.89	1.31	115.20	
+bg	4	101	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	FAILED	124.63	113.89	1.31	115.20	thread 'the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo' (314560770) panicked at crates/model/tests/exact_profiles.rs:24:5: | 160: about 215560.57837421552 (Some("the exact build timed out"))
+bg	4	101	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	124.63	113.89	1.31	115.20	
+bg	5	101	a_profile_that_crosses_its_axis_is_refused_in_words	ok	103.18	114.89	1.33	116.22	
+bg	5	101	a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact	ok	103.18	114.89	1.33	116.22	
+bg	5	101	an_older_file_opened_and_resized_stays_exact	ok	103.18	114.89	1.33	116.22	
+bg	5	101	the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis	ok	103.18	114.89	1.33	116.22	
+bg	5	101	the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact	FAILED	103.18	114.89	1.33	116.22	thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (314601860) panicked at crates/model/tests/exact_profiles.rs:97:33: | base 110 centred: about 185597.18532389976
+bg	5	101	the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them	FAILED	103.18	114.89	1.33	116.22	thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (314605439) panicked at crates/model/tests/exact_profiles.rs:24:5: | v1: about 191560.57837421552 (Some("the exact build timed out"))
+bg	5	101	the_repaired_parts_export_to_step_and_read_back_to_the_same_volume	ok	103.18	114.89	1.33	116.22	
+bg	5	101	the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo	FAILED	103.18	114.89	1.33	116.22	thread 'the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo' (314601861) panicked at crates/model/tests/exact_profiles.rs:24:5: | 160: about 215560.57837421552 (Some("the exact build timed out"))
+bg	5	101	turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it	ok	103.18	114.89	1.33	116.22	

@@ -1,0 +1,23 @@
+BEGIN 1700
+BEGIN 1800
+BEGIN 3000
+BEGIN 30000
+BEGIN 1300
+BEGIN 1200
+B main Counter({('true', 'True', True): 32})
+D main Counter({('generated', 'true', True): 938, ('parts', 'true', True): 238, ('docs', 'true', True): 81})
+finish stock main Counter({('-', '14900.0'): 44, ('-', '15000.0'): 24, ('-', '14800.0'): 16})
+wall trial vs worker main Counter({('false', '-'): 360})
+record bytes main Counter({'true': 4, 'false': 4})
+B head Counter({('true', 'True', True): 32})
+D head Counter({('generated', 'true', True): 938, ('parts', 'true', True): 238, ('docs', 'true', True): 81})
+finish stock head Counter({('True', '15000.0'): 56, ('True', '14900.0'): 28})
+wall trial vs worker head Counter({('false', 'False'): 228, ('false', 'True'): 118, ('', '-'): 14})
+record bytes head Counter({'true': 4, 'false': 4})
+limit changes
+Counter({(False, False): 971, (False, True): 10, (True, False): 6, (True, True): 3})
+differences [(('B-angle-1e-6', '0.3'), 'The shell walls do not close. Change the thickness or choose another opening.'), (('B-angle-1e-6', '0.5'), 'The shell walls do not close. Change the thickness or choose another opening.')]
+tracked 8
+trial and main steps, generated E
+main Counter({('E2', True): 180, ('E7', True): 180})
+head Counter({('E2', True): 180, ('E7', True): 180})
