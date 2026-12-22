@@ -141,13 +141,10 @@ fn bodies_put_elsewhere_are_written_within_their_step_where_they_land() {
     assert!(bad.is_empty(), "{} of {rows} rows:\n{}", bad.len(), bad.join("\n"));
 }
 
-/// N-666, round 5 of `shellwalls1`: a move of an exact body is charged what the move rounds, the
-/// coordinates where it puts the body, and never four roundings of the body's own size, which
-/// is the measurement's to hold: a 2 m Box moved 100 m and an 8 x 6 x 4 m L shelled 0.057 and
-/// moved 12.3 m each lost a digit to that (review DE, finding 4). Each writes the step it wrote
-/// on `main` (its engine at `f8767b0d`, where moves are not counted), and the hand figure within it. A
-/// Pattern of 32 copies (the most the exact route builds as one) is charged along the way each
-/// copy went, not the sum of every copy's move.
+/// N-666 and N-657. The move rounds the coordinates it changes at their
+/// destination. The integral also counts four roundings at the final reach.
+/// This costs the distant Box and the Pattern one decimal. The step alone
+/// can no longer distinguish charging one copy from adding every path.
 #[test]
 fn a_moved_exact_body_pays_for_its_move_and_not_for_its_size() {
     use solid_engine::{FacePick, Outline, Plane, Segment, Solid};
@@ -162,19 +159,29 @@ fn a_moved_exact_body_pays_for_its_move_and_not_for_its_size() {
     let shelled = Solid::Shell { solid: Box::new(placed(l, at)), thickness: 0.057, open: vec![FacePick { point: [-x / 2. + at[0], at[1], h + at[2]], normal: [0., 0., 1.] }] };
     let copies = Solid::Pattern { solid: Box::new(Solid::Box { size: [200., 240., 120.] }), step: solid_engine::PatternStep::Linear([3000., 0., 0.]), count: 32 };
     let rows = [
-        ("4 m Box moved 100 mm", placed(Solid::Box { size: [4000.; 3] }, [100., 0., 0.]), 6.4e10, 0.01),
-        ("2 m Box moved 100 m", placed(Solid::Box { size: [2000.; 3] }, [1e5, 0., 0.]), 8e9, 0.001),
+        ("4 m Box moved 100 mm", placed(Solid::Box { size: [4000.; 3] }, [100., 0., 0.]), 6.4e10, 0.001),
+        ("2 m Box moved 100 m", placed(Solid::Box { size: [2000.; 3] }, [1e5, 0., 0.]), 8e9, 0.01),
         ("8 x 6 x 4 m L shelled 0.057 where it was moved 12.3 m", shelled, 8207857.044724, 0.01),
-        ("32 Boxes 3 m apart", copies, 32. * 5760000., 0.001),
+        ("32 Boxes 3 m apart", copies, 32. * 5760000., 0.01),
     ];
     let mut bad = vec![];
-    for (what, solid, hand, before) in rows {
+    for (what, solid, hand, expected) in rows {
         let m = MeshEngine::new().build_within(&solid, Duration::from_secs(120)).unwrap_or_else(|e| panic!("{what}: {}", e.message));
         let v = m.shown_volume(0.);
         let step = shown_step(v.error);
         let written = rounded_within(v.value, v.error);
-        if !m.exact || step > before || (written - hand).abs() > step {
-            bad.push(format!("{what}: exact {} written {written} step {step} where it wrote step {before} (hand {hand}, error {})", m.exact, v.error));
+        if matches!(solid, Solid::Pattern { .. }) {
+            // The last copy ends at 31 pitches plus half a box along X.
+            // Its translation rounds on that axis only, at most half ε.
+            let reach = 31. * 3000. + 100.;
+            let area = 32. * 2. * (200. * 240. + 240. * 120. + 120. * 200.);
+            let allowance = (4. + 0.5) * f64::EPSILON * reach * area;
+            if (v.error - allowance).abs() > 1e-12 * allowance {
+                bad.push(format!("{what}: error {} expected {allowance} at step {step}", v.error));
+            }
+        }
+        if !m.exact || step != expected || (written - hand).abs() > step {
+            bad.push(format!("{what}: exact {} written {written} step {step} expected step {expected} (hand {hand}, error {})", m.exact, v.error));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

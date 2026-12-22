@@ -37,7 +37,10 @@ impl Table {
         let moved = if translation == 0. {
             0.
         } else {
-            3_f64.sqrt() / 2. * (translation.abs() + reach) + 4. * diagonal
+            // N-666. All three axes translate here. Each addition rounds
+            // at its destination, independently of the stock diagonal.
+            let end = [0, 1, 2].map(|k| lo[k].abs().max(hi[k].abs()));
+            0.5 * end.iter().map(|x| x * x).sum::<f64>().sqrt()
         };
         let allowance = f64::EPSILON * (4. * reach + moved) * m.area + 1e-11 * curved_area * diagonal;
         let reading = m.shown_volume(0.);
