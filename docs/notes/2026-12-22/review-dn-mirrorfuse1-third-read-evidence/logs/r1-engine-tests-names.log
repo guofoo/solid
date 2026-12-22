@@ -1,0 +1,57 @@
+Tue Dec 22 13:38:34 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.85s
+     Running tests/copy_names.rs (target/release/build/solid-engine/33112b06167d0f9d/out/copy_names-33112b06167d0f9d)
+
+running 4 tests
+test each_feature_refuses_a_reference_when_only_the_other_instance_survives ... ok
+test all_coincident_copies_share_the_original_wall_but_no_single_survivor_can_answer_for_it ... ok
+test cutting_away_either_instance_loses_its_own_face_edge_and_mirror_plane ... ok
+test a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/names.rs (target/release/build/solid-engine/4c1643a5b8e45217/out/names-4c1643a5b8e45217)
+
+running 22 tests
+test a_command_on_a_mesh_only_input_keeps_the_point_without_an_invented_name ... ok
+test a_hole_on_a_face_split_by_a_cut_asks_for_a_new_pick ... ok
+test a_picked_face_reports_its_generating_item_and_a_preview_has_no_owner ... ok
+test a_piece_that_a_widened_slot_removes_whole_is_gone_not_split ... ok
+test a_centred_hole_moves_with_its_face_in_the_plane_and_along_the_normal ... ok
+test a_saved_edge_of_an_added_wing_still_names_its_end_after_the_caps_are_joined ... ok
+test a_tagged_plate_still_refuses_a_shell_beyond_the_cavity_limit ... ok
+test a_saved_piece_border_still_resolves_when_an_adjacent_plane_acquires_a_name ... ok
+test a_mesh_finish_on_a_union_still_remembers_an_exact_input_edge ... ok
+test a_blind_hole_follows_its_named_top_and_its_resized_rim_keeps_its_chamfer ... ok
+test drill_round_and_bevel_keep_their_piece_through_changes_to_a_corner_finish ... ok
+test either_piece_of_a_split_face_can_be_picked_again_and_saved_individually ... ok
+test each_shell_opening_keeps_its_hit_inside_the_named_face_as_the_box_grows ... ok
+test finishing_surfaces_name_the_blend_its_rails_and_the_blind_hole_floor ... ok
+test the_named_short_top_edge_moves_with_the_end_of_a_lengthened_plate ... ok
+test the_open_face_of_a_named_shell_turns_with_its_box ... ok
+test each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command ... ok
+test the_two_lengths_of_a_notched_plate_edge_are_distinguished_by_their_end_faces ... ok
+test two_identical_boxes_placed_in_a_combination_keep_their_own_right_faces ... ok
+test turning_the_plate_in_its_plane_turns_an_off_centre_hole_with_it ... ok
+test editing_a_finish_size_reuses_its_resolved_edge_but_a_changed_input_waits ... ok
+test placing_a_tagged_round_body_keeps_its_exact_surface_and_owner ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.64s
+
+     Running tests/plane_frames.rs (target/release/build/solid-engine/4521847bd08b6116/out/plane_frames-4521847bd08b6116)
+
+running 1 test
+test every_kind_of_solid_on_every_base_plane_holds_its_closed_form_and_reads_back ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.50s
+
+     Running tests/repeat_seed.rs (target/release/build/solid-engine/914ad75052f383c0/out/repeat_seed-914ad75052f383c0)
+
+running 1 test
+test a_placed_input_is_repeated_only_under_its_own_seeds_tag ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+exit 0 secs 40
+Tue Dec 22 13:39:14 PST 2026

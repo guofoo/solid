@@ -1,0 +1,33 @@
+start Tue Dec 22 14:18:31 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.61s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 2 tests
+test extents::centre_and_offset_follow_the_contributing_top ... FAILED
+test extents::centre_follows_a_turn_about_a_picked_axis ... FAILED
+
+failures:
+
+---- extents::centre_and_offset_follow_the_contributing_top stdout ----
+
+thread 'extents::centre_and_offset_follow_the_contributing_top' (336433493) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [-9.999999998910896, -14.999999990452253, 18.999999996806224], expected [0.0, -15.0, 19.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- extents::centre_follows_a_turn_about_a_picked_axis stdout ----
+
+thread 'extents::centre_follows_a_turn_about_a_picked_axis' (336433494) panicked at crates/model/tests/copy_frames.rs:12:9:
+row 10 failed: Some("The hole entry is outside its named face.")
+
+
+failures:
+    extents::centre_and_offset_follow_the_contributing_top
+    extents::centre_follows_a_turn_about_a_picked_axis
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.75s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 6 end Tue Dec 22 14:18:37 PST 2026

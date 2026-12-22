@@ -1,0 +1,44 @@
+  window cyl_embed_h12-1 pid 49971 ended by quit, exit 0
+  window cyl_embed_h12-2 pid 50124 ended by quit, exit 0
+WIN cyl_embed_h12 [main]
+  made: row='Hole 1' status='Selected Hole 1. Linear Pattern 1: The repeated feature leaves pieces that do not touch' vols=['40 x 40 x 32 mm, volume 7939.54 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  edit: row='Hole 1' status='Selected Hole 1' vols=['40 x 40 x 24 mm, volume 7939.538 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  undo: row='Hole 1' status='Selected Hole 1. Linear Pattern 1: The repeated feature leaves pieces that do not touch' vols=['40 x 40 x 32 mm, volume 7939.54 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  redo: row='Hole 1' status='Selected Hole 1' vols=['40 x 40 x 24 mm, volume 7939.538 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  reopen: row='Hole 1' status='Selected Hole 1' vols=['40 x 40 x 24 mm, volume 7939.538 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  file after edit: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  file after undo: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  file after redo: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  file reopened: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  window stock_wall-1 pid 50163 ended by quit, exit 0
+  window stock_wall-2 pid 50306 ended by quit, exit 0
+WIN stock_wall [main]
+  made: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  edit: row='Hole 1 (failed)' status='Selected Hole 1. Showing Linear Pattern 1. Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face' vols=['100 x 100 x 30 mm, volume 159200 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2']
+  undo: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  redo: row='Hole 1 (failed)' status='Selected Hole 1. Showing Linear Pattern 1. Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face' vols=['100 x 100 x 30 mm, volume 159200 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2']
+  reopen: row='Hole 1 (failed)' status='Selected Hole 1. Showing Linear Pattern 1. Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face' vols=['100 x 100 x 30 mm, volume 159200 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2']
+  file after edit: opened	NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+  file after undo: opened	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  file after redo: opened	NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+  file reopened: opened	NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+  window mirror_cut2mm-1 pid 50342 ended by quit, exit 0
+  window mirror_cut2mm-2 pid 50487 ended by quit, exit 0
+WIN mirror_cut2mm [main]
+  made: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 8 mm, volume 597.06 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  edit: row='Hole 1 (failed)' status='Selected Hole 1. Showing Cut 1. Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.' vols=['10 x 10 x 18 mm, volume 1413.717 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  undo: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 8 mm, volume 597.06 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  redo: row='Hole 1 (failed)' status='Selected Hole 1. Showing Cut 1. Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.' vols=['10 x 10 x 18 mm, volume 1413.717 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  reopen: row='Hole 1 (failed)' status='Selected Hole 1. Showing Cut 1. Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.' vols=['10 x 10 x 18 mm, volume 1413.717 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  file after edit: opened	NONE	0	1413.716694	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	bytes_same=true
+  file after undo: opened	(0.000000,-0.000000,14.000000)	-31.258049	597.060481	true		bytes_same=true
+  file after redo: opened	NONE	0	1413.716694	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	bytes_same=true
+  file reopened: opened	NONE	0	1413.716694	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	bytes_same=true
+  window three pid 50528 ended by quit, exit 0
+WIN three_bosses [main]
+  made: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15']}
+  sp15: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15'], 'tree': ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Hole', 'Linear Pattern', 'Extrude 1', 'Sketch 1', 'Extrude 2', 'Sketch 2', 'Linear Pattern 1', 'Hole 1', 'Sketch points']}
+  sp12: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15'], 'tree': ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Hole', 'Linear Pattern', 'Extrude 1', 'Sketch 1', 'Extrude 2', 'Sketch 2', 'Linear Pattern 1', 'Hole 1', 'Sketch points']}
+  sp10: {'row': 'Hole 1 (failed)', 'status': 'Selected Hole 1. Showing Linear Pattern 1. Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement. Press Use Pick, then click the new flat face', 'vols': ['100 x 100 x 20 mm, volume 103000 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2'], 'tree': ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Hole', 'Linear Pattern', 'Extrude 1', 'Sketch 1', 'Extrude 2', 'Sketch 2', 'Linear Pattern 1', 'Hole 1 (failed)', 'Sketch points']}
+  file at 10: opened	NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+PIDS [49971, 50124, 50163, 50306, 50342, 50487, 50528]

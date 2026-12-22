@@ -1,0 +1,993 @@
+diff --git a/crates/engine/src/bindings.rs b/crates/engine/src/bindings.rs
+index c829f27c..48c3e56e 100644
+--- a/crates/engine/src/bindings.rs
++++ b/crates/engine/src/bindings.rs
+@@ -210,6 +210,11 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
+     Err(reason.with_feature(label))
+ }
+ 
++pub(crate) fn missing_face(name: &PickName, label: &str, help: &str) -> BuildError {
++    BuildError::missing_pick(format!("{} is gone. {help}", name.description))
++        .lost_as(crate::LostAs::Gone).with_feature(label)
++}
++
+ fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
+     let d = sub(a, b);
+     dot(d, d)
+@@ -349,9 +354,26 @@ impl Mesh {
+         name.for_makers(self.makers.as_deref())
+     }
+ 
++    /// Only a previously marked pick can follow its contributor into a
++    /// joined face. Keep direct and split names on the normal lookup path.
++    pub(crate) fn joined_face(&self, name: &PickName) -> Option<usize> {
++        if name.fixed_to.is_empty() || !name.has_complete_copy_mark() { return None; }
++        let hit = self.joined_faces.get(&name.faces[0]).copied().flatten()?;
++        if self.face_names.iter().flatten().any(|n| n.faces == name.faces) { return None; }
++        Some(hit)
++    }
++
+     pub(crate) fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+-        let name = self.resolve_saved_pick(name);
+-        index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), &name, label, help, None)
++        let resolved = self.resolve_saved_pick(name);
++        let i = match self.joined_face(&resolved) {
++            Some(i) => i,
++            None => index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), &resolved, label, help, None)?,
++        };
++        if (name.is_centred() || name.offset().is_some())
++            && (self.sibling_obstructs(i, name) || (self.joined_instance(i, name) && self.seed_centre(i, name).is_none())) {
++            return Err(missing_face(name, label, help));
++        }
++        Ok(i)
+     }
+ 
+     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
+@@ -423,10 +445,15 @@ impl Mesh {
+         }
+         .axes();
+         let [u, v] = [u, v].map(|a| axes.map(|row| dot(row, a)));
+-        Some((self.grid_centre(i,u,v)?, u, v))
++        let centre = match name {
++            Some(n) if self.joined_instance(i, n) => self.seed_centre(i, n)?,
++            _ => self.grid_centre(i,u,v)?,
++        };
++        Some((centre, u, v))
+     }
+ 
+-    pub(crate) fn outer_rim_centre(&self,i:usize) -> Option<crate::P3> {
++    pub(crate) fn outer_rim_centre(&self,i:usize, name: Option<&PickName>) -> Option<crate::P3> {
++        if name.is_some_and(|n| self.joined_instance(i, n)) { return None; }
+         // A circular outside boundary supplies an axis independent of the display
+         // chords. An inner bore in a rectangular plate must not define its centre.
+         let boundary = || self.part_edges.iter().filter(|e|e.faces.contains(&(i as u32)));
+@@ -489,7 +516,7 @@ impl Mesh {
+         let f=self.face_info.get(i)?;
+         let normal=f.normal?;
+         let base = if name.is_centred() {
+-            self.outer_rim_centre(i).or_else(||self.grid_for_name(i,Some(name)).map(|grid|grid.0))?
++            self.outer_rim_centre(i, Some(name)).or_else(||self.grid_for_name(i,Some(name)).map(|grid|grid.0))?
+         } else if let Some(local) = name.anchor() {
+             let (axes, origin) = self.datum_frame(name)?;
+             std::array::from_fn(|i| origin[i] + dot(axes[i], local))
+@@ -1064,7 +1091,13 @@ impl Bindings {
+                     if edge {
+                         resolved[i].point = mesh.edge_info[id].middle;
+                     } else if let (false, [_, Some(a), Some(b)]) = (opening, tag.picks.as_slice()) {
+-                        resolved[i]=mesh.hole_between_edges(id,[a,b]).map_err(|err|BuildError::new(format!("{}: {}",tag.label,err.message)))?;
++                        resolved[i] = mesh.hole_between_edges(id, [a,b]).map_err(|err| {
++                            // A common plane alone cannot replace either of the two
++                            // named boundaries. Preserve the original lookup failure.
++                            if mesh.joined_face(n).is_some() {
++                                missing_face(n, &tag.label, "The saved pick needs a replacement.")
++                            } else { BuildError::new(format!("{}: {}",tag.label,err.message)) }
++                        })?;
+                     } else {
+                         resolved[i] = mesh.named_face_pick(n, click, opening)?;
+                     }
+diff --git a/crates/engine/src/display.rs b/crates/engine/src/display.rs
+index 427840e9..6f0a8b57 100644
+--- a/crates/engine/src/display.rs
++++ b/crates/engine/src/display.rs
+@@ -85,7 +85,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
+         chamfer_unmeasured: 0,
+         projected_miss: 0.,
+         item_frames: Default::default(),
+-        approximation: Default::default(), named_root:None, sketch_frame:None, face_names: vec![], edge_names: vec![], sketch_face_fill: Default::default(), incomplete_reference_faces: Default::default(), sketch_error: None, sketch_edges: Default::default(), sketch_geometry: None, edge_pattern_axes: vec![], referenced_revolves: vec![], measure_trims: Default::default(), part_edges: vec![], makers: None, straight_edges: vec![], straight_segments: vec![], tangent_runs: vec![], round_edges: vec![], surface_axes: Default::default(), round_faces: vec![], quadric: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
++        approximation: Default::default(), named_root:None, sketch_frame:None, joined_faces:Default::default(), face_names: vec![], edge_names: vec![], sketch_face_fill: Default::default(), incomplete_reference_faces: Default::default(), sketch_error: None, sketch_edges: Default::default(), sketch_geometry: None, edge_pattern_axes: vec![], referenced_revolves: vec![], measure_trims: Default::default(), part_edges: vec![], makers: None, straight_edges: vec![], straight_segments: vec![], tangent_runs: vec![], round_edges: vec![], surface_axes: Default::default(), round_faces: vec![], quadric: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
+         exact_bounds: None, facet_bounds: [[0.; 3]; 2],
+         face_boundaries: Vec::new(),
+         cylinder_frames: Vec::new(),
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index d27ba991..2bf3fdc3 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -372,9 +372,12 @@ impl Exact {
+         if self.exchange_steps.is_some() { self.exchange_steps = Some(steps.clone()); }
+         // A named entity read caches the geometry as well. Display can reuse it for
+         // the measurements, picking and drawing of this same accepted body.
++        let mut joined = HashMap::new();
+         let face_origins = if round.is_none() && !origins.tags.is_empty() {
+             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
+-            origins.record_face_origins(&faces)
++            origins.record_face_origins(&faces, |id, copy, common| {
++                joined.entry(id).or_insert_with(Vec::new).push((copy, common.clone()));
++            })
+         } else { HashMap::new() };
+         PhaseTrace::mark(&mut trace, "build+entities+names");
+         let properties = worker.display_properties(steps.clone(), stop)?;
+@@ -537,6 +540,14 @@ impl Exact {
+             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
+                 center, axis, diameter: 2. * radius,
+             }));
++            if let Some(name) = named_faces.get(&face.id) {
++                for (copy, common) in joined.remove(&face.id).into_iter().flatten() {
++                    if name.faces == [common] {
++                        mesh.joined_faces.entry(copy).and_modify(|hit| *hit = None)
++                            .or_insert(Some(mesh.face_info.len()));
++                    }
++                }
++            }
+             mesh.face_names.push(named_faces.get(&face.id).cloned());
+             ids.insert(face.id, mesh.face_info.len() as u32);
+             mesh.face_info.push(FaceInfo {
+@@ -748,7 +759,7 @@ impl Exact {
+                 }
+             }
+             mesh.cylinder_frames = crate::radial_hole::frames(&mesh, &adjacent, stop)?;
+-            cylinder_ends::complete(&mut mesh.cylinder_frames, worker, steps, stop)?;
++            cylinder_ends::complete(&mut mesh, worker, steps, stop)?;
+         }
+         mesh.volume = volume;
+         mesh.area = area;
+diff --git a/crates/engine/src/exact/cylinder_ends.rs b/crates/engine/src/exact/cylinder_ends.rs
+index 5d70d5ce..d6526b57 100644
+--- a/crates/engine/src/exact/cylinder_ends.rs
++++ b/crates/engine/src/exact/cylinder_ends.rs
+@@ -3,7 +3,7 @@
+ use super::*;
+ use crate::{
+     display::{dot, sub},
+-    radial_hole::CylinderFrame,
++    Mesh,
+     P3,
+ };
+ use makepad_csg_brep::{
+@@ -13,14 +13,18 @@ use makepad_csg_brep::{
+ };
+ 
+ pub(super) fn complete(
+-    frames: &mut [Option<CylinderFrame>],
++    mesh: &mut Mesh,
+     worker: &makepad_csg_brep_model::engine::Engine,
+     steps: Vec<graph::BrepStep>,
+     stop: &dyn Fn() -> bool,
+ ) -> Result<(), BuildError> {
+-    let queries: Vec<_> = frames
++    // Even two named ends can belong to the whole assembly (or to a
++    // shoulder). A repeated cylinder needs the actual trimmed range.
++    let joined: std::collections::HashSet<_> = mesh.joined_faces.values().flatten().copied().collect();
++    let queries: Vec<_> = mesh.cylinder_frames
+         .iter()
+-        .map(|f| f.as_ref().and_then(CylinderFrame::missing_limits))
++        .enumerate()
++        .map(|(i, f)| f.as_ref()?.limits_query(joined.contains(&i)))
+         .collect();
+     if queries.iter().all(Option::is_none) {
+         return Ok(());
+@@ -36,7 +40,7 @@ pub(super) fn complete(
+             })
+             .collect::<Vec<_>>())
+     })?;
+-    for (f, limits) in frames.iter_mut().zip(limits) {
++    for (f, limits) in mesh.cylinder_frames.iter_mut().zip(limits) {
+         if let (Some(frame), Some(limits)) = (f, limits) {
+             frame.use_limits(limits);
+         }
+diff --git a/crates/engine/src/exact/names.rs b/crates/engine/src/exact/names.rs
+index 8f36337e..6ce9965a 100644
+--- a/crates/engine/src/exact/names.rs
++++ b/crates/engine/src/exact/names.rs
+@@ -283,7 +283,7 @@ impl Origins {
+     // Where *every* instance contributes the same source surface to a single
+     // physical face, that face still carries its original reference. A cut
+     // leaving one survivor, or only a subset, cannot take this path.
+-    fn common_surface(&self, names: &mut Vec<PickName>, mut merged: Option<&mut HashSet<(SurfaceName, u64)>>) {
++    fn common_surface(&self, names: &mut Vec<PickName>, reduced: &mut HashMap<SurfaceName, SurfaceName>, mut merged: Option<&mut HashSet<(SurfaceName, u64)>>) {
+         while let Some(first) = names.first().filter(|_| names.len() > 1) {
+             let common = first.faces[0].parents.iter().find_map(|marker| {
+                 let (count, step) = *self.copy_counts.get(&marker.item)?;
+@@ -309,7 +309,10 @@ impl Origins {
+                 if f.parents.iter().any(|p| p.item == owner && p.role.starts_with("instance ")) {
+                     let mut unmarked = f.clone();
+                     unmarked.parents.retain(|p| p.item != owner || !p.role.starts_with("instance "));
+-                    if unmarked == base { *f = unmarked; }
++                    if unmarked == base {
++                        reduced.insert(f.clone(), base.clone());
++                        *f = unmarked;
++                    }
+                 }
+             }
+             names.sort_by(|a,b| a.faces.cmp(&b.faces));
+@@ -325,14 +328,14 @@ impl Origins {
+     /// Keep all contributors to a merged face. Only an unambiguous face has a
+     /// pick name of its own. At an edge, its other face can identify the contributor.
+     pub fn face_origins(&self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
+-        self.collect_face_origins(entities, None)
++        self.collect_face_origins(entities, None, |_, _, _| {})
+     }
+ 
+     /// Like [`Self::face_origins`], also recording every `(base, repeat)` merged by
+     /// `common_surface` for N-472 R(b).
+-    pub fn record_face_origins(&mut self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
++    pub fn record_face_origins(&mut self, entities: &[BrepEntity], record: impl FnMut(u32, SurfaceName, &SurfaceName)) -> HashMap<u32, Vec<PickName>> {
+         let mut merged = std::mem::take(&mut self.merged_originals);
+-        let out = self.collect_face_origins(entities, Some(&mut merged));
++        let out = self.collect_face_origins(entities, Some(&mut merged), record);
+         self.merged_originals = merged;
+         out
+     }
+@@ -341,6 +344,7 @@ impl Origins {
+         &self,
+         entities: &[BrepEntity],
+         mut merged: Option<&mut HashSet<(SurfaceName, u64)>>,
++        mut record: impl FnMut(u32, SurfaceName, &SurfaceName),
+     ) -> HashMap<u32, Vec<PickName>> {
+         entities.iter().map(|f| {
+             let mut names: Vec<_> = f.names.iter().flat_map(|n| self.source_face(n).unwrap_or(std::slice::from_ref(n))).filter_map(|n| self.translate(n))
+@@ -351,7 +355,17 @@ impl Origins {
+                 }).collect();
+             names.sort_by(|a, b| a.faces.cmp(&b.faces));
+             names.dedup_by(|a, b| a.faces == b.faces);
+-            self.common_surface(&mut names, merged.as_deref_mut());
++            if names.len() > 1 {
++                let mut reduced = HashMap::new();
++                self.common_surface(&mut names, &mut reduced, merged.as_deref_mut());
++                // One collapse may expose a second enclosing repeat. Each
++                // step removes a parent, so this chain ends at the common name.
++                for (copy, mut common) in &reduced {
++                    if copy.placement_slots().next().is_none() { continue; }
++                    while let Some(next) = reduced.get(common) { common = next; }
++                    record(f.id, copy.clone(), common);
++                }
++            }
+             (f.id, names)
+         }).collect()
+     }
+diff --git a/crates/engine/src/face_plane.rs b/crates/engine/src/face_plane.rs
+index 5643ea96..aad4ebe1 100644
+--- a/crates/engine/src/face_plane.rs
++++ b/crates/engine/src/face_plane.rs
+@@ -288,10 +288,11 @@ impl Mesh {
+         let piece = if self.exact && !name.ends.is_empty() {
+             Some(self.sketch_face_index(&name)?)
+         } else { None };
++        let joined = self.joined_face(&name);
+         let mut support = None;
+         for (i, face) in self.face_info.iter().enumerate() {
+             if piece.is_some_and(|index| index != i) { continue; }
+-            if (self.exact || preview_normal.is_none())
++            if joined != Some(i) && (self.exact || preview_normal.is_none())
+                 && !self
+                     .face_names
+                     .get(i)
+diff --git a/crates/engine/src/hole_placement.rs b/crates/engine/src/hole_placement.rs
+index b0294187..a533f987 100644
+--- a/crates/engine/src/hole_placement.rs
++++ b/crates/engine/src/hole_placement.rs
+@@ -66,7 +66,7 @@ impl HolePlacement {
+             let centre=apply(matrix,mesh.grid_centre(index,unturn(matrix,u),unturn(matrix,v))?);
+             ([0.;3],centre,u,v)
+         };
+-        let centre = mesh.outer_rim_centre(index).map_or(centre, |p| apply(matrix,p));
++        let centre = mesh.outer_rim_centre(index, name).map_or(centre, |p| apply(matrix,p));
+         let height = dot(sub(entry.point,origin), normal);
+         let origin = std::array::from_fn(|i| origin[i]+height*normal[i]);
+         Some(Self {
+@@ -131,7 +131,8 @@ impl HolePlacement {
+     /// Choose a world-axis row on this connected face. Test every proposed entry
+     /// against the same surface as the seed, including for concave and trimmed faces.
+     pub fn linear_row(&self, rotation: P3, diameter: f64, count: u32) -> Option<(usize, f64)> {
+-        if count < 2 { return None; }
++        // The joined triangles cannot give the room for a row on just this copy.
++        if count < 2 || self.name.as_ref().is_some_and(|n| self.mesh.joined_instance(self.face as usize, n)) { return None; }
+         let world = crate::placement_matrix([0.;3], rotation);
+         let mut candidates = Vec::new();
+         for axis in 0..3 {
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index 0d5da310..f88bff56 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -359,6 +359,8 @@ pub struct Mesh {
+     pub sketch_frame: Option<SketchFrame>,
+     pub(crate) item_frames: names::frames::ItemFrames,
+     pub face_names: Vec<Option<PickName>>,
++    /// Saved copies contributing to a common face. None means multiple faces.
++    pub(crate) joined_faces: std::collections::HashMap<SurfaceName, Option<usize>>,
+     pub edge_names: Vec<Option<PickName>>,
+     pub sketch_face_fill: std::sync::Arc<Vec<ProjectedFaceTriangle>>,
+     pub(crate) incomplete_reference_faces: std::collections::HashSet<u32>,
+diff --git a/crates/engine/src/names/frames.rs b/crates/engine/src/names/frames.rs
+index cae639e9..52212a44 100644
+--- a/crates/engine/src/names/frames.rs
++++ b/crates/engine/src/names/frames.rs
+@@ -4,6 +4,8 @@ use super::{product, translated, Axes, PickName, IDENTITY};
+ use crate::{placement_matrix, Mesh, PatternStep, PlacementMatrix, Plane3, Solid, P3};
+ use std::collections::HashMap;
+ 
++mod extent;
++
+ type Frame = (Axes, P3);
+ type Path = Option<usize>;
+ 
+@@ -11,6 +13,7 @@ type Path = Option<usize>;
+ pub(crate) struct ItemFrames {
+     // Earlier files used this single frame, even for a pick on a copy.
+     legacy: HashMap<u64, Frame>,
++    extents: HashMap<u64, extent::Extent>,
+     paths: HashMap<u64, Path>,
+     steps: Vec<(Step, Path)>,
+ }
+@@ -19,7 +22,7 @@ pub(crate) struct ItemFrames {
+ enum Step {
+     Place(PlacementMatrix),
+     Pattern(u64, PatternStep, u32),
+-    Mirror(u64, Plane3, f64),
++    Mirror(u64, Plane3, f64, bool),
+     Drills(DrillStep),
+ }
+ 
+@@ -144,7 +147,7 @@ impl Mesh {
+                     let (p, r) = step.placement(index);
+                     placement_matrix(p, r)
+                 }
+-                Step::Mirror(_, plane, offset) if slot == 1 => reflection(*plane, *offset),
++                Step::Mirror(_, plane, offset, _) if slot == 1 => reflection(*plane, *offset),
+                 Step::Drills(d) => d
+                     .copies
+                     .iter()
+@@ -205,16 +208,18 @@ impl Solid {
+                     solid,
+                     plane,
+                     offset,
+-                    ..
++                    keep,
+                 } => {
+                     // Across has already become Place / Mirror / Place.
+                     if let Some(tag) = tag {
+-                        path = frames.push(Step::Mirror(tag.item, *plane, *offset), path);
++                        frames.record_seed(solid);
++                        path = frames.push(Step::Mirror(tag.item, *plane, *offset, *keep), path);
+                     }
+                     todo.push((solid, path, None));
+                 }
+                 Self::Pattern { solid, step, count } => {
+                     if let Some(tag) = tag {
++                        frames.record_seed(solid);
+                         path = frames.push(Step::Pattern(tag.item, *step, *count), path);
+                     }
+                     todo.push((solid, path, None));
+@@ -290,20 +295,55 @@ fn sketch_inputs<'a>(usage: &'a crate::SketchPlaneUse, mut visit: impl FnMut(&'a
+     }
+ }
+ 
+-#[test]
+-fn copy_path_before_hole_to_next_resolves_its_depth() {
+-    use crate::{FacePick, NodeTag};
++#[cfg(test)]
++fn mirrored_stock() -> Solid {
++    use crate::NodeTag;
+ 
+     let seed = Solid::Box { size: [10.; 3] }.tagged(NodeTag::new(1, "Box"));
+-    let mirror = Solid::Mirror {
++    Solid::Mirror {
+         solid: Box::new(seed),
+         plane: Plane3::Yz,
+         offset: 5.,
+         keep: true,
+     }
+-    .tagged(NodeTag::new(2, "Mirror"));
++    .tagged(NodeTag::new(2, "Mirror"))
++}
++
++#[test]
++fn copy_path_before_sketch_holes_resolve_their_entries() {
++    use crate::{HolePoint, Plane, SketchFrame, SketchHoles};
++
++    let recipe = Solid::SketchHoles(Box::new(SketchHoles {
++        stock: Box::new(mirrored_stock()),
++        shape: Default::default(),
++        diameter: 2.,
++        depth: Some(3.),
++        feature: "Hole 1".into(),
++        sketch: "Sketch 1".into(),
++        points: vec![HolePoint {
++            id: 1,
++            label: "Point 1".into(),
++            at: [0., 0.],
++        }],
++        frame: Some(SketchFrame {
++            plane: Plane::Xy,
++            position: [0., 0., 5.],
++            rotation: [0.; 3],
++        }),
++        reversed: false,
++        side: Default::default(),
++    }));
++    let frames = recipe.item_frames();
++    let path: Vec<_> = frames.path(1).filter_map(Step::owner).collect();
++    assert_eq!(path, [2], "SketchHoles lost the stock's repeat path");
++}
++
++#[test]
++fn copy_path_before_hole_to_next_resolves_its_depth() {
++    use crate::FacePick;
++
+     let recipe = Solid::HoleToNext(Box::new(Solid::Hole {
+-        solid: Box::new(mirror),
++        solid: Box::new(mirrored_stock()),
+         shape: Default::default(),
+         diameter: 2.,
+         depth: None,
+diff --git a/crates/engine/src/names/frames/extent.rs b/crates/engine/src/names/frames/extent.rs
+new file mode 100644
+index 00000000..57834863
+--- /dev/null
++++ b/crates/engine/src/names/frames/extent.rs
+@@ -0,0 +1,260 @@
++//! A collapsed name identifies the supporting plane or cylinder, but its
++//! trims belong to all the contributors. Retain measurements of the seed
++//! before repetition, in maker coordinates, once for all its copies.
++mod siblings;
++
++use super::{Frame, ItemFrames};
++use crate::display::{dot, sub};
++use crate::sketch::footprint::Footprint;
++use crate::{plane_axes, Mesh, Outline, PickName, Solid, P3};
++
++#[derive(Clone, Debug, PartialEq)]
++pub(super) struct Extent {
++    middle: P3,
++    axis: P3,
++    length: f64,
++    round: bool,
++    rectangular: bool,
++    basis: [P3; 3],
++    half: P3,
++    outline: Option<Outline>,
++}
++
++impl ItemFrames {
++    // Only placements and tags may intervene. In particular, never use
++    // the uncut prism's dimensions for a trimmed or finished seed.
++    pub(super) fn record_seed(&mut self, mut node: &Solid) {
++        let mut maker = None;
++        loop {
++            match node {
++                Solid::Tagged { tag, solid } => {
++                    maker = Some(tag.item);
++                    node = solid;
++                }
++                Solid::Placed { solid, .. } => node = solid,
++                _ => break,
++            }
++        }
++        let Some(id) = maker else { return };
++        let extent = match node {
++            Solid::Extrude {
++                profile,
++                plane,
++                height,
++                both,
++            } => {
++                let [outline] = profile.outlines.as_slice() else {
++                    return;
++                };
++                let (u, v, axis) = plane_axes(*plane);
++                let [a, b] = outline.bounds();
++                let h = if *both { 0. } else { *height / 2. };
++                let middle = std::array::from_fn(|i| {
++                    (a[0] + b[0]) * 0.5 * u[i] + (a[1] + b[1]) * 0.5 * v[i] + h * axis[i]
++                });
++                Extent {
++                    middle,
++                    basis: [u, v, axis],
++                    half: [(b[0] - a[0]) / 2., (b[1] - a[1]) / 2., height.abs() / 2.],
++                    outline: Some(outline.clone()),
++                    axis,
++                    length: height.abs(),
++                    round: matches!(outline, Outline::Circle { .. }),
++                    rectangular: matches!(outline, Outline::Rect { .. }),
++                }
++            }
++            Solid::Box { size } => Extent {
++                middle: [0.; 3],
++                axis: [0., 1., 0.],
++                length: size[1],
++                basis: super::IDENTITY,
++                half: size.map(|v| v / 2.),
++                outline: None,
++                round: false,
++                rectangular: true,
++            },
++            Solid::Cylinder {
++                height,
++                radius,
++                top_radius,
++            } if radius == top_radius => Extent {
++                middle: [0.; 3],
++                axis: [0., 1., 0.],
++                length: *height,
++                basis: super::IDENTITY,
++                half: [*radius, *height / 2., *radius],
++                outline: None,
++                round: true,
++                rectangular: false,
++            },
++            _ => return,
++        };
++        self.extents.insert(id, extent);
++    }
++}
++
++impl Mesh {
++    /// A named instance (including the explicit original) lost a slot
++    /// to the common face. A deleted repeat has no step on this path.
++    pub(crate) fn joined_instance(&self, i: usize, name: &PickName) -> bool {
++        let ([saved], Some(actual)) = (
++            name.faces.as_slice(),
++            self.face_names.get(i).and_then(Option::as_ref),
++        ) else {
++            return false;
++        };
++        let [common] = actual.faces.as_slice() else {
++            return false;
++        };
++        saved.parents.iter().any(|p| {
++            p.role.starts_with("instance ")
++                && !common.parents.contains(p)
++                && (!p.is_original_instance()
++                    || self
++                        .makers
++                        .as_ref()
++                        .is_some_and(|m| m.is_merged_original(common, p.item))
++                    || self
++                        .item_frames
++                        .path(saved.item)
++                        .any(|step| step.owner() == Some(p.item)))
++        })
++    }
++
++    fn seed_extent(&self, name: &PickName) -> Option<(&Extent, P3, P3)> {
++        let seed = self.item_frames.extents.get(&name.faces.first()?.item)?;
++        let (axes, origin) = self.datum_frame(name)?;
++        let centre = std::array::from_fn(|i| origin[i] + dot(axes[i], seed.middle));
++        Some((seed, centre, axes.map(|a| dot(a, seed.axis))))
++    }
++
++    pub(crate) fn seed_centre(&self, i: usize, name: &PickName) -> Option<P3> {
++        let (seed, centre, axis) = self.seed_extent(name)?;
++        let face = self.face_info.get(i)?;
++        let n = face.normal?;
++        // A cap can be clipped to the profile. For sides we need a
++        // rectangular seed to determine the supporting rectangle.
++        if !seed.rectangular && dot(n, axis).abs() < 1. - 1e-9 {
++            return None;
++        }
++        let boundary = self.face_boundaries.get(i)?;
++        if !boundary.kernel_plane
++            || boundary.straight_trims.len() + boundary.curved_trims.len() != boundary.edges
++        {
++            return None;
++        }
++        let (axes, origin) = self.datum_frame(name)?;
++        let basis = seed.basis.map(|v| axes.map(|a| dot(a, v)));
++        let h = dot(sub(boundary.centroid, centre), n);
++        let cap: P3 = std::array::from_fn(|j| centre[j] + h * n[j]);
++        // Work in the seed plane. Its outline is in sketch coordinates.
++        let (u, v, lo, hi, mask) = if let Some(outline) = &seed.outline {
++            if dot(n, axis).abs() > 1. - 1e-9 {
++                let [a, b] = outline.bounds();
++                let mask = (!seed.rectangular).then(|| {
++                    Footprint::new(&crate::Profile {
++                        outlines: vec![outline.clone()],
++                    })
++                });
++                (basis[0], basis[1], a, b, mask)
++            } else {
++                seed.rectangle(basis, n, sub(cap, origin))?
++            }
++        } else if seed.round {
++            let r = seed.half[0];
++            (
++                basis[0],
++                basis[2],
++                [-r; 2],
++                [r; 2],
++                Some(Footprint::from_trims(vec![], vec![([0.; 2], r)])),
++            )
++        } else {
++            seed.rectangle(basis, n, sub(cap, origin))?
++        };
++        // Snap only arithmetic noise at coincident edges. Even a narrow
++        // strip has its own trim in the B-rep, regardless of display size.
++        let project = |p| {
++            [0, 1].map(|j| {
++                let x = dot(sub(p, origin), [u, v][j]);
++                [lo[j], hi[j]]
++                    .into_iter()
++                    .find(|b| (x - b).abs() < 1e-9)
++                    .unwrap_or(x)
++            })
++        };
++        let mut patch = Footprint::from_trims(
++            boundary
++                .straight_trims
++                .iter()
++                .map(|pair| pair.map(project))
++                .collect(),
++            vec![],
++        );
++        if !boundary.curved_trims.is_empty() {
++            let mut arcs = 0;
++            for edge in self
++                .part_edges
++                .iter()
++                .filter(|e| e.faces.contains(&(i as u32)))
++            {
++                if let crate::part_reference::SpatialCurve::Round {
++                    a,
++                    mid,
++                    b,
++                    closed,
++                    radius,
++                } = edge.shape
++                {
++                    patch.add_arc([a, mid, b].map(project), closed, radius)?;
++                    arcs += 1;
++                }
++            }
++            if arcs != boundary.curved_trims.len() {
++                return None;
++            }
++        }
++        let cell = [
++            [lo[0], lo[1], 0.],
++            [hi[0], lo[1], 0.],
++            [hi[0], hi[1], 0.],
++            [lo[0], hi[1], 0.],
++        ];
++        let masks: Vec<_> = mask.iter().map(|m| (m, true)).collect();
++        let range = |j: usize| {
++            let [a, b] = patch
++                .area(&masks)
++                .range(&cell, [[1., 0.], [0., 1.]][j], |p| p[j])?;
++            (b > a).then_some((a + b) / 2.)
++        };
++        let x = range(0)?;
++        let y = range(1)?;
++        let z = dot(sub(cap, origin), n);
++        Some(std::array::from_fn(|j| {
++            origin[j] + x * u[j] + y * v[j] + z * n[j]
++        }))
++    }
++
++    pub(crate) fn seed_limits(&self, name: &PickName, origin: P3, axis: P3) -> Option<[f64; 2]> {
++        let (seed, centre, direction) = self.seed_extent(name)?;
++        if !seed.round || dot(direction, axis).abs() < 1. - 1e-9 {
++            return None;
++        }
++        let mid = dot(sub(centre, origin), axis);
++        Some([mid - seed.length / 2., mid + seed.length / 2.])
++    }
++}
++
++impl Extent {
++    fn rectangle(
++        &self,
++        basis: [P3; 3],
++        n: P3,
++        point: P3,
++    ) -> Option<(P3, P3, crate::P2, crate::P2, Option<Footprint>)> {
++        let j = basis.iter().position(|a| dot(*a, n).abs() > 1. - 1e-9)?;
++        let [i, k] = [(j + 1) % 3, (j + 2) % 3];
++        let bound = |sign: f64| [i, k].map(|l| dot(basis[l], point) + sign * self.half[l]);
++        Some((basis[i], basis[k], bound(-1.), bound(1.), None))
++    }
++}
+diff --git a/crates/engine/src/names/frames/extent/siblings.rs b/crates/engine/src/names/frames/extent/siblings.rs
+new file mode 100644
+index 00000000..1dc9c7fb
+--- /dev/null
++++ b/crates/engine/src/names/frames/extent/siblings.rs
+@@ -0,0 +1,150 @@
++//! A joined surface does not say which operation cut its boundary.
++//! Exclude sibling interference with enclosing solids, independently
++//! of the displayed triangulation and of how many names collapsed.
++use super::super::{carry, reflection, Step, IDENTITY};
++use super::{Extent, Frame};
++use crate::{
++    display::{cross, dot, sub},
++    placement_matrix, Mesh, PickName, P3,
++};
++
++// Bound nested expansion even when most instances coincide.
++const MAX_INSTANCES: usize = 4096;
++
++struct Bounds {
++    centre: P3,
++    basis: [P3; 3],
++    half: P3,
++}
++impl Bounds {
++    fn new(seed: &Extent, (axes, o): Frame) -> Self {
++        Self {
++            centre: std::array::from_fn(|i| o[i] + dot(axes[i], seed.middle)),
++            basis: seed.basis.map(|v| axes.map(|a| dot(a, v))),
++            half: seed.half,
++        }
++    }
++    fn span(&self, n: P3) -> f64 {
++        (0..3)
++            .map(|i| self.half[i] * dot(n, self.basis[i]).abs())
++            .sum()
++    }
++    fn separate(&self, other: &Self, normal: Option<P3>) -> bool {
++        let d = sub(self.centre, other.centre);
++        self.basis
++            .into_iter()
++            .chain(other.basis)
++            .chain(
++                self.basis
++                    .into_iter()
++                    .flat_map(|v| other.basis.map(|w| cross(v, w))),
++            )
++            .any(|axis| {
++                let len = dot(axis, axis).sqrt();
++                // Contact parallel to the support can cover it from above.
++                // Contact along its perimeter alone has no area.
++                if len <= 1e-10 {
++                    return false;
++                }
++                let gap = dot(d, axis).abs() - self.span(axis) - other.span(axis);
++                if normal.is_some_and(|n| dot(n, axis).abs() >= (1. - 1e-10) * len) {
++                    gap > 1e-9 * len
++                } else {
++                    gap >= -1e-9 * len
++                }
++            })
++    }
++}
++
++impl Mesh {
++    pub(crate) fn sibling_obstructs(&self, i: usize, name: &PickName) -> bool {
++        let [face] = name.faces.as_slice() else {
++            return false;
++        };
++        if name.fixed_to.is_empty() && !face.parents.iter().any(|p| p.is_original_instance()) {
++            return false;
++        }
++        let Some(seed) = self.item_frames.extents.get(&face.item) else {
++            return false;
++        };
++        let Some(frame) = self.datum_frame(name) else {
++            return true;
++        };
++        let mut picked = Bounds::new(seed, frame);
++        let normal = self.face_info[i].normal;
++        if let Some(n) = normal {
++            // Reduce the picked box to its supporting rectangle.
++            let Some(j) = picked
++                .basis
++                .iter()
++                .position(|v| dot(*v, n).abs() > 1. - 1e-9)
++            else {
++                return self.joined_instance(i, name);
++            };
++            let Some(boundary) = self.face_boundaries.get(i) else {
++                return true;
++            };
++            let h = dot(sub(boundary.centroid, picked.centre), n);
++            picked.centre = std::array::from_fn(|k| picked.centre[k] + h * n[k]);
++            picked.half[j] = 0.;
++        } else if !seed.round {
++            return false;
++        }
++        let mut frames = vec![(IDENTITY, [0.; 3])];
++        for step in self.item_frames.path(face.item) {
++            match *step {
++                Step::Place(m) => {
++                    for f in &mut frames {
++                        *f = carry(m, *f)
++                    }
++                }
++                Step::Mirror(_, p, h, keep) => {
++                    let m = reflection(p, h);
++                    if keep {
++                        if frames.len() > MAX_INSTANCES / 2 {
++                            return true;
++                        }
++                        for j in 0..frames.len() {
++                            frames.push(carry(m, frames[j]));
++                        }
++                    } else {
++                        for f in &mut frames {
++                            *f = carry(m, *f)
++                        }
++                    }
++                }
++                Step::Pattern(_, step, count) => {
++                    let stride = frames.len();
++                    if count == 0 || stride > MAX_INSTANCES / count as usize {
++                        return true;
++                    }
++                    for k in 1..count {
++                        let (p, r) = step.placement(k);
++                        let m = placement_matrix(p, r);
++                        for j in 0..stride {
++                            frames.push(carry(m, frames[j]));
++                        }
++                    }
++                }
++                Step::Drills(_) => return true,
++            }
++        }
++        frames.into_iter().any(|other| {
++            let b = Bounds::new(seed, other);
++            let d = sub(b.centre, picked.centre);
++            if let Some(n) = normal {
++                // A coplanar cap, even overlapping, cannot bury this face.
++                if dot(d, n) + b.span(n) <= 1e-9 {
++                    return false;
++                }
++            } else {
++                let [a, b] = [frame, other].map(|(axes, _)| axes.map(|v| dot(v, seed.axis)));
++                let near_zero = |p: P3| dot(p, p) < 1e-18;
++                if near_zero(cross(a, b)) && near_zero(cross(a, d)) {
++                    return false;
++                }
++            }
++            !picked.separate(&b, normal)
++        })
++    }
++}
+diff --git a/crates/engine/src/radial_hole.rs b/crates/engine/src/radial_hole.rs
+index eb456f04..37c9b84c 100644
+--- a/crates/engine/src/radial_hole.rs
++++ b/crates/engine/src/radial_hole.rs
+@@ -84,6 +84,7 @@ pub(crate) struct CylinderFrame {
+     high: f64,
+     datum: [f64; 2],
+     exact_datum: Option<[f64; 2]>,
++    trim: Option<[f64; 2]>,
+     ends: [Option<usize>; 2],
+ }
+ 
+@@ -113,9 +114,11 @@ fn orientation(frame: crate::names::Axes, mut axis: P3) -> Option<(P3, P3, &'sta
+ impl CylinderFrame {
+     // The exact limits were measured once in the legacy axis direction.
+     // A marked pick can use the other end as its lower end.
+-    fn for_pick(&self, mesh: &Mesh, name: &PickName) -> Option<Self> {
++    fn for_pick(&self, mesh: &Mesh, i: usize, name: &PickName) -> Option<Self> {
+         let mut out = self.clone();
+-        if name.fixed_to.is_empty() { return Some(out); }
++        let joined = mesh.joined_instance(i, name);
++        if mesh.sibling_obstructs(i, name) { return None; }
++        if name.fixed_to.is_empty() && !joined { return Some(out); }
+         let (axes, _) = mesh.datum_frame(name)?;
+         (out.axis, out.zero, out.direction) = orientation(axes, self.axis)?;
+         if dot(out.axis, self.axis) < 0. {
+@@ -123,8 +126,25 @@ impl CylinderFrame {
+             [out.low,out.high] = reverse([self.low,self.high]);
+             out.datum = reverse(self.datum);
+             out.exact_datum = self.exact_datum.map(reverse);
++            out.trim = self.trim.map(reverse);
+             out.ends.reverse();
+         }
++        if joined {
++            // Reorient first. The contributor's axial ends can be internal
++            // to the union and have no cap to name on the finished body.
++            let [a,b] = mesh.seed_limits(name, out.center, out.axis)?;
++            // Axial projection of a connected face is an interval.
++            // Intersect it with the slab of this occurrence.
++            let [lo, hi] = out.trim?;
++            let limits = [a.max(lo), b.min(hi)];
++            if limits[0] >= limits[1] { return None; }
++            for j in 0..2 {
++                if (out.datum[j] - limits[j]).abs() > 1e-7 { out.ends[j] = None; }
++            }
++            [out.low, out.high] = limits;
++            out.datum = limits;
++            out.exact_datum = Some(limits);
++        }
+         Some(out)
+     }
+ 
+@@ -132,7 +152,13 @@ impl CylinderFrame {
+         self.ends.contains(&None).then_some((self.axis, self.center))
+     }
+ 
++    pub(crate) fn limits_query(&self, joined: bool) -> Option<(P3, P3)> {
++        if joined { Some((self.axis, self.center)) } else { self.missing_limits() }
++    }
++
+     pub(crate) fn use_limits(&mut self, limits: [f64; 2]) {
++        self.trim = Some(limits);
++        if self.missing_limits().is_none() { return; }
+         self.exact_datum = Some([0, 1].map(|i| if self.ends[i].is_some() { self.datum[i] } else { limits[i] }));
+         [self.low, self.high] = limits;
+     }
+@@ -233,7 +259,7 @@ impl Mesh {
+             ))
+         })?;
+         let name = self.datum_name(name);
+-        let frame = frame.for_pick(self, &name).ok_or_else(|| BuildError::stale_pick("Pick the cylinder again."))?;
++        let frame = frame.for_pick(self, i, &name).ok_or_else(|| BuildError::stale_pick("Pick the cylinder again."))?;
+         let radial = frame.radial(hit.point);
+         if dot(radial, hit.normal) <= 0. {
+             return Err(BuildError::new("A Hole straight on a cylinder starts on its outside. To drill from the inside of a bore, make a plane in the bore and use Extrude Cut."));
+@@ -262,7 +288,7 @@ impl Mesh {
+     /// round here: then nobody can say which row makes it.
+     pub fn cylinder_end_name(&self, face: &PickName, upper: bool) -> Option<&PickName> {
+         let i = self.named_face_index(face).ok()?;
+-        let frame = self.cylinder_frames.get(i)?.as_ref()?.for_pick(self, face)?;
++        let frame = self.cylinder_frames.get(i)?.as_ref()?.for_pick(self, i, face)?;
+         self.face_name(frame.ends[usize::from(upper)]?)
+     }
+ 
+@@ -275,7 +301,7 @@ impl Mesh {
+         self.cylinder_frames
+             .get(i)?
+             .as_ref()
+-            .and_then(|f| f.for_pick(self, face))
++            .and_then(|f| f.for_pick(self, i, face))
+             .map(|f| f.guide(self, location))
+     }
+ }
+@@ -288,8 +314,11 @@ impl RadialHole {
+             .cylinder_frames
+             .get(i)
+             .and_then(Option::as_ref)
+-            .and_then(|f| f.for_pick(mesh, &self.face))
++            .and_then(|f| f.for_pick(mesh, i, &self.face))
+             .ok_or_else(|| {
++                if mesh.joined_instance(i, &self.face) || mesh.sibling_obstructs(i, &self.face) {
++                    return crate::bindings::missing_face(&self.face, &self.label, help);
++                }
+                 BuildError::stale_pick(format!("{} is no longer cylindrical. {help}", self.face.description))
+                     .with_feature(&self.label)
+             })?;
+@@ -387,6 +416,7 @@ pub(crate) fn frames(
+                 high: f64::NEG_INFINITY,
+                 datum: [0.; 2],
+                 exact_datum: None,
++                trim: None,
+                 ends: [None; 2],
+             })
+         })
+diff --git a/crates/engine/src/sketch/footprint.rs b/crates/engine/src/sketch/footprint.rs
+index d4c8f76f..5e985976 100644
+--- a/crates/engine/src/sketch/footprint.rs
++++ b/crates/engine/src/sketch/footprint.rs
+@@ -21,6 +21,21 @@ impl Footprint {
+         }
+     }
+ 
++    // Called only for a kernel circle on a planar face. The three points
++    // orient its trimmed interval. The kernel supplies the radius check.
++    pub(crate) fn add_arc(&mut self, [a, mid, b]: [P2; 3], closed: bool, radius: f64) -> Option<()> {
++        let arc = super::Arc::through(a, mid, b)?;
++        if (arc.radius - radius).abs() > 1e-8 {
++            return None;
++        }
++        self.edges.push(Boundary::Round(if closed {
++            super::Arc::circle(arc.center, radius)
++        } else {
++            arc
++        }));
++        Some(())
++    }
++
+     pub(crate) fn from_trims(lines: Vec<[P2; 2]>, circles: Vec<(P2, f64)>) -> Self {
+         let edges = lines
+             .into_iter()

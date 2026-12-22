@@ -1,0 +1,12 @@
+start Tue Dec 22 14:19:16 PST 2026
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.93s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.08s
+
+
+exit 0 secs 5 end Tue Dec 22 14:19:20 PST 2026

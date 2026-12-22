@@ -1,0 +1,2 @@
++    /// Saved copies contributing to a common face. None means multiple faces.
++    pub(crate) joined_faces: std::collections::HashMap<SurfaceName, Option<usize>>,

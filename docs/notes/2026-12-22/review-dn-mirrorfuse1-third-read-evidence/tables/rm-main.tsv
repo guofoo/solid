@@ -1,0 +1,6 @@
+renamed=() r=6 h=7 e=10
+delete=Ok("Removed Boss Row")
+reasons	10: Union 2: its tool Extrude 3 failed || 7: Hole 1: the end of Extrude 2 is gone. The saved pick needs a replacement. || 8: Sketch 3: the end of Extrude 2 is gone. Pick a flat face. || 9: Extrude 3 waits for Sketch 3, which failed: the end of Extrude 2 is gone. Pick a flat face.
+pick	Sketch 2	the end of Extrude 1	fixed_to=[]
+pick	Hole 1	the end of Extrude 2	fixed_to=[6]
+pick	Sketch 3	the end of Extrude 2	fixed_to=[6]

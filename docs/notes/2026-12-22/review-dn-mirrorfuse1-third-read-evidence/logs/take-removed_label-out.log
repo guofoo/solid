@@ -1,0 +1,27 @@
+start Tue Dec 22 14:19:11 PST 2026
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.92s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick ... FAILED
+
+failures:
+
+---- joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick stdout ----
+
+thread 'joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick' (336445261) panicked at crates/model/tests/copy_frames/joined.rs:306:13:
+assertion `left == right` failed
+  left: Some("Sketch 3: the end of Extrude 2 is gone. Pick a flat face.")
+ right: Some("Sketch 3: the end of Extrude 2, a copy of Mirror 1 (removed) is gone. Pick a flat face.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 5 end Tue Dec 22 14:19:16 PST 2026

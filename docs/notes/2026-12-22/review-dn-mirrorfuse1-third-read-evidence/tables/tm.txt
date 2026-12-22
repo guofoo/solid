@@ -1,0 +1,11 @@
++#[cfg(test)]
++extern crate self as solid_engine;
++#[cfg(test)]
++mod final_answers;
+-pub use mesh_engine::{placement_matrix, MeshEngine};
++pub use mesh_engine::{placement_matrix, MeshEngine, LAST_ALLOWANCE};
++    // The preview's error and its classification still belong to the feature.
++    // Retain a separate failure of the exact pass when there was no mesh to mark.
++    exact_failure: Option<Box<approximation::Approximation>>,
+-        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General, beside: None, lost: None }
++        Self { message: message.into(), feature: None, hole_failure: None, exact_failure: None, kind: BuildErrorKind::General, beside: None, lost: None }
