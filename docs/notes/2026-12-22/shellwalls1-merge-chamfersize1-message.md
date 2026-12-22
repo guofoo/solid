@@ -18,7 +18,7 @@ It is 2026-12-22. Your report is on `main` as `docs/notes/2026-12-22/shellwalls1
 
 ## What to do
 
-1. `git merge chamfersize1` on `shellwalls1`: a merge commit, no rebase. `chamfersize1` holds `main` up to this morning, so this is also your merge of `main`.
+1. On `shellwalls1`: `git merge main` first (it has gained `workerfinal1` since your last merge, which changes `mesh_engine.rs` too and merges by itself), then `git merge chamfersize1`. Two merge commits, no rebase. `chamfersize1` holds `main` only up to `34a15111`.
 2. Resolve the five places so that both sides hold. In particular:
    - the cache carries your `FinishSpread`; say what became of their two figures;
    - the Placed arm does both;
