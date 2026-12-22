@@ -1855,6 +1855,9 @@ pub(super) fn verify(
     let mut swept = Vec::new();
     let mut rims = Vec::new();
     let mut unverified = false;
+    // An unverified face that lies on an offset of its parent at its middle (`point_within`):
+    // it is where it should be, and only the bound over the whole face was not met.
+    let mut unproved = false;
     for id in p1::faces(shell, None)? {
         let surface = Carrier::read(k, shell, id)?;
         // Fast path: analytic carrier comparison may accept a face, never refuse one (N-523).
@@ -1975,7 +1978,19 @@ pub(super) fn verify(
                 }
             }
         }
-        unverified |= !rim;
+        if !rim {
+            unverified = true;
+            if let Some((p_mid, n_mid)) = mid_sample {
+                for (idx, &(parent, _)) in parents.iter().enumerate() {
+                    if let Some(Some(pref)) = parent_refs[idx] {
+                        let at_t = !open.contains(&parent) && pref.surface.point_within(p_mid, n_mid, t);
+                        if at_t || pref.surface.point_within(p_mid, n_mid, 0.) {
+                            unproved = true;
+                        }
+                    }
+                }
+            }
+        }
     }
     // Each selected face must itself meet the cavity along an edge. A
     // coincident plane elsewhere, or an untouched cap over a void, cannot pass.
@@ -2009,6 +2024,19 @@ pub(super) fn verify(
         .filter(|(_, rim)| at_cavity.contains(rim))
         .map(|(parent, _)| parent)
         .collect();
+    // A face that lies on its offset at its middle but could not be verified over the whole
+    // face is reported in its own words before the openings are read: it is in neither
+    // `outer` nor `inner`, so it makes no rim, and an opening it borders would read as not
+    // reached (review CQ's third read: nine of its ten far-out rows). The opening's sentence
+    // stays for an opening that is not reached: the faces that would close it are not on any
+    // offset (`a_picked_small_cap_never_seals_the_cavity`).
+    if unproved {
+        return Ok(Some(format!(
+            "the exact kernel could not verify a normal offset of {} on every shell face (one \
+             is on its offset at its middle and not proven over the whole face)",
+            super::mm(t)
+        )));
+    }
     if open.iter().any(|f| !opened.contains(f)) {
         return Ok(Some(
             "the inward offset does not reach the selected shell opening".into(),
