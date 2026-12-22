@@ -1,0 +1,31 @@
+group	name	route	status	kind	raw_v	raw_a	written_v	written_a	dv	da	note
+4b_nested_box	t1=6_t2=0.5	new	OK	exact	13558.999999999920	54494.000000000000	13559.000(±0.001)	54494.000(±0.001)	-0.000000000	+0.000000000	
+4b_nested_box	t1=6_t2=0.5	cmd	OK	exact	13558.999999999920	54494.000000000000	13559.000(±0.001)	54494.000(±0.001)	-0.000000000	+0.000000000	
+4b_nested_box	t1=6_t2=0.5	mesh	OK	tri	13559.000000000000	54494.000000000000	13559.000(±0.001)	54494.000(±0.001)	+0.000000000	+0.000000000	
+4b_nested_box_rib	t1=6_t2=0.5	new	BUILT	tri	13931.000000000000	55982.000000000000	13931.000(±0.001)	55982.000(±0.001)	-	-	
+4b_nested_box_rib	t1=6_t2=0.5	cmd	BUILT	tri	13931.000000000000	55982.000000000000	13931.000(±0.001)	55982.000(±0.001)	-	-	
+4b_nested_box_rib	t1=6_t2=0.5	mesh	BUILT	tri	13931.000000000000	55982.000000000000	13931.000(±0.001)	55982.000(±0.001)	-	-	
+4b_nested_box	t1=6_t2=1	new	OK	exact	27087.999999999942	54696.000000000000	27088.000(±0.001)	54696.000(±0.001)	-0.000000000	+0.000000000	
+4b_nested_box	t1=6_t2=1	cmd	OK	exact	27087.999999999942	54696.000000000000	27088.000(±0.001)	54696.000(±0.001)	-0.000000000	+0.000000000	
+4b_nested_box	t1=6_t2=1	mesh	OK	tri	27088.000000000000	54696.000000000000	27088.000(±0.001)	54696.000(±0.001)	+0.000000000	+0.000000000	
+4b_nested_box_rib	t1=6_t2=1	new	BUILT	tri	27808.000000000000	56136.000000000000	27808.000(±0.001)	56136.000(±0.001)	-	-	
+4b_nested_box_rib	t1=6_t2=1	cmd	BUILT	tri	27808.000000000000	56136.000000000000	27808.000(±0.001)	56136.000(±0.001)	-	-	
+4b_nested_box_rib	t1=6_t2=1	mesh	BUILT	tri	27808.000000000000	56136.000000000000	27808.000(±0.001)	56136.000(±0.001)	-	-	
+4b_nested_box	t1=6_t2=2	new	OK	exact	54079.999999999920	55135.999999999993	54080.000(±0.001)	55136.000(±0.001)	-0.000000000	-0.000000000	
+4b_nested_box	t1=6_t2=2	cmd	OK	exact	54079.999999999920	55135.999999999993	54080.000(±0.001)	55136.000(±0.001)	-0.000000000	-0.000000000	
+4b_nested_box	t1=6_t2=2	mesh	OK	tri	54080.000000000000	55136.000000000000	54080.000(±0.001)	55136.000(±0.001)	+0.000000000	+0.000000000	
+4b_nested_box_rib	t1=6_t2=2	new	BUILT	tri	55424.000000000000	56480.000000000000	55424.000(±0.001)	56480.000(±0.001)	-	-	
+4b_nested_box_rib	t1=6_t2=2	cmd	BUILT	tri	55424.000000000000	56480.000000000000	55424.000(±0.001)	56480.000(±0.001)	-	-	
+4b_nested_box_rib	t1=6_t2=2	mesh	BUILT	tri	55424.000000000000	56480.000000000000	55424.000(±0.001)	56480.000(±0.001)	-	-	
+4b_nested_box	t1=6_t2=3	new	REFUSED	-	-	-	-	-	-	-	The body could not be hollowed with 3 mm walls. Try a thinner wall.
+4b_nested_box	t1=6_t2=3	cmd	REFUSED	-	-	-	-	-	-	-	The body could not be hollowed with 3 mm walls. Try a thinner wall.
+4b_nested_box	t1=6_t2=3	mesh	REFUSED	-	-	-	-	-	-	-	The body could not be hollowed with 3 mm walls. Try a thinner wall.
+4b_nested_box_rib	t1=6_t2=3	new	REFUSED	-	-	-	-	-	-	-	The body could not be hollowed with 3 mm walls. Try a thinner wall.
+4b_nested_box_rib	t1=6_t2=3	cmd	REFUSED	-	-	-	-	-	-	-	The body could not be hollowed with 3 mm walls. Try a thinner wall.
+4b_nested_box_rib	t1=6_t2=3	mesh	REFUSED	-	-	-	-	-	-	-	The body could not be hollowed with 3 mm walls. Try a thinner wall.
+4b_nested_box_rib	t1=5_t2=1	new	OK	exact	28903.999999999913	58336.000000000000	28904.000(±0.001)	58336.000(±0.001)	-0.000000000	+0.000000000	
+4b_nested_box_rib	t1=5_t2=1	cmd	OK	exact	28903.999999999913	58336.000000000000	28904.000(±0.001)	58336.000(±0.001)	-0.000000000	+0.000000000	
+4b_nested_box_rib	t1=5_t2=1	mesh	OK	tri	28904.000000000000	58336.000000000000	28904.000(±0.001)	58336.000(±0.001)	+0.000000000	+0.000000000	
+4b_nested_hex_boss	t1=5_t2=1	new	REFUSED	-	-	-	-	-	-	-	There is no flat outer face at the picked point. Pick a flat outer face to open.
+4b_nested_hex_boss	t1=5_t2=1	cmd	REFUSED	-	-	-	-	-	-	-	There is no flat outer face at the picked point. Pick a flat outer face to open.
+4b_nested_hex_boss	t1=5_t2=1	mesh	REFUSED	-	-	-	-	-	-	-	There is no flat outer face at the picked point. Pick a flat outer face to open.

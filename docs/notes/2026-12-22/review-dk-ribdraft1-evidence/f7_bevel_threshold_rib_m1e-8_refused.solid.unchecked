@@ -1,0 +1,56 @@
+{
+  "format": "solid-document",
+  "version": 25,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 80.0, "height": 60.0, "depth": 40.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Chamfer 1",
+      "chamfer": {"source": 1, "size": 1.0, "edges": [[40.0, 30.0, 0.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "next_ids": [5, 4, 1], "points": [{"id": 1, "at": [-10.0, -20.0]}, {"id": 2, "at": [-10.0, -32.0]}, {"id": 3, "at": [10.0, -32.0]}, {"id": 4, "at": [10.0, -20.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "drawing": true}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3, "drawing": true}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4, "drawing": true}], "constraints": [], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Rib 1",
+      "rib": {"source": 2, "sketch": 3, "thickness": 12.0, "flipped": false},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Shell 1",
+      "shell": {"source": 4, "thickness": 1.707106771186548, "open": {"point": [0.0, 0.0, -20.0], "normal": [0.0, 0.0, -1.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
