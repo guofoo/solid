@@ -203,6 +203,11 @@ pub fn least_distance(k: &Kernel, b: &Body, a: EdgeId, c: EdgeId) -> Result<Opti
 /// them, from it to an edge of that face that touches none of them ([`least_distance`], on the
 /// exact curves). A step 3 mm high beside an edge: 3. None when no face has such an edge.
 pub fn face_width_beside(k: &Kernel, b: &Body, edges: &[EdgeId]) -> Result<Option<f64>, BrepError> {
+    width_on(k, b, edges, None)
+}
+
+/// The same measurement restricted to a side consumed by a chamfer.
+pub(crate) fn width_on(k: &Kernel, b: &Body, edges: &[EdgeId], side: Option<(EdgeId, FaceId)>) -> Result<Option<f64>, BrepError> {
     let ends = |e: EdgeId| -> Result<Vec<makepad_csg_brep::topology::VertexId>, BrepError> {
         Ok(edge::vertices(b, e, None)?.into_iter().flatten().collect())
     };
@@ -214,6 +219,7 @@ pub fn face_width_beside(k: &Kernel, b: &Body, edges: &[EdgeId]) -> Result<Optio
     let mut narrowest: Option<f64> = None;
     for &p in edges {
         for face in edge::faces(b, p, None)? {
+            if side.is_some_and(|pair| pair != (p, face)) { continue; }
             for &q in &all {
                 if edges.contains(&q) || ends(q)?.iter().any(|v| picked_ends.contains(v)) || !edge::faces(b, q, None)?.contains(&face) {
                     continue;

@@ -133,6 +133,7 @@ pub(crate) fn display(
         non_plane_flat_faces: Default::default(),
         non_plane_flat_trim_gaps: Default::default(),
         chamfer_unmeasured: 0,
+        chamfer_weld: Default::default(),
     }))
 }
 
