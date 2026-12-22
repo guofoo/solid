@@ -2,6 +2,7 @@
 use solid_engine::{BoolMode, Engine, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 mod chevrons;
+mod cover;
 mod moves;
 mod round_trips;
 mod steps;
