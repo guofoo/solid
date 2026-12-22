@@ -1,7 +1,7 @@
 # The Mac mini's whole runs of four batches cut on 2026-12-20 (`ready8`, `ready9b`, `ready10`, `ready11b`): none green, 2026-12-22
 
 Figures from a node (the Mac mini), not from this machine. Written by the architect on
-2026-12-22 at 02:34 from each lease's kept files; the runs came back on the evening of
+2026-12-22 at 02:32 from each lease's kept files; the runs came back on the evening of
 2026-12-20 while the session stood idle (decision N-659). Nothing was cancelled or
 resubmitted. Two of them ran side by side, which is no longer done (N-659 g): the seconds
 below are of runs that shared the box.
