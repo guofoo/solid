@@ -1,0 +1,35 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+warning: unused variable: `spread`
+    --> crates/engine/src/mesh_engine.rs:1156:48
+     |
+1156 | ..., tools: &[csg::NodeId], spread: &mut crate::finish_spread::FinishS...
+     |                             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_spread`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.89s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step ... FAILED
+
+failures:
+
+---- round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step stdout ----
+32 rows, 0 refused
+
+thread 'round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step' (334250904) panicked at crates/model/tests/shell_documents/round_trips.rs:377:5:
+2 of 32 rows:
+Shell 0.05 open 2 sent out by StockFrame at -334664010.61363024, back by Own (exact, exact false): volume written 7677.602 vs 7677.599999999999 step 0.001 (raw 7677.60182991523, error 0.00025746151566754887)
+Shell 0.05 open 2 sent out by StockFrame at -334664010.61363024, back by Own (mesh, exact false): volume written 7677.602 vs 7677.599999999999 step 0.001 (raw 7677.60182991523, error 0.00025746151566754887)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 4.07s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`

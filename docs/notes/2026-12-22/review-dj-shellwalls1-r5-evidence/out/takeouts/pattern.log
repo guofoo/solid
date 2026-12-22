@@ -1,0 +1,30 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.80s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step ... FAILED
+
+failures:
+
+---- round_trips::bodies_patterned_out_and_back_are_written_within_their_step stdout ----
+96 rows, 0 refused
+
+thread 'round_trips::bodies_patterned_out_and_back_are_written_within_their_step' (334240066) panicked at crates/model/tests/shell_documents/round_trips.rs:377:5:
+5 of 96 rows:
+Shell 0.05 open 2 sent out by Linear at 45848969577.067345, back by Pattern (mesh, exact false): volume written 7677.776 vs 7677.599999999999 step 0.001 (raw 7677.775634765625, error 0.00010329002311006861)
+Shell 0.05 open 2 sent out by Linear at 5500000000000, back by Pattern (exact, exact false): volume written 7666.359 vs 7677.599999999999 step 0.001 (raw 7666.359375, error 0.00010329005503212853)
+Shell 0.05 open 2 sent out by Linear at 5500000000000, back by Pattern (exact, exact false): area written 307168.074 vs 307167.98 step 0.001 (raw 307168.073828125, error 0.00010284101275239885)
+Shell 0.05 open 2 sent out by Linear at 5500000000000, back by Pattern (mesh, exact false): volume written 7666.359 vs 7677.599999999999 step 0.001 (raw 7666.359375, error 0.00010329005503212853)
+Shell 0.05 open 2 sent out by Linear at 5500000000000, back by Pattern (mesh, exact false): area written 307168.074 vs 307167.98 step 0.001 (raw 307168.073828125, error 0.00010284101275239885)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    round_trips::bodies_patterned_out_and_back_are_written_within_their_step
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 78.33s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`
