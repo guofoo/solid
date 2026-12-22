@@ -181,10 +181,13 @@ enum End { Delete, DeletePart }
 
 /// Delete or Shift+Delete, and Yes to Delete's question where it asks one. With a list open
 /// (Revolve's axes) the key does nothing (N-656 law A): the person closes the list with a click
-/// elsewhere, as the window's click closes it, and the Delete that follows is the cell's.
+/// elsewhere, as the window's click closes it, and the Delete that follows is the cell's. A list
+/// whose command an exit ended is closed first, as the window closes it after the exit's event
+/// (law B; the cell's exit is given by `command`, not by an event).
 fn end(cx: &mut Cx, app: &mut App, end: End) -> Result<(), String> {
     let mut agreement = Ok(());
     let mut listed = Ok(());
+    app.close_list_of_ended_command(cx);
     if app.open_menu_target(cx).is_some() {
         let bytes = saved(app);
         key(cx, app, KeyCode::Delete, end == End::DeletePart);
