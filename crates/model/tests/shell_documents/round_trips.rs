@@ -429,3 +429,101 @@ fn every_step_of_the_class_has_rows() {
         assert!(!rows(&[out]).is_empty(), "{out:?} has no rows");
     }
 }
+
+/// N-666, round 5 of `shellwalls1`, go-on of N-678: a Revolve about a sketch line far out builds
+/// its body about the origin and puts it on its axis, and counts that move as a Placed counts
+/// it (`FinishSpread::moved`). The ring of [`own`] about a line at x = p (A), and the same
+/// ring revolved about a line through the origin and placed at p by a Combine's input (B), are
+/// one body put at one place by one move: each is kept by the same Intersect at p, and their
+/// doubts are the same to 1e-12 of what the move adds by hand,
+/// `(sqrt(3) / 2 eps (50 + |p| + 50) + 4 eps size) x area` (the ring's reach at the origin, where
+/// it lands, its box's diagonal, its triangles' area). With the Revolve's own count taken out,
+/// A's doubt falls short of B's by that figure.
+#[test]
+fn a_revolve_about_a_far_line_pays_for_its_move_as_a_placed_does() {
+    let (r, big, h) = (20., 50., 60.);
+    let ring = |d: &mut Document, axis_x: f64| -> ItemId {
+        let s = d.add_sketch(Plane::Xy);
+        d.try_sketch_add(s, solid_engine::Outline::Rect { center: [axis_x + (r + big) / 2., 0.], size: [big - r, h] }).unwrap();
+        let axis = d.sketch_add_curve(s, LooseCurve::Line { a: At([axis_x, 0.]), b: At([axis_x, h]) }).unwrap();
+        d.revolve_about(s, axis, 360.).unwrap()
+    };
+    let (mut bad, mut rows) = (vec![], 0);
+    for p in [5e7, -3.35e7] {
+        let far = [p, 0., 0.];
+        let mut on_axis = Document::new();
+        let ring_a = ring(&mut on_axis, p);
+        let there = about(&mut on_axis, far, p);
+        let a = on_axis.combine(CombineMode::Intersect, &[ring_a, there]).unwrap();
+        let mut placed = Document::new();
+        let ring_b = ring(&mut placed, 0.);
+        placed.set_position(ring_b, far);
+        let there = about(&mut placed, far, p);
+        let b = placed.combine(CombineMode::Intersect, &[ring_b, there]).unwrap();
+        for (route, engine) in [("exact", MeshEngine::new as fn() -> MeshEngine), ("mesh", MeshEngine::mesh_only)] {
+            rows += 1;
+            let [ma, mb] = [(&on_axis, a), (&placed, b)].map(|(d, id)| {
+                let solid = Document::from_json(&d.to_json()).unwrap().tagged_solid_of(id).unwrap();
+                engine().build_within(&solid, Duration::from_secs(120)).unwrap()
+            });
+            let size = (8. * big * big + h * h).sqrt();
+            let hand = (3_f64.sqrt() / 2. * f64::EPSILON * (big + p.abs() + big) + 4. * f64::EPSILON * size) * mb.area;
+            let (ea, eb) = (ma.shown_volume(0.).error, mb.shown_volume(0.).error);
+            println!("REVOLVE at {p} ({route}): doubt about the far line {ea:e}, placed {eb:e}, apart {:e}, the move by hand {hand:e}", ea - eb);
+            if ma.exact || mb.exact || (ea - eb).abs() > 1e-12 * hand {
+                bad.push(format!("at {p} ({route}): exact {} {}, doubt about the far line {ea:e} and placed {eb:e} are {:e} apart, where the move adds {hand:e} to each", ma.exact, mb.exact, ea - eb));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} of {rows} rows:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// N-666, round 5 of `shellwalls1`, go-on of N-678: a Hole's cutter is built about the origin
+/// and put at its hole, and counts that move as a Placed counts it (`FinishSpread::moved`). The
+/// Box of [`own`] out at p drilled 20 across along Y (A), and the same Box less a Cylinder of the
+/// cutter's radius and length placed where the Hole puts its cutter (B: its face, back along the
+/// drill by half of the box's diagonal and 2 mm), are one body made by one move of one cutter
+/// and one Cut: their doubts are the same to 1e-12 of what the cutter's move adds by hand,
+/// `(sqrt(3) / 2 eps (reach at the origin + reach where it lands) + 4 eps size) x area` of the
+/// cutter's triangles. With the Hole's count taken out, A's doubt falls short of B's by that
+/// figure.
+#[test]
+fn a_hole_far_out_pays_for_its_cutters_move_as_a_placed_cylinder_does() {
+    let r = 10.;
+    let length = (200_f64 * 200. + 240. * 240. + 120. * 120.).sqrt() + 2.;
+    let mut alone = Document::new();
+    let cutter = alone.add(ShapeKind::Cylinder);
+    alone.set_shape(cutter, Shape::Cylinder { radius: r, height: length });
+    let cutter = MeshEngine::mesh_only().build_within(&alone.tagged_solid_of(cutter).unwrap(), Duration::from_secs(120)).unwrap();
+    let (lo, hi) = (cutter.min.map(f64::from), cutter.max.map(f64::from));
+    let reach = lo.iter().chain(&hi).fold(0_f64, |m, c| m.max(c.abs()));
+    let size = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
+    let (mut bad, mut rows) = (vec![], 0);
+    for p in [1e8, 3e9] {
+        let far = [p, 0., 0.];
+        let mut drilled = Document::new();
+        let stock = out_there(&mut drilled, far, p);
+        let a = drilled.hole(stock, 2. * r, None, FacePick { point: [p, 120., 0.], normal: [0., 1., 0.] }).unwrap();
+        let mut cut = Document::new();
+        let stock = out_there(&mut cut, far, p);
+        let c = cut.add(ShapeKind::Cylinder);
+        cut.set_shape(c, Shape::Cylinder { radius: r, height: length });
+        cut.set_position(c, [p, 120. + (0. - length) / 2., 0.]);
+        let b = cut.combine(CombineMode::Cut, &[stock, c]).unwrap();
+        let landed = p.abs() + hi[0];
+        let hand = (3_f64.sqrt() / 2. * f64::EPSILON * (reach + landed) + 4. * f64::EPSILON * size) * cutter.area;
+        for (route, engine) in [("exact", MeshEngine::new as fn() -> MeshEngine), ("mesh", MeshEngine::mesh_only)] {
+            rows += 1;
+            let [ma, mb] = [(&drilled, a), (&cut, b)].map(|(d, id)| {
+                let solid = Document::from_json(&d.to_json()).unwrap().tagged_solid_of(id).unwrap();
+                engine().build_within(&solid, Duration::from_secs(120)).unwrap()
+            });
+            let (ea, eb) = (ma.shown_volume(0.).error, mb.shown_volume(0.).error);
+            println!("HOLE at {p} ({route}): doubt drilled {ea:e}, cut {eb:e}, apart {:e}, the cutter's move by hand {hand:e}", ea - eb);
+            if ma.exact || mb.exact || (ea - eb).abs() > 1e-12 * hand {
+                bad.push(format!("at {p} ({route}): exact {} {}, doubt drilled {ea:e} and cut {eb:e} are {:e} apart, where the cutter's move adds {hand:e} to each", ma.exact, mb.exact, ea - eb));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} of {rows} rows:\n{}", bad.len(), bad.join("\n"));
+}

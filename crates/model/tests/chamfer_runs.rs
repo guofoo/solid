@@ -876,7 +876,8 @@ fn plain_hand(stock: Stock, d: f64) -> f64 {
 /// No take-out of a count reddens these rows: each link holds its body by an allowance of its
 /// own (link 2 the whole removal, about 77 mm3; link 3 its rolling-ball allowance, about 97;
 /// link 4 the triangle route's, about 23), and a move's rounding at 1e9 mm on these bodies is
-/// about 4e-4 mm3. They hold the route and the place.
+/// about 4e-4 mm3. They hold the route and the place; the stock's count in links 2 and 3 is held
+/// by [`a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link`].
 #[test]
 fn a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step() {
     use solid_engine::{rounded_within, shown_step};
@@ -951,4 +952,55 @@ fn a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_s
         }
     }
     assert!(bad.is_empty(), "{} of {count} rows:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// N-650, round 5 of `shellwalls1`, go-on of N-678: a stock the kernel moved on its way counts
+/// what its placements rounded wherever its Chamfer is cut, at Size on its triangles (link 2,
+/// Size 1.8) or by the kernel as before (link 3, Size 1.98): `moved_through` of its steps times
+/// the area of what is built. The Loft mirrored in the plane X = c and back again before its
+/// Fillet is the Loft at home, corner for corner (2 c - x and back is exact for c = 2^20 on its
+/// corners); its two mirrors round, by hand, half an eps of `3 x + 2 c` where the second lands
+/// and of `3 (x + 2 c) + 2 c` where the first does, x = 15 the stock's farthest X: half eps
+/// (90 + 10 c) per unit of area. The doubt of the Chamfer on it is the doubt of the same
+/// Chamfer on the Loft that did not move, and that figure times the built body's area: to 1e-4
+/// of it in link 2 (1.1e-5 measured), and to a quarter of it in link 3, whose rolling-ball build
+/// on the mirrored stock, a few units in the last place from the other, removes 8.5e-8 mm3 more
+/// and moves its allowance by 4.5 % of the figure (measured at c = 0.5, 1024 and 2^20: +3, -4.3
+/// and -4.5 %, as the stock's rounding grows with c). With the stock's count taken out of a
+/// link, its two doubts are within those 4.5 % of each other.
+#[test]
+fn a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link() {
+    let run = run(LOFT, Fillet::Bottom);
+    let c = 1048576.;
+    let (mut bad, mut rows) = (vec![], 0);
+    for (link, size) in [(Link::AtSize, 1.8), (Link::AsBefore, 1.98)] {
+        rows += 1;
+        let [still, moved] = [false, true].map(|mirrored| {
+            let mut d = Document::new();
+            let loft = LOFT.make(&mut d, &PLACES[0]);
+            let stock = if mirrored {
+                let out = d.mirror_with_mode(loft, Plane3::Yz, c, false, true).unwrap();
+                d.mirror_with_mode(out, Plane3::Yz, c, false, true).unwrap()
+            } else {
+                loft
+            };
+            let body = d.fillet(stock, RADIUS, vec![[0., 0., LOFT.d0 / 2.]]).unwrap();
+            let chamfer = d.chamfer(body, size, vec![run.pieces[2].1(0.5).0]).unwrap();
+            let solid = Document::from_json(&d.to_json()).unwrap().tagged_solid_of(chamfer).unwrap();
+            MeshEngine::new().build_within(&solid, budget()).unwrap()
+        });
+        let took = |m: &Mesh| match (m.exact, m.approximation_reason()) {
+            (false, Some(AS_BEFORE)) => Some(Link::AsBefore),
+            (false, _) if !m.finish_runs.is_empty() => Some(Link::AtSize),
+            _ => None,
+        };
+        let hand = f64::EPSILON / 2. * (6. * LOFT.w1 / 2. + 10. * c) * moved.area;
+        let apart = moved.shown_volume(0.).error - still.shown_volume(0.).error;
+        println!("MIRRORED {link:?} size {size}: doubts {:e} and {:e}, apart {apart:e}, by hand {hand:e} ({:e} of it)", moved.shown_volume(0.).error, still.shown_volume(0.).error, (apart - hand) / hand);
+        let within = if link == Link::AtSize { 1e-4 } else { 0.25 };
+        if took(&still) != Some(link) || took(&moved) != Some(link) || (apart - hand).abs() > within * hand {
+            bad.push(format!("{link:?} size {size}: took {:?} and {:?}; the mirrored stock's doubt is {apart:e} over the other's, where its mirrors add {hand:e}", took(&still), took(&moved)));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {rows} rows:\n{}", bad.len(), bad.join("\n"));
 }
