@@ -1,0 +1,23 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.60s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 1 test
+test posts ... BEGIN postM_0_262144
+STOCKREF 262144 Vec2 { x: 0.26562500000000594, y: 0.4042087552846189 } Face Some(Carrier { kind: Cone { radius: 12.000000000008551, slope: -1.0000000000008276 }, origin: Vec3 { x: -1.0752176926587254e-11, y: 262143.9999999999, z: 18.5 }, axis: Vec3 { x: -2.8234431575093295e-22, y: 3.88051072756148e-11, z: 1.0 }, sign: 1.0, flat: false, eval: 0.0 }) Some(ParentRef { surface: Cone { origin: Vec3 { x: 3.470002063465927e-13, y: 262143.99999999997, z: 18.5 }, axis: Vec3 { x: 0.0, y: -0.0, z: 1.0 }, radius: 12.000000000008551, slope: -1.0000000000008276, sign: 1.0 }, dist_bound: 7.456216291142289e-9, ang_bound: 2.5035986515826857e-12 })
+CAVREF 262144 Vec2 { x: 0.265625, y: 0.40420875528236 } Face bounded=true None
+ROW	postM_0_262144	true	3314.9829176965573	3462.3092576514086	[-2.2072640137584e-11, 262143.99999999997, 11.481006238849096]	0.0000013643320154567521	0.000003462309257651409	0.001	0.001	Some(3314.9829176965573)	Some(3462.3092576514086)	None
+BEGIN postM_0_262160
+STOCKREF 262160 Vec2 { x: 0.26562500000001127, y: 0.5957912447239283 } Face Some(Carrier { kind: Cone { radius: 12.000000000002943, slope: -1.0000000000002724 }, origin: Vec3 { x: 1.3519740882372844e-12, y: 262160.0, z: 18.5 }, axis: Vec3 { x: -0.0, y: 3.8805107275644936e-11, z: 1.0 }, sign: 1.0, flat: false, eval: 0.0 }) Some(ParentRef { surface: Cone { origin: Vec3 { x: 3.470002063465927e-13, y: 262160.0, z: 18.5 }, axis: Vec3 { x: 0.0, y: -0.0, z: 1.0 }, radius: 12.000000000002943, slope: -1.0000000000002724, sign: 1.0 }, dist_bound: 7.45314021457068e-9, ang_bound: 1.6460906711773906e-13 })
+CAVREF 262160 Vec2 { x: 0.265625, y: 0.5957912447176393 } Face bounded=true None
+ROW	postM_0_262160	true	3314.98291768685	3462.3092576495033	[-1.9041033636219242e-11, 262160.0, 11.481006238847014]	0.0000013643320154555726	0.0000034623092576495035	0.001	0.001	Some(3314.98291768685)	Some(3462.3092576495033)	None
+BEGIN postM_0_500000
+STOCKREF 500000 Vec2 { x: 0.8281250000007384, y: 0.404208755281149 } Face Some(Carrier { kind: Cone { radius: 11.999999999999298, slope: -1.0000000000002711 }, origin: Vec3 { x: 1.5595857938421887e-11, y: 500000.0000000001, z: 18.499999999999996 }, axis: Vec3 { x: -2.960598496926052e-16, y: -3.880510727563159e-11, z: 1.0 }, sign: 1.0, flat: false, eval: 0.0 }) Some(ParentRef { surface: Cone { origin: Vec3 { x: 8.687828234599237e-12, y: 500000.00000000006, z: 18.499999999999996 }, axis: Vec3 { x: -0.0, y: 0.0, z: 1.0 }, radius: 11.999999999999298, slope: -1.0000000000002711, sign: 1.0 }, dist_bound: 1.4212634251349636e-8, ang_bound: 4.286884604788776e-12 })
+CAVREF 500000 Vec2 { x: 0.828125, y: 0.40420875528236067 } Face bounded=true None
+ROW	postM_0_500000	true	3314.9829176783933	3462.3092576499143	[-1.4466950528834175e-11, 500000.0000000001, 11.481006238845112]	0.0000013643320154543334	0.0000034623092576499147	0.001	0.001	Some(3314.9829176783933)	Some(3462.3092576499143)	None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.93s
+

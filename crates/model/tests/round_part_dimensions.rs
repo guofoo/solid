@@ -1,13 +1,16 @@
+#[path = "support/last_allowance.rs"]
+mod last_allowance;
+use last_allowance::LastAllowance;
 use solid_engine::{
-    Constraint, Engine, FacePick, Mesh, MeshEngine, Plane3, ProjectedCurve, ProjectedEdge,
-    RoundDistanceFrom, RoundMeasure, P2,
+    Constraint, FacePick, Mesh, Plane3, ProjectedCurve, ProjectedEdge, RoundDistanceFrom,
+    RoundMeasure, P2,
 };
 #[path = "old_files/mod.rs"]
 mod old_files;
 use solid_model::{Document, ItemId, Shape, ShapeKind};
 use std::sync::Arc;
 
-fn query(doc: &Document, sketch: ItemId, engine: &mut MeshEngine) -> Arc<Mesh> {
+fn query(doc: &Document, sketch: ItemId, engine: &mut LastAllowance) -> Arc<Mesh> {
     engine.build(&doc.sketch_plane_query(sketch).unwrap()).unwrap()
 }
 
@@ -50,7 +53,7 @@ fn the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo(
     doc.sketch_set_dimension(5, 12, 12.8).unwrap();
     assert!(doc.sketch_unconstrain(5, 12));
     let sketch = 5;
-    let mut engine = MeshEngine::new();
+    let mut engine = LastAllowance::new();
     let mesh = query(&doc, sketch, &mut engine);
     let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
         Some(ProjectedCurve::Circle { radius, .. }) if (radius - 10.).abs() < 1e-6
@@ -95,7 +98,7 @@ fn two_holes() -> (Document, ItemId, ItemId) {
 #[test]
 fn the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was() {
     let (mut doc, first, second) = two_holes();
-    let mut engine = MeshEngine::new();
+    let mut engine = LastAllowance::new();
     let body = engine.build(&doc.tagged_solid_of(second).unwrap()).unwrap();
     let sketch = attach(&mut doc, second, &body, FacePick { point: [0., 5., 12.], normal: [0., 1., 0.] });
     let p = doc.sketch_add_point(sketch, [13., 0.], &[]).unwrap();
@@ -129,7 +132,7 @@ fn the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was() {
 fn the_named_rim_of_a_mirrored_hole_keeps_its_own_location() {
     let (mut doc, first, second) = two_holes();
     let mirror = doc.mirror(second, Plane3::Yz, -50., true).unwrap();
-    let mut engine = MeshEngine::new();
+    let mut engine = LastAllowance::new();
     let body = engine.build(&doc.tagged_solid_of(mirror).unwrap()).unwrap();
     assert!(body.exact);
     let face = body.face_names.iter().enumerate().find_map(|(index, name)| {
@@ -166,7 +169,7 @@ fn an_older_version_cannot_read_the_new_relation() {
     assert_eq!(saved, stored);
     assert!(moved.iter().all(|(k, v)| (v - was[k]).abs() < 1e-6));
     assert!(doc.sketch_unconstrain(5, 12));
-    let mut engine = MeshEngine::new();
+    let mut engine = LastAllowance::new();
     let mesh = query(&doc, 5, &mut engine);
     let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
         Some(ProjectedCurve::Circle { radius, .. }) if (radius - 12.5).abs() < 1e-6
@@ -183,7 +186,7 @@ fn the_inside_clearance_to_a_fillet_arc_survives_a_new_radius() {
     let base = doc.add(ShapeKind::Box);
     doc.set_shape(base, Shape::Box { width: 60., height: 10., depth: 40. });
     let fillet = doc.fillet(base, 3., vec![[30., 0., 20.]]).unwrap();
-    let mut engine = MeshEngine::new();
+    let mut engine = LastAllowance::new();
     let body = engine.build(&doc.tagged_solid_of(fillet).unwrap()).unwrap();
     let sketch = attach(&mut doc, fillet, &body, FacePick { point: [0., 5., 0.], normal: [0., 1., 0.] });
     let mesh = query(&doc, sketch, &mut engine);
@@ -216,7 +219,7 @@ fn a_dimension_to_a_removed_copy_keeps_the_picked_rim() {
         let (mut doc, first, second) = two_holes();
         assert!(doc.release(second));
         let row = doc.pattern(first, PatternKind::Linear { axis: Axis::X, spacing: 16., count: 2 }).unwrap();
-        let mut engine = MeshEngine::new();
+        let mut engine = LastAllowance::new();
         let body = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
         let top = doc.item(first).unwrap().position[1] + 5.;
         let sketch = attach(&mut doc, row, &body, FacePick { point: [0., top, 12.], normal: [0., 1., 0.] });

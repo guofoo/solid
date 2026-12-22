@@ -1,0 +1,23 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.68s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 1 test
+test posts ... BEGIN postM_0_262144
+STOCKREF 262144 Vec2 { x: 0.26562500000000594, y: 0.4042087552846189 } Face Some(Carrier { kind: Cone { radius: 12.000000000008551, slope: -1.0000000000008276 }, origin: Vec3 { x: -1.0752176926587254e-11, y: 262143.9999999999, z: 18.5 }, axis: Vec3 { x: -2.8234431575093295e-22, y: 3.88051072756148e-11, z: 1.0 }, sign: 1.0, flat: false, eval: 0.0 }) None
+CAVREF 262144 Vec2 { x: 0.265625, y: 0.40420875528236 } Face bounded=false None
+ROW	postM_0_262144	false	3314.709075359516	3459.445594269254	[-1.8254536746973093e-9, 262143.9999999942, 11.481158104787415]	247.4391235552666	383.6298782518096	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN postM_0_262160
+STOCKREF 262160 Vec2 { x: 0.26562500000001127, y: 0.5957912447239283 } Face Some(Carrier { kind: Cone { radius: 12.000000000002943, slope: -1.0000000000002724 }, origin: Vec3 { x: 1.3519740882372844e-12, y: 262160.0, z: 18.5 }, axis: Vec3 { x: -0.0, y: 3.8805107275644936e-11, z: 1.0 }, sign: 1.0, flat: false, eval: 0.0 }) None
+CAVREF 262160 Vec2 { x: 0.265625, y: 0.5957912447176393 } Face bounded=false None
+ROW	postM_0_262160	false	3314.7090709039894	3459.4459401937443	[1.978276153235705e-9, 262159.99999999744, 11.48115811781621]	247.37518124973982	394.7374043088722	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN postM_0_500000
+STOCKREF 500000 Vec2 { x: 0.8281250000007384, y: 0.404208755281149 } Face Some(Carrier { kind: Cone { radius: 11.999999999999298, slope: -1.0000000000002711 }, origin: Vec3 { x: 1.5595857938421887e-11, y: 500000.0000000001, z: 18.499999999999996 }, axis: Vec3 { x: -2.960598496926052e-16, y: -3.880510727563159e-11, z: 1.0 }, sign: 1.0, flat: false, eval: 0.0 }) None
+CAVREF 500000 Vec2 { x: 0.828125, y: 0.40420875528236067 } Face bounded=false None
+ROW	postM_0_500000	false	3314.70886772141	3459.447554891732	[-7.830699720457846e-8, 499999.99999991735, 11.481158110638532]	247.3760069929207	394.7374477247669	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.83s
+

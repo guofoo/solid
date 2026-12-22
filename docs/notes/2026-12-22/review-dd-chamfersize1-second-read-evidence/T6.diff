@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..0bbb66b5 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1378,7 +1378,7 @@ fn chamfer_chain(
+     let finished = |picks: &mut BuildPicks, run: Option<&crate::exact::ChamferRun>| {
+         if let (Some(owner), Some(run)) = (picks.owner, run) {
+             picks.finish_runs.retain(|r| r.owner != owner);
+-            picks.finish_runs.push(crate::FinishRun { owner, picked: run.picked, edges: run.edges(), length: run.length() });
++            
+         }
+     };
+     // Link 2.

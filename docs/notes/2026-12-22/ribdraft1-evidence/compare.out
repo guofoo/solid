@@ -1,0 +1,21 @@
+same as r9 draft, raw and written 24 24
+replay 24 {('tri', 'off VA'): 24}
+stages 30 {('tri', 'both in step'): 6, ('tri', 'off VA'): 24}
+controls 48 {('exact', 'both in step'): 32, ('tri', 'both in step'): 16}
+sign 3 {('tri', 'sign control'): 3}
+side 336 {('tri', 'off VA'): 90, ('tri', 'both in step'): 180, ('refused', 'unsupported geometry'): 60, ('refused', 'unexpected refusal'): 6}
+1 post 48 Counter({'off VA': 45, 'unexpected refusal': 3})
+2 post 48 Counter({'off VA': 45, 'unexpected refusal': 3})
+1 pre:stock 60 Counter({'both in step': 60})
+2 pre:stock 60 Counter({'both in step': 60})
+1 pre 60 Counter({'both in step': 60})
+2 pre 60 Counter({'unsupported geometry': 60})
+stages raw_minus_sweep [None, None]
+stages hand_minus_planes [Decimal('0E-20'), Decimal('1.94538240E-12')]
+stages raw_minus_planes [Decimal('2.000000000E-11'), Decimal('5.461760E-14')]
+draft raw_minus_sweep [Decimal('4.780767605406E-8'), Decimal('3.8610703011E-10')]
+draft hand_minus_planes [Decimal('2.841588439E-11'), Decimal('4.49573891E-12')]
+draft raw_minus_planes [Decimal('8.87543702837786211106'), Decimal('2.34231776263249573891')]
+side raw_minus_sweep [Decimal('0.00002482656234118084'), Decimal('0.00000145121715057947')]
+side hand_minus_planes [Decimal('761005.88532916142708633779'), Decimal('352709.59433283300012277738')]
+side raw_minus_planes [Decimal('8.89567741534708633779'), Decimal('2.58331548522873842686')]

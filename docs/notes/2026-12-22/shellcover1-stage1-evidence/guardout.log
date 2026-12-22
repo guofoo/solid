@@ -1,0 +1,9 @@
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+skip [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet canno
+checks 102 failed 102 [('post', 'lo', '2', '0', '3500000'), ('post', 'lo', '2', '3500000', '3500000'), ('post', 'lo', '2', '-3500000', '-3500000'), ('post', 'lo', '2', '0', '3582578.5'), ('post', 'lo', '2', '3582578.5', '3582578.5')]
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/acceptance.py", line 16, in <module>
+    assert not bad
+AssertionError

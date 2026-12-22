@@ -1,0 +1,12 @@
+routes Counter({'0': 139, '1': 139, '2': 139}) states Counter({'tri': 319, 'refused': 66, 'exact': 32})
+stock 6 max raw error 2.000000000E-11 5.461760E-14
+pre:stock 120 max raw error 9.980067881E-11 1.180475241E-11
+pre1 60 max raw error 1.5863786206E-10 1.373842686E-11
+V smallest absolute written error 0.00208575872923786206
+A smallest absolute written error 0.09243179733739224254
+extent_low max endpoint difference 4.54E-7
+highest_z max endpoint difference 0.000104049
+extent_high max endpoint difference 1.91E-7
+tracked 1348 both 0
+reverse mouth measurements 108
+all assertions passed

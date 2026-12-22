@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+D=$(dirname "$0")
+bash "$D/run" build"$1" cargo build --release --offline -p solid-model
+bash "$D/run" compile"$1" python3 "$D/compile" legacy
+bash "$D/run" "$1" "$D/legacy" < "$D/jobs"

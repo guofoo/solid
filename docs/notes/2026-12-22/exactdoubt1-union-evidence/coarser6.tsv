@@ -1,0 +1,119 @@
+set	row	exact	near1m	figure	against	oldStep	newStep	cause
+SWEEP	SWEEP cube1000 x100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP cube1000 mirror50000 en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP cube2000 x50m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP cube2000 x100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP cube2000 diag100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab2000 x100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab2000 diag100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab2000 mirror50000 en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP cube4000 x100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP cube4000 diag100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP cube4000 turn12m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP cube4000 mirror50000 en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab4000 x50m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab4000 x100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab4000 diag100m en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab4000 mirror5000 en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+SWEEP	SWEEP slab7000 x50m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab7000 x100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab7000 diag100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab7000 turn12m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab7000 mirror50000 en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP cube10000 x100m en=new	true	0	V	R5	0.1	1.0	final reach replacing old face sum
+SWEEP	SWEEP cube10000 mirror50000 en=new	true	0	V	R5	0.1	1.0	final reach replacing old face sum
+SWEEP	SWEEP slab10000 x50m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab10000 x100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP slab10000 diag100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP Lshell8m x50m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP Lshell8m x100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP Lshell8m diag100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP Lshell8m mirror5000 en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP L8m x50m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP L8m x100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+SWEEP	SWEEP L8m diag100m en=new	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+NEAR	NEAR Shell005 circular at 100000 en=new	true	0	V	S4	0.001	0.01	round 5 move accounting
+NEAR	NEAR Shell005 circular at 100000 en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+NEAR	NEAR Shell1 circular at 100000 en=new	true	0	V	S4	0.001	0.01	round 5 move accounting
+NEAR	NEAR Shell1 circular at 100000 en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH comb_k250_far100k	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH comb_k250_far1m	true	0	V	R5	0.001	0.1	final reach replacing old face sum
+DH	DH pat32_comb31_far1m	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH pat32_frame50m_t005	true	0	V	R5	100.0	1000.0	final reach replacing old face sum
+DH	DH pat32_frame50m_t005	true	0	C	R5	0.01	0.1	final reach replacing old face sum through centre error
+DH	DH pat32_slab99999_mask57	true	0	V	R5	1.0	10.0	final reach replacing old face sum
+DH	DH pat32_slab99999_mask57	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH band_cube1m_0p001_0p01_over	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH band_cube1m_0p01_0p1_under	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH band_cube1m_0p01_0p1_over	true	0	V	R5	0.001	0.1	final reach replacing old face sum
+DH	DH band_plate_0p001_0p01_over	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH band_plate_0p01_0p1_under	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH band_plate_0p01_0p1_over	true	0	V	R5	0.001	0.1	final reach replacing old face sum
+DH	DH band_plate_0p1_1_under	true	0	V	R5	0.001	0.1	final reach replacing old face sum
+DH	DH band_plate_0p1_1_over	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH pat32_126gon_thin_far100k	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+DH	DH near1m_comb_k250_diag	true	1	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH near1m_pat32_comb25_origin	true	1	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH smallest_frame_3700_diag	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH smallest_frame_4130_corner	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH smallest_frame_5205_origin	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH smallest_frame_6000_origin	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH smallest_plate_6560_corner	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH smallest_plate_8260_origin	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH draw_frame_20m_w100_h20m	true	0	V	R5	0.01	0.1	final reach replacing old face sum
+DH	DH draw_frame_20m_w100_h1m	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH draw_frame_20m_w1_h20m	true	0	V	R5	0.001	0.1	final reach replacing old face sum
+DH	DH draw_frame_20m_w0p05_h20m	true	0	V	R5	0.001	0.1	final reach replacing old face sum
+DH	DH tiny_far_cube100_1e7_p0_00020	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_p0_00020	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_p0_00020	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00020	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00020	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_p0_00040	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_p0_00040	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_p0_00040	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00040	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00040	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_p0_00049	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_p0_00049	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_p0_00049	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00049	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00049	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_p0_00050	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_p0_00050	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_p0_00050	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00050	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00050	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_p0_00060	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_p0_00060	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_p0_00060	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00060	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_p0_00060	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_m0_00020	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_m0_00020	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_m0_00020	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00020	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00020	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_m0_00040	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_m0_00040	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_m0_00040	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00040	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00040	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_m0_00049	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_m0_00049	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_m0_00049	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00049	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00049	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_m0_00050	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_m0_00050	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_m0_00050	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00050	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00050	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH tiny_far_cube100_1e7_m0_00060	true	0	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH tiny_frame50m_t025_m0_00060	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_frame50m_t005_m0_00060	true	0	V	R5	0.001	1.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00060	true	0	V	R5	0.001	10.0	final reach replacing old face sum
+DH	DH tiny_far_frame10m_m0_00060	true	0	C	R5	0.001	0.01	final reach replacing old face sum through centre error
+DH	DH near1m_comb_k350_corner	true	1	V	R5	0.001	0.01	final reach replacing old face sum
+DH	DH near700mm_pat32_comb40_corner	true	1	V	R5	0.001	0.01	final reach replacing old face sum
+PIN	PIN copies en=new	true	0	V	R5	0.001	0.01	final reach replacing old face sum

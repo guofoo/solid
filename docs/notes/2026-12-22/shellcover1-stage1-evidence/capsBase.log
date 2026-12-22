@@ -1,0 +1,566 @@
+lip false 2128 0.5 0.1 1 0 15.235122676472066
+lip false 2129 0.5 0.1 2 0 15.235122676472066
+lip false 2129 0.5 0.1 2 1 21
+lip false 2130 0.5 0.2 1 0 13.520808101421352
+lip false 2131 0.5 0.2 2 0 13.520808101421352
+lip false 2131 0.5 0.2 2 1 21
+lip false 2132 0.5 0.25 1 0 12.693650813895962
+lip false 2133 0.5 0.25 2 0 12.693650813895962
+lip false 2133 0.5 0.25 2 1 21
+lip false 2134 0.5 0.275 1 0 12.287572170133261
+lip false 2135 0.5 0.275 2 0 12.287572170133261
+lip false 2135 0.5 0.275 2 1 21
+lip false 2136 0.5 0.29 1 0 12.046324983875644
+lip false 2137 0.5 0.29 2 0 12.046324983875644
+lip false 2137 0.5 0.29 2 1 21
+lip false 2138 0.5 0.295 1 0 11.966309255123099
+lip false 2139 0.5 0.295 2 0 11.966309255123099
+lip false 2139 0.5 0.295 2 1 21
+lip false 2140 0.5 0.3 1 0 11.886493526370572
+lip false 2141 0.5 0.3 2 0 11.886493526370572
+lip false 2141 0.5 0.3 2 1 21
+lip false 2142 0.5 0.35 1 0 11.09933623884519
+lip false 2143 0.5 0.35 2 0 11.09933623884519
+lip false 2143 0.5 0.35 2 1 21
+lip false 2144 0.5 0.4 1 0 10.332178951319815
+lip false 2145 0.5 0.4 2 0 10.332178951319815
+lip false 2145 0.5 0.4 2 1 21
+lip false 2146 0.5 0.5 1 0 8.85786437626905
+lip false 2147 0.5 0.5 2 0 8.85786437626905
+lip false 2147 0.5 0.5 2 1 21
+lip false 2148 0.5 0.6 1 0 7.463549801218294
+lip false 2149 0.5 0.6 2 0 7.463549801218294
+lip false 2149 0.5 0.6 2 1 21
+lip false 2150 0.5 0.75 1 0 5.522077938642143
+lip false 2151 0.5 0.75 2 0 5.522077938642143
+lip false 2151 0.5 0.75 2 1 21
+lip false 2152 0.5 1 1 0 2.686291501015244
+lip false 2153 0.5 1 2 0 2.686291501015244
+lip false 2153 0.5 1 2 1 21
+ERR lip false 2154 0.5 1.5 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2155 0.5 1.5 2 The shell did not leave the requested walls and cavity. Try another thickness.
+lip false 2156 1 0.2 1 0 3.68161620284269
+lip false 2157 1 0.2 2 0 3.68161620284269
+lip false 2157 1 0.2 2 1 12
+lip false 2158 1 0.4 1 0 1.6243579026396304
+lip false 2159 1 0.4 2 0 1.6243579026396304
+lip false 2159 1 0.4 2 1 12
+lip false 2160 1 0.5 1 0 0.7157287525381015
+lip false 2161 1 0.5 2 0 0.7157287525381015
+lip false 2161 1 0.5 2 1 12
+lip false 2162 1 0.55 1 0 0.29141417748734355
+lip false 2163 1 0.55 2 0 0.29141417748734355
+lip false 2163 1 0.55 2 1 12
+lip false 2164 1 0.58 1 0 0.04642543245689623
+lip false 2165 1 0.58 2 0 0.04642543245689623
+lip false 2165 1 0.58 2 1 12
+ERR lip false 2166 1 0.59 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2167 1 0.59 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2168 1 0.6 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2169 1 0.6 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2170 1 0.7 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2171 1 0.7 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2172 1 0.8 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2173 1 0.8 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2174 1 1 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2175 1 1 2 The shell did not leave the requested walls and cavity. Try another thickness.
+lip false 2176 1 1.2 1 0 0.00000000000014210854715202004
+lip false 2177 1 1.2 2 0 0.00000000000014210854715202004
+lip false 2177 1 1.2 2 1 11.999999999999993
+ERR lip false 2178 1 1.5 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2179 1 1.5 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip false 2180 1 2 1 The triangle model could not verify the 2 mm chamfer.
+ERR lip false 2181 1 2 2 The triangle model could not verify the 2 mm chamfer.
+ERR lip false 2182 1 3 1 The triangle model could not verify the 3 mm chamfer.
+ERR lip false 2183 1 3 2 The triangle model could not verify the 3 mm chamfer.
+ERR lip false 2184 2 0.4 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2185 2 0.4 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2186 2 0.8 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2187 2 0.8 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2188 2 1 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2189 2 1 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2190 2 1.1 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2191 2 1.1 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2192 2 1.16 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2193 2 1.16 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2194 2 1.18 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2195 2 1.18 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2196 2 1.2 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2197 2 1.2 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2198 2 1.4 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2199 2 1.4 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2200 2 1.6 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2201 2 1.6 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip false 2202 2 2 1 The triangle model could not verify the 2 mm chamfer.
+ERR lip false 2203 2 2 2 The triangle model could not verify the 2 mm chamfer.
+ERR lip false 2204 2 2.4 1 The triangle model could not verify the 2.4 mm chamfer.
+ERR lip false 2205 2 2.4 2 The triangle model could not verify the 2.4 mm chamfer.
+ERR lip false 2206 2 3 1 The triangle model could not verify the 3 mm chamfer.
+ERR lip false 2207 2 3 2 The triangle model could not verify the 3 mm chamfer.
+ERR lip false 2208 2 4 1 The triangle model could not verify the 4 mm chamfer.
+ERR lip false 2209 2 4 2 The triangle model could not verify the 4 mm chamfer.
+ERR lip false 2210 2 6 1 The triangle model could not verify the 6 mm chamfer.
+ERR lip false 2211 2 6 2 The triangle model could not verify the 6 mm chamfer.
+ERR lip false 2212 5 1 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR lip false 2213 5 1 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR lip false 2214 5 2 1 The triangle model could not verify the 2 mm chamfer.
+ERR lip false 2215 5 2 2 The triangle model could not verify the 2 mm chamfer.
+ERR lip false 2216 5 2.5 1 The triangle model could not verify the 2.5 mm chamfer.
+ERR lip false 2217 5 2.5 2 The triangle model could not verify the 2.5 mm chamfer.
+ERR lip false 2218 5 2.75 1 The triangle model could not verify the 2.75 mm chamfer.
+ERR lip false 2219 5 2.75 2 The triangle model could not verify the 2.75 mm chamfer.
+ERR lip false 2220 5 2.9 1 The triangle model could not verify the 2.9 mm chamfer.
+ERR lip false 2221 5 2.9 2 The triangle model could not verify the 2.9 mm chamfer.
+ERR lip false 2222 5 2.9499999999999997 1 The triangle model could not verify the 2.9499999999999997 mm chamfer.
+ERR lip false 2223 5 2.9499999999999997 2 The triangle model could not verify the 2.9499999999999997 mm chamfer.
+ERR lip false 2224 5 3 1 The triangle model could not verify the 3 mm chamfer.
+ERR lip false 2225 5 3 2 The triangle model could not verify the 3 mm chamfer.
+ERR lip false 2226 5 3.5 1 The triangle model could not verify the 3.5 mm chamfer.
+ERR lip false 2227 5 3.5 2 The triangle model could not verify the 3.5 mm chamfer.
+ERR lip false 2228 5 4 1 The triangle model could not verify the 4 mm chamfer.
+ERR lip false 2229 5 4 2 The triangle model could not verify the 4 mm chamfer.
+ERR lip false 2230 5 5 1 The triangle model could not verify the 5 mm chamfer.
+ERR lip false 2231 5 5 2 The triangle model could not verify the 5 mm chamfer.
+ERR lip false 2232 5 6 1 The triangle model could not verify the 6 mm chamfer.
+ERR lip false 2233 5 6 2 The triangle model could not verify the 6 mm chamfer.
+ERR lip false 2234 5 7.5 1 The triangle model could not verify the 7.5 mm chamfer.
+ERR lip false 2235 5 7.5 2 The triangle model could not verify the 7.5 mm chamfer.
+ERR lip false 2236 5 10 1 The triangle model could not verify the 10 mm chamfer.
+ERR lip false 2237 5 10 2 The triangle model could not verify the 10 mm chamfer.
+ERR lip false 2238 5 15 1 The triangle model could not verify the 15 mm chamfer.
+ERR lip false 2239 5 15 2 The triangle model could not verify the 15 mm chamfer.
+TOTAL lip false 38
+draft false 3472 0.5 0.1 1 0 34.99625068338022
+draft false 3473 0.5 0.1 2 0 34.99625068338022
+draft false 3473 0.5 0.1 2 1 32.63637566385506
+draft false 3474 0.5 0.2 1 0 34.98501092384944
+draft false 3475 0.5 0.2 2 0 34.98501092384944
+draft false 3475 0.5 0.2 2 1 30.34601029962947
+draft false 3476 0.5 0.25 1 0 34.976589150853755
+draft false 3477 0.5 0.25 2 0 34.976589150853755
+draft false 3477 0.5 0.25 2 1 29.22854037222135
+draft false 3478 0.5 0.275 1 0 34.97167962856581
+draft false 3479 0.5 0.275 2 0 34.97167962856581
+draft false 3479 0.5 0.275 2 1 28.676776173374908
+draft false 3480 0.5 0.29 1 0 34.96851072263505
+draft false 3481 0.5 0.29 2 0 34.96851072263505
+draft false 3481 0.5 0.29 2 1 28.34795535204529
+draft false 3482 0.5 0.295 1 0 34.967417255635624
+draft false 3483 0.5 0.295 2 0 34.967417255635624
+draft false 3483 0.5 0.295 2 1 28.238721950785617
+draft false 3484 0.5 0.3 1 0 34.96630521590788
+draft false 3485 0.5 0.3 2 0 34.96630521590788
+draft false 3485 0.5 0.3 2 1 28.129675483115804
+draft false 3486 0.5 0.35 1 0 34.95416469096029
+draft false 3487 0.5 0.35 2 0 34.95416469096029
+draft false 3487 0.5 0.35 2 1 27.049513846864272
+draft false 3488 0.5 0.4 1 0 34.94017413043074
+draft false 3489 0.5 0.4 2 0 34.94017413043074
+draft false 3489 0.5 0.4 2 1 25.9881542298101
+draft false 3490 0.5 0.5 1 0 34.90667394047753
+draft false 3491 0.5 0.5 2 0 34.90667394047753
+draft false 3491 0.5 0.5 2 1 23.922238377552176
+draft false 3492 0.5 0.6 1 0 34.865876108690316
+draft false 3493 0.5 0.6 2 0 34.865876108690316
+draft false 3493 0.5 0.6 2 1 21.93272591862912
+draft false 3494 0.5 0.75 1 0 34.79118822841275
+draft false 3495 0.5 0.75 2 0 34.79118822841275
+draft false 3495 0.5 0.75 2 1 19.093467090181456
+draft false 3496 0.5 1 1 0 34.63163031033819
+draft false 3497 0.5 1 2 0 34.63163031033819
+draft false 3497 0.5 1 2 1 14.754735935955852
+draft false 3498 0.5 1.5 1 0 34.18861844569432
+draft false 3499 0.5 1.5 2 0 34.18861844569432
+draft false 3499 0.5 1.5 2 1 7.596621254682475
+draft false 3500 1 0.2 1 0 23.97502184769888
+draft false 3501 1 0.2 2 0 23.97502184769888
+draft false 3501 1 0.2 2 1 20.137020599258943
+draft false 3502 1 0.4 1 0 23.900348260861495
+draft false 3503 1 0.4 2 0 23.900348260861495
+draft false 3503 1 0.4 2 1 16.55630845962019
+draft false 3504 1 0.5 1 0 23.844597880955064
+draft false 3505 1 0.5 2 0 23.844597880955064
+draft false 3505 1 0.5 2 1 14.875726755104353
+draft false 3506 1 0.55 1 0 23.81217687348861
+draft false 3507 1 0.55 2 0 23.81217687348861
+draft false 3507 1 0.55 2 1 14.063575864797542
+draft false 3508 1 0.58 1 0 23.791281123118903
+draft false 3509 1 0.58 2 0 23.791281123118903
+draft false 3509 1 0.58 2 1 13.585405394144892
+draft false 3510 1 0.59 1 0 23.784076390358614
+draft false 3511 1 0.59 2 0 23.784076390358614
+draft false 3511 1 0.59 2 1 13.427544870269614
+draft false 3512 1 0.6 1 0 23.776752217380647
+draft false 3513 1 0.6 2 0 23.776752217380647
+draft false 3513 1 0.6 2 1 13.27045183725825
+draft false 3514 1 0.7 1 0 23.69698329405427
+draft false 3515 1 0.7 2 0 23.69698329405427
+draft false 3515 1 0.7 2 1 11.74208663524341
+draft false 3516 1 0.8 1 0 23.605490723880393
+draft false 3517 1 0.8 2 0 23.605490723880393
+draft false 3517 1 0.8 2 1 10.292235701279179
+draft false 3518 1 1 1 0 23.388260620676363
+draft false 3519 1 1 2 0 23.388260620676363
+draft false 3519 1 1 2 1 7.6344718719117
+draft false 3520 1 1.2 1 0 23.12714177505046
+draft false 3521 1 1.2 2 0 23.12714177505046
+draft false 3521 1 1.2 2 1 5.309836023604593
+draft false 3522 1 1.5 1 0 22.65848689138864
+draft false 3523 1 1.5 2 0 22.65848689138864
+draft false 3523 1 1.5 2 1 2.474492509364948
+draft false 3524 1 2 1 0 21.695048315002936
+draft false 3525 1 2 2 0 21.69504831500292
+draft false 3525 1 2 2 1 0.000000000000005329070518200751
+ERR draft false 3526 1 3 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3527 1 3 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+draft false 3528 2 0.4 1 0 7.880696521723024
+draft false 3529 2 0.4 2 0 7.880696521723024
+draft false 3529 2 0.4 2 1 3.752616919240374
+draft false 3530 2 0.8 1 0 7.530981447760787
+draft false 3531 2 0.8 2 0 7.530981447760787
+draft false 3531 2 0.8 2 1 0.7444714025583394
+draft false 3532 2 1 1 0 7.276521241352725
+draft false 3533 2 1 2 0 7.276521241352761
+draft false 3533 2 1 2 1 0
+draft false 3534 2 1.1 1 0 7.131088164463705
+draft false 3535 2 1.1 2 0 7.1310881644636765
+draft false 3535 2 1.1 2 1 0
+draft false 3536 2 1.16 1 0 7.038331156398705
+draft false 3537 2 1.16 2 0 7.038331156398677
+draft false 3537 2 1.16 2 1 0
+draft false 3538 2 1.18 1 0 7.0065249958519615
+draft false 3539 2 1.18 2 0 7.006524995851954
+draft false 3539 2 1.18 2 1 -0.000000000000003552713678800501
+draft false 3540 2 1.2 1 0 6.974283550100921
+draft false 3541 2 1.2 2 0 6.974283550100921
+draft false 3541 2 1.2 2 1 0
+draft false 3542 2 1.4 1 0 6.6290637188321355
+draft false 3543 2 1.4 2 0 6.629063718832143
+draft false 3543 2 1.4 2 1 0.000000000000003552713678800501
+draft false 3544 2 1.6 1 0 6.246154160093532
+draft false 3545 2 1.6 2 0 6.246154160093546
+draft false 3545 2 1.6 2 1 0
+draft false 3546 2 2 1 0 5.390096630005871
+draft false 3547 2 2 2 0 5.3900966300058855
+draft false 3547 2 2 2 1 0.000000000000005329070518200751
+draft false 3548 2 2.4 1 0 4.453338777732625
+draft false 3549 2 2.4 2 0 4.453338777732611
+draft false 3549 2 2.4 2 1 0.0000000000000039968028886505635
+ERR draft false 3550 2 3 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3551 2 3 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3552 2 4 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3553 2 4 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3554 2 6 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3555 2 6 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3556 5 1 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3557 5 1 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3558 5 2 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3559 5 2 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3560 5 2.5 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3561 5 2.5 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3562 5 2.75 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3563 5 2.75 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3564 5 2.9 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3565 5 2.9 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3566 5 2.9499999999999997 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3567 5 2.9499999999999997 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft false 3568 5 3 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3569 5 3 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3570 5 3.5 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3571 5 3.5 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3572 5 4 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3573 5 4 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3574 5 5 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3575 5 5 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3576 5 6 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3577 5 6 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3578 5 7.5 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3579 5 7.5 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3580 5 10 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3581 5 10 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3582 5 15 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft false 3583 5 15 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+TOTAL draft false 76
+lip true 2128 0.5 0.1 1 0 15.235122676472066
+lip true 2129 0.5 0.1 2 0 15.235122676472066
+lip true 2129 0.5 0.1 2 1 21
+lip true 2130 0.5 0.2 1 0 13.520808101421352
+lip true 2131 0.5 0.2 2 0 13.520808101421352
+lip true 2131 0.5 0.2 2 1 21
+lip true 2132 0.5 0.25 1 0 12.693650813895962
+lip true 2133 0.5 0.25 2 0 12.693650813895962
+lip true 2133 0.5 0.25 2 1 21
+lip true 2134 0.5 0.275 1 0 12.287572170133261
+lip true 2135 0.5 0.275 2 0 12.287572170133261
+lip true 2135 0.5 0.275 2 1 21
+lip true 2136 0.5 0.29 1 0 12.046324983875644
+lip true 2137 0.5 0.29 2 0 12.046324983875644
+lip true 2137 0.5 0.29 2 1 21
+lip true 2138 0.5 0.295 1 0 11.966309255123099
+lip true 2139 0.5 0.295 2 0 11.966309255123099
+lip true 2139 0.5 0.295 2 1 21
+lip true 2140 0.5 0.3 1 0 11.886493526370572
+lip true 2141 0.5 0.3 2 0 11.886493526370572
+lip true 2141 0.5 0.3 2 1 21
+lip true 2142 0.5 0.35 1 0 11.09933623884519
+lip true 2143 0.5 0.35 2 0 11.09933623884519
+lip true 2143 0.5 0.35 2 1 21
+lip true 2144 0.5 0.4 1 0 10.332178951319815
+lip true 2145 0.5 0.4 2 0 10.332178951319815
+lip true 2145 0.5 0.4 2 1 21
+lip true 2146 0.5 0.5 1 0 8.85786437626905
+lip true 2147 0.5 0.5 2 0 8.85786437626905
+lip true 2147 0.5 0.5 2 1 21
+lip true 2148 0.5 0.6 1 0 7.463549801218294
+lip true 2149 0.5 0.6 2 0 7.463549801218294
+lip true 2149 0.5 0.6 2 1 21
+lip true 2150 0.5 0.75 1 0 5.522077938642143
+lip true 2151 0.5 0.75 2 0 5.522077938642143
+lip true 2151 0.5 0.75 2 1 21
+lip true 2152 0.5 1 1 0 2.686291501015244
+lip true 2153 0.5 1 2 0 2.686291501015244
+lip true 2153 0.5 1 2 1 21
+ERR lip true 2154 0.5 1.5 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2155 0.5 1.5 2 The shell did not leave the requested walls and cavity. Try another thickness.
+lip true 2156 1 0.2 1 0 3.68161620284269
+lip true 2157 1 0.2 2 0 3.68161620284269
+lip true 2157 1 0.2 2 1 12
+lip true 2158 1 0.4 1 0 1.6243579026396304
+lip true 2159 1 0.4 2 0 1.6243579026396304
+lip true 2159 1 0.4 2 1 12
+lip true 2160 1 0.5 1 0 0.7157287525381015
+lip true 2161 1 0.5 2 0 0.7157287525381015
+lip true 2161 1 0.5 2 1 12
+lip true 2162 1 0.55 1 0 0.29141417748734355
+lip true 2163 1 0.55 2 0 0.29141417748734355
+lip true 2163 1 0.55 2 1 12
+lip true 2164 1 0.58 1 0 0.04642543245689623
+lip true 2165 1 0.58 2 0 0.04642543245689623
+lip true 2165 1 0.58 2 1 12
+ERR lip true 2166 1 0.59 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2167 1 0.59 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2168 1 0.6 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2169 1 0.6 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2170 1 0.7 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2171 1 0.7 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2172 1 0.8 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2173 1 0.8 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2174 1 1 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2175 1 1 2 The shell did not leave the requested walls and cavity. Try another thickness.
+lip true 2176 1 1.2 1 0 0.00000000000014210854715202004
+lip true 2177 1 1.2 2 0 0.00000000000014210854715202004
+lip true 2177 1 1.2 2 1 11.999999999999993
+ERR lip true 2178 1 1.5 1 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2179 1 1.5 2 The shell did not leave the requested walls and cavity. Try another thickness.
+ERR lip true 2180 1 2 1 The triangle model could not verify the 2 mm chamfer.
+ERR lip true 2181 1 2 2 The triangle model could not verify the 2 mm chamfer.
+ERR lip true 2182 1 3 1 The triangle model could not verify the 3 mm chamfer.
+ERR lip true 2183 1 3 2 The triangle model could not verify the 3 mm chamfer.
+ERR lip true 2184 2 0.4 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2185 2 0.4 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2186 2 0.8 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2187 2 0.8 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2188 2 1 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2189 2 1 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2190 2 1.1 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2191 2 1.1 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2192 2 1.16 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2193 2 1.16 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2194 2 1.18 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2195 2 1.18 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2196 2 1.2 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2197 2 1.2 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2198 2 1.4 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2199 2 1.4 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2200 2 1.6 1 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2201 2 1.6 2 A 2 mm wall fills the body along a 4.000 mm span.
+ERR lip true 2202 2 2 1 The triangle model could not verify the 2 mm chamfer.
+ERR lip true 2203 2 2 2 The triangle model could not verify the 2 mm chamfer.
+ERR lip true 2204 2 2.4 1 The triangle model could not verify the 2.4 mm chamfer.
+ERR lip true 2205 2 2.4 2 The triangle model could not verify the 2.4 mm chamfer.
+ERR lip true 2206 2 3 1 The triangle model could not verify the 3 mm chamfer.
+ERR lip true 2207 2 3 2 The triangle model could not verify the 3 mm chamfer.
+ERR lip true 2208 2 4 1 The triangle model could not verify the 4 mm chamfer.
+ERR lip true 2209 2 4 2 The triangle model could not verify the 4 mm chamfer.
+ERR lip true 2210 2 6 1 The triangle model could not verify the 6 mm chamfer.
+ERR lip true 2211 2 6 2 The triangle model could not verify the 6 mm chamfer.
+ERR lip true 2212 5 1 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR lip true 2213 5 1 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR lip true 2214 5 2 1 The triangle model could not verify the 2 mm chamfer.
+ERR lip true 2215 5 2 2 The triangle model could not verify the 2 mm chamfer.
+ERR lip true 2216 5 2.5 1 The triangle model could not verify the 2.5 mm chamfer.
+ERR lip true 2217 5 2.5 2 The triangle model could not verify the 2.5 mm chamfer.
+ERR lip true 2218 5 2.75 1 The triangle model could not verify the 2.75 mm chamfer.
+ERR lip true 2219 5 2.75 2 The triangle model could not verify the 2.75 mm chamfer.
+ERR lip true 2220 5 2.9 1 The triangle model could not verify the 2.9 mm chamfer.
+ERR lip true 2221 5 2.9 2 The triangle model could not verify the 2.9 mm chamfer.
+ERR lip true 2222 5 2.9499999999999997 1 The triangle model could not verify the 2.9499999999999997 mm chamfer.
+ERR lip true 2223 5 2.9499999999999997 2 The triangle model could not verify the 2.9499999999999997 mm chamfer.
+ERR lip true 2224 5 3 1 The triangle model could not verify the 3 mm chamfer.
+ERR lip true 2225 5 3 2 The triangle model could not verify the 3 mm chamfer.
+ERR lip true 2226 5 3.5 1 The triangle model could not verify the 3.5 mm chamfer.
+ERR lip true 2227 5 3.5 2 The triangle model could not verify the 3.5 mm chamfer.
+ERR lip true 2228 5 4 1 The triangle model could not verify the 4 mm chamfer.
+ERR lip true 2229 5 4 2 The triangle model could not verify the 4 mm chamfer.
+ERR lip true 2230 5 5 1 The triangle model could not verify the 5 mm chamfer.
+ERR lip true 2231 5 5 2 The triangle model could not verify the 5 mm chamfer.
+ERR lip true 2232 5 6 1 The triangle model could not verify the 6 mm chamfer.
+ERR lip true 2233 5 6 2 The triangle model could not verify the 6 mm chamfer.
+ERR lip true 2234 5 7.5 1 The triangle model could not verify the 7.5 mm chamfer.
+ERR lip true 2235 5 7.5 2 The triangle model could not verify the 7.5 mm chamfer.
+ERR lip true 2236 5 10 1 The triangle model could not verify the 10 mm chamfer.
+ERR lip true 2237 5 10 2 The triangle model could not verify the 10 mm chamfer.
+ERR lip true 2238 5 15 1 The triangle model could not verify the 15 mm chamfer.
+ERR lip true 2239 5 15 2 The triangle model could not verify the 15 mm chamfer.
+TOTAL lip true 38
+draft true 3472 0.5 0.1 1 0 34.99625068338022
+draft true 3473 0.5 0.1 2 0 34.99625068338022
+draft true 3473 0.5 0.1 2 1 32.63637566385506
+draft true 3474 0.5 0.2 1 0 34.98501092384944
+draft true 3475 0.5 0.2 2 0 34.98501092384944
+draft true 3475 0.5 0.2 2 1 30.34601029962947
+draft true 3476 0.5 0.25 1 0 34.976589150853755
+draft true 3477 0.5 0.25 2 0 34.976589150853755
+draft true 3477 0.5 0.25 2 1 29.22854037222135
+draft true 3478 0.5 0.275 1 0 34.97167962856581
+draft true 3479 0.5 0.275 2 0 34.97167962856581
+draft true 3479 0.5 0.275 2 1 28.676776173374908
+draft true 3480 0.5 0.29 1 0 34.96851072263505
+draft true 3481 0.5 0.29 2 0 34.96851072263505
+draft true 3481 0.5 0.29 2 1 28.34795535204529
+draft true 3482 0.5 0.295 1 0 34.967417255635624
+draft true 3483 0.5 0.295 2 0 34.967417255635624
+draft true 3483 0.5 0.295 2 1 28.238721950785617
+draft true 3484 0.5 0.3 1 0 34.96630521590788
+draft true 3485 0.5 0.3 2 0 34.96630521590788
+draft true 3485 0.5 0.3 2 1 28.129675483115804
+draft true 3486 0.5 0.35 1 0 34.95416469096029
+draft true 3487 0.5 0.35 2 0 34.95416469096029
+draft true 3487 0.5 0.35 2 1 27.049513846864272
+draft true 3488 0.5 0.4 1 0 34.94017413043074
+draft true 3489 0.5 0.4 2 0 34.94017413043074
+draft true 3489 0.5 0.4 2 1 25.9881542298101
+draft true 3490 0.5 0.5 1 0 34.90667394047753
+draft true 3491 0.5 0.5 2 0 34.90667394047753
+draft true 3491 0.5 0.5 2 1 23.922238377552176
+draft true 3492 0.5 0.6 1 0 34.865876108690316
+draft true 3493 0.5 0.6 2 0 34.865876108690316
+draft true 3493 0.5 0.6 2 1 21.93272591862912
+draft true 3494 0.5 0.75 1 0 34.79118822841275
+draft true 3495 0.5 0.75 2 0 34.79118822841275
+draft true 3495 0.5 0.75 2 1 19.093467090181456
+draft true 3496 0.5 1 1 0 34.63163031033819
+draft true 3497 0.5 1 2 0 34.63163031033819
+draft true 3497 0.5 1 2 1 14.754735935955852
+draft true 3498 0.5 1.5 1 0 34.18861844569432
+draft true 3499 0.5 1.5 2 0 34.18861844569432
+draft true 3499 0.5 1.5 2 1 7.596621254682475
+draft true 3500 1 0.2 1 0 23.97502184769888
+draft true 3501 1 0.2 2 0 23.97502184769888
+draft true 3501 1 0.2 2 1 20.137020599258943
+draft true 3502 1 0.4 1 0 23.900348260861495
+draft true 3503 1 0.4 2 0 23.900348260861495
+draft true 3503 1 0.4 2 1 16.55630845962019
+draft true 3504 1 0.5 1 0 23.844597880955064
+draft true 3505 1 0.5 2 0 23.844597880955064
+draft true 3505 1 0.5 2 1 14.875726755104353
+draft true 3506 1 0.55 1 0 23.81217687348861
+draft true 3507 1 0.55 2 0 23.81217687348861
+draft true 3507 1 0.55 2 1 14.063575864797542
+draft true 3508 1 0.58 1 0 23.791281123118903
+draft true 3509 1 0.58 2 0 23.791281123118903
+draft true 3509 1 0.58 2 1 13.585405394144892
+draft true 3510 1 0.59 1 0 23.784076390358614
+draft true 3511 1 0.59 2 0 23.784076390358614
+draft true 3511 1 0.59 2 1 13.427544870269614
+draft true 3512 1 0.6 1 0 23.776752217380647
+draft true 3513 1 0.6 2 0 23.776752217380647
+draft true 3513 1 0.6 2 1 13.27045183725825
+draft true 3514 1 0.7 1 0 23.69698329405427
+draft true 3515 1 0.7 2 0 23.69698329405427
+draft true 3515 1 0.7 2 1 11.74208663524341
+draft true 3516 1 0.8 1 0 23.605490723880393
+draft true 3517 1 0.8 2 0 23.605490723880393
+draft true 3517 1 0.8 2 1 10.292235701279179
+draft true 3518 1 1 1 0 23.388260620676363
+draft true 3519 1 1 2 0 23.388260620676363
+draft true 3519 1 1 2 1 7.6344718719117
+draft true 3520 1 1.2 1 0 23.12714177505046
+draft true 3521 1 1.2 2 0 23.12714177505046
+draft true 3521 1 1.2 2 1 5.309836023604593
+draft true 3522 1 1.5 1 0 22.65848689138864
+draft true 3523 1 1.5 2 0 22.65848689138864
+draft true 3523 1 1.5 2 1 2.474492509364948
+draft true 3524 1 2 1 0 21.695048315002936
+draft true 3525 1 2 2 0 21.69504831500292
+draft true 3525 1 2 2 1 0.000000000000005329070518200751
+ERR draft true 3526 1 3 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3527 1 3 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+draft true 3528 2 0.4 1 0 7.880696521723024
+draft true 3529 2 0.4 2 0 7.880696521723024
+draft true 3529 2 0.4 2 1 3.752616919240374
+draft true 3530 2 0.8 1 0 7.530981447760787
+draft true 3531 2 0.8 2 0 7.530981447760787
+draft true 3531 2 0.8 2 1 0.7444714025583394
+draft true 3532 2 1 1 0 7.276521241352725
+draft true 3533 2 1 2 0 7.276521241352761
+draft true 3533 2 1 2 1 0
+draft true 3534 2 1.1 1 0 7.131088164463705
+draft true 3535 2 1.1 2 0 7.1310881644636765
+draft true 3535 2 1.1 2 1 0
+draft true 3536 2 1.16 1 0 7.038331156398705
+draft true 3537 2 1.16 2 0 7.038331156398677
+draft true 3537 2 1.16 2 1 0
+draft true 3538 2 1.18 1 0 7.0065249958519615
+draft true 3539 2 1.18 2 0 7.006524995851954
+draft true 3539 2 1.18 2 1 -0.000000000000003552713678800501
+draft true 3540 2 1.2 1 0 6.974283550100921
+draft true 3541 2 1.2 2 0 6.974283550100921
+draft true 3541 2 1.2 2 1 0
+draft true 3542 2 1.4 1 0 6.6290637188321355
+draft true 3543 2 1.4 2 0 6.629063718832143
+draft true 3543 2 1.4 2 1 0.000000000000003552713678800501
+draft true 3544 2 1.6 1 0 6.246154160093532
+draft true 3545 2 1.6 2 0 6.246154160093546
+draft true 3545 2 1.6 2 1 0
+draft true 3546 2 2 1 0 5.390096630005871
+draft true 3547 2 2 2 0 5.3900966300058855
+draft true 3547 2 2 2 1 0.000000000000005329070518200751
+draft true 3548 2 2.4 1 0 4.453338777732625
+draft true 3549 2 2.4 2 0 4.453338777732611
+draft true 3549 2 2.4 2 1 0.0000000000000039968028886505635
+ERR draft true 3550 2 3 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3551 2 3 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3552 2 4 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3553 2 4 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3554 2 6 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3555 2 6 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3556 5 1 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3557 5 1 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3558 5 2 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3559 5 2 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3560 5 2.5 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3561 5 2.5 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3562 5 2.75 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3563 5 2.75 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3564 5 2.9 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3565 5 2.9 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3566 5 2.9499999999999997 1 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3567 5 2.9499999999999997 2 A 5 mm wall fills the body along a 8.000 mm span.
+ERR draft true 3568 5 3 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3569 5 3 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3570 5 3.5 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3571 5 3.5 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3572 5 4 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3573 5 4 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3574 5 5 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3575 5 5 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3576 5 6 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3577 5 6 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3578 5 7.5 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3579 5 7.5 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3580 5 10 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3581 5 10 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3582 5 15 1 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+ERR draft true 3583 5 15 2 This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+TOTAL draft true 76

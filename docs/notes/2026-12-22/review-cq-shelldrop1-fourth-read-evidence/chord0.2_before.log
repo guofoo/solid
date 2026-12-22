@@ -1,0 +1,154 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.32s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 1 test
+test matrix ... CELL	5	1.00e-5	1
+ARC	5	1e-5	1	exact	53.000076265687	53.00007626568671	None
+CELL	5	1.00e-5	2
+ARC	5	1e-5	2	exact	45.000094665847	45.00009466584716	None
+CELL	5	1.00e-5	3
+ARC	5	1e-5	3	exact	35.000124916303	35	None
+CELL	5	-1.00e-5	1
+ARC	5	-1e-5	1	exact	52.999932266514	53	None
+CELL	5	-1.00e-5	2
+ARC	5	-1e-5	2	exact	44.999905333358	45	None
+CELL	5	-1.00e-5	3
+ARC	5	-1e-5	3	exact	34.999875084180	34.99987508418021	None
+CELL	5	1.00e-4	1
+ARC	5	1e-4	1	exact	53.000250672614	53.00025067261411	None
+CELL	5	1.00e-4	2
+ARC	5	1e-4	2	exact	45.000093339960	45.00009333996044	None
+CELL	5	1.00e-4	3
+ARC	5	1e-4	3	triangles	35.000000000000	35	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-4	1
+ARC	5	-1e-4	1	exact	52.999749339561	52.99974933956121	None
+CELL	5	-1.00e-4	2
+ARC	5	-1e-4	2	exact	44.999906673583	44.99990667358256	None
+CELL	5	-1.00e-4	3
+ARC	5	-1e-4	3	exact	34.999953343369	34.9999533433686	None
+CELL	5	1.00e-3	1
+ARC	5	1e-3	1	exact	53.002507281650	53	None
+CELL	5	1.00e-3	2
+ARC	5	1e-3	2	exact	45.000934016322	45	None
+CELL	5	1.00e-3	3
+ARC	5	1e-3	3	triangles	35.000000000000	35	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-3	1
+ARC	5	-1e-3	1	exact	52.997493947480	52.99749394748011	None
+CELL	5	-1.00e-3	2
+ARC	5	-1e-3	2	exact	44.999067349113	44.9990673491129	None
+CELL	5	-1.00e-3	3
+ARC	5	-1e-3	3	exact	34.999534341119	34.9995343411193	None
+CELL	20	1.00e-5	1
+ARC	20	1e-5	1	exact	704.000733895149	704	None
+CELL	20	1.00e-5	2
+ARC	20	1e-5	2	exact	560.000991297959	560	None
+CELL	20	1.00e-5	3
+ARC	20	1e-5	3	exact	480.001150353378	480	None
+CELL	20	-1.00e-5	1
+ARC	20	-1e-5	1	exact	703.999363335229	704	None
+CELL	20	-1.00e-5	2
+ARC	20	-1e-5	2	exact	559.999008732394	560	None
+CELL	20	-1.00e-5	3
+ARC	20	-1e-5	3	exact	479.998849730850	480	None
+CELL	20	1.00e-4	1
+ARC	20	1e-4	1	exact	704.001507332270	704	None
+CELL	20	1.00e-4	2
+ARC	20	1e-4	2	exact	560.000193333542	560	None
+CELL	20	1.00e-4	3
+ARC	20	1e-4	3	triangles	480.000000000000	480.00000000000006	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-4	1
+ARC	20	-1e-4	1	exact	703.998492680354	704	None
+CELL	20	-1.00e-4	2
+ARC	20	-1e-4	2	exact	559.999806681812	560	None
+CELL	20	-1.00e-4	3
+ARC	20	-1e-4	3	exact	479.999903345748	480	None
+CELL	20	1.00e-3	1
+ARC	20	1e-3	1	exact	704.015074207856	704.02	None
+CELL	20	1.00e-3	2
+ARC	20	1e-3	2	exact	560.001934304596	560	None
+CELL	20	1.00e-3	3
+ARC	20	1e-3	3	triangles	480.000000000000	480.00000000000006	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-3	1
+ARC	20	-1e-3	1	exact	703.984927541688	703.98	None
+CELL	20	-1.00e-3	2
+ARC	20	-1e-3	2	exact	559.998067638842	560	None
+CELL	20	-1.00e-3	3
+ARC	20	-1e-3	3	exact	479.999034486163	480	None
+CELL	40	1.00e-5	1
+ARC	40	1e-5	1	exact	3392.001682008911	3392	None
+CELL	40	1.00e-5	2
+ARC	40	1e-5	2	exact	2240.001982893602	2240	None
+CELL	40	1.00e-5	3
+ARC	40	1e-5	3	exact	1920.002300957094	1920	None
+CELL	40	-1.00e-5	1
+ARC	40	-1e-5	1	exact	3391.998464325262	3392	None
+CELL	40	-1.00e-5	2
+ARC	40	-1e-5	2	exact	2239.998017900602	2240	None
+CELL	40	-1.00e-5	3
+ARC	40	-1e-5	3	exact	1919.997699882719	1920	None
+CELL	40	1.00e-4	1
+ARC	40	1e-4	1	exact	3392.005642659152	3392	None
+CELL	40	1.00e-4	2
+ARC	40	1e-4	2	exact	2240.000386661784	2240	None
+CELL	40	1.00e-4	3
+ARC	40	1e-4	3	triangles	1920.000000000000	1920	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-4	1
+ARC	40	-1e-4	1	exact	3391.994357423403	3392	None
+CELL	40	-1.00e-4	2
+ARC	40	-1e-4	2	exact	2239.999613421790	2240	None
+CELL	40	-1.00e-4	3
+ARC	40	-1e-4	3	triangles	1920.000000000000	1920	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	1.00e-3	1
+ARC	40	1e-3	1	exact	3392.056427430789	3392.06	None
+CELL	40	1.00e-3	2
+ARC	40	1e-3	2	exact	2240.003867626649	2240	None
+CELL	40	1.00e-3	3
+ARC	40	1e-3	3	triangles	1920.000000000000	1920	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-3	1
+ARC	40	-1e-3	1	exact	3391.943574136472	3391.94	None
+CELL	40	-1.00e-3	2
+ARC	40	-1e-3	2	exact	2239.996134330083	2240	None
+CELL	40	-1.00e-3	3
+ARC	40	-1e-3	3	exact	1919.998067827388	1920	None
+CELL	200	1.00e-4	1
+ARC	200	1e-4	1	exact	230500.068838746520	230500	None
+CELL	200	1.00e-4	2
+ARC	200	1e-4	2	exact	145000.002410302288	145000	None
+CELL	200	1.00e-4	3
+ARC	200	1e-4	3	exact	122500.000868940086	122500	None
+CELL	200	-1.00e-4	1
+ARC	200	-1e-4	1	exact	230499.931155555532	230500	None
+CELL	200	-1.00e-4	2
+ARC	200	-1e-4	2	exact	144999.997584045399	145000	None
+CELL	200	-1.00e-4	3
+ARC	200	-1e-4	3	exact	122499.998812930251	122500	None
+CELL	200	1.00e-3	1
+ARC	200	1e-3	1	exact	230500.688791845692	230500	None
+CELL	200	1.00e-3	2
+ARC	200	1e-3	2	exact	145000.024584392842	145000	None
+CELL	200	1.00e-3	3
+ARC	200	1e-3	3	triangles	122500.000000000000	122500	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-3	1
+ARC	200	-1e-3	1	exact	230499.311211767723	230500	None
+CELL	200	-1.00e-3	2
+ARC	200	-1e-3	2	exact	144999.975419385446	145000	None
+CELL	200	-1.00e-3	3
+ARC	200	-1e-3	3	exact	122499.987711298338	122500	None
+CELL	200	1.00e-2	1
+ARC	200	1e-2	1	exact	230506.888174245076	230507	None
+CELL	200	1.00e-2	2
+ARC	200	1e-2	2	exact	145000.246119312709	145000	None
+CELL	200	1.00e-2	3
+ARC	200	1e-2	3	triangles	122500.000000000000	122500	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-2	1
+ARC	200	-1e-2	1	exact	230493.112340433174	230493	None
+CELL	200	-1.00e-2	2
+ARC	200	-1e-2	2	exact	144999.754452325986	145000	None
+CELL	200	-1.00e-2	3
+ARC	200	-1e-2	3	exact	122499.877392749826	122500	None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.28s
+

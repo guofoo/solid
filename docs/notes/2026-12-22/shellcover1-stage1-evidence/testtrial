@@ -1,0 +1,4 @@
+#!/bin/bash
+D=$(dirname "$0")
+bash "$D/run" "$1out" python3 "$D/acceptance.py" "$1" base
+bash "$D/run" "$1in" python3 "$D/acceptance.py" "$1" "$1"

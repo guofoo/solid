@@ -115,6 +115,12 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   the Hole the cavity stops square at the neck (4104 mm³ by hand, built from
   triangles); with the Hole it is rounded there (4296.002 mm³, where square corners
   would give 4298.779). One rule is owed.
+- **Still open** (`fartriangles1`, decision N-668) — Far from the origin a Shell that
+  is rebuilt from triangles can carry a wrong volume. A post of radius 12 mm and height
+  20 mm with a 1.5 mm chamfer on its top edge, sketched 10 km (10,000,000 mm) from the
+  origin and given a 2 mm Shell open at the bottom, is rebuilt from triangles at
+  3942.54 mm³ where the body by hand is 3314.98 mm³, 19% over. Up to 100 m out the same
+  post is exact. Where it starts and what else it touches is being measured.
 - **Still open** — A selected opening can stay covered. On an L with
   a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
   arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.

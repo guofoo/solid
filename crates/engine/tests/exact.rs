@@ -650,7 +650,10 @@ fn opening_a_busy_window_cannot_finish_refinement_before_it_consumes_the_preview
     assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
     assert!(!worker.poll().unwrap().1);
     rx.recv_timeout(crate::GATE_WAIT).unwrap();
-    assert!(worker.poll().unwrap().1);
+    let (reply, done) = worker.poll().unwrap();
+    assert!(done);
+    display::answer::display(&worker, &reply.bodies[0].1);
+    assert!(reply.bodies[0].1.as_ref().unwrap().exact);
 }
 
 #[test]
@@ -714,6 +717,7 @@ fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final
     rx.recv_timeout(crate::GATE_WAIT).unwrap();
     let (r, done) = worker.poll().unwrap();
     assert!(done);
+    display::answer::display(&worker, &r.bodies[0].1);
     assert!(std::sync::Arc::ptr_eq(
         p.bodies[0].1.as_ref().unwrap(),
         r.bodies[0].1.as_ref().unwrap()

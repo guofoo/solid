@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..4c9337ee 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -360,7 +360,7 @@ impl MeshEngine {
+     fn chain_reason(&self, why: Option<Approximation>) -> Option<Approximation> {
+         let refused = chamfer_size_refusal(why.as_ref());
+         match why {
+-            _ if refused && self.as_before_built => Some(Approximation::FinishDetail(CHAMFER_AS_BEFORE.into())),
++            _ if false && refused && self.as_before_built => Some(Approximation::FinishDetail(CHAMFER_AS_BEFORE.into())),
+             Some(cause) if !refused && (self.as_before_built || self.at_size_built) => {
+                 Some(Approximation::Explained(chain_words(&cause, self.as_before_built).into()))
+             }

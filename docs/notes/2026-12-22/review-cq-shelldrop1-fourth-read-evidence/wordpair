@@ -1,0 +1,22 @@
+bash "$D/net"; bash "$D/fac" regap common gap4
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+git show 2b5a1f4e -- "$S"|git apply -R
+python3 - <<'PY'
+from pathlib import Path
+import os,subprocess
+p=Path(os.environ['S']); old=p.read_text();s=subprocess.check_output(['git','show','HEAD:'+str(p)],text=True)
+def fun(t):
+ i=t.index('pub(super) fn verify(');j=t.index('\n}',i)+2
+ return t[i:j]
+f=fun(s)
+a=f[:f.index('    let why')] + '''
+    let original = verify_no_words(k, source,open,shell,t);
+    let actual = verify_current(k,source,open,shell,t);
+    eprintln!("WORDS\\t{original:?}\\t{actual:?}");
+    actual
+}
+'''
+p.write_text(s.replace(f,a+fun(old).replace('pub(super) fn verify(', 'fn verify_no_words(')+'\n'+f.replace('pub(super) fn verify(', 'fn verify_current(')))
+PY
+bash $D/previous after
