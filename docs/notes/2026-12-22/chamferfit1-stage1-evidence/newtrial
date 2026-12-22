@@ -1,0 +1,21 @@
+set -e
+if [ "$1" = F ]; then git revert --no-commit aa924b0a; else git revert --no-commit HEAD; fi
+git commit -m "trial: return to the instrumented base before $1"
+git diff --exit-code 1d2bd55c -- vendor crates ":!crates/engine/src/mesh_engine.rs"
+if [ "$1" = F ]; then
+ bash "$S/run" base-shell cargo test --release --offline -p solid-engine --test shell_far || echo 'base shell red'
+ export FIT_TRACE=1
+ bash "$S/probes" baseline split
+ unset FIT_TRACE
+fi
+python3 "$S/fd.py" "$1"
+if [ "$1" = D ]; then
+ git diff -- vendor/csg_brep_model/src/query.rs vendor/csg_brep_model/src/tess.rs > "$S/unneeded.diff"
+ git apply -R "$S/unneeded.diff"
+fi
+python3 "$S/finishfd.py" "$1"
+git diff --stat
+git diff --check
+git add -- vendor/csg_brep_model/src crates/engine/src/exact.rs
+git commit -m "$2"
+bash "$S/probes" "$1" band width

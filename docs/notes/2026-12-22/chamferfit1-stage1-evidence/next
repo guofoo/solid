@@ -1,0 +1,7 @@
+set -e
+python3 "$S/analyze.py" base
+cat "$S/grid" "$S"/bis[0-9]* > "$S/band"
+python3 "$S/tables.py" base
+cp "$S/fast.rs" crates/model/examples/chamferfit.rs
+python3 "$S/trace.py"
+bash "$S/probes" trace small

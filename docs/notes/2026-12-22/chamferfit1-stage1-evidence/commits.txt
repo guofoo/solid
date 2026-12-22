@@ -1,0 +1,21 @@
+4bc34e2d trial D: charge the sweep for either direction of the corner weld
+25e2f975 trial: remove movement-only D before accounting for the other direction of snap
+e553e6ef trial D: carry swept volume from near-corner movement into the exact doubt
+8e225a49 trial: return to the instrumented base before D
+dc89b1f0 trial F: compare consumed-side width sweep with exact rounding and curved-face doubt
+d30062c1 trial: remove the rounding-only F screen before including curved faces
+1ff4a5eb trial F: measure width on each consumed side and refuse excess sweep
+8e2d2d83 trial: return to the instrumented base before F
+aa7271d9 trial: include the two worker exits missing from the base engine test matrix
+aa924b0a trial K: keep both ends distinct during near-fit bevel insertion
+7f49664c trial: remove the K screen that kept faces but still collapsed their ends
+0600854f trial K: intersect straight blend rails at coordinate rounding
+d7c3b153 trial: restore full intersection zones before K
+9e960e60 trial: halve the boundary intersection allowance only for blend insertion
+5404ad78 trial: restore the vertex drop after the second control
+048560ae trial: halve only the vertex drop tolerance during curve classification
+252c8fc3 trial: restore the blend solver factor
+476158f5 trial: use one edge tolerance for the blend solver instead of four
+739f3fb7 trial: restore the point snap after a negative control
+8790896c trial: halve the edge-end snap distance in curve classification
+1d2bd55c trial: count the chamfer body before the rail verdict

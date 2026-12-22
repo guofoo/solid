@@ -1,0 +1,33 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+warning: unused imports: `FacePick`, `P3`, `Plane3`, and `rotation`
+ --> crates/model/examples/chamferfit.rs:2:20
+  |
+2 | use solid_engine::{rotation, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, P3};
+  |                    ^^^^^^^^  ^^^^^^^^                                    ^^^^^^           ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/examples/chamferfit.rs:3:19
+  |
+3 | use solid_model::{Axis, Document, ItemId, PatternKind};
+  |                   ^^^^                    ^^^^^^^^^^^
+
+warning: unused import: `io::Write`
+ --> crates/model/examples/chamferfit.rs:4:11
+  |
+4 | use std::{io::Write, sync::Arc, time::Duration};
+  |           ^^^^^^^^^
+
+warning: function `budget` is never used
+ --> crates/model/examples/chamferfit.rs:6:4
+  |
+6 | fn budget() -> Duration {
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "chamferfit") generated 4 warnings (run `cargo fix --example "chamferfit" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.34s

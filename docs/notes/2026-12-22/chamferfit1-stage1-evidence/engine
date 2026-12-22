@@ -1,0 +1,13 @@
+set -e
+python3 - <<'PY'
+from pathlib import Path
+p=Path("crates/engine/src/mesh_engine.rs")
+s=p.read_text()
+for a,b in [('Shell, TimedOut, Watchdog, Stuck, MeshOnly, Panicked, Explained(', 'Shell, TimedOut, Watchdog, Stuck, WorkerStart, WorkerStopped("the exact worker stopped".into()), MeshOnly, Panicked, Explained('),('| TimedOut | Watchdog | Stuck | MeshOnly | Panicked | Explained(_) => {}','| TimedOut | Watchdog | Stuck | WorkerStart | WorkerStopped(_) | MeshOnly | Panicked | Explained(_) => {}')]:
+ assert s.count(a)==1
+ s=s.replace(a,b)
+p.write_text(s)
+PY
+git add -- crates/engine/src/mesh_engine.rs
+git commit -m 'trial: include the two worker exits missing from the base engine test matrix'
+bash "$S/run" Kfinal-engine-testfix cargo test --release --offline -p solid-engine

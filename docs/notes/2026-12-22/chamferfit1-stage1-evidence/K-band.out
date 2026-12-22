@@ -1,0 +1,1639 @@
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499	exact	36375.2999	36375.2999	0.000000000363752999	36375.2999	Some(36375.2999)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999	exact	36375.029999	36375.029999000006	0.00000000036375029999000006	36375.029999000006	Some(36375.029999000006)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 1.5 1.49995	exact	36375.01499975	36375.014999750005	0.00000000036375014999749996	36375.014999750005	Some(36375.014999750005)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.49999	L2	36375.00299999	36375.00299999105	224.9970023388358	36375.00299999	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499999	L2	36375.0002999999	36375.0002999999	224.99970232787726	36375.0002999999	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999	L2	36375.000029999996	36375.00001666633	224.99998566178672	36375.00001666616	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.49999999	L2	36375.000003	36375.00000166663	225.00000066118997	36375.000001666616	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499999999	L2	36375.0000003	36375.000000249995	225.0000020777877	36375.000000249995	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999	L2	36375.00000003	36375.000000025	225.00000230278215	36375.000000025	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.49999999999	L2	36375.000000003	36375.0000000025	225.0000023252794	36375.0000000025	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 1.5 1.499999999999	exact	36375.0000000003	36375.00000000023	0.00000000036375000000000223	36375.00000000023	Some(36375.00000000023)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 1.5 1.5	exact	36375	36375	0.00000000036375	36375	Some(36375.0)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 1.5 1.500000000001	exact	36375	36374.99999999993	0.0000000003637499999999993	36374.99999999993	Some(36374.99999999993)	1	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.50000000001	L2	36375	36374.999999997	225.0000023307873	36374.999999997	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000001	L2	36375	36374.99999997	225.0000023577884	36374.99999997	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.500000001	L2	36375	36374.9999997	225.0000026277863	36374.9999997	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.50000001	L2	36375	36374.99999230656	225.00001002123193	36374.9999923066	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000001	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000001 mm chamfer needs 1.5000001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.500001	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500001 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.50001	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.50005	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5001	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.501	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	120 0 200 20 1.5 1.499	exact	41207.976147241345	41207.97614724134	0.00000000041207976147241344	41207.97614724134	Some(41207.97614724134)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999	exact	41207.742406118836	41207.742406118836	0.00000000041207742406118836	41207.742406118836	Some(41207.742406118836)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	120 0 200 20 1.5 1.49995	exact	41207.7294163873	41207.729416387294	0.000000000412077294163873	41207.729416387294	Some(41207.729416387294)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.49999	L2	41207.7190242903	41207.719024291575	194.853120306154	41207.719024290294	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.499999	L2	41207.71668603028	41207.71668603026	194.85545856493408	41207.71668603029	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999	L2	41207.71645220351	41207.716436388764	194.85570820641595	41207.716436388764	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.49999999	L2	41207.71642882082	41207.71642773348	194.8557178499563	41207.71642723935	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.499999999	L3	41207.716426482555	41337.62023687703	227.33167071836715	41337.62023687703	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999	L3	41207.71642624873	41366.4877502547	256.1991844467897	41337.62023679907	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.49999999999	L3	41207.71642622535	41337.620236791285	227.33167101843136	41337.620236791285	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	120 0 200 20 1.5 1.499999999999	exact	41207.71642622301	41207.71642622301	0.0000000004120771642622301	41207.71642622301	Some(41207.71642622301)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	120 0 200 20 1.5 1.5	exact	41207.71642622275	41207.716426222745	0.00000000041207716426222745	41207.716426222745	Some(41207.716426222745)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	120 0 200 20 1.5 1.500000000001	exact	41207.71642622275	41207.71642622269	0.0000000004120771642622269	41207.71642622269	Some(41207.71642622269)	1	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.50000000001	L3	41207.71642622275	41352.05399351948	241.76542775442527	41337.62023678955	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000001	L3	41207.71642622275	41337.62023678176	227.33167105176608	41337.62023678176	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500000001	failed	41207.71642622275	-	-	-	-	-	The exact kernel reports that chamfer: the result is not a closed solid.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.50000001	failed	41207.71642622275	-	-	-	-	-	The exact kernel reports that chamfer: the result is not a closed solid.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000001	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000001 mm chamfer needs 1.5000001 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500001	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500001 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.50001	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.50005	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5001	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.501	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499	exact	42388.29830342757	42388.29830342756	0.0000000004238829830342757	42388.29830342756	Some(42388.29830342756)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999	exact	42388.16335292757	42388.16335292756	0.00000000042388163352927564	42388.16335292756	Some(42388.16335292756)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49995	L2	42388.15585330257	42390.03230263222	114.36895203499704	42388.155853302545	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49999	L2	42388.14985342257	42390.02645279625	114.37510195899385	42388.14985342257	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499999	L2	42388.14850342752	42390.02513656652	114.37648571937471	42388.14850342751	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999	L2	42388.148368427566	42388.14834163163	112.50001641367066	42388.14834061293	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49999999	L2	42388.148354927565	42390.024988964906	114.37664068059352	42388.1483521461	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499999999	L3	42388.14835357757	42496.16105532577	164.2627042569928	42492.571216844335	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999	L3	42388.14835344257	42496.16105532038	164.2627044540883	42492.571216834636	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49999999999	L3	42388.14835342907	42496.16105531985	164.26270447391371	42492.57121683367	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.499999999999	exact	42388.14835342772	42388.148353427736	0.0000000004238814835342775	42388.148353427736	Some(42388.148353427736)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5	exact	42388.14835342757	42388.14835342756	0.0000000004238814835342757	42388.14835342756	Some(42388.14835342756)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000000001	exact	42388.14835342757	42388.148353427525	0.00000000042388148353427533	42388.148353427525	Some(42388.148353427525)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50000000001	exact	42388.14835342757	42388.14835342702	0.0000000004238814835342703	42388.14835342702	Some(42388.14835342702)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000001	exact	42388.14835342757	42388.14835341985	0.0000000004238814835341985	42388.14835341985	Some(42388.14835341985)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000001	exact	42388.14835342757	42388.148353685436	0.0000000004238814835368544	42388.148353685436	Some(42388.148353685436)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50000001	exact	42388.14835342757	42388.14835600634	0.0000000004238814835600634	42388.14835600634	Some(42388.14835600634)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000001	exact	42388.14835342757	42388.1483792154	0.0000000004238814837921541	42388.1483792154	Some(42388.1483792154)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500001	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.500001 mm chamfer.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50001	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50005	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.5001	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.501	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499	exact	33949.546091093216	33949.5460915906	0.000002792052548111279	33949.5460915906	Some(33949.5460915906)	0	-
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999	exact	33949.27619009322	33949.27619059061	0.0000027920471137594203	33949.27619059061	Some(33949.27619059061)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49995	L2	33949.261190843215	33955.51959275916	254.454077235945	33926.05051815651	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49999	L2	33949.24919108322	33955.507592999165	254.46607699594173	33926.03851839651	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499999	L2	33949.246491093116	33955.504893009056	254.46877698604348	33926.0358184064	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999	L2	33949.24622109321	33961.30316445447	260.26759503410346	33926.035545111	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49999999	L2	33949.24619409322	33961.303138501775	260.2676171376397	33926.03552107697	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499999999	failed	33949.24619139322	-	-	-	-	-	The triangle model could not verify the 1.499999999 mm chamfer.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999999	failed	33949.24619112322	-	-	-	-	-	The triangle model could not verify the 1.4999999999 mm chamfer.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49999999999	failed	33949.246191096216	-	-	-	-	-	The triangle model could not verify the 1.49999999999 mm chamfer.
+BEGIN 1.5
+BREP 8 18 12 1 0.00001
+ENDROW	90 1 200 20 1.5 1.499999999999	exact	33949.246191093516	33949.246191590835	0.000002792046509741205	33949.246191590835	Some(33949.246191590835)	1	-
+BEGIN 1.5
+BREP 8 18 12 1 0.00001
+ENDROW	90 1 200 20 1.5 1.5	exact	33949.24619109322	33949.2461915906	0.0000027920465097412	33949.2461915906	Some(33949.2461915906)	1	-
+BEGIN 1.5
+BREP 8 18 12 1 0.00001
+ENDROW	90 1 200 20 1.5 1.500000000001	exact	33949.24619109322	33949.24619159053	0.000002792046509741199	33949.24619159053	Some(33949.24619159053)	1	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.50000000001	failed	33949.24619109322	-	-	-	-	-	The triangle model could not verify the 1.50000000001 mm chamfer.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.5000000001	failed	33949.24619109322	-	-	-	-	-	The triangle model could not verify the 1.5000000001 mm chamfer.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500000001	failed	33949.24619109322	-	-	-	-	-	The exact kernel reports that chamfer: the result is not a closed solid.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50000001	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.50000001 mm chamfer needs 1.50000001 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000001	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000001 mm chamfer needs 1.5000001 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500001	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500001 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50001	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50005	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5001	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.501	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499	exact	3637.52999	3637.52999	0.0000000000363752999	3637.52999	Some(3637.52999)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999	exact	3637.5029999	3637.5029999	0.000000000036375029999	3637.5029999	Some(3637.5029999)	0	-
+BEGIN 1.5
+BREP 8 17 11 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49995	exact	3637.501499975	3637.500499975	0.000000000036375004999750004	3637.500499975	Some(3637.500499975)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49999	L2	3637.500299999	3637.5002999991043	22.49970004562665	3637.5002999989997	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499999	L2	3637.50002999999	3637.50002999999	22.499970044531633	3637.50002999999	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999	L2	3637.500003	3637.5000029999997	22.49999704452213	3637.5000029999997	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49999999	L2	3637.5000003	3637.5000001666162	22.499999877904624	3637.5000001666162	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499999999	L2	3637.50000003	3637.500000024995	22.500000019526592	3637.500000024995	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999	L2	3637.500000003	3637.5000000024993	22.50000004202249	3637.5000000024993	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49999999999	L2	3637.5000000003	3637.5000000002497	22.500000044272124	3637.5000000002497	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 20 20 1.5 1.499999999999	exact	3637.50000000003	3637.5000000000223	0.00000000003637500000000023	3637.5000000000223	Some(3637.5000000000223)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 20 20 1.5 1.5	exact	3637.5	3637.5	0.000000000036375	3637.5	Some(3637.5)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 20 20 1.5 1.500000000001	exact	3637.5	3637.499999999992	0.000000000036374999999999926	3637.499999999992	Some(3637.499999999992)	1	-
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.50000000001	L2	3637.5	3637.4999999992306	22.500000045290758	3637.4999999992306	Some(3600.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000000001	L2	3637.5	3637.4999999923057	22.500000052216105	3637.4999999923057	Some(3600.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.500000001	L2	3637.5	3637.499999923059	22.500000121462758	3637.499999923059	Some(3600.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.50000001	L2	3637.5	3637.499999230593	22.500000813929287	3637.499999230593	Some(3600.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000001	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000001 mm chamfer needs 1.5000001 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.500001	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500001 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.50001	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.50005	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5001	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.501	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.499	exact	363752.999	363752.99900000007	0.00000000363752999	363752.99900000007	Some(363752.99900000007)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999	exact	363750.29999	363750.2999900001	0.0000000036375029998999997	363750.2999900001	Some(363750.2999900001)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.49995	exact	363750.1499975	363750.14999750006	0.000000003637501499975	363750.14999750006	Some(363750.14999750006)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.49999	L2	363750.0299999	363750.02999991045	2249.9702249139305	363750.02999989997	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.499999	L2	363750.002999999	363750.0016666615	2249.9985581454184	363750.00166666025	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999	L2	363750.0003	363750.0001666662	2250.0000581375393	363750.00016666605	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.49999999	L2	363750.00003	363750.00001666666	2250.000208136778	363750.00001666666	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.499999999	L2	363750.000003	363750.00000249996	2250.00022230346	363750.00000249996	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999	L2	363750.0000003	363750.00000025	2250.000224553417	363750.00000025	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.49999999999	L2	363750.00000003	363750.000000025	2250.000224778448	363750.000000025	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.499999999999	exact	363750.000000003	363750.0000000023	0.0000000036375000000000226	363750.0000000023	Some(363750.0000000023)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.5	exact	363750	363750.00000000006	0.0000000036375	363750.00000000006	Some(363750.00000000006)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.500000000001	exact	363750	363749.9999999993	0.0000000036374999999999925	363749.9999999993	Some(363749.9999999993)	1	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.50000000001	L2	363750	363749.99999996996	2250.000224833396	363749.99999996996	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000001	L2	363750	363749.99999970006	2250.0002251034794	363749.99999970006	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.500000001	L2	363750	363749.99999230664	2250.000232496787	363749.99999230664	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.50000001	L2	363750	363749.99992306647	2250.0003017369263	363749.9999230665	Some(360000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000001	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000001 mm chamfer needs 1.5000001 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.500001	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500001 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.50001	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.50005	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5001	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.501	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.499	exact	3996375.2999	3996375.299900003	0.000000039963752999000035	3996375.299900003	Some(3996375.299900003)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999	exact	3996375.029999	3996375.0299990186	0.0000000399637502999902	3996375.0299990186	Some(3996375.0299990186)	0	-
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49995	exact	3996375.01499975	3996375.0149997603	0.0000000399637501499976	3996375.0149997603	Some(3996375.0149997603)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49999	L2	3996375.00299999	3996375.0029999907	224.99869477662205	3996375.00299999	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.499999	L2	3996375.0003	3996375.0001666634	225.0015281055159	3996375.000166662	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999	L2	3996375.00003	3996375.000016667	225.0016780999711	3996375.000016667	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49999999	L2	3996375.000003	3996375.0000028573	225.00169190854007	3996375.0000028573	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.499999999	L2	3996375.0000003	3996375.0000002855	225.00169447990504	3996375.0000002855	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999999	L2	3996375.00000003	3996375.0000000284	225.00169473695007	3996375.0000000284	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49999999999	L2	3996375.000000003	3996375.0000000037	225.0016947630271	3996375.0000000037	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 2000 1.5 1.499999999999	exact	3996375.0000000005	3996375.0000000047	0.00000003996375000000005	3996375.0000000047	Some(3996375.0000000047)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 2000 1.5 1.5	exact	3996375	3996375.0000000056	0.00000003996375000000006	3996375.0000000056	Some(3996375.0000000056)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 2000 1.5 1.500000000001	exact	3996375	3996375.0000000102	0.00000003996375000000011	3996375.0000000102	Some(3996375.0000000102)	1	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.50000000001	L2	3996375	3996374.9999999967	225.00169476861504	3996374.9999999967	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.5000000001	L2	3996375	3996374.9999999683	225.0016947956234	3996374.9999999683	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.500000001	L2	3996375	3996374.9999996996	225.00169506524296	3996374.9999996996	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.50000001	L2	3996375	3996374.9999969993	225.00169776562774	3996374.9999969993	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000001	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000001 mm chamfer needs 1.5000001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.500001	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500001 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.50001	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.50005	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5001	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.501	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.999	exact	36300.5999	36300.5999	0.000000000363005999	36300.5999	Some(36300.5999)	0	-
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.9999	exact	36300.059999	36300.059999000005	0.00000000036300059999000003	36300.059999000005	Some(36300.059999000005)	0	-
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.99995	L2	36300.02999975	36300.029999750004	899.9700025490358	36300.029999750004	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.99999	L2	36300.00599999	36300.00599999128	899.9940023102977	36300.005999990004	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.999999	L2	36300.0005999999	36300.000599999905	899.9994022991341	36300.000599999905	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.9999999	L2	36300.00006	36300.000046666	899.9999556337013	36300.000046665664	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.99999999	L2	36300.000006	36300.0000046666	899.9999976324984	36300.00000466657	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.999999999	L2	36300.0000006	36300.00000049998	900.0000017990423	36300.00000049998	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.9999999999	L2	36300.00000006	36300.00000004999	900.0000022490311	36300.00000004999	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 2.99999999999	L2	36300.000000006	36300.000000005	900.0000022940329	36300.000000005	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.999999999999	exact	36300.0000000006	36300.00000000045	0.0000000003630000000000045	36300.00000000045	Some(36300.00000000045)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.0	exact	36300	36300	0.000000000363	36300	Some(36300.0)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000001	exact	36300	36299.999999999854	0.00000000036299999999999854	36299.999999999854	Some(36299.999999999854)	1	-
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 3.00000000001	L2	36300	36299.999999989384	900.0000023096326	36299.999999989384	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 3 3.0000000001	L2	36300	36299.999999893946	900.0000024050931	36299.999999893946	Some(40000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000000001	L2	36300	36299.99999893937	900.0000033596694	36299.99999893938	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00000001	L2	36300	36299.99998939371	900.0000129053167	36299.999989393786	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000001	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000001 mm chamfer needs 3.0000001 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000001	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000001 mm chamfer needs 3.000001 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00001	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00001 mm chamfer needs 3.00001 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00005	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00005 mm chamfer needs 3.00005 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0001	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0001 mm chamfer needs 3.0001 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.001	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.001 mm chamfer needs 3.001 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999699999999998	L2	36375.00899991	36375.008999909995	224.99100241778848	36375.008999909995	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999945	L2	36375.00000000165	36375.000000001375	225.00000232640718	36375.000000001375	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000055	L2	36375	36374.999999998356	225.0000023294267	36374.999999998356	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000300000000002	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000300000000002 mm chamfer needs 1.50003 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999699999999998	L2	41207.72422037344	41210.97445588856	198.0981597368538	41207.72422037344	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999945	L3	41207.71642622418	41340.19857909724	229.9100133261531	41337.62023679089	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000055	L3	41207.71642622275	41337.62023678994	227.33167102314255	41337.62023678994	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.50000055	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50000055 mm chamfer needs 1.500001 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000300000000002	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000300000000002 mm chamfer needs 1.50003 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499925	exact	42388.15960314632	42388.15960314631	0.0000000004238815960314631	42388.15960314631	Some(42388.15960314631)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999945	L3	42388.14835342839	42496.161055319826	164.26270447480366	42492.571216833625	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000055	exact	42388.14835342757	42388.14835342727	0.0000000004238814835342727	42388.14835342727	Some(42388.14835342727)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50000055	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.50000055 mm chamfer.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.500075	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500075 mm chamfer needs 1.500075 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499925	exact	33949.26869053072	33949.268691028105	0.0000027920469627586404	33949.268691028105	Some(33949.268691028105)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999699999999998	L2	33949.25519100322	33955.513592919175	254.46007707594015	33926.04451831652	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499999945	L2	33949.24620759322	33961.30315147782	260.26760608616087	33926.035533093986	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500000055	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.500000055 mm chamfer needs 1.500000055 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000054999999999	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000054999999999 mm chamfer needs 1.500005 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000300000000002	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000300000000002 mm chamfer needs 1.50003 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499925	exact	3637.50224994375	3637.50224994375	0.0000000000363750224994375	3637.50224994375	Some(3637.50224994375)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999699999999998	L2	3637.500899991	3637.500899991	22.499100053521698	3637.500899991	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999945	L2	3637.500000000165	3637.5000000001382	22.50000004438399	3637.5000000001382	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000055	L2	3637.5	3637.4999999995775	22.50000004494515	3637.4999999995775	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000300000000002	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000300000000002 mm chamfer needs 1.50003 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999699999999998	L2	363750.0899991	363750.08999909996	2249.910225703529	363750.08999909996	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999945	L2	363750.0000000165	363750.00000001374	2250.0002247896236	363750.00000001374	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000055	L2	363750	363749.99999998347	2250.000224820008	363749.99999998347	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000300000000002	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000300000000002 mm chamfer needs 1.50003 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999699999999998	L2	3996375.00899991	3996375.008999919	224.99269486456882	3996375.0089999097	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999945	L2	3996375.00000165	3996375.0000015707	225.00169319468904	3996375.0000015707	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.50000000055	L2	3996375	3996374.9999998347	225.00169493066608	3996374.9999998347	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000300000000002	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000300000000002 mm chamfer needs 1.50003 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.999925	exact	36300.0449994375	36300.0449994375	0.00000000036300044999437494	36300.0449994375	Some(36300.0449994375)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.9999999999945	exact	36300.0000000033	36300.000000002474	0.00000000036300000000002475	36300.000000002474	Some(36300.000000002474)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.0000000000055	exact	36300	36299.99999999918	0.00000000036299999999999177	36299.99999999918	Some(36299.99999999918)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000055000000003	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000055000000003 mm chamfer needs 3.000006 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000075	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000075 mm chamfer needs 3.000075 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999599999999997	L2	36375.01199984	36375.011999840004	224.98800248777917	36375.011999840004	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.49999999999225	L2	36375.00000000233	36375.000000001935	225.00000232583966	36375.000000001935	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.50000000000325	L2	36375	36374.999999999025	225.00000232875732	36374.999999999025	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000400000000003	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000400000000003 mm chamfer needs 1.50004 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999599999999997	L2	41207.726818389034	41207.72681838911	194.84532620625373	41207.72681838903	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.49999999999225	L3	41207.71642622476	41337.62023679109	227.33167101911886	41337.62023679109	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.50000000000325	L3	41207.71642622275	41337.620236790135	227.33167102245505	41337.620236790135	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500000325	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500000325 mm chamfer needs 1.500000325 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000400000000003	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000400000000003 mm chamfer needs 1.50004 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999375	exact	42388.157728232254	42388.15772823225	0.00000000042388157728232255	42388.15772823225	Some(42388.15772823225)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49999999999225	L3	42388.14835342873	42496.161055319826	164.26270447435866	42492.57121683364	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50000000000775	exact	42388.14835342757	42388.14835342715	0.00000000042388148353427156	42388.14835342715	Some(42388.14835342715)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000325	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.500000325 mm chamfer.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.5000625	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000625 mm chamfer needs 1.500063 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999375	exact	33949.2649407026	33949.264941199974	0.000002792046887257307	33949.264941199974	Some(33949.264941199974)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999599999999997	L2	33949.258190933215	33955.51659284916	254.4570771459454	33926.04751824651	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999675	L2	33949.24620084322	33961.30314499144	260.2676116103134	33926.03552708546	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000000325	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000000325 mm chamfer needs 1.5000000325 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50000775	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50000775 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000400000000003	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000400000000003 mm chamfer needs 1.50004 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999375	exact	3637.5018749609376	3637.501874960937	0.000000000036375018749609374	3637.501874960937	Some(3637.501874960937)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999599999999997	L2	3637.501199984	3637.5011999840003	22.498800060521475	3637.5011999840003	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49999999999225	L2	3637.5000000002324	3637.5000000001933	22.500000044327603	3637.5000000001933	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.50000000000325	L2	3637.5	3637.4999999997503	22.500000044771436	3637.4999999997503	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000400000000003	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000400000000003 mm chamfer needs 1.50004 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999599999999997	L2	363750.1199984	363750.1199984001	2249.880226403413	363750.1199984001	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.49999999999225	L2	363750.0000000232	363750.0000000194	2250.0002247840357	363750.0000000194	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.50000000000325	exact	363750	363749.9999999964	0.0000000036374999999999635	363749.9999999964	Some(363749.9999999964)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000400000000003	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000400000000003 mm chamfer needs 1.50004 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999599999999997	L2	3996375.01199984	3996375.011999856	224.98969494218028	3996375.0119998395	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49999999675	L2	3996375.000000975	3996375.000000928	225.00169383636114	3996375.000000928	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.500000000325	L2	3996375	3996374.9999999027	225.00169486267916	3996374.9999999027	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000400000000003	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000400000000003 mm chamfer needs 1.50004 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.9999375	exact	36300.037499609374	36300.037499609374	0.00000000036300037499609375	36300.037499609374	Some(36300.037499609374)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.99999999999675	exact	36300.00000000195	36300.00000000147	0.0000000003630000000000147	36300.00000000147	Some(36300.00000000147)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.00000000000325	exact	36300	36299.99999999952	0.00000000036299999999999513	36299.99999999952	Some(36299.99999999952)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00000775	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00000775 mm chamfer needs 3.000008 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000625	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000625 mm chamfer needs 3.000062 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.500000000003228	L2	36375	36374.99999999902	225.00000232875004	36374.99999999902	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000362695312504	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362695312504 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999915512	L3	41207.71642622494	41337.62023679116	227.33167101888966	41337.62023679116	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000035447	L3	41207.71642622275	41337.62023679012	227.33167102250582	41337.62023679012	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500000415087891	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500000415087891 mm chamfer needs 1.500000415087891 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999931246	L3	42388.1483534286	42496.16105531983	164.26270447450761	42492.57121683364	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000077898	exact	42388.14835342757	42388.14835342714	0.00000000042388148353427146	42388.14835342714	Some(42388.14835342714)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000002463378908	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.5000002463378908 mm chamfer.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999869677736	L2	33949.24619500289	33961.30313937629	260.2676163926832	33926.0355218867	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500000035708008	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.500000035708008 mm chamfer needs 1.500000035708008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000076401367186	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000076401367186 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031664	L2	3637.5	3637.4999999997563	22.500000044765525	3637.4999999997563	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000362695312504	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362695312504 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000033071	exact	363750	363749.99999999633	0.0000000036374999999999627	363749.99999999633	Some(363749.99999999633)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000362695312504	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362695312504 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999967016602	L2	3996375.0000009895	3996375.0000009425	225.00169382285696	3996375.0000009425	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002498532	L2	3996375	3996374.999999924	225.00169483986164	3996374.999999924	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.999999999997555	exact	36300.00000000147	36300.000000001106	0.00000000036300000000001105	36300.000000001106	Some(36300.000000001106)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.0000000000024105	exact	36300	36299.999999999636	0.00000000036299999999999637	36299.999999999636	Some(36299.999999999636)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000007640136719	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000007640136719 mm chamfer needs 3.000008 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000032303	L2	36375	36374.99999999903	225.00000232875004	36374.99999999903	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.500000000003547	L3	41207.71642622275	41337.62023679011	227.3316710225313	41337.62023679011	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004148681643	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004148681643 mm chamfer needs 1.5000004148681643 mm.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000246118164	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.500000246118164 mm chamfer.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499999986945801	L2	33949.24619500948	33961.30313938272	260.26761638739436	33926.03552189256	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000000356860355	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000000356860355 mm chamfer needs 1.5000000356860355 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031641	L2	3637.5	3637.4999999997563	22.50000004476507	3637.4999999997563	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.500000000003305	exact	363750	363749.9999999964	0.0000000036374999999999627	363749.9999999964	Some(363749.9999999964)	1	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999967038575	L2	3996375.000000989	3996375.000000942	225.00169382425395	3996375.000000942	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002496336	L2	3996375	3996374.999999925	225.00169483986164	3996374.999999925	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.9999999999975566	exact	36300.00000000146	36300.000000001106	0.00000000036300000000001105	36300.000000001106	Some(36300.000000001106)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.0000000000024083	exact	36300	36299.999999999636	0.00000000036299999999999637	36299.999999999636	Some(36299.999999999636)	1	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999869348146	L2	33949.246195012776	33961.30313938587	260.2676163846552	33926.035521895516	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499955	L2	36375.0134997975	36375.0134997975	224.9865025302797	36375.0134997975	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999911249	L2	36375.00000000266	36375.00000000222	225.00000232556317	36375.00000000222	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 1.5 1.500000000002125	exact	36375	36374.99999999984	0.0000000003637499999999984	36374.99999999984	Some(36374.99999999984)	1	-
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000350000000002	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000350000000002 mm chamfer needs 1.500035 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.500045	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500045 mm chamfer needs 1.500045 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.499955	L2	41207.72811739033	41210.978255455026	198.09416526954422	41207.72811739034	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999911249	L3	41207.71642622506	41352.05399352075	241.76542774833223	41337.620236791176	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000043752	L3	41207.71642622275	41337.62023679004	227.33167102276047	41337.62023679004	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004375	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004375 mm chamfer needs 1.5000004375 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500045	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500045 mm chamfer needs 1.500045 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49994375	exact	42388.15679076937	42388.15679076936	0.0000000004238815679076936	42388.15679076936	Some(42388.15679076936)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499999999993375	L3	42388.148353428565	42496.16105531982	164.2627044745088	42492.571216833625	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000088751	exact	42388.14835342757	42388.14835342709	0.0000000004238814835342709	42388.14835342709	Some(42388.14835342709)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000002125	exact	42388.14835342757	42388.14840822674	0.0000000004238814840822674	42388.14840822674	Some(42388.14840822674)	1	-
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.50005625	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005625 mm chamfer needs 1.500056 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49994375	exact	33949.26306577681	33949.2630662742	0.0000027920468495064043	33949.2630662742	Some(33949.2630662742)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499955	L2	33949.259690890714	33955.51809280668	254.45557718844591	33926.04901820402	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49999997875	L2	33949.246197468216	33961.30314174661	260.26761437398187	33926.03552408122	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50000004375	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.50000004375 mm chamfer needs 1.50000004375 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500006625	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500006625 mm chamfer needs 1.500007 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500045	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500045 mm chamfer needs 1.500045 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49994375	exact	3637.5016874683593	3637.501687468359	0.00000000003637501687468359	3637.501687468359	Some(3637.501687468359)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499955	L2	3637.50134997975	3637.5013499797496	22.4986500647717	3637.5013499797496	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999911249	L2	3637.5000000002665	3637.500000000222	22.500000044299863	3637.500000000222	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 20 20 1.5 1.500000000002125	exact	3637.5	3637.4999999999836	0.00000000003637499999999984	3637.4999999999836	Some(3637.4999999999836)	1	-
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000350000000002	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000350000000002 mm chamfer needs 1.500035 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.500045	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500045 mm chamfer needs 1.500045 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.499955	L2	363750.134997975	363750.134997975	2249.8652268285014	363750.134997975	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999911249	L2	363750.0000000266	363750.0000000222	2250.0002247812417	363750.0000000222	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000043752	L2	363750	363749.9999999869	2250.0002248164574	363749.9999999869	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000350000000002	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000350000000002 mm chamfer needs 1.500035 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.500045	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500045 mm chamfer needs 1.500045 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.499955	L2	3996375.0134997973	3996375.013499818	224.98819498968658	3996375.013499797	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.499999995625	L2	3996375.0000013127	3996375.0000012503	225.00169351599345	3996375.0000012503	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002125	L2	3996375	3996374.999999936	225.00169483008267	3996374.999999936	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.500045	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500045 mm chamfer needs 1.500045 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.99994375	exact	36300.03374968359	36300.0337496836	0.000000000363000337496836	36300.0337496836	Some(36300.0337496836)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.999999999997875	exact	36300.00000000127	36300.00000000096	0.00000000036300000000000955	36300.00000000096	Some(36300.00000000096)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000002125	exact	36300	36299.99999999968	0.0000000003629999999999968	36299.99999999968	Some(36299.99999999968)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000006625	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000006625 mm chamfer needs 3.000007 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00005625	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00005625 mm chamfer needs 3.000056 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999525	L2	36375.01424977437	36375.01424977437	224.98575255341078	36375.01424977437	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999905624	L2	36375.00000000283	36375.00000000236	225.00000232541765	36375.00000000236	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000026876	exact	36375	36374.999999999796	0.00000000036374999999999805	36374.999999999796	Some(36374.999999999796)	1	-
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000375000000004	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000375000000004 mm chamfer needs 1.500038 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000475	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000475 mm chamfer needs 1.500047 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999525	L2	41207.728766889355	41207.728767351146	194.843378167608	41207.728766889355	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999916875	L3	41207.716426224906	41366.4877502503	256.1991844781019	41337.62023679114	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000038125	L3	41207.71642622275	41337.620236790084	227.3316710226077	41337.620236790084	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.50000038125	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50000038125 mm chamfer needs 1.50000038125 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000475	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000475 mm chamfer needs 1.500047 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499946875	exact	42388.156322036455	42388.15632203645	0.0000000004238815632203645	42388.15632203645	Some(42388.15632203645)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999928124	L3	42388.148353428645	42496.161055319826	164.2627044745061	42492.57121683364	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000083125	exact	42388.14835342757	42388.14835342711	0.0000000004238814835342712	42388.14835342711	Some(42388.14835342711)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50000026875	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.50000026875 mm chamfer.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.500053125	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500053125 mm chamfer needs 1.500053 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499946875	exact	33949.26212831099	33949.262128808376	0.0000027920468306308942	33949.262128808376	Some(33949.262128808376)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999525	L2	33949.26044086759	33955.518842783546	254.45482721156972	33926.04976818089	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499999984375	L2	33949.24619578072	33961.30314012419	260.2676157558244	33926.035522579084	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500000038125	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.500000038125 mm chamfer needs 1.500000038125 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000071875	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000071875 mm chamfer needs 1.500007 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000475	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000475 mm chamfer needs 1.500047 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499946875	exact	3637.501593721777	3637.5015937217768	0.00000000003637501593721778	3637.5015937217768	Some(3637.5015937217768)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999525	L2	3637.5014249774376	3637.5014249774376	22.498575067084165	3637.5014249774376	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999905624	L2	3637.5000000002833	3637.500000000235	22.50000004428531	3637.500000000235	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000026876	exact	3637.5	3637.4999999999795	0.0000000000363749999999998	3637.4999999999795	Some(3637.4999999999795)	1	-
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000375000000004	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000375000000004 mm chamfer needs 1.500038 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000475	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000475 mm chamfer needs 1.500047 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999525	L2	363750.1424977438	363750.1424977438	2249.8577270598175	363750.1424977438	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999905624	L2	363750.0000000283	363750.0000000236	2250.0002247798448	363750.0000000236	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000038125	L2	363750	363749.99999998865	2250.0002248148276	363749.99999998865	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000375000000004	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000375000000004 mm chamfer needs 1.500038 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000475	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000475 mm chamfer needs 1.500047 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999525	L2	3996375.014249774	3996375.014249798	224.9874450152656	3996375.014249774	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999961875	L2	3996375.0000011437	3996375.0000010896	225.00169367710498	3996375.0000010896	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.50000000026875	L2	3996375	3996374.9999999185	225.00169484591527	3996374.9999999185	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000475	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000475 mm chamfer needs 1.500047 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.999946875	exact	36300.03187471777	36300.03187471778	0.00000000036300031874717775	36300.03187471778	Some(36300.03187471778)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.9999999999973124	exact	36300.000000001615	36300.00000000121	0.0000000003630000000000121	36300.00000000121	Some(36300.00000000121)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.0000000000026876	exact	36300	36299.9999999996	0.000000000362999999999996	36299.9999999996	Some(36299.9999999996)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000071875	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000071875 mm chamfer needs 3.000007 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000053125	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000053125 mm chamfer needs 3.000053 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.49995125	L2	36375.01462476234	36375.01462476234	224.98537756544198	36375.01462476234	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499999999990281	L2	36375.00000000292	36375.00000000243	225.00000232535217	36375.00000000243	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000029687	exact	36375	36374.99999999978	0.00000000036374999999999784	36374.99999999978	Some(36374.99999999978)	1	-
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000362500000004	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362500000004 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.50004875	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50004875 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.49995125	L2	41207.729091638466	41207.72909166896	194.84305298721256	41207.729091638466	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999914062	L3	41207.71642622498	41337.62023679116	227.33167101886426	41337.62023679116	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000035314	L3	41207.71642622275	41337.62023679011	227.33167102250593	41337.62023679011	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004093750001	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004093750001 mm chamfer needs 1.5000004093750001 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.50004875	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50004875 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999484375	exact	42388.15608766963	42388.15608766963	0.0000000004238815608766963	42388.15608766963	Some(42388.15608766963)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999930937	L3	42388.1483534286	42496.16105531982	164.26270447450742	42492.571216833625	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000080314	exact	42388.14835342757	42388.14835342713	0.0000000004238814835342714	42388.14835342713	Some(42388.14835342713)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000240625	exact	42388.14835342757	42388.148415479576	0.0000000004238814841547959	42388.148415479576	Some(42388.148415479576)	1	-
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.5000515625	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000515625 mm chamfer needs 1.500052 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999484375	exact	33949.26165957735	33949.26166007473	0.000002792046821193124	33949.26166007473	Some(33949.26166007473)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49995125	L2	33949.26081585556	33955.51921777151	254.45445222360092	33926.05014316885	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999871875	L2	33949.24619493697	33961.30313931302	260.26761644677686	33926.03552182803	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000000353125	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000000353125 mm chamfer needs 1.5000000353125 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50000746875	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50000746875 mm chamfer needs 1.500007 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50004875	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50004875 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999484375	exact	3637.501546848413	3637.5015468484125	0.00000000003637501546848413	3637.5015468484125	Some(3637.5015468484125)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49995125	L2	3637.5014624762343	3637.501462476235	22.49853756828701	3637.501462476235	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499999999990281	L2	3637.5000000002915	3637.5000000002433	22.5000000442794	3637.5000000002433	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000029687	exact	3637.5	3637.4999999999773	0.00000000003637499999999978	3637.4999999999773	Some(3637.4999999999773)	1	-
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000362500000004	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362500000004 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.50004875	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50004875 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.49995125	L2	363750.14624762343	363750.14624762343	2249.8539771802198	363750.14624762343	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.499999999990281	L2	363750.00000002916	363750.0000000243	2250.0002247792045	363750.0000000243	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000035314	L2	363750	363749.99999998935	2250.0002248139544	363749.99999998935	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000362500000004	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362500000004 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.50004875	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50004875 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49995125	L2	3996375.0146247623	3996375.0146247866	224.98707002833697	3996375.014624762	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.49999999646875	L2	3996375.0000010594	3996375.000001008	225.0016937562674	3996375.000001008	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002406249	L2	3996375	3996374.999999928	225.00169483846463	3996374.999999928	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.50004875	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50004875 mm chamfer needs 1.500049 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.9999484375	exact	36300.03093723413	36300.03093723413	0.00000000036300030937234127	36300.03093723413	Some(36300.03093723413)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.999999999997594	exact	36300.00000000144	36300.00000000109	0.0000000003630000000000108	36300.00000000109	Some(36300.00000000109)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000002406	exact	36300	36299.99999999964	0.0000000003629999999999964	36299.99999999964	Some(36299.99999999964)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00000746875	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00000746875 mm chamfer needs 3.000007 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000515625	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000515625 mm chamfer needs 3.000052 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999506249999999	L2	36375.01481225621	36375.01481225622	224.98519007157398	36375.01481225622	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999904219	L2	36375.000000002874	36375.000000002394	225.00000232538855	36375.000000002394	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000031095	L2	36375	36374.99999999907	225.0000023287064	36374.99999999907	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000368750000004	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000368750000004 mm chamfer needs 1.500037 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000493750000001	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000493750000001 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999506249999999	L2	41207.72925401291	41207.7292540442	194.84289061353832	41207.72925401292	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999915468	L3	41207.71642622494	41337.620236791154	227.33167101888966	41337.620236791154	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.500000000003672	L3	41207.71642622275	41337.6202367901	227.3316710225822	41337.6202367901	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004234375002	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004234375002 mm chamfer needs 1.5000004234375002 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000493750000001	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000493750000001 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999492187499999	exact	42388.15597048613	42388.15597048613	0.0000000004238815597048613	42388.15597048613	Some(42388.15597048613)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999932343	L3	42388.14835342858	42496.161055319826	164.2627044745081	42492.57121683363	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000078906	exact	42388.14835342757	42388.14835342714	0.0000000004238814835342714	42388.14835342714	Some(42388.14835342714)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000002546875	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.5000002546875 mm chamfer.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.5000507812500001	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000507812500001 mm chamfer needs 1.500051 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999492187499999	exact	33949.261425210345	33949.26142570774	0.0000027920468164742356	33949.26142570774	Some(33949.26142570774)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999506249999999	L2	33949.26100334943	33955.51940526539	254.45426472973293	33926.050330662736	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49999998578125	L2	33949.24619535884	33961.30313971862	260.26761610129785	33926.035522203565	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.50000003671875	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.50000003671875 mm chamfer needs 1.50000003671875 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000076093749999	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000076093749999 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000493750000001	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000493750000001 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999492187499999	exact	3637.5015234117127	3637.5015234117122	0.00000000003637501523411713	3637.5015234117122	Some(3637.5015234117122)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999506249999999	L2	3637.5014812256213	3637.501481225621	22.498518818900937	3637.501481225621	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999904219	L2	3637.5000000002874	3637.50000000024	22.500000044282128	3637.50000000024	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031095	L2	3637.5	3637.4999999997613	22.500000044760522	3637.4999999997613	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000368750000004	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000368750000004 mm chamfer needs 1.500037 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000493750000001	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000493750000001 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999506249999999	L2	363750.1481225621	363750.1481225621	2249.8521022414393	363750.1481225621	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999901406	L2	363750.00000002957	363750.0000000247	2250.000224778739	363750.0000000247	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000033906	exact	363750	363749.9999999963	0.0000000036374999999999614	363749.9999999963	Some(363749.9999999963)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000368750000004	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000368750000004 mm chamfer needs 1.500037 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000493750000001	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000493750000001 mm chamfer needs 1.500049 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999506249999999	L2	3996375.014812256	3996375.0148122814	224.98688253511773	3996375.0148122557	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999966093749	L2	3996375.000001017	3996375.0000009686	225.00169379677993	3996375.0000009686	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002546874	L2	3996375	3996374.9999999222	225.00169484218995	3996374.9999999222	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000493750000001	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000493750000001 mm chamfer needs 1.500049 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.9999492187500003	exact	36300.03046849213	36300.03046849213	0.00000000036300030468492127	36300.03046849213	Some(36300.03046849213)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.999999999997453	exact	36300.00000000153	36300.00000000115	0.0000000003630000000000115	36300.00000000115	Some(36300.00000000115)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000002547	exact	36300	36299.99999999962	0.0000000003629999999999962	36299.99999999962	Some(36299.99999999962)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000007609375	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000007609375 mm chamfer needs 3.000008 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000507812499997	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000507812499997 mm chamfer needs 3.000051 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999503124999998	L2	36375.01490600312	36375.01490600312	224.98509632467275	36375.01490600312	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999903515	L2	36375.000000002896	36375.000000002416	225.00000232536672	36375.000000002416	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000031797	L2	36375	36374.99999999905	225.0000023287355	36374.99999999905	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000365625000005	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000365625000005 mm chamfer needs 1.500037 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000496875000002	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000496875000002 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999503124999998	L2	41207.729335200114	41207.729335231794	194.84280942674863	41207.72933520012	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999916172	L3	41207.71642622493	41352.05399352072	241.7654277484691	41337.62023679114	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000036016	L3	41207.71642622275	41337.620236790106	227.33167102255675	41337.620236790106	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004164062501	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004164062501 mm chamfer needs 1.5000004164062501 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000496875000002	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000496875000002 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999496093749998	exact	42388.155911894355	42388.155911894355	0.00000000042388155911894357	42388.155911894355	Some(42388.155911894355)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999931641	L3	42388.148353428594	42496.161055319826	164.2627044745078	42492.57121683363	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000078204	exact	42388.14835342757	42388.14835342714	0.0000000004238814835342714	42388.14835342714	Some(42388.14835342714)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.50000024765625	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.50000024765625 mm chamfer.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.5000503906250002	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000503906250002 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999496093749998	exact	33949.2613080268	33949.261308524176	0.0000027920468141147902	33949.261308524176	Some(33949.261308524176)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999503124999998	L2	33949.261097096336	33955.51949901229	254.45417098282442	33926.05042440964	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499999986484375	L2	33949.246195147905	33961.30313951578	260.2676162739963	33926.0355220158	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000000360156251	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000000360156251 mm chamfer needs 1.5000000360156251 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000076796875	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000076796875 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000496875000002	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000496875000002 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999496093749998	exact	3637.5015116933578	3637.5015116933573	0.000000000036375015116933585	3637.5015116933573	Some(3637.5015116933573)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999503124999998	L2	3637.5014906003116	3637.501490600311	22.49850944421063	3637.501490600311	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499999999990492	L2	3637.500000000285	3637.500000000238	22.500000044283947	3637.500000000238	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031797	L2	3637.5	3637.499999999756	22.50000004476689	3637.499999999756	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000365625000005	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000365625000005 mm chamfer needs 1.500037 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000496875000002	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000496875000002 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999503124999998	L2	363750.14906003117	363750.1490600311	2249.8511647723108	363750.1490600311	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999900702	L2	363750.0000000298	363750.00000002474	2250.000224778564	363750.00000002474	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000033205	exact	363750	363749.9999999963	0.0000000036374999999999627	363749.9999999963	Some(363749.9999999963)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000365625000005	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000365625000005 mm chamfer needs 1.500037 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000496875000002	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000496875000002 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999503124999998	L2	3996375.014906003	3996375.0149060283	224.9867887885112	3996375.0149060027	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999966796875	L2	3996375.000000996	3996375.000000948	225.00169381680337	3996375.000000948	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002476561	L2	3996375	3996374.999999926	225.00169483986164	3996374.999999926	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000496875000002	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000496875000002 mm chamfer needs 1.50005 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.999949609375	exact	36300.03023412108	36300.03023412108	0.0000000003630003023412108	36300.03023412108	Some(36300.03023412108)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.9999999999975238	exact	36300.000000001484	36300.00000000112	0.00000000036300000000001115	36300.00000000112	Some(36300.00000000112)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.0000000000024762	exact	36300	36299.999999999636	0.00000000036299999999999626	36299.999999999636	Some(36299.999999999636)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000076796875	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000076796875 mm chamfer needs 3.000008 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000050390625	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000050390625 mm chamfer needs 3.00005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999501562499997	L2	36375.01495287656	36375.014952876554	224.9850494512294	36375.014952876554	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999903868	L2	36375.00000000288	36375.000000002394	225.000002325374	36375.000000002394	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000032148	L2	36375	36374.99999999905	225.00000232874277	36374.99999999905	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000364062500005	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000364062500005 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000498437500003	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000498437500003 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999501562499997	L2	41207.72937579371	41207.72937579371	194.84276880145802	41207.72937579371	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999915818	L3	41207.716426224935	41337.62023679115	227.33167101891516	41337.62023679115	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000035665	L3	41207.71642622275	41337.620236790106	227.33167102255683	41337.620236790106	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004128906252	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004128906252 mm chamfer needs 1.5000004128906252 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000498437500003	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000498437500003 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999498046874997	exact	42388.15588259847	42388.155882598454	0.00000000042388155882598463	42388.155882598454	Some(42388.155882598454)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499999999993129	L3	42388.1483534286	42496.16105531983	164.26270447450761	42492.57121683364	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000077853	exact	42388.14835342757	42388.14835342715	0.00000000042388148353427146	42388.14835342715	Some(42388.14835342715)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000244140625	exact	42388.14835342757	42388.14841638618	0.0000000004238814841638619	42388.14841638618	Some(42388.14841638618)	1	-
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.5000501953125003	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000501953125003 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999498046874997	exact	33949.26124943501	33949.2612499324	0.0000027920468129350673	33949.2612499324	Some(33949.2612499324)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999501562499997	L2	33949.26114396978	33955.51954588573	254.45412410938107	33926.05047128307	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999868359375	L2	33949.24619504243	33961.3031394144	260.2676163603757	33926.03552192191	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000000356640626	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000000356640626 mm chamfer needs 1.5000000356640626 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000076445312498	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000076445312498 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000498437500003	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000498437500003 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999498046874997	exact	3637.501505834179	3637.5015058341787	0.0000000000363750150583418	3637.5015058341787	Some(3637.5015058341787)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999501562499997	L2	3637.501495287656	3637.501495287656	22.49850475686593	3637.501495287656	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499999999990457	L2	3637.5000000002865	3637.5000000002387	22.500000044283038	3637.5000000002387	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031446	L2	3637.5	3637.4999999997576	22.50000004476416	3637.4999999997576	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000364062500005	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000364062500005 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000498437500003	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000498437500003 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999501562499997	L2	363750.1495287656	363750.1495287656	2249.8506960379505	363750.1495287656	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999901052	L2	363750.0000000297	363750.0000000247	2250.000224778739	363750.0000000247	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000032854	exact	363750	363749.9999999964	0.0000000036374999999999635	363749.9999999964	Some(363749.9999999964)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000364062500005	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000364062500005 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000498437500003	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000498437500003 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999501562499997	L2	3996375.0149528766	3996375.0149529018	224.98674191427736	3996375.0149528757	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999967148439	L2	3996375.0000009853	3996375.0000009374	225.00169382704792	3996375.0000009374	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002511718	L2	3996375	3996374.9999999236	225.00169484125863	3996374.9999999236	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000498437500003	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000498437500003 mm chamfer needs 1.50005 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.9999498046875	exact	36300.030116935544	36300.030116935544	0.00000000036300030116935543	36300.030116935544	Some(36300.030116935544)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.999999999997559	exact	36300.00000000146	36300.000000001106	0.000000000363000000000011	36300.000000001106	Some(36300.000000001106)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000002441	exact	36300	36299.999999999636	0.00000000036299999999999637	36299.999999999636	Some(36299.999999999636)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00000764453125	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00000764453125 mm chamfer needs 3.000008 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000501953125	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000501953125 mm chamfer needs 3.00005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499950078125	L2	36375.01497631328	36375.01497631328	224.9850260144968	36375.01497631328	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.499999999990369	L2	36375.00000000289	36375.00000000241	225.00000232536672	36375.00000000241	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000032325	L2	36375	36374.99999999902	225.00000232875732	36374.99999999902	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000363281250004	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000363281250004 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.500049921875	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500049921875 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.499950078125	L2	41207.72939609051	41207.72939612249	194.8427485366398	41207.729396090515	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999915643	L3	41207.71642622494	41366.48775025029	256.19918447807174	41337.62023679114	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.500000000003549	L3	41207.71642622275	41337.62023679012	227.33167102253128	41337.62023679012	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000004146484378	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000004146484378 mm chamfer needs 1.5000004146484378 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500049921875	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500049921875 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.49994990234375	exact	42388.15586795052	42388.15586795051	0.0000000004238815586795051	42388.15586795051	Some(42388.15586795051)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999931113	L3	42388.1483534286	42496.16105531982	164.2627044745075	42492.571216833625	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000078029	exact	42388.14835342757	42388.14835342714	0.00000000042388148353427146	42388.14835342714	Some(42388.14835342714)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000002458984376	exact	42388.14835342757	42388.14841683949	0.00000000042388148416839484	42388.14841683949	Some(42388.14841683949)	1	-
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.50005009765625	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50005009765625 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.49994990234375	exact	33949.26122013912	33949.2612206365	0.000002792046812345206	33949.2612206365	Some(33949.2612206365)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499950078125	L2	33949.2611674065	33955.51956932245	254.45410067266303	33926.0504947198	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999870117189	L2	33949.246194989704	33961.30313936374	260.2676164036159	33926.03552187497	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500000035839844	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.500000035839844 mm chamfer needs 1.500000035839844 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000076269531248	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000076269531248 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.500049921875	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500049921875 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.49994990234375	exact	3637.50150290459	3637.5015029045894	0.0000000000363750150290459	3637.5015029045894	Some(3637.5015029045894)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499950078125	L2	3637.501497631328	3637.501497631328	22.49850241319358	3637.501497631328	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999904745	L2	3637.5000000002856	3637.5000000002383	22.500000044283038	3637.5000000002383	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031621	L2	3637.5	3637.4999999997563	22.50000004476507	3637.4999999997563	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000363281250004	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000363281250004 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.500049921875	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500049921875 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.499950078125	L2	363750.1497631328	363750.14976313274	2249.8504616707996	363750.14976313274	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999900877	L2	363750.00000002974	363750.00000002474	2250.0002247786806	363750.00000002474	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.500000000003303	exact	363750	363749.9999999964	0.0000000036374999999999627	363749.9999999964	Some(363749.9999999964)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000363281250004	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000363281250004 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.500049921875	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500049921875 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.499950078125	L2	3996375.0149763133	3996375.01497634	224.98671847855763	3996375.014976314	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999966972657	L2	3996375.000000991	3996375.000000943	225.0016938223913	3996375.000000943	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002494138	L2	3996375	3996374.9999999255	225.0016948403273	3996374.9999999255	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.500049921875	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500049921875 mm chamfer needs 1.50005 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.99994990234375	exact	36300.030058342774	36300.030058342774	0.0000000003630003005834277	36300.030058342774	Some(36300.030058342774)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.9999999999975415	exact	36300.00000000148	36300.000000001106	0.00000000036300000000001105	36300.000000001106	Some(36300.000000001106)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000002424	exact	36300	36299.999999999636	0.00000000036299999999999637	36299.999999999636	Some(36299.999999999636)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000007626953125	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000007626953125 mm chamfer needs 3.000008 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.00005009765625	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.00005009765625 mm chamfer needs 3.00005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999500390625	L2	36375.01498803164	36375.01498803164	224.98501429614507	36375.01498803164	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.4999999999903602	L2	36375.00000000289	36375.00000000241	225.000002325374	36375.00000000241	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 20 1.5 1.5000000000032236	L2	36375	36374.99999999904	225.00000232875004	36374.99999999904	Some(36000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000362890625003	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362890625003 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 200 20 1.5 1.5000499609375	failed	36375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000499609375 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999500390625	L2	41207.729406238905	41207.729406270926	194.84273838829333	41207.729406238905	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.4999999999915556	L3	41207.71642622494	41352.05399352074	241.7654277484933	41337.62023679116	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	120 0 200 20 1.5 1.5000000000035403	L3	41207.71642622275	41337.62023679012	227.33167102250582	41337.62023679012	Some(41000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.500000415527344	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500000415527344 mm chamfer needs 1.500000415527344 mm.
+BEGIN 1.5
+ENDROW	120 0 200 20 1.5 1.5000499609375	failed	41207.71642622275	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000499609375 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	150 0 200 20 1.5 1.499949951171875	exact	42388.155860626546	42388.15586062654	0.0000000004238815586062653	42388.15586062654	Some(42388.15586062654)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	150 0 200 20 1.5 1.4999999999931202	L3	42388.1483534286	42496.161055319826	164.26270447450756	42492.57121683363	Some(42000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.5000000000077942	exact	42388.14835342757	42388.14835342714	0.00000000042388148353427146	42388.14835342714	Some(42388.14835342714)	1	-
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	150 0 200 20 1.5 1.500000246777344	failed	42388.14835342757	-	-	-	-	-	The triangle model could not verify the 1.500000246777344 mm chamfer.
+BEGIN 1.5
+ENDROW	150 0 200 20 1.5 1.500050048828125	failed	42388.14835342757	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.500050048828125 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 9 21 14 0 0.00001
+ENDROW	90 1 200 20 1.5 1.499949951171875	exact	33949.261205491166	33949.26120598856	0.000002792046812050275	33949.26120598856	Some(33949.26120598856)	0	-
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999500390625	L2	33949.26117912486	33955.5195810408	254.45408895429674	33926.05050643814	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 9 19 12 0 0.00001
+ENDROW	90 1 200 20 1.5 1.4999999869238283	L2	33949.24619501607	33961.30313938908	260.267616381999	33926.03552189844	Some(34000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000000357519534	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.4999999999999996 mm wide beside this edge. A 1.5000000357519534 mm chamfer needs 1.5000000357519534 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000076357421874	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000076357421874 mm chamfer needs 1.500008 mm.
+BEGIN 1.5
+ENDROW	90 1 200 20 1.5 1.5000499609375	failed	33949.24619109322	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000499609375 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 20 20 1.5 1.499949951171875	exact	3637.501501439795	3637.5015014397945	0.00000000003637501501439795	3637.5015014397945	Some(3637.5015014397945)	0	-
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999500390625	L2	3637.501498803164	3637.501498803164	22.49850124135786	3637.501498803164	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.4999999999904658	L2	3637.500000000286	3637.5000000002387	22.500000044283038	3637.5000000002387	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 20 20 1.5 1.5000000000031708	L2	3637.5	3637.499999999756	22.50000004476689	3637.499999999756	Some(3600.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000362890625003	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362890625003 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 20 20 1.5 1.5000499609375	failed	3637.5	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000499609375 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999500390625	L2	363750.1498803164	363750.1498803164	2249.8503444871367	363750.1498803164	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 2000 20 1.5 1.4999999999900964	L2	363750.0000000297	363750.00000002474	2250.0002247786806	363750.00000002474	Some(360000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 2000 20 1.5 1.5000000000033116	exact	363750	363749.99999999633	0.0000000036374999999999627	363749.99999999633	Some(363749.99999999633)	1	-
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000362890625003	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000362890625003 mm chamfer needs 1.500036 mm.
+BEGIN 1.5
+ENDROW	90 0 2000 20 1.5 1.5000499609375	failed	363750	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000499609375 mm chamfer needs 1.50005 mm.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999500390625	L2	3996375.0149880317	3996375.0149880573	224.98670676023212	3996375.0149880312	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+BREP 8 16 10 0 0.00001
+ENDROW	90 0 200 2000 1.5 1.4999999967060549	L2	3996375.000000988	3996375.000000941	225.00169382425395	3996375.000000941	Some(3996000.0)	0	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000000002502927	L2	3996375	3996374.999999924	225.00169483986164	3996374.999999924	Some(3996000.0)	0	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	90 0 200 2000 1.5 1.5000499609375	failed	3996375	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5000499609375 mm chamfer needs 1.50005 mm.
+BEGIN 3
+BREP 8 18 12 0 0.00001
+ENDROW	90 0 200 20 3 2.999949951171875	exact	36300.030029046386	36300.03002904639	0.00000000036300030029046383	36300.03002904639	Some(36300.03002904639)	0	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 2.9999999999975504	exact	36300.00000000147	36300.000000001106	0.00000000036300000000001105	36300.000000001106	Some(36300.000000001106)	1	-
+BEGIN 3
+BREP 7 15 10 1 0.00001
+ENDROW	90 0 200 20 3 3.000000000002415	exact	36300	36299.999999999636	0.00000000036299999999999637	36299.999999999636	Some(36299.999999999636)	1	-
+BEGIN 3
+ENDROW	90 0 200 20 3 3.0000076357421874	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.0000076357421874 mm chamfer needs 3.000008 mm.
+BEGIN 3
+ENDROW	90 0 200 20 3 3.000050048828125	failed	36300	-	-	-	-	-	The face of Extrude 1 is 3 mm wide beside this edge. A 3.000050048828125 mm chamfer needs 3.00005 mm.

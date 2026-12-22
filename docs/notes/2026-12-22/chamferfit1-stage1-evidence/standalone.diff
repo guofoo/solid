@@ -1,0 +1,15 @@
+diff --git a/vendor/csg_brep/Cargo.toml b/vendor/csg_brep/Cargo.toml
+index b1e512f0..b80b16ca 100644
+--- a/vendor/csg_brep/Cargo.toml
++++ b/vendor/csg_brep/Cargo.toml
+@@ -16,3 +16,10 @@ revision = "e83425f7942c10ca806242af220e5a2901a9db60"
+ 
+ [dev-dependencies]
+ makepad-hal = { path = "../../../mp/makepad/platform/hal" }
++
++[workspace]
++[patch.crates-io]
++bitflags = { path = "../../../mp/makepad/libs/bitflags" }
++smallvec = { path = "../../../mp/makepad/libs/smallvec" }
++unicode-segmentation = { path = "../../../mp/makepad/libs/unicode/unicode-segmentation" }
++

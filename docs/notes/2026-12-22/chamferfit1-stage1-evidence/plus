@@ -1,0 +1,32 @@
+set -eu
+git revert --no-commit 1ff4a5eb
+git commit -m 'trial: remove the rounding-only F screen before including curved faces'
+python3 "$S/fd.py" F
+python3 "$S/finishfd.py" F
+python3 - <<'PY'
+from pathlib import Path
+p=Path('vendor/csg_brep_model/src/ops.rs')
+s=p.read_text()
+a='''    // The straight stock has only summation rounding on its exact volume.
+    let after = crate::query::volume(k, b, 1e-9)?;
+    if swept > 1e-14 * after.abs() {'''
+assert a in s
+s=s.replace(a,'''    // A lower bound on the exact engine's volume_error. A curved
+    // face contributes its area times the diagonal times 1e-11, even
+    // before the engine counts its neighbours' trims and fitted curves.
+    let after = crate::query::volume(k, b, 1e-9)?;
+    let (lo, hi) = crate::query::bounds(k, b)?;
+    let diagonal = (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt();
+    let curved = crate::query::faces(k, b)?.iter()
+        .filter(|f| f.normal.is_none()).map(|f| f.area.abs()).sum::<f64>();
+    let covered = 1e-14 * after.abs() + 1e-11 * curved * diagonal;
+    if swept > covered {''')
+p.write_text(s)
+PY
+git diff --check
+git add -- vendor/csg_brep_model/src
+git commit -m 'trial F: compare consumed-side width sweep with exact rounding and curved-face doubt'
+bash "$S/probes" Ffinal band width
+bash "$S/run" Ffinal-parts target/release/examples/chamferfit parts
+bash "$S/kernel" Ffinal
+bash "$S/corpus2" Ffinal

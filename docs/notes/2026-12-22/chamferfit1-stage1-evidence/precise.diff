@@ -1,0 +1,25 @@
+diff --git a/vendor/csg_brep/src/blend/fillet_executive/session.rs b/vendor/csg_brep/src/blend/fillet_executive/session.rs
+index 9f155afe..c481841c 100644
+--- a/vendor/csg_brep/src/blend/fillet_executive/session.rs
++++ b/vendor/csg_brep/src/blend/fillet_executive/session.rs
+@@ -1448,6 +1448,20 @@ impl<'target> FilletSession<'target> {
+                 entity: None,
+             });
+         }
++        if xsect_types.iter().all(|g| *g == FilletSurfaceGeneratorType::Linear) {
++            use crate::topology::brep::p1;
++            let b = &mut *self.objects.target;
++            let vertices = p1::vertices(b, None)?;
++            let mut reach = 1.0_f64;
++            for &v in &vertices {
++                reach = reach.max(b.vertex(v)?.point.max_dimension());
++            }
++            let zone = 2.0 * f64::EPSILON * reach;
++            b.set_tolerance(zone);
++            for v in vertices { b.vertex_mut(v)?.tolerance = zone; }
++            for e in p1::edges(b, None)? { b.edge_mut(e)?.tolerance = zone; }
++            for f in p1::faces(b, None)? { b.face_mut(f)?.tolerance = zone; }
++        }
+         let radius_types = vec![radius_type; edges.len()];
+         let edges = edges
+             .iter()

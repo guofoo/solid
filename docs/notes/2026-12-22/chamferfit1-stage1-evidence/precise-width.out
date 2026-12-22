@@ -1,0 +1,630 @@
+BEGIN 1.5
+ENDROW	stock 60 false	exact	38597.42785792575	38597.42785792575	0.00000000038597427857925754	38597.42785792575	Some(38597.42785792575)	0	-
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 false 1.499	L2	38402.83186309285	38402.83186309284	194.59599724183397	38402.83186309284	Some(38000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 false 1.4999	L2	38402.59812197034	38402.598121970346	194.82973836431302	38402.598121970346	Some(38000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 false 1.49995	L2	38402.585132238804	38402.58513223881	194.84272809583828	38402.58513223881	Some(38000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 false 1.49999	L2	38402.574740141805	38402.574740140524	194.8531201941265	38402.574740141805	Some(38000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 false 1.5	failed	38402.572142074256	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 60 false 1.5	failed	38402.572142074256	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+ENDROW	60 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	60 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	60 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+ENDROW	60 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5
+ENDROW	60 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5
+ENDROW	stock 60 true	exact	33823.456780589644	33823.45678079508	0.000003843759597221297	33823.45678079508	Some(33823.45678079508)	0	-
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 true 1.499	L2	33628.86078575674	33629.024993620464	220.3785818029168	33610.00975666083	Some(34000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 true 1.4999	L2	33628.62704463423	33628.79125249796	220.61232292531776	33609.776015538286	Some(34000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 true 1.49995	L2	33628.6140549027	33628.77826276638	220.62531265695137	33609.76302580675	Some(34000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 true 1.49999	L2	33628.6036628057	33627.31034775689	220.6357687780075	33609.75263370977	Some(34000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	60 true 1.5	L2	33628.60106473815	33633.71545762927	218.8211401511215	33609.750035642195	Some(34000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+ENDROW	60 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	60 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	60 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+ENDROW	60 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5
+ENDROW	60 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000000000000002
+ENDROW	stock 100 false	exact	40482.46726687666	40482.46726687665	0.0000000004048246726687665	40482.46726687665	Some(40482.46726687665)	0	-
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 false 1.499	L2	40261.18086629404	40261.18086629404	221.28640306208095	40261.18086629404	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 false 1.4999	L2	40260.915065696696	40260.915065696696	221.55220365941335	40260.915065696696	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 false 1.49995	L2	40260.900294319006	40260.900294319006	221.56697503710924	40260.900294319006	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 false 1.49999	L2	40260.888476862325	40260.888476862725	221.57879249416723	40260.88847686233	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DETAIL 100 20.260472266500397 1.477211629518312 1.5000000000000002 Bounded { value: 40260.885522448916, error: 221.58174690719105 } [[18.5, 0.0, 0.0], [20.260296, 1.4770639, 0.0], [18.5, 0.0, 0.0], [20.260296, 1.4770639, 0.0], [20.260296, 1.4770639, 0.0], [20.260296, 1.4770639, 0.0], [18.5, 0.0, 0.0], [20.260296, 1.4770639, 0.0]]
+ENDROW	100 false 1.5	L2	40260.88552244891	40260.885522448916	221.58174690719105	40260.885522448916	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 100 false 1.5	L2	40260.88552244891	40260.885522448916	221.58174690719105	40260.885522448916	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+ENDROW	100 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000000000000002
+ENDROW	stock 100 true	exact	35886.669713382216	35886.66971348188	0.000003885804320309828	35886.66971348188	Some(35886.66971348188)	0	-
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 true 1.499	L2	35665.3833127996	35671.01331782146	245.76743708384726	35646.53228370367	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 true 1.4999	L2	35665.117512202254	35670.9185343374	246.20425479444	35646.266483106345	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 true 1.49995	L2	35665.102740824565	35670.90376295968	246.21902617211774	35646.251711728626	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 true 1.49999	L2	35665.09092336788	35670.892002757326	246.23090088312762	35646.23989427195	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	100 true 1.5	L2	35665.08796895447	35673.554278577874	248.89908553051785	35646.23693985853	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000000000000002
+ENDROW	100 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000000000000002
+ENDROW	100 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5
+ENDROW	stock 120 false	exact	41402.57214207425	41402.57214207425	0.0000000004140257214207425	41402.57214207425	Some(41402.57214207425)	0	-
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 false 1.499	L2	41207.976147241345	41207.97616050451	194.596010617003	41207.976147241345	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 false 1.4999	L2	41207.742406118836	41207.742406118814	194.8297384763566	41207.742406118836	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 false 1.49995	L2	41207.7294163873	41207.72941641937	194.8427282399469	41207.7294163873	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 false 1.49999	L2	41207.7190242903	41207.719024291575	194.853120306154	41207.719024290294	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 false 1.5	failed	41207.71642622275	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 120 false 1.5	failed	41207.71642622275	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+ENDROW	120 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	120 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	120 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+ENDROW	120 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5
+ENDROW	120 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5
+ENDROW	stock 120 true	exact	36628.60106473815	36628.60106484891	0.000003901710698506208	36628.60106484891	Some(36628.60106484891)	0	-
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 true 1.499	L2	36434.005069905244	36441.7414505818	221.18340702994394	36415.154040809306	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 true 1.4999	L2	36433.771328782736	36438.43861061839	218.34804931154352	36414.920299686804	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 true 1.49995	L2	36433.7583390512	36438.42562091892	218.36103907513802	36414.90730995526	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 true 1.49999	L2	36433.7479469542	36438.415228822494	218.3714311727029	36414.89691785827	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	120 true 1.5	failed	36433.74534888665	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+ENDROW	120 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	120 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	120 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+ENDROW	120 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5
+ENDROW	120 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5
+ENDROW	stock 150 false	exact	42500.64835342757	42500.648353427576	0.0000000004250064835342757	42500.648353427576	Some(42500.648353427576)	0	-
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 false 1.499	L2	42388.29830342757	42415.11225258441	139.16400173717935	42388.29830342756	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 false 1.4999	L2	42388.16335292757	42390.03961474163	114.36126489438401	42388.163352927564	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 false 1.49995	L2	42388.15585330257	42390.03230263222	114.36895203499704	42388.155853302545	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 false 1.49999	L2	42388.14985342257	42390.02645279625	114.37510195899385	42388.14985342257	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 false 1.5	failed	42388.14835342757	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 150 false 1.5	failed	42388.14835342757	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+ENDROW	150 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	150 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	150 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+ENDROW	150 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5
+ENDROW	150 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5
+ENDROW	stock 150 true	exact	37177.639170414805	37177.63917058773	0.000003913883196050188	37177.63917058773	Some(37177.63917058773)	0	-
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 true 1.499	L2	37065.2891204148	37096.77035140731	162.6823125712015	37046.43809131887	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 true 1.4999	L2	37065.15416991481	37071.69771358668	137.87957575054335	37046.30314081888	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 true 1.49995	L2	37065.1466702898	37071.69040147051	137.88726288437994	37046.29564119387	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 true 1.49999	L2	37065.140670409804	37071.68455161913	137.89341279302303	37046.28964131387	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	150 true 1.5	failed	37065.139170414805	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.5
+ENDROW	150 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5
+ENDROW	150 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5
+ENDROW	150 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5
+ENDROW	150 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5
+ENDROW	150 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.4999999999999998
+ENDROW	stock 170 false	exact	42915.945992912486	42915.94599291248	0.00000000042915945992912486	42915.94599291248	Some(42915.94599291248)	0	-
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 false 1.499	failed	42876.92723002591	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 false 1.4999	failed	42876.88036220911	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 false 1.49995	failed	42876.87775761668	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 false 1.49999	failed	42876.875673880226	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 false 1.5	failed	42876.87515293743	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 170 false 1.5	failed	42876.87515293743	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+ENDROW	170 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.4999999999999998
+ENDROW	stock 170 true	exact	37103.40907640012	37103.40907649727	0.000003912755057370074	37103.40907649727	Some(37103.40907649727)	0	-
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 true 1.499	failed	37064.39031351355	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 true 1.4999	failed	37064.343445696744	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 true 1.49995	failed	37064.34084110432	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 true 1.49999	failed	37064.33875736786	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170 true 1.5	failed	37064.338236425065	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.4999999999999998
+ENDROW	170 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.4999999999999998
+ENDROW	170 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.4999999999999993
+ENDROW	stock 143.13010235415598 false	exact	42292	42292.00000000001	0.00000000042292000000000023	42292.00000000001	Some(42292.00000000001)	0	-
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 false 1.499	L2	42157.17994	42189.356679250435	166.9968018180399	42157.17994	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 false 1.4999	L2	42157.0179994	42159.269513577856	137.2335173454705	42157.0179994	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 false 1.49995	L2	42157.00899985	42159.26073904622	137.24274191385362	42157.00899984999	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 false 1.49999	L2	42157.001799994	42159.25371924192	137.25012182153094	42157.001799993996	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 false 1.5	failed	42157	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 143.13010235415598 false 1.5	failed	42157	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.4999999999999993
+ENDROW	stock 143.13010235415598 true	exact	37118.99081698724	37118.990817142665	0.000003912498600490831	37118.990817142665	Some(37118.990817142665)	0	-
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 true 1.499	L2	36984.170756987245	37021.01477807331	190.51511265241447	36965.31972789129	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 true 1.4999	L2	36984.00881638724	36990.92761240074	160.75182817983193	36965.15778729129	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 true 1.49995	L2	36983.99981683724	36990.918837896155	160.76105277525394	36965.148787741295	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 true 1.49999	L2	36983.992616981246	36990.9118180648	160.76843265589224	36965.14158788529	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.4999999999999993
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.13010235415598 true 1.5	failed	36983.99081698724	-	-	-	-	-	The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.4999999999999993
+ENDROW	143.13010235415598 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.5 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.499966999636992
+ENDROW	stock 119.99 false	exact	41402.575000000004	41402.575	0.00000000041402574999999995	41402.575	Some(41402.575)	0	-
+BEGIN 1.499966999636992
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	119.99 false 1.499	L2	41207.98043227242	41207.980445133944	194.59458311005602	41207.980432272416	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.499966999636992
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	119.99 false 1.4999	L2	41207.7466928641	41210.996449773564	198.0780665663125	41207.74669286409	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.499966999636992
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	119.99 false 1.49995	L2	41207.73370322782	41210.98378494756	198.09138101285495	41207.73370322781	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.49999	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.49999 mm chamfer needs 1.49999 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.5	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.5 mm chamfer needs 1.5 mm.
+BEGIN 1.499966999636992
+ENDROW	reopen 119.99 false 1.5	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.5 mm chamfer needs 1.5 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.499966999636992
+ENDROW	stock 119.99 true	exact	36628.56581698724	36628.56581709799	0.000003901709988538824	36628.56581709799	Some(36628.56581709799)	0	-
+BEGIN 1.499966999636992
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	119.99 true 1.499	L2	36433.97124925966	36438.4636931748	217.93804316319128	36415.1202201637	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.499966999636992
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	119.99 true 1.4999	L2	36433.73750985134	36441.65454859643	221.59637740146454	36414.88648075538	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.499966999636992
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	119.99 true 1.49995	L2	36433.72452021506	36441.64188377044	221.60969184800453	36414.873491119106	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.49999	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.49999 mm chamfer needs 1.49999 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.5	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.5 mm chamfer needs 1.5 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.499966999636992
+ENDROW	119.99 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.499967 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000066666518534
+ENDROW	stock 170.17 false	exact	42918.1632	42918.16320000001	0.0000000004291816320000001	42918.16320000001	Some(42918.16320000001)	0	-
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 false 1.499	failed	42879.81455337138	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 false 1.4999	failed	42879.76849047211	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 false 1.49995	failed	42879.76593061149	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 false 1.49999	failed	42879.76388266155	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 false 1.5	failed	42879.76337066553	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 170.17 false 1.5	failed	42879.76337066553	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+ENDROW	170.17 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000066666518534
+ENDROW	stock 170.17 true	exact	37101.154016987246	37101.1540170839	0.000003912711250859312	37101.1540170839	Some(37101.1540170839)	0	-
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 true 1.499	failed	37062.80537035863	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 true 1.4999	failed	37062.75930745935	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 true 1.49995	failed	37062.75674759873	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 true 1.49999	failed	37062.754699648794	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	170.17 true 1.5	failed	37062.754187652776	-	-	-	-	-	The edge is no longer at the stored point. Pick it again.
+BEGIN 1.5000066666518534
+ENDROW	170.17 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000066666518534
+ENDROW	170.17 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500007 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000083333101848
+ENDROW	stock 143.32 false	exact	42298.211200000005	42298.21119999999	0.0000000004229821119999999	42298.21119999999	Some(42298.21119999999)	0	-
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 false 1.499	L2	42163.9910859319	42166.22855759305	136.45758829724574	42163.99108593189	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 false 1.4999	L2	42163.82986596356	42166.07136097257	136.6228316134344	42163.829865963555	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 false 1.49995	L2	42163.82090646134	42184.63767010614	155.20705975143827	42163.82090646134	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 false 1.49999	L2	42163.81373864452	42163.813739244084	134.39746452301534	42163.81373864452	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DETAIL 143.32 21.203 0.896 1.5000083333101848 Bounded { value: 42166.05388974235, error: 136.64119898942909 } [[18.5, 0.0, 0.0], [21.203, 0.896, 0.0], [21.202993, 0.895995, 0.0], [21.203, 0.896, 0.0], [18.5, 0.0, 0.0], [19.402004, 0.29899833, 0.0], [20.0623, 0.51787525, 0.0], [21.203, 0.896, 0.0], [21.202993, 0.895995, 0.0], [21.202723, 0.89590544, 0.0], [21.202723, 0.89590544, 0.0], [21.202723, 0.89590544, 0.0], [21.202723, 0.89590544, 0.0], [21.202723, 0.89590544, 0.0], [21.202723, 0.89590544, 0.0], [20.0623, 0.51787525, 0.0], [21.202723, 0.89590544, 0.0], [19.402004, 0.29899833, 0.0], [18.5, 0.0, 0.0], [19.402004, 0.29899833, 0.0], [20.0623, 0.51787525, 0.0]]
+ENDROW	143.32 false 1.5	L2	42163.81194666045	42166.05388974235	136.64119898942909	42163.81194666045	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 143.32 false 1.5	L2	42163.81194666045	42166.05388974235	136.64119898942909	42163.81194666045	Some(42000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+ENDROW	143.32 false 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000083333101848
+ENDROW	stock 143.32 true	exact	37121.20201698725	37121.202017143034	0.000003912549283331153	37121.202017143034	Some(37121.202017143034)	0	-
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 true 1.499	L2	36986.98190291914	36993.886656415954	159.97589913158467	36968.13087382321	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 true 1.4999	L2	36986.820682950805	36993.734600107986	160.1462827602829	36967.96965385488	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 true 1.49995	L2	36986.81172344858	36993.72072430341	160.1503259601616	36967.96069435265	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 true 1.49999	L2	36986.80455563177	36993.71373573266	160.15767302304315	36967.95352653583	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	143.32 true 1.5	L2	36986.80276364769	36993.71198856571	160.15950982424846	36967.95173455176	Some(37000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000083333101848
+ENDROW	143.32 true 1.50001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.50001 mm chamfer needs 1.50001 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000083333101848
+ENDROW	143.32 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500008 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000163332444083
+ENDROW	stock 110.28 false	exact	40966.835999999996	40966.83599999999	0.00000000040966835999999987	40966.83599999999	Some(40966.83599999999)	0	-
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 false 1.499	L2	40756.0696011994	40756.06960119941	210.7664013012407	40756.06960119941	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 false 1.4999	L2	40755.816436818066	40755.81643681807	211.0195656825617	40755.81643681807	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 false 1.49995	L2	40755.80236767476	40755.80236767476	211.0336348258653	40755.80236767476	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 false 1.49999	L2	40755.79111202244	40755.79111202244	211.0448904781883	40755.79111202244	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DETAIL 110.28 20.52 1.407 1.5000163332444083 Bounded { value: 40755.78829806246, error: 211.0477044381626 } [[18.5, 0.0, 0.0], [20.52, 1.407, 0.0], [20.519995, 1.4069847, 0.0], [20.52, 1.407, 0.0], [20.52, 1.407, 0.0], [20.519995, 1.4069847, 0.0], [20.519793, 1.406844, 0.0], [18.5, 0.0, 0.0], [20.519793, 1.406844, 0.0], [20.519793, 1.406844, 0.0], [20.519793, 1.406844, 0.0], [18.5, 0.0, 0.0], [20.519793, 1.406844, 0.0]]
+ENDROW	110.28 false 1.5	L2	40755.78829806246	40755.78829806246	211.0477044381626	40755.78829806246	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 110.28 false 1.5	L2	40755.78829806246	40755.78829806246	211.0477044381626	40755.78829806246	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 false 1.50001	L2	40755.785484083724	40755.78548408405	211.0505184172383	40755.785484083724	Some(41000.0)	0	The exact body was not taken (The exact kernel reports that the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+ENDROW	110.28 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000163332444083
+ENDROW	110.28 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000163332444083
+ENDROW	110.28 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000163332444083
+ENDROW	110.28 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.5000163332444083
+ENDROW	stock 110.28 true	exact	36300.82681698723	36300.826817091256	0.0000038946526929592945	36300.826817091256	Some(36300.826817091256)	0	-
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 true 1.499	L2	36090.06041818664	36096.2411281719	235.79814028625566	36071.209389090705	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 true 1.4999	L2	36089.8072538053	36096.15878117552	236.22212205253493	36070.95622470937	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 true 1.49995	L2	36089.793184662	36096.14471203226	236.23619119587588	36070.94215556606	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 true 1.49999	L2	36089.781929009674	36096.13345637978	236.2474468480215	36070.93089991375	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 true 1.5	L2	36089.7791150497	36096.13064241993	236.25026080813748	36070.928085953776	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	110.28 true 1.50001	L2	36089.77630107096	36096.12786667549	236.2531130211801	36070.92527197502	Some(36000.0)	0	The exact body was not taken (The exact kernel reports that the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.5000163332444083
+ENDROW	110.28 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.5000163332444083
+ENDROW	110.28 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.5000163332444083
+ENDROW	110.28 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.5000163332444083
+ENDROW	110.28 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500016 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.500011333290519
+ENDROW	stock 93.63 false	exact	40175.77849999999	40175.778500000015	0.0000000004017577850000001	40175.778500000015	Some(40175.778500000015)	0	-
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 false 1.499	L2	39951.52949451941	39951.529494519425	224.24900794731516	39951.529494519425	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 false 1.4999	L2	39951.26013535656	39951.26013535657	224.51836711014357	39951.26013535657	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 false 1.49995	L2	39951.24516621816	39951.24516621817	224.53333624854918	39951.24516621817	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 false 1.49999	L2	39951.23319054816	39951.23319054818	224.54531191853428	39951.23319054818	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DETAIL 93.63 20.095 1.497 1.500011333290519 Bounded { value: 39951.230196580946, error: 224.5483058861211 } [[18.5, 0.0, 0.0], [20.095, 1.497, 0.0], [20.095, 1.4969887, 0.0], [20.095, 1.497, 0.0], [20.095, 1.497, 0.0], [20.095, 1.4969887, 0.0], [20.09484, 1.496839, 0.0], [18.5, 0.0, 0.0], [20.09484, 1.496839, 0.0], [20.09484, 1.496839, 0.0], [18.5, 0.0, 0.0], [20.09484, 1.496839, 0.0]]
+ENDROW	93.63 false 1.5	L2	39951.230196580764	39951.230196580946	224.5483058861211	39951.230196580764	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	reopen 93.63 false 1.5	L2	39951.230196580764	39951.230196580946	224.5483058861211	39951.230196580764	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 false 1.50001	L2	39951.22720259341	39951.22717866002	224.55132380672822	39951.22717866	Some(40000.0)	0	The exact body was not taken (The exact kernel reports that the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+ENDROW	93.63 false 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.500011333290519
+ENDROW	93.63 false 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.500011333290519
+ENDROW	93.63 false 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.500011333290519
+ENDROW	93.63 false 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.
+BEGIN 1.500011333290519
+ENDROW	stock 93.63 true	exact	35599.76931698724	35599.769317085695	0.0000038797073003392554	35599.769317085695	Some(35599.769317085695)	0	-
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 true 1.499	L2	35375.520311506654	35381.15290853032	248.73263397094644	35356.669282410716	Some(35000.0)	0	The exact body was not taken (The exact kernel reports that the 1.499 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 true 1.4999	L2	35375.250952343806	35380.88354936744	249.00199313375396	35356.39992324786	Some(35000.0)	0	The exact body was not taken (The exact kernel reports that the 1.4999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 true 1.49995	L2	35375.235983205406	35380.86858022894	249.01696227205352	35356.38495410946	Some(35000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49995 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 true 1.49999	L2	35375.224007535406	35380.85660455914	249.0289379422529	35356.37297843946	Some(35000.0)	0	The exact body was not taken (The exact kernel reports that the 1.49999 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 true 1.5	L2	35375.22101356801	35380.853674459206	249.031995777111	35356.36998447207	Some(35000.0)	0	The exact body was not taken (The exact kernel reports that the 1.5 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+ENDROW	93.63 true 1.50001	L2	35375.21801958065	35380.850616600976	249.03492589360823	35356.366990484705	Some(35000.0)	0	The exact body was not taken (The exact kernel reports that the 1.50001 mm chamfer cannot end at (20.000, 0.000, 0.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+BEGIN 1.500011333290519
+ENDROW	93.63 true 1.5001	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.5001 mm chamfer needs 1.5001 mm.
+BEGIN 1.500011333290519
+ENDROW	93.63 true 1.501	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.501 mm chamfer needs 1.501 mm.
+BEGIN 1.500011333290519
+ENDROW	93.63 true 1.51	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.51 mm chamfer needs 1.51 mm.
+BEGIN 1.500011333290519
+ENDROW	93.63 true 1.55	failed	-1	-	-	-	-	-	The face of Extrude 1 is 1.500011 mm wide beside this edge. A 1.55 mm chamfer needs 1.55 mm.

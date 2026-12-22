@@ -1,0 +1,55 @@
+diff --git a/crates/engine/src/digits.rs b/crates/engine/src/digits.rs
+index b9b4b3e6..74a5d6b8 100644
+--- a/crates/engine/src/digits.rs
++++ b/crates/engine/src/digits.rs
+@@ -233,6 +233,7 @@ pub(crate) fn fitted_trims(
+         // strip along this edge counts by how far it stands above or below that middle.
+         let reach = e.points.iter().map(|p| (p[2] - middle[2]).abs()).fold(0., f64::max);
+         if strip.is_finite() && reach.is_finite() {
++            if strip > 1e-10 { eprintln!("STRIP {} {} {} {} {} {:?}", e.kind, e.size, strip, reach, strip*reach,e.faces); }
+             fitted.area += strip;
+             fitted.volume += strip * reach;
+         }
+@@ -270,6 +271,7 @@ impl Mesh {
+     /// the body is exact. `None` for a body built from triangles.
+     pub fn volume_error(&self) -> Option<f64> {
+         let size = self.size();
++        if self.exact && self.chamfer_unmeasured>0 {eprintln!("DOUBT {} {} {}",EXACT_VOLUME_ERROR * self.integrated_area() * size,EXACT_ROUNDING * self.summed(),self.fitted.volume);}
+         self.exact.then(|| EXACT_VOLUME_ERROR * self.integrated_area() * size + EXACT_ROUNDING * self.summed() + self.fitted.volume)
+     }
+ 
+diff --git a/vendor/csg_brep/src/geom/vector3d.rs b/vendor/csg_brep/src/geom/vector3d.rs
+index 4d1c754c..d80167b3 100644
+--- a/vendor/csg_brep/src/geom/vector3d.rs
++++ b/vendor/csg_brep/src/geom/vector3d.rs
+@@ -493,13 +493,18 @@ impl Vec3 {
+ 
+     /// Distance between two points (`DistanceBetween`).
+     #[must_use]
++    #[track_caller]
+     pub fn distance(self, o: Self) -> f64 {
+         sqrt(self.distance_squared(o))
+     }
+ 
+     /// Squared distance between two points (`DistanceBetweenSquared`).
+     #[must_use]
++    #[track_caller]
+     pub fn distance_squared(self, o: Self) -> f64 {
++        if (self.x-20.).abs()<1e-7 && (o.x-20.).abs()<1e-7 && (self.y-1.5).abs()<0.0002 && (o.y-1.5).abs()<0.0002 && (self.y-o.y).abs()>1e-7 && (self.z-o.z).abs()<1e-5 {
++            eprintln!("DIST {} {} {} {} {}",self.y,o.y,self.z,0.0,std::panic::Location::caller());
++        }
+         (self.x - o.x) * (self.x - o.x)
+             + (self.y - o.y) * (self.y - o.y)
+             + (self.z - o.z) * (self.z - o.z)
+@@ -509,7 +514,11 @@ impl Vec3 {
+     ///
+     /// Rejects early when any coordinate difference alone exceeds `max`.
+     #[must_use]
++    #[track_caller]
+     pub fn closer_than(self, max: f64, o: Self) -> bool {
++        if (self.x-20.).abs()<1e-7 && (o.x-20.).abs()<1e-7 && (self.y-1.5).abs()<0.0002 && (o.y-1.5).abs()<0.0002 && (self.y-o.y).abs()>1e-7 && (self.z-o.z).abs()<1e-5 {
++            eprintln!("DIST {} {} {} {} {}",self.y,o.y,self.z,max,std::panic::Location::caller());
++        }
+         !((self.x - o.x).abs() > max
+             || (self.y - o.y).abs() > max
+             || (self.z - o.z).abs() > max

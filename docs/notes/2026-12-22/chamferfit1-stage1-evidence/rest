@@ -1,0 +1,5 @@
+set -eu
+bash "$S/newtrial" "$1" "$2"
+bash "$S/run" "$1-parts" target/release/examples/chamferfit parts
+bash "$S/kernel" "$1" || echo "kernel run failed"
+bash "$S/corpus2" "$1"
