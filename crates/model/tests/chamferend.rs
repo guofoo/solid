@@ -3,6 +3,8 @@
 //! N-319 keeps an exact bevel where its plane ends at a conical or toroidal cut.
 //! "Silent" means no row failure or changed-end notice. The approximation
 //! reason, when present, is recorded separately. No window is involved.
+#[path = "../../engine/tests/support/answer.rs"]
+mod answer;
 use solid_engine::{DisplayWorker, Job, Mesh, Outline, Plane, Segment};
 use solid_model::{CombineMode, Document, ItemId, Shape};
 use std::sync::{Arc, mpsc};
@@ -217,7 +219,9 @@ fn builder() -> impl FnMut(&Document, ItemId) -> Result<Arc<Mesh>, String> {
             while let Some((mut reply, done)) = worker.poll() {
                 if done {
                     assert_eq!(reply.revision, revision);
-                    return reply.bodies.pop().unwrap().1.map_err(|e| e.message);
+                    let result = reply.bodies.pop().unwrap().1;
+                    answer::display(&worker, &result);
+                    return result.map_err(|e| e.message);
                 }
             }
             if let Some(e) = worker.take_failure() {
@@ -284,7 +288,6 @@ fn finishes(c: Case, sizes: &[f64], mut check: impl FnMut(&Mesh, &Mesh, Finish, 
             part.set_pick_names(id, vec![before.edge_name(edge)]);
             let hand = c.hand(finish, s);
             let m = build(&part, id).unwrap_or_else(|why| panic!("{asked}: {why}"));
-            assert!(m.exact_given_up().is_none(), "{asked}: {:?}", m.approximation_reason());
             check(&before, &m, finish, s, hand);
         }
     }

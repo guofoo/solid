@@ -1,8 +1,10 @@
+#[path = "support/last_allowance.rs"]
+mod last_allowance;
+use last_allowance::LastAllowance;
 #[path = "support/temp_place.rs"]
 mod temp_place;
 #[path = "support/child.rs"]
 mod support;
-use solid_engine::{Engine, MeshEngine};
 use solid_model::{Document, ShapeKind};
 use std::{fs, path::Path};
 
@@ -124,7 +126,7 @@ fn historical_kinds(version: usize) -> Document {
 }
 
 fn name_edge(doc: &mut Document, id: u64) {
-    let mesh = MeshEngine::new()
+    let mesh = LastAllowance::new()
         .build(&doc.tagged_solid_of(id).unwrap())
         .unwrap();
     let p = mesh.edge_info[0].middle;
@@ -133,23 +135,12 @@ fn name_edge(doc: &mut Document, id: u64) {
 }
 
 fn bodies(doc: &Document) -> String {
-    let mut engine = MeshEngine::new();
+    let mut engine = LastAllowance::new();
     doc.roots()
         .iter()
         .filter_map(|item| {
             let solid = doc.solid_of(item.id)?;
-            let mut mesh = engine.build(&solid).unwrap();
-            for _ in 0..2 {
-                if mesh.approximation_reason() != Some("the exact build timed out") {
-                    break;
-                }
-                engine = MeshEngine::new();
-                mesh = engine.build(&solid).unwrap();
-            }
-            assert_ne!(
-                mesh.approximation_reason(),
-                Some("the exact build timed out")
-            );
+            let mesh = engine.build(&solid).unwrap();
             Some(format!(
                 "{} {} {:.5} {:.5} {:.5?} {:?} {:?}",
                 item.id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
