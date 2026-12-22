@@ -302,7 +302,9 @@ impl App {
         if escape || matches!(event, Event::MouseDown(m) if !menu.popup.menu_contains_pos(cx,m.abs)) {
             drop(menu);
             self.close_tree_menu(cx);
-            return true;
+            // N-656 round 3 (review DC, item 3): a click on a text field closes the list and
+            // goes on to the field, which takes the keys as a click gives them.
+            return !matches!(event, Event::MouseDown(m) if self.text_field_at(cx, m.abs).is_some());
         }
         if matches!(
             event,

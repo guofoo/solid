@@ -354,12 +354,16 @@ impl Key {
             Key::Tab => (KeyCode::Tab, false, false, None),
             Key::ShiftTab => (KeyCode::Tab, false, true, None),
             Key::Char(c) => {
+                const LETTERS: [KeyCode; 26] = [KeyCode::KeyA, KeyCode::KeyB, KeyCode::KeyC, KeyCode::KeyD, KeyCode::KeyE,
+                    KeyCode::KeyF, KeyCode::KeyG, KeyCode::KeyH, KeyCode::KeyI, KeyCode::KeyJ, KeyCode::KeyK, KeyCode::KeyL,
+                    KeyCode::KeyM, KeyCode::KeyN, KeyCode::KeyO, KeyCode::KeyP, KeyCode::KeyQ, KeyCode::KeyR, KeyCode::KeyS,
+                    KeyCode::KeyT, KeyCode::KeyU, KeyCode::KeyV, KeyCode::KeyW, KeyCode::KeyX, KeyCode::KeyY, KeyCode::KeyZ];
                 let code = match c {
-                    'a' => KeyCode::KeyA, 'b' => KeyCode::KeyB, 'e' => KeyCode::KeyE, 'f' => KeyCode::KeyF,
-                    'q' => KeyCode::KeyQ, 'w' => KeyCode::KeyW, 'x' => KeyCode::KeyX,
+                    'a'..='z' | 'A'..='Z' => LETTERS[(c.to_ascii_lowercase() as u8 - b'a') as usize],
                     '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '3' => KeyCode::Key3,
                     '4' => KeyCode::Key4, '5' => KeyCode::Key5, '6' => KeyCode::Key6, '7' => KeyCode::Key7,
-                    '8' => KeyCode::Key8, '9' => KeyCode::Key9, '.' => KeyCode::Period,
+                    '8' => KeyCode::Key8, '9' => KeyCode::Key9, '.' => KeyCode::Period, '-' => KeyCode::Minus,
+                    ' ' => KeyCode::Space,
                     other => panic!("no key for {other}"),
                 };
                 (code, false, false, Some(c.to_string()))

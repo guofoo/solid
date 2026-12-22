@@ -21,6 +21,7 @@ use solid_viewport::{Snap, ViewportAction};
 mod win;
 use win::{Key, Win};
 mod lists;
+mod refusals;
 
 /// The text fields, the choice buttons and the other ▾ buttons ("list", N-656 law C) that
 /// `layout.rs` declares, in its order.

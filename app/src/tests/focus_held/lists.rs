@@ -7,7 +7,8 @@
 //!    owns it, the key is theirs (the table's rows); anywhere else (the view, nothing) Escape
 //!    closes the list and does what it does for its command, and every other key does nothing.
 //! B: a list does not outlive its field's turn: Return in the field, Tab or Shift+Tab away from
-//!    the field or the button, a click elsewhere and the end of the command each close it.
+//!    the field or the button, a click elsewhere and the end of the command each close it. A
+//!    click on another text field closes it and gives that field the keys (review DC, item 3).
 //! C: the ▾ buttons are found in `layout.rs`, not listed: each one that is no choice field's is
 //!    the window's (`field_choices::LIST_BUTTONS`), and a row here opens its list and holds it.
 use super::*;
@@ -165,6 +166,9 @@ enum End {
     ShiftTab,
     /// A click on the view.
     Elsewhere,
+    /// A click on another text field of the window (review DC, item 3): the list closes and the
+    /// field takes the keys as a click gives them.
+    ClickField,
     /// The command the list chooses for ended, by no key or click of the person (its visit
     /// ended, as Cancel or another command ends it).
     Command,
@@ -190,6 +194,24 @@ fn law_b(opener: Opener, end: End) -> Result<Option<String>, String> {
             w.settle(actions);
             w.event(Event::Signal);
         }
+        End::ClickField => {
+            let Some(other) = fields().into_iter().find(|f| Some(*f) != owner && button_of(*f).is_none() && w.shown(*f)) else {
+                return Ok(Some(format!("no other text field is shown: {}", w.app.status_text())));
+            };
+            let at = w.centre(other);
+            w.click_at(at);
+            w.draw();
+            if !(w.holds(other) && w.cx.key_focus_takes_text()) {
+                return Ok(Some(format!("{other} clicked with the list open: the keys on {}", w.focus())));
+            }
+            for key in [Key::Backspace, Key::Delete] {
+                let before = w.seen();
+                w.key(key);
+                w.draw();
+                let changed = before.changed(&w.seen());
+                if !changed.is_empty() { return Ok(Some(format!("{other} clicked with the list open: {key:?} changed {}", changed.join(", ")))); }
+            }
+        }
     }
     w.draw();
     Ok(w.app.open_menu_target(&w.cx).map(|target| format!("{target:?} still open after {end:?}, the keys on {}", w.focus())))
@@ -203,7 +225,7 @@ fn ends(opener: Opener) -> Vec<End> {
     let mut out = vec![];
     if field { out.push(End::Return); }
     if owner(opener).is_some() { out.extend([End::Tab, End::ShiftTab]); }
-    out.push(End::Elsewhere);
+    out.extend([End::Elsewhere, End::ClickField]);
     if matches!(opener, Opener::Button(_) | Opener::Command(_)) { out.push(End::Command); }
     out
 }
