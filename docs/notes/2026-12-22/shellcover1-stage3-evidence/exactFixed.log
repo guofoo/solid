@@ -1,0 +1,10 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.52s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 1 test
+1284 exact volumes, 3852 coordinates
+test places::exact_volume::exact_volume_at_the_body_coordinates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 21.86s
+

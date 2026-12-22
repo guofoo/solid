@@ -1,0 +1,28 @@
+
+running 1 test
+ROW	250000	0	Exact	true	None	3314.9829176978756	0.000002228918654344996	3462.3092576466074	0.00000410450804024807
+ROW	0	200000	Exact	true	None	3314.98291769118	0.0000020559415589200225	3462.3092576457107	0.00000397474506584305
+ROW	0	225000	Exact	true	None	3314.9829176899552	0.000002142430106626041	3462.3092576445097	0.000004021128566777998
+ROW	130000	130000	Exact	true	None	3314.9829176985522	0.0000018344742683120298	3462.3092576474014	0.0000039091795302755236
+ROW	0	262144	Exact	true	None	3314.9829176965573	0.000002270931331292866	3462.3092576514086	0.00000414135316956651
+ROW	262144	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.103317096801	252.0779096896787	3461.5792490527583	385.7864940727859
+ROW	262144	262144	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.096210300367	252.08491448496565	3461.5792490534195	386.79958836544967
+ROW	0	262160	Exact	true	None	3314.98291768685	0.0000022709866839617327	3462.3092576495033	0.000004165143301898986
+ROW	262160	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.100212914406	252.08575392542545	3461.579249052901	390.77773780644446
+ROW	262160	262160	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.089645330355	252.09594111515946	3461.5792490531503	393.93426800846703
+ROW	0	500000	Exact	true	None	3314.9829176783933	0.0000030938041317866257	3462.3092576499143	0.000004713256658168557
+ROW	500000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.1053847645917	252.076147378421	3461.5792490527087	389.6331709665622
+ROW	500000	500000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.0999852499167	252.08617047964103	3461.579249047922	394.86569729898946
+ROW	0	3500000	Exact	true	None	3314.9829176468065	0.000013472429863412616	3462.309257652569	0.000012498324913935803
+ROW	3500000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.104515111773	252.07791187722077	3461.5792490215713	420.9351472453504
+ROW	3500000	3500000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.0989838667965	252.4131827348498	3461.5792490335557	453.7006511615412
+ROW	0	4000000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact surface failed its triangle check", true))	3310.096795746525	252.08978020374298	3461.57924911208	419.8652735399369
+ROW	4000000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.1045812792077	252.07515578253748	3461.5792490227086	431.2012449600914
+ROW	4000000	4000000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.098250564383	252.25588729719138	3461.57924908337	455.3600982954194
+ROW	0	20000000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.102459531113	252.08094304616156	3461.579249247878	508.2613125903407
+ROW	20000000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.105607602087	252.07520261325075	3461.5792489570167	522.7529560121277
+ROW	20000000	20000000	AtSize("the exact kernel could not offset the shell walls inward by 2 mm")	false	Some(("the exact kernel could not offset the shell walls inward by 2 mm", true))	3310.0887423757977	253.16736154288492	3461.5792490504973	560.1272583616317
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 57.47s
+

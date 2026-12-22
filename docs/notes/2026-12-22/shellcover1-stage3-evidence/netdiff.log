@@ -1,0 +1,2 @@
+0 4000000 AtSize(UNPROVED) AtSize(TRIANGLE_CHECK) AtSize(TRIANGLE_CHECK)
+22 22 Counter({'Exact': 8, 'AtSize(NOT_VERIFIED)': 8, 'AtSize(UNPROVED)': 4, 'AtSize(TRIANGLE_CHECK)': 1, 'AtSize(NO_OFFSET)': 1})

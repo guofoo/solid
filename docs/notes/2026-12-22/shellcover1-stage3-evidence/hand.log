@@ -1,0 +1,17 @@
+gridMain 620
+stock exact tri refused doc panic clear mixed shut Vout Aout either shutVout shutBothIn clearVout clearAout wouldShut
+post 11 60 6 0 0 71 0 0 0 0 0 0 0 0 0 2
+small 25 47 3 0 0 72 0 0 0 0 0 0 0 0 0 0
+big 49 28 0 0 0 77 0 0 0 0 0 0 0 0 0 0
+L 4 16 63 0 0 20 0 0 0 0 0 0 0 0 0 0
+lip 3 5 63 0 0 8 0 0 0 0 0 0 0 0 0 0
+turn 29 45 3 0 0 74 0 0 0 0 0 0 0 0 0 0
+box 68 15 0 0 0 83 0 0 0 0 0 0 0 0 0 0
+hole 21 53 3 0 0 74 0 0 0 0 0 0 0 0 0 0
+sum 210 269 141 0 0 479 0 0 0 0 0 0 0 0 0 2
+gridEdges 220
+stock exact tri refused doc panic clear mixed shut Vout Aout either shutVout shutBothIn clearVout clearAout wouldShut
+post 2 70 0 0 0 72 0 0 0 0 0 0 0 0 0 0
+small 6 69 0 0 0 75 0 0 0 0 0 0 0 0 0 0
+big 4 69 0 0 0 73 0 0 0 0 0 0 0 0 0 0
+sum 12 208 0 0 0 220 0 0 0 0 0 0 0 0 0 0

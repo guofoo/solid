@@ -1,0 +1,11 @@
+#!/bin/bash
+export MAKEPAD_POOL_CORES=4 MAKEPAD_CPU_CORES=4 CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 D=$(dirname "$0")
+ulimit -t 3600
+name=$1; shift
+start=$(date); t=$(date +%s)
+echo "$name $*" >>"$D/commands"
+"$@" >"$D/$name.log" 2>&1
+rc=$?
+printf '%s\t%s\t%s\t%s\n' "$name" "$start" "$rc" "$(($(date +%s)-t))" | tee -a "$D/times"
+tail -6 "$D/$name.log"
+exit "$rc"

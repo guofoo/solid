@@ -1,0 +1,18 @@
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1171,14 +1171,7 @@
+             // construction below (including the sampled opening union) needs the same
+             // local coordinates. A world-sized weld can leave an entire cap in place.
+             let stock_rounding = crate::shell::check_resolution(solid, &input, *thickness)?;
+-            let bounds = input.bounding_box();
+-            // On a displaced axis use the centre the plane solver itself uses.
+-            // Taking a different origin there would round those corners twice.
+-            let centre = (bounds.min + bounds.max) * 0.5;
+-            let nearest = stock_origin(&input);
+-            let origin = std::array::from_fn(|k| {
+-                if nearest[k] == 0. { 0. } else { [centre.x, centre.y, centre.z][k] }
+-            });
++            let origin = [0_f64; 3];
+             let (source, input) = if origin == [0.; 3] {
+                 (source, input)
+             } else {

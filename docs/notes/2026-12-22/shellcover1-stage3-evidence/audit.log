@@ -1,0 +1,13 @@
+gridMain 620 Counter({'tri': 269, 'exact': 210, 'refused': 141, 'coarser': 19})
+gridEdges 220 Counter({'tri': 208, 'exact': 12, 'coarser': 4})
+other 10 identical True
+independent 12 identical True
+fees 6 identical True
+loftprobe 12 identical True
+shell_flat 21953 21953 Counter({'built': 17742, 'refusal': 4211})
+shell_documents 7572 7572 Counter({'built': 6965, 'refusal': 607, 'coarser': 7, 'finer': 1})
+scan 109 109 Counter({'built': 109})
+chamfer_runs 2199 2199 Counter({'built': 2051, 'refusal': 148})
+shell_walls 257 257 Counter({'built': 257})
+landing 1284 Counter({('0.1', '1'): 15, ('0.001', '0.01'): 15, ('0.01', '0.1'): 12, ('1', '10'): 12})
+steps Counter({('0.001', '0.01'): 24, ('0.01', '0.1'): 4, ('0.01', '0.001'): 1, ('10.0', '100.0'): 1, ('100.0', '1000.0'): 1})

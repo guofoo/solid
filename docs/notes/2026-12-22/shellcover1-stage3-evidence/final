@@ -1,0 +1,3 @@
+S=$(dirname "$0")
+bash "$S/suite" exactBase cargo test --release --offline -p solid-engine --test shell_flat exact_volume_at_the_body_coordinates -- --nocapture || exit $?
+bash "$S/whole"

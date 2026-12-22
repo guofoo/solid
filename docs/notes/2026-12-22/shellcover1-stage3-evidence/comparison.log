@@ -1,0 +1,5 @@
+newScan scan 109 109 Counter({'paired': 109, 'both': 109})
+new-shell_flat shell_flat 21953 23237 Counter({'paired': 21953, 'both': 17742})
+new-shell_documents shell_documents 7572 7572 Counter({'paired': 7572, 'both': 6965, 'changed': 8, 'coarserV': 7, 'finerV': 1, 'read': 1})
+new-shell_walls shell_walls 257 257 Counter({'paired': 257, 'both': 257})
+new-chamfer_runs chamfer_runs 2199 2199 Counter({'paired': 2199, 'both': 2051})

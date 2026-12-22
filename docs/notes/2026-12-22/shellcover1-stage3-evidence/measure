@@ -1,0 +1,20 @@
+set -e
+S=$(dirname "$0")
+D=$(dirname "$S")
+test -z "$(git status --short)"
+bash "$S/run" rlibs cargo build --release --offline -p solid-model --message-format=json > "$S/showpaths"
+cp "$S/rlibs.log" "$S/paths.log"
+for p in fees other loftprobe independent legacy; do
+ bash "$S/run" c$p python3 "$S/compile" "$p"
+ if test "$p" != legacy; then bash "$S/run" "$p" "$S/$p"; fi
+done
+cat "$D/jobs" "$D/bracketkeys" | bash "$S/run" grid "$S/legacy"
+grep -v '^\[' "$S/grid.log" | head -620 > "$S/gridMain.log"
+grep -v '^\[' "$S/grid.log" | tail -220 > "$S/gridEdges.log"
+bash "$S/run" hand python3 "$S/analyse.py" gridMain gridEdges
+bash "$S/run" cMeter bash "$S/compiles"
+bash "$S/run" scan "$S/scan" < "$S/files"
+for p in shell_flat shell_documents shell_walls chamfer_runs; do
+ bash "$S/run" "$p" "$S/$p" --show-output
+done
+bash "$S/run" comparison python3 "$S/compare.py" newScan:scan new-shell_flat:shell_flat new-shell_documents:shell_documents new-shell_walls:shell_walls new-chamfer_runs:chamfer_runs

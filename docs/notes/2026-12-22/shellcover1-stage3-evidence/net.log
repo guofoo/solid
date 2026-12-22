@@ -1,0 +1,20 @@
+
+running 1 test
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls ... FAILED
+
+failures:
+
+---- the_stored_bevel_net_keeps_the_far_posts_and_their_walls stdout ----
+
+thread 'the_stored_bevel_net_keeps_the_far_posts_and_their_walls' (336383062) panicked at /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/net.rs:381:13:
+assertion `left == right` failed: (0,4000000)
+  left: Some(("the exact surface failed its triangle check", true))
+ right: Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_stored_bevel_net_keeps_the_far_posts_and_their_walls
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 43.38s
+
