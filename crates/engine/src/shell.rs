@@ -309,6 +309,14 @@ pub(super) enum Construction {
     Sampled,
 }
 
+pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<(), BuildError> {
+    // An L at 5e14 with a 0.05 mm wall lost 36 percent of its area on placement.
+    if known_planar(solid) && !direct::resolved(mesh, t) {
+        return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
+    }
+    Ok(())
+}
+
 pub(super) fn exact_shell(
     graph: &mut Graph,
     evaluator: &mut Evaluator,
@@ -326,11 +334,6 @@ pub(super) fn exact_shell(
     let planar = supported
         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
     if supported {
-        // Far enough out, the doubles at the body's place are coarser than the wall: an L
-        // 5e14 mm out with a 0.05 mm wall came back with 36 per cent of its area missing.
-        if !direct::resolved(mesh, t) {
-            return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
-        }
         if let Some(mut body) = direct::build(mesh, t, open, stop) {
             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
             return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
