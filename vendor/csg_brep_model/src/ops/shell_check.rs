@@ -1464,8 +1464,22 @@ fn build_parent_ref(
                         }));
                     }
                     SurfaceType::Cone { radius, slope } => {
+                        // The reference cone stands on the revolution's own axis, not on the
+                        // axis `Carrier::read` recognised from the rational net: that one is
+                        // off by rounding that grows with the distance from the world origin
+                        // (6.5e-11 rad at 1e6 mm, 4.5e-10 at 1e7), and the angle bound would
+                        // charge it twice, once on the parent and once on each shell face
+                        // (`axis_turn`, `base_turn`, `bearing_turn`), refusing a chamfered
+                        // cylinder from 1e5 mm. The recognised cone's origin is projected onto
+                        // that axis; its radius and slope are kept. Nothing is assumed of the
+                        // move: `rev_bound_against_cone` measures every control point against
+                        // the cone it is given.
+                        let r_axis = rev.position().z_axis();
+                        let axis = if r_axis.dot(c.axis) < 0.0 { -r_axis } else { r_axis };
+                        let r_origin = rev.position().origin();
+                        let origin = r_origin + axis * (c.origin - r_origin).dot(axis);
                         let Some((pd, pa)) = rev_bound_against_cone(
-                            k, source, parent, rev, c.origin, c.axis, radius, slope, c.sign, 0.0,
+                            k, source, parent, rev, origin, axis, radius, slope, c.sign, 0.0,
                             DIST, ANGLE,
                         )?
                         else {
@@ -1473,8 +1487,8 @@ fn build_parent_ref(
                         };
                         return Ok(Some(ParentRef {
                             surface: RefSurface::Cone {
-                                origin: c.origin,
-                                axis: c.axis,
+                                origin,
+                                axis,
                                 radius,
                                 slope,
                                 sign: c.sign,
