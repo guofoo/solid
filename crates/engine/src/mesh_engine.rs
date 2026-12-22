@@ -120,7 +120,11 @@ fn chamfer_size_refusal(reason: Option<&Approximation>) -> bool {
 /// what failed, the chain finds no exact stock and builds as `main` does (link 4).
 fn chamfer_chain_entry(solid: &Solid, reason: Option<&Approximation>) -> bool {
     let Some(reason) = reason else { return false };
-    if reason.given_up().is_some() || *reason == Approximation::MeshOnly {
+    // Time, the display worker (it could not start, or stopped: workerfinal1) and mesh-only say
+    // nothing of the shape: the body keeps its own words, and Rebuild may make it exact.
+    if reason.given_up().is_some()
+        || matches!(reason, Approximation::MeshOnly | Approximation::WorkerStart | Approximation::WorkerStopped(_))
+    {
         return false;
     }
     solid.any_node(|s| matches!(s, Solid::Chamfer { .. }))
@@ -1591,12 +1595,14 @@ mod tests {
             sentence(CHAMFER_SIZE_REFUSALS[0]), sentence(CHAMFER_SIZE_REFUSALS[1]), sentence(CHAMFER_SIZE_REFUSALS[2]),
             sentence("the 2 mm chamfer runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size)"),
             Shell, TimedOut, Watchdog, Stuck, MeshOnly, Panicked, Explained("the exact kernel could not offset the shell walls inward by 1".into()),
+            // `main`'s workerfinal1: a worker that could not start or stopped gives up, as time does.
+            WorkerStart, WorkerStopped("the exact worker stopped".into()),
         ];
         // The list is the enum's: a variant added without its row here does not compile.
         for end in &ends {
             match end {
                 General | CurvedRibContact | TriangleBudget | Triangles | Volume | Finish | FinishDetail(_) | Shell
-                | TimedOut | Watchdog | Stuck | MeshOnly | Panicked | Explained(_) => {}
+                | TimedOut | Watchdog | Stuck | MeshOnly | Panicked | Explained(_) | WorkerStart | WorkerStopped(_) => {}
             }
         }
         let chamfer = Solid::Chamfer { solid: Box::new(Solid::Box { size: [20.; 3] }), size: 2., edges: vec![[0., 10., 10.]] };
@@ -1605,7 +1611,9 @@ mod tests {
         for end in &ends {
             for passed_over in [false, true] {
                 let refused = chamfer_size_refusal(Some(end));
-                let chain = end.given_up().is_none() && *end != MeshOnly;
+                // Not entered where the build gave up for time or for its worker, or is mesh-only:
+                // written out, not asked of `chamfer_chain_entry`.
+                let chain = !matches!(end, TimedOut | Watchdog | Stuck | MeshOnly | WorkerStart | WorkerStopped(_));
                 // Link 3 where the kernel refused for a varying angle, or built the bevel at
                 // Size before a later check refused the body: written out, not asked of
                 // `as_before_offered`.
