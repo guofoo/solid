@@ -9,6 +9,7 @@ enum Stock {
     Outward,
     Loft,
     Chamfer,
+    FineChamfer,
 }
 #[derive(Clone, Copy, Debug)]
 enum Step {
@@ -19,6 +20,16 @@ enum Step {
 }
 use Step::*;
 use Stock::*;
+
+impl Stock {
+    fn bevel(self) -> f64 {
+        match self {
+            Chamfer => 8.,
+            FineChamfer => 1.,
+            _ => 0.,
+        }
+    }
+}
 
 fn rectangle(d: &mut Document, z: f64, size: [f64; 2]) -> ItemId {
     let sketch = d
@@ -32,7 +43,7 @@ fn rectangle(d: &mut Document, z: f64, size: [f64; 2]) -> ItemId {
 fn document(stock: Stock, step: Step, t: f64, both: bool) -> Solid {
     let mut d = Document::new();
     let base = match stock {
-        Chamfer => {
+        Chamfer | FineChamfer => {
             let b = super::stock(
                 &mut d,
                 Solid::Box {
@@ -40,7 +51,7 @@ fn document(stock: Stock, step: Step, t: f64, both: bool) -> Solid {
                 },
             )
             .unwrap();
-            d.chamfer(b, 8., vec![[40., 30., 0.]]).unwrap()
+            d.chamfer(b, stock.bevel(), vec![[40., 30., 0.]]).unwrap()
         }
         Loft => {
             let a = rectangle(&mut d, 0., [80., 60.]);
@@ -59,7 +70,11 @@ fn document(stock: Stock, step: Step, t: f64, both: bool) -> Solid {
             b
         }
     };
-    let z = if matches!(stock, Chamfer) { 20. } else { 40. };
+    let z = if matches!(stock, Chamfer | FineChamfer) {
+        20.
+    } else {
+        40.
+    };
     let body = match step {
         RibXZ | RibYZ => {
             let yz = matches!(step, RibYZ);
@@ -120,15 +135,12 @@ fn skin(stock: Stock, step: Step, u: f64, both: bool) -> (f64, f64, f64) {
         Inward => 0.03,
         Outward => -0.03,
         Loft => 0.1,
-        Chamfer => 0.,
+        Chamfer | FineChamfer => 0.,
     };
     let ky = if matches!(stock, Loft) { 0.075 } else { k };
     let (sx, sy) = (k.hypot(1.), ky.hypot(1.));
-    let c = if matches!(stock, Chamfer) {
-        8. - (2. - 2_f64.sqrt()) * u
-    } else {
-        0.
-    };
+    // The bevel can disappear on the inset even though the step survives.
+    let c = (stock.bevel() - (2. - 2_f64.sqrt()) * u).max(0.);
     let pocket = matches!(step, Pocket);
     let h = if pocket && both { 40. } else { 40. - u };
     let section = |z| {
@@ -163,7 +175,7 @@ fn skin(stock: Stock, step: Step, u: f64, both: bool) -> (f64, f64, f64) {
 
 #[test]
 fn step_walls_meet_the_shoulder_at_their_own_planes() {
-    for stock in [Inward, Outward, Loft, Chamfer] {
+    for stock in [Inward, Outward, Loft, Chamfer, FineChamfer] {
         for step in [RibXZ, RibYZ, Boss, Pocket] {
             for t in [0.05, 0.5, 1., 2., 5.] {
                 for both in [false, true] {
