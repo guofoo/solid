@@ -1,0 +1,12 @@
+group	rows	rawCovered	rawLeft	rawNew	writtenCovered	writtenLeft	writtenNew	centreCovered	centreLeft	centreNew	areaCovered	areaLeft	areaNew	lost	byDigits	gained	byDigits	numeralsLost
+class	3727	0	784	0	0	244	0	0	707	0	0	0	0	0	0	0	0	0
+controls	54	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	18	0	18	0	0	12	0	0	18	0	0	0	0	0	0	0	0	0
+r3	421	146	80	0	39	24	0	142	73	0	0	0	0	94	57/31/6	0	0	43
+flat	419	141	80	0	34	24	0	137	73	0	0	0	0	87	53/28/6	0	0	37
+near	4065	0	944	0	0	292	0	0	853	0	0	0	0	0	0	0	0	0
+all	4567	287	944	0	73	292	0	279	853	0	0	0	0	181	110/59/12	0	0	80
+1m	1549	0	217	0	0	0	0	0	147	0	0	0	0	0	0	0	0	0
+10m	476	0	137	0	0	0	0	0	128	0	0	0	0	0	0	0	0	0
+100m	2040	0	590	0	0	292	0	0	578	0	0	0	0	0	0	0	0	0
+larger	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
