@@ -1,0 +1,15 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.10s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 6 tests
+test leaning_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test the_hand_figure_on_square_walls_is_elementary ... ok
+test square_runs_stay_exact_at_size ... ok
+test loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test tapered_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test the_reviewers_rows_and_a_hole_after ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.27s
+

@@ -1,0 +1,94 @@
+path	line	text	excerpt
+CHANGELOG.md	164	119999600.003	  three sides, read 119999600.003 mm³ on the build before this change,
+CHANGELOG.md	165	119999600	  where the body by hand is 119999600. Area and centre are right
+CHANGELOG.md	287	0.000001	0.000001 mm. Point coordinates and circle diameters in Properties agree
+CHANGELOG.md	289	0.000001	when three would hide a small difference. Values smaller than 0.000001
+CHANGELOG.md	966	0.000001	- If a hand-edited file contains a positive length below 0.000001 mm,
+CHANGELOG.md	3332	0.000001	- Opening a file settles its sketches the same way. No number moves by as much as 0.000001 mm,
+CHANGELOG.md	3415	0.000001	  the model's smallest length, 0.000001 mm, the close is square already; (b) where the last
+CHANGELOG.md	3579	0.000001	  arc; one arc alone, a D; the corner tied; square already within 0.000001 mm; a clicked
+CHANGELOG.md	3662	0.000001	    length (0.000001 mm) of the closing axis is called square already ((a)) whatever holds that
+CHANGELOG.md	3864	337789535.907	  337789540 and now writes 337789535.907, its true volume.
+CHANGELOG.md	4286	0.000001	  spaced 0.0001 mm apart report two of three cut. At 0.000001 mm spacing
+CHANGELOG.md	5192	0.000001	- A sketch kept as stored when it is within 0.000001 mm of its dimensions (v0.33.7) no
+CHANGELOG.md	5887	0.000001	  Two points are one hole only when they are within 0.000001 mm in the sketch's plane,
+CHANGELOG.md	5969	0.000001	  to 0.000001 mm (or 0.000001 degree), and the sketch is solved to it. The label still shows
+CHANGELOG.md	5969	0.000001	  to 0.000001 mm (or 0.000001 degree), and the sketch is solved to it. The label still shows
+CHANGELOG.md	6103	0.000001	  sketch puts on the axis, within 0.000001 mm, is now on it; one a hair off it used to
+CHANGELOG.md	6238	0.000001	  0.000001 mm (or 0.000001 degrees between copies) is refused like 0, with the reason,
+CHANGELOG.md	6238	0.000001	  0.000001 mm (or 0.000001 degrees between copies) is refused like 0, with the reason,
+app/src/commands/picking.rs	577	0.000001	                        return "Enter nonzero spacing of at least 0.000001 mm".into();
+app/src/dimension_edit.rs	647	1000000000	                "1e9" => "1000000000",
+app/src/dimensions/tests.rs	1855	0.000001	        ("0.000001", "0.000001"), ("0.0000009", "0"), ("2.123456789", "2.123457"),
+app/src/dimensions/tests.rs	1855	0.000001	        ("0.000001", "0.000001"), ("0.0000009", "0"), ("2.123456789", "2.123457"),
+app/src/dimensions/tests.rs	1869	0.000001	            assert!(number <= 0.000001, "{typed}: {reason}");
+app/src/features/shown_tests.rs	25	0.000003	            "flat-200-by-1.5e-8-extruded.solid" => "1 closed outline, area 0.000003 mm2",
+app/src/fields.rs	109	0.000001	/// length, 0.000001 mm (and an angle to 0.000001 degree, the same number of decimals), so a
+app/src/fields.rs	109	0.000001	/// length, 0.000001 mm (and an angle to 0.000001 degree, the same number of decimals), so a
+app/src/fields/tests.rs	9	0.000001	    for (v, expected) in [(0.0000009, "0"), (0.0000005, "0"), (0.000001, "0.000001"), (0.0004, "0.0004"),
+app/src/fields/tests.rs	9	0.000001	    for (v, expected) in [(0.0000009, "0"), (0.0000005, "0"), (0.000001, "0.000001"), (0.0004, "0.0004"),
+app/src/fields/tests.rs	16	0.000001	        (f64::from_bits(1), "0"), (1e-20, "0"), (0.0000009, "0"), (0.000001, "0.000001"),
+app/src/fields/tests.rs	16	0.000001	        (f64::from_bits(1), "0"), (1e-20, "0"), (0.0000009, "0"), (0.000001, "0.000001"),
+app/src/fields/tests.rs	368	0.000001	        v if v == 1e-6 => "0.000001",
+app/src/fields/tests.rs	535	0.000001	    assert_eq!(show_number(0.000001), "0.000001");
+app/src/fields/tests.rs	535	0.000001	    assert_eq!(show_number(0.000001), "0.000001");
+app/src/patterns/tests.rs	361	0.000001	                (1, "1e-300", "Spacing must be at least 0.000001 mm so the copies do not lie on one another"),
+app/src/patterns/tests.rs	362	0.000001	                (1, "-0.0000005", "Spacing must be at least 0.000001 mm so the copies do not lie on one another"),
+app/src/patterns/tests.rs	372	0.000001	                (4, "1e-300", "The angle between copies must be at least 0.000001 degrees so they do not lie on one another"),
+app/src/refresh/tests/bar_answers/numbers.rs	65	0.000001	        (Position(0), "0.000001", "0.000001", "Position X", "mm"),
+app/src/refresh/tests/bar_answers/numbers.rs	65	0.000001	        (Position(0), "0.000001", "0.000001", "Position X", "mm"),
+app/src/refresh/tests/bar_answers/support.rs	87	0.000001	        for (typed, expected) in [("0.000001", "0.000001"), ("4.12345678", "4.123457")] {
+app/src/refresh/tests/bar_answers/support.rs	87	0.000001	        for (typed, expected) in [("0.000001", "0.000001"), ("4.12345678", "4.123457")] {
+app/src/refresh/tests/bar_answers/support.rs	117	0.000001	                ("Hole 1", "0.000001") => ("Linear Pattern 1 (1 of 3 cut)", "Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 1 of 3 holes cut"),
+app/src/sketch_copies/panel_tests.rs	208	0.000001	    let tiny = "Enter a spacing of at least 0.000001 mm for the row: a smaller one puts the copies on the original.";
+app/src/sketch_copies/panel_tests.rs	211	0.000001	        ("3", "-0.0000005", false), ("3", "0.000001", true), ("3", "1e30", false), ("201", "1", false)] {
+app/src/sketch_tools/close_tests.rs	625	0.000001	/// The same places, in any order, to 0.000001 mm.
+app/src/sketch_tools/tangent_tests/joints.rs	193	0.000001	            for d in [0.001, 0.0003, 0.0001, 0.00003, 0.00001, 0.000001] {
+crates/engine/src/measurement.rs	66	0.000001	        // Below an angle of 1e-8 rad (0.000001 mm over 100 mm, the kernel's
+crates/engine/src/sketch/solver.rs	639	0.000001	    /// dimensions and relations (N-088): within 0.000001 mm for a pose that was accepted. Reads
+crates/engine/src/sketch/solver/accuracy.rs	136	0.000001	/// (N-088): what [`verify`] holds to 0.000001 mm, measured rather than checked. An angle that
+crates/engine/src/sketch/solver/accuracy.rs	209	0.000001	pub(super) const EXCEEDS_TOLERANCE: &str = "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees.";
+crates/engine/src/sketch/solver/accuracy.rs	209	0.000001	pub(super) const EXCEEDS_TOLERANCE: &str = "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees.";
+crates/engine/tests/solver_bits.rs	86	80000000	            (26, [0x3d52370e80000000, 0xbd55ee3700000000]),
+crates/model/tests/chamferend/cells.txt	12	0.000001	tapered Loft, widens below, one end | Fillet 1 | 9.708338 | 9.708336 | +0.000001 | exact | silent
+crates/model/tests/chamferend/cells.txt	17	-0.000002	upright cylinder | Fillet 0.5 | 2.414383 | 2.414385 | -0.000002 | exact | silent
+crates/model/tests/chamferend/cells.txt	30	-0.000009	conical Loft, narrows below, one end | Fillet 1 | 9.715050 | 9.715059 | -0.000009 | exact | silent
+crates/model/tests/chamferend/cells.txt	35	0.000014	conical Loft, widens below, both ends | Fillet 0.5 | 2.172499 | 2.172485 | +0.000014 | exact | silent
+crates/model/tests/chamferend/cells.txt	42	-0.000006	conical Loft, narrows below, both ends | Fillet 1 | 8.700020 | 8.700026 | -0.000006 | exact | silent
+crates/model/tests/chamferend/cells.txt	45	0.000003	Shapes Cone, widens below, one end | Chamfer 1 | 22.625462 | 22.625459 | +0.000003 | exact | silent
+crates/model/tests/chamferend/cells.txt	46	0.000005	Shapes Cone, widens below, one end | Chamfer 2 | 90.575694 | 90.575689 | +0.000005 | exact | silent
+crates/model/tests/chamferend/cells.txt	47	-0.000005	Shapes Cone, widens below, one end | Fillet 0.5 | 2.427499 | 2.427504 | -0.000005 | exact | silent
+crates/model/tests/chamferend/cells.txt	51	0.000003	revolved cone, widens below, one end | Chamfer 1 | 22.625462 | 22.625459 | +0.000003 | exact | silent
+crates/model/tests/chamferend/cells.txt	52	0.000005	revolved cone, widens below, one end | Chamfer 2 | 90.575694 | 90.575689 | +0.000005 | exact | silent
+crates/model/tests/chamferend/cells.txt	53	-0.000005	revolved cone, widens below, one end | Fillet 0.5 | 2.427499 | 2.427504 | -0.000005 | exact | silent
+crates/model/tests/chamferend/cells.txt	58	-0.000011	sphere, widens below, one end | Chamfer 2 | 88.168924 | 88.168936 | -0.000011 | exact | silent
+crates/model/tests/chamferend/cells.txt	59	-0.000009	sphere, widens below, one end | Fillet 0.5 | 2.364296 | 2.364305 | -0.000009 | exact | silent
+crates/model/tests/chamferend/cells.txt	61	-0.000006	sphere, widens below, one end | Fillet 2 | 37.826805 | 37.826810 | -0.000006 | exact | silent
+crates/model/tests/chamferend/cells.txt	86	-0.000009	torus (arc), widens below, one end | Chamfer 0.5 | 4.134067 | 4.134076 | -0.000009 | exact | silent
+crates/model/tests/chamferend/cells.txt	89	0.000001	torus (arc), widens below, one end | Fillet 0.5 | 1.774817 | 1.774816 | +0.000001 | exact | silent
+crates/model/tests/chamferend/cells.txt	90	-0.000003	torus (arc), widens below, one end | Fillet 1 | 7.096200 | 7.096202 | -0.000003 | exact | silent
+crates/model/tests/chamferend/cells.txt	92	-0.000008	torus (arc), narrows below, one end | Chamfer 0.5 | 4.142588 | 4.142596 | -0.000008 | exact | silent
+crates/model/tests/chamferend/cells.txt	95	0.000004	torus (arc), narrows below, one end | Fillet 0.5 | 1.777269 | 1.777264 | +0.000004 | exact | silent
+crates/model/tests/chamferend/cells.txt	101	0.000002	torus (arc), widens below, both ends | Fillet 0.5 | 0.867110 | 0.867109 | +0.000002 | exact | silent
+crates/model/tests/chamferend/cells.txt	107	0.000014	torus (arc), narrows below, both ends | Fillet 0.5 | 0.872020 | 0.872006 | +0.000014 | exact | silent
+crates/model/tests/chamferend/cells.txt	110	-0.000001	tilted cylinder, widens below, one end | Chamfer 0.5 | 5.623699 | 5.623700 | -0.000001 | exact | silent
+crates/model/tests/chamferend/cells.txt	111	-0.000001	tilted cylinder, widens below, one end | Chamfer 1 | 22.496920 | 22.496921 | -0.000001 | exact | silent
+crates/model/tests/chamferend/cells.txt	113	-0.000005	tilted cylinder, widens below, one end | Fillet 0.5 | 2.413745 | 2.413750 | -0.000005 | exact | silent
+crates/model/tests/hole_copies.rs	1128	0.000001	        for spacing in [0.00001, 0.0000011, 0.000001, 0.0003] {
+crates/model/tests/hole_copies.rs	1181	0.000001	    for spacing in [0.000001_f64, 0.0000011, 0.00001, 2.] {
+crates/model/tests/hole_copies.rs	1230	0.000001	        for spacing in [0.000001, 0.0001, 0.0003] {
+crates/model/tests/hole_copies.rs	1280	0.000001	        for spacing in [0.000001, 0.00001, 0.0001, 0.001, 0.1, 2.] {
+crates/model/tests/hole_copies/review_r.rs	386	0.000002	                        (AroundOffset(6), _) if slot == 2 => Some("begins inside the part, 0.000002 mm below the round face along its axis"),
+crates/model/tests/hole_copies/review_r.rs	387	0.000001	                        (AroundOffset(6), _) => Some("meets the round face 0.000001 mm off the seed's line"),
+crates/model/tests/lever_fillet/compatibility.rs	107	0.000001	/// sketch pose numbers within 0.000001 mm and edge picks within 0.00001 mm. Returns the largest
+crates/model/tests/opening_quietly.rs	3	0.000001	//! inside its tolerance opened changed, "moved by at most 0.000001 mm"). Held by every sketch
+crates/model/tests/opening_quietly.rs	31	0.000001	            // differ by the settling's own (under 0.000001 mm), so by at most one in its last digit.
+crates/model/tests/patterns.rs	1016	0.000001	        if let Some(words) = words { assert!(words.contains("0.000001"), "{words}"); }
+crates/model/tests/sketch_file_roundtrip.rs	40	0.000001	/// An old file, opened and saved: every pose number moves by less than 0.000001 mm from what
+crates/model/tests/sketch_file_roundtrip.rs	88	0.000001	/// each pose number is within 0.000001 mm of its own; a second save writes the first's bytes. A
+crates/model/tests/sketch_miss.rs	2	0.000001	//! its sketch's dimensions bear out. Since N-119 a stored sketch within 0.000001 mm of its
+crates/model/tests/sketch_more.rs	261	0.000001	// and leaves the sketch as it was. The solver's own tolerance (0.000001 mm) is the limit.
+crates/model/tests/sketch_more.rs	271	0.000001	            assert!(error.contains("0.000001 mm"), "{spacing}: {error}");
+crates/model/tests/up_to_next.rs	489	0.000005	        assert!((exact(&doc, cut).volume - want).abs() < 0.000005);
+crates/model/tests/up_to_next.rs	491	0.000005	        assert!((exact(&doc, cut).volume - want).abs() < 0.000005);
+crates/viewport/src/view/shaders.rs	124	0.000001	            let len = max(sqrt(dx * dx + dy * dy), 0.000001)

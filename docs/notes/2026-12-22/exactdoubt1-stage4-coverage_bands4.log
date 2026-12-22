@@ -1,0 +1,8 @@
+rows 4612 4567 missing 0 []
+Counter({'faces': 48827, 'trimMismatch': 148})
+written out 365 held 365 missing 0
+unheld []
+at origin Counter({'r3': 24, 'flat': 24})
+written out 292 held 292 missing 0
+unheld []
+at origin Counter({'r3': 24, 'flat': 24})

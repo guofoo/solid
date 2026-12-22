@@ -1,0 +1,110 @@
+== B r7-later-press-fit-B cd2-AtOnce.solid pid 81345
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: 1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- pressed-after
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Segment 7 mm at 26.565 degrees, 1 corner
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: 2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-later-press-fit-B/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [0.0, 0.0] [6.260990336999411, 3.1304951684997055] len=7.0000
+  constraint {'id': 3, 'number': 1, 'type': 'length', 'curve': 5, 'value': 7.0}
+
+{"ok":1}
+gone 81345
+== C r7-later-press-fit-C cd2-AtOnce.solid pid 81411
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: 1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- pressed-after
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+   field sketch_size (b6) = [0]
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Outline cancelled
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-later-press-fit-C/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 81411

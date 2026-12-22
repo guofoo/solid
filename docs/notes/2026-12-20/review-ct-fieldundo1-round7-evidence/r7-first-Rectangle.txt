@@ -1,0 +1,58 @@
+== B r7-first-Rectangle-B cd2-AtOnce.solid pid 79550
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry1
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry2
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 79550
+== C r7-first-Rectangle-C cd2-AtOnce.solid pid 79614
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry1
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- retry2
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+
+{"ok":1}
+gone 79614

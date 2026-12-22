@@ -1,0 +1,44 @@
+== C r7-r1-C-0-return bad=0 exit=return pid=72745
+-- typed 7
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Segment 7 mm at 0 degrees, 1 corner
+size=[7]
+-- typed 0
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field
+size=[0]
+-- after refusal by return
+focus=0 (?)
+bar=Enter a positive length, or a length and angle from the horizontal axis, such as 20 45
+size=[0]
+-- refocused Size
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Enter a positive length, or a length and angle from the horizontal axis, such as 20 45
+size=[0]
+-- after Cmd+Z
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Segment 7 mm at 0 degrees, 1 corner
+size=[7]
+-- after retry click
+focus=105 (canvas 3D view body.1.viewport)
+bar=2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+size=[]
+-- after Escape 1
+focus=105 (canvas 3D view body.1.viewport)
+bar=Kept as an open path. An outline must be closed to extrude
+size=[]
+-- after Escape 2
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick: click an outline to edit it
+size=[]
+-- after Cmd+S
+focus=105 (canvas 3D view body.1.viewport)
+bar=Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-r1-C-0-return/part.solid
+size=[]
+line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+circle 4 [-30.0, -30.0] r= 10.0
+line 5 [0.0, 0.0] [6.260990336999411, 3.1304951684997055] len=7.0000
+{"ok":1}
+gone 72745

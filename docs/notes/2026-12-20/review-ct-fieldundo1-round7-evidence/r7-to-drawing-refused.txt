@@ -1,0 +1,136 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: `solid` (bin "solid" test) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.92s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 15 tests
+test dimensions::ask_ends::undo::law_u_h_line_ends_the_refused_size ... ok
+test dimensions::ask_ends::undo::law_u_h_first_projected_pick_leaves_size ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_departures ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_open_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing ... FAILED
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_row ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_input_kinds ... ok
+
+failures:
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point stdout ----
+LAW-U-H	Line first point click=false	Click the first point before entering a size	"7"	"7"	7.000	7.000
+LAW-U-H	Line first point click=true	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field	"abc"	"7"		7.000
+LAW-U-H	Rectangle first point click=false	Click the first point before entering a size	"30 20"	"30 20"	20.000 20.000 30.000 30.000	20.000 20.000 30.000 30.000
+LAW-U-H	Rectangle first point click=true	Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field	"abc"	"30 20"		20.000 20.000 30.000 30.000
+LAW-U-H	Circle first point click=false	Click the first point before entering a size	"7"	"7"	arcs [] circles [3.500]	arcs [] circles [3.500]
+LAW-U-H	Circle first point click=true	Enter a positive circle diameter. Escape empties the Size field	"abc"	"7"	arcs [] circles []	arcs [] circles [3.500]
+LAW-U-H	Slot first point click=false	Click the first point before entering a size	"7"	"7"	arcs [3.500 3.500] circles []	arcs [3.500 3.500] circles []
+LAW-U-H	Slot first point click=true	Slot: click the other centre	"abc"	"7"	arcs [] circles []	arcs [3.500 3.500] circles []
+LAW-U-H	CentreRectangle first point click=false	Click the first point before entering a size	"30 20"	"30 20"	20.000 20.000 30.000 30.000 36.056	20.000 20.000 30.000 30.000 36.056
+LAW-U-H	CentreRectangle first point click=true	Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field	"abc"	"30 20"		20.000 20.000 30.000 30.000 36.056
+LAW-U-H 10 cells, 5 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point' (324916486) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:52:9:
+[
+    "Line first point click=true\tEnter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field\t\"abc\"\t\"7\"\t\t7.000",
+    "Rectangle first point click=true\tEnter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field\t\"abc\"\t\"30 20\"\t\t20.000 20.000 30.000 30.000",
+    "Circle first point click=true\tEnter a positive circle diameter. Escape empties the Size field\t\"abc\"\t\"7\"\tarcs [] circles []\tarcs [] circles [3.500]",
+    "Slot first point click=true\tSlot: click the other centre\t\"abc\"\t\"7\"\tarcs [] circles []\tarcs [3.500 3.500] circles []",
+    "CentreRectangle first point click=true\tEnter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field\t\"abc\"\t\"30 20\"\t\t20.000 20.000 30.000 30.000 36.056",
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing stdout ----
+LAW-U-H	F1 Line click 0	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field	"0"	"7"	points 	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)
+LAW-U-H	F1 Line Return 0	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45	"7"	"7"	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)
+LAW-U-H	F1 Line click abc	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field	"abc"	"7"	points 	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)
+LAW-U-H	F1 Line Return abc	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45	"7"	"7"	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)
+LAW-U-H	F5 Rectangle click 0 20	Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field	"0 20"	"30 20"	-inf x -inf	30.000 x 20.000
+LAW-U-H	F5 Rectangle Return 0 20	Enter two positive rectangle sizes, such as 40 x 20	"30 20"	"30 20"	30.000 x 20.000	30.000 x 20.000
+LAW-U-H	F5 Rectangle click abc	Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field	"abc"	"30 20"	-inf x -inf	30.000 x 20.000
+LAW-U-H	F5 Rectangle Return abc	Enter two positive rectangle sizes, such as 40 x 20	"30 20"	"30 20"	30.000 x 20.000	30.000 x 20.000
+LAW-U-H	F4 Circle click 0	Enter a positive circle diameter. Escape empties the Size field	"0"	"7"	arcs [] circles []	arcs [] circles [3.500]
+LAW-U-H	F4 Circle Return 0	Enter a positive circle diameter	"7"	"7"	arcs [] circles [3.500]	arcs [] circles [3.500]
+LAW-U-H	F4 Circle click abc	Enter a positive circle diameter. Escape empties the Size field	"abc"	"7"	arcs [] circles []	arcs [] circles [3.500]
+LAW-U-H	F4 Circle Return abc	Enter a positive circle diameter	"7"	"7"	arcs [] circles [3.500]	arcs [] circles [3.500]
+LAW-U-H	Centreline	Centreline added	"abc"	"7"	points (10.000, 10.000) (40.000, 20.000)	points (10.000, 10.000) (40.000, 20.000)
+LAW-U-H	F6 Slot click 0	Enter a positive slot width. Escape empties the Size field	"0"	"7"	arcs [] circles []	arcs [3.500 3.500] circles []
+LAW-U-H	F6 Slot Return 0	Enter a positive slot width	"7"	"7"	arcs [3.500 3.500] circles []	arcs [3.500 3.500] circles []
+LAW-U-H	F6 Slot click abc	Enter a positive slot width. Escape empties the Size field	"abc"	"7"	arcs [] circles []	arcs [3.500 3.500] circles []
+LAW-U-H	F6 Slot Return abc	Enter a positive slot width	"7"	"7"	arcs [3.500 3.500] circles []	arcs [3.500 3.500] circles []
+LAW-U-H	Path	Segment 0 mm, 2 corners	"0"	"7"	points (10.000, 10.000) (40.000, 20.000)	points (10.000, 10.000) (40.000, 20.000)
+LAW-U-H	Trim	Line 1 meets no other curve, so Trim has no place to cut it. Click the next piece to trim.	"9"	"7"	points (10.000, 10.000) (40.000, 20.000)	points (10.000, 10.000) (40.000, 20.000)
+LAW-U-H	F5 CentreRectangle click 0 20	Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field	"0 20"	"30 20"	-inf x -inf	30.000 x 20.000
+LAW-U-H	F5 CentreRectangle Return 0 20	Enter two positive rectangle sizes, such as 40 x 20	"30 20"	"30 20"	30.000 x 20.000	30.000 x 20.000
+LAW-U-H	F5 CentreRectangle click abc	Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field	"abc"	"30 20"	-inf x -inf	30.000 x 20.000
+LAW-U-H	F5 CentreRectangle Return abc	Enter two positive rectangle sizes, such as 40 x 20	"30 20"	"30 20"	30.000 x 20.000	30.000 x 20.000
+LAW-U-H	Point	Point added	"9"	"7"	points (40.000, 20.000)	points (40.000, 20.000)
+LAW-U-H	wheel Line Return wheel 0	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45	"7"	"7"	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)	points (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)
+LAW-U-H	Arc second	Arc: click a point on the arc	"0"	"7"	points 	points 
+LAW-U-H 26 cells, 15 broken
+
+thread 'refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing' (324916389) panicked at app/src/refresh/tests/field_numbers/intent/operations/visits/unheld/outcomes.rs:52:9:
+[
+    "F1 Line click 0\tEnter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field\t\"0\"\t\"7\"\tpoints \tpoints (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)",
+    "F1 Line click abc\tEnter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field\t\"abc\"\t\"7\"\tpoints \tpoints (0.000, 0.000) (0.000, 0.000) (6.261, 3.130)",
+    "F5 Rectangle click 0 20\tEnter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field\t\"0 20\"\t\"30 20\"\t-inf x -inf\t30.000 x 20.000",
+    "F5 Rectangle click abc\tEnter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field\t\"abc\"\t\"30 20\"\t-inf x -inf\t30.000 x 20.000",
+    "F4 Circle click 0\tEnter a positive circle diameter. Escape empties the Size field\t\"0\"\t\"7\"\tarcs [] circles []\tarcs [] circles [3.500]",
+    "F4 Circle click abc\tEnter a positive circle diameter. Escape empties the Size field\t\"abc\"\t\"7\"\tarcs [] circles []\tarcs [] circles [3.500]",
+    "Centreline\tCentreline added\t\"abc\"\t\"7\"\tpoints (10.000, 10.000) (40.000, 20.000)\tpoints (10.000, 10.000) (40.000, 20.000)",
+    "F6 Slot click 0\tEnter a positive slot width. Escape empties the Size field\t\"0\"\t\"7\"\tarcs [] circles []\tarcs [3.500 3.500] circles []",
+    "F6 Slot click abc\tEnter a positive slot width. Escape empties the Size field\t\"abc\"\t\"7\"\tarcs [] circles []\tarcs [3.500 3.500] circles []",
+    "Path\tSegment 0 mm, 2 corners\t\"0\"\t\"7\"\tpoints (10.000, 10.000) (40.000, 20.000)\tpoints (10.000, 10.000) (40.000, 20.000)",
+    "Trim\tLine 1 meets no other curve, so Trim has no place to cut it. Click the next piece to trim.\t\"9\"\t\"7\"\tpoints (10.000, 10.000) (40.000, 20.000)\tpoints (10.000, 10.000) (40.000, 20.000)",
+    "F5 CentreRectangle click 0 20\tEnter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field\t\"0 20\"\t\"30 20\"\t-inf x -inf\t30.000 x 20.000",
+    "F5 CentreRectangle click abc\tEnter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field\t\"abc\"\t\"30 20\"\t-inf x -inf\t30.000 x 20.000",
+    "Point\tPoint added\t\"9\"\t\"7\"\tpoints (40.000, 20.000)\tpoints (40.000, 20.000)",
+    "Arc second\tArc: click a point on the arc\t\"0\"\t\"7\"\tpoints \tpoints ",
+]
+
+
+failures:
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing
+    refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point
+
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 1668 filtered out; finished in 21.98s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -485,7 +485,12 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
 fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_cli() {
     use solid_engine::{FacePick, Outline, Plane, Plane3, Segment};
     let mut state = State::default();
-    // The two chambers are connected by a 2 mm neck. A 2 mm wall splits the cavity.
+    // The two chambers are connected by a 2 mm neck. A 2 mm wall splits the cavity. The stock
+    // is all flat, so the Shell takes the kernel's mitred offset, which fails here: the body
+    // is built from triangles. The Hole and its Mirror come after the Shell (the Hole down
+    // through the left chamber's floor, its mirror image at x = -7 off the part, not a
+    // failure), so they cannot change the Shell's route. Before the Shell, the Hole's bore
+    // makes the stock curved and the Shell exact (`step_writes_the_drilled_neck_shell_exact`).
     let outline = [[20.,0.], [20.,9.], [30.,9.], [30.,0.], [50.,0.], [50.,20.],
         [30.,20.], [30.,11.], [20.,11.], [20.,20.], [0.,20.]];
     let sketch = state.doc.add_sketch(Plane::Xy);
@@ -494,9 +499,10 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
     }).unwrap();
     let stock = state.doc.extrude(sketch, 10.).unwrap();
     let entry = |x,y| FacePick { point: [x,y,10.], normal: [0.,0.,1.] };
-    let seed = state.doc.hole(stock, 2., None, entry(7., 7.)).unwrap();
-    let mirror = state.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
-    let root = state.doc.shell(mirror, 2., Some(entry(12., 7.))).unwrap();
+    let shell = state.doc.shell(stock, 2., Some(entry(12., 7.))).unwrap();
+    let floor = FacePick { point: [7., 7., 2.], normal: [0., 0., 1.] };
+    let seed = state.doc.hole(shell, 2., None, floor).unwrap();
+    let root = state.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
     let cli = encode_step(&state.doc, &Default::default(), None).err().unwrap();
     let history = state
         .doc
@@ -514,12 +520,73 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
     let window = state.prepare_step().unwrap().recv().unwrap().unwrap().err().unwrap();
     assert_eq!(cli, window);
     assert!(
-        // main (c25a5326): Mirror 1 no longer fails; with step2's words a failure would read
+        // main (c25a5326): Mirror 1 does not fail; with step2's words a failure would read
         // "without Mirror 1 (failed: ...)", so the part's words name no Mirror 1 at all. The
         // part is named as the tree names it, not by its last feature (review AE, finding 1).
         cli.contains("Left out Part 1: approximate:") && !cli.contains("Mirror 1") && !cli.contains("Shell 1"),
         "{cli}"
     );
+}
+
+/// The neck document with the Hole and its Mirror before the Shell (as the test above had it
+/// until `shelldrop1`): the Hole's bore makes the stock curved, so the Shell takes the
+/// kernel's rolling offset, and since `shelldrop1` (ad86991e) that is exact. It is written to
+/// STEP in the window and on the command line alike, and reads back as the hand figure.
+#[cfg(test)]
+#[test]
+fn step_writes_the_drilled_neck_shell_exact() {
+    use solid_engine::{import_step, FacePick, Outline, Plane, Plane3, Segment};
+    use std::f64::consts::PI;
+    let mut state = State::default();
+    let outline = [[20.,0.], [20.,9.], [30.,9.], [30.,0.], [50.,0.], [50.,20.],
+        [30.,20.], [30.,11.], [20.,11.], [20.,20.], [0.,20.]];
+    let sketch = state.doc.add_sketch(Plane::Xy);
+    state.doc.sketch_add(sketch, Outline::Path {
+        start: [0.,0.], segments: outline.into_iter().map(|to| Segment::Line { to }).collect(),
+    }).unwrap();
+    let stock = state.doc.extrude(sketch, 10.).unwrap();
+    let entry = |x,y| FacePick { point: [x,y,10.], normal: [0.,0.,1.] };
+    let seed = state.doc.hole(stock, 2., None, entry(7., 7.)).unwrap();
+    let mirror = state.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
+    let root = state.doc.shell(mirror, 2., Some(entry(12., 7.))).unwrap();
+    // Hand figure. The stock's section is the outline (two 20 x 20 squares and a 10 x 2 neck,
+    // 820) less the bore of radius 1. The cavity, 8 deep over a floor at z = 2, is each square
+    // inset by 2 (16 x 16), less the bore's wall (radius 1 + 2 = 3), and at each mouth of the
+    // neck, which a wall of 2 closes, the points 2 from the neck's two corners: two arcs of
+    // radius 2 meeting on the centreline 2 - sqrt(3) past the inset, each adding
+    // 2 * integral_0^1 (2 - sqrt(4 - u^2)) du = 4 - sqrt(3) - 2 pi / 3.
+    let mouth = 4. - 3f64.sqrt() - 2. * PI / 3.;
+    let stock_section = 820. - PI;
+    let cavity_section = 2. * 256. - 9. * PI + 2. * mouth;
+    let volume = 10. * stock_section - 8. * cavity_section;
+    let cli = encode_step(&state.doc, &Default::default(), None).unwrap();
+    let history = state
+        .doc
+        .build_history(root, &mut solid_engine::MeshEngine::new(), &|| false)
+        .unwrap();
+    let mesh = history.rows[&root].mesh.as_ref().unwrap().clone();
+    assert!(mesh.exact, "{:?}", mesh.approximation_reason());
+    state.install_history(crate::history::EvaluatedPart {
+        root,
+        revision: 0,
+        document: state.doc.revision(),
+        history,
+        view: Some(std::sync::Arc::new(crate::view_mesh(&mesh))),
+    });
+    let window = state.prepare_step().unwrap().recv().unwrap().unwrap().unwrap();
+    for written in [&cli, &window] {
+        assert_eq!(written.bodies, 1);
+        let words = written.success(std::path::Path::new("part.step"));
+        assert!(!words.contains("without") && !words.contains("Left out"), "{words}");
+        let read = import_step(std::str::from_utf8(&written.bytes).unwrap()).unwrap();
+        assert_eq!(read.bodies.len(), 1);
+        let back = read.bodies[0].1.volume();
+        assert!((back - volume).abs() < 1e-6, "read back {back} mm3, the hand figure {volume}");
+    }
+    let records = |file: &EncodedExport| {
+        String::from_utf8(file.bytes.clone()).unwrap().split_once("DATA;").unwrap().1.to_owned()
+    };
+    assert_eq!(records(&cli), records(&window));
 }
 
 /// step2, piece 5: the ways a part can be left out of a STEP file or cut short in it, each alone
@@ -595,15 +662,19 @@ pub(super) mod left_out {
                 doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(lever)).unwrap();
             }
             "an approximate body" => {
-                // two chambers joined by a 2 mm neck, shelled: built only approximately
+                // two chambers joined by a 2 mm neck, shelled: the all-flat stock takes the
+                // kernel's mitred offset, which fails, so the body is built only approximately;
+                // a Hole down through the floor and its Mirror (off the part, not a failure)
+                // come after the Shell and leave its route alone (with the Hole before the
+                // Shell the stock is curved and the Shell exact since shelldrop1)
                 let outline = [[20., 0.], [20., 9.], [30., 9.], [30., 0.], [50., 0.], [50., 20.], [30., 20.], [30., 11.], [20., 11.], [20., 20.], [0., 20.]];
                 let sketch = doc.add_sketch(Plane::Xy);
                 doc.sketch_add(sketch, Outline::Path { start: [0., 0.], segments: outline.into_iter().map(|to| Segment::Line { to }).collect() }).unwrap();
                 let stock = doc.extrude(sketch, 10.).unwrap();
                 let entry = |x, y| FacePick { point: [x, y, 10.], normal: [0., 0., 1.] };
-                let seed = doc.hole(stock, 2., None, entry(7., 7.)).unwrap();
-                let mirror = doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
-                doc.shell(mirror, 2., Some(entry(12., 7.))).unwrap();
+                let shell = doc.shell(stock, 2., Some(entry(12., 7.))).unwrap();
+                let seed = doc.hole(shell, 2., None, FacePick { point: [7., 7., 2.], normal: [0., 0., 1.] }).unwrap();
+                doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
             }
             _ => {
                 let block = doc.add(ShapeKind::Box);

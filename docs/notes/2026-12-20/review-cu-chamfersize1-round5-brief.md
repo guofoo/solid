@@ -36,11 +36,26 @@ trial's own tree. The message it worked from:
 ## Where
 
 - **The trial:** `/Users/edwardtan/git/solid-new/.worktrees/new/reviewS`,
-  detached at `04d9cdeb` = `main` (`973fa959`) merged with the branch's
-  head `90f45e7e`.
+  detached at `12a65ce7` = `main` (`e4d67eeb`) merged with the branch's
+  head `90f45e7e`. No conflict; git joined four files that both sides
+  changed: `CHANGELOG.md`, `crates/engine/src/exact.rs`,
+  `crates/engine/src/lib.rs`, `vendor/csg_brep_model/src/engine.rs`.
 - **`main`:** `/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm`,
-  detached at `5caca27e`, which differs from `main`'s head only under
-  `docs/`.
+  detached at `e4d67eeb`, `main`'s head.
+- **`main` moved under the engineer.** Since 08:39 today `main` holds a
+  batch of five other branches (`mirrorframe1`, `entryomit1`,
+  `timeoutmask1`, `sweepdoubt1`, `freeread1`; decision N-626). The
+  engineer measured on the `main` before it (its trial was `04d9cdeb`,
+  which you can read with `git show` and `git diff` but need not
+  build). You read what will merge: this trial. If a figure of the
+  engineer's does not come out the same here, say which cell, by how
+  much, and whether the branch or the batch moved it (`sweepdoubt1`
+  changed how a Sweep's doubt is written). That is a finding either
+  way.
+- Both worktrees were last built at older trees: the first build in
+  each recompiles the engine, the model and the app (a quarter of an
+  hour each at four jobs). Start `main`'s build first and read while
+  it runs; never two builds at once.
 - Both are yours for this read: build in them, add probe files named
   `review_cu_*`, make a take-out in the trial's tree. Each take-out is
   restored before the next step and both end with an empty

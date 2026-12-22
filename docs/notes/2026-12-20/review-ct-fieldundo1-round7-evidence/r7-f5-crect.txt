@@ -1,0 +1,112 @@
+== B r7-f5-crect-B cd2-AtOnce.solid pid 77082
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: Centre Rectangle 0 x 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Centre Rectangle 30 x 20 mm
+   field sketch_size (b6) = [30 20]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Added Centre Rectangle
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f5-crect-B/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [-5.0, -30.0] [25.0, -30.0] len=30.0000
+  line 6 [25.0, -30.0] [25.0, -10.0] len=20.0000
+  line 7 [25.0, -10.0] [-5.0, -10.0] len=30.0000
+  line 8 [-5.0, -10.0] [-5.0, -30.0] len=20.0000
+  line 9 [-5.0, -30.0] [25.0, -10.0] len=36.0555
+  constraint {'id': 5, 'number': 1, 'type': 'length', 'curve': 5, 'value': 30.0}
+  constraint {'id': 6, 'number': 2, 'type': 'length', 'curve': 6, 'value': 20.0}
+
+{"ok":1}
+gone 77082
+== C r7-f5-crect-C cd2-AtOnce.solid pid 77126
+-- first-click
+   focus: canvas 3D view body.1.viewport
+   bar: Centre Rectangle 0 x 0 mm
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Enter two positive rectangle sizes, such as 40 x 20. Escape empties the Size field
+   field sketch_size (b6) = [abc]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Centre Rectangle 30 x 20 mm
+   field sketch_size (b6) = [30 20]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Added Centre Rectangle
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- escaped
+   focus: canvas 3D view body.1.viewport
+   bar: Pick: click an outline to edit it
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f5-crect-C/part.solid
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [20.0, 20.0] [30.0, 20.0] len=10.0000
+  line 2 [20.0, 40.0] [40.0, 40.0] len=20.0000
+  line 3 [-40.0, 50.0] [-20.0, 50.0] len=20.0000
+  circle 4 [-30.0, -30.0] r= 10.0
+  line 5 [-5.0, -30.0] [25.0, -30.0] len=30.0000
+  line 6 [25.0, -30.0] [25.0, -10.0] len=20.0000
+  line 7 [25.0, -10.0] [-5.0, -10.0] len=30.0000
+  line 8 [-5.0, -10.0] [-5.0, -30.0] len=20.0000
+  line 9 [-5.0, -30.0] [25.0, -10.0] len=36.0555
+  constraint {'id': 5, 'number': 1, 'type': 'length', 'curve': 5, 'value': 30.0}
+  constraint {'id': 6, 'number': 2, 'type': 'length', 'curve': 6, 'value': 20.0}
+
+{"ok":1}
+gone 77126

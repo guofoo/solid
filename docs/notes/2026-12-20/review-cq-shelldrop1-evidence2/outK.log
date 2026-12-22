@@ -1,0 +1,34 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 31.22s
+     Running tests/shelldrop.rs (target/release/build/solid-engine/df08f4870497899b/out/shelldrop-df08f4870497899b)
+
+running 3 tests
+
+thread 'history_plate_keeps_inside_bevel_and_full_wall' (323708970) panicked at crates/engine/tests/shelldrop.rs:178:9:
+original: expected exact, got Some("the shell wall measures 1.878 mm at [16.0 28.0 -3.9], thinner than 2 mm")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test history_plate_keeps_inside_bevel_and_full_wall ... FAILED
+
+thread 'thin_kernel_shells_are_refused_and_never_published_as_exact' (323708971) panicked at crates/engine/tests/shelldrop.rs:642:9:
+boss t=1 r=0.8 n=1: expected measured wall refusal, got 'the exact shell could not be verified. Try a thinner wall'
+test thin_kernel_shells_are_refused_and_never_published_as_exact ... FAILED
+test generated_bevel_shell_table_holds_hand_figures_and_wall_thickness has been running for over 60 seconds
+
+thread 'generated_bevel_shell_table_holds_hand_figures_and_wall_thickness' (323708969) panicked at crates/engine/tests/shelldrop.rs:606:5:
+assertion `left == right` failed: expected every beveled kind to recover exact in the 0.58..=1.0 band, got {}
+  left: 0
+ right: 8
+test generated_bevel_shell_table_holds_hand_figures_and_wall_thickness ... FAILED
+
+failures:
+
+failures:
+    generated_bevel_shell_table_holds_hand_figures_and_wall_thickness
+    history_plate_keeps_inside_bevel_and_full_wall
+    thin_kernel_shells_are_refused_and_never_published_as_exact
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 737.82s
+
+error: test failed, to rerun pass `-p solid-engine --test shelldrop`

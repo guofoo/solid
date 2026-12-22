@@ -1,0 +1,32 @@
+BEGIN head-five
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "review_cc3_probe") generated 1 warning (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.22s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe five`
+BEGIN	preview-concave
+ROW	concave	preview	false	15003.125000000000	15003.125000000000	3.125000262343	15000.000000	10	64	9	None
+BEGIN	worker-concave
+ROW	concave	worker	true	15003.124999999998	15003.124999999998	0.000000000150	15003.125000	0.001	24	9	None
+BEGIN	preview-boss
+ROW	boss	preview	false	26996.609271995538	26996.623076675805	3.404533307175	27000.000000	10	60	16	None
+BEGIN	worker-boss
+ROW	boss	worker	true	26996.634271995528	26996.634271995528	0.000000000590	26996.634272	0.001	32	12	None
+BEGIN	preview-corner
+ROW	corner	preview	false	19978.452168248095	19978.761590017082	1.023920422388	19980.000000	10	110	10	None
+BEGIN	worker-corner
+ROW	corner	worker	false	19978.452168248095	19978.761590017082	1.023920422388	19980.000000	10	110	10	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	preview-corner-round
+ROW	corner-round	preview	false	19979.095255380915	19979.096260720882	0.072416860564	19979.000000	1	182	10	None
+BEGIN	worker-corner-round
+ROW	corner-round	worker	false	19979.095255380915	19979.096260720882	0.072416860564	19979.000000	1	182	10	Some("an exact loft needs identical outlines here, directly in line")
+BEGIN	preview-double
+ROW	double	preview	false	19977.746563257224	19978.201289888471	1.880911577433	19980.000000	10	254	13	None
+BEGIN	worker-double
+ROW	double	worker	false	19977.746563257224	19978.201289888471	1.880911577433	19980.000000	10	254	13	Some("an exact loft needs identical outlines here, directly in line")

@@ -1,0 +1,56 @@
+BEGIN main-large
+warning: unused import: `CombineMode`
+   --> crates/model/examples/review_cc3_probe.rs:174:40
+    |
+174 | use solid_model::{Document,Kind,ItemId,CombineMode};
+    |                                        ^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `s`
+  --> crates/model/examples/review_cc3_probe.rs:74:36
+   |
+74 | ...n 0..14{for q in 0..7{for (s,k) in [0.01,1.,100.].into_iter().enumera...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_s`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `l`
+  --> crates/model/examples/review_cc3_probe.rs:74:88
+   |
+74 | ...to_iter().enumerate(){for (l,p) in [Plane::Xy,Plane::Xz,Plane::Yz].in...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_l`
+
+warning: `solid-model` (example "review_cc3_probe") generated 3 warnings (run `cargo fix --example "review_cc3_probe" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.19s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/trialB/tools/gate/cargo-runner.sh target/release/examples/review_cc3_probe large`
+BEGIN	large-1700
+BEGIN	large-1700
+ROW	large-1700	stock	false	5007142382.044948577881	5114964409.763526916504	288837899.500386774540	5000000000.000000	1000000000	104	3	None
+BEGIN	worker-large-1700
+ROW	large-1700	worker	false	5007142382.044948577881	5114964409.763526916504	288837899.500386774540	5000000000.000000	1000000000	104	3	Some("an exact loft needs the sides of the rectangles to be parallel")
+BEGIN	large-1800
+BEGIN	large-1800
+ROW	large-1800	stock	false	5943752162.036666870117	6071742812.485424995422	342866401.360931336880	6000000000.000000	1000000000	104	3	None
+BEGIN	worker-large-1800
+ROW	large-1800	worker	false	5943752162.036666870117	6071742812.485424995422	342866401.360931336880	6000000000.000000	1000000000	104	3	Some("an exact loft needs the sides of the rectangles to be parallel")
+BEGIN	large-3000
+BEGIN	large-3000
+ROW	large-3000	stock	false	27517371120.540096282959	28109920428.173233032227	1587344450.745049715042	30000000000.000000	10000000000	104	3	None
+BEGIN	worker-large-3000
+ROW	large-3000	worker	false	27517371120.540096282959	28109920428.173233032227	1587344450.745049715042	30000000000.000000	10000000000	104	3	Some("an exact loft needs the sides of the rectangles to be parallel")
+BEGIN	large-30000
+BEGIN	large-30000
+ROW	large-30000	stock	false	27517371120540.128906250000	28109920428173.269531250000	1587344450745.053222656250	30000000000000.000000	10000000000000	104	3	None
+BEGIN	worker-large-30000
+ROW	large-30000	worker	false	27517371120540.128906250000	28109920428173.269531250000	1587344450745.053222656250	30000000000000.000000	10000000000000	104	3	Some("an exact loft needs the sides of the rectangles to be parallel")
+BEGIN	large-1300
+BEGIN	large-1300
+ROW	large-1300	stock	false	194473211.817538470030	204365761.270216166973	10599945.653581036255	200000000.000000	100000000	212	60	None
+BEGIN	worker-large-1300
+ROW	large-1300	worker	false	194473211.817538470030	204365761.270216166973	10599945.653581036255	200000000.000000	100000000	212	60	Some("an exact loft needs the sides of the rectangles to be parallel")
+BEGIN	large-1200
+BEGIN	large-1200
+ROW	large-1200	stock	false	141655611.948398649693	148880662.710911870003	7748272.914401222952	100000000.000000	100000000	212	56	None
+BEGIN	worker-large-1200
+ROW	large-1200	worker	false	141655611.948398649693	148880662.710911870003	7748272.914401222952	100000000.000000	100000000	212	56	Some("an exact loft needs the sides of the rectangles to be parallel")

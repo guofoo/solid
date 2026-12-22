@@ -1,0 +1,25 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.56s
+     Running tests/review_cu_probe.rs (target/release/build/solid-model/4ac042a535f9be4c/out/review_cu_probe-4ac042a535f9be4c)
+
+running 1 test
+arc midpoint [8.091952932116456, 0.5254453263797518, 3.518538763939935]
+BEGIN corner only
+CHAIN corner only exact=false V=10875.444089 A=3324.294866 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") bottom_uncut=true max_x=8 back=true fillet_end=true setback=0
+CHAIN corner only tris V=10875.444089
+BEGIN corner+arc+bottom
+CHAIN corner+arc+bottom ERR The edge is no longer at the stored point. Pick it again.
+CHAIN corner+arc+bottom tris ERR The edge is no longer at the stored point. Pick it again.
+BEGIN bottom only
+CHAIN bottom only exact=false V=10892.396981 A=3347.322754 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") bottom_uncut=false max_x=8 back=true fillet_end=true setback=4
+CHAIN bottom only tris V=10892.396981
+BEGIN arc only
+CHAIN arc only ERR The edge is no longer at the stored point. Pick it again.
+CHAIN arc only tris ERR The edge is no longer at the stored point. Pick it again.
+BEGIN corner+bottom
+CHAIN corner+bottom exact=false V=10872.406571 A=3322.389016 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.") bottom_uncut=false max_x=8 back=true fillet_end=true setback=4
+CHAIN corner+bottom tris V=10872.406571
+test review_cu_chain ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.14s
+

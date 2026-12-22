@@ -1,0 +1,20 @@
+BEGIN identity sections::tests::a_loft_whose_triangles_are_the_old_rules_is_the_old_rules_mesh
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.78s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+
+thread 'sections::tests::a_loft_whose_triangles_are_the_old_rules_is_the_old_rules_mesh' (323888539) panicked at crates/engine/src/sections.rs:872:17:
+similar rectangles, 2 sections, lean 0: point 7 is [-11.5, 5.7499999999999964, 25.0], the old rule's [-11.5, 5.75, 25.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test sections::tests::a_loft_whose_triangles_are_the_old_rules_is_the_old_rules_mesh ... FAILED
+
+failures:
+
+failures:
+    sections::tests::a_loft_whose_triangles_are_the_old_rules_is_the_old_rules_mesh
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 159 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

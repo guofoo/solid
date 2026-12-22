@@ -1,0 +1,21 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.09s
+     Running tests/chamfer_size.rs (target/release/build/makepad-csg-brep-model/fc03a32c7baf10ec/out/chamfer_size-fc03a32c7baf10ec)
+
+running 13 tests
+test box_three_edge_corner_and_mixed_angle_two_edge_corners ... ok
+test continued_bevels_stay_exact_with_rails_at_size_and_hand_volume ... ok
+test flat_faces_convex_and_concave_put_rails_at_size_and_match_hand_volume ... ok
+test bumped_sweep_table_refuses_every_bump_and_keeps_plain_sweep_exact ... ok
+test narrow_60_degree_wedge_3_9_now_builds_exact ... ok
+test real_convex_to_concave_loft_edge_is_refused ... ok
+test cone_rims_put_both_rails_at_size_and_match_hand_volume ... ok
+test unknown_piece_surface_is_not_refused_up_front ... ok
+test shrunk_vertex_rails_split_edges_and_consumed_faces_law_c_d ... ok
+test untargeted_edges_are_refused_in_plain_words ... ok
+test varying_angle_edges_are_refused_in_plain_words ... ok
+test many_bump_sweep_exits_early_and_refuses ... ok
+test curved_across_bevel_cuts_are_refused_by_rail_measure ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.68s
+

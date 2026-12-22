@@ -1,0 +1,158 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.63s
+     Running tests/review_cu_parts.rs (target/release/build/solid-model/3ae11a7911482b56/out/review_cu_parts-3ae11a7911482b56)
+
+running 1 test
+BEGIN app/src/edge_edit/clamp.solid #12
+CH app/src/edge_edit/clamp.solid #12 exact=true V=42349.601075 A=11312.907456 reason=None
+BEGIN app/src/export/seedfail.solid #17
+CH app/src/export/seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/copykept/hit-head-absent-in.solid.unchecked #5
+CH crates/model/tests/copykept/hit-head-absent-in.solid.unchecked #5 ERR Chamfer 1: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/copykept/hit-head-bogus-in.solid.unchecked #5
+CH crates/model/tests/copykept/hit-head-bogus-in.solid.unchecked #5 ERR Chamfer 1: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/copykept/mirror-before.solid.unchecked #6
+CH crates/model/tests/copykept/mirror-before.solid.unchecked #6 exact=true V=47087.890933 A=9698.718765 reason=None
+BEGIN crates/model/tests/copykept/returned-collision.solid.unchecked #5
+CH crates/model/tests/copykept/returned-collision.solid.unchecked #5 ERR Edge break: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/copykept/returned-entire.solid.unchecked #5
+CH crates/model/tests/copykept/returned-entire.solid.unchecked #5 ERR Edge break: edge at Box 1 top / Hole 1 at Point 4 wall is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/copywords/chamfer.solid #6
+CH crates/model/tests/copywords/chamfer.solid #6 exact=true V=1598.399739 A=1227.719227 reason=None
+BEGIN crates/model/tests/fixtures/by-hand-5/cap.solid #13
+CH crates/model/tests/fixtures/by-hand-5/cap.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+BEGIN crates/model/tests/fixtures/by-hand-5/cap.solid #17
+CH crates/model/tests/fixtures/by-hand-5/cap.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+BEGIN crates/model/tests/fixtures/recheck-border.solid #11
+CH crates/model/tests/fixtures/recheck-border.solid #11 exact=true V=165883.865593 A=39991.506805 reason=None
+BEGIN crates/model/tests/refgone/old-after.solid #3
+CH crates/model/tests/refgone/old-after.solid #3 ERR Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a repl
+BEGIN crates/model/tests/refgone/old-before.solid #3
+CH crates/model/tests/refgone/old-before.solid #3 exact=true V=102803.379721 A=19127.689196 reason=None
+BEGIN crates/model/tests/seed_off/by-hand-13-a-shaft.solid #3
+CH crates/model/tests/seed_off/by-hand-13-a-shaft.solid #3 exact=true V=29374.938509 A=5842.954110 reason=None
+BEGIN crates/model/tests/seed_off/enclosure-utn.solid #17
+CH crates/model/tests/seed_off/enclosure-utn.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/C-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/C-m1sup.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/C-on.solid #17
+CH crates/model/tests/seed_off/review_ab/C-on.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/C-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/C-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/C-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/C-seedsup.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/CM-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/CM-m1sup.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/CM-on.solid #17
+CH crates/model/tests/seed_off/review_ab/CM-on.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/CM-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/CM-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/CM-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/CM-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/D6-allsup.solid #17
+CH crates/model/tests/seed_off/review_ab/D6-allsup.solid #17 exact=true V=78183.475602 A=53031.654937 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/D6-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/D6-seedsup.solid #17 exact=true V=78183.475602 A=53031.654937 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/F70n-on.solid #17
+CH crates/model/tests/seed_off/review_ab/F70n-on.solid #17 exact=true V=78091.584018 A=53228.004478 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/F70n-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/F70n-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/F70p-on.solid #17
+CH crates/model/tests/seed_off/review_ab/F70p-on.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/F70p-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/F70p-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/L-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/L-m1sup.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/L-on.solid #17
+CH crates/model/tests/seed_off/review_ab/L-on.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/L-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/L-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/L-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/L-seedsup.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/LL-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/LL-m1sup.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/LL-on.solid #17
+CH crates/model/tests/seed_off/review_ab/LL-on.solid #17 exact=true V=78091.584018 A=53228.004478 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/LL-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/LL-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/LL-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/LL-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/LM-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/LM-m1sup.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/LM-on.solid #17
+CH crates/model/tests/seed_off/review_ab/LM-on.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/LM-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/LM-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/LM-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/LM-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/M-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/M-m1sup.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/M-on.solid #17
+test review_cu_parts has been running for over 60 seconds
+CH crates/model/tests/seed_off/review_ab/M-on.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/M-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/M-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/M-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/M-seedsup.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN crates/model/tests/seed_off/review_ab/ML-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/ML-m1sup.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/ML-on.solid #17
+CH crates/model/tests/seed_off/review_ab/ML-on.solid #17 exact=true V=78091.584018 A=53228.004478 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/ML-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/ML-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/ML-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/ML-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/MM-m1sup.solid #17
+CH crates/model/tests/seed_off/review_ab/MM-m1sup.solid #17 exact=true V=78150.488880 A=53133.756698 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/MM-on.solid #17
+CH crates/model/tests/seed_off/review_ab/MM-on.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/MM-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/MM-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/MM-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/MM-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/RP-on.solid #17
+CH crates/model/tests/seed_off/review_ab/RP-on.solid #17 exact=true V=78091.584018 A=53228.004478 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/RP-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/RP-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/RPxy-on.solid #17
+CH crates/model/tests/seed_off/review_ab/RPxy-on.solid #17 exact=true V=78091.584018 A=53228.004478 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid #17
+CH crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid #17 ERR Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+BEGIN crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/Y-on.solid #17
+CH crates/model/tests/seed_off/review_ab/Y-on.solid #17 exact=true V=78091.584018 A=53228.004478 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/Y-seedsup.solid #17
+CH crates/model/tests/seed_off/review_ab/Y-seedsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/allsup.solid #17
+CH crates/model/tests/seed_off/review_ab/allsup.solid #17 exact=true V=78209.393742 A=53039.508918 reason=None
+BEGIN crates/model/tests/seed_off/review_ab/none.solid #17
+CH crates/model/tests/seed_off/review_ab/none.solid #17 ERR Sketch 3: could not verify the side of Extrude 1 along Line 1.
+BEGIN demos/fixtures/history-plate.solid #11
+CH demos/fixtures/history-plate.solid #11 exact=true V=68240.060077 A=16806.108642 reason=None
+BEGIN demos/fixtures/v034-shaft.solid #3
+CH demos/fixtures/v034-shaft.solid #3 exact=true V=60879.876837 A=10321.378984 reason=None
+BEGIN samples/bracket.solid #13
+CH samples/bracket.solid #13 exact=true V=116586.567629 A=27622.662847 reason=None
+BEGIN samples/flange.solid #6
+CH samples/flange.solid #6 exact=true V=71636.690082 A=19732.927348 reason=None
+BEGIN tools/gate/parts/bracket-session8.solid #14
+CH tools/gate/parts/bracket-session8.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+BEGIN tools/gate/parts/enclosure.solid #17
+CH tools/gate/parts/enclosure.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+BEGIN tools/gate/parts/flange.solid #11
+CH tools/gate/parts/flange.solid #11 exact=true V=256821.220080 A=44816.056800 reason=None
+BEGIN tools/gate/parts/pb2.solid #15
+CH tools/gate/parts/pb2.solid #15 exact=true V=248503.238908 A=42856.952292 reason=None
+BEGIN tools/gate/parts/pillow-160-approx.solid #15
+CH tools/gate/parts/pillow-160-approx.solid #15 exact=true V=215555.397846 A=37939.686992 reason=None
+BEGIN tools/gate/parts/pillow-h60-approx.solid #15
+CH tools/gate/parts/pillow-h60-approx.solid #15 exact=true V=222167.666255 A=36277.682516 reason=None
+BEGIN tools/gate/parts/pillow-v1.solid #15
+CH tools/gate/parts/pillow-v1.solid #15 exact=true V=191555.397846 A=32979.686992 reason=None
+BEGIN tools/gate/parts/pillow.solid #15
+CH tools/gate/parts/pillow.solid #15 exact=true V=215555.397846 A=37939.686992 reason=None
+test review_cu_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 117.91s
+

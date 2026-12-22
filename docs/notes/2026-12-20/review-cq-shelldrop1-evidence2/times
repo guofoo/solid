@@ -1,0 +1,86 @@
+Sun Dec 20 07:57:22 PST 2026
+focused cargo test --release --offline -p makepad-csg-brep-model --lib -- ops::shell_check::tests ops::bernstein
+Sun Dec 20 07:58:22 PST 2026
+trial_syn cargo test --release --offline -p makepad-csg-brep-model --lib -- cq_ ::bernstein:: --nocapture --test-threads=1
+Sun Dec 20 07:58:28 PST 2026
+trial_parts cargo test --release --offline -p solid-model --test review_cq2_replay -- tracked --nocapture --test-threads=1
+Sun Dec 20 08:00:16 PST 2026
+trial_matrix cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:00:39 PST 2026
+trial_extra cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:02:21 PST 2026
+margins cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:02:49 PST 2026
+trial_F cargo test --release --offline -p solid-model --test review_cq2_f -- --nocapture --test-threads=1
+Sun Dec 20 08:08:33 PST 2026
+fresh cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:08:59 PST 2026
+extra cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:11:02 PST 2026
+rev cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2 --nocapture --test-threads=1
+Sun Dec 20 08:11:40 PST 2026
+old cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2 --nocapture --test-threads=1
+Sun Dec 20 08:11:52 PST 2026
+main_syn cargo test --release --offline -p makepad-csg-brep-model --lib -- cq_ ::bernstein:: --nocapture --test-threads=1
+Sun Dec 20 08:11:58 PST 2026
+main_parts cargo test --release --offline -p solid-model --test review_cq2_replay -- tracked --nocapture --test-threads=1
+Sun Dec 20 08:13:44 PST 2026
+main_matrix cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:14:08 PST 2026
+main_extra cargo test --release --offline -p solid-model --test review_cq2_replay -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:15:49 PST 2026
+main_F cargo test --release --offline -p solid-model --test review_cq2_f -- --nocapture --test-threads=1
+Sun Dec 20 08:21:34 PST 2026
+trial_cost cargo test --release --offline -p solid-model --test review_cq2_cost -- tracked --nocapture --test-threads=1
+Sun Dec 20 08:22:09 PST 2026
+main_cost cargo test --release --offline -p solid-model --test review_cq2_cost -- tracked --nocapture --test-threads=1
+Sun Dec 20 08:23:03 PST 2026
+repeat cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_repeat --nocapture --test-threads=1
+Sun Dec 20 08:23:21 PST 2026
+aux cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2 --nocapture --test-threads=1
+Sun Dec 20 08:24:18 PST 2026
+bounds cargo test --release --offline -p solid-model --test review_cq2_bounds -- matrix --nocapture --test-threads=1
+Sun Dec 20 08:25:02 PST 2026
+outplane cargo test --release --offline -p makepad-csg-brep-model --lib -- law_v_generated_class_table --nocapture
+Sun Dec 20 08:25:06 PST 2026
+outcyl cargo test --release --offline -p makepad-csg-brep-model --lib -- law_v_cylinder_class --nocapture
+Sun Dec 20 08:25:09 PST 2026
+outcone cargo test --release --offline -p makepad-csg-brep-model --lib -- law_v_cone_class --nocapture
+Sun Dec 20 08:25:14 PST 2026
+outrange cargo test --release --offline -p makepad-csg-brep-model --lib -- law_v_cone_refuses_face_range --nocapture
+Sun Dec 20 08:25:17 PST 2026
+outF cargo test --release --offline -p solid-engine --test shelldrop -- --nocapture
+Sun Dec 20 08:27:23 PST 2026
+outK cargo test --release --offline -p solid-engine --test shelldrop -- --nocapture
+Sun Dec 20 08:40:17 PST 2026
+wedge cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_wedge --nocapture --test-threads=1
+Sun Dec 20 08:40:40 PST 2026
+wedge_y cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_wedge --nocapture --test-threads=1
+Sun Dec 20 08:40:42 PST 2026
+original cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_trim --nocapture --test-threads=1
+Sun Dec 20 08:41:03 PST 2026
+final_focus cargo test --release --offline -p makepad-csg-brep-model --lib -- ops::shell_check::tests ::bernstein::
+Sun Dec 20 08:41:27 PST 2026
+engine cargo test --release --offline -p solid-engine --no-fail-fast
+Sun Dec 20 08:50:56 PST 2026
+volumes tools/gate/volumes.sh
+Sun Dec 20 08:52:08 PST 2026
+list_volumes cargo test --release --offline -p solid-model --test volumes -- --list
+Sun Dec 20 08:52:08 PST 2026
+long_old cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_long --nocapture --test-threads=1
+Sun Dec 20 08:52:12 PST 2026
+long_new cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_long --nocapture --test-threads=1
+Sun Dec 20 08:52:28 PST 2026
+long_main cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_long --nocapture --test-threads=1
+Sun Dec 20 08:52:32 PST 2026
+long_clip cargo test --release --offline -p makepad-csg-brep-model --lib -- review_cq2_long --nocapture --test-threads=1
+Sun Dec 20 08:52:45 PST 2026
+facade cargo test --release --offline -p makepad-csg-brep-model --no-fail-fast
+Sun Dec 20 09:24:13 PST 2026
+tangent0 cargo test --release --offline -p makepad-csg-brep-model --test review_cq2_tangent -- a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds --exact --nocapture --test-threads=1
+Sun Dec 20 09:27:47 PST 2026
+tangent1 cargo test --release --offline -p makepad-csg-brep-model --test review_cq2_tangent -- a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds --exact --nocapture --test-threads=1
+Sun Dec 20 09:31:58 PST 2026
+tangent2 cargo test --release --offline -p makepad-csg-brep-model --test review_cq2_tangent -- a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds --exact --nocapture --test-threads=1
+Sun Dec 20 09:36:13 PST 2026
+tangent3 cargo test --release --offline -p makepad-csg-brep-model --test review_cq2_tangent -- a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds --exact --nocapture --test-threads=1

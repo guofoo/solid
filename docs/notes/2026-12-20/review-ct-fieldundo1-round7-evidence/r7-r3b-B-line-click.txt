@@ -1,0 +1,50 @@
+== B r7-r3b-B-line-click mode=line-click pid=73644
+-- editor open
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick: click an outline to edit it
+size=[]
+-- attempt 1: after the exit
+focus=105 (canvas 3D view body.1.viewport)
+bar=Checking support edges: the sketch can be changed when they are checked
+size=[9]
+CAUGHT on attempt 1
+-- check over
+focus=105 (canvas 3D view body.1.viewport)
+bar=Segment 9 mm at 33.69 degrees, 1 corner
+size=[9]
+-- refocused Size
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Segment 9 mm at 33.69 degrees, 1 corner
+size=[9]
+-- after Cmd+Z
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Segment 7 mm at 33.69 degrees, 1 corner
+size=[7]
+-- after retry
+focus=105 (canvas 3D view body.1.viewport)
+bar=2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+size=[]
+-- after Escape x2
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick: click an outline to edit it
+size=[]
+-- after Cmd+S
+focus=105 (canvas 3D view body.1.viewport)
+bar=Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-r3b-B-line-click/part.solid
+size=[]
+item Sketch 3 plane xy
+  line 1 [-77.5, -6.000000000000002] [22.5, -6.000000000000002] len=100.0000
+  line 2 [22.5, -6.000000000000002] [22.5, 5.999999999999999] len=12.0000
+  line 3 [22.5, 5.999999999999999] [-77.5, 5.999999999999999] len=100.0000
+  line 4 [-77.5, 5.999999999999999] [-77.5, -6.000000000000002] len=12.0000
+  line 5 [50.0, -20.0] [-50.0, -20.0] len=100.0000
+  line 6 [-50.0, 20.0] [5.0, 20.0] len=55.0000
+  line 7 [-15.0, -28.0] [-15.0, 28.0] len=56.0000
+  circle 8 [40.0, -35.0] r= 4.0
+  line 10 [-60.0, -60.0] [-54.17564793963509, -56.1170986264234] len=7.0000
+  constraint {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+  constraint {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+  constraint {'id': 9, 'number': 3, 'type': 'length', 'curve': 10, 'value': 7.0}
+item Extrude 3 {"id": 7, "name": "Extrude 3", "extrude": {"sketch": 6, "height": 3.0, "both": false, "draft": 0.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+{"ok":1}
+gone 73644

@@ -1,0 +1,50 @@
+== C r7-r2-C-fillet-9 cmd=fillet bad=9 exit=return pid=73294
+-- drawn, Escape
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick: click an outline to edit it
+size=[]
+-- pressed fillet
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick a corner to round it. Enter a Radius to change the size.
+size=[]
+#115 button "Cancel" focusable 1080,225 53x22 [focus,press]
+-- typed 7
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Pick a corner to round it. Enter a Radius to change the size.
+size=[7]
+-- typed 9
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Pick a corner to round it. Enter a Radius to change the size.
+size=[9]
+-- after return
+focus=105 (canvas 3D view body.1.viewport)
+bar=Pick a corner to round it. Enter a Radius to change the size.
+size=[9]
+-- refocused Size
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Pick a corner to round it. Enter a Radius to change the size.
+size=[9]
+-- after Cmd+Z
+focus=b6 (text_field  body.sketch_bar.draw_run.sketch_size)
+bar=Pick a corner to round it. Enter a Radius to change the size.
+size=[7]
+-- after pick
+focus=105 (canvas 3D view body.1.viewport)
+bar=Corner rounded at 7 mm. Pick a corner to round it. Enter a Radius to change the size.
+size=[7]
+-- after Cmd+S
+focus=105 (canvas 3D view body.1.viewport)
+bar=Radius 7 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-r2-C-fillet-9/part.solid. Sketch Fillet is still open and is not in the file.
+size=[7]
+item Sketch 1 plane xy
+  line 1 [-50.0, -35.0] [50.0, -35.0] len=100.0000
+  line 2 [50.0, -35.0] [50.0, 28.0] len=63.0000
+  line 3 [43.0, 35.0] [-50.0, 35.0] len=93.0000
+  line 4 [-50.0, 35.0] [-50.0, -35.0] len=70.0000
+  line 5 [-50.0, -35.0] [50.0, 35.0] len=122.0656
+  arc 6 centre [43.0, 28.0] start [50.0, 28.0] end [43.0, 35.0] r=7.0000
+  constraint {'id': 5, 'number': 1, 'type': 'length', 'curve': 1, 'value': 100.0}
+  constraint {'id': 6, 'number': 2, 'type': 'length', 'curve': 2, 'value': 70.0}
+  constraint {'id': 12, 'number': 1, 'type': 'radius', 'curve': 6, 'value': 7.0}
+{"ok":1}
+gone 73294

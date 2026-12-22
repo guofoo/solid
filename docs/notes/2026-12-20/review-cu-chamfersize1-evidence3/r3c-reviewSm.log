@@ -1,0 +1,176 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+warning: unused imports: `FacePick`, `P3`, `Plane3`, and `Segment`
+ --> crates/model/tests/review_cu_r3c.rs:2:30
+  |
+2 | use solid_engine::{rotation, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, P3};
+  |                              ^^^^^^^^                                    ^^^^^^  ^^^^^^^  ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/tests/review_cu_r3c.rs:3:19
+  |
+3 | use solid_model::{Axis, Document, ItemId, PatternKind};
+  |                   ^^^^                    ^^^^^^^^^^^
+
+warning: function `unit` is never used
+  --> crates/model/tests/review_cu_r3c.rs:20:4
+   |
+20 | fn unit(a: V) -> V { mul(a, 1. / dot(a, a).sqrt()) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `v` is never used
+  --> crates/model/tests/review_cu_r3c.rs:26:8
+   |
+24 | impl Place {
+   | ---------- method in this implementation
+25 |     fn p(&self, q: V) -> V { add(rotation::apply(&rotation::matrix_of(self.turn), mul(q, self.k)), self.at) }
+26 |     fn v(&self, q: V) -> V { rotation::apply(&rotation::matrix_of(self.turn), q) }
+   |        ^
+
+warning: function `inside` is never used
+  --> crates/model/tests/review_cu_r3c.rs:32:4
+   |
+32 | fn inside(tris: &[[V; 3]], p: V) -> bool {
+   |    ^^^^^^
+
+warning: function `phimax` is never used
+   --> crates/model/tests/review_cu_r3c.rs:111:4
+    |
+111 | fn phimax() -> f64 { (B / B.hypot(1.)).acos() }
+    |    ^^^^^^
+
+warning: function `loft` is never used
+   --> crates/model/tests/review_cu_r3c.rs:114:4
+    |
+114 | fn loft(d: &mut Document, pl: &Place, x_sign: f64) -> ItemId {
+    |    ^^^^
+
+warning: function `run_uncut` is never used
+   --> crates/model/tests/review_cu_r3c.rs:127:4
+    |
+127 | fn run_uncut(m: &Mesh, pl: &Place, s: f64, mirror_x: bool) -> [usize; 3] {
+    |    ^^^^^^^^^
+
+warning: function `run_uncut_pts` is never used
+   --> crates/model/tests/review_cu_r3c.rs:202:4
+    |
+202 | fn run_uncut_pts(s: f64) -> Vec<Vec<V>> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `bounds` is never used
+   --> crates/model/tests/review_cu_r3c.rs:220:4
+    |
+220 | fn bounds(m: &Mesh) -> [V; 2] {
+    |    ^^^^^^
+
+warning: `solid-model` (test "review_cu_r3c") generated 10 warnings (run `cargo fix --test "review_cu_r3c" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.78s
+     Running tests/review_cu_r3c.rs (target/release/build/solid-model/3608d6113a2f5410/out/review_cu_r3c-3608d6113a2f5410)
+
+running 1 test
+STOCK Loft origin exact=true V=10895.396303 edges=[3, 12, 4]
+ROW fit Loft origin arc-middle S=1.9 | exact=true V=10816.463281 Vn=10816.463281 shown=10816.463281+-0.002974 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.933023
+ROW fit Loft origin all-three S=1.9 | exact=true V=10816.463281 Vn=10816.463281 shown=10816.463281+-0.002974 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.933023
+ROW fit Loft origin bottom-middle S=1.9 | exact=true V=10816.463281 Vn=10816.463281 shown=10816.463281+-0.002974 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.933023
+ROW fit Loft origin side-middle S=1.9 | exact=true V=10816.463281 Vn=10816.463281 shown=10816.463281+-0.002974 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.933023
+ROW fit Loft origin side-point S=1.9 | exact=true V=10816.463281 Vn=10816.463281 shown=10816.463281+-0.002974 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.933023
+ROW fit Loft origin arc-middle S=1.91 | exact=true V=10815.636565 Vn=10815.636565 shown=10815.636565+-0.003177 reason=None kept=[(0, 7), (0, 516), (0, 7)] removedn=79.759738
+ROW fit Loft origin all-three S=1.91 | exact=true V=10815.636565 Vn=10815.636565 shown=10815.636565+-0.003177 reason=None kept=[(0, 7), (0, 516), (0, 7)] removedn=79.759738
+ROW fit Loft origin bottom-middle S=1.91 | exact=true V=10815.636565 Vn=10815.636565 shown=10815.636565+-0.003177 reason=None kept=[(0, 7), (0, 516), (0, 7)] removedn=79.759738
+ROW fit Loft origin side-middle S=1.91 | exact=true V=10815.636565 Vn=10815.636565 shown=10815.636565+-0.003177 reason=None kept=[(0, 7), (0, 516), (0, 7)] removedn=79.759738
+ROW fit Loft origin side-point S=1.91 | exact=true V=10815.636565 Vn=10815.636565 shown=10815.636565+-0.003177 reason=None kept=[(0, 7), (0, 516), (0, 7)] removedn=79.759738
+ROW fit Loft origin arc-middle S=1.92 | exact=true V=10814.805601 Vn=10814.805601 shown=10814.805601+-0.003535 reason=None kept=[(0, 7), (0, 514), (0, 7)] removedn=80.590702
+ROW fit Loft origin all-three S=1.92 | exact=true V=10814.805601 Vn=10814.805601 shown=10814.805601+-0.003535 reason=None kept=[(0, 7), (0, 514), (0, 7)] removedn=80.590702
+ROW fit Loft origin bottom-middle S=1.92 | exact=true V=10814.805601 Vn=10814.805601 shown=10814.805601+-0.003535 reason=None kept=[(0, 7), (0, 514), (0, 7)] removedn=80.590702
+ROW fit Loft origin side-middle S=1.92 | exact=true V=10814.805601 Vn=10814.805601 shown=10814.805601+-0.003535 reason=None kept=[(0, 7), (0, 514), (0, 7)] removedn=80.590702
+ROW fit Loft origin side-point S=1.92 | exact=true V=10814.805601 Vn=10814.805601 shown=10814.805601+-0.003535 reason=None kept=[(0, 7), (0, 514), (0, 7)] removedn=80.590702
+ROW fit Loft origin arc-middle S=1.93 | exact=true V=10813.970376 Vn=10813.970376 shown=10813.970376+-0.004237 reason=None kept=[(0, 7), (0, 512), (0, 7)] removedn=81.425928
+ROW fit Loft origin all-three S=1.93 | exact=true V=10813.970376 Vn=10813.970376 shown=10813.970376+-0.004237 reason=None kept=[(0, 7), (0, 512), (0, 7)] removedn=81.425928
+ROW fit Loft origin bottom-middle S=1.93 | exact=true V=10813.970376 Vn=10813.970376 shown=10813.970376+-0.004237 reason=None kept=[(0, 7), (0, 512), (0, 7)] removedn=81.425928
+ROW fit Loft origin side-middle S=1.93 | exact=true V=10813.970376 Vn=10813.970376 shown=10813.970376+-0.004237 reason=None kept=[(0, 7), (0, 512), (0, 7)] removedn=81.425928
+ROW fit Loft origin side-point S=1.93 | exact=true V=10813.970376 Vn=10813.970376 shown=10813.970376+-0.004237 reason=None kept=[(0, 7), (0, 512), (0, 7)] removedn=81.425928
+ROW fit Loft origin arc-middle S=1.94 | exact=true V=10813.131041 Vn=10813.131041 shown=10813.131041+-0.003156 reason=None kept=[(0, 7), (0, 511), (0, 7)] removedn=82.265263
+ROW fit Loft origin all-three S=1.94 | exact=true V=10813.131041 Vn=10813.131041 shown=10813.131041+-0.003156 reason=None kept=[(0, 7), (0, 511), (0, 7)] removedn=82.265263
+ROW fit Loft origin bottom-middle S=1.94 | exact=true V=10813.131041 Vn=10813.131041 shown=10813.131041+-0.003156 reason=None kept=[(0, 7), (0, 511), (0, 7)] removedn=82.265263
+ROW fit Loft origin side-middle S=1.94 | exact=true V=10813.131041 Vn=10813.131041 shown=10813.131041+-0.003156 reason=None kept=[(0, 7), (0, 511), (0, 7)] removedn=82.265263
+ROW fit Loft origin side-point S=1.94 | exact=true V=10813.131041 Vn=10813.131041 shown=10813.131041+-0.003156 reason=None kept=[(0, 7), (0, 511), (0, 7)] removedn=82.265263
+ROW fit Loft origin arc-middle S=1.95 | exact=true V=10812.287349 Vn=10812.287349 shown=10812.287349+-0.003819 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108955
+ROW fit Loft origin all-three S=1.95 | exact=true V=10812.287349 Vn=10812.287349 shown=10812.287349+-0.003819 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108955
+ROW fit Loft origin bottom-middle S=1.95 | exact=true V=10812.287349 Vn=10812.287349 shown=10812.287349+-0.003819 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108955
+ROW fit Loft origin side-middle S=1.95 | exact=true V=10812.287349 Vn=10812.287349 shown=10812.287349+-0.003819 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108955
+ROW fit Loft origin side-point S=1.95 | exact=true V=10812.287349 Vn=10812.287349 shown=10812.287349+-0.003819 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108955
+ROW fit Loft origin arc-middle S=1.97 | exact=true V=10810.587407 Vn=10810.587407 shown=10810.587407+-0.002906 reason=None kept=[(0, 7), (0, 505), (0, 7)] removedn=84.808896
+ROW fit Loft origin all-three S=1.97 | exact=true V=10810.587407 Vn=10810.587407 shown=10810.587407+-0.002906 reason=None kept=[(0, 7), (0, 505), (0, 7)] removedn=84.808896
+ROW fit Loft origin bottom-middle S=1.97 | exact=true V=10810.587407 Vn=10810.587407 shown=10810.587407+-0.002906 reason=None kept=[(0, 7), (0, 505), (0, 7)] removedn=84.808896
+ROW fit Loft origin side-middle S=1.97 | exact=true V=10810.587407 Vn=10810.587407 shown=10810.587407+-0.002906 reason=None kept=[(0, 7), (0, 505), (0, 7)] removedn=84.808896
+ROW fit Loft origin side-point S=1.97 | exact=true V=10810.587407 Vn=10810.587407 shown=10810.587407+-0.002906 reason=None kept=[(0, 7), (0, 505), (0, 7)] removedn=84.808896
+ROW fit Loft origin arc-middle S=1.99 | exact=true V=10808.870403 Vn=10808.870403 shown=10808.870403+-0.003728 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525900
+ROW fit Loft origin all-three S=1.99 | exact=true V=10808.870403 Vn=10808.870403 shown=10808.870403+-0.003728 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525900
+ROW fit Loft origin bottom-middle S=1.99 | exact=true V=10808.870403 Vn=10808.870403 shown=10808.870403+-0.003728 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525900
+ROW fit Loft origin side-middle S=1.99 | exact=true V=10808.870403 Vn=10808.870403 shown=10808.870403+-0.003728 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525900
+ROW fit Loft origin side-point S=1.99 | exact=true V=10808.870403 Vn=10808.870403 shown=10808.870403+-0.003728 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525900
+STOCK Loft mine exact=true V=132564.287617 edges=[3, 11, 4]
+ROW fit Loft mine arc-middle S=1.9 | exact=true V=131603.910497 Vn=10816.463425 shown=131603.910497+-0.071105 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.932943
+ROW fit Loft mine all-three S=1.9 | exact=true V=131603.910497 Vn=10816.463425 shown=131603.910497+-0.071105 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.932943
+ROW fit Loft mine bottom-middle S=1.9 | exact=true V=131603.910497 Vn=10816.463425 shown=131603.910497+-0.071105 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.932943
+ROW fit Loft mine side-middle S=1.9 | exact=true V=131603.910497 Vn=10816.463425 shown=131603.910497+-0.071105 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.932943
+ROW fit Loft mine side-point S=1.9 | exact=true V=131603.910497 Vn=10816.463425 shown=131603.910497+-0.071105 reason=None kept=[(0, 7), (0, 518), (0, 7)] removedn=78.932943
+ROW fit Loft mine arc-middle S=1.95 | exact=true V=131553.102357 Vn=10812.287528 shown=131553.102357+-0.002008 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108840
+ROW fit Loft mine all-three S=1.95 | exact=true V=131553.102357 Vn=10812.287528 shown=131553.102357+-0.002008 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108840
+ROW fit Loft mine bottom-middle S=1.95 | exact=true V=131553.102357 Vn=10812.287528 shown=131553.102357+-0.002008 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108840
+ROW fit Loft mine side-middle S=1.95 | exact=true V=131553.102357 Vn=10812.287528 shown=131553.102357+-0.002008 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108840
+ROW fit Loft mine side-point S=1.95 | exact=true V=131553.102357 Vn=10812.287528 shown=131553.102357+-0.002008 reason=None kept=[(0, 7), (0, 510), (0, 7)] removedn=83.108840
+ROW fit Loft mine arc-middle S=1.99 | exact=true V=131511.528396 Vn=10808.870584 shown=131511.528396+-0.001115 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525785
+ROW fit Loft mine all-three S=1.99 | exact=true V=131511.528396 Vn=10808.870584 shown=131511.528396+-0.001115 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525785
+ROW fit Loft mine bottom-middle S=1.99 | exact=true V=131511.528396 Vn=10808.870584 shown=131511.528396+-0.001115 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525785
+ROW fit Loft mine side-middle S=1.99 | exact=true V=131511.528396 Vn=10808.870584 shown=131511.528396+-0.001115 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525785
+ROW fit Loft mine side-point S=1.99 | exact=true V=131511.528396 Vn=10808.870584 shown=131511.528396+-0.001115 reason=None kept=[(0, 7), (0, 502), (0, 7)] removedn=86.525785
+STOCK Lean origin exact=true V=5106.265482 edges=[2, 12, 9]
+ROW fit Lean origin arc-middle S=1.85 | exact=true V=5030.138551 Vn=5030.138551 shown=5030.138551+-0.002737 reason=None kept=[(0, 7), (0, 546), (0, 7)] removedn=76.126931
+ROW fit Lean origin all-three S=1.85 | exact=true V=5030.138551 Vn=5030.138551 shown=5030.138551+-0.002737 reason=None kept=[(0, 7), (0, 546), (0, 7)] removedn=76.126931
+ROW fit Lean origin bottom-middle S=1.85 | exact=true V=5030.138551 Vn=5030.138551 shown=5030.138551+-0.002737 reason=None kept=[(0, 7), (0, 546), (0, 7)] removedn=76.126931
+ROW fit Lean origin side-middle S=1.85 | exact=true V=5030.138551 Vn=5030.138551 shown=5030.138551+-0.002737 reason=None kept=[(0, 7), (0, 546), (0, 7)] removedn=76.126931
+ROW fit Lean origin side-point S=1.85 | exact=true V=5030.138551 Vn=5030.138551 shown=5030.138551+-0.002737 reason=None kept=[(0, 7), (0, 546), (0, 7)] removedn=76.126931
+ROW fit Lean origin arc-middle S=1.9 | exact=true V=5025.995530 Vn=5025.995530 shown=5025.995530+-0.003042 reason=None kept=[(0, 7), (0, 537), (0, 7)] removedn=80.269952
+ROW fit Lean origin all-three S=1.9 | exact=true V=5025.995530 Vn=5025.995530 shown=5025.995530+-0.003042 reason=None kept=[(0, 7), (0, 537), (0, 7)] removedn=80.269952
+ROW fit Lean origin bottom-middle S=1.9 | exact=true V=5025.995530 Vn=5025.995530 shown=5025.995530+-0.003042 reason=None kept=[(0, 7), (0, 537), (0, 7)] removedn=80.269952
+ROW fit Lean origin side-middle S=1.9 | exact=true V=5025.995530 Vn=5025.995530 shown=5025.995530+-0.003042 reason=None kept=[(0, 7), (0, 537), (0, 7)] removedn=80.269952
+ROW fit Lean origin side-point S=1.9 | exact=true V=5025.995530 Vn=5025.995530 shown=5025.995530+-0.003042 reason=None kept=[(0, 7), (0, 537), (0, 7)] removedn=80.269952
+ROW fit Lean origin arc-middle S=1.95 | exact=true V=5021.744201 Vn=5021.744201 shown=5021.744201+-0.003926 reason=None kept=[(0, 7), (0, 528), (0, 7)] removedn=84.521282
+ROW fit Lean origin all-three S=1.95 | exact=true V=5021.744201 Vn=5021.744201 shown=5021.744201+-0.003926 reason=None kept=[(0, 7), (0, 528), (0, 7)] removedn=84.521282
+ROW fit Lean origin bottom-middle S=1.95 | exact=true V=5021.744201 Vn=5021.744201 shown=5021.744201+-0.003926 reason=None kept=[(0, 7), (0, 528), (0, 7)] removedn=84.521282
+ROW fit Lean origin side-middle S=1.95 | exact=true V=5021.744201 Vn=5021.744201 shown=5021.744201+-0.003926 reason=None kept=[(0, 7), (0, 528), (0, 7)] removedn=84.521282
+ROW fit Lean origin side-point S=1.95 | exact=true V=5021.744201 Vn=5021.744201 shown=5021.744201+-0.003926 reason=None kept=[(0, 7), (0, 528), (0, 7)] removedn=84.521282
+ROW fit Lean origin arc-middle S=1.99 | exact=true V=5018.265298 Vn=5018.265298 shown=5018.265298+-0.003838 reason=None kept=[(0, 7), (0, 522), (0, 7)] removedn=88.000184
+ROW fit Lean origin all-three S=1.99 | exact=true V=5018.265298 Vn=5018.265298 shown=5018.265298+-0.003838 reason=None kept=[(0, 7), (0, 522), (0, 7)] removedn=88.000184
+ROW fit Lean origin bottom-middle S=1.99 | exact=true V=5018.265298 Vn=5018.265298 shown=5018.265298+-0.003838 reason=None kept=[(0, 7), (0, 522), (0, 7)] removedn=88.000184
+ROW fit Lean origin side-middle S=1.99 | exact=true V=5018.265298 Vn=5018.265298 shown=5018.265298+-0.003838 reason=None kept=[(0, 7), (0, 522), (0, 7)] removedn=88.000184
+ROW fit Lean origin side-point S=1.99 | exact=true V=5018.265298 Vn=5018.265298 shown=5018.265298+-0.003838 reason=None kept=[(0, 7), (0, 522), (0, 7)] removedn=88.000184
+STOCK Taper origin exact=true V=3900.112105 edges=[2, 12, 3]
+ROW fit Taper origin arc-middle S=1.85 | exact=false V=3834.646186 Vn=3834.646186 shown=3834.691364+-85.399361 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.420741
+ROW fit Taper origin all-three S=1.85 | exact=false V=3834.646186 Vn=3834.646186 shown=3834.691364+-85.399361 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.420741
+ROW fit Taper origin bottom-middle S=1.85 | exact=false V=3834.646186 Vn=3834.646186 shown=3834.691364+-85.399361 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.420741
+ROW fit Taper origin side-middle S=1.85 | exact=false V=3834.646186 Vn=3834.646186 shown=3834.691364+-85.399361 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.420741
+ROW fit Taper origin side-point S=1.85 | exact=false V=3834.646186 Vn=3834.646186 shown=3834.691364+-85.399361 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 569), (0, 7)] removedn=65.420741
+ROW fit Taper origin arc-middle S=1.9 | exact=false V=3831.117887 Vn=3831.117887 shown=3831.173717+-88.938338 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.938388
+ROW fit Taper origin all-three S=1.9 | exact=false V=3831.117887 Vn=3831.117887 shown=3831.173717+-88.938338 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.938388
+ROW fit Taper origin bottom-middle S=1.9 | exact=false V=3831.117887 Vn=3831.117887 shown=3831.173717+-88.938338 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.938388
+ROW fit Taper origin side-middle S=1.9 | exact=false V=3831.117887 Vn=3831.117887 shown=3831.173717+-88.938338 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.938388
+ROW fit Taper origin side-point S=1.9 | exact=false V=3831.117887 Vn=3831.117887 shown=3831.173717+-88.938338 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 563), (0, 7)] removedn=68.938388
+ROW fit Taper origin arc-middle S=1.95 | exact=false V=3827.502021 Vn=3827.502021 shown=3827.561170+-92.557562 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.550934
+ROW fit Taper origin all-three S=1.95 | exact=false V=3827.502021 Vn=3827.502021 shown=3827.561170+-92.557562 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.550934
+ROW fit Taper origin bottom-middle S=1.95 | exact=false V=3827.502021 Vn=3827.502021 shown=3827.561170+-92.557562 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.550934
+ROW fit Taper origin side-middle S=1.95 | exact=false V=3827.502021 Vn=3827.502021 shown=3827.561170+-92.557562 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.550934
+ROW fit Taper origin side-point S=1.95 | exact=false V=3827.502021 Vn=3827.502021 shown=3827.561170+-92.557562 reason=Some("the exact kernel could not verify this shape") kept=[(0, 7), (0, 553), (0, 7)] removedn=72.550934
+ROW fit Taper origin arc-middle S=1.99 | FAILED The 1.99 mm chamfer could not be closed as a solid body. 
+ROW fit Taper origin all-three S=1.99 | FAILED The 1.99 mm chamfer could not be closed as a solid body. 
+ROW fit Taper origin bottom-middle S=1.99 | FAILED The 1.99 mm chamfer could not be closed as a solid body. 
+ROW fit Taper origin side-middle S=1.99 | FAILED The 1.99 mm chamfer could not be closed as a solid body. 
+ROW fit Taper origin side-point S=1.99 | FAILED The 1.99 mm chamfer could not be closed as a solid body. 
+test review_cu_r3c_fit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.64s
+

@@ -1,0 +1,141 @@
+CH docs/notes/2026-12-02/by-hand-5/cap-changed.solid #13 exact=true V=54351.544752 A=16898.210161 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap-probe.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap-probe.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap-probe2.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap-probe2.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap-v1.solid #13 exact=true V=54351.544752 A=16898.210161 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-02/by-hand-5/cap.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-02/by-hand-5/encl-f9.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+CH docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+CH docs/notes/2026-12-02/by-hand-5/enclosure.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+CH docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid #15 exact=true V=260909.589783 A=41059.735999 reason=None
+CH docs/notes/2026-12-02/by-hand-5/pillow.solid #15 exact=true V=260909.589783 A=41059.735999 reason=None
+CH docs/notes/2026-12-03/by-hand-6/cap-n1.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-03/by-hand-6/cap-n1.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-03/by-hand-6/clevis-changed.solid #14 exact=true V=36990.887908 A=11801.141861 reason=None
+CH docs/notes/2026-12-03/by-hand-6/clevis-v1.solid #14 exact=true V=26185.356792 A=9221.563392 reason=None
+CH docs/notes/2026-12-03/by-hand-6/clevis.solid #14 exact=true V=36990.887908 A=11801.141861 reason=None
+CH docs/notes/2026-12-03/by-hand-6/confuse.solid #9 exact=true V=127187.299551 A=32696.301375 reason=None
+CH docs/notes/2026-12-03/by-hand-6/confuse.solid #13 exact=true V=133934.996002 A=30858.762811 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub-changed.solid #9 exact=true V=127359.039950 A=32900.035926 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub-final.solid #9 exact=true V=127187.299551 A=32696.301375 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub-final.solid #13 exact=true V=133934.996002 A=30858.762811 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid #9 exact=true V=93703.215353 A=23001.045137 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub-v1.solid #9 exact=true V=93703.215353 A=23001.045137 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub.solid #9 exact=true V=126973.802151 A=32593.458132 reason=None
+CH docs/notes/2026-12-03/by-hand-6/hub.solid #13 exact=true V=133721.498602 A=30755.919568 reason=None
+CH docs/notes/2026-12-03/by-hand-7/bracket-claims.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+CH docs/notes/2026-12-03/by-hand-7/bracket.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+CH docs/notes/2026-12-03/by-hand-7/clevis-v1.solid #14 exact=true V=32205.253546 A=10842.345730 reason=None
+CH docs/notes/2026-12-03/by-hand-7/hub-utn.solid #9 exact=true V=93703.215353 A=23001.045137 reason=None
+CH docs/notes/2026-12-03/by-hand-7/shaft-v1.solid #3 exact=true V=60879.876837 A=10321.378984 reason=None
+CH docs/notes/2026-12-03/by-hand-7/shaft.solid #3 exact=true V=110608.146950 A=15180.883807 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/bracket.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid #12 exact=true V=42349.601075 A=11312.907456 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid #12 exact=true V=42349.601075 A=11312.907456 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid #12 exact=true V=42412.524030 A=11383.579080 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid #12 exact=true V=51127.753896 A=13093.929171 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/clamp.solid #12 exact=true V=51127.753896 A=13093.929171 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid #14 exact=true V=39761.673310 A=16011.543438 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid #14 ERR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+CH docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid #14 exact=true V=39761.673310 A=16011.543438 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid #14 ERR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+CH docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid #14 exact=true V=62517.530621 A=20161.399463 reason=None
+CH docs/notes/2026-12-03/by-hand-8/parts/plate.solid #14 exact=true V=62517.530621 A=20161.399463 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/bg.solid #13 exact=true V=41677.635175 A=15415.633878 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/block-built.solid #14 exact=true V=54480.030282 A=16690.546227 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid #14 exact=true V=62813.888168 A=18688.114648 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/block.solid #14 exact=true V=62813.888168 A=18688.114648 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/bracket.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid #13 exact=true V=41677.635175 A=15415.633878 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid #13 exact=true V=49074.200394 A=19843.427207 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/bushing.solid #13 exact=true V=49074.200394 A=19843.427207 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/clamp.solid #12 exact=true V=42349.601075 A=11312.907456 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/lp.solid #14 exact=true V=54480.030282 A=16690.546227 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid #14 ERR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+CH docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid #14 ERR Rib is open at its first end: the line does not reach the part.
+CH docs/notes/2026-12-04/by-hand-9/parts/plate.solid #14 ERR Rib is open at its first end: the line does not reach the part.
+CH docs/notes/2026-12-04/by-hand-9/parts/plate6.solid #14 exact=true V=39761.673310 A=16011.543438 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/rb.solid #14 exact=true V=54860.180018 A=16285.951866 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid #14 exact=true V=54480.030282 A=16690.546227 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid #13 exact=true V=41677.635175 A=15415.633878 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid #13 exact=true V=49074.200394 A=19843.427207 reason=None
+CH docs/notes/2026-12-04/by-hand-9/parts/up.solid #14 ERR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+CH docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-active.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-active.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-preview.solid #13 exact=true V=86128.955189 A=24432.642170 reason=None
+CH docs/notes/2026-12-05/review-t-work/cap-preview.solid #17 exact=true V=88829.579478 A=23847.852273 reason=None
+CH docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid #2 exact=true V=6165.899181 A=1806.138336 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/bracket.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/clamp.solid #12 exact=true V=42349.601075 A=11312.907456 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/confuse.solid #12 exact=true V=7339.228467 A=6463.655523 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid #11 exact=true V=70529.611206 A=11988.715876 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/enc.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid #12 exact=true V=14324.385823 A=9624.930711 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid #12 exact=true V=7636.894370 A=6392.891851 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid #12 exact=true V=14324.385823 A=9624.930711 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/hinge.solid #12 exact=true V=14324.385823 A=9624.930711 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid #15 exact=true V=58176.469139 A=18441.992306 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid #15 ERR Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+CH docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid #15 exact=true V=58163.491290 A=18388.063373 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid #11 exact=true V=70529.611206 A=11988.715876 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid #11 exact=true V=48075.906917 A=9427.840521 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid #11 exact=true V=70529.611206 A=11988.715876 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid #11 exact=true V=70529.611206 A=11988.715876 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/shaft.solid #11 exact=true V=70529.611206 A=11988.715876 reason=None
+CH docs/notes/2026-12-06/by-hand-11/parts/slant.solid #3 exact=true V=22000.000000 A=4865.685425 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid #14 exact=true V=108654.000000 A=29063.597113 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid #14 exact=true V=108654.000000 A=29063.597113 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid #17 exact=true V=77973.774294 A=53416.500037 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid #12 exact=true V=7636.894370 A=6392.891851 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid #15 exact=true V=58176.469139 A=18441.992306 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid #11 exact=true V=48075.906917 A=9427.840521 reason=None
+CH docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid #11 exact=true V=70529.611206 A=11988.715876 reason=None
+CH docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid #9 ERR Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+CH docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid #14 exact=true V=98654.000000 A=26191.597113 reason=None
+CH docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid #14 exact=true V=108654.000000 A=29063.597113 reason=None
+CH docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid #9 exact=true V=78414.186938 A=13652.689713 reason=None
+CH docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid #15 exact=true V=58163.491290 A=18388.063373 reason=None
+CH docs/notes/2026-12-11/by-hand-13-parts/a-shaft-save1.solid.unchecked #3 exact=true V=29374.938509 A=5842.954110 reason=None
+CH docs/notes/2026-12-11/by-hand-13-parts/a-shaft.solid.unchecked #3 exact=true V=29374.938509 A=5842.954110 reason=None
+CH docs/notes/2026-12-11/by-hand-13-parts/o-bracket.solid.unchecked #14 exact=true V=108654.000000 A=29063.597113 reason=None
+CH docs/notes/2026-12-11/by-hand-13-parts/o-shaft.solid.unchecked #11 exact=true V=48075.906917 A=9427.840521 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/blank-chamfer.solid.unchecked #3 ERR Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement.
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/groups-c.solid.unchecked #6 exact=true V=78339.170204 A=13561.846155 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/loft-moved.solid.unchecked #6 exact=true V=76450.000000 A=14293.534244 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/loft-start.solid.unchecked #6 exact=true V=78228.770833 A=13600.630741 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/mixedpair.solid.unchecked #11 exact=true V=157078.407346 A=28311.320509 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/partial.solid.unchecked #11 exact=true V=157078.407346 A=28311.320509 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/threealike.solid.unchecked #14 exact=true V=238919.203673 A=41668.502967 reason=None
+CH docs/notes/2026-12-12/review-al-5-evidence/parts/twoandone.solid.unchecked #14 exact=true V=222929.203673 A=39280.218696 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/b-cham.solid.unchecked #6 exact=true V=25175.000000 A=8269.710678 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/b-plate.solid.unchecked #6 exact=true V=24202.831974 A=8837.623763 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/b-rb.solid.unchecked #6 exact=true V=24202.831974 A=8837.623763 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/b-step1.solid.unchecked #6 exact=true V=24202.831974 A=8837.623763 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/d-seed.solid.unchecked #6 exact=true V=37096.231990 A=8260.547011 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/d2p-lower.solid.unchecked #6 exact=true V=36132.842618 A=8585.058386 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/d2p.solid.unchecked #6 exact=true V=36132.842618 A=8585.058386 reason=None
+CH docs/notes/2026-12-13/by-hand-15-parts/s14-b.solid.unchecked #6 exact=true V=24202.831974 A=8837.623763 reason=None
+CH docs/notes/2026-12-14/barfit4-stage1-evidence/parts/FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P3FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-14/barfit4-stage1-evidence/parts/P6FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-14/barfit4-stage1-evidence/parts/c1.solid.unchecked #6 ERR The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.
+CH docs/notes/2026-12-14/barfit4-stage1-evidence/parts/reverse.solid.unchecked #14 exact=true V=99350.000000 A=27849.538239 reason=None
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P12FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P3FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6FC.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/P6FCh7.solid.unchecked #23 ERR The edge is no longer at the stored point. Pick it again.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/c1.solid.unchecked #6 ERR The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/c1h6.solid.unchecked #6 ERR The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm chamfers need 71 mm.
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/lc2.solid.unchecked #11 exact=true V=64398.279057 A=13986.413236 reason=None
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/reverse.solid.unchecked #14 exact=true V=99350.000000 A=27849.538239 reason=None
+CH docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/reverseh14.solid.unchecked #14 exact=true V=99350.000000 A=27849.538239 reason=None
+CH docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-chamfer-large.solid.unchecked #5 exact=true V=10891.781651 A=3338.474192 reason=None
+CH docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-chamfer-side.solid.unchecked #5 exact=true V=10886.289750 A=3334.548438 reason=None
+CH docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked #6 exact=false V=10875.444089 A=3324.294866 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")

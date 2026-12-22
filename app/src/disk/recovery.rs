@@ -132,6 +132,8 @@ impl App {
         if self.s.confirm_discard == Some(Discard::Reload) { self.s.confirm_discard = None; }
         self.ui.view(cx, ids!(save_conflict)).set_visible(cx, false);
         self.ui.view(cx, ids!(copy_destination)).set_visible(cx, false);
+        // The name keeps its text for the next form, which is another visit (law U (e)).
+        self.answer_fields(cx, &[live_id!(conflict_name)], crate::panel_text::Answer::Closed);
     }
 
     pub(crate) fn handle_save_choices(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
@@ -156,6 +158,9 @@ impl App {
                 || self.ui.text_input(cx, ids!(conflict_name)).returned(actions).is_some()) {
             let name = self.ui.text_input(cx, ids!(conflict_name)).text();
             if name.trim().is_empty() {
+                // Law U (e): the refused name keeps its visit (a refusal by the disk answers in
+                // `file_commands`).
+                self.answer_fields(cx, &[live_id!(conflict_name)], crate::panel_text::Answer::Refused);
                 self.status(cx, "Enter a new filename or a full path");
             } else {
                 let copy = path.with_file_name(name);

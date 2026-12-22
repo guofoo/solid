@@ -1,0 +1,98 @@
+== B r7-f7-sfillet-wrongpick-B new pid 77267
+-- ready
+   focus: canvas 3D view body.1.viewport
+   bar: Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Corner rounded at 7 mm. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 7 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f7-sfillet-wrongpick-B/part.solid. Sketch Fillet is still open and is not in the file.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [-50.0, -35.0] [50.0, -35.0] len=100.0000
+  line 2 [50.0, -35.0] [50.0, 28.0] len=63.0000
+  line 3 [43.0, 35.0] [-50.0, 35.0] len=93.0000
+  line 4 [-50.0, 35.0] [-50.0, -35.0] len=70.0000
+  line 5 [-50.0, -35.0] [50.0, 35.0] len=122.0656
+  arc 6 centre [43.0, 28.0] start [50.0, 28.0] end [43.0, 35.0] r=7.0000
+  constraint {'id': 5, 'number': 1, 'type': 'length', 'curve': 1, 'value': 100.0}
+  constraint {'id': 6, 'number': 2, 'type': 'length', 'curve': 2, 'value': 70.0}
+  constraint {'id': 12, 'number': 1, 'type': 'radius', 'curve': 6, 'value': 7.0}
+
+{"ok":1}
+gone 77267
+== C r7-f7-sfillet-wrongpick-C new pid 77314
+-- ready
+   focus: canvas 3D view body.1.viewport
+   bar: Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+-- typed
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-exit
+   focus: canvas 3D view body.1.viewport
+   bar: That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- refocused
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [9]
+   field name (136) = [Sketch 1]
+-- after-undo
+   focus: text_field  body.sketch_bar.draw_run.sketch_size
+   bar: That pick does not fit this command. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- after-retry
+   focus: canvas 3D view body.1.viewport
+   bar: Corner rounded at 7 mm. Pick a corner to round it. Enter a Radius to change the size.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+-- saved
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 7 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-f7-sfillet-wrongpick-C/part.solid. Sketch Fillet is still open and is not in the file.
+   field sketch_size (b6) = [7]
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  line 1 [-50.0, -35.0] [50.0, -35.0] len=100.0000
+  line 2 [50.0, -35.0] [50.0, 28.0] len=63.0000
+  line 3 [43.0, 35.0] [-50.0, 35.0] len=93.0000
+  line 4 [-50.0, 35.0] [-50.0, -35.0] len=70.0000
+  line 5 [-50.0, -35.0] [50.0, 35.0] len=122.0656
+  arc 6 centre [43.0, 28.0] start [50.0, 28.0] end [43.0, 35.0] r=7.0000
+  constraint {'id': 5, 'number': 1, 'type': 'length', 'curve': 1, 'value': 100.0}
+  constraint {'id': 6, 'number': 2, 'type': 'length', 'curve': 2, 'value': 70.0}
+  constraint {'id': 12, 'number': 1, 'type': 'radius', 'curve': 6, 'value': 7.0}
+
+{"ok":1}
+gone 77314

@@ -1,0 +1,17 @@
+Log	Start (date)	Exit	Passed/failed/ignored	Wall seconds	Command
+start	2026-12-20 17:09:52 PST	0	5/0/0	28	cargo test --release --offline -p solid-engine --lib display_worker::
+helpers_out	2026-12-20 17:11:30 PST	101	0/1/0	19	cargo test --release --offline -p solid-engine --lib final_answers:: -- --nocapture
+helpers_in	2026-12-20 17:12:17 PST	0	1/0/0	11	cargo test --release --offline -p solid-engine --lib final_answers:: -- --nocapture
+inventory	2026-12-20 17:13:22 PST	0	1/0/0	19	cargo test --release --offline -p solid-engine --test display_starts
+guard	2026-12-20 17:14:00 PST	0	1/0/0	1	cargo test --release --offline -p solid-engine --test display_starts
+sites_out	2026-12-20 17:14:32 PST	101	0/1/0	0	cargo test --release --offline -p solid-engine --test display_starts
+engine_out	2026-12-20 17:14:33 PST	101	0/3/0	4	cargo test --release --offline -p solid-engine --lib -- a_failed_refiner_start a_lost_display_stage an_exact_panic_hands
+cv	2026-12-20 17:14:37 PST	101	0/2/0	8	/usr/bin/env CV_REFINE_PANIC=1 cargo test --release --offline -p solid-engine --test exact -- opening_a_busy_window an_unsupported_recipe_keeps
+spawn	2026-12-20 17:14:45 PST	101	0/4/0	16	cargo test --release --offline -p solid-model --test read_as_tag --test lever_fillet --test chamferend --test volumes --no-fail-fast -- every_file_the_tag_reads branch_saved_picks_against one_millimetre_at_the_conical_loft every_part_builds_to_the_recorded_table
+inner	2026-12-20 17:15:02 PST	101	0/1/0	13	cargo test --release --offline -p solid-model --test named_files old_loft_cap_and_side_roles
+engine	2026-12-20 17:15:28 PST	0	515/0/0	530	cargo test --release --offline -p solid-engine --no-fail-fast
+model	2026-12-20 17:24:19 PST	0	61/0/0	512	cargo test --release --offline -p solid-model --no-fail-fast --test builds_as_tag --test follows_as_tag --test read_as_tag --test repeat_history --test named_files --test exact_profiles --test round_part_dimensions --test chamferend --test fillet_runs_on --test lever_fillet --test volumes
+app	2026-12-20 17:32:51 PST	0	—	50	cargo test --release --offline -p solid --no-run
+error_out	2026-12-20 17:33:54 PST	101	0/1/0	2	cargo test --release --offline -p solid-engine --lib a_failed_refiner_start
+notice	2026-12-20 17:33:57 PST	101	0/1/0	5	cargo test --release --offline -p solid-engine --lib a_failed_refiner_start
+restored	2026-12-20 17:34:02 PST	0	4/0/0	9	cargo test --release --offline -p solid-engine --lib -- a_failed_refiner_start a_lost_display_stage an_exact_panic_hands final_answers::

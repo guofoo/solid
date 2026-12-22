@@ -399,7 +399,9 @@ mod tests {
             Mirror 1 (failed: Hole 1 failed, so there is no feature to repeat); \
             Sketch 5 (failed: the side of Extrude 1 along Line 3 is gone.); \
             Cut 3 (failed: its tool Extrude 5 waits for Sketch 5, which failed)";
-        // since main's c25a5326 the shell's Mirror 1 no longer fails: the body is approximate alone
+        // the neck's Shell on its all-flat stock fails the kernel's mitred offset and is built
+        // from triangles; the Hole and Mirror 1 after it do not fail (since main's c25a5326),
+        // so the part is left out as approximate alone, for the Shell's reason
         const SHELL: &str = "Part 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm";
         const GROWN: &str = "it read back from STEP as another body (24727.224000 mm³ where the body measures 24000.000000 mm³). Nothing of it was written";
         // step3: the corner's side-face cut lies up to 2.5e-5 mm off the fillet (kept fault 7)

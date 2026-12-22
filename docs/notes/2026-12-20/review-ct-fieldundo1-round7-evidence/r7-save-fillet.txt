@@ -1,0 +1,164 @@
+== B r7-save-fillet-cmds-B cd2-box.solid pid 78183
+   wait Box 1 ['-- 1 matches, 23 ms']
+   wait Pick edges ['-- 2 matches, 17 ms']
+-- form
+   focus: canvas 3D view body.1.viewport
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- typed
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-cmds-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- after-undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-cmds-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- edge
+   focus: canvas 3D view body.1.viewport
+   bar: Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+   gone Building ['-- 0 matches, 18 ms']
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created Fillet 1
+   field name (136) = [Fillet 1]
+   field param0 (153) = [2]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+   field density (1bd) = [1]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+item Fillet 1 {"id": 2, "name": "Fillet 1", "pick_names": [{"faces": [{"item": 1, "role": "front"}, {"item": 1, "role": "top"}], "description": "Box 1 edge (front / top)", "curve_labels": [null, null]}], "fillet": {"source": 1, "radius": 2.0, "edges": [[0.0, 5.0, 20.0]]}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+{"ok":1}
+gone 78183
+== B r7-save-fillet-toolbar-B cd2-box.solid pid 78273
+   wait Box 1 ['-- 1 matches, 26 ms']
+   wait Pick edges ['-- 2 matches, 17 ms']
+-- form
+   focus: canvas 3D view body.1.viewport
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- typed
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-toolbar-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- after-undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-toolbar-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- edge
+   focus: canvas 3D view body.1.viewport
+   bar: Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+   gone Building ['-- 0 matches, 18 ms']
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created Fillet 1
+   field name (136) = [Fillet 1]
+   field param0 (153) = [2]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+   field density (1bd) = [1]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+item Fillet 1 {"id": 2, "name": "Fillet 1", "pick_names": [{"faces": [{"item": 1, "role": "front"}, {"item": 1, "role": "top"}], "description": "Box 1 edge (front / top)", "curve_labels": [null, null]}], "fillet": {"source": 1, "radius": 2.0, "edges": [[0.0, 5.0, 20.0]]}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+{"ok":1}
+gone 78273
+== C r7-save-fillet-cmds-C cd2-box.solid pid 78373
+   wait Box 1 ['-- 1 matches, 20 ms']
+   wait Pick edges ['-- 2 matches, 23 ms']
+-- form
+   focus: canvas 3D view body.1.viewport
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- typed
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-cmds-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- after-undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-cmds-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- edge
+   focus: canvas 3D view body.1.viewport
+   bar: Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+   gone Building ['-- 0 matches, 11 ms']
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created Fillet 1
+   field name (136) = [Fillet 1]
+   field param0 (153) = [2]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+   field density (1bd) = [1]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+item Fillet 1 {"id": 2, "name": "Fillet 1", "pick_names": [{"faces": [{"item": 1, "role": "front"}, {"item": 1, "role": "top"}], "description": "Box 1 edge (front / top)", "curve_labels": [null, null]}], "fillet": {"source": 1, "radius": 2.0, "edges": [[0.0, 5.0, 20.0]]}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+{"ok":1}
+gone 78373
+== C r7-save-fillet-toolbar-C cd2-box.solid pid 78436
+   wait Box 1 ['-- 1 matches, 23 ms']
+   wait Pick edges ['-- 2 matches, 19 ms']
+-- form
+   focus: canvas 3D view body.1.viewport
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- typed
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- saved1
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-toolbar-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+-- after-undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save-fillet-toolbar-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- edge
+   focus: canvas 3D view body.1.viewport
+   bar: Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+   gone Building ['-- 0 matches, 17 ms']
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created Fillet 1
+   field name (136) = [Fillet 1]
+   field param0 (153) = [2]
+   field pos_x (1a4) = [0]
+   field pos_y (1a8) = [0]
+   field pos_z (1ac) = [0]
+   field rot_x (1b1) = [0]
+   field rot_y (1b5) = [0]
+   field rot_z (1b9) = [0]
+   field density (1bd) = [1]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+item Fillet 1 {"id": 2, "name": "Fillet 1", "pick_names": [{"faces": [{"item": 1, "role": "front"}, {"item": 1, "role": "top"}], "description": "Box 1 edge (front / top)", "curve_labels": [null, null]}], "fillet": {"source": 1, "radius": 2.0, "edges": [[0.0, 5.0, 20.0]]}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+{"ok":1}
+gone 78436

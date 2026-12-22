@@ -1,0 +1,192 @@
+== B r7-save2-B cd2-box.solid pid 90966
+   wait Box 1 ['-- 1 matches, 92 ms']
+   wait Pick edges ['-- 2 matches, 19 ms']
+-- form
+   focus: canvas 3D view body.1.viewport
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- saved3
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save2-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+-- savedm1
+   focus: canvas 3D view body.1.viewport
+   bar: Entry not applied. Kept 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save2-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+-- undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Entry not applied. Kept 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save2-B/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+{"ok":1}
+gone 90966
+== B r7-row1-B new pid 91006
+-- form
+   focus: button Sketch Row body.relation_bar.sketch_row
+   bar: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+   field copy_count (11b) = [2]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- refused
+   focus: button Apply Row body.1.property_scroll.sketch_pattern_fields.1.copy_apply
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [1]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- count-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_count
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- refused2
+   focus: button Apply Row body.1.property_scroll.sketch_pattern_fields.1.copy_apply
+   bar: Enter a length for Spacing
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [oops]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- spacing-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_row_fields.copy_spacing
+   bar: Enter a length for Spacing
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [14]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created 3 linked sketch curves
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [15.0, 10.0] r= 2.0
+  circle 2 [29.0, 10.0] r= 2.0
+  circle 3 [43.0, 10.0] r= 2.0
+  circle 4 [57.0, 10.0] r= 2.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 4.0}
+  constraint {'id': 2, 'type': 'translation_x', 'a': 1, 'b': 2, 'value': 14.0}
+  constraint {'id': 3, 'type': 'translation_y', 'a': 1, 'b': 2, 'value': 0.0}
+  constraint {'id': 5, 'type': 'translation_x', 'a': 1, 'b': 3, 'value': 28.0}
+  constraint {'id': 6, 'type': 'translation_y', 'a': 1, 'b': 3, 'value': 0.0}
+  constraint {'id': 8, 'type': 'translation_x', 'a': 1, 'b': 4, 'value': 42.0}
+  constraint {'id': 9, 'type': 'translation_y', 'a': 1, 'b': 4, 'value': 0.0}
+
+{"ok":1}
+gone 91006
+== C r7-save2-C cd2-box.solid pid 91071
+   wait Box 1 ['-- 1 matches, 62 ms']
+   wait Pick edges ['-- 2 matches, 23 ms']
+-- form
+   focus: canvas 3D view body.1.viewport
+   bar: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [2]
+-- saved3
+   focus: canvas 3D view body.1.viewport
+   bar: Radius 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save2-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+-- savedm1
+   focus: canvas 3D view body.1.viewport
+   bar: Entry not applied. Kept 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save2-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+item Box 1 {"id": 1, "name": "Box 1", "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 40.0}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0]}
+
+-- undo
+   focus: text_field  body.1.property_scroll.feature_pick_panel.feature_pick_value
+   bar: Entry not applied. Kept 3 mm. Saved /private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ct/r7-save2-C/part.solid. Fillet is still open and is not in the file. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+   field feature_pick_value (142) = [3]
+{"ok":1}
+gone 91071
+== C r7-row1-C new pid 91115
+-- form
+   focus: button Sketch Row body.relation_bar.sketch_row
+   bar: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+   field copy_count (11b) = [2]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- refused
+   focus: button Apply Row body.1.property_scroll.sketch_pattern_fields.1.copy_apply
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [1]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- count-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_count
+   bar: Enter counts that give between 2 and 200 instances, including the original.
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [10]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- refused2
+   focus: button Apply Row body.1.property_scroll.sketch_pattern_fields.1.copy_apply
+   bar: Enter a length for Spacing
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [oops]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- spacing-undo
+   focus: text_field  body.1.property_scroll.sketch_pattern_fields.copy_row_fields.copy_spacing
+   bar: Enter a length for Spacing
+   field copy_count (11b) = [4]
+   field copy_spacing (120) = [14]
+   field copy_direction (124) = [X]
+   field name (136) = [Sketch 1]
+   field param0 (153) = [15]
+   field param1 (158) = [10]
+   field param2 (15d) = [4]
+-- applied
+   focus: canvas 3D view body.1.viewport
+   bar: Created 3 linked sketch curves
+   field sketch_size (b6) = []
+   field name (136) = [Sketch 1]
+item Sketch 1 plane xy
+  circle 1 [15.0, 10.0] r= 2.0
+  circle 2 [29.0, 10.0] r= 2.0
+  circle 3 [43.0, 10.0] r= 2.0
+  circle 4 [57.0, 10.0] r= 2.0
+  constraint {'id': 1, 'number': 1, 'type': 'diameter', 'curve': 1, 'value': 4.0}
+  constraint {'id': 2, 'type': 'translation_x', 'a': 1, 'b': 2, 'value': 14.0}
+  constraint {'id': 3, 'type': 'translation_y', 'a': 1, 'b': 2, 'value': 0.0}
+  constraint {'id': 5, 'type': 'translation_x', 'a': 1, 'b': 3, 'value': 28.0}
+  constraint {'id': 6, 'type': 'translation_y', 'a': 1, 'b': 3, 'value': 0.0}
+  constraint {'id': 8, 'type': 'translation_x', 'a': 1, 'b': 4, 'value': 42.0}
+  constraint {'id': 9, 'type': 'translation_y', 'a': 1, 'b': 4, 'value': 0.0}
+
+{"ok":1}
+gone 91115

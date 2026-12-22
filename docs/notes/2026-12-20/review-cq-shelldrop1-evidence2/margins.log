@@ -1,0 +1,417 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+warning: function `cpu` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:1:4
+  |
+1 | fn cpu()->(i64,i64) {
+  |    ^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Clock` is never constructed
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:7:8
+  |
+7 | struct Clock((i64,i64));
+  |        ^^^^^
+
+warning: function `getrusage` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/cpu.rs:2:27
+  |
+2 |     unsafe extern "C" {fn getrusage(who:i32, usage:*mut i64)->i32;}
+  |                           ^^^^^^^^^
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: `makepad-csg-brep-model` (lib) generated 3 warnings
+warning: multiple fields are never read
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_trial.rs:20:16
+   |
+18 | pub(super) struct BodyMeasures {
+   |                   ------------ fields in this struct
+19 |     pub(super) exact: bool,
+20 |     pub(super) hole_counts: Vec<solid_engine::HoleCount>,
+   |                ^^^^^^^^^^^
+21 |     pub(super) finish_runs: Vec<solid_engine::FinishRun>,
+   |                ^^^^^^^^^^^
+22 |     pub(super) combination: Option<solid_engine::CombinationReport>,
+   |                ^^^^^^^^^^^
+23 |     /// Hole entries left out of this body's history because they have nothing to cut.
+24 |     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+   |                ^^^^^^^^
+...
+27 |     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
+   |                ^^^^^^^^^^^
+28 |     pub(super) reason: Option<String>,
+   |                ^^^^^^
+...
+34 |     centre: (P3, f64),
+   |     ^^^^^^
+35 |     // A cached nested measure may be turned after evaluation.
+36 |     approximate: Option<std::sync::Arc<Mesh>>,
+   |     ^^^^^^^^^^^
+   |
+   = note: `BodyMeasures` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `has_volume` and `has_area` are never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read2/review_cq2_trial.rs:57:8
+   |
+39 | impl BodyMeasures {
+   | ----------------- methods in this implementation
+...
+57 |     fn has_volume(&self) -> bool {
+   |        ^^^^^^^^^^
+...
+72 |     fn has_area(&self) -> bool {
+   |        ^^^^^^^^
+
+warning: `solid-model` (test "review_cq2_replay") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.04s
+     Running tests/review_cq2_replay.rs (target/release/build/solid-model/911ce1e35f288e90/out/review_cq2_replay-911ce1e35f288e90)
+
+running 1 test
+test replay::matrix ... CELL	5	1.00e-5	1
+FALL	FaceId(9)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.499999999949747, y: 5.000010000063412, z: 2.5 }, normal: Vec3 { x: 2.117582368145661e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 3.2000016654122766e-6 }, dist_bound: 4.92638298531565e-13, ang_bound: 4.07919428434235e-14 }
+MAX	FaceId(2)	0.5	41	9.36601907142176e-11	1.486005874922705e-11
+BUILD	5	5	5	0.5	1.00e-5	1	true	53.000076265687	53	0.001	4.500009999997	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	1.00e-5	2
+FALL	FaceId(10)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.499999999949747, y: 5.000010000063412, z: 2.5 }, normal: Vec3 { x: 2.117582368145661e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 3.2000016654122766e-6 }, dist_bound: 4.92638298531565e-13, ang_bound: 4.07919428434235e-14 }
+MAX	FaceId(2)	0.5	40	4.547473508864641e-11	7.314771013496014e-12
+BUILD	5	5	5	0.5	1.00e-5	2	true	45.000094665847	45	0.001	4.500010000018	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	1.00e-5	3
+FALL	FaceId(12)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.499999999949747, y: 5.000010000063412, z: 2.5 }, normal: Vec3 { x: 2.117582368145661e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 3.2000016654122766e-6 }, dist_bound: 4.92638298531565e-13, ang_bound: 4.07919428434235e-14 }
+MAX	FaceId(2)	0.5	44	1.2960799100625309e-11	1.152015016143797e-11
+BUILD	5	5	5	0.5	1.00e-5	3	true	35.000124916303	35	0.01	4.500009650064	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	5	-1.00e-5	1
+FALL	FaceId(9)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.4999999999150524, y: 4.99998999993659, z: 2.5 }, normal: Vec3 { x: -1.3234889801094063e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -3.20000166475502e-6 }, dist_bound: 4.922111695076043e-13, ang_bound: 4.06087022760167e-14 }
+MAX	FaceId(2)	0.5	28	1.0242418024830613e-11	1.0241052447630412e-11
+BUILD	5	5	5	0.5	-1.00e-5	1	true	52.999932266514	53	0.01	4.499989999937	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	-1.00e-5	2
+FALL	FaceId(10)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.4999999999150524, y: 4.99998999993659, z: 2.5 }, normal: Vec3 { x: -1.3234889801094063e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -3.20000166475502e-6 }, dist_bound: 4.922111695076043e-13, ang_bound: 4.06087022760167e-14 }
+MAX	FaceId(2)	0.5	26	1.0242362513679382e-11	1.0240075452723995e-11
+BUILD	5	5	5	0.5	-1.00e-5	2	true	44.999905333358	45	0.01	4.499989999937	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	-1.00e-5	3
+FALL	FaceId(12)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.4999999999150524, y: 4.99998999993659, z: 2.5 }, normal: Vec3 { x: -1.3234889801094063e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -3.20000166475502e-6 }, dist_bound: 4.922111695076043e-13, ang_bound: 4.06087022760167e-14 }
+MAX	FaceId(2)	0.5	26	3.7390257556779716e-11	1.1431404320656605e-11
+BUILD	5	5	5	0.5	-1.00e-5	3	true	34.999875084180	35	0.001	4.499990349935	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	5	1.00e-4	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000053837, y: 5.000099999999593, z: 2.5 }, normal: Vec3 { x: 1.6940658972184184e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 3.1999999818579975e-5 }, dist_bound: 4.914158956386634e-13, ang_bound: 4.026999475781403e-14 }
+MAX	FaceId(2)	0.5	26	2.557620781828973e-12	5.315484245252064e-13
+BUILD	5	5	5	0.5	1.00e-4	1	true	53.000250672614	53	0.001	4.500100000001	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	1.00e-4	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000053837, y: 5.000099999999593, z: 2.5 }, normal: Vec3 { x: 1.6940658972184184e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 3.1999999818579975e-5 }, dist_bound: 4.914158956386634e-13, ang_bound: 4.026999475781403e-14 }
+MAX	FaceId(2)	0.5	26	2.5576762929802044e-12	5.316372613407144e-13
+BUILD	5	5	5	0.5	1.00e-4	2	true	45.000093339960	45	0.001	4.500100000001	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	1.00e-4	3
+BUILD	5	5	5	0.5	1.00e-4	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-4	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000019136, y: 4.999900000000408, z: 2.5 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -3.199999981838461e-5 }, dist_bound: 4.922544587564143e-13, ang_bound: 4.0629998694072016e-14 }
+MAX	FaceId(2)	0.5	26	3.023470362961689e-12	4.7120862984098566e-14
+BUILD	5	5	5	0.5	-1.00e-4	1	true	52.999749339561	53	0.001	4.499899999997	5 x 5 x 5 mm, volume 53 mm3	None
+CELL	5	-1.00e-4	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000019136, y: 4.999900000000408, z: 2.5 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -3.199999981838461e-5 }, dist_bound: 4.922544587564143e-13, ang_bound: 4.0629998694072016e-14 }
+MAX	FaceId(2)	0.5	26	3.0216940061222886e-12	4.7120862984098566e-14
+BUILD	5	5	5	0.5	-1.00e-4	2	true	44.999906673583	45	0.001	4.499899999997	5 x 5 x 5 mm, volume 45 mm3	None
+CELL	5	-1.00e-4	3
+FALL	FaceId(12)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000019136, y: 4.999900000000408, z: 2.5 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -3.199999981838461e-5 }, dist_bound: 4.922544587564143e-13, ang_bound: 4.0629998694072016e-14 }
+MAX	FaceId(2)	0.5	32	3.021805028424751e-12	5.453345836969187e-14
+BUILD	5	5	5	0.5	-1.00e-4	3	true	34.999953343369	35	0.001	4.499903499941	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	5	1.00e-3	1
+FALL	FaceId(9)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000001905, y: 5.001000000000031, z: 2.4999999999999996 }, normal: Vec3 { x: -2.710505864894606e-19, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 0.00031999994881006845 }, dist_bound: 4.919006152097423e-13, ang_bound: 4.0486078685766585e-14 }
+MAX	FaceId(2)	0.5	26	7.351896869067787e-13	1.29482188602665e-13
+BUILD	5	5	5	0.5	1.00e-3	1	true	53.002507281650	53	0.01	4.501000000000	5 x 5.001 x 5 mm, volume 53 mm3	None
+CELL	5	1.00e-3	2
+FALL	FaceId(10)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 2.5000000000001905, y: 5.001000000000031, z: 2.4999999999999996 }, normal: Vec3 { x: -2.710505864894606e-19, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 0.00031999994881006845 }, dist_bound: 4.919006152097423e-13, ang_bound: 4.0486078685766585e-14 }
+MAX	FaceId(2)	0.5	26	7.351896869067787e-13	1.2164141247578332e-13
+BUILD	5	5	5	0.5	1.00e-3	2	true	45.000934016322	45	0.01	4.501000000000	5 x 5.001 x 5 mm, volume 45 mm3	None
+CELL	5	1.00e-3	3
+BUILD	5	5	5	0.5	1.00e-3	3	false	35.000000000000	35	0.001	4.500000000000	about 5 x 5 x 5 mm, about 35 mm3	Some("the exact kernel could not offset the shell walls inward by 0.5 mm")
+CELL	5	-1.00e-3	1
+BUILD	5	5	5	0.5	-1.00e-3	1	true	52.997493947480	52.997	0.001	4.498999999999	5 x 5 x 5 mm, volume 52.997 mm3	None
+CELL	5	-1.00e-3	2
+BUILD	5	5	5	0.5	-1.00e-3	2	true	44.999067349113	44.999	0.001	4.498999999999	5 x 5 x 5 mm, volume 44.999 mm3	None
+CELL	5	-1.00e-3	3
+BUILD	5	5	5	0.5	-1.00e-3	3	true	34.999534341119	35	0.001	4.499034994410	5 x 5 x 5 mm, volume 35 mm3	None
+CELL	20	1.00e-5	1
+FALL	FaceId(9)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999195941, y: 10.000010000083268, z: 5.0 }, normal: Vec3 { x: 3.9704669400835026e-22, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 2.000016653799229e-7 }, dist_bound: 1.4091118754201087e-12, ang_bound: 4.044786555853292e-14 }
+MAX	FaceId(2)	1	35	4.971563161149106e-10	2.458893644388194e-11
+BUILD	20	10	10	1	1.00e-5	1	true	704.000733895149	704	0.01	9.000009999610	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	1.00e-5	2
+FALL	FaceId(10)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999195941, y: 10.000010000083268, z: 5.0 }, normal: Vec3 { x: 3.9704669400835026e-22, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 2.000016653799229e-7 }, dist_bound: 1.4091118754201087e-12, ang_bound: 4.044786555853292e-14 }
+MAX	FaceId(2)	1	35	4.971545397580712e-10	2.458893644388194e-11
+BUILD	20	10	10	1	1.00e-5	2	true	560.000991297959	560	0.01	9.000009999610	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	1.00e-5	3
+FALL	FaceId(12)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999195941, y: 10.000010000083268, z: 5.0 }, normal: Vec3 { x: 3.9704669400835026e-22, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 2.000016653799229e-7 }, dist_bound: 1.4091118754201087e-12, ang_bound: 4.044786555853292e-14 }
+MAX	FaceId(2)	1	37	3.129908554555527e-10	3.75687035346717e-11
+BUILD	20	10	10	1	1.00e-5	3	true	480.001150353378	480	0.01	9.000009787857	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	20	-1.00e-5	1
+FALL	FaceId(9)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999751052, y: 9.999989999916734, z: 5.0 }, normal: Vec3 { x: -1.9852334703723598e-22, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -2.0000166527778175e-7 }, dist_bound: 1.4090848311259926e-12, ang_bound: 4.04450200746243e-14 }
+MAX	FaceId(2)	1	28	1.6218137943724287e-12	3.604949662791752e-13
+BUILD	20	10	10	1	-1.00e-5	1	true	703.999363335229	704	0.1	8.999989999917	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	-1.00e-5	2
+FALL	FaceId(10)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999751052, y: 9.999989999916734, z: 5.0 }, normal: Vec3 { x: -1.9852334703723598e-22, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -2.0000166527778175e-7 }, dist_bound: 1.4090848311259926e-12, ang_bound: 4.04450200746243e-14 }
+MAX	FaceId(2)	1	26	4.727844782337343e-10	2.6028956764555497e-11
+BUILD	20	10	10	1	-1.00e-5	2	true	559.999008732394	560	0.01	8.999990000390	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	-1.00e-5	3
+FALL	FaceId(12)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999751052, y: 9.999989999916734, z: 5.0 }, normal: Vec3 { x: -1.9852334703723598e-22, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -2.0000166527778175e-7 }, dist_bound: 1.4090848311259926e-12, ang_bound: 4.04450200746243e-14 }
+MAX	FaceId(2)	1	26	1.80855330711438e-12	3.800071369957535e-13
+BUILD	20	10	10	1	-1.00e-5	3	true	479.998849730850	480	0.1	8.999990212419	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	20	1.00e-4	1
+FALL	FaceId(9)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999975106, y: 10.00009999999998, z: 5.0 }, normal: Vec3 { x: 2.1175823683311086e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.99999999943552e-6 }, dist_bound: 1.4082252779045525e-12, ang_bound: 4.035362588839388e-14 }
+MAX	FaceId(2)	1	26	6.282085962538986e-12	4.872543464281422e-12
+BUILD	20	10	10	1	1.00e-4	1	true	704.001507332270	704	0.1	9.000100000006	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	1.00e-4	2
+FALL	FaceId(10)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 9.999999999975106, y: 10.00009999999998, z: 5.0 }, normal: Vec3 { x: 2.1175823683311086e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.99999999943552e-6 }, dist_bound: 1.4082252779045525e-12, ang_bound: 4.035362588839388e-14 }
+MAX	FaceId(2)	1	26	1.3429257705865894e-12	9.659264510672174e-13
+BUILD	20	10	10	1	1.00e-4	2	true	560.000193333542	560	0.1	9.000100000001	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	1.00e-4	3
+BUILD	20	10	10	1	1.00e-4	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-4	1
+FALL	FaceId(9)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.00000000014164, y: 9.999900000000022, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.999999999422196e-6 }, dist_bound: 1.4076080603105377e-12, ang_bound: 4.028835307376401e-14 }
+MAX	FaceId(2)	1	26	5.1414428270391e-12	4.038112384903594e-12
+BUILD	20	10	10	1	-1.00e-4	1	true	703.998492680354	704	0.1	8.999899999997	20 x 10 x 10 mm, volume 704 mm3	None
+CELL	20	-1.00e-4	2
+FALL	FaceId(10)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.00000000014164, y: 9.999900000000022, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.999999999422196e-6 }, dist_bound: 1.4076080603105377e-12, ang_bound: 4.028835307376401e-14 }
+MAX	FaceId(2)	1	26	1.202304922287567e-11	5.1695361464879684e-12
+BUILD	20	10	10	1	-1.00e-4	2	true	559.999806681812	560	0.1	8.999899999991	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	-1.00e-4	3
+FALL	FaceId(12)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.00000000014164, y: 9.999900000000022, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.999999999422196e-6 }, dist_bound: 1.4076080603105377e-12, ang_bound: 4.028835307376401e-14 }
+MAX	FaceId(2)	1	34	7.717160244169463e-12	5.688840696347328e-12
+BUILD	20	10	10	1	-1.00e-4	3	true	479.999903345748	480	0.1	8.999902124995	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	20	1.00e-3	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.000000000008614, y: 10.001000000007258, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.999999979962032e-5 }, dist_bound: 1.4091466530794212e-12, ang_bound: 4.045457906889961e-14 }
+MAX	FaceId(2)	1	26	3.563482842139365e-12	1.7540878688784844e-13
+BUILD	20	10	10	1	1.00e-3	1	true	704.015074207856	704.02	0.01	9.001000000010	20 x 10.001 x 10 mm, volume 704.02 mm3	None
+CELL	20	1.00e-3	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.000000000008614, y: 10.001000000007258, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.999999979962032e-5 }, dist_bound: 1.4091466530794212e-12, ang_bound: 4.045457906889961e-14 }
+MAX	FaceId(2)	1	26	3.563482842139365e-12	1.7533107669713555e-13
+BUILD	20	10	10	1	1.00e-3	2	true	560.001934304596	560	0.01	9.001000000010	20 x 10.001 x 10 mm, volume 560 mm3	None
+CELL	20	1.00e-3	3
+BUILD	20	10	10	1	1.00e-3	3	false	480.000000000000	480	0.001	9.000000000000	about 20 x 10 x 10 mm, about 480 mm3	Some("the exact kernel could not offset the shell walls inward by 1 mm")
+CELL	20	-1.00e-3	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.000000000003059, y: 9.999000000000013, z: 5.0 }, normal: Vec3 { x: 1.6940659114507636e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.999999979970472e-5 }, dist_bound: 1.4102908631411542e-12, ang_bound: 4.058096522841747e-14 }
+MAX	FaceId(2)	1	26	5.136779890335674e-12	2.6391952859250445e-13
+BUILD	20	10	10	1	-1.00e-3	1	true	703.984927541688	703.98	0.01	8.999000000004	20 x 10 x 10 mm, volume 703.98 mm3	None
+CELL	20	-1.00e-3	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.000000000003059, y: 9.999000000000013, z: 5.0 }, normal: Vec3 { x: 1.6940659114507636e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.999999979970472e-5 }, dist_bound: 1.4102908631411542e-12, ang_bound: 4.058096522841747e-14 }
+MAX	FaceId(2)	1	26	5.136779890335674e-12	2.6383067822446926e-13
+BUILD	20	10	10	1	-1.00e-3	2	true	559.998067638842	560	0.01	8.999000000004	20 x 10 x 10 mm, volume 560 mm3	None
+CELL	20	-1.00e-3	3
+FALL	FaceId(12)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 10.000000000003059, y: 9.999000000000013, z: 5.0 }, normal: Vec3 { x: 1.6940659114507636e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.999999979970472e-5 }, dist_bound: 1.4102908631411542e-12, ang_bound: 4.058096522841747e-14 }
+MAX	FaceId(2)	1	32	5.1385562471750745e-12	2.730914452908628e-13
+BUILD	20	10	10	1	-1.00e-3	3	true	479.999034486163	480	0.01	8.999021249579	20 x 10 x 10 mm, volume 480 mm3	None
+CELL	40	1.00e-5	1
+FALL	FaceId(2)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999004203, y: 20.000009996829803, z: 5.0 }, normal: Vec3 { x: 6.617444900867237e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 5.00027754601683e-8 }, dist_bound: 2.6872358047557475e-12, ang_bound: 4.019481975316925e-14 }
+MAX	FaceId(2)	0	26	3.553655200185286e-15	1.1102230246251565e-16
+FALL	FaceId(9)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999004203, y: 20.000009996829803, z: 5.0 }, normal: Vec3 { x: 6.617444900867237e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 5.00027754601683e-8 }, dist_bound: 2.6872358047557475e-12, ang_bound: 4.019481975316925e-14 }
+MAX	FaceId(2)	2	40	8.173461907290402e-13	9.032778767750175e-14
+BUILD	40	20	10	2	1.00e-5	1	true	3392.001682008911	3392	1	18.000009996830	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	1.00e-5	2
+FALL	FaceId(2)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999004203, y: 20.000009996829803, z: 5.0 }, normal: Vec3 { x: 6.617444900867237e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 5.00027754601683e-8 }, dist_bound: 2.6872358047557475e-12, ang_bound: 4.019481975316925e-14 }
+MAX	FaceId(2)	0	26	3.553655200185286e-15	1.1102230246251565e-16
+FALL	FaceId(10)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999004203, y: 20.000009996829803, z: 5.0 }, normal: Vec3 { x: 6.617444900867237e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 5.00027754601683e-8 }, dist_bound: 2.6872358047557475e-12, ang_bound: 4.019481975316925e-14 }
+MAX	FaceId(2)	2	40	8.204548151979907e-13	9.032778757162263e-14
+BUILD	40	20	10	2	1.00e-5	2	true	2240.001982893602	2240	1	18.000009996830	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	1.00e-5	3
+FALL	FaceId(2)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999004203, y: 20.000009996829803, z: 5.0 }, normal: Vec3 { x: 6.617444900867237e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 5.00027754601683e-8 }, dist_bound: 2.6872358047557475e-12, ang_bound: 4.019481975316925e-14 }
+MAX	FaceId(2)	0	26	3.553655200185286e-15	1.1102230246251565e-16
+FALL	FaceId(12)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999004203, y: 20.000009996829803, z: 5.0 }, normal: Vec3 { x: 6.617444900867237e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 5.00027754601683e-8 }, dist_bound: 2.6872358047557475e-12, ang_bound: 4.019481975316925e-14 }
+MAX	FaceId(2)	2	44	9.041656312547275e-13	9.493426836444348e-14
+BUILD	40	20	10	2	1.00e-5	3	true	1920.002300957094	1920	1	18.000009784318	40 x 20 x 10 mm, volume 1920 mm3	None
+CELL	40	-1.00e-5	1
+FALL	FaceId(2)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999996783757, y: 19.999989999444907, z: 5.0 }, normal: Vec3 { x: -6.617444901601921e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -5.0002775449065455e-8 }, dist_bound: 2.6872354099131444e-12, ang_bound: 4.019481978311667e-14 }
+MAX	FaceId(2)	0	31	3.553651647274211e-15	9.436894650522647e-17
+FALL	FaceId(9)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999996783757, y: 19.999989999444907, z: 5.0 }, normal: Vec3 { x: -6.617444901601921e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -5.0002775449065455e-8 }, dist_bound: 2.6872354099131444e-12, ang_bound: 4.019481978311667e-14 }
+MAX	FaceId(2)	2	28	8.135714324453147e-13	9.00612487494948e-14
+BUILD	40	20	10	2	-1.00e-5	1	true	3391.998464325262	3392	1	17.999989999445	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	-1.00e-5	2
+FALL	FaceId(2)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999996783757, y: 19.999989999444907, z: 5.0 }, normal: Vec3 { x: -6.617444901601921e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -5.0002775449065455e-8 }, dist_bound: 2.6872354099131444e-12, ang_bound: 4.019481978311667e-14 }
+MAX	FaceId(2)	0	31	3.553651647274211e-15	9.436894650522647e-17
+FALL	FaceId(10)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999996783757, y: 19.999989999444907, z: 5.0 }, normal: Vec3 { x: -6.617444901601921e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -5.0002775449065455e-8 }, dist_bound: 2.6872354099131444e-12, ang_bound: 4.019481978311667e-14 }
+MAX	FaceId(2)	2	26	8.135714324453147e-13	8.988361281144489e-14
+BUILD	40	20	10	2	-1.00e-5	2	true	2239.998017900602	2240	1	17.999989999445	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	-1.00e-5	3
+FALL	FaceId(2)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999996783757, y: 19.999989999444907, z: 5.0 }, normal: Vec3 { x: -6.617444901601921e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -5.0002775449065455e-8 }, dist_bound: 2.6872354099131444e-12, ang_bound: 4.019481978311667e-14 }
+MAX	FaceId(2)	0	31	3.553651647274211e-15	9.436894650522647e-17
+FALL	FaceId(12)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999996783757, y: 19.999989999444907, z: 5.0 }, normal: Vec3 { x: -6.617444901601921e-23, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -5.0002775449065455e-8 }, dist_bound: 2.6872354099131444e-12, ang_bound: 4.019481978311667e-14 }
+MAX	FaceId(2)	2	26	9.07718344933528e-13	9.509895232169693e-14
+BUILD	40	20	10	2	-1.00e-5	3	true	1919.997699882719	1920	1	17.999990211957	40 x 20 x 10 mm, volume 1920 mm3	None
+CELL	40	1.00e-4	1
+FALL	FaceId(9)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 20.00000000034451, y: 20.000099999999996, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 4.999999999624581e-7 }, dist_bound: 2.688201655351006e-12, ang_bound: 4.0245970813784605e-14 }
+MAX	FaceId(2)	2	26	1.566746732351021e-11	1.609890164837159e-11
+BUILD	40	20	10	2	1.00e-4	1	true	3392.005642659152	3392	1	18.000099999987	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	1.00e-4	2
+FALL	FaceId(10)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 20.00000000034451, y: 20.000099999999996, z: 5.0 }, normal: Vec3 { x: -0.0, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 4.999999999624581e-7 }, dist_bound: 2.688201655351006e-12, ang_bound: 4.0245970813784605e-14 }
+MAX	FaceId(2)	2	26	1.45408129981206e-11	6.6098289052193805e-12
+BUILD	40	20	10	2	1.00e-4	2	true	2240.000386661784	2240	1	18.000099999987	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	1.00e-4	3
+BUILD	40	20	10	2	1.00e-4	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-4	1
+FALL	FaceId(9)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999900425, y: 19.999900000000004, z: 5.0 }, normal: Vec3 { x: -1.588186776186491e-21, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -4.999999999402536e-7 }, dist_bound: 2.688636473906443e-12, ang_bound: 4.026927696382917e-14 }
+MAX	FaceId(2)	2	26	7.37188088351104e-12	4.692247534669633e-12
+BUILD	40	20	10	2	-1.00e-4	1	true	3391.994357423403	3392	1	17.999900000006	40 x 20 x 10 mm, volume 3392 mm3	None
+CELL	40	-1.00e-4	2
+FALL	FaceId(10)	nurbs	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.999999999900425, y: 19.999900000000004, z: 5.0 }, normal: Vec3 { x: -1.588186776186491e-21, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -4.999999999402536e-7 }, dist_bound: 2.688636473906443e-12, ang_bound: 4.026927696382917e-14 }
+MAX	FaceId(2)	2	26	2.8116176054027164e-11	1.5177192934751487e-11
+BUILD	40	20	10	2	-1.00e-4	2	true	2239.999613421790	2240	1	17.999900000028	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	-1.00e-4	3
+BUILD	40	20	10	2	-1.00e-4	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	1.00e-3	1
+FALL	FaceId(9)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.99999999999004, y: 20.000999999997227, z: 4.999999999999999 }, normal: Vec3 { x: -1.2705494240583881e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 4.999999973628325e-6 }, dist_bound: 2.692905069592938e-12, ang_bound: 4.049781842166785e-14 }
+MAX	FaceId(2)	2	40	4.595079872160568e-11	8.607047637543969e-13
+BUILD	40	20	10	2	1.00e-3	1	true	3392.056427430789	3392.06	0.01	18.000999999958	40 x 20.001 x 10 mm, volume 3392.06 mm3	None
+CELL	40	1.00e-3	2
+FALL	FaceId(10)	cone	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.99999999999004, y: 20.000999999997227, z: 4.999999999999999 }, normal: Vec3 { x: -1.2705494240583881e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 4.999999973628325e-6 }, dist_bound: 2.692905069592938e-12, ang_bound: 4.049781842166785e-14 }
+MAX	FaceId(2)	2	40	4.596811820078983e-11	8.607096697692274e-13
+BUILD	40	20	10	2	1.00e-3	2	true	2240.003867626649	2240	0.01	18.000999999958	40 x 20.001 x 10 mm, volume 2240 mm3	None
+CELL	40	1.00e-3	3
+BUILD	40	20	10	2	1.00e-3	3	false	1920.000000000000	1920	0.001	18.000000000000	about 40 x 20 x 10 mm, about 1920 mm3	Some("the exact kernel could not offset the shell walls inward by 2 mm")
+CELL	40	-1.00e-3	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.99999999999004, y: 19.99900000000278, z: 4.999999999999999 }, normal: Vec3 { x: -8.470329493741395e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -4.999999973570592e-6 }, dist_bound: 2.6934582222522057e-12, ang_bound: 4.052951227268682e-14 }
+MAX	FaceId(2)	2	26	1.1423084700368236e-11	4.977061921233525e-13
+BUILD	40	20	10	2	-1.00e-3	1	true	3391.943574136472	3391.94	0.01	17.999000000010	40 x 20 x 10 mm, volume 3391.94 mm3	None
+CELL	40	-1.00e-3	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.99999999999004, y: 19.99900000000278, z: 4.999999999999999 }, normal: Vec3 { x: -8.470329493741395e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -4.999999973570592e-6 }, dist_bound: 2.6934582222522057e-12, ang_bound: 4.052951227268682e-14 }
+MAX	FaceId(2)	2	26	1.1433742841404637e-11	4.975285862549722e-13
+BUILD	40	20	10	2	-1.00e-3	2	true	2239.996134330083	2240	0.01	17.999000000010	40 x 20 x 10 mm, volume 2240 mm3	None
+CELL	40	-1.00e-3	3
+FALL	FaceId(12)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 19.99999999999004, y: 19.99900000000278, z: 4.999999999999999 }, normal: Vec3 { x: -8.470329493741395e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -4.999999973570592e-6 }, dist_bound: 2.6934582222522057e-12, ang_bound: 4.052951227268682e-14 }
+MAX	FaceId(2)	2	32	1.1719070158733302e-11	4.975285455973907e-13
+BUILD	40	20	10	2	-1.00e-3	3	true	1919.998067827388	1920	0.01	17.999021249797	40 x 20 x 10 mm, volume 1920 mm3	None
+CELL	200	1.00e-4	1
+FALL	FaceId(9)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000861277, y: 100.00010000828328, z: 25.000000000000007 }, normal: Vec3 { x: 7.444625512540855e-22, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 2.0000166542877273e-8 }, dist_bound: 1.3474193692032485e-11, ang_bound: 4.059980981206323e-14 }
+MAX	FaceId(2)	5	32	2.2017943024366105e-12	9.06599929406237e-14
+BUILD	200	100	50	5	1.00e-4	1	true	230500.068838746520	230500	10	95.000100008283	200 x 100 x 50 mm, volume 230500 mm3	None
+CELL	200	1.00e-4	2
+FALL	FaceId(10)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000861277, y: 100.00010000828328, z: 25.000000000000007 }, normal: Vec3 { x: 7.444625512540855e-22, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 2.0000166542877273e-8 }, dist_bound: 1.3474193692032485e-11, ang_bound: 4.059980981206323e-14 }
+MAX	FaceId(2)	5	32	2.2870594307278225e-12	9.093976813486003e-14
+BUILD	200	100	50	5	1.00e-4	2	true	145000.002410302288	145000	10	95.000100008282	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	1.00e-4	3
+FALL	FaceId(12)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000861277, y: 100.00010000828328, z: 25.000000000000007 }, normal: Vec3 { x: 7.444625512540855e-22, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 2.0000166542877273e-8 }, dist_bound: 1.3474193692032485e-11, ang_bound: 4.059980981206323e-14 }
+MAX	FaceId(2)	5	37	2.2870594307278225e-12	1.0470076344001704e-13
+BUILD	200	100	50	5	1.00e-4	3	true	122500.000868940086	122500	10	95.000098852025	200 x 100 x 50 mm, volume 122500 mm3	None
+CELL	200	-1.00e-4	1
+FALL	FaceId(9)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000306164, y: 99.99989999171675, z: 25.000000000000007 }, normal: Vec3 { x: -4.1359030632114637e-22, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -2.0000166530531536e-8 }, dist_bound: 1.3454975293125994e-11, ang_bound: 4.039449842080769e-14 }
+MAX	FaceId(2)	5	32	2.4495960815329454e-12	7.170138641892157e-14
+BUILD	200	100	50	5	-1.00e-4	1	true	230499.931155555532	230500	10	94.999899991714	200 x 100 x 50 mm, volume 230500 mm3	None
+CELL	200	-1.00e-4	2
+FALL	FaceId(10)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000306164, y: 99.99989999171675, z: 25.000000000000007 }, normal: Vec3 { x: -4.1359030632114637e-22, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -2.0000166530531536e-8 }, dist_bound: 1.3454975293125994e-11, ang_bound: 4.039449842080769e-14 }
+MAX	FaceId(2)	5	32	2.4495960815329454e-12	7.292996429847539e-14
+BUILD	200	100	50	5	-1.00e-4	2	true	144999.997584045399	145000	10	94.999899991714	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	-1.00e-4	3
+FALL	FaceId(12)	extrusion	false
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000306164, y: 99.99989999171675, z: 25.000000000000007 }, normal: Vec3 { x: -4.1359030632114637e-22, y: 0.9999999999999999, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -2.0000166530531536e-8 }, dist_bound: 1.3454975293125994e-11, ang_bound: 4.039449842080769e-14 }
+MAX	FaceId(2)	5	39	2.5091040356528538e-12	8.017581383686339e-14
+BUILD	200	100	50	5	-1.00e-4	3	true	122499.998812930251	122500	10	94.999901147974	200 x 100 x 50 mm, volume 122500 mm3	None
+CELL	200	1.00e-3	1
+FALL	FaceId(9)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000030616, y: 100.0009999999998, z: 25.0 }, normal: Vec3 { x: -1.9852334703293694e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.9999999994044336e-7 }, dist_bound: 1.3436906821419051e-11, ang_bound: 4.020258057854737e-14 }
+MAX	FaceId(2)	5	32	1.511173408630384e-10	2.6746270129218708e-12
+BUILD	200	100	50	5	1.00e-3	1	true	230500.688791845692	230500	10	95.000999999841	200 x 100.001 x 50 mm, volume 230500 mm3	None
+CELL	200	1.00e-3	2
+FALL	FaceId(10)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000030616, y: 100.0009999999998, z: 25.0 }, normal: Vec3 { x: -1.9852334703293694e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.9999999994044336e-7 }, dist_bound: 1.3436906821419051e-11, ang_bound: 4.020258057854737e-14 }
+MAX	FaceId(2)	5	32	1.511031300083232e-10	2.6746292321481926e-12
+BUILD	200	100	50	5	1.00e-3	2	true	145000.024584392842	145000	10	95.000999999841	200 x 100.001 x 50 mm, volume 145000 mm3	None
+CELL	200	1.00e-3	3
+BUILD	200	100	50	5	1.00e-3	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-3	1
+FALL	FaceId(9)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000197149, y: 99.99900000000022, z: 25.0 }, normal: Vec3 { x: 1.3234889801975386e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.9999999994142044e-7 }, dist_bound: 1.3454417817612459e-11, ang_bound: 4.038920462854833e-14 }
+MAX	FaceId(2)	5	32	4.2220271723181213e-10	4.903007243717796e-12
+BUILD	200	100	50	5	-1.00e-3	1	true	230499.311211767723	230500	10	94.999000000297	200 x 100 x 50 mm, volume 230500 mm3	None
+CELL	200	-1.00e-3	2
+FALL	FaceId(10)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000197149, y: 99.99900000000022, z: 25.0 }, normal: Vec3 { x: 1.3234889801975386e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.9999999994142044e-7 }, dist_bound: 1.3454417817612459e-11, ang_bound: 4.038920462854833e-14 }
+MAX	FaceId(2)	5	32	4.2218850637709693e-10	4.9029717170384054e-12
+BUILD	200	100	50	5	-1.00e-3	2	true	144999.975419385446	145000	10	94.999000000297	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	-1.00e-3	3
+FALL	FaceId(12)	nurbs	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000197149, y: 99.99900000000022, z: 25.0 }, normal: Vec3 { x: 1.3234889801975386e-21, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.9999999994142044e-7 }, dist_bound: 1.3454417817612459e-11, ang_bound: 4.038920462854833e-14 }
+MAX	FaceId(2)	5	32	4.2218850637709693e-10	4.9076156363698576e-12
+BUILD	200	100	50	5	-1.00e-3	3	true	122499.987711298338	122500	10	94.999011562782	200 x 100 x 50 mm, volume 122500 mm3	None
+CELL	200	1.00e-2	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000008612, y: 100.00999999999985, z: 24.999999999999996 }, normal: Vec3 { x: -2.117582389312373e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.9999999799682505e-6 }, dist_bound: 1.3439021360818134e-11, ang_bound: 4.022766735663267e-14 }
+MAX	FaceId(2)	5	30	1.0503597991373681e-11	2.2731778482124043e-13
+BUILD	200	100	50	5	1.00e-2	1	true	230506.888174245076	230507	1	95.010000000003	200 x 100.01 x 50 mm, volume 230507 mm3	None
+CELL	200	1.00e-2	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.00000000008612, y: 100.00999999999985, z: 24.999999999999996 }, normal: Vec3 { x: -2.117582389312373e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: 1.9999999799682505e-6 }, dist_bound: 1.3439021360818134e-11, ang_bound: 4.022766735663267e-14 }
+MAX	FaceId(2)	5	30	1.0503597991373681e-11	2.2735334665249796e-13
+BUILD	200	100	50	5	1.00e-2	2	true	145000.246119312709	145000	1	95.010000000003	200 x 100.01 x 50 mm, volume 145000 mm3	None
+CELL	200	1.00e-2	3
+BUILD	200	100	50	5	1.00e-2	3	false	122500.000000000000	122500	0.001	95.000000000000	about 200 x 100 x 50 mm, about 122500 mm3	Some("the exact kernel could not offset the shell walls inward by 5 mm")
+CELL	200	-1.00e-2	1
+FALL	FaceId(9)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.0000000000861, y: 99.99000000000015, z: 24.999999999999996 }, normal: Vec3 { x: 4.235164778624746e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.9999999799682497e-6 }, dist_bound: 1.343862685508099e-11, ang_bound: 4.022771646266313e-14 }
+MAX	FaceId(2)	5	30	5.7140070452987857e-11	3.6423579538764905e-13
+BUILD	200	100	50	5	-1.00e-2	1	true	230493.112340433174	230493	1	94.990000000031	200 x 100 x 50 mm, volume 230493 mm3	None
+CELL	200	-1.00e-2	2
+FALL	FaceId(10)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.0000000000861, y: 99.99000000000015, z: 24.999999999999996 }, normal: Vec3 { x: 4.235164778624746e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.9999999799682497e-6 }, dist_bound: 1.343862685508099e-11, ang_bound: 4.022771646266313e-14 }
+MAX	FaceId(2)	5	30	5.7125859598272655e-11	3.6420917822431453e-13
+BUILD	200	100	50	5	-1.00e-2	2	true	144999.754452325986	145000	1	94.990000000031	200 x 100 x 50 mm, volume 145000 mm3	None
+CELL	200	-1.00e-2	3
+FALL	FaceId(12)	extrusion	true
+REF	ParentRef { surface: Cylinder { mid: Vec3 { x: 100.0000000000861, y: 99.99000000000015, z: 24.999999999999996 }, normal: Vec3 { x: 4.235164778624746e-20, y: 1.0, z: -0.0 }, axis: Vec3 { x: 0.0, y: 0.0, z: 1.0 }, kappa: -1.9999999799682497e-6 }, dist_bound: 1.343862685508099e-11, ang_bound: 4.022771646266313e-14 }
+MAX	FaceId(2)	5	32	5.898126431702622e-11	3.727595489222413e-13
+BUILD	200	100	50	5	-1.00e-2	3	true	122499.877392749826	122500	1	94.990115623878	200 x 100 x 50 mm, volume 122500 mm3	None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 25.02s
+
